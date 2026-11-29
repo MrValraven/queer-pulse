@@ -590,8 +590,12 @@
     --sheet-bleed: var(--section-y-48);
   }
 }
+/* The footer button spans the sheet, so the primary's coral glow would spread
+   a heavy halo under the whole strip (worst on the dark ground). A card
+   shadow keeps it flat, like the events header's host button. */
 .sheetFoot :global(button) {
   width: 100%;
+  --button-glow: var(--shadow-card);
 }
 
 /* The applied-chips row (`AppliedChipsRow`). Its wrapper springs its

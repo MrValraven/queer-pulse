@@ -4,9 +4,10 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { TFunction } from "../../shared/i18n/types";
@@ -16,14 +17,13 @@ import { Icons } from "./MyEventsIcons";
 import { routes } from "../../app/routeMap";
 import { gatheringPath } from "../gatherings/data";
 import { NewMessageModal } from "../messages/NewMessageModal";
+import { useMediaQuery } from "../../shared/hooks";
 import type { MyEvent } from "./myEvents.types";
+import { MoreSheet } from "./MoreSheet";
+import { withPhoneExtras, type MoreEntry } from "./moreMenu.items";
 
-interface Item {
-  icon: ReactNode;
-  label: string;
-  onClick: () => void;
-  danger?: boolean;
-}
+/** The app's phone cutover (`--md`), where the menu becomes a bottom sheet. */
+const PHONE_SHEET_QUERY = "(max-width: 640px)";
 
 function buildItems(
   ev: MyEvent,
@@ -34,7 +34,7 @@ function buildItems(
   ) => void,
   translate: TFunction,
   openInvitePicker: () => void,
-): (Item | "sep")[] {
+): MoreEntry[] {
   const closeAndToast =
     (msg: string, type: "success" | "info" = "info") =>
     () => {
@@ -56,17 +56,19 @@ function buildItems(
       c.toast(translate("myevents:moreMenu.shareToast"), "success");
     }
   };
-  const items: (Item | "sep")[] = [
+  const items: MoreEntry[] = [
     {
       icon: Icons.share,
       label: translate("myevents:moreMenu.share"),
       onClick: share,
     },
   ];
+  // Nobody is invited to an event that is off.
   if (
-    ev.category === "going" ||
-    ev.category === "saved" ||
-    ev.category === "hosting"
+    !ev.cancelled &&
+    (ev.category === "going" ||
+      ev.category === "saved" ||
+      ev.category === "hosting")
   )
     items.push({
       icon: Icons.invite,
@@ -119,11 +121,13 @@ function buildItems(
     );
   }
   if (ev.ticket) {
-    items.push({
-      icon: Icons.ticket,
-      label: translate("myevents:moreMenu.transferTicket"),
-      onClick: closeAndToast(translate("myevents:moreMenu.transferToast")),
-    });
+    // A ticket to a cancelled event has nothing to hand on; the refund stays.
+    if (!ev.cancelled)
+      items.push({
+        icon: Icons.ticket,
+        label: translate("myevents:moreMenu.transferTicket"),
+        onClick: closeAndToast(translate("myevents:moreMenu.transferToast")),
+      });
     items.push({
       icon: Icons.refund,
       label: translate("myevents:moreMenu.requestRefund"),
@@ -167,35 +171,27 @@ function buildItems(
 const ANCHOR_GAP = 6;
 const VIEWPORT_MARGIN = 8;
 
-/** Fixed-position overflow menu for an event card. */
-export function MoreMenu() {
-  const { t } = useTranslation();
-  const c = useMyEvents();
-  const navigate = useNavigate();
-  const ref = useRef<HTMLDivElement>(null);
-  // The "⋯" trigger that opened the menu lives on the event card (outside this
-  // component), so we capture it on open and restore focus to it on close.
-  const openerRef = useRef<HTMLElement | null>(null);
-  const { open, eventId, anchor } = c.moreMenu;
-  const { closeMore } = c;
-  // "Invite a friend" picks a connection here, then hands off to the messages
-  // feature's own deep-link (`location.state.to`) to open/start that thread
-  // with the event's link pre-filled — never sent silently, so the inviter can
-  // still add a note before hitting send.
-  const [invitingEvent, setInvitingEvent] = useState<MyEvent | null>(null);
+/**
+ * Where the fixed menu sits for its trigger (`anchor`, or null while it is
+ * shut or drawn as the phone sheet).
+ */
+function useMenuPosition(
+  menuRef: RefObject<HTMLDivElement | null>,
+  anchor: HTMLElement | null,
+  eventId: string | null,
+) {
   const [position, setPosition] = useState({ left: 0, top: 0 });
-
   // The menu is fixed to the viewport, so it re-measures its trigger on every
   // scroll (capture phase catches nested scroll containers too) and resize;
   // otherwise it stays where the button was when it opened. It opens below the
   // trigger and flips above it when the viewport has no room underneath.
   useLayoutEffect(() => {
-    if (!open || !anchor) return;
+    if (!anchor) return;
     let frame = 0;
     const place = () => {
       const anchorRect = anchor.getBoundingClientRect();
-      const menuWidth = ref.current?.offsetWidth ?? 0;
-      const menuHeight = ref.current?.offsetHeight ?? 0;
+      const menuWidth = menuRef.current?.offsetWidth ?? 0;
+      const menuHeight = menuRef.current?.offsetHeight ?? 0;
       const below = anchorRect.bottom + ANCHOR_GAP;
       const above = anchorRect.top - ANCHOR_GAP - menuHeight;
       const isFlippedAbove =
@@ -227,10 +223,38 @@ export function MoreMenu() {
       window.removeEventListener("scroll", schedulePlace, { capture: true });
       window.removeEventListener("resize", schedulePlace);
     };
-  }, [open, anchor, eventId]);
+  }, [anchor, eventId, menuRef]);
+  return position;
+}
 
+/** Fixed-position overflow menu for an event card. */
+export function MoreMenu() {
+  const { t } = useTranslation();
+  const c = useMyEvents();
+  const navigate = useNavigate();
+  const ref = useRef<HTMLDivElement>(null);
+  // The "⋯" trigger that opened the menu lives on the event card (outside this
+  // component), so we capture it on open and restore focus to it on close.
+  const openerRef = useRef<HTMLElement | null>(null);
+  const { open, eventId, anchor } = c.moreMenu;
+  const { closeMore } = c;
+  // "Invite a friend" picks a connection here, then hands off to the messages
+  // feature's own deep-link (`location.state.to`) to open/start that thread
+  // with the event's link pre-filled — never sent silently, so the inviter can
+  // still add a note before hitting send.
+  const [invitingEvent, setInvitingEvent] = useState<MyEvent | null>(null);
+  const isPhoneSheet = useMediaQuery(PHONE_SHEET_QUERY);
+
+  const position = useMenuPosition(
+    ref,
+    open && !isPhoneSheet ? anchor : null,
+    eventId,
+  );
+
+  // The phone sheet is the shared Modal, which owns its own scrim, Escape
+  // and outside-tap handling; a tap inside it must not count as outside.
   useEffect(() => {
-    if (!open) return;
+    if (!open || isPhoneSheet) return;
     const onDown = (e: PointerEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) closeMore();
     };
@@ -243,7 +267,7 @@ export function MoreMenu() {
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, closeMore]);
+  }, [open, closeMore, isPhoneSheet]);
 
   // APG menu-button contract: on open, remember the trigger and move focus to
   // the first item; on close, restore focus to the trigger.
@@ -253,15 +277,31 @@ export function MoreMenu() {
       // trigger; activeElement covers a keyboard-opened menu either way.
       openerRef.current =
         anchor ?? (document.activeElement as HTMLElement | null);
-      ref.current
-        ?.querySelector<HTMLButtonElement>('[role="menuitem"]')
-        ?.focus();
+      // The first item takes focus only when the menu was opened from the
+      // keyboard (the trigger shows its focus ring then). Opened by a tap or
+      // a click, focus stays put, so no row opens painted as if picked.
+      const isOpenedByKeyboard =
+        openerRef.current?.matches(":focus-visible") ?? false;
+      if (isOpenedByKeyboard)
+        ref.current
+          ?.querySelector<HTMLButtonElement>('[role="menuitem"]')
+          ?.focus();
     } else {
       openerRef.current?.focus();
     }
   }, [open, anchor]);
 
   const ev = eventId ? c.byId(eventId) : undefined;
+  const entries =
+    open && ev
+      ? buildItems(
+          ev,
+          c,
+          (path, options) => void navigate(path, options),
+          t,
+          () => setInvitingEvent(ev),
+        )
+      : [];
 
   // Up/Down roving between items, Home/End to the ends. (Escape close +
   // focus-restore is handled by the document listener + the effect above.)
@@ -304,21 +344,14 @@ export function MoreMenu() {
       {createPortal(
         <div
           ref={ref}
-          className={`${sx("more-menu")} ${open ? sx("show") : ""}`}
+          className={`${sx("more-menu")} ${open && !isPhoneSheet ? sx("show") : ""}`}
           role="menu"
           tabIndex={-1}
           style={position}
           onKeyDown={onMenuKeyDown}
         >
-          {open &&
-            ev &&
-            buildItems(
-              ev,
-              c,
-              (path, options) => void navigate(path, options),
-              t,
-              () => setInvitingEvent(ev),
-            ).map((it, i) =>
+          {!isPhoneSheet &&
+            entries.map((it, i) =>
               it === "sep" ? (
                 <div key={`s${i}`} className={sx("mm-sep")} />
               ) : (
@@ -338,6 +371,16 @@ export function MoreMenu() {
         </div>,
         document.body,
       )}
+      <AnimatePresence>
+        {isPhoneSheet && open && ev && (
+          <MoreSheet
+            key="more-sheet"
+            ev={ev}
+            entries={withPhoneExtras(entries, ev, c.moreMenu.extras, c, t)}
+            onClose={closeMore}
+          />
+        )}
+      </AnimatePresence>
       {invitingEvent && (
         <NewMessageModal
           title={t("myevents:moreMenu.invitePickerTitle")}

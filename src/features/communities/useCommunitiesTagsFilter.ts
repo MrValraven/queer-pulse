@@ -21,16 +21,15 @@ function parseTagsParam(raw: string | null): string[] {
  * so toggling tags doesn't spam browser history) as it changes.
  *
  * This is the one filter on the Discover page that round-trips through the
- * URL — search, sort, category, and the two toggles stay page-local state,
+ * URL; search, sort, category, and the two toggles stay page-local state,
  * same as before this hook existed.
  *
  * The sync effect writes ONLY when the param would actually change. An
  * unconditional write mints a fresh `location.key` for a URL identical to the
  * one already on screen, and ScrollManager reads a same-path navigation whose
  * search string did NOT change as a real page change and scrolls to the top
- * (see `isSameRouteQueryChange`). Because this hook lives inside
- * `CommunitiesGrid`, which both `/communities` tabs mount, that fired on every
- * "My communities | Discover" switch and yanked the visitor back to the top.
+ * (see `isSameRouteQueryChange`), which used to yank the visitor back to the
+ * top of `/communities` whenever the page re-rendered its directory.
  */
 export function useCommunitiesTagsFilter(): [
   string[],

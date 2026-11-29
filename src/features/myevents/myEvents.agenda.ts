@@ -12,6 +12,10 @@ export interface AgendaGroup {
   /** Whether this is the trailing group of gatherings that are already over,
    *  whose cards render greyed out. */
   isEnded?: boolean;
+  /** The date span a by-date group covers. A phone card in the Today group
+   *  drops its date stamp and one in This week drops the month, since the
+   *  group label already says it. */
+  span?: "today" | "week";
 }
 
 export interface AgendaState {
@@ -145,8 +149,8 @@ export function buildAgenda(
       else later.push(e);
     });
     groups = [
-      { label: t("myevents:agenda.today"), events: today },
-      { label: t("myevents:agenda.thisWeek"), events: week },
+      { label: t("myevents:agenda.today"), events: today, span: "today" },
+      { label: t("myevents:agenda.thisWeek"), events: week, span: "week" },
       { label: t("myevents:agenda.later"), events: later },
     ];
   }

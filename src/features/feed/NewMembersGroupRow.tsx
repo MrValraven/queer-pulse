@@ -18,8 +18,11 @@ import styles from "./NewMembersGroupCard.module.css";
  * One person in the "people joined recently" card: a linked 40px avatar, the
  * name (linked to the same profile) with pronouns inline, one muted line with
  * the strongest context and the compact join time, and the contact button on
- * the right. In a narrow card the button moves under the text (a container
- * query on the list), so the name keeps the full text column.
+ * the right, centred on the row. The button is the outlined ink pill the
+ * "People you might know" strip uses, so a list of people carries no coral
+ * primary in every row. In a narrow card it folds to a 44px outlined circle
+ * (a container query on the list, see MemberContactButton), so the name and
+ * meta line keep a readable column.
  *
  * `foldStep` marks a row past the first three, one the "Show all" fold
  * reveals and hides: its place in the fold's fade-in cascade.
@@ -115,7 +118,8 @@ export function NewMembersGroupRow({
           <MemberContactButton
             slug={member.slug}
             name={member.name}
-            tone="soft"
+            tone="ghost"
+            isCollapsible
           />
         </div>
       )}

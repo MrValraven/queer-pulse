@@ -152,6 +152,12 @@ a.avatarLink:focus-visible {
   font-size: var(--text-13);
   color: var(--ink-60);
 }
+/* A real flex item (a bare text node cannot shrink), so a long place name
+   wraps inside the card at 340px instead of pushing past its edge. */
+.metaText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 /* Centred on the first line, so a wrapped place name keeps the pin on top. */
 .metaIcon {
   flex: none;
@@ -201,6 +207,23 @@ span.badge svg {
   color: var(--ink);
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+/* ExpandableText's Read more toggle is the button right after the bio. It
+   draws at about 20px tall, so a centred, transparent overlay grows its hit
+   area to 44px without moving the chips below (the same shape as base.css's
+   `data-tap-target` helper, which this card cannot put on a shared
+   component's button). */
+.bio + button {
+  position: relative;
+}
+.bio + button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max(100%, var(--tap-min));
+  height: max(100%, var(--tap-min));
 }
 .emptyPrompt {
   margin: 0;

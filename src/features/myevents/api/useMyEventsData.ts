@@ -14,6 +14,9 @@ export interface MyEventsDataResult {
   events: MyEvent[];
   /** True while the initial fetch is in flight (both modes resolve via the query). */
   loading: boolean;
+  /** True when the list was already in the cache as the hook mounted or
+   *  has since arrived, so the dashboard can skip its load-in beat. */
+  hasCachedData: boolean;
   /** True once the live fetch has failed — so the dashboard can surface a
    *  distinct error/retry state instead of collapsing to a false "no events". */
   hasError: boolean;
@@ -33,6 +36,10 @@ interface MyEventsPayload {
 
 /** Stable empty payload so the "no data yet" case doesn't churn identity every render. */
 const EMPTY_PAYLOAD: MyEventsPayload = { events: [], isComplete: false };
+
+/** How long a live list counts as fresh: switching tabs inside this window
+ *  draws the cached list at once and skips the refetch. */
+const MY_EVENTS_STALE_MS = 60_000;
 
 /** The backend's `PAGE_SIZE` for GET /events. A page shorter than this is the
  *  bucket's last one. */
@@ -116,6 +123,14 @@ export function useMyEventsData(options?: {
   const query = useQuery<MyEventsPayload>({
     queryKey: ["my-events", demoMode, language],
     enabled: options?.enabled ?? true,
+    // Coming back from Discover used to refetch on mount; the demo registry
+    // never changes, and a live list a minute old is still the member's own
+    // list (every RSVP action updates it in place).
+    staleTime: demoMode ? Infinity : MY_EVENTS_STALE_MS,
+    // A language switch keeps the list on screen while the new key loads. A
+    // demo/live switch never borrows the other mode's events.
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === demoMode ? previousData : undefined,
     queryFn: async () => {
       if (demoMode) {
         // Demo mock is code-split: the registry loads only when the demo
@@ -154,6 +169,7 @@ export function useMyEventsData(options?: {
   return {
     events: payload.events,
     loading: query.isPending,
+    hasCachedData: query.data !== undefined && !query.isPlaceholderData,
     hasError: query.isError,
     retry: () => void query.refetch(),
     isComplete: payload.isComplete,

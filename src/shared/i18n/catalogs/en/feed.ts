@@ -93,6 +93,9 @@ export const feed: Catalog = {
   // ── FeedCards: SavedArticleCard / RecapCard ─────────────────────────────
   "card.savedArticle.eyebrow": "From your saves",
   "card.recap.eyebrow": "Event recap",
+  "card.recap.attended": "You attended",
+  "card.recap.attendees_one": "{count} person was there",
+  "card.recap.attendees_other": "{count} people were there",
 
   // ── Shared action labels ────────────────────────────────────────────────
   "action.connect": "Connect",
@@ -107,9 +110,9 @@ export const feed: Catalog = {
   "composer.placeholder": "Write a reply…",
 
   // ── PostCard / PostActions ──────────────────────────────────────────────
-  "post.unlikeAria": "Unlike post",
-  "post.likeAria": "Like post",
-  "post.replyCount": "Reply · {count}",
+  // The `<words>` run is the part a narrow card's action bar hides, leaving
+  // the icon and the count; the button's aria-label keeps the full name.
+  "post.replyCount": "<words>Reply · </words>{count}",
   "post.replyAria": "Reply to post",
 
   // ── FeedModeration: MoreMenu / BlockConfirmModal / ReportModal ──────────
@@ -189,7 +192,6 @@ export const feed: Catalog = {
   "card.forumThread.replies_one": "{count} reply",
   "card.forumThread.replies_other": "{count} replies",
   "card.forumThread.likeAria": "Like this thread",
-  "card.forumThread.unlikeAria": "Remove your like",
   "card.communityPost.flatContext": "Posted to everyone",
   "action.viewProfileAria": "View {name}'s profile",
   "action.join": "Join",
@@ -198,7 +200,9 @@ export const feed: Catalog = {
   "action.saveSpot": "Save my spot",
   "action.maybe": "Maybe",
   "action.details": "Details",
+  "action.seeEvent": "See event",
   "action.countMeIn": "Count me in · {count}",
+  "action.countMeInBar": "<words>Count me in · </words>{count}",
   "action.openThread": "Open thread",
   "gathering.spots": "{going} going · {spots} spots left",
   "gathering.full": "{going} going · full",
@@ -209,13 +213,21 @@ export const feed: Catalog = {
   "gathering.whenTomorrow": "Tomorrow · {time}",
   "gathering.tookPlace": "Took place on {date}",
   "card.gathering.anonymousHost": "QueerPulse",
-  "community.meta": "{count} members · {visibility} · {city}",
+  "card.gathering.free": "Free",
+  "card.gathering.tag.stepFree": "Step-free venue",
+  "card.gathering.tag.soberFriendly": "Sober-friendly",
+  // A member the reader knows who is going, under the attendance meter.
+  "card.gathering.memberGoing": "{name} is going",
+  "community.members_one": "{count} member",
+  "community.members_other": "{count} members",
   "community.newThisWeek": "{count} new this week",
   "community.posts7d": "{count} posts in 7 days",
-  "post.inCommunity_one": "in {community} · {count} reply",
-  "post.inCommunity_other": "in {community} · {count} replies",
-  "post.flatMeta_one": "Posted to everyone · {count} reply",
-  "post.flatMeta_other": "Posted to everyone · {count} replies",
+  "community.activity.daily": "Active daily",
+  "place.lisbon": "Lisbon",
+  // {community} is a link to the community, filled through <Translation slots>.
+  "post.inCommunityLink": "in {community}",
+  "post.replies_one": "{count} reply",
+  "post.replies_other": "{count} replies",
   "banner.joined": "{count} people joined near you this week",
   "banner.sharing": "{count} share your communities",
 

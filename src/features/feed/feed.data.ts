@@ -239,7 +239,13 @@ export interface FeedPost {
   authorName: string;
   authorInitials: string;
   authorTint: "jade" | "coral" | "plum";
-  time: string;
+  /** Live posts: the compact relative time, already formatted by
+   *  `feedItemToPost`. */
+  time?: string;
+  /** Demo posts: when the post was made (ISO). `CommunityPostCard` formats
+   *  it with the same compact formatter the live cards use, so it reads in
+   *  the reader's language. */
+  createdAt?: string;
   context: string;
   body: string;
   likeCount: number;
@@ -262,7 +268,8 @@ export const FEED_POST: FeedPost = {
   authorName: "Anika Kovač",
   authorInitials: "AK",
   authorTint: "coral",
-  time: "2 hours ago",
+  // Always two hours before the page loaded, so the demo reads as fresh.
+  createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
   context: "Trans & Non-Binary Network",
   body: "Anyone have recommendations for a queer-friendly GP in Lisbon? Preferably someone familiar with trans healthcare. I'm tired of having to explain myself from scratch every visit. Grateful for any leads, DM or reply here.",
   likeCount: 12,

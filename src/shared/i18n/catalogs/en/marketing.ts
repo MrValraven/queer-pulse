@@ -342,7 +342,7 @@ export const marketing: Catalog = {
     "Design, code, cooking, care work: orgs need all of it, every skill counts.",
   "activism.start.step4.title": "Commit",
   "activism.start.step4.body":
-    "Join a board, run a campaign, mentor someone newer to organising.",
+    "Join a board, run a campaign, mentor someone who wants to learn organising.",
   "activism.local.title": "Locally, <em>in Lisbon</em>",
   "activism.local.p1":
     "The fights closest to home rarely make headlines, housing, healthcare access, a venue under threat.",
@@ -1706,7 +1706,7 @@ export const marketing: Catalog = {
   "listingAttribute.dayPasses": "Day passes",
   "listingAttribute.classPacks": "Class packs",
   "listingAttribute.memberships": "Memberships",
-  "listingAttribute.beginnerSessions": "Beginner sessions",
+  "listingAttribute.beginnerSessions": "Learn-the-basics sessions",
   "listingAttribute.transNonbinarySessions": "Trans and non-binary sessions",
   "listingAttribute.privateChanging": "Private changing cubicles",
   "listingAttribute.personalTraining": "Personal training",
@@ -1723,7 +1723,7 @@ export const marketing: Catalog = {
   "listingAttribute.giftWrapping": "Gift wrapping",
   "listingAttribute.refurbished": "Refurbished devices",
   "listingAttribute.dataRecovery": "Data recovery",
-  "listingAttribute.beginnerHelp": "Patient help for beginners",
+  "listingAttribute.beginnerHelp": "Patient help while you learn",
   "listingAttribute.tradeIns": "Trade-ins",
   "listingAttribute.queerHistory": "Queer history",
   "listingAttribute.walkingTours": "Walking",
@@ -1736,7 +1736,7 @@ export const marketing: Catalog = {
   "listingAttribute.insured": "Insured",
   "listingAttribute.smallJobs": "Small jobs welcome",
   "listingAttribute.byAppointment": "By appointment",
-  "listingAttribute.beginnerFriendly": "Beginner-friendly",
+  "listingAttribute.beginnerFriendly": "Open to learners",
   "listingAttribute.goodForGifts": "Good for gifts",
   "listingAttribute.giftCards": "Gift cards",
   "listingAttribute.freeFirstCall": "Free first call",
@@ -3447,6 +3447,8 @@ export const marketing: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} infrastructure changes",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-11-29.headline":
+    "Events and feed rebuilt for phones, communities on one page, and installs show progress.",
   "changelog.releases.2026-11-24.headline":
     "Pulse Live adds TV pairing, practice lobbies and winner badges; listings load in place.",
   "changelog.releases.2026-11-23.headline":
@@ -3831,6 +3833,25 @@ export const marketing: Catalog = {
     "Start a community from your phone in three steps",
   "changelog.entries.quick-start-community.body":
     "Name it, say who it's for and open it, then a checklist on its page lists what to add next.",
+  "changelog.entries.feed-newest-joined-week-first.title":
+    "Newest joiners come first in the feed",
+  "changelog.entries.feed-newest-joined-week-first.body":
+    "The people who joined this week now show above last week's, whoever you already know among them.",
+  "changelog.entries.communities-on-one-page.title": "Communities on one page",
+  "changelog.entries.communities-on-one-page.body":
+    "Your communities sit at the top for a quick way back, and a Joined / Not joined switch filters the directory.",
+  "changelog.entries.feed-cards-fit-phones-and-tablets.title":
+    "Feed cards tidied up for phones and tablets",
+  "changelog.entries.feed-cards-fit-phones-and-tablets.body":
+    "Count me in and Reply share one row, Connect folds to an icon in lists, and the community name shows once.",
+  "changelog.entries.events-page-on-phones.title":
+    "Events page rebuilt for phones and dark mode",
+  "changelog.entries.events-page-on-phones.body":
+    "Filters open in a sheet, tapping a calendar day shows its events right below, and cards lead with what matters.",
+  "changelog.entries.watch-the-app-install.title":
+    "See the app install as it happens",
+  "changelog.entries.watch-the-app-install.body":
+    "After you accept the install, a screen follows it, and you can keep browsing until a notice says it is ready.",
   "changelog.entries.quiz-win-badges.title":
     "Winners of official quiz nights earn badges",
   "changelog.entries.quiz-win-badges.body":
@@ -11844,7 +11865,7 @@ export const marketing: Catalog = {
   "arriving.commQuick.eyebrow": "Where to start",
   "arriving.commQuick.title": "Communities for <em>new arrivals.</em>",
   "arriving.commQuick.intro":
-    "Beginner-friendly communities that meet in person, here in the city. Pick one and turn up twice.",
+    "Welcoming communities that meet in person, here in the city. Pick one and turn up twice.",
   "arriving.commQuick.browseCta": "Browse all communities",
   "arriving.commQuick.loading": "Loading communities",
   "arriving.commQuick.empty":

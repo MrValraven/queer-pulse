@@ -28,13 +28,15 @@ export function MyEventsBody() {
       <OfflineBanner />
       <div className={sx("ev-page")}>
         <div className="wrap">
-          <MobileViewToggle />
           <div className={layoutCls}>
             <div className={sx("agenda-col")}>
               <EventToolbar />
               <DayFilterChip />
               <EventAgenda />
             </div>
+            {/* The calendar view's copy of the List | Calendar switch. The
+                list view's copy ends the toolbar's Refine row. */}
+            <MobileViewToggle placement="calendar" />
             <CalendarCard />
           </div>
         </div>

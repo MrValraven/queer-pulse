@@ -23,7 +23,7 @@
 
 @media (--md-up) {
   .stage {
-    padding-block-end: var(--section-y-64);
+    padding-block-end: var(--gap-lg);
   }
 }
 
@@ -120,15 +120,17 @@
 
 /* ── Media ── */
 
-/* Stacked, the cover is a wide band: 3:1 of the card's width on phones, 21:9
-   on tablets, and never taller than 26% of the viewport, so on a short screen
+/* Stacked, the cover is a wide band: 16:9 of the card's width on phones (a
+   3:1 band was about 112px at 375, mostly hidden under the date stub and the
+   ribbon, so the hero showed less photo than the cards under it), 21:9 on
+   tablets, and never taller than 26% of the viewport, so on a short screen
    the call to action still lands on the first screen. The height is written
    out from the card's width (`cqi`, see `.card`) so the cap trims the band's
    height alone and the cover keeps the full card width. */
 .media {
   position: relative;
   min-inline-size: 0;
-  block-size: min(calc(100cqi / 3), 26svh);
+  block-size: min(calc(100cqi * 9 / 16), 26svh);
   overflow: hidden;
   background: rgba(var(--plum-rgb), 0.06);
   transition-property: block-size;
@@ -422,6 +424,15 @@
   block-size: var(--hero-action-size);
 }
 
+/* The quiet shadow the page header's Host button wears, in place of the
+   primary button's coral glow, which haloed heavily on the dark paper. The
+   hover rule matches the Button's own hover specificity so the glow does not
+   come back under the pointer. */
+.actions > .primaryCta,
+.actions > .primaryCta:hover:not(:disabled):not([aria-disabled="true"]) {
+  --button-glow: var(--shadow-card);
+}
+
 /* The fading holder of the community menu, at the row's trailing end. The
    menu opens toward the leading side, so it always stays on screen. */
 .menuPresence {
@@ -449,8 +460,9 @@
 }
 
 /* ── Phone ──
-   A compact hero, so the Highlights rows start on the first screen: a 3:1
-   cover band (a poster grows to 240px), a title capped at 28px, a tighter
+   A compact hero, so the Highlights rows start on the first screen: a 16:9
+   cover band (a poster grows to 240px), a smaller date stub, a title capped
+   at 28px, a tighter
    copy column, and the two pills stretched across one 44px row beside the
    community menu trigger. The band below the card shrinks too, since the
    Highlights view opens with its own top padding. */
@@ -461,6 +473,29 @@
 
   .media.mediaPoster {
     block-size: min(240px, 50svh);
+  }
+
+  /* The stub and the ribbon tuck into the corners and the stub comes down a
+     size, so the band reads as a photo first. Element selectors reach into
+     EventDateStamp's own markup (stub, then month, day, weekday). */
+  .coverStamp {
+    inset-block-start: var(--gap-xs);
+    inset-inline-start: var(--gap-xs);
+  }
+
+  .coverStamp > span {
+    gap: 2px;
+    min-inline-size: 2.75rem;
+    padding: 5px 8px 6px;
+  }
+
+  .coverStamp > span > span:nth-child(2) {
+    font-size: var(--text-22);
+  }
+
+  .media .ribbon {
+    inset-block-start: var(--gap-xs);
+    inset-inline-end: var(--gap-xs);
   }
 
   .body {

@@ -1,5 +1,6 @@
 import type { Formatters } from "../../shared/i18n/format";
-import type { TFunction } from "../../shared/i18n/types";
+import { intlLocale } from "../../shared/i18n/locale";
+import type { Language, TFunction } from "../../shared/i18n/types";
 import { eventZoneFormat } from "../gatherings/eventTimezone";
 import { gatheringWhen } from "../gatherings/gatheringSchedule";
 import { atTime, endDateOf, timeStr } from "./myEvents.helpers";
@@ -119,6 +120,58 @@ export function myEventSpanNote(
   if (!ev.end || endDateOf(ev) === ev.date) return null;
   const when = myEventWhen(ev, fmt, t);
   return when.nextDayNote ?? when.untilNote;
+}
+
+/**
+ * The event's start day written out in full, day before month: "Wednesday 2
+ * December" in English, "quarta-feira, 2 de dezembro" in Portuguese. The parts
+ * come from `fmt.date` in the event's own zone and the catalog sets their
+ * order, the way the calendar's week label puts the day before the month.
+ * Empty when the row has no usable date.
+ */
+export function myEventLongDate(
+  ev: MyEvent,
+  fmt: Formatters,
+  t: TFunction,
+): string {
+  const startsAt = atTime(ev, "start");
+  if (Number.isNaN(startsAt.getTime())) return "";
+  const { dateOptions } = eventZoneFormat(ev.timezone, startsAt);
+  return t("myevents:ticketModal.dateLine", {
+    weekday: fmt.date(startsAt, { weekday: "long", ...dateOptions }),
+    day: fmt.date(startsAt, { day: "numeric", ...dateOptions }),
+    month: fmt.date(startsAt, { month: "long", ...dateOptions }),
+  });
+}
+
+/**
+ * The short name of the event's own time zone ("WET", "CET", "EST", or
+ * "GMT-5" where the language has no abbreviation for it), to print after its
+ * clock range. Null when the viewer's own clock reads the same as the event's
+ * at its start, so a member in Lisbon sees a bare "19:00" on a Lisbon event,
+ * and null when the event has no usable IANA zone. A stored abbreviation such
+ * as "WEST" is dropped, since it is wrong half the year.
+ */
+export function myEventZoneLabel(
+  ev: MyEvent,
+  language: Language,
+): string | null {
+  if (!ev.timezone) return null;
+  const startsAt = atTime(ev, "start");
+  if (Number.isNaN(startsAt.getTime())) return null;
+  if (!eventZoneFormat(ev.timezone, startsAt).isForeignZone) return null;
+  try {
+    const zonePart = new Intl.DateTimeFormat(intlLocale(language), {
+      timeZone: ev.timezone,
+      timeZoneName: "short",
+      hour: "numeric",
+    })
+      .formatToParts(startsAt)
+      .find((part) => part.type === "timeZoneName");
+    return zonePart?.value ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Join a clock range with the zone label and span note that qualify it,

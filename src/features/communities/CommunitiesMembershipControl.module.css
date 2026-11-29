@@ -1,0 +1,6 @@
+/* The Membership control's row: between the search box and the count row,
+   on the same bottom rhythm as the search row above it. */
+.row {
+  display: flex;
+  margin-bottom: var(--gap-sm);
+}

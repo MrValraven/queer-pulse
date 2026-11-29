@@ -1,47 +1,74 @@
+import { FiCalendar, FiList } from "react-icons/fi";
 import { sx } from "./myEvents.styles";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useMyEvents } from "./MyEventsContext";
+import type { MobileView } from "./myEvents.types";
 
-/** List / Calendar switch — only visible on narrow screens (CSS-gated). */
-export function MobileViewToggle() {
+/** Where this copy of the switch sits: in the toolbar's Refine row (list
+ *  view) or above the calendar (calendar view). */
+type TogglePlacement = "toolbar" | "calendar";
+
+/** The switch for a view is drawn twice, once per column, and only the copy
+ *  in the visible column shows. After a switch the clicked copy leaves the
+ *  page, so focus moves to the same button in the copy that is now shown. */
+function focusVisibleToggle(view: MobileView) {
+  requestAnimationFrame(() => {
+    const candidates = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(
+        `[data-mview-button="${view}"]`,
+      ),
+    );
+    candidates.find((button) => button.offsetParent !== null)?.focus();
+  });
+}
+
+/**
+ * List / Calendar switch, shown at 980px and below (CSS-gated), where only
+ * one of the two columns fits. A compact pair of icon buttons: in list view it
+ * ends the toolbar's Refine row, in calendar view it sits above the calendar,
+ * so neither view spends a row of its own on it.
+ */
+export function MobileViewToggle({
+  placement,
+}: {
+  placement: TogglePlacement;
+}) {
   const { t } = useTranslation();
   const { mobileView, setMobileView } = useMyEvents();
+  const select = (view: MobileView) => {
+    if (view === mobileView) return;
+    setMobileView(view);
+    focusVisibleToggle(view);
+  };
+  const listLabel = t("myevents:mobileView.list");
+  const calendarLabel = t("myevents:mobileView.calendar");
   return (
-    <div className={sx("mview")}>
+    <div
+      className={sx(`mview mview-${placement}`)}
+      role="group"
+      aria-label={t("myevents:mobileView.groupAria")}
+    >
       <button
         type="button"
         className={sx(`mview-btn${mobileView === "list" ? " on" : ""}`)}
-        onClick={() => setMobileView("list")}
+        aria-pressed={mobileView === "list"}
+        aria-label={listLabel}
+        title={listLabel}
+        data-mview-button="list"
+        onClick={() => select("list")}
       >
-        <svg
-          viewBox="0 0 14 14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          aria-hidden
-        >
-          <path d="M2 3.5h10M2 7h10M2 10.5h10" />
-        </svg>
-        {t("myevents:mobileView.list")}
+        <FiList aria-hidden />
       </button>
       <button
         type="button"
         className={sx(`mview-btn${mobileView === "cal" ? " on" : ""}`)}
-        onClick={() => setMobileView("cal")}
+        aria-pressed={mobileView === "cal"}
+        aria-label={calendarLabel}
+        title={calendarLabel}
+        data-mview-button="cal"
+        onClick={() => select("cal")}
       >
-        <svg
-          viewBox="0 0 14 14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          <rect x="2" y="2.5" width="10" height="9" rx="1.5" />
-          <path d="M2 5.5h10M5 1.5v2M9 1.5v2" />
-        </svg>
-        {t("myevents:mobileView.calendar")}
+        <FiCalendar aria-hidden />
       </button>
     </div>
   );

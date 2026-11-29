@@ -86,7 +86,7 @@ const MESA_DO_DRAGAO: DemoSubprofile = {
       title: "One-shot night: Thirsty Sword Lesbians",
       subtitle: "Anjos",
       description:
-        "A single evening, pre-made characters, all the drama and none of the commitment. Beginners especially welcome.",
+        "A single evening, pre-made characters, all the drama and none of the commitment. Learners especially welcome.",
       url: null,
       imageUrl: null,
       date: "17 Oct 2026",

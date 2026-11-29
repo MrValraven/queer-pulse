@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FiCalendar, FiUser } from "react-icons/fi";
+import { FiCalendar, FiUser, FiUsers } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
 import {
@@ -25,44 +25,49 @@ import {
   FeedDateBlock,
   FeedIdentity,
   FeedMeter,
+  FeedMetaSegments,
   FeedQuote,
   FeedStat,
   FeedTagRow,
 } from "./FeedCard";
 
-/** The cover banner's rendered height. Passed to `PosterAwareImageSlot` as a
- *  number so the slot reserves the box before the file arrives and a
- *  landscape cover never moves the card. */
-const BANNER_HEIGHT = 160;
-
-/** The banner's height once the cover measures as a poster: tall enough that
- *  a portrait poster shows at a readable size beside its blurred backdrop,
- *  on a phone card as well as a desktop one. */
-const POSTER_BANNER_HEIGHT = 280;
+/** The cover banner's height. The stylesheet sets it from the banner's own
+ *  width (2:1 for a landscape cover, up to 260px, and 0.8 of the width for a
+ *  poster, up to 280px), so the slot reserves the box before the file
+ *  arrives and a landscape cover never moves the card. */
+const BANNER_HEIGHT = "var(--fc-banner-height)";
 
 /** The widest a feed card's banner is ever rendered, at 2x, for hosts that
  *  can resize on request. */
 const BANNER_SRC_WIDTH = 720;
 
 /**
- * The gathering's cover photo, full bleed across the top of the card. A
- * landscape cover fills the 160px banner. A poster (portrait or near-square)
- * shows whole over its blurred backdrop, and once the file measures as one
- * the banner grows from 160px to 280px so the poster stays readable; a poster
- * already in the browser's cache opens at the taller height.
+ * The event's cover photo, full bleed across the top of the card. A
+ * landscape cover fills a 2:1 banner, so a flyer keeps its text on a wide
+ * card. A poster (portrait or near-square) shows whole over its blurred
+ * backdrop, and once the file measures as one the banner grows to the poster
+ * height so it stays readable; a poster already in the browser's cache opens
+ * at the taller height.
  */
 function GatheringBanner({ src }: { src: string }) {
   const [posterSrc, setPosterSrc] = useState<string | null>(null);
   const isPoster = posterSrc === src;
   return (
-    <div className={styles.gatheringBanner}>
+    <div
+      className={[
+        styles.gatheringBanner,
+        isPoster && styles.gatheringBannerPoster,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <PosterAwareImageSlot
         src={src}
         /* Decorative: the title below names the event, so an alt would
            only repeat it to a screen reader. */
         alt=""
         width="100%"
-        height={isPoster ? POSTER_BANNER_HEIGHT : BANNER_HEIGHT}
+        height={BANNER_HEIGHT}
         srcSize={BANNER_SRC_WIDTH}
         radius={0}
         className={styles.gatheringBannerImage}
@@ -84,7 +89,7 @@ function GatheringBanner({ src }: { src: string }) {
  * `GatheringResponse.host`). The capacity meter, date block, and tag row are
  * demo-only enrichment the aggregate doesn't carry, so a live item renders a
  * plainer card (eyebrow + relative time, host avatar, title, blurb, a single
- * "Details" action) rather than guessing at them. Either branch leads with the
+ * "See event" link) rather than guessing at them. Either branch leads with the
  * cover photo as a full-bleed banner when there is one.
  *
  * When the live item carries `startsAt`, the card shows when the event
@@ -141,11 +146,14 @@ export function GatheringCard({ item }: { item?: FeedItem } = {}) {
         />
         <FeedQuote className={styles.quoteAsTyped}>{item.summary}</FeedQuote>
         <FeedReasonLine reason={item.reason} subject={item.reasonSubject} />
+        {/* A live item carries no RSVP, so the card ends on a plain link to
+            the event: coral primary buttons are kept for RSVP actions. */}
         <FeedActions
-          primary={
-            <Button variant="primary" size="sm" to={item.link}>
-              {t("feed:action.details")}
-            </Button>
+          primary={null}
+          link={
+            <FeedActionLink to={item.link}>
+              {t("feed:action.seeEvent")}
+            </FeedActionLink>
           }
         />
       </FeedCardShell>
@@ -154,6 +162,18 @@ export function GatheringCard({ item }: { item?: FeedItem } = {}) {
 
   const spots = Math.max(0, g.capacity - g.going);
   const to = gatheringPath(g.slug);
+  // The venue's access notes are tags. Who is going is social proof, so it
+  // reads as a line of its own beside the attendance meter.
+  const accessTags = g.accessTagKeys.map((labelKey) => ({
+    label: t(labelKey),
+  }));
+  const goingLines = g.goingMemberNames.map((memberName) =>
+    t("feed:card.gathering.memberGoing", { name: memberName }),
+  );
+  const priceLabel =
+    g.price.kind === "free"
+      ? t("feed:card.gathering.free")
+      : fmt.currency(g.price.amountInEuros);
   return (
     <FeedCardShell accent="ink">
       <GatheringBanner src={g.coverImageUrl} />
@@ -161,7 +181,7 @@ export function GatheringCard({ item }: { item?: FeedItem } = {}) {
       <FeedIdentity
         lead={<FeedDateBlock day={g.day} month={g.month} />}
         name={g.title}
-        meta={`${g.venue} · ${g.host}`}
+        meta={<FeedMetaSegments segments={[g.venue, g.host]} />}
       />
       <FeedQuote className={styles.quoteAsTyped}>{g.quote}</FeedQuote>
       <FeedMeter
@@ -171,9 +191,14 @@ export function GatheringCard({ item }: { item?: FeedItem } = {}) {
             ? t("feed:gathering.spots", { going: g.going, spots })
             : t("feed:gathering.full", { going: g.going })
         }
-        trailing={g.price}
+        trailing={priceLabel}
       />
-      <FeedTagRow tags={g.tags} />
+      {goingLines.map((goingLine) => (
+        <FeedStat key={goingLine} icon={<FiUsers aria-hidden />}>
+          {goingLine}
+        </FeedStat>
+      ))}
+      <FeedTagRow tags={accessTags} />
       <FeedActions
         primary={
           <Button variant="primary" size="sm" to={to}>

@@ -350,8 +350,9 @@ export interface UpdatePostDto {
 // ── Raw calls (one per endpoint) ─────────────────────────────────────────────
 
 export interface CommunitiesQuery {
-  /** `discover` (default) or `mine`. */
-  filter?: "discover" | "mine";
+  /** `discover` (default), `mine` (the viewer's own communities) or
+   *  `not_joined` (everything the viewer can see and has not joined). */
+  filter?: "discover" | "mine" | "not_joined";
   type?: CommunityType;
   access?: AccessTier;
   page?: number;

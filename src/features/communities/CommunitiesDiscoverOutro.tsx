@@ -4,10 +4,9 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import styles from "./CommunitiesPage.module.css";
 
-/** The plum-panel CTA below the Discover grid, nudging anyone who didn't find
- *  their people toward starting a community. Split out of `CommunitiesDiscover`
- *  purely to keep that component under the repo's 200-line cap — it's static,
- *  so it takes no props. */
+/** The plum-panel CTA that closes `/communities`, nudging anyone who didn't
+ *  find their people toward starting a community. Static, so it takes no
+ *  props. */
 export function CommunitiesDiscoverOutro() {
   const { t } = useTranslation();
 

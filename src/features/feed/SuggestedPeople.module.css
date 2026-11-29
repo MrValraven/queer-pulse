@@ -1,6 +1,6 @@
-/* People you might know (SOC-05). A quiet band above the feed, not a
-   billboard: it sits on cream like the page, uses paper only for the cards,
-   and never competes with the feed itself. */
+/* People you might know (SOC-05). A quiet band above the feed: it sits on
+   cream like the page, uses paper only for the cards, and never competes
+   with the feed itself. */
 
 .strip {
   border: 1px solid rgba(var(--line-rgb), 0.09);
@@ -39,33 +39,13 @@
   color: var(--ink-60);
 }
 
-/* Pushes the header's hide control to the far edge without a second wrapper. */
-.hide {
-  margin-left: auto;
-}
-
-.hide,
-.dismiss {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink-40);
-  cursor: pointer;
-  transition: background 0.18s var(--ease);
-}
-
-.hide:hover,
-.dismiss:hover,
-.hide:focus-visible,
-.dismiss:focus-visible {
-  background: rgba(var(--plum-rgb), 0.08);
-  color: var(--ink);
+/* The header's hide control and each card's dismiss are IconButtons: the full
+   44px target, the quiet ink wash on hover and the shared focus ring. The
+   hide control is pulled into the head's corner by the slack between its
+   44px box and its 16px glyph, so the glyph lines up with the strip's
+   padding edge. */
+button.hide {
+  margin: -12px -12px -12px auto;
 }
 
 .grid {
@@ -92,13 +72,16 @@
   border-radius: var(--radius-16);
 }
 
-/* The dismiss control overlaps the card's top-right corner. It is a sibling of
-   the profile link, never a child of it: a button inside a router link is
-   banned in this codebase. */
-.dismiss {
+/* The dismiss control sits in the card's top-right corner, clear of the
+   avatar: a 44px box 2px in from the corner ends where a 56px avatar centred
+   in a 148px card begins, and no card is narrower than 150px (the scroller's
+   floor below, and the four-up grid only above a 640px strip). It is a
+   sibling of the profile link, never a child of it: a button inside a router
+   link is banned in this codebase. */
+button.dismiss {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 2px;
+  right: 2px;
 }
 
 .identity {
@@ -110,10 +93,18 @@
   text-decoration: none;
 }
 
+/* Two lines at most, so one long name cannot push its own button below
+   the others in the row. */
 .name {
   font-weight: 600;
   font-size: var(--text-14);
   line-height: 1.3;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .tagline {
@@ -134,61 +125,99 @@
 }
 
 /* The whole point of the card: it says why. Kept visually distinct from the
-   tagline so the two are never mistaken for each other. */
+   tagline so the two are never mistaken for each other. --accent-text is the
+   deeper coral that holds contrast at this size on paper, and flips to
+   --accent in dark mode.
+
+   Always two lines tall and never more: a one-line reason keeps the second
+   line empty and a longer one ellipsises, so every card's reason starts on
+   the same line and every button sits on the same baseline across the row.
+   The auto top margin pins the reason and the button to the bottom of a
+   card the row has stretched. */
 .reason {
   margin: auto 0 0;
+  min-height: calc(2em * 1.35);
   font-size: var(--text-12);
   line-height: 1.35;
-  color: var(--accent);
+  color: var(--accent-text);
   overflow-wrap: anywhere;
   /* Evens out a two-line reason ("You are both in / QueerPulse Social") so a
      lone word never dangles on the second line. */
   text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* The auto margin keeps "Connect" on the bottom edge when a card has no
    reason to show. With a reason, the reason's own auto margin does the
-   pushing and the button follows it at the normal gap. */
-.action {
+   pushing and the button follows it at the normal gap. Every button takes
+   the card's full width, so a row of them reads as one even line whatever
+   each label says ("Connect", "Pending", "Mensagem"). */
+button.action {
+  align-self: stretch;
   margin-top: auto;
+  padding-inline: 12px;
 }
 
-.reason + .action {
+.reason + button.action {
   margin-top: 0;
 }
 
+/* Button's ghost relies on the global ring; restated so the pill keeps its
+   radius under the ring whatever order the stylesheets load in. */
+button.action:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+  border-radius: var(--radius-pill);
+}
+
+/* A full 44px target, centred on its text. The top margin is what is left
+   of the old 14px once the taller box brings its own air above the label. */
 .browse {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 14px;
+  min-height: var(--tap-min);
+  margin-top: 4px;
   font-size: var(--text-13);
   font-weight: 600;
-  /* --text-strong, not --plum: bare plum is a fixed brand colour that does not
+  /* --text-strong: bare --plum is a fixed brand colour that does not
      flip, so this link was near-invisible on the dark page. --text-strong IS
      --plum in light mode (nothing changes there) and flips to light ink. */
   color: var(--text-strong);
   text-decoration: none;
 }
 
-.browse:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .browse:hover {
+    text-decoration: underline;
+  }
 }
 
-/* When the strip is too narrow for four readable cards (a phone, or a tablet
-   with the sidebar open) it stays a nudge. Stacking the cards down the page
-   would bury the feed under people the member never asked to see, so the grid
-   becomes one swipeable row inside the panel, sized so the edge of the next
-   card always shows, which is the affordance. The scroller stays within the
-   strip's padding, so the panel border still closes around it. */
+/* When the strip is too narrow for four readable cards (a phone, a tablet
+   column, or a tablet with the sidebar open) it stays a nudge. Stacking the
+   cards down the page would bury the feed under people the member never
+   asked to see, so the grid becomes one swipeable row. The row runs out to
+   the strip's border (the negative margin takes back the strip's 18px
+   padding and the scroller's own padding gives it back to the first card),
+   and each card is sized so a good part of the next one always shows, which
+   is the affordance. The strip is an inline-size container, so the scroller
+   never widens it or the page. */
 @container suggested-strip (max-width: 640px) {
   .grid {
     display: flex;
     grid-template-columns: none;
+    margin-inline: -18px;
+    padding-inline: 18px;
+    scroll-padding-inline: 18px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
+    scroll-snap-type: x mandatory;
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* legacy Edge */
   }
@@ -198,9 +227,11 @@
   }
 
   .card {
-    /* Clamped so a wide phone gets a wider card instead of a wider gap, and a
-       narrow one still shows the edge of the next card. */
-    flex: 0 0 clamp(140px, 46%, 180px);
+    /* A little over half the row, clamped: on a phone one card shows whole
+       with well over half of the next beside it, and a wider strip shows
+       more cards at the same size instead of wider ones. The 150px floor
+       keeps the dismiss clear of the avatar. */
+    flex: 0 0 clamp(150px, 58%, 180px);
     scroll-snap-align: start;
   }
 }

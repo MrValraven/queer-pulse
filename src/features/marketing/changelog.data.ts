@@ -63,6 +63,46 @@ export const CHANGELOG_DATA: ChangelogYear[] = [
     year: "2026",
     entries: [
       {
+        id: "feed-newest-joined-week-first",
+        category: "fix",
+        date: "29 Nov 2026",
+        ...entryKeys("feed-newest-joined-week-first"),
+        tag: { labelKey: "marketing:changelog.tag.feed", to: routes.feed },
+      },
+      {
+        id: "communities-on-one-page",
+        category: "improvement",
+        date: "29 Nov 2026",
+        ...entryKeys("communities-on-one-page"),
+        tag: {
+          labelKey: "marketing:changelog.tag.communities",
+          to: routes.communities,
+        },
+      },
+      {
+        id: "feed-cards-fit-phones-and-tablets",
+        category: "improvement",
+        date: "29 Nov 2026",
+        ...entryKeys("feed-cards-fit-phones-and-tablets"),
+        tag: { labelKey: "marketing:changelog.tag.feed", to: routes.feed },
+      },
+      {
+        id: "events-page-on-phones",
+        category: "improvement",
+        date: "29 Nov 2026",
+        ...entryKeys("events-page-on-phones"),
+        tag: {
+          labelKey: "marketing:changelog.tag.gatherings",
+          to: routes.events,
+        },
+      },
+      {
+        id: "watch-the-app-install",
+        category: "feature",
+        date: "29 Nov 2026",
+        ...entryKeys("watch-the-app-install"),
+      },
+      {
         id: "quiz-win-badges",
         category: "feature",
         date: "24 Nov 2026",

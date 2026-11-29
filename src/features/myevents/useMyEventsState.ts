@@ -44,16 +44,21 @@ export function useMyEventsState(): MyEventsValue {
   const {
     events: sourceEvents,
     loading: dataLoading,
+    hasCachedData,
     hasError,
     retry,
     isComplete,
   } = useMyEventsData();
+  // Whether the list was already cached when the dashboard mounted (coming
+  // back from Discover, say). Read once: then there is nothing to load, and
+  // the skeleton and its demo beat are skipped.
+  const [wasCachedOnMount] = useState(hasCachedData);
   const { events, setEvents, byId } = useMyEventsSync({ sourceEvents });
 
   const [pill, setPillState] = useState<Pill>("upcoming");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [pastShown, setPastShown] = useState(5);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!wasCachedOnMount);
   const loadTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const startLoad = useCallback((delay: number) => {
@@ -70,9 +75,10 @@ export function useMyEventsState(): MyEventsValue {
       setLoading(dataLoading);
       return;
     }
+    if (wasCachedOnMount) return;
     const t = setTimeout(() => setLoading(false), 600);
     return () => clearTimeout(t);
-  }, [demoMode, dataLoading]);
+  }, [demoMode, dataLoading, wasCachedOnMount]);
 
   // calendar + toolbar (state + actions live in focused sub-hooks)
   const cal = useMyEventsCalendar();

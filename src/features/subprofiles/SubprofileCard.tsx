@@ -87,7 +87,7 @@ export function SubprofileCard({
   // A Quest persona's table at a glance: format first, then up to two vibes.
   // Kept as separate segments so each one can stay `white-space: nowrap`
   // while the line as a whole wraps between them. A joined string breaks
-  // mid-word ("Beginner-/friendly") and can leave an orphaned leading
+  // mid-word ("Neighbour-/hood") and can leave an orphaned leading
   // separator on the wrapped line. `id` is the stored format/vibe value (a
   // stable React key); `label` is the translated text, which changes with
   // the active language and so can't key the list itself.

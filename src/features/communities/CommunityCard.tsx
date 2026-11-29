@@ -67,8 +67,8 @@ export function CommunityCard({
         .join(" ")}
       badge={
         /* Once you're in, the access tier has stopped being news. The badge
-           slot says so: it is the only thing that distinguishes your own
-           communities' cards on the "My communities" tab. */
+           slot says so: it is what marks your own communities' cards in
+           the directory. */
         joined ? (
           <span className={styles.inBadge}>
             <FiCheck aria-hidden /> {t("communities:card.youreIn")}

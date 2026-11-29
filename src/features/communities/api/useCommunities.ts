@@ -28,7 +28,7 @@ export interface CommunitiesResult {
   items: Community[];
   /** Server-reported total across all pages (demo: the registry length). */
   total: number;
-  /** True when another page is available (live only — always false in demo). */
+  /** True when another page is available (live only; always false in demo). */
   hasNextPage: boolean;
   /** Fetch and append the next page (no-op once `hasNextPage` is false). */
   fetchNextPage: () => void;
@@ -38,8 +38,8 @@ export interface CommunitiesResult {
   isLoading: boolean;
   /**
    * True when the list request failed. Without it an outage renders as the
-   * "no communities match" empty state, which reads as an answer rather than
-   * as a directory that never loaded (DES-22).
+   * "no communities match" empty state, which reads as an answer to a
+   * directory that never loaded (DES-22).
    */
   isError: boolean;
   /** ENG-501: the latest next-page fetch failed. react-query also sets
@@ -52,9 +52,9 @@ export interface CommunitiesResult {
    * Availability counts for the filters that carry them, read off the FIRST
    * page: every page of one filter run shares the same facets (mirrors
    * `useMembers`). `undefined` until the first page lands, and per-option
-   * `undefined` for anything the server didn't count — a chip shows no badge
-   * rather than a zero, because "not counted" and "nobody is here" are
-   * different answers and only one of them greys the chip out.
+   * `undefined` for anything the server didn't count: such a chip shows no
+   * badge, because "not counted" and "nobody is here" are different answers
+   * and only the second one greys the chip out.
    */
   facets?: CommunityBrowseFacets;
   /**
@@ -91,7 +91,7 @@ interface CommunitiesPageVM {
 /**
  * Discover-grid source, paginated. Demo mode returns the page's own static
  * `communities` registry as a single synthetic page (full fidelity for the type
- * chips + living-card stats) — `getNextPageParam` then sees loaded === total and
+ * chips + living-card stats); `getNextPageParam` then sees loaded === total and
  * yields `undefined`, so demo never shows a "Load more" and renders exactly as
  * it does today. Live mode calls GET /communities?filter=…&type=…&page= and
  * appends each page, adapting every card to the same view-model and stopping
@@ -99,9 +99,9 @@ interface CommunitiesPageVM {
  *
  * The page's category chips are a `type` query param on both paths (demo
  * filters the static registry the same way live filters server-side), so a
- * chip narrows the WHOLE result set — not just whatever page happened to be
- * loaded already (COM-3: a category with more than one page used to false-
- * negative "no communities match" past page 1). Live mode hides private
+ * chip narrows the WHOLE result set across every page (COM-3: a category
+ * with more than one page used to false-negative "no communities match" past
+ * page 1). Live mode hides private
  * communities from non-members (the API omits them from the list).
  */
 export function useCommunities(
@@ -111,41 +111,55 @@ export function useCommunities(
   const { enabled = true, shouldKeepPreviousResults = false } = options;
   const { demoMode } = useDemoMode();
   // `language` sits in the key because `cardDtoToCommunity` resolves catalog
-  // keys ("48 members" / "Members only") — a language switch has to re-map the
-  // already-fetched DTOs, not just re-render stale English strings.
+  // keys ("48 members" / "Members only"): a language switch has to re-map the
+  // already-fetched DTOs as well as re-render.
   const { t, language } = useTranslation();
   const { memberships } = useCommunityMembership();
   // The whole demo directory: the static registry plus anything founded this
   // session, with session edits applied. `[]` in live mode by construction.
   const demoDirectory = useAllCommunities();
   const isMineScope = params.filter === "mine";
+  const isNotJoinedScope = params.filter === "not_joined";
   // `filter=mine` is a server-side inner join on the viewer's own membership
-  // (communities.service.ts). Demo mode has no server, so the session
-  // membership store narrows the list here instead — sourced from
-  // `useAllCommunities` rather than the static registry so a community you
-  // founded this session appears in your own list too, the way it already
-  // does in the hub sidebar. Every other scope keeps reading the registry
-  // exactly as before.
-  const demoSource = useMemo(
-    () =>
-      demoMode && isMineScope
-        ? demoDirectory.filter(
-            (community) =>
-              community.slug != null && memberships[community.slug],
-          )
-        : communities.map((community) => localizeDemoCommunity(community, t)),
-    [demoMode, isMineScope, demoDirectory, memberships, t],
-  );
+  // and `filter=not_joined` its complement (communities.service.ts). Demo
+  // mode has no server, so the session membership store narrows the list
+  // here. "mine" reads `useAllCommunities`, so a community founded this
+  // session appears in your own list too. The unfiltered directory and
+  // "not_joined" read the same registry, and both hide private communities
+  // the viewer is not on, which live mode never lists to a non-member.
+  // "not_joined" also drops your memberships. The facet counts below are
+  // computed over this same pool, so a badge never counts a community the
+  // grid would not show.
+  const demoSource = useMemo(() => {
+    if (demoMode && isMineScope)
+      return demoDirectory.filter(
+        (community) => community.slug != null && memberships[community.slug],
+      );
+    const registry = communities.map((community) =>
+      localizeDemoCommunity(community, t),
+    );
+    if (!demoMode) return registry;
+    const isViewerMember = (community: Community) =>
+      community.slug != null && Boolean(memberships[community.slug]);
+    const isPrivate = (community: Community) =>
+      Boolean(community.privateBadge) || community.accessTier === "private";
+    if (isNotJoinedScope)
+      return registry.filter(
+        (community) => !isViewerMember(community) && !isPrivate(community),
+      );
+    return registry.filter(
+      (community) => !isPrivate(community) || isViewerMember(community),
+    );
+  }, [demoMode, isMineScope, isNotJoinedScope, demoDirectory, memberships, t]);
   // The narrowed list's identity, for the query key: joining, leaving,
   // founding or renaming a community in demo mode all have to re-derive the
-  // cached page, and none of them touches `params`. `null` for every other
-  // scope, so no existing caller's key changes shape.
-  const demoSourceKey =
-    demoMode && isMineScope
-      ? demoSource
-          .map((community) => `${community.slug}:${community.name}`)
-          .join(",")
-      : null;
+  // cached page, and none of them touches `params`. `null` outside demo mode,
+  // where the server owns the list.
+  const demoSourceKey = demoMode
+    ? demoSource
+        .map((community) => `${community.slug}:${community.name}`)
+        .join(",")
+    : null;
   const query = useInfiniteQuery<CommunitiesPageVM>({
     queryKey: ["communities", demoMode, params, language, demoSourceKey],
     // Callers may gate this fetch off when its result isn't consumed (e.g. a
@@ -157,7 +171,7 @@ export function useCommunities(
     // key that would otherwise drop the whole grid to `isLoading` and flash six
     // skeletons over rows that are mostly about to come back. Holding the
     // previous run on screen until the new first page lands makes a re-sort a
-    // swap rather than a blank (`useMembers` does the same for the member
+    // straight swap with no blank (`useMembers` does the same for the member
     // directory). The other nine call sites pass fixed params, so their loading
     // semantics stay exactly as they were.
     placeholderData: shouldKeepPreviousResults ? keepPreviousData : undefined,
@@ -166,7 +180,7 @@ export function useCommunities(
       if (demoMode) {
         // Mirror the live endpoint's accent-folded name/tagline search client-side
         // (the mock registry has no separate "purpose" field). Demo has no
-        // pagination, so a fresh search always yields its own single page —
+        // pagination, so a fresh search always yields its own single page:
         // there's nothing to reset.
         const needle = foldForSearch(params.q?.trim() ?? "");
         const searched = needle
@@ -176,7 +190,7 @@ export function useCommunities(
               ).includes(needle),
             )
           : demoSource;
-        // Mirror the live endpoint's `type=` filter (COM-3) — applied
+        // Mirror the live endpoint's `type=` filter (COM-3): applied
         // server-side there, applied here over the same static registry so
         // demo behaviour stays byte-for-byte identical to live.
         const typeMatched = params.type
@@ -200,7 +214,7 @@ export function useCommunities(
             )
           : accessMatched;
         // Mirror the live endpoint's `tags=` filter (used by the Discover
-        // page's tags filter) — a community matches if it carries ANY of the
+        // page's tags filter): a community matches if it carries ANY of the
         // selected tag ids, same OR-within/AND-across-filters semantics as
         // every other facet on this page.
         const matchesTags = (community: Community) =>
@@ -227,11 +241,11 @@ export function useCommunities(
                 )
               : matches;
         // Mirror the live endpoint's `facets.tags`: counted over the same set
-        // MINUS this filter's own predicate (`busyMatched`, not `matches`),
+        // MINUS this filter's own predicate (so `busyMatched` is the base),
         // because a tag's badge answers "how many if I picked this one" and
         // its own filter would have already excluded every other tag's rows.
         // Every curated id is present, zeros included, exactly as the server
-        // returns them — a tag nobody carries is a real answer, not a gap.
+        // returns them: a tag nobody carries is a real answer of zero.
         const tagCounts: Record<string, number> = Object.fromEntries(
           COMMUNITY_TAGS.map((tag) => [tag.id, 0]),
         );
@@ -244,11 +258,10 @@ export function useCommunities(
           }
         }
         // Mirror the live endpoint's two toggle facets. Same rule as the tag
-        // counts, applied to a pair rather than a vocabulary: each is counted
-        // with its OWN predicate lifted and the other one still applied, so a
-        // toggle that is already on reports how many are there rather than
-        // reading back its own result set. The base is every other filter —
-        // search, category and tags — with NEITHER toggle applied, which is
+        // counts, applied to a pair of toggles: each is counted with its OWN
+        // predicate lifted and the other one still applied, so a toggle that
+        // is already on reports how many are there. The base is every other
+        // filter (search, category and tags) with NEITHER toggle applied, which is
         // what the server's `browseBaseQuery(query, 'toggles')` builds.
         const toggleFacetBase = typeMatched.filter(matchesTags);
         const isOpenToAll = (community: Community) =>

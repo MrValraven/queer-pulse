@@ -1,4 +1,12 @@
 import { useSyncExternalStore } from "react";
+import { startInstallTracking } from "./installProgressStore";
+
+// The install progress store lives beside this file (it grew past what fits
+// here) and is re-exported so every install caller keeps one import path.
+export {
+  useInstallProgress,
+  type InstallProgressStatus,
+} from "./installProgressStore";
 
 /**
  * Chrome's non-standard install event. Not in lib.dom, so it is declared here
@@ -113,6 +121,12 @@ export async function requestInstall(): Promise<InstallOutcome> {
   try {
     await capturedEvent.prompt();
     const { outcome } = await capturedEvent.userChoice;
+    // The browser builds the app in the background after the accept, and on
+    // Android `appinstalled` fires before that work is done, so the progress
+    // screen starts here for every caller and watches for the real finish.
+    if (outcome === "accepted") {
+      startInstallTracking({ isDesktop: detectPlatform() === "desktop" });
+    }
     return outcome;
   } catch {
     return "failed";

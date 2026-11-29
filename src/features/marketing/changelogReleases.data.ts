@@ -15,6 +15,9 @@ export const CHANGELOG_RELEASE_NOTES: Record<
   string,
   { highlights: string[]; pushes?: number }
 > = {
+  "29 Nov 2026": {
+    highlights: ["watch-the-app-install", "events-page-on-phones"],
+  },
   "24 Nov 2026": {
     highlights: [
       "pulse-live-tv-pairing",

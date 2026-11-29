@@ -1,8 +1,11 @@
 .shell {
+  /* The shell's inner padding, read by every full-bleed child (the event
+     cover banner) so the two never drift apart. */
+  --fc-pad: 18px;
   background: var(--paper);
   border: 1px solid rgba(var(--line-rgb), 0.09);
   border-radius: var(--radius-18);
-  padding: 18px;
+  padding: var(--fc-pad);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -16,32 +19,66 @@
     box-shadow: var(--shadow-lift);
   }
 }
+/* Up to the feed's single-layout cutover a card is a phone column (about
+   340px) or one of two tablet columns (about 349px), so 16px gives the
+   content back the width it needs to keep each row on one line. */
+@media (--wide) {
+  .shell {
+    --fc-pad: 16px;
+  }
+}
+/* Vertical rhythm: the eyebrow reads as the identity's label, so it sits
+   closer to it than the shell's 12px gap. */
+.head + .identity,
+.postHeadRow + .identity {
+  margin-block-start: -4px;
+}
 
-/* ── Head: eyebrow + timestamp ── */
+/* ── Head: eyebrow + timestamp ──
+   One row. The timestamp keeps its natural width and never wraps; the
+   eyebrow takes what is left and stays on one line wherever it fits. On a
+   narrow card a long eyebrow breaks into two balanced lines, with the dot
+   and the timestamp both on the first: the row aligns on the eyebrow's
+   first baseline. */
 .head {
   display: flex;
-  align-items: center;
+  align-items: first baseline;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
   gap: 7px;
+  min-width: 0;
   font-size: var(--text-11-5);
   font-weight: 700;
+  line-height: 1.35;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--fc-accent-ink);
 }
+/* Baseline-aligned, so the eyebrow's own baseline is its text's first line
+   (the dot alone would give it a synthesized one). */
+.eyebrowText {
+  align-self: baseline;
+  min-width: 0;
+  text-wrap: balance;
+}
 .dot {
+  flex: none;
   width: 7px;
   height: 7px;
+  margin-block-start: calc((1lh - 7px) / 2);
   border-radius: 50%;
   background: var(--fc-accent);
 }
 .time {
+  flex: none;
+  white-space: nowrap;
   font-size: var(--text-12-5);
+  line-height: 1.35;
   color: var(--ink-40);
 }
 
@@ -84,6 +121,7 @@
   font-size: var(--text-18);
   color: var(--ink);
   line-height: 1.2;
+  text-wrap: balance;
 }
 .meta {
   margin-top: 2px;
@@ -130,6 +168,7 @@
   font-size: var(--text-16);
   line-height: 1.45;
   color: var(--ink);
+  text-wrap: pretty;
 }
 /* A gathering's description, shown as the host typed it: their line breaks
    and spacing stay, same as on the gathering page. */
@@ -207,11 +246,13 @@
   gap: 2px;
 }
 
-/* ── Divider + actions ── */
+/* ── Divider + actions ──
+   The divider sits a little further from the body than from the actions, so
+   the action row reads as the card's footer. */
 .divider {
   height: 1px;
   background: rgba(var(--line-rgb), 0.09);
-  margin-block: 2px;
+  margin-block: 4px 0;
 }
 .actions {
   display: flex;
@@ -225,10 +266,26 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+/* A footer with only a link (the live event card) has no buttons, so the
+   empty group leaves no gap in front of the link. */
+.actionButtons:empty {
+  display: none;
+}
+/* When the row is too narrow for the buttons and the link together, the
+   link drops to its own line and keeps to the right edge, so the buttons
+   are never squashed. */
+.actionsLink {
+  margin-inline-start: auto;
+}
+/* A 44px target at every size. The negative block margins hand the extra
+   height back, so the link takes only its line's height in the row and a
+   row holding just the link is no taller than the text. */
 .textLink {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 44px;
+  margin-block: calc((1lh - 44px) / 2);
   font-size: var(--text-14);
   font-weight: 600;
   color: var(--fc-accent-ink);
@@ -240,14 +297,157 @@
   }
 }
 
+/* ── Action bar (FeedActions variant "bar") ──
+   The post and thread cards' one footer row: quiet icon + label actions on
+   the left, the trailing text link on the right, and anything `below` (the
+   inline reply composer) at full width underneath. The bar is its own size
+   container, so the labels collapse to icon + count by the width the bar
+   really has, whatever column the card sits in. */
+.actionBar {
+  container-type: inline-size;
+}
+.actionBarRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+/* The first action's padding reaches back into the shell's padding, so its
+   icon lines up with the text above it. */
+.actionBarButtons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-inline-start: -10px;
+}
+.actionBarButtons:empty {
+  display: none;
+}
+/* The hub card's read-only count has no button padding, so it puts back
+   the space the group's negative margin took. */
+.actionBarButtons > .reactionHint {
+  padding-inline-start: 10px;
+}
+.actionBarLink {
+  margin-inline-start: auto;
+}
+/* The bar row is already 44px tall for its actions, so the link keeps its
+   full height there and centres on the row as before. */
+.actionBarLink .textLink {
+  margin-block: 0;
+}
+/* A quiet button with no wash at rest: the icon and label carry it, and the
+   variant's own hover and active washes still apply on top. Its 36px face
+   keeps the variant's 44px hit area. */
+.actionBarButtons .barAction {
+  min-width: 44px;
+  justify-content: center;
+  background: transparent;
+  color: var(--ink-60);
+  padding-inline: 10px;
+  gap: 6px;
+  font-size: var(--text-13-5);
+}
+.actionBarButtons .barAction svg {
+  flex: none;
+  font-size: var(--text-16);
+  transition:
+    fill var(--dur-base) var(--ease),
+    color var(--dur-base) var(--ease);
+}
+@media (hover: hover) {
+  .actionBarButtons .barAction:hover:not(:disabled) {
+    color: var(--ink);
+  }
+}
+/* Pressed: the heart fills in the accent and the count takes the AA-safe
+   coral text token, so a reacted card reads differently at a glance. */
+.actionBarButtons .barAction[aria-pressed="true"] {
+  color: var(--accent-text);
+}
+.actionBarButtons .barAction[aria-pressed="true"] svg {
+  fill: var(--accent);
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .actionBarButtons .barAction svg {
+    transition: none;
+  }
+}
+/* The words of an action label ("Count me in · ", "Reply · "). Hidden by
+   width only: every bar action carries its full name in `aria-label`. The
+   reaction collapses first, then the reply. */
+@container (max-width: 460px) {
+  .barActionReaction .barWords {
+    display: none;
+  }
+}
+@container (max-width: 340px) {
+  .barWords {
+    display: none;
+  }
+}
+
+/* ── Meta segments ("a · b · c") ──
+   Each segment is one piece that wraps only when it alone is wider than the
+   line, so a meta line breaks between segments and never inside one. Every
+   segment carries its dot in front, in a --fc-dot-width box. The list starts
+   that far left of the text column, so whichever segment opens a line has
+   its dot in that strip, and the clip-path hides the strip: no line ever
+   starts or ends on a dot. The clip stops short of the box's inner edge and
+   reaches past the other three edges, so a focused link segment keeps its
+   whole ring. It clips with clip-path: overflow would cut the ring off at
+   the line box, and Safari has no overflow-clip-margin. */
+.metaSegments {
+  --fc-dot-width: 0.9em;
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-inline-start: calc(-1 * var(--fc-dot-width));
+  clip-path: inset(-0.5em -0.5em -0.5em calc(var(--fc-dot-width) * 0.6));
+}
+.metaSegment {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+/* The fallback first, for a browser that drops alt text: the second line
+   keeps the dot silent where it is understood. */
+.metaSegment::before {
+  content: "·";
+  content: "·" / "";
+  flex: none;
+  width: var(--fc-dot-width);
+  text-align: center;
+}
+/* Its own box, so a segment that wraps keeps its later lines in line with
+   its first, after the dot. */
+.metaSegmentText {
+  min-width: 0;
+}
+/* The ring sits 1px off a link segment so it clears the clipped strip. */
+.metaSegments .metaSegment :focus-visible {
+  outline-offset: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shell {
     transition: none;
   }
 }
 
-/* ── Compact community post: eyebrow row + moderation menu ── */
+/* ── Compact community post: eyebrow row + moderation menu ──
+   The menu trigger keeps its 44px target, and the negative block margins
+   hand the extra height back so the row is only as tall as the eyebrow. The
+   inline end margin lets the target reach into the shell's padding, which
+   leaves the eyebrow more of the row. */
+/* Top-aligned, so when a long eyebrow wraps the menu stays on its first
+   line: the top margin centres the 44px trigger on that line
+   (--fc-head-line, the timestamp's line, the head's tallest). The trigger's
+   wrapper is a flex box so its height is exactly the button's. */
 .postHeadRow {
+  --fc-head-line: calc(var(--text-12-5) * 1.35);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -255,24 +455,41 @@
 }
 .postHeadRow > *:first-child {
   flex: 1;
+  min-width: 0;
 }
+.postHeadRow > *:not(:first-child) {
+  display: flex;
+  margin-block: calc((var(--fc-head-line) - 44px) / 2) -12px;
+  margin-inline-end: -10px;
+}
+/* The hub card's read-only count. It is no control, so it is drawn smaller
+   and quieter than the bar's tappable heart: a 12px outline heart in the
+   faint ink and the count at caption size, with no button padding. */
 .reactionHint {
-  font-size: var(--text-13-5);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-caption);
   color: var(--ink-60);
   align-self: center;
+}
+.reactionHint svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--ink-40);
 }
 
 /* ── Inline card actions (SOC-04) ─────────────────────────────────────────
    The reaction/reply row that turns a read-only card into one a member can
    act on without leaving the feed. */
 .inlineComposer {
-  /* Sits in the wrapping `.actionButtons` row, so it claims a full line of
-     its own beneath the react/reply buttons. */
-  flex: 1 0 100%;
+  /* Opens beneath the action bar at the card's full width. The gap above it
+     is padding, so the Collapse around it measures the gap too. */
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 10px;
+  padding-top: 10px;
 }
 .inlineComposerField {
   width: 100%;
@@ -284,7 +501,8 @@
   background: var(--paper);
   color: var(--ink);
   font: inherit;
-  font-size: var(--text-14-5);
+  /* 16px or iOS Safari zooms the page when the field takes focus. */
+  font-size: var(--text-16);
 }
 
 .inlineComposerField:focus-visible {
@@ -315,6 +533,11 @@
    hairline the card shell uses, which keeps a pale photograph from bleeding
    into the paper it sits on. */
 .articleArt {
+  /* Its own size container, so the slot's height (--fc-art-height) follows
+     the strip's real width: 2:1, up to 260px on a wide card. The box is sized
+     before the file arrives, so the masonry measures a stable card. */
+  --fc-art-height: min(260px, 50cqi);
+  container-type: inline-size;
   overflow: hidden;
   border-radius: var(--radius-12);
   border: 1px solid rgba(var(--line-rgb), 0.09);
@@ -322,12 +545,18 @@
 
 /* ── Gathering cover banner ──────────────────────────────────────────────
    The gathering's cover photo, edge to edge across the top of the card. The
-   negative margins cancel the shell's 18px padding on the top and both sides,
-   and the top corners take the shell's inner radius (its outer radius less
-   the 1px border) so the photo follows the curve with no gap or overhang. The
-   shell's 12px gap still spaces it from the eyebrow below. */
+   negative margins cancel the shell's padding (`--fc-pad`) on the top and
+   both sides, and the top corners take the shell's inner radius (its outer
+   radius less the 1px border) so the photo follows the curve with no gap or
+   overhang. The shell's 12px gap still spaces it from the eyebrow below. */
 .gatheringBanner {
-  margin: -18px -18px 0;
+  /* Its own size container, so the slot's height follows the banner's real
+     width: a landscape cover takes 2:1 (up to 260px), and a poster takes 0.8
+     of the width (up to 280px). Both are lengths, so the growth between them
+     still animates, and the box is sized before the file arrives. */
+  --fc-banner-height: min(260px, 50cqi);
+  container-type: inline-size;
+  margin: calc(-1 * var(--fc-pad)) calc(-1 * var(--fc-pad)) 0;
   overflow: hidden;
   border-radius: calc(var(--radius-18) - var(--radius-1))
     calc(var(--radius-18) - var(--radius-1)) 0 0;
@@ -337,9 +566,12 @@
 .gatheringBanner .gatheringBannerImage {
   border: 0;
 }
-/* Its height rides inline on the slot; this animates the banner growing from
-   160px to the poster height when the cover measures as a poster after the
-   banner box was reserved. */
+.gatheringBannerPoster {
+  --fc-banner-height: min(280px, 80cqi);
+}
+/* Its height rides inline on the slot as var(--fc-banner-height); this
+   animates the banner growing to the poster height when the cover measures
+   as a poster after the banner box was reserved. */
 .gatheringBannerImage {
   transition-property: height;
   transition-duration: var(--dur-slow);
@@ -437,7 +669,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .warningReveal:hover {
-    color: var(--accent-ink);
+    color: var(--accent-text);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -470,6 +702,12 @@
   flex: none;
   width: 11px;
   height: 11px;
+}
+/* Dark mode: --violet over its own 12% wash measures 4.09:1 at this size, so
+   the label lifts a fifth of the way to --ink, the light ink of dark mode
+   (about 5.2:1). --cream turns near-black in dark mode, so it cannot lift it. */
+:global([data-theme="dark"]) .warningPill {
+  color: color-mix(in srgb, var(--violet) 80%, var(--ink));
 }
 
 /* ── Forum thread byline (S6) ── */

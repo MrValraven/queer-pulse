@@ -80,6 +80,47 @@ export function formatMonthYear(value: string, locale?: string): string {
   return parsed.toLocaleDateString(locale, { month: "long", year: "numeric" });
 }
 
+/** Past this many days a compact age reads as a calendar date instead. */
+const COMPACT_AGE_MAX_DAYS = 28;
+
+/**
+ * Compact age for tight card heads: "2h", "5d", "3w" (en) or "2 h", "5 dias"
+ * (pt), from `Intl.NumberFormat` narrow units so each locale owns its marks.
+ * Older than four weeks it shows a short date ("12 Oct"). Returns `""` for an
+ * unparseable value.
+ */
+export function formatRelativeCompact(
+  iso: string,
+  formatters: Formatters,
+): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const narrow = { unitDisplay: "narrow" } as const;
+  const differenceInSeconds = Math.max(
+    0,
+    Math.round((Date.now() - date.getTime()) / 1000),
+  );
+  if (differenceInSeconds < 60) {
+    return formatters.unit(differenceInSeconds, "second", narrow);
+  }
+  const differenceInMinutes = Math.round(differenceInSeconds / 60);
+  if (differenceInMinutes < 60) {
+    return formatters.unit(differenceInMinutes, "minute", narrow);
+  }
+  const differenceInHours = Math.round(differenceInMinutes / 60);
+  if (differenceInHours < 24) {
+    return formatters.unit(differenceInHours, "hour", narrow);
+  }
+  const differenceInDays = Math.round(differenceInHours / 24);
+  if (differenceInDays < 7) {
+    return formatters.unit(differenceInDays, "day", narrow);
+  }
+  if (differenceInDays <= COMPACT_AGE_MAX_DAYS) {
+    return formatters.unit(Math.round(differenceInDays / 7), "week", narrow);
+  }
+  return formatters.date(date, { day: "numeric", month: "short" });
+}
+
 /**
  * "2 hours ago" style relative label from an ISO timestamp, localized through
  * the caller's `Formatters` (backed by `Intl.RelativeTimeFormat`, so it reads

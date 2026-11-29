@@ -49,6 +49,17 @@
   gap: 42px;
   align-items: flex-start;
 }
+/* A laptop between the single-column cutover and 1200px: at 380px the
+   calendar left the agenda about 546px, which squeezed each card's body to
+   about 300px and wrapped its tools onto three rows. A narrower calendar and
+   tighter card spacing (the matching block near the end of this file) give
+   the cards back about 80px. */
+@media (min-width: 981px) and (max-width: 1199px) {
+  .ev-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 28px;
+  }
+}
 @media (max-width: 980px) {
   .ev-layout {
     grid-template-columns: 1fr;
@@ -57,6 +68,9 @@
 }
 
 /* ---------- Calendar hero ---------- */
+/* At 980px and below the List | Calendar toggle shows one of the two columns
+   at a time (see the `max-width: 980px` block near the end), so the calendar
+   keeps its source order after the list. */
 .cal-card {
   background: var(--paper);
   border: 1px solid rgba(var(--line-rgb), 0.09);
@@ -68,77 +82,12 @@
 @media (max-width: 980px) {
   .cal-card {
     position: static;
-    order: -1;
     max-width: 460px;
     width: 100%;
     margin: 0 auto 4px;
     justify-self: center;
   }
 }
-.cal-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.cal-month {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: var(--text-23);
-  color: var(--text-strong);
-  letter-spacing: -0.01em;
-}
-.cal-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.cal-today-btn {
-  font-family: var(--sans);
-  font-size: var(--text-12-5);
-  font-weight: 600;
-  color: var(--accent-ink);
-  background: rgba(var(--accent-rgb), 0.08);
-  border: none;
-  border-radius: var(--radius-pill);
-  padding: 7px 14px;
-  cursor: pointer;
-  transition: background 0.2s;
-  margin-right: 4px;
-}
-@media (hover: hover) {
-  .cal-today-btn:hover {
-    background: rgba(var(--accent-rgb), 0.16);
-  }
-}
-.cal-arrow {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(var(--line-rgb), 0.14);
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-60);
-  transition:
-    background 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-@media (hover: hover) {
-  .cal-arrow:hover {
-    border-color: var(--line-strong);
-    color: var(--text-strong);
-  }
-}
-.cal-arrow svg {
-  width: 15px;
-  height: 15px;
-}
-
 /* calendar view toggle (month/week/year) */
 .cal-views {
   display: flex;
@@ -169,73 +118,17 @@
   color: var(--text-strong);
   box-shadow: var(--shadow-card);
 }
+/* On the dark page --paper is darker than the cream-tinted track, so the
+   selected thumb read as sunken. It takes a lighter cream tint over the track
+   instead, the same lift EventsTopTabs gives its thumb. */
+:global([data-theme="dark"]) .cal-view-btn.on {
+  background: rgba(var(--line-rgb), 0.14);
+}
 
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 5px;
-}
-.cal-dow {
-  text-align: center;
-  font-size: var(--text-10-5);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-40);
-  padding: 4px 0 8px;
-}
-.cal-cell {
-  position: relative;
-  aspect-ratio: 1/1;
-  /* Touch-target floor: the square aspect-ratio gives ≥44px on typical phones,
-     but on very narrow screens (7 cols under ~320px) it would dip below the
-     touch minimum — pin a floor so day cells stay tappable. */
-  min-height: 44px;
-  border-radius: var(--radius-11);
-  border: 1px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 8px 0 0;
-  font-size: var(--text-13-5);
-  font-weight: 500;
-  color: var(--ink-60);
-  transition:
-    background 0.16s,
-    border-color 0.16s,
-    color 0.16s;
-  font-family: var(--sans);
-}
-@media (hover: hover) {
-  .cal-cell:hover:not(.blank) {
-    background: rgba(var(--line-rgb), 0.05);
-  }
-}
-/* Lead-in cells before day 1. Named `blank` because `.empty` is the dashed
-   empty-state panel below, and its padding blew the grid out of the card. */
-.cal-cell.blank {
-  cursor: default;
-  pointer-events: none;
-}
-.cal-cell.has {
-  color: var(--ink);
-  font-weight: 600;
-}
-.cal-cell.today {
-  border-color: rgba(var(--accent-rgb), 0.5);
-  color: var(--accent-ink);
-  font-weight: 700;
-}
-.cal-cell.selected {
-  background: var(--plum);
-  color: rgba(var(--cream-rgb), 1);
-  border-color: var(--line-strong);
-}
-.cal-cell.selected .cal-dots .cal-dot {
-  box-shadow: 0 0 0 1.5px var(--plum);
 }
 .cal-dots {
   display: flex;
@@ -265,21 +158,6 @@
   width: 6px;
   height: 6px;
 }
-button.cal-cell {
-  width: 100%;
-  font: inherit;
-  font-size: var(--text-13-5);
-  font-weight: 500;
-}
-button.cal-cell.has {
-  font-weight: 600;
-}
-.cal-cell:focus-visible {
-  outline: 2.5px solid var(--line-strong);
-  outline-offset: -2px;
-  z-index: 2;
-}
-
 /* week view (list of the week's days) */
 .cal-week {
   display: flex;
@@ -334,7 +212,7 @@ button.cal-cell.has {
   margin-top: 2px;
 }
 .cw-day.today .cw-num {
-  color: var(--accent-ink);
+  color: var(--accent-text);
 }
 .cw-evs {
   flex: 1;
@@ -482,7 +360,7 @@ button.cal-cell.has {
   width: 16px;
   height: 16px;
   flex: none;
-  color: var(--accent-ink);
+  color: var(--accent-text);
 }
 .cal-sub-btn .csb-t {
   display: block;
@@ -490,7 +368,7 @@ button.cal-cell.has {
 }
 .cal-sub-btn .csb-sub {
   display: block;
-  font-size: var(--text-11);
+  font-size: var(--text-12);
   font-weight: 500;
   color: var(--ink-40);
   margin-top: 1px;
@@ -522,7 +400,7 @@ button.cal-cell.has {
   pointer-events: none;
 }
 .ins-eyebrow {
-  font-size: var(--text-10-5);
+  font-size: var(--text-12);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -565,8 +443,8 @@ button.cal-cell.has {
   overflow-wrap: anywhere;
 }
 .ins-item .ins-l {
-  font-size: var(--text-11);
-  color: rgba(var(--cream-rgb), 0.55);
+  font-size: var(--text-12);
+  color: rgba(var(--cream-rgb), 0.7);
   margin-top: 2px;
 }
 .ins-empty-cta {
@@ -582,14 +460,16 @@ button.cal-cell.has {
   gap: 8px;
   flex-wrap: wrap;
 }
+/* The filter family: bucket pills and filter chips share one size, so the
+   Refine drawer reads as one set of choices. */
 .pill {
   font-family: var(--sans);
-  font-size: var(--text-13-5);
+  font-size: var(--text-13);
   font-weight: 600;
-  border: 1.5px solid rgba(var(--line-rgb), 0.14);
+  border: 1px solid rgba(var(--line-rgb), 0.14);
   background: transparent;
   border-radius: var(--radius-pill);
-  padding: 8px 17px;
+  padding: 7px 14px;
   cursor: pointer;
   color: var(--ink-60);
   transition:
@@ -612,21 +492,29 @@ button.cal-cell.has {
   color: rgba(var(--cream-rgb), 1);
   border-color: var(--line-strong);
 }
+/* The count keeps the label's own colour (a faded count read 2.75:1 on
+   paper) and stands apart by weight. */
 .pill .pc {
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   font-weight: 700;
-  opacity: 0.7;
 }
-.pill.active .pc {
-  opacity: 0.85;
+/* Dark --plum sits almost on dark --paper, so the chosen bucket read as an
+   outlined pill. On the dark page it takes a lifted cream tint, a strong
+   edge and strong type instead (the EventsTopTabs thumb pattern). */
+:global([data-theme="dark"]) .pill.active {
+  background: rgba(var(--line-rgb), 0.16);
+  border-color: var(--line-strong);
+  color: var(--text-strong);
 }
 
 /* ---------- Search + secondary filters ---------- */
 /* No flex gap here: the "Refine" panel stays mounted so it can animate shut,
    and a gap would keep reserving space around a collapsed drawer. Each row
    below carries its own top margin instead. */
+/* No top margin: the calendar card beside it starts at the same line, so
+   the search field and the card's top edge now align. */
 .ev-toolbar {
-  margin-top: 16px;
+  margin-top: 0;
 }
 /* The one row that is always on screen: the search field and the toggle that
    opens everything else. */
@@ -675,12 +563,12 @@ button.cal-cell.has {
 }
 .fchip {
   font-family: var(--sans);
-  font-size: var(--text-12-5);
+  font-size: var(--text-13);
   font-weight: 600;
   border: 1px solid rgba(var(--line-rgb), 0.14);
   background: transparent;
   border-radius: var(--radius-pill);
-  padding: 6px 13px;
+  padding: 7px 14px;
   cursor: pointer;
   color: var(--ink-60);
   transition:
@@ -697,12 +585,80 @@ button.cal-cell.has {
 .fchip.on {
   background: rgba(var(--jade-rgb), 0.12);
   border-color: rgba(var(--jade-rgb), 0.42);
-  color: var(--jade);
+  color: var(--jade-text);
 }
 .fchip .fc {
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   font-weight: 700;
-  opacity: 0.7;
+}
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+/* A facet's icon (the browse board's chips draw one too). Decorative: the
+   label names the chip. */
+.chip-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Refine, as the phone filters sheet ----------
+   Under 640px the drawer's bands open in the shared FiltersSheet. The bucket
+   pills and filter chips there take the browse board's chip (its sheet sits
+   one tab away): a 44px paper pill, the label at 500, the count a step
+   quieter, a picked one plum. The bands keep the drawer's rhythm, a hairline
+   under every band but the last. */
+.refine-sheet > * + * {
+  margin-top: 18px;
+}
+.refine-sheet > *:not(:last-child) {
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.07);
+}
+.refine-sheet .pill,
+.refine-sheet .fchip {
+  min-height: var(--tap-min);
+  padding: 0 16px;
+  gap: 8px;
+  background: var(--paper);
+  border-color: rgba(var(--line-rgb), 0.14);
+  font-size: var(--text-13-5);
+  font-weight: 500;
+}
+.refine-sheet .chip-icon {
+  width: 16px;
+  height: 16px;
+}
+.refine-sheet .pc,
+.refine-sheet .fc {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.refine-sheet .pill.active,
+.refine-sheet .fchip.on {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: rgba(var(--cream-rgb), 1);
+}
+/* Dark --plum sits almost on the dark paper, so a picked chip turns over to
+   the cream fill with plum type, as the browse sheet's does (about 14:1). */
+:global([data-theme="dark"]) .refine-sheet .pill.active,
+:global([data-theme="dark"]) .refine-sheet .fchip.on {
+  background: rgba(var(--cream-rgb), 1);
+  border-color: rgba(var(--cream-rgb), 1);
+  /* css-scale-allow: non-flipping-text. Plum type on a cream fill that is
+     light in both themes. */
+  color: var(--plum);
+}
+.refine-sheet .pill:disabled,
+.refine-sheet .fchip:disabled {
+  opacity: 0.4;
+}
+:global([data-theme="dark"]) .refine-sheet > *:not(:last-child) {
+  border-bottom-color: rgba(var(--cream-rgb), 0.08);
 }
 /* Nothing would be listed under it with the filters as they stand. Dimmed
    the way the browse sidebars dim an empty row, and its zero stays readable.
@@ -776,7 +732,7 @@ button.cal-cell.has {
   flex: 1;
 }
 .tz-note {
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   color: var(--ink-40);
   white-space: nowrap;
 }
@@ -799,11 +755,16 @@ button.cal-cell.has {
   color: var(--text-strong);
   font-weight: 700;
 }
+.dayfilter-x {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
 .dayfilter-clear {
   font-family: var(--sans);
   font-size: var(--text-12-5);
   font-weight: 600;
-  color: var(--accent-ink);
+  color: var(--accent-text);
   background: rgba(var(--accent-rgb), 0.08);
   border: none;
   border-radius: var(--radius-pill);
@@ -883,14 +844,30 @@ button.cal-cell.has {
     transform: translateY(-1px);
   }
 }
+/* The coral wash sits over the paper card, so a hosting card stands as far
+   off the page as any other (with no base it showed the page through: cream
+   in light, a darker plum than the other cards in dark). The coral edge is a
+   bar clipped by the card's own radius, where an inset shadow drew crescents
+   at the rounded corners. */
 .ev-card.hosting {
-  background: linear-gradient(
-    180deg,
-    rgba(var(--accent-rgb), 0.05),
-    rgba(var(--accent-rgb), 0.02)
-  );
+  background:
+    linear-gradient(
+      180deg,
+      rgba(var(--accent-rgb), 0.05),
+      rgba(var(--accent-rgb), 0.02)
+    ),
+    var(--paper);
   border-color: rgba(var(--accent-rgb), 0.22);
-  box-shadow: inset 3px 0 0 var(--accent);
+  overflow: hidden;
+}
+.ev-card.hosting::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  background: var(--accent);
+  pointer-events: none;
 }
 .ev-card.past {
   opacity: 0.74;
@@ -913,13 +890,6 @@ button.cal-cell.has {
   padding: 13px 16px;
   gap: 13px;
 }
-.ev-layout.compact .ev-tile {
-  width: 50px;
-  padding: 7px 0 8px;
-}
-.ev-layout.compact .ev-tile .et-day {
-  font-size: var(--text-22);
-}
 .ev-layout.compact .ev-name {
   font-size: var(--text-17);
 }
@@ -927,45 +897,15 @@ button.cal-cell.has {
   gap: 8px;
 }
 
+/* The card's date: the shared compact `EventDateStamp`, bare type on the
+   card's paper like every on-paper stamp. This only places it, a column at
+   the leading edge whose month sits level with the status pill. */
 .ev-tile {
   flex: none;
-  width: 62px;
-  text-align: center;
-  border-radius: var(--radius-13);
-  background: rgba(var(--line-rgb), 0.04);
-  padding: 10px 0 11px;
-  border: 1px solid rgba(var(--line-rgb), 0.06);
-}
-.ev-card.hosting .ev-tile {
-  background: rgba(var(--accent-rgb), 0.1);
-  border-color: rgba(var(--accent-rgb), 0.16);
-}
-.ev-tile .et-dow {
-  font-size: var(--text-11);
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--ink-40);
-}
-.ev-card.hosting .et-dow {
-  color: var(--accent-ink);
-}
-.ev-tile .et-day {
-  font-family: var(--serif);
-  font-size: var(--text-27);
-  font-weight: 400;
-  color: var(--text-strong);
-  line-height: 1;
-  margin-top: 3px;
-  letter-spacing: -0.02em;
-}
-.ev-tile .et-mon {
-  font-size: var(--text-10-5);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-40);
-  margin-top: 3px;
+  display: flex;
+  justify-content: center;
+  min-inline-size: 3rem;
+  padding-block-start: 4px;
 }
 
 /* select-mode checkbox */
@@ -1018,14 +958,16 @@ button.cal-cell.has {
   flex-wrap: wrap;
   margin-bottom: 7px;
 }
+/* The tag family: status pills, access chips, the price and urgency chips
+   share one size (12px, 4px by 10px). */
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   font-weight: 700;
   letter-spacing: 0.02em;
-  padding: 4px 11px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
 }
 .status-pill .sd {
@@ -1035,7 +977,7 @@ button.cal-cell.has {
 }
 .status-pill.going {
   background: rgba(var(--jade-rgb), 0.1);
-  color: var(--jade);
+  color: var(--jade-text);
 }
 .status-pill.going .sd {
   background: var(--jade);
@@ -1044,12 +986,16 @@ button.cal-cell.has {
   background: rgba(var(--line-rgb), 0.06);
   color: var(--text-strong);
 }
+/* currentColor, so the dot stays visible on the dark page too (plum
+   vanished there). */
 .status-pill.maybe .sd {
-  background: var(--plum);
-  opacity: 0.5;
+  background: currentColor;
+  opacity: 0.6;
 }
+/* --accent-text, so paper text clears 4.5:1 (white on --accent was 2.91:1).
+   On the dark page it resolves to --accent with dark paper text. */
 .status-pill.hosting {
-  background: var(--accent);
+  background: var(--accent-text);
   color: var(--paper);
 }
 .status-pill.hosting .sd {
@@ -1069,9 +1015,25 @@ button.cal-cell.has {
 .status-pill.missed .sd {
   background: var(--ink-40);
 }
+/* A called-off event: as quiet as a missed one, so nothing on the card reads
+   as still on. */
+.status-pill.cancelled {
+  background: rgba(var(--line-rgb), 0.07);
+  color: var(--ink-60);
+}
+.status-pill.cancelled .sd {
+  background: var(--ink-40);
+}
+/* The saved pill's bookmark, filled like the dot it stands in for. */
+.saved-icon {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  fill: currentColor;
+}
 .status-pill.saved {
   background: rgba(var(--accent-rgb), 0.08);
-  color: var(--accent-ink);
+  color: var(--accent-text);
 }
 .status-pill.pending {
   background: transparent;
@@ -1083,7 +1045,7 @@ button.cal-cell.has {
 }
 .status-pill.waitlisted {
   background: rgba(var(--accent-rgb), 0.1);
-  color: var(--accent-ink);
+  color: var(--accent-text);
 }
 .status-pill.waitlisted .sd {
   background: var(--accent);
@@ -1100,12 +1062,12 @@ button.cal-cell.has {
 
 /* urgency chip */
 .urgent {
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   font-weight: 700;
-  color: var(--accent-ink);
+  color: var(--accent-text);
   background: rgba(var(--accent-rgb), 0.12);
   border-radius: var(--radius-pill);
-  padding: 3px 10px;
+  padding: 4px 10px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1124,6 +1086,26 @@ button.cal-cell.has {
   letter-spacing: -0.01em;
   line-height: 1.2;
   margin-bottom: 5px;
+}
+/* The title is the card's link to its event page: it keeps the title's look
+   and gains an underline under a pointer and the focus ring triple. */
+.ev-name-link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-4);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ev-name-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(var(--line-rgb), 0.4);
+  }
+}
+.ev-name-link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .ev-meta {
   font-size: var(--text-13-5);
@@ -1170,7 +1152,7 @@ button.cal-cell.has {
   gap: 7px;
   font-size: var(--text-12-5);
   font-weight: 600;
-  color: var(--jade);
+  color: var(--jade-text);
   margin-top: 10px;
   cursor: pointer;
   background: none;
@@ -1182,6 +1164,10 @@ button.cal-cell.has {
   width: 13px;
   height: 13px;
   flex: none;
+}
+/* The short form inside the attendee footer, sharing its row. */
+.ev-friends.inline {
+  margin-top: 0;
 }
 @media (hover: hover) {
   .ev-friends:hover {
@@ -1257,10 +1243,16 @@ button.cal-cell.has {
   font-size: var(--text-13);
   padding: 8px 16px;
 }
+/* The card's primary buttons (Manage, RSVP, Accept) take the quiet card
+   shadow the header's Host button uses: the coloured glow bloomed into a
+   halo on the dark page, ten of them down one list. */
+.ev-actions :is(a, button) {
+  --button-glow: var(--shadow-card);
+}
 .ev-link {
   font-size: var(--text-13-5);
   font-weight: 600;
-  color: var(--accent-ink);
+  color: var(--accent-text);
   white-space: nowrap;
   transition: opacity 0.2s;
   cursor: pointer;
@@ -1293,12 +1285,12 @@ button.cal-cell.has {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   font-weight: 600;
-  color: var(--jade);
+  color: var(--jade-text);
   background: rgba(var(--jade-rgb), 0.09);
   border-radius: var(--radius-pill);
-  padding: 4px 11px;
+  padding: 4px 10px;
   transition: filter 0.18s;
   border: none;
   font-family: var(--sans);
@@ -1319,7 +1311,7 @@ button.cal-cell.has {
   }
 }
 .acc-chip.note {
-  color: var(--accent-ink);
+  color: var(--accent-text);
   background: rgba(var(--accent-rgb), 0.1);
 }
 .acc-chip.note .ad {
@@ -1330,7 +1322,8 @@ button.cal-cell.has {
   background: rgba(var(--line-rgb), 0.07);
 }
 .acc-chip.policy .ad {
-  background: var(--plum);
+  background: currentColor;
+  opacity: 0.6;
 }
 
 /* ---------- Change alert ---------- */
@@ -1344,7 +1337,7 @@ button.cal-cell.has {
   padding: 9px 13px;
   margin-top: 12px;
   font-size: var(--text-12-5);
-  color: var(--accent-ink);
+  color: var(--accent-text);
   line-height: 1.5;
 }
 .ev-alert .ai {
@@ -1393,7 +1386,7 @@ button.cal-cell.has {
 }
 .ev-edge.review {
   background: rgba(var(--accent-rgb), 0.07);
-  color: var(--accent-ink);
+  color: var(--accent-text);
 }
 .ev-edge.block {
   background: rgba(var(--line-rgb), 0.05);
@@ -1401,33 +1394,36 @@ button.cal-cell.has {
 }
 .ev-edge a {
   font-weight: 700;
-  color: var(--accent-ink);
+  color: var(--accent-text);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 /* ---------- Series line ---------- */
+/* Plain text with its icon: as a full-width grey bar it read as an input. */
 .ev-series {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: var(--text-12);
+  font-size: var(--text-12-5);
   font-weight: 600;
   color: var(--ink-60);
   margin-top: 11px;
-  background: rgba(var(--line-rgb), 0.04);
+  background: none;
   border-radius: var(--radius-pill);
-  padding: 5px 12px;
-  transition: background 0.18s;
+  padding: 0;
+  transition: color 0.18s;
   cursor: pointer;
   border: none;
   font-family: var(--sans);
+  text-align: left;
 }
 @media (hover: hover) {
   .ev-series:hover {
-    background: rgba(var(--line-rgb), 0.08);
     color: var(--text-strong);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 }
 .ev-series svg {
@@ -1471,7 +1467,7 @@ button.cal-cell.has {
   gap: 9px;
 }
 .dof-row .dof-t {
-  color: var(--accent-ink);
+  color: var(--accent-text);
   font-weight: 700;
   flex: none;
   font-variant-numeric: tabular-nums;
@@ -1501,12 +1497,12 @@ button.cal-cell.has {
 
 /* ---------- Price chip ---------- */
 .ev-price {
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   font-weight: 700;
   color: var(--text-strong);
   background: rgba(var(--line-rgb), 0.06);
   border-radius: var(--radius-pill);
-  padding: 3px 10px;
+  padding: 4px 10px;
 }
 
 /* ---------- Card tools row ---------- */
@@ -1552,14 +1548,14 @@ button.cal-cell.has {
   flex: none;
 }
 .tool-btn.on {
-  color: var(--jade);
+  color: var(--jade-text);
   border-color: rgba(var(--jade-rgb), 0.4);
   background: rgba(var(--jade-rgb), 0.08);
 }
 @media (hover: hover) {
   .tool-btn.danger:hover {
     border-color: rgba(var(--accent-rgb), 0.5);
-    color: var(--accent-ink);
+    color: var(--accent-text);
     background: rgba(var(--accent-rgb), 0.05);
   }
 }
@@ -1603,10 +1599,15 @@ button.cal-cell.has {
   text-align: left;
   transition: background 0.14s;
 }
-@media (hover: hover) {
+/* A row lights up under a mouse or for the keyboard only. A finger leaves
+   no hover behind, so the sheet never opens with a row painted as picked. */
+@media (hover: hover) and (pointer: fine) {
   .mm-item:hover {
     background: rgba(var(--line-rgb), 0.05);
   }
+}
+.mm-item:focus-visible {
+  background: rgba(var(--line-rgb), 0.05);
 }
 .mm-item svg {
   width: 15px;
@@ -1615,10 +1616,10 @@ button.cal-cell.has {
   color: var(--ink-60);
 }
 .mm-item.danger {
-  color: var(--accent-ink);
+  color: var(--accent-text);
 }
 .mm-item.danger svg {
-  color: var(--accent-ink);
+  color: var(--accent-text);
 }
 .mm-sep {
   height: 1px;
@@ -1699,42 +1700,60 @@ button.cal-cell.has {
   margin-top: 16px;
 }
 
-/* ---------- Mobile view toggle ---------- */
+/* ---------- List | Calendar switch (980px and down) ----------
+   Two icon buttons on a quiet track, drawn twice: the list view's copy ends
+   the toolbar's Refine row, the calendar view's copy sits above the calendar
+   (see MobileViewToggle). Hidden above 980px, where both columns fit. */
 .mview {
   display: none;
-  gap: 3px;
+  align-items: center;
+  gap: 0;
   background: rgba(var(--line-rgb), 0.06);
   border-radius: var(--radius-pill);
-  padding: 4px;
-  margin-bottom: 20px;
-  width: fit-content;
+  padding: 0;
 }
 .mview-btn {
-  font-family: var(--sans);
-  font-size: var(--text-13-5);
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tap-min);
+  block-size: var(--tap-min);
   border: none;
   background: transparent;
   color: var(--ink-60);
   border-radius: var(--radius-pill);
-  padding: 8px 20px;
+  padding: 0;
   cursor: pointer;
   transition:
-    background 0.18s,
-    box-shadow 0.18s,
-    color 0.18s;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+    background 0.18s var(--ease),
+    box-shadow 0.18s var(--ease),
+    color 0.18s var(--ease);
 }
 .mview-btn.on {
   background: var(--paper);
   color: var(--text-strong);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 0 1px rgba(var(--line-rgb), 0.14);
+}
+/* Dark --paper sits below the cream-tinted track, so the thumb lifts with a
+   lighter tint there (the EventsTopTabs pattern). */
+:global([data-theme="dark"]) .mview-btn.on {
+  background: rgba(var(--line-rgb), 0.16);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mview-btn:hover {
+    color: var(--text-strong);
+  }
+}
+.mview-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .mview-btn svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 /* ---------- Calendar hover-peek ---------- */
@@ -1792,9 +1811,17 @@ button.cal-cell.has {
     0 0 0 1px rgba(var(--accent-rgb), 0.3),
     0 12px 32px -16px rgba(var(--accent-rgb), 0.6);
 }
+/* The coral glow does not show on the dark page and the 0.4 border read
+   rust-brown there, so dark mode carries the cue in a stronger edge alone. */
+:global([data-theme="dark"]) .ev-card.soon {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.45);
+}
+/* Top-aligned, so when the links wrap onto a second line (a 320px phone)
+   the live dot stays beside the first line instead of floating between. */
 .soon-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
   background: rgba(var(--accent-rgb), 0.1);
   border-radius: var(--radius-11);
@@ -1802,11 +1829,12 @@ button.cal-cell.has {
   margin-bottom: 12px;
   font-size: var(--text-12-5);
   font-weight: 700;
-  color: var(--accent-ink);
+  color: var(--accent-text);
 }
 .soon-bar .live {
   width: 8px;
   height: 8px;
+  margin-top: 5px;
   border-radius: 50%;
   background: var(--accent);
   animation: soonPulse 2s var(--ease) infinite;
@@ -1832,7 +1860,7 @@ button.cal-cell.has {
   background: rgba(var(--accent-rgb), 0.5);
 }
 .soon-link {
-  color: var(--accent-ink);
+  color: var(--accent-text);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -1846,7 +1874,7 @@ button.cal-cell.has {
 
 /* ---------- Meta links (directions / join) ---------- */
 .meta-link {
-  color: var(--accent-ink);
+  color: var(--accent-text);
   font-weight: 600;
   cursor: pointer;
   border-bottom: 1px solid transparent;
@@ -1896,42 +1924,107 @@ button.cal-cell.has {
 /* The offline banner now lives in the shared `OfflineBanner` primitive
    (shared/components/ui); myevents/OfflineBanner.tsx wraps it. */
 
-/* ---------- Skeleton ---------- */
+/* ---------- Skeleton ----------
+   Drawn in the card's own shape (EventAgenda's AgendaSkeleton): a group
+   label, then cards with the date tile, the status pill, the title, the
+   meta line, the attendee row, the tools row under a hairline, and the side
+   action. On a phone the tile folds into the pill row and the side action
+   drops, as the real card does, so the list lands without a jump. */
 .sk-wrap {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
+.sk-label {
+  width: 72px;
+  height: 11px;
+  border-radius: var(--radius-pill);
+  margin: 6px 0 2px;
+}
 .sk-card {
   background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
   border-radius: var(--radius-18);
-  padding: 18px 20px;
+  padding: 20px 22px;
   display: flex;
-  gap: 18px;
+  gap: 20px;
+  align-items: flex-start;
 }
+/* The compact date stamp's footprint: a 44px column, three lines tall. */
 .sk-tile {
-  width: 62px;
-  height: 62px;
-  border-radius: var(--radius-13);
+  width: 44px;
+  height: 48px;
+  margin-top: 4px;
+  border-radius: var(--radius-10);
   flex: none;
 }
-.sk-lines {
+.sk-body {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+}
+.sk-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sk-pill {
+  width: 68px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+}
+/* The phone card's one-line date stamp (DEC 2 WED). */
+.sk-stamp {
+  display: none;
+  width: 64px;
+  height: 18px;
+  border-radius: var(--radius-7);
 }
 .sk-line {
   height: 13px;
   border-radius: var(--radius-7);
 }
-.sk-line.tall {
-  height: 18px;
-  width: 55%;
+.sk-line.title {
+  height: 20px;
+  width: 62%;
+  margin-top: 12px;
 }
-.sk-line.short {
-  width: 35%;
+.sk-line.meta {
+  width: 48%;
+  margin-top: 10px;
+}
+.sk-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.sk-avatars {
+  width: 58px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+}
+.sk-line.foot {
+  width: 38%;
+}
+.sk-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(var(--line-rgb), 0.07);
+}
+.sk-tool {
+  width: 104px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+}
+.sk-side {
+  width: 96px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  flex: none;
 }
 
 /* ---------- Modal (shared) ---------- */
@@ -2208,7 +2301,7 @@ button.cal-cell.has {
   margin-top: 1px;
 }
 .slr-arrow {
-  color: var(--accent-ink);
+  color: var(--accent-text);
   font-weight: 700;
   flex: none;
 }
@@ -2399,19 +2492,14 @@ button.cal-cell.has {
     transform: none;
   }
 }
-.ev-card.ended .ev-tile {
-  background: rgba(var(--line-rgb), 0.04);
-  border-color: rgba(var(--line-rgb), 0.06);
-}
 .ev-card.ended .ev-tile,
 .ev-card.ended .ev-badges,
 .ev-card.ended .av-stack {
   filter: grayscale(1);
 }
-.ev-card.ended .et-dow {
-  color: var(--ink-40);
-}
-.ev-card.ended .et-day,
+/* The stamp's numeral quiets with the title. Its month and weekday already
+   go grey through the filter above. */
+.ev-card.ended .ev-tile [data-part="day"],
 .ev-card.ended .ev-name,
 .ev-card.ended .ev-link {
   color: var(--ink-60);
@@ -2491,8 +2579,6 @@ button.cal-cell.has {
 .pill:focus-visible,
 .tool-btn:focus-visible,
 .fchip:focus-visible,
-.cal-arrow:focus-visible,
-.cal-today-btn:focus-visible,
 .cal-sub-btn:focus-visible,
 .dayfilter-clear:focus-visible,
 .ev-link:focus-visible,
@@ -2521,6 +2607,96 @@ button.cal-cell.has {
   outline-color: rgba(var(--cream-rgb), 1);
 }
 
+/* ---------- Select mode (every width) ----------
+   The whole card is the tap target while selecting (EventCard), so the
+   card's own actions fade back and stop taking taps: the card reads as one
+   row to pick. The fade animates both ways. A picked card carries a jade
+   ring as well as its ticked box. */
+.ev-card .card-tools,
+.ev-card .ev-side {
+  transition: opacity 0.2s var(--ease);
+}
+.ev-layout.selecting .ev-card {
+  cursor: pointer;
+}
+.ev-layout.selecting .ev-card .card-tools,
+.ev-layout.selecting .ev-card .ev-side {
+  opacity: 0.35;
+}
+.ev-layout.selecting .ev-card :is(button, a, .tool-btn) {
+  pointer-events: none;
+}
+.ev-layout.selecting .ev-card.selected {
+  border-color: var(--jade);
+  box-shadow: 0 0 0 1px var(--jade);
+}
+/* The 22px box keeps its size; its hit area grows to the 44px floor. */
+.ev-check {
+  position: relative;
+}
+.ev-check::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+/* Room under the last card for the floating bar, so the bar never covers it
+   at full scroll. The page already pads 112px below. */
+.ev-layout.selecting .agenda-col {
+  padding-bottom: var(--section-y-160);
+}
+
+/* ---------- More sheet (phone) ----------
+   The More menu's rows inside the shared bottom sheet (MoreSheet). */
+.more-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-inline: -8px;
+}
+.more-sheet .mm-item {
+  min-height: var(--tap-min);
+  font-size: var(--text-15);
+}
+
+/* ---------- Press feedback ----------
+   Every hover rule above sits behind `(hover: hover)`, so a tap used to
+   change nothing on screen. A short press state answers the finger. */
+.tool-btn:active,
+.pill:active,
+.fchip:active,
+.mm-item:active,
+.ctrl-btn:active,
+.mview-btn:active,
+.cal-sub-btn:active,
+.cal-view-btn:active {
+  background-color: rgba(var(--line-rgb), 0.08);
+  transform: scale(0.98);
+}
+.pill.active:active {
+  background-color: var(--plum);
+}
+:global([data-theme="dark"]) .pill.active:active {
+  background-color: rgba(var(--line-rgb), 0.16);
+}
+
+/* ---------- Dark elevation for floating surfaces ----------
+   On the dark page a paper menu over a paper card, and the plum bulk bar
+   over the plum page, lost their edges: the shadows do not show there. Both
+   take a lifted surface and a hairline instead. */
+:global([data-theme="dark"]) .more-menu {
+  background: color-mix(in srgb, var(--paper) 90%, rgba(var(--cream-rgb), 1));
+  border-color: rgba(var(--line-rgb), 0.16);
+}
+:global([data-theme="dark"]) .bulk-bar {
+  background: color-mix(in srgb, var(--plum) 88%, rgba(var(--cream-rgb), 1));
+  border: 1px solid rgba(var(--line-rgb), 0.18);
+}
+
+/* The calendar's past-days dot, named in the legend. */
+.cal-leg .ld.past {
+  background: rgba(var(--line-rgb), 0.28);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .empty,
   .confirm-overlay,
@@ -2540,15 +2716,35 @@ button.cal-cell.has {
   }
 }
 
-@media (max-width: 700px) {
+/* At 980px and below only one column fits, so the List | Calendar switch
+   shows one of them at a time (a tablet used to get the 970px calendar above
+   every event). Each view shows its own copy of the switch. */
+@media (max-width: 980px) {
   .mview {
-    display: flex;
+    display: inline-flex;
   }
-  .ev-layout.view-list .cal-card {
+  .ev-layout.view-list .cal-card,
+  .ev-layout.view-list .mview-calendar {
     display: none;
   }
   .ev-layout.view-cal .agenda-col {
     display: none;
+  }
+  /* The calendar view's copy lines up with the calendar card's right edge. */
+  .mview-calendar {
+    justify-self: center;
+    inline-size: 100%;
+    max-inline-size: 460px;
+    justify-content: flex-end;
+    background: none;
+    margin-bottom: -16px;
+  }
+  .mview-calendar .mview-btn:not(.on) {
+    background: rgba(var(--line-rgb), 0.06);
+  }
+  /* The list view's copy leads the display controls row on a tablet. */
+  .mview-toolbar {
+    order: -1;
   }
 }
 
@@ -2559,44 +2755,13 @@ button.cal-cell.has {
    inline stamp in the top row beside the status pills, and the body, the
    primary actions and the tools grid each use the full card width. */
 @media (--md) {
-  /* List | Calendar sits one level below the page's My events | Discover
-     switch, so it is drawn as quiet underline tabs: no track, no raised pill,
-     a hairline under the row and a coral rule under the view that is on.
-     The header's own bottom margin already spaces them from the switch. */
   .ev-page {
     padding-top: 0;
   }
-  .mview {
-    width: 100%;
-    gap: 22px;
-    padding: 0;
-    margin-bottom: var(--gap-sm);
-    background: none;
-    border-radius: 0;
-    border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
-  }
-  .mview-btn {
-    min-height: var(--tap-min);
-    padding: 0 2px;
-    margin-bottom: -1px;
-    font-size: var(--text-13);
-    border-radius: 0;
-    border-bottom: 2px solid transparent;
-    transition:
-      color 0.18s var(--ease),
-      border-color 0.18s var(--ease);
-  }
-  .mview-btn.on {
-    background: none;
-    box-shadow: none;
-    border-bottom-color: var(--accent);
-  }
-  .mview-btn:focus-visible {
-    outline-offset: -2px;
-  }
 
-  /* Toolbar: the search field on its own row, then Refine with the density
-     and Select controls on one row, then the timezone note. The two wrapper
+  /* Toolbar: the search field on its own row, then Refine with the
+     List | Calendar switch and Select on one row, then the timezone note
+     (only when the viewer's clock differs from Lisbon's). The two wrapper
      rows dissolve (display: contents) so their children share this one
      wrapping row; the drawer and the active-filter row keep full lines and
      sit between the controls and the note, so the drawer still opens right
@@ -2624,39 +2789,33 @@ button.cal-cell.has {
     min-height: var(--tap-min);
   }
   .ev-refine,
-  .ctrl-btn {
+  .ctrl-btn,
+  .mview-toolbar {
     order: 1;
     margin-top: 8px;
   }
   .ctrl-btn {
-    min-height: var(--tap-min);
     padding: 7px 14px;
+    /* Select and Done keep one width, so the switch beside it never jumps. */
+    min-width: 92px;
+    justify-content: center;
   }
-  /* Density and Select gather on the right, across from Refine. */
-  .ev-controls > .ctrl-btn:first-child {
+  /* The switch and Select gather on the right, across from Refine. */
+  .mview-toolbar {
     margin-left: auto;
+    flex: none;
   }
   .ctrl-spacer {
     display: none;
   }
-  /* The density button is icon-only here; its label stays as the name. */
-  .ctrl-btn:has(.ctrl-label) {
-    width: var(--tap-min);
-    justify-content: center;
-    padding: 0;
+  /* Density is a desktop nicety; on a phone its place goes to the
+     List | Calendar switch, which saves the row the switch used to take. */
+  .density-btn {
+    display: none;
   }
   .ctrl-btn svg {
     width: 15px;
     height: 15px;
-  }
-  .ctrl-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .tz-note {
     order: 4;
@@ -2677,10 +2836,6 @@ button.cal-cell.has {
   }
   .cal-grid {
     gap: 3px;
-  }
-  .cal-cell {
-    aspect-ratio: auto;
-    min-width: 0;
   }
   .insights {
     padding: 18px;
@@ -2729,32 +2884,24 @@ button.cal-cell.has {
   .ev-layout.selecting .ev-badges > :last-child {
     margin-right: 34px;
   }
-  /* The 22px box keeps its size; its hit area grows to the 44px floor. */
-  .ev-check::after {
-    content: "";
-    position: absolute;
-    inset: -11px;
-  }
 
-  /* The date tile, folded into one line: MON 29 JUN. */
-  .ev-tile,
-  .ev-layout.compact .ev-tile {
+  /* The date stamp folds onto the pills' line (the stamp itself goes
+     inline here: JUN 29 MON), leading them. */
+  .ev-tile {
     order: 0;
-    width: auto;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 5px;
+    flex: none;
+    min-inline-size: 0;
     margin-block: 3px;
-    padding: 4px 10px 5px;
-    border-radius: var(--radius-10);
+    margin-inline-end: 4px;
+    padding: 0;
   }
-  .ev-tile .et-day,
-  .ev-layout.compact .ev-tile .et-day {
-    font-size: var(--text-17);
-    margin-top: 0;
+  /* The group label already names the day: a card under Today drops its
+     date stamp, and one under This week drops the month. */
+  .grp-today .ev-tile {
+    display: none;
   }
-  .ev-tile .et-mon {
-    margin-top: 0;
+  .grp-week .ev-tile [data-part="month"] {
+    display: none;
   }
 
   .soon-bar {
@@ -2789,38 +2936,89 @@ button.cal-cell.has {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: var(--tap-min);
   }
 
-  /* Tools: a grid of equal buttons, two to a row while a column can hold
-     136px, else one per row (a 320px screen), so a label never breaks inside
-     a word. An odd last button keeps its half cell. */
+  /* Tools: one row of two equal tools and an icon-only More at the end. The
+     rest (Day-of details, Your details, Can't make it) move into the More
+     sheet, so a card's tools never take more than one row (they took up to
+     six stacked rows on a 320px screen). A third tool, when a card has one
+     (Switch to going), wraps under the first two. A lone tool spans both
+     columns; a lone More keeps its label. */
   .card-tools {
     order: 3;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--tap-min);
+    grid-auto-flow: row dense;
     gap: 8px;
     margin-top: 14px;
     padding-top: 14px;
   }
+  .tool-phone-menu {
+    display: none;
+  }
+  /* The two tools drop their icons here so "Add to calendar" holds one
+     line in its half of the row; the More button keeps its icon. */
+  .card-tools > :not(.tool-more) > svg {
+    display: none;
+  }
   .tool-btn {
     justify-content: center;
-    min-height: var(--tap-min);
     padding: 8px 10px;
     text-align: center;
     line-height: 1.25;
     hyphens: none;
     text-wrap: balance;
+    min-width: 0;
   }
-
-  /* Select mode: room under the last card for the floating bar, so the bar
-     never covers it at full scroll. The page already pads 112px below. */
-  .ev-layout.selecting .agenda-col {
-    padding-bottom: var(--section-y-160);
+  .tool-more {
+    grid-column: 3;
+    grid-row: 1;
+    padding: 0;
   }
+  .tool-more .tool-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .card-tools > :first-child:nth-last-child(2):not(.tool-more) {
+    grid-column: 1 / span 2;
+  }
+  .tool-more:only-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 8px 16px;
+  }
+  .tool-more:only-child .tool-label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+  }
+}
 
-  /* Tap targets. Chips and inline links keep their drawn size and get a hit
-     area grown to about the 44px floor by an invisible ::after. */
+/* ---------- Tap targets (phones, and any touch screen) ----------
+   Width alone missed touch tablets, which got desktop-sized 28px controls.
+   Buttons grow to the 44px floor; chips and inline links keep their drawn
+   size and get a hit area grown to about the 44px floor by an invisible
+   ::after. */
+@media (--md), (pointer: coarse) {
+  .ev-search,
+  .ctrl-btn,
+  .tool-btn,
+  .ev-link,
+  .mm-item,
+  .cal-view-btn {
+    min-height: var(--tap-min);
+  }
+  .ev-link {
+    display: inline-flex;
+    align-items: center;
+  }
   .pill,
   .fchip,
   .ev-friends,
@@ -2844,29 +3042,106 @@ button.cal-cell.has {
     inset: -13px -4px;
   }
   .pill::after {
-    inset: -5px 0;
+    inset: -6px 0;
   }
   .fchip::after,
-  .ev-series::after,
-  .acc-chip.clickable::after {
+  .ev-series::after {
     inset: -9px 0;
+  }
+  .acc-chip.clickable::after {
+    inset: -11px 0;
+  }
+  .ev-friends::after {
+    inset: -14px -4px;
   }
   /* The dotted rows clip at their left edge to hide a line's leading dot;
      the clip reaches far enough above and below to keep those hit areas. */
   .sep-list {
     clip-path: inset(-14px -6px -14px 13px);
   }
+}
 
-  /* Select mode's floating bar: the desktop pill squeezed its three actions
-     into a stack. Here it is a card across the gutter, the count and the
-     close control on top and the actions sharing the rows under them. The
-     `body` prefix outranks the shared bar's own placement rules. */
+/* ---------- Phone card, tightened ----------
+   The title links to the event page, so the side column's "Event details"
+   (and a host's "View listing") leave the phone card. A card whose side
+   column held nothing else (a going card with no ticket, a waitlist place)
+   loses the row, which used to be a 90px band around one lone link. The
+   gaps between the card's parts close up a step, so a going card is about a
+   fifth shorter. After the phone block above, so these win there. */
+@media (--md) {
+  .ev-card,
+  .ev-layout.compact .ev-card {
+    padding: 12px var(--wrap-px) 14px;
+  }
+  .ev-name {
+    margin-top: 6px;
+    margin-bottom: 4px;
+  }
+  .soon-bar {
+    margin-top: 8px;
+  }
+  .ev-access,
+  .ev-series {
+    margin-top: 8px;
+  }
+  .ev-alert,
+  .ev-edge,
+  .ev-conflict {
+    margin-top: 10px;
+  }
+  .ev-foot {
+    margin-top: 10px;
+  }
+  .ev-side {
+    margin-top: 12px;
+  }
+  .details-link {
+    display: none;
+  }
+  .ev-side:not(:has(.ev-actions > :not(.details-link))) {
+    display: none;
+  }
+  .card-tools {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  /* The skeleton follows the phone card: the tile folds into a date stamp
+     beside the pill, the side action drops, the tools share one row. */
+  .sk-card {
+    flex-wrap: wrap;
+    padding: 12px var(--wrap-px) 14px;
+  }
+  .sk-tile,
+  .sk-side {
+    display: none;
+  }
+  .sk-stamp {
+    display: block;
+  }
+  .sk-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--tap-min);
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .sk-tool {
+    width: auto;
+    height: var(--tap-min);
+  }
+}
+
+@media (--md) {
+  /* Select mode's floating bar: a card across the gutter in two rows, the
+     count and the close control on top and the three actions on one row
+     under them (it took three rows, about 175px). The `body` prefix
+     outranks the shared bar's own placement rules. */
   body .bulk-bar {
     width: calc(100% - 2 * var(--wrap-px));
     flex-wrap: wrap;
-    row-gap: 10px;
+    row-gap: 6px;
     border-radius: var(--radius-card);
-    padding: 12px 10px 12px 18px;
+    padding: 8px 8px 10px 18px;
   }
   body .bulk-bar > button:last-child {
     margin-left: auto;
@@ -2874,16 +3149,99 @@ button.cal-cell.has {
     min-height: var(--tap-min);
     justify-content: center;
   }
+  /* Three equal columns that may shrink below their labels' width (a
+     nowrap flex row pushed "Cancel RSVPs" 15px past a 320px screen); a label
+     that no longer fits wraps onto a second line inside its own button. */
   body .bulk-bar > div {
     order: 3;
     flex: 1 1 100%;
-    margin-inline-start: 0;
-    padding-right: 8px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-inline-start: -8px;
   }
   body .bulk-bar > div > * {
-    flex: 1 1 auto;
+    min-width: 0;
     min-height: var(--tap-min);
-    padding: 8px 14px;
-    font-size: var(--text-13-5);
+    padding: 6px 8px;
+    font-size: var(--text-13);
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+
+/* The destructive bulk action reads apart from the other two: coral on the
+   plum bar (5.3:1). */
+body .bulk-bar .bulk-danger {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.6);
+}
+
+/* The 981 to 1199px laptop range (see `.ev-layout` near the top): tighter
+   card and calendar spacing, after the base card rules so it wins. */
+@media (min-width: 981px) and (max-width: 1199px) {
+  .cal-card {
+    padding: 20px 18px 22px;
+  }
+  /* A square cell with its 44px floor needs seven 44px columns, wider than
+     this narrower card; the cells keep the 44px height and take the
+     column's width (the phone rule). */
+  .cal-grid {
+    gap: 3px;
+  }
+  .ev-card {
+    padding: 18px;
+    gap: 16px;
+  }
+}
+
+/* A tool's shorter wording waits for the narrowest phones (rule below). */
+.label-short {
+  display: none;
+}
+
+/* On a 320px phone Refine, the List | Calendar switch and Select share one
+   row once each gives up a little: Refine drops its chevron (the badge and
+   the label still say what it is), and Select keeps its word, losing only
+   the tick and some padding. After the phone block, so it wins there. */
+@media (max-width: 360px) {
+  .ev-toolbar .ev-refine {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .ev-toolbar .ev-refine > span:last-child {
+    display: none;
+  }
+  .ctrl-btn.select-btn {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+  .select-btn > svg {
+    display: none;
+  }
+  .ev-controls {
+    column-gap: 6px;
+  }
+  /* The tools grid's labels ("Add to calendar", "Invite a co-host") took
+     two lines in a 93px half row. Here each tool says it shorter ("Add
+     date", "Add co-host"; EventCardActions' ToolLabel) a step smaller, and
+     the card gives back a little side padding, so every tool holds one
+     line. */
+  .ev-card,
+  .ev-layout.compact .ev-card {
+    padding-inline: 14px;
+  }
+  .tool-btn {
+    font-size: var(--text-12);
+    padding-inline: 6px;
+  }
+  .label-full {
+    display: none;
+  }
+  .label-short {
+    display: inline;
   }
 }

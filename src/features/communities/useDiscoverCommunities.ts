@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useDebouncedValue, useSimulatedLoad } from "../../shared/hooks";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import type { Community, CommunityType } from "../homepage/data/types";
 import { useCommunities } from "./api/useCommunities";
 import { useFeaturedCommunity } from "./api/useFeaturedCommunity";
 import { useCommunitiesTagsFilter } from "./useCommunitiesTagsFilter";
 import { toDiscoverCategoryCounts } from "./discoverCategoryCounts";
-import type {
-  CommunitiesScope,
-  DiscoverSort,
+import {
+  MEMBERSHIP_API_FILTER,
+  type CommunitiesMembership,
+  type DiscoverSort,
 } from "./communitiesDiscover.data";
 
 /**
@@ -16,27 +18,27 @@ import type {
  * is layout only and stays under the repo's 200-line-per-component limit. A
  * plain hook (no JSX), so the limit doesn't apply here.
  *
- * Called ONCE per `/communities` visit, up in `CommunitiesHubPage`, because
- * the filter layout that drives it (`CommunitiesFilterLayout`: sidebar,
- * search, sort and chip row) and the cards it feeds serve both tabs, so the
- * state has to outlive a tab switch. One consequence is deliberate: a search
- * or a filter survives the My communities / Discover switch, so "nothing in
- * mine, show me everyone's" is one click with nothing to retype.
+ * Called ONCE per `/communities` visit, up in `CommunitiesHubPage`, which
+ * threads it through the filter layout (sidebar, search, sort, chips) and the
+ * grid it feeds.
  *
- * `scope` picks the pool the grid draws from. "discover" is the whole
- * directory; "mine" is the same grid, the same facets and the same cards over
- * only the communities the viewer belongs to: the `/communities?tab=mine`
- * body. Everything scope-specific funnels through the list endpoint's
- * `filter` param, so the two tabs cannot drift in behaviour.
+ * `membership` is the Membership control's pick. Every option draws the same
+ * grid, facets and cards; only the list endpoint's `filter` param changes
+ * ("joined" sends `mine`, "not-joined" sends `not_joined`, "all" sends
+ * nothing), so the three cannot drift in behaviour. Search, filters and sort
+ * stay as they are when the pick changes.
  */
 /** Everything `CommunitiesFilterLayout` and `CommunitiesGrid` need, as one
  *  object, so the hub page can thread the shared state through both without
  *  20 props at every level. */
 export type DiscoverCommunities = ReturnType<typeof useDiscoverCommunities>;
 
-export function useDiscoverCommunities(scope: CommunitiesScope = "discover") {
+export function useDiscoverCommunities(
+  membership: CommunitiesMembership = "all",
+) {
   const { demoMode } = useDemoMode();
-  const isMineScope = scope === "mine";
+  const { isMember } = useCommunityMembership();
+  const isJoinedOnly = membership === "joined";
   const [searchInput, setSearchInput] = useState("");
   // Search only fans out to the network once the member pauses typing for
   // 300ms (same debounce timing as the other list-with-search controls, e.g.
@@ -71,15 +73,15 @@ export function useDiscoverCommunities(scope: CommunitiesScope = "discover") {
     isShowingPreviousResults: isShowingStaleResults,
   } = useCommunities(
     {
-      filter: isMineScope ? "mine" : undefined,
+      filter: MEMBERSHIP_API_FILTER[membership],
       q: q || undefined,
       // Every sort the sort select offers is a server sort: "name" orders by
       // `name ASC, id ASC` and "active" by the indexed
       // `communities.active_this_week DESC` (then `created_at DESC, id ASC`), so
       // page 1 of "Most active" really is the most active overall. "Newest" is
       // the endpoint's own default order, so it travels as an omitted param:
-      // that keeps the default grid's query key identical to the unfiltered
-      // key `useCommunitiesTabCounts` already mounts, so the two share one
+      // that keeps the default grid's query key identical to the plain
+      // `useCommunities({})` key other surfaces mount, so they share one
       // cache entry and one request.
       sort: sort === "newest" ? undefined : sort,
       type: filter === "all" ? undefined : filter,
@@ -106,16 +108,22 @@ export function useDiscoverCommunities(scope: CommunitiesScope = "discover") {
   const isSimulatedLoading = useSimulatedLoad();
   const isLoading = demoMode ? isSimulatedLoading : isFetchingFirstPage;
 
-  // The featured card only makes sense against the platform's whole discover
-  // pool. Once a member is actively narrowing the list (search, category,
-  // either quick filter, tags) it drops out so it doesn't compete with what
-  // they asked for. It belongs to that scope alone: on "My communities" it
-  // would promote either a community the viewer already belongs to (a
-  // duplicate card) or one they don't (a stranger in a list of your own), so
-  // the fetch is skipped outright there.
-  const featured = useFeaturedCommunity({ enabled: !isMineScope });
+  // The featured card only makes sense against the platform's whole pool,
+  // so it shows on "all" and "not-joined" and drops out once the member
+  // narrows the list (search, category, either quick filter, tags). On
+  // "joined" it would promote either a community the viewer already belongs
+  // to (a duplicate card) or one they don't (a stranger in a list of your
+  // own), so the fetch is skipped outright there. On "not-joined" a featured
+  // community the viewer has joined steps aside too.
+  const featured = useFeaturedCommunity({ enabled: !isJoinedOnly });
+  const isFeaturedJoined = featured
+    ? demoMode
+      ? Boolean(featured.slug && isMember(featured.slug))
+      : featured.myRole != null
+    : false;
   const isShowingFeatured =
-    !isMineScope &&
+    !isJoinedOnly &&
+    !(membership === "not-joined" && isFeaturedJoined) &&
     Boolean(featured) &&
     !q &&
     filter === "all" &&
@@ -180,7 +188,7 @@ export function useDiscoverCommunities(scope: CommunitiesScope = "discover") {
 
   return {
     demoMode,
-    scope,
+    membership,
     q,
     searchInput,
     setSearchInput,

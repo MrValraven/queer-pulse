@@ -1,179 +1,88 @@
-/* Month grid + upcoming-events list, shared by CalendarGrid.tsx.
-   Split out of the old CalendarPage.module.css when the standalone
-   Calendar page was absorbed into the Events Hub (CalendarView tab). */
+/* Discover's month frame, desktop chips and upcoming-events list, used by
+   CalendarGrid.tsx. The month grid itself (header, cells, today, the picked
+   day, dots) is the shared MonthCalendar in shared/components/calendar, the
+   same one the My events calendar on this page uses. */
 
-.monthNav {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
+/* ---------- Month grid frame ---------- */
 
-.navBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25em; /* 36 / 16 */
-  height: 2.25em;
-  border: 1.5px solid rgba(var(--line-rgb), 0.16);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink-60);
-  font-size: var(--text-16);
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s;
-}
-
-/* Touch devices need a >=44px hit area (WCAG 2.5.8). The icon stays visually the
-   same size; only the tappable circle grows. Fine-pointer (desktop) keeps 36px. */
-@media (pointer: coarse) {
-  .navBtn {
-    width: 2.75em; /* 44 / 16 */
-    height: 2.75em;
-  }
-}
-
-@media (hover: hover) {
-  .navBtn:hover {
-    border-color: rgba(var(--line-rgb), 0.4);
-    color: var(--ink);
-  }
-}
-
-.monthLabel {
-  font-family: var(--serif);
-  font-size: var(--text-28);
-  font-weight: 500;
-  color: var(--text-strong);
-  letter-spacing: -0.015em;
-}
-
-/* Phone: the month label comes down to fit one line, centred between its
-   arrows, which sit at the two edges of the grid below. */
-@media (--md) {
-  .monthNav {
-    justify-content: space-between;
-    gap: var(--gap-xs);
-    margin-bottom: var(--gap-sm);
-  }
-
-  .monthLabel {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    font-size: var(--text-22);
-    text-align: center;
-  }
-}
-
+/* The shared month calendar (shared/components/calendar) draws the header,
+   cells and dots; Discover sets it on a paper panel over the cream page. */
 .grid {
+  padding: var(--gap-sm);
   background: var(--paper);
   border: 1px solid rgba(var(--line-rgb), 0.09);
   border-radius: var(--radius-card);
-  overflow: hidden;
 }
 
-.weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  background: rgba(var(--plum-rgb), 0.04);
-  border-bottom: 1px solid rgba(var(--line-rgb), 0.08);
-}
-
-.wd {
-  padding: 10px 0;
-  text-align: center;
-  font-size: var(--text-12);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-40);
-}
-
-.days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-}
-
-.day {
-  position: relative;
-  appearance: none;
-  background: transparent;
-  border: 0 solid rgba(var(--line-rgb), 0.06);
-  border-bottom-width: 1px;
-  border-right-width: 1px;
-  padding: 8px 10px;
-  min-height: 74px;
-  font-family: var(--sans);
-  text-align: left;
-  cursor: default;
-  transition: background 0.15s;
-}
-
-.day:nth-child(7n) {
-  border-right: none;
-}
-
-.empty {
-  background: rgba(var(--plum-rgb), 0.02);
-}
-
-.today {
-  background: rgba(var(--accent-rgb), 0.08);
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
-.hasEvent {
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .hasEvent:hover {
-    background: rgba(var(--plum-rgb), 0.02);
+@media (--md) {
+  .grid {
+    padding: var(--gap-xs) 3px;
   }
 }
 
-.selected {
-  background: rgba(var(--accent-rgb), 0.08);
+/* ---------- Desktop chips ---------- */
+
+/* Rendered into the shared day cells from the desktop cutover up: one line
+   per event (its dot, time and title), then "+N more". The cell's state
+   reaches here through its data attributes. */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 5px;
+  border-radius: var(--radius-6);
+  background: rgba(var(--line-rgb), 0.06);
+  font-size: var(--text-12);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+  text-align: start;
 }
 
-.dayNum {
-  margin-bottom: 6px;
-  font-size: var(--text-14);
+.chipTime {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chipTitle {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A cell too narrow for a time and a title keeps the title: it says what is
+   on, and the picked-day panel carries every start time. */
+@container (max-width: 130px) {
+  .chipTime {
+    display: none;
+  }
+}
+
+.chipMore {
+  padding-inline: 5px;
+  font-size: var(--text-12);
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.35;
+  text-align: start;
+}
+
+[data-past] .chip {
   color: var(--ink-60);
 }
 
-.today .dayNum {
-  color: var(--accent-ink);
-  font-weight: 700;
+[data-selected] .chip {
+  background: rgba(var(--cream-rgb), 0.14);
+  color: inherit;
 }
 
-.dayDots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
+[data-theme="dark"] [data-selected] .chip {
+  background: rgba(var(--cream-rgb), 0.2);
 }
 
-.dayDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-}
-
-/* "+N" overflow indicator. Desktop cells are wide enough to show every dot, so
-   this is hidden here and only revealed (with the dots capped) on narrow cells. */
-.dayMore {
-  display: none;
-  margin-top: 3px;
-  font-size: var(--text-10);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink-40);
-}
+/* ---------- Event rows ---------- */
 
 .eventList {
   display: flex;
@@ -189,9 +98,11 @@
   background: var(--paper);
   border: 1px solid rgba(var(--line-rgb), 0.09);
   border-radius: var(--radius-16);
+  cursor: pointer;
   transition:
     transform 0.3s var(--ease),
-    box-shadow 0.3s var(--ease);
+    box-shadow 0.3s var(--ease),
+    border-color 0.3s var(--ease);
 }
 
 @media (hover: hover) {
@@ -201,47 +112,56 @@
   }
 }
 
-.ecDate {
+/* The loading row's stand-in for the date stamp, the stamp's own width. */
+.ecStampSkeleton {
+  display: flex;
   flex: none;
-  width: 40px;
-  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 2.75rem;
 }
 
-.ecD {
+/* A day row leads with its start time where a dated row leads with its day. */
+.ecTime {
+  flex: none;
+  min-inline-size: 64px;
+  padding-top: 2px;
+  white-space: nowrap;
   font-family: var(--serif);
-  font-size: var(--text-26);
+  font-size: var(--text-17);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.15;
   color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
 }
 
-.ecM {
-  margin-top: 2px;
-  font-size: var(--text-11);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.ecBody {
+  min-width: 0;
 }
 
 .ecOrg {
   margin-bottom: 4px;
-  font-size: var(--text-11);
+  font-size: var(--text-12);
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
+/* The serif title every other Discover view uses for an event's name. */
 .ecTitle {
   margin-bottom: 4px;
-  font-size: var(--text-14-5);
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--text-17);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--text-strong);
 }
 
 .ecMeta {
   font-size: var(--text-12-5);
-  color: var(--ink-40);
+  color: var(--ink-60);
 }
 
 .allEvents {
@@ -257,28 +177,26 @@
   color: var(--text-strong);
 }
 
-/* Phone: day cells shrink to ~45px, so trim their padding and cap the event dots.
-   Beyond MAX_MOBILE_DAY_DOTS (3, in CalendarGrid.tsx) dots hide and the "+N"
-   indicator shows instead of many wrapping 7px dots. */
-@media (--mobile) {
-  .day {
-    padding: 6px 5px;
-    min-height: 60px;
-  }
-  .dayNum {
-    margin-bottom: 4px;
-  }
-  .dayDot:nth-child(n + 4) {
-    display: none;
-  }
-  .dayMore {
-    display: inline-block;
+/* Dark: the paper sits close to the page, so hairlines come up to the
+   standard `--line` weight and a hovered row lifts its border, since a drop
+   shadow barely shows on dark. */
+[data-theme="dark"] .grid,
+[data-theme="dark"] .eventCard {
+  border-color: rgba(var(--cream-rgb), 0.14);
+}
+
+@media (hover: hover) {
+  [data-theme="dark"] .eventCard:hover {
+    border-color: var(--line-2);
   }
 }
 
-[data-theme="dark"] .grid,
-[data-theme="dark"] .eventCard {
-  border-color: rgba(var(--cream-rgb), 0.1);
+/* The month has nothing left on: one quiet line, the Browse button follows. */
+.monthEmpty {
+  margin: 0;
+  padding-block: var(--gap-xs);
+  font-size: var(--text-14);
+  color: var(--ink-60);
 }
 
 /* "Show more" under the upcoming list (PRD-184). The list used to stop at the

@@ -20,41 +20,34 @@ export interface MyEventsCalendar {
 
 /** Calendar view state (month/week/year) + navigation actions. */
 export function useMyEventsCalendar(): MyEventsCalendar {
-  // Initialisers run after `useMyEventsState` has set the clock's mode, so
-  // live mode opens on the real month and demo mode on June 2026.
+  // Initialisers run after `useMyEventsState` has set the clock's mode. Both
+  // modes open on the current month (the demo clock holds the real date).
   const [viewY, setViewY] = useState(() => clockToday().getFullYear());
   const [viewM, setViewM] = useState(() => clockToday().getMonth());
   const [weekStart, setWeekStart] = useState(() => mondayOf(clockToday()));
   const [calView, setCalViewState] = useState<CalView>("month");
 
+  // Each step works out the next period from the values on screen and sets
+  // them outright. The month step used to bump the year from INSIDE the month
+  // updater, which React may run twice (Strict Mode does), so walking from
+  // December could land in January two years on.
   const shiftMonth = useCallback(
     (dir: number) => {
       if (calView === "week") {
-        setWeekStart((ws) => {
-          const next = new Date(ws);
-          next.setDate(next.getDate() + dir * 7);
-          setViewY(next.getFullYear());
-          setViewM(next.getMonth());
-          return next;
-        });
+        const nextWeekStart = new Date(weekStart);
+        nextWeekStart.setDate(nextWeekStart.getDate() + dir * 7);
+        setWeekStart(nextWeekStart);
+        setViewY(nextWeekStart.getFullYear());
+        setViewM(nextWeekStart.getMonth());
       } else if (calView === "year") {
-        setViewY((y) => y + dir);
+        setViewY(viewY + dir);
       } else {
-        setViewM((m) => {
-          let nm = m + dir;
-          if (nm < 0) {
-            nm = 11;
-            setViewY((y) => y - 1);
-          }
-          if (nm > 11) {
-            nm = 0;
-            setViewY((y) => y + 1);
-          }
-          return nm;
-        });
+        const nextMonthStart = new Date(viewY, viewM + dir, 1);
+        setViewY(nextMonthStart.getFullYear());
+        setViewM(nextMonthStart.getMonth());
       }
     },
-    [calView],
+    [calView, weekStart, viewY, viewM],
   );
   const goToday = useCallback(() => {
     const today = clockToday();

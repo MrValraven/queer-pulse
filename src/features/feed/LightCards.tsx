@@ -1,4 +1,5 @@
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useFormat } from "../../shared/i18n/format";
 import { routes } from "../../app/routeMap";
 import { gatheringRecapPath, DEMO_GATHERING_SLUGS } from "../gatherings/data";
 import {
@@ -6,26 +7,34 @@ import {
   FeedActions,
   FeedCardHead,
   FeedCardShell,
+  FeedMetaSegments,
 } from "./FeedCard";
 import styles from "./FeedCard.module.css";
+import { DEMO_RECAP, DEMO_SAVED_ARTICLE } from "./lightCards.data";
 
 /**
- * Compact "light" cards for the responsive grid — a saved article and a
- * gathering recap. Both skip `FeedIdentity` entirely (no avatar to show, and
+ * Compact "light" cards for the responsive grid: a saved article and an
+ * event recap. Both skip `FeedIdentity` entirely (no avatar to show, and
  * a `null` lead left a dead 46px gap) and go straight from the eyebrow to a
  * simple title/source block, matching the density of the other light cards
  * (member/saved) that pack two-up.
  */
 export function SavedArticleCard() {
   const { t } = useTranslation();
+  const fmt = useFormat();
+  const metaSegments = [
+    DEMO_SAVED_ARTICLE.publication,
+    t("magazine:format.issueLabel", {
+      number: fmt.number(DEMO_SAVED_ARTICLE.issueNumber),
+    }),
+    t("magazine:format.minRead", { count: DEMO_SAVED_ARTICLE.minutesToRead }),
+  ];
   return (
     <FeedCardShell accent="ink">
       <FeedCardHead label={t("feed:card.savedArticle.eyebrow")} />
-      {/* eslint-disable-next-line local/no-literal-string -- mock saved article's title; live mode fetches this from the article record. */}
-      <div className={styles.name}>The Quiet Politics of Chosen Family</div>
-      {/* eslint-disable-next-line local/no-literal-string -- mock saved article's issue/read-time metadata; live mode fetches this from the article record. */}
+      <div className={styles.name}>{DEMO_SAVED_ARTICLE.title}</div>
       <div className={styles.meta}>
-        QueerPulse Magazine · Issue 17 · 6 min read
+        <FeedMetaSegments segments={metaSegments} />
       </div>
       <FeedActions
         primary={
@@ -40,14 +49,18 @@ export function SavedArticleCard() {
 
 export function RecapCard() {
   const { t } = useTranslation();
+  const fmt = useFormat();
+  const metaSegments = [
+    t("feed:card.recap.attended"),
+    fmt.relativeTime(-DEMO_RECAP.attendedDaysAgo, "day"),
+    t("feed:card.recap.attendees", { count: DEMO_RECAP.attendeeCount }),
+  ];
   return (
     <FeedCardShell accent="ink">
       <FeedCardHead label={t("feed:card.recap.eyebrow")} />
-      {/* eslint-disable-next-line local/no-literal-string -- mock recap's event name; live mode fetches this from the gathering record. */}
-      <div className={styles.name}>Pride Brunch, June Edition</div>
-      {/* eslint-disable-next-line local/no-literal-string -- mock recap's attendance summary; live mode fetches this from the gathering record. */}
+      <div className={styles.name}>{DEMO_RECAP.title}</div>
       <div className={styles.meta}>
-        You attended · 3 days ago · 38 people were there
+        <FeedMetaSegments segments={metaSegments} />
       </div>
       <FeedActions
         primary={

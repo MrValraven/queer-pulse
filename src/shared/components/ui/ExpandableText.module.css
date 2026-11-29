@@ -30,7 +30,24 @@
   overflow: hidden;
 }
 
+/* A lines-mode block whose last visible line already ends a sentence. The
+   component sets `data-ends-sentence` after measuring, and the browser's own
+   "…" goes: after "my ears." it would read as four dots. The box keeps its
+   `-webkit-box` display so the words wrap exactly as they did under the line
+   clamp, and the same height clip as the `height` mode takes over. The toggle
+   below is still what says there is more. */
+.body[data-clamped][data-clamp-mode="lines"][data-ends-sentence] {
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  max-height: calc(var(--expandable-text-lines, 6) * 1lh);
+}
+
 @media (max-width: 680px) {
+  .body[data-clamped][data-clamp-mode="lines"][data-ends-sentence] {
+    max-height: calc(
+      var(--expandable-text-lines-mobile, var(--expandable-text-lines, 6)) * 1lh
+    );
+  }
   .body[data-clamped][data-clamp-mode="lines"] {
     -webkit-line-clamp: var(
       --expandable-text-lines-mobile,

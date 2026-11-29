@@ -1,8 +1,9 @@
+import { FiBookmark } from "react-icons/fi";
 import { sx } from "./myEvents.styles";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { TFunction } from "../../shared/i18n/types";
-import { PriceChip, UrgencyChip, AvStack } from "./EventCardParts";
+import { PriceChip, UrgencyChip, AvStack, FriendsLine } from "./EventCardParts";
 import type { MyEvent } from "./myEvents.types";
 
 /** The status-pill / count badge row, varying by category. */
@@ -12,6 +13,17 @@ export function StatusBadges({ ev }: { ev: MyEvent }) {
 }
 
 function badgeContent(ev: MyEvent, t: TFunction) {
+  // A called-off event says so first, whatever the member's relation to it:
+  // a green "Going" (or "Hosting", "Saved", a waitlist place) over a
+  // cancelled event read as if it were still on.
+  if (ev.cancelled && ev.category !== "sent") {
+    return (
+      <span className={sx("status-pill cancelled")}>
+        <span className={sx("sd")} />
+        {t("myevents:badges.cancelled")}
+      </span>
+    );
+  }
   switch (ev.category) {
     case "going":
       return (
@@ -93,18 +105,7 @@ function badgeContent(ev: MyEvent, t: TFunction) {
       return (
         <>
           <span className={sx("status-pill saved")}>
-            <svg
-              width="11"
-              height="11"
-              viewBox="0 0 11 11"
-              fill="none"
-              aria-hidden
-            >
-              <path
-                d="M2.5 1h6a.7.7 0 0 1 .7.7v8.3l-3.7-2.1L1.8 10V1.7A.7.7 0 0 1 2.5 1Z"
-                fill="currentColor"
-              />
-            </svg>
+            <FiBookmark className={sx("saved-icon")} aria-hidden />
             {t("myevents:badges.saved")}
           </span>
           <UrgencyChip ev={ev} />
@@ -137,12 +138,19 @@ function badgeContent(ev: MyEvent, t: TFunction) {
 /** The attendee / status footer line, varying by category. */
 export function EventFoot({ ev }: { ev: MyEvent }) {
   const { t } = useTranslation();
+  // Who is going and where the member stands in a queue mean nothing once
+  // the event is off; the edge note says what happened instead.
+  if (ev.cancelled) return null;
   if (ev.category === "going") {
-    if (ev.cancelled) return null;
+    // One row for who is going: the connections link and the names, dotted
+    // apart by `.sep-list` (they used to be two lines saying the same).
     return (
       <div className={sx("ev-foot")}>
         <AvStack who={ev.who} />
-        <span className={sx("ev-foot-text")}>{ev.whoText}</span>
+        <span className={sx("ev-foot-text sep-list")}>
+          {ev.friends ? <FriendsLine ev={ev} isInline /> : null}
+          <span>{ev.whoText}</span>
+        </span>
       </div>
     );
   }

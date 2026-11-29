@@ -300,17 +300,26 @@ export const gatherings: Catalog = {
   // Calendar
   "calendar.prevMonth": "Mês anterior",
   "calendar.nextMonth": "Mês seguinte",
-  "calendar.upcomingTitle": "Todos os próximos eventos",
   "calendar.emptyTitle": "Sem eventos marcados",
   "calendar.emptyDescription":
     "Para já, o calendário está calmo. Explora o que se passa na comunidade ou sê tu a começar alguma coisa.",
   "calendar.browseEventsCta": "Explorar eventos",
   "calendar.selectedDayLabel": "Dia selecionado",
-  "calendar.selectDayPrompt": "Clica num dia com eventos para ver os detalhes",
+  "calendar.selectDayPrompt": "Escolhe um dia com eventos para os veres",
+  "calendar.today": "Hoje",
+  "calendar.dayAria_one": "{date}, {count} evento",
+  "calendar.dayAria_other": "{date}, {count} eventos",
+  "calendar.dayAriaToday_one": "{date}, hoje, {count} evento",
+  "calendar.dayAriaToday_other": "{date}, hoje, {count} eventos",
+  "calendar.chipMore_one": "+{count} mais",
+  "calendar.chipMore_other": "+{count} mais",
+  "calendar.stillOn": "Ainda a decorrer",
   "calendar.noEventsDay": "Sem eventos neste dia.",
-  "calendar.subscribeTitle": "Subscrever o calendário",
-  "calendar.subscribeBody":
-    "Ainda estamos a construir um feed que possas subscrever no Google Calendar, no Apple Calendar ou no Outlook. Até lá, abre um evento e adiciona-o ao teu calendário a partir da página dele.",
+  "calendar.feedNote":
+    "Os eventos a que vais podem aparecer no Google Calendar, no Apple Calendar ou no Outlook através do teu próprio feed.",
+  "calendar.feedCta": "Subscrever em Os meus eventos",
+  "calendar.monthUpcomingTitle": "Próximos eventos em {month}",
+  "calendar.monthEmpty": "Ainda não há próximos eventos em {month}.",
   "calendar.hostCta": "Organiza o teu evento",
 
   // Events
@@ -566,7 +575,7 @@ export const gatherings: Catalog = {
   "catalog.details.terrain.flat": "Plano",
   "catalog.details.terrain.mixed": "Misto",
   "catalog.details.terrain.steep": "Íngreme",
-  "catalog.details.isBeginnerFriendly.label": "Bom para quem começa",
+  "catalog.details.isBeginnerFriendly.label": "Bom para aprender",
   "catalog.details.isBeginnerFriendly.hint":
     "Ninguém precisa de já ter feito isto antes.",
   "catalog.details.runtimeMinutes.label": "Duração, em minutos",
@@ -576,7 +585,7 @@ export const gatherings: Catalog = {
   "catalog.goodToKnow.title": "Convém saber",
   "catalog.goodToKnow.adultsOnly": "Só maiores de 18",
   "catalog.goodToKnow.soberFriendly": "Bom para quem não bebe",
-  "catalog.goodToKnow.beginnerFriendly": "Bom para quem começa",
+  "catalog.goodToKnow.beginnerFriendly": "Bom para aprender",
   "catalog.goodToKnow.runtime": "Dura cerca de {minutes} min",
 
   // gatheringExtras.ts: etiquetas dos temas, avisos de conteúdo, fecho das
@@ -584,7 +593,7 @@ export const gatherings: Catalog = {
   "extras.theme.transLed": "Liderado por pessoas trans",
   "extras.theme.sober": "Sem álcool",
   "extras.theme.adultsOnly": "18+",
-  "extras.theme.beginnersWelcome": "Para quem está a começar",
+  "extras.theme.beginnersWelcome": "Para quem quer aprender",
   "extras.theme.portuguesePractice": "Praticar português",
   "extras.theme.newcomersToLisbon": "Para quem chegou a Lisboa",
   "extras.theme.familyFriendly": "Para famílias",
@@ -1917,6 +1926,19 @@ export const gatherings: Catalog = {
   "hub.browse.noMatch.title": "Nada corresponde a esses filtros.",
   "hub.browse.noMatch.body":
     "Experimenta um intervalo de datas maior, outro bairro, ou qualquer tipo de evento.",
+  "hub.highlights.browseAll_one": "Explorar {count} evento",
+  "hub.highlights.browseAll_other": "Explorar todos os {count} eventos",
+  "hub.browse.searchPlaceholderShort": "Pesquisar eventos",
+  "hub.browse.noSearchMatch.title": "Nenhum evento corresponde a “{query}”",
+  "hub.browse.noSearchMatch.body":
+    "Confirma a ortografia, ou pesquisa por um bairro ou um tipo de evento.",
+  "hub.browse.clearSearch": "Limpar pesquisa",
+  "hub.browse.clearFilters": "Limpar filtros",
+  "hub.browse.filtersSheetTitle": "Refinar eventos",
+  "hub.browse.showResults_one": "Mostrar {count} evento",
+  "hub.browse.showResults_other": "Mostrar {count} eventos",
+  "hub.browse.showResultsLoading": "Mostrar eventos",
+  "hub.browse.monthRange": "{from} e {to}",
   "hub.calendar.heading": "O mês de relance",
   "hub.host.title": "Estás a <em>organizar</em> algo?",
   "hub.host.body":

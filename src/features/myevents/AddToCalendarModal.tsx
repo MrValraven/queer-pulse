@@ -6,7 +6,7 @@ import { calendarHostedByLine } from "../gatherings/gatheringCalendarInput";
 import { gatheringShareUrl } from "../gatherings/gatheringPaths";
 import { useMyEvents } from "./MyEventsContext";
 import { atTime } from "./myEvents.helpers";
-import { joinWhenParts, myEventWhen } from "./myEvents.when";
+import { joinWhenParts, myEventWhen, myEventZoneLabel } from "./myEvents.when";
 import type { MyEvent } from "./myEvents.types";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -60,7 +60,11 @@ export function AddToCalendarModal({
     month: "short",
     day: "numeric",
   });
-  const timeLabel = joinWhenParts(when.timeText, ev.timezone, when.nextDayNote);
+  const timeLabel = joinWhenParts(
+    when.timeText,
+    myEventZoneLabel(ev, language),
+    when.nextDayNote,
+  );
 
   return (
     <AddToCalendarSheet

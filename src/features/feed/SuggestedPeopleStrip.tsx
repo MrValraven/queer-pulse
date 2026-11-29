@@ -1,6 +1,10 @@
 import { FiArrowRight, FiUserPlus, FiX } from "react-icons/fi";
 import { Link } from "react-router-dom";
-import { SkeletonAvatar, SkeletonLine } from "../../shared/components/ui";
+import {
+  IconButton,
+  SkeletonAvatar,
+  SkeletonLine,
+} from "../../shared/components/ui";
 import { useLocalStorage } from "../../shared/hooks/useLocalStorage";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
@@ -11,7 +15,7 @@ import styles from "./SuggestedPeople.module.css";
 /**
  * Where a member's "I hid this strip" preference lives.
  *
- * Per DEVICE, not per account, and that is the right level: hiding a strip is
+ * Per DEVICE, which is the right level: hiding a strip is
  * a statement about this screen, while dismissing a PERSON is a statement
  * about that person and is stored on the server so it follows them everywhere.
  * The two are kept apart on purpose.
@@ -90,14 +94,14 @@ export function SuggestedPeopleStrip({
           <p className={styles.blurb}>{t("connect:suggested.blurb")}</p>
         </div>
         {!isPersistent && (
-          <button
-            type="button"
+          <IconButton
+            size="sm"
             className={styles.hide}
             aria-label={t("connect:suggested.hideStripAria")}
             onClick={() => setHidden(true)}
           >
             <FiX aria-hidden />
-          </button>
+          </IconButton>
         )}
       </div>
       <div className={styles.grid}>

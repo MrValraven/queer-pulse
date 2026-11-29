@@ -19,6 +19,14 @@
   );
   left: 50%;
   transform: translateX(-50%);
+  /* A fixed box at `left: 50%` may only shrink-to-fit into the right half of
+     the viewport, so from about 640px to 1100px the actions wrapped into a
+     tall blob (a vertical stack at 768px). Sizing to the content's own
+     one-row width, capped at the viewport less its gutters, keeps one row
+     wherever it fits; the translate still centres it. A caller that sets its
+     own left/right/width (the magazine desk's compact bar) still wins. */
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--wrap-px));
   z-index: var(--z-popover);
   flex-wrap: nowrap;
   gap: 14px;

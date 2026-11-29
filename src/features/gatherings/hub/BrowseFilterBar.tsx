@@ -7,6 +7,7 @@ import {
   RefineToggle,
   SearchInput,
 } from "../../../shared/components/ui";
+import { FiltersSheet } from "../../../shared/components/filterPage";
 import type { useRefineDrawer } from "../../../shared/hooks";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { EventBrowseFacetsDTO } from "../api/events.api";
@@ -64,6 +65,11 @@ export function BrowseFilterBar({
   communitiesSearchRef,
   notice,
   facets,
+  isPhone,
+  isSheetOpen,
+  onOpenSheet,
+  onCloseSheet,
+  resultCount,
 }: {
   filters: BrowseFilterState;
   onChange: (next: BrowseFilterState) => void;
@@ -80,6 +86,15 @@ export function BrowseFilterBar({
   notice?: ReactNode;
   /** The board's availability counts. Undefined while they are unknown. */
   facets: EventBrowseFacetsDTO | undefined;
+  /** Below 640px the filters open in a bottom sheet with a "Show N events"
+   *  button, so the results stay one tap away. Wider, the inline drawer. */
+  isPhone: boolean;
+  isSheetOpen: boolean;
+  onOpenSheet: () => void;
+  onCloseSheet: () => void;
+  /** How many events the current filters give, for the sheet's button.
+   *  Undefined while the board loads. */
+  resultCount: number | undefined;
 }) {
   const { t } = useTranslation();
   const familyLabelId = useId();
@@ -91,6 +106,99 @@ export function BrowseFilterBar({
   const { familyOptions, whenOptions, hoodOptions, typeOptions, costOptions } =
     useBrowseFacetOptions(filters, facets);
 
+  const filterGroups = (
+    <>
+      {/* Family leads the drawer: it is the first question a member answers,
+            and the format select further down narrows to its answer. */}
+      <RefineGroup
+        label={t("gatherings:hub.browse.familyLabel")}
+        labelId={familyLabelId}
+        role="group"
+        aria-labelledby={familyLabelId}
+      >
+        <ChipRow<GatheringFamily | "">
+          className={styles.kindGroup}
+          active={filters.family}
+          options={familyOptions}
+          onChange={(family) => {
+            // A format only means something inside its own family. A family
+            // change that orphans the chosen format clears it, which keeps
+            // the board from narrowing to nothing.
+            const shouldKeepFormat =
+              !family ||
+              formatsForFamily(family).some(
+                (format) => format.key === filters.type,
+              );
+            onChange({
+              ...filters,
+              family,
+              type: shouldKeepFormat ? filters.type : "",
+            });
+          }}
+        />
+      </RefineGroup>
+
+      <RefineGroup
+        label={t("gatherings:hub.browse.when.groupLabel")}
+        labelId={whenLabelId}
+        role="group"
+        aria-labelledby={whenLabelId}
+      >
+        <ChipRow<WhenPreset>
+          active={filters.when}
+          options={whenOptions}
+          onChange={(when) => onChange({ ...filters, when })}
+        />
+      </RefineGroup>
+
+      <RefineSplit>
+        <RefineGroup
+          label={t("gatherings:hub.browse.hoodLabel")}
+          labelId={hoodLabelId}
+        >
+          <FacetSelect
+            labelledBy={hoodLabelId}
+            options={hoodOptions}
+            value={filters.hood || ""}
+            onChange={(hood) => onChange({ ...filters, hood })}
+          />
+        </RefineGroup>
+
+        <RefineGroup
+          label={t("gatherings:hub.browse.typeLabel")}
+          labelId={typeLabelId}
+        >
+          <div className={styles.typeField}>
+            {/* Narrowed to the chosen family (`useBrowseFacetOptions`). */}
+            <FacetSelect
+              labelledBy={typeLabelId}
+              options={typeOptions}
+              value={filters.type || ""}
+              onChange={(type) => onChange({ ...filters, type })}
+            />
+          </div>
+        </RefineGroup>
+      </RefineSplit>
+
+      <RefineGroup
+        label={t("gatherings:hub.browse.cost.groupLabel")}
+        labelId={costLabelId}
+        role="group"
+        aria-labelledby={costLabelId}
+      >
+        <ChipRow<CostFilter>
+          active={filters.cost}
+          options={costOptions}
+          onChange={(cost) => onChange({ ...filters, cost })}
+        />
+      </RefineGroup>
+
+      {/* A standing preference that outlasts any search, so the Refine
+            badge and the active-filter chips leave it out. */}
+      <HiddenCommunitiesRefineGroup searchInputRef={communitiesSearchRef} />
+    </>
+  );
+
   return (
     <div className={styles.bar}>
       <div className={styles.searchRow}>
@@ -98,105 +206,26 @@ export function BrowseFilterBar({
           className={styles.search}
           value={searchDraft}
           onChange={onSearchDraftChange}
-          placeholder={t("gatherings:hub.browse.searchPlaceholder")}
+          placeholder={t(
+            isPhone
+              ? "gatherings:hub.browse.searchPlaceholderShort"
+              : "gatherings:hub.browse.searchPlaceholder",
+          )}
           ariaLabel={t("gatherings:hub.browse.searchLabel")}
         />
         <RefineToggle
           {...refine.toggleProps}
+          {...(isPhone ? { isOpen: isSheetOpen, onToggle: onOpenSheet } : {})}
           activeCount={countHiddenBrowseFilters(filters)}
           className={styles.refineToggle}
         />
       </div>
 
-      <RefinePanel {...refine.panelProps}>
-        {/* Family leads the drawer: it is the first question a member answers,
-            and the format select further down narrows to its answer. */}
-        <RefineGroup
-          label={t("gatherings:hub.browse.familyLabel")}
-          labelId={familyLabelId}
-          role="group"
-          aria-labelledby={familyLabelId}
-        >
-          <ChipRow<GatheringFamily | "">
-            active={filters.family}
-            options={familyOptions}
-            onChange={(family) => {
-              // A format only means something inside its own family. A family
-              // change that orphans the chosen format clears it, which keeps
-              // the board from narrowing to nothing.
-              const shouldKeepFormat =
-                !family ||
-                formatsForFamily(family).some(
-                  (format) => format.key === filters.type,
-                );
-              onChange({
-                ...filters,
-                family,
-                type: shouldKeepFormat ? filters.type : "",
-              });
-            }}
-          />
-        </RefineGroup>
-
-        <RefineGroup
-          label={t("gatherings:hub.browse.when.groupLabel")}
-          labelId={whenLabelId}
-          role="group"
-          aria-labelledby={whenLabelId}
-        >
-          <ChipRow<WhenPreset>
-            active={filters.when}
-            options={whenOptions}
-            onChange={(when) => onChange({ ...filters, when })}
-          />
-        </RefineGroup>
-
-        <RefineSplit>
-          <RefineGroup
-            label={t("gatherings:hub.browse.hoodLabel")}
-            labelId={hoodLabelId}
-          >
-            <FacetSelect
-              labelledBy={hoodLabelId}
-              options={hoodOptions}
-              value={filters.hood || ""}
-              onChange={(hood) => onChange({ ...filters, hood })}
-            />
-          </RefineGroup>
-
-          <RefineGroup
-            label={t("gatherings:hub.browse.typeLabel")}
-            labelId={typeLabelId}
-          >
-            <div className={styles.typeField}>
-              {/* Narrowed to the chosen family (`useBrowseFacetOptions`). */}
-              <FacetSelect
-                labelledBy={typeLabelId}
-                options={typeOptions}
-                value={filters.type || ""}
-                onChange={(type) => onChange({ ...filters, type })}
-              />
-            </div>
-          </RefineGroup>
-        </RefineSplit>
-
-        <RefineGroup
-          label={t("gatherings:hub.browse.cost.groupLabel")}
-          labelId={costLabelId}
-          role="group"
-          aria-labelledby={costLabelId}
-        >
-          <ChipRow<CostFilter>
-            active={filters.cost}
-            options={costOptions}
-            onChange={(cost) => onChange({ ...filters, cost })}
-          />
-        </RefineGroup>
-
-        {/* A standing preference that outlasts any search, so the Refine
-            badge and the active-filter chips leave it out. */}
-        <HiddenCommunitiesRefineGroup searchInputRef={communitiesSearchRef} />
-      </RefinePanel>
+      {/* The inline drawer is for screens wide enough to show it beside the
+          results' first row. A phone gets the bottom sheet below instead. */}
+      {!isPhone && (
+        <RefinePanel {...refine.panelProps}>{filterGroups}</RefinePanel>
+      )}
 
       {/* Clearing lives here, beside the chips it clears, rather than as a
           separate button next to controls the drawer may be hiding. */}
@@ -205,6 +234,19 @@ export function BrowseFilterBar({
         onClearFilters={() => onChange(EMPTY_BROWSE_FILTERS)}
       />
       {notice}
+      {isPhone && isSheetOpen && (
+        <FiltersSheet
+          title={t("gatherings:hub.browse.filtersSheetTitle")}
+          showResultsLabel={
+            resultCount === undefined
+              ? t("gatherings:hub.browse.showResultsLoading")
+              : t("gatherings:hub.browse.showResults", { count: resultCount })
+          }
+          onClose={onCloseSheet}
+        >
+          <div className={styles.sheetGroups}>{filterGroups}</div>
+        </FiltersSheet>
+      )}
     </div>
   );
 }

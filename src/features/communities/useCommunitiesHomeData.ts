@@ -1,13 +1,8 @@
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import type { Community } from "../homepage/data/types";
-import {
-  useMyCommunities,
-  useMyCommunitiesResolving,
-} from "./api/useMyCommunities";
 import { useMyCommunityDigest } from "./api/useMyCommunityDigest";
 import { isCommunityStaff } from "./communityStaff";
-import { useSuggestedCommunities } from "./api/useSuggestedCommunities";
 import { useAllCommunities } from "./useAllCommunities";
+import { useTopLevelMemberships } from "./useTopLevelMemberships";
 import { getLiving } from "./livingCommunities.data";
 import type { HubDigest } from "./CommunitiesHomeDigest";
 import type { HubExcerpt, HubPost } from "./HubPulseCard";
@@ -21,8 +16,6 @@ import type {
 const PULSE_LIMIT = 8;
 /** How many rows the sidebar's "upcoming" card shows, in either mode. */
 const UPCOMING_LIMIT = 4;
-/** How many rows the sidebar's "suggestions" card shows in demo mode. */
-const SUGGESTIONS_LIMIT = 4;
 
 /** One moderation to-do row: a community of yours with a queue waiting. */
 export interface HomeTodo {
@@ -46,9 +39,11 @@ export interface CommunitiesHomeDemoSections {
 export interface CommunitiesHomeLiveSections {
   isLoading: boolean;
   isError: boolean;
+  /** What the failed digest request threw, for the to-dos row's cause line. */
+  error: unknown;
   refetch: () => void;
-  /** `null` while the digest is in flight and after it fails, so the band is
-   *  absent rather than showing a week of zeroes that nobody measured. */
+  /** `null` while the digest is in flight and after it fails, so the weekly
+   *  digest is absent and never shows a week of zeroes that nobody measured. */
   digest: HubDigest | null;
   pulse: HubExcerpt[];
   upcoming: UpcomingCountItem[];
@@ -60,7 +55,7 @@ export interface CommunitiesHomeLiveSections {
   todos: HomeTodo[];
   /**
    * Whether the viewer staffs any community at all, read from the membership
-   * map rather than from the digest.
+   * map (the digest may be the request that failed).
    *
    * It is what tells "there is nothing waiting on you" apart from "this block
    * is not yours", which the to-do list alone cannot: both are an empty array.
@@ -73,8 +68,9 @@ export interface CommunitiesHomeLiveSections {
 export interface CommunitiesHomeData {
   /** Whether the membership map itself is still resolving. */
   isLoading: boolean;
+  /** Top-level communities only: spaces are left out, as the Joined list
+   *  (`filter=mine`) leaves them out, so the band's count matches it. */
   myCommunities: MyCommunity[];
-  suggestions: Community[];
   demo: CommunitiesHomeDemoSections;
   live: CommunitiesHomeLiveSections | null;
 }
@@ -100,9 +96,8 @@ function interleave<Item>(lists: Item[][]): Item[] {
  * - DEMO reads the `getLiving` mock registry and the static directory, exactly
  *   as it always has. `live` is `null` and nothing here touches the network.
  * - LIVE reads `GET /me/communities/digest` in ONE request (its counts and post
- *   excerpts back the digest band, the pulse feed and the upcoming card) plus
- *   `GET /communities/suggested` for the suggestions rail. `demo` collapses to
- *   empty, and no mock is consulted for any of it.
+ *   excerpts back the digest band, the pulse feed and the upcoming card).
+ *   `demo` collapses to empty, and no mock is consulted for any of it.
  *
  * The moderation to-do list rides on that same digest request: the entry
  * carries `pendingJoinRequestCount` and `openReportCount`, computed server-side
@@ -116,23 +111,25 @@ function interleave<Item>(lists: Item[][]): Item[] {
  */
 export function useCommunitiesHomeData(): CommunitiesHomeData {
   const { demoMode } = useDemoMode();
-  const memberships = useMyCommunities();
-  // Same react-query key as the map above, so this is a read of the in-flight
-  // state and never a second request. The home body needs it to tell "you
-  // belong to nothing" apart from "we don't know yet": without it a live
-  // member is shown the "you haven't joined any communities yet" empty state
-  // for the length of the `GET /me/communities` round trip.
-  const isLoading = useMyCommunitiesResolving();
+  // `isLoading` reads the membership map's in-flight state off the same
+  // react-query key, so it costs no second request. The page needs it to tell "you
+  // belong to nothing" apart from "we don't know yet", so the band never
+  // folds open on a guess.
+  const {
+    memberships: topLevelMemberships,
+    allMemberships,
+    isResolving: isLoading,
+  } = useTopLevelMemberships();
   const communities = useAllCommunities();
-  const digest = useMyCommunityDigest();
-  // Resolves locally in demo mode (no network), so mounting it in both modes
-  // is free. Its result is only USED in live mode: demo keeps deriving its own
-  // suggestions from the static directory below, unchanged.
-  const suggested = useSuggestedCommunities();
+  // The digest only has a week to report for somebody who belongs somewhere,
+  // so it waits for the membership map and stays unsent for everybody else.
+  const hasTopLevelMemberships =
+    !isLoading && Object.keys(topLevelMemberships).length > 0;
+  const digest = useMyCommunityDigest({ enabled: hasTopLevelMemberships });
 
-  const mine = Object.keys(memberships).map((slug) => {
-    const membership = memberships[slug]!;
-    // Only consult the mock directory in demo mode — in live it would resolve a
+  const mine = Object.keys(allMemberships).map((slug) => {
+    const membership = allMemberships[slug]!;
+    // Only consult the mock directory in demo mode: in live it would resolve a
     // real community against a fabricated name/count if the slugs happened to
     // collide.
     const community = demoMode
@@ -146,15 +143,19 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
       count: community?.count ?? "",
       living: demoMode ? getLiving(slug) : undefined,
       community,
+      isSpace: !(slug in topLevelMemberships),
     };
   });
 
-  const myCommunities: MyCommunity[] = mine.map((entry) => ({
-    slug: entry.slug,
-    name: entry.name,
-    count: entry.count,
-    role: entry.role,
-  }));
+  const myCommunities: MyCommunity[] = mine
+    .filter((entry) => !entry.isSpace)
+    .map((entry) => ({
+      slug: entry.slug,
+      name: entry.name,
+      count: entry.count,
+      role: entry.role,
+      avatarImageUrl: entry.community?.avatarImageUrl,
+    }));
 
   // ── Demo sections ────────────────────────────────────────────────────────
   const demoPulse = interleave(
@@ -218,20 +219,10 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
     ),
   };
 
-  const demoSuggestions = demoMode
-    ? communities
-        .filter(
-          (entry) =>
-            entry.slug && !memberships[entry.slug] && !entry.privateBadge,
-        )
-        .slice(0, SUGGESTIONS_LIMIT)
-    : [];
-
   if (demoMode) {
     return {
       isLoading,
       myCommunities,
-      suggestions: demoSuggestions,
       demo: {
         pulse: demoPulse,
         todos: demoTodos,
@@ -275,7 +266,7 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
   // roster role a second time: the server sends 0 on every community the
   // viewer does not staff, and a `0` that means "not yours to see" is
   // indistinguishable on the wire from a `0` that means "nothing waiting", so
-  // the row is built from the role rather than from the number. A community
+  // the row is built from the role, and the number only fills it in. A community
   // with both queues clear drops out, because a to-do list of nothing to do is
   // not a to-do list.
   //
@@ -298,13 +289,14 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
   // failure at all. `GET /me/communities` also carries the communities the
   // digest drops (muted ones), which is right here: muting a room you moderate
   // silences its week, and it does not resign you from it.
-  const isModeratorSomewhere = myCommunities.some((entry) =>
+  // Spaces count here: a space's moderator has queues to clear too.
+  const isModeratorSomewhere = mine.some((entry) =>
     isCommunityStaff(entry.role),
   );
 
   // An empty `communities` list is not a quiet week: the digest drops MUTED
   // and archived communities, so a member who muted all of theirs would
-  // otherwise be shown a 0 / 0 / 0 week that was never measured. The band
+  // otherwise be shown a 0 / 0 / 0 week that was never measured. The digest
   // needs at least one community actually counted before it can report on
   // one. A member whose counted communities all scored zero DOES see zeroes,
   // and that is true.
@@ -333,10 +325,6 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
   return {
     isLoading,
     myCommunities,
-    // `GET /communities/suggested` answers `[]` for a member with no
-    // connections, which is the normal case rather than a failure: the rail
-    // hides itself instead of carrying an empty state.
-    suggestions: suggested.communities,
     demo: {
       pulse: [],
       todos: [],
@@ -346,6 +334,7 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
     live: {
       isLoading: digest.isLoading,
       isError: digest.isError,
+      error: digest.error,
       refetch: digest.refetch,
       digest: liveDigest,
       pulse: livePulse,

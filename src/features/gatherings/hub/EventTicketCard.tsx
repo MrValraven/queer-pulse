@@ -10,12 +10,11 @@ import { eventZoneFormat } from "../eventTimezone";
 import { sizedCover } from "./coverUrl";
 import { EventCoverFallback } from "./EventCoverFallback";
 import { EventCommunityMenu } from "./EventCommunityMenu";
-import { EventDateLine, EventDateStamp } from "./EventDateStamp";
+import { EventDateStamp } from "./EventDateStamp";
 import {
   CtaPill,
   EventTime,
   FormatLine,
-  KindTag,
   MetaRow,
   PricePill,
   RunByLine,
@@ -57,7 +56,7 @@ export interface EventTicketCardProps {
   isPriority?: boolean;
 }
 
-/** The ticket's 4:3 cover with its stamp, ribbon, scrim and bottom badges.
+/** The ticket's 4:3 cover with its stamp, ribbon, scrim and price badge.
  *  A landscape photo fills it; a poster shows whole over its own blurred
  *  backdrop. An event with no photo wears the tinted `EventCoverFallback`
  *  surface, which needs no scrim, so its badges take their paper fills. On a
@@ -116,7 +115,6 @@ function TicketMedia({
         />
       )}
       <span className={styles.mediaFoot}>
-        <KindTag kind={event.kind} onScrim={hasCover} />
         <PricePill event={event} fmt={formatters} onScrim={hasCover} />
       </span>
     </span>
@@ -134,7 +132,8 @@ function TicketMedia({
  * pinned to the cover's top trailing corner, beside the link.
  *
  * Below 640px the same card turns into a compact row: a square thumbnail
- * beside the text, a one-line date kicker (with the urgent pill beside it)
+ * beside the text, the compact date stamp on one line as a kicker (with the
+ * urgent pill beside it)
  * over the title, and the price beside who is going. The phone-only parts
  * (`.phoneKicker`, `.phonePrice`) are in the markup at every width and the
  * stylesheet shows one set or the other, so the link and its name never
@@ -170,7 +169,15 @@ export function EventTicketCard({
         />
         <span className={styles.body}>
           <span className={styles.phoneKicker}>
-            <EventDateLine event={event} className={styles.dateLine} />
+            {/* The cover's stamp, folded onto one line: a stacked stamp
+                would cover most of the ~92px thumbnail. Same parts, order
+                and type as every other stamp (DEC 5 SAT). */}
+            <EventDateStamp
+              event={event}
+              size="compact"
+              surface="paper"
+              orientation="inline"
+            />
             {isUrgent && (
               <WhenRibbon
                 event={event}

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import type { MoreMenuState } from "./MyEventsContext";
+import type { MoreMenuExtras, MoreMenuState } from "./MyEventsContext";
 
 export interface MyEventsModals {
   details: { open: boolean; eventId: string | null };
@@ -12,7 +12,11 @@ export interface MyEventsModals {
   openTicket: (id: string) => void;
   closeTicket: () => void;
   moreMenu: MoreMenuState;
-  openMore: (eventId: string, anchor: HTMLElement) => void;
+  openMore: (
+    eventId: string,
+    anchor: HTMLElement,
+    extras?: MoreMenuExtras,
+  ) => void;
   closeMore: () => void;
 }
 
@@ -64,8 +68,8 @@ export function useMyEventsModals(): MyEventsModals {
 
   // ── more menu ─────────────────────────────────────
   const openMore = useCallback(
-    (eventId: string, anchor: HTMLElement) =>
-      setMoreMenu({ open: true, eventId, anchor }),
+    (eventId: string, anchor: HTMLElement, extras?: MoreMenuExtras) =>
+      setMoreMenu({ open: true, eventId, anchor, extras }),
     [],
   );
   const closeMore = useCallback(

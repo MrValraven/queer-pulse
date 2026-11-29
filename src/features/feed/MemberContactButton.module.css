@@ -27,11 +27,53 @@ button.flat:active:not(:disabled):not([aria-disabled="true"]) {
   transform: scale(0.97);
 }
 
+/* ── Focus ──
+   Every tone takes the shared ring: the outline, its offset and the cream
+   halo. Restated here with the pill radius so the global `:focus-visible`
+   radius never squares off the pill or the folded circle, whatever order
+   the stylesheets load in. The flat primary above keeps its own halo rule. */
+button.contact:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+  border-radius: var(--radius-pill);
+}
+
 /* ── Touch target ──
    `.sm` lowers the button floor to 40px. On a touch screen the card's one
    action takes the full 44px back, in every tone. */
 @media (pointer: coarse) {
   button.contact {
-    min-height: 44px;
+    min-height: var(--tap-min);
+  }
+}
+
+/* ── Collapsible: icon and label, folding to the icon alone ──
+   For a row that sets the button beside a name (the "people joined" card).
+   The host names its width `member-contact` (`container: member-contact /
+   inline-size`). Below 380px the label leaves and the button becomes a 44px
+   round icon target, so the name and meta line keep a readable column in
+   English and Portuguese; the `aria-label` still carries the full action and
+   the person. In the ghost tone that circle keeps the ghost pill's outline
+   and ink (Button's `.ghost`, which flips with the theme through
+   `--line-rgb` and the cream ink), so it reads as the same button folded.
+   `button.collapsible` outranks Button's `.sm` padding whatever order the
+   modules load in. */
+button.collapsible {
+  gap: 6px;
+}
+button.collapsible svg {
+  flex: none;
+}
+@container member-contact (max-width: 379px) {
+  button.collapsible {
+    width: var(--tap-min);
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+    padding: 0;
+    font-size: var(--text-16);
+  }
+  .collapsible .label {
+    display: none;
   }
 }

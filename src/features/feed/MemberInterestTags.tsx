@@ -229,6 +229,9 @@ export function MemberInterestTags({
             key="toggle"
             type="button"
             className={styles.more}
+            // The chip draws at about 26px tall; base.css's tap-target helper
+            // grows its hit area to 44px without moving the row.
+            data-tap-target
             aria-expanded={isExpanded}
             aria-controls={rowId}
             aria-label={

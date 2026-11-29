@@ -863,7 +863,7 @@ export function stripDisallowedDetails(
  *
  * An explicit `false` counts as unanswered too. Every boolean here is a
  * one-way fact a host turns on ("adults only", "sober friendly", "good for
- * beginners"), and none of the surfaces reading this bag print the negative:
+ * learners"), and none of the surfaces reading this bag print the negative:
  * a `false` renders nothing at all. So `{ isAdultsOnly: false }` would open a
  * "Good to know" block with no rows under it. A number has to be finite for
  * the same reason: `NaN` prints as no runtime anyone can read.

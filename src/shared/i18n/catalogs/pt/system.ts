@@ -350,6 +350,26 @@ export const system: Catalog = {
   "pwaInstall.nudge.install": "Instalar",
   "pwaInstall.nudge.notNow": "Agora não",
 
+  // ── InstallProgress.tsx ──────────────────────────────────────────────────
+  "installProgress.installing.title": "A instalar a QueerPulse",
+  "installProgress.installing.body":
+    "O teu telemóvel está a adicionar a QueerPulse ao ecrã principal. Normalmente demora menos de um minuto.",
+  "installProgress.installing.bodyDesktop":
+    "O teu navegador está a adicionar a QueerPulse às tuas aplicações. Normalmente demora uns segundos.",
+  "installProgress.installed.title": "A QueerPulse está instalada",
+  "installProgress.installed.body":
+    "Abre-a no ecrã principal sempre que quiseres.",
+  "installProgress.installed.bodyDesktop":
+    "Abre-a nas tuas aplicações sempre que quiseres.",
+  "installProgress.unconfirmed.title": "Quase lá",
+  "installProgress.unconfirmed.body":
+    "A QueerPulse deve aparecer no ecrã principal daqui a pouco.",
+  "installProgress.unconfirmed.bodyDesktop":
+    "A QueerPulse deve aparecer nas tuas aplicações daqui a pouco.",
+  "installProgress.chipHint": "Mostrar o progresso da instalação",
+  "installProgress.keepBrowsing": "Continuar a navegar",
+  "installProgress.done": "Concluído",
+
   // ── StatusPage.tsx / StatusComponents.tsx / status.data.ts ───────────────
   "status.hero.allOperational": "Todos os sistemas operacionais",
   "status.hero.title": "Estado da <em>plataforma</em>",

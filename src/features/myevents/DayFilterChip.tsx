@@ -1,3 +1,4 @@
+import { FiX } from "react-icons/fi";
 import { sx } from "./myEvents.styles";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -31,14 +32,7 @@ export function DayFilterChip() {
         className={sx("dayfilter-clear")}
         onClick={clearDay}
       >
-        <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden>
-          <path
-            d="M2 2l7 7M9 2l-7 7"
-            stroke="currentColor"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-          />
-        </svg>
+        <FiX className={sx("dayfilter-x")} aria-hidden />
         {t("myevents:dayFilter.showAll")}
       </button>
     </div>

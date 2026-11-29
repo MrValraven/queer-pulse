@@ -2,11 +2,8 @@ import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { FiCalendar } from "react-icons/fi";
 import { PageShell } from "../../shared/components/layout";
-import {
-  Collapse,
-  EmptyState,
-  PullToRefresh,
-} from "../../shared/components/ui";
+import { EmptyState, PullToRefresh } from "../../shared/components/ui";
+import { ViewFade } from "../../shared/components/ui/ViewFade";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useEvents } from "./api/useEvents";
 import { eventKeys } from "./api/eventKeys";
@@ -60,6 +57,7 @@ export function EventsDiscover() {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    total,
   } = useEvents({ filter: "upcoming" });
   const lead = useMemo(
     () => pickHighlights(items, now, { count: 1 })[0] ?? null,
@@ -85,62 +83,74 @@ export function EventsDiscover() {
 
   return (
     <div className={styles.root}>
-      {/* The hero heads Highlights alone, and folds away as the member
-          moves to Browse or the calendar. It is tall, so a placeholder holds
-          its place while the list loads and the view below never jumps. A
-          load that finds no lead renders nothing, as before. */}
-      <Collapse isOpen={view === "highlights"}>
-        {isLoading ? (
-          <FeaturedEventSkeleton />
-        ) : (
-          <FeaturedEventCard lead={lead} now={now} />
-        )}
-      </Collapse>
-      {/* No tabIndex: every view opens with focusable controls, so per the
+      {/* One view at a time, with no exit animation: the leaving view (and
+          the Highlights hero with it) leaves the layout at once, and the new
+          one fades in on opacity alone. The hero used to fold its height away
+          while Browse was already mounted under it, so the Browse search bar
+          painted about 150px low for a few frames and then snapped up.
+          Reduced motion makes the swap instant (see `ViewFade`). */}
+      <ViewFade key={view}>
+        {/* The hero heads Highlights alone. It is tall, so a placeholder
+            holds its place while the list loads and the view below never
+            jumps. A load that finds no lead renders nothing, as before. */}
+        {view === "highlights" &&
+          (isLoading ? (
+            <FeaturedEventSkeleton />
+          ) : (
+            <FeaturedEventCard lead={lead} now={now} />
+          ))}
+        {/* No tabIndex: every view opens with focusable controls, so per the
           APG Tab moves from the sub-tabs straight to the first of them. */}
-      <div
-        role="tabpanel"
-        id={`events-hub-panel-${view}`}
-        aria-labelledby={`events-hub-tab-${view}`}
-      >
-        {/* `eventKeys.listRoot` (`["events"]`) is the repo's own invalidation
+        <div
+          role="tabpanel"
+          id={`events-hub-panel-${view}`}
+          aria-labelledby={`events-hub-tab-${view}`}
+        >
+          {/* `eventKeys.listRoot` (`["events"]`) is the repo's own invalidation
             prefix for this domain — matches every `eventKeys.list(filter, mode)`
             variant, so a pull refresh refetches whichever view is active. */}
-        <PullToRefresh
-          onRefresh={() =>
-            queryClient.invalidateQueries({ queryKey: eventKeys.listRoot })
-          }
-        >
-          {/* Highlights is the one view that is correct on page 1 alone: it
+          <PullToRefresh
+            onRefresh={() =>
+              queryClient.invalidateQueries({ queryKey: eventKeys.listRoot })
+            }
+          >
+            {/* Highlights is the one view that is correct on page 1 alone: it
               ranks by soonness, so the soonest 20 rows already contain
               everything that could win a slot. It grows anyway whenever the
               Calendar tab has pulled more, since all three views share this
               one query. */}
-          {view === "highlights" && (
-            <HighlightsView events={items} now={now} isLoading={isLoading} />
-          )}
-          {/* Browse runs its own server-filtered query (LOC-17), so it takes
+            {view === "highlights" && (
+              <HighlightsView
+                events={items}
+                now={now}
+                isLoading={isLoading}
+                totalCount={total}
+              />
+            )}
+            {/* Browse runs its own server-filtered query (LOC-17), so it takes
               no page set from here: its filters have to reach the API, not a
               slice of already-loaded rows. With no filters set it shares this
               same request. */}
-          {view === "browse" && <BrowseView />}
-          {/* The calendar is the one view that can ask for rows it has not
+            {view === "browse" && <BrowseView />}
+            {/* The calendar is the one view that can ask for rows it has not
               got: the month grid pages forward indefinitely while `useEvents`
               had only ever fetched page 1, so month two of a busy season and
               "all upcoming" both read as empty (PRD-184). It now pulls more
               pages as the member walks forward. */}
-          {view === "calendar" && (
-            <CalendarView
-              events={items}
-              now={now}
-              hasMore={hasNextPage}
-              isLoadingMore={isFetchingNextPage}
-              isLoadMoreError={isFetchNextPageError}
-              onLoadMore={fetchNextPage}
-            />
-          )}
-        </PullToRefresh>
-      </div>
+            {view === "calendar" && (
+              <CalendarView
+                events={items}
+                now={now}
+                hasMore={hasNextPage}
+                isLoadingMore={isFetchingNextPage}
+                isLoadMoreError={isFetchNextPageError}
+                onLoadMore={fetchNextPage}
+                totalCount={total}
+              />
+            )}
+          </PullToRefresh>
+        </div>
+      </ViewFade>
     </div>
   );
 }

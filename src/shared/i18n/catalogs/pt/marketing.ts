@@ -355,7 +355,7 @@ export const marketing: Catalog = {
     "Design, código, cozinha, trabalho de cuidado: as organizações precisam de tudo isso, cada competência conta.",
   "activism.start.step4.title": "Compromete-te",
   "activism.start.step4.body":
-    "Entra para a direção de uma associação, lidera uma campanha, orienta quem está a começar no ativismo.",
+    "Entra para a direção de uma associação, lidera uma campanha, orienta quem quer aprender a organizar-se.",
   "activism.local.title": "Localmente, <em>em Lisboa</em>",
   "activism.local.p1":
     "As lutas mais próximas de casa raramente fazem manchete: habitação, acesso a cuidados de saúde, um espaço ameaçado.",
@@ -1752,7 +1752,7 @@ export const marketing: Catalog = {
   "listingAttribute.dayPasses": "Passes diários",
   "listingAttribute.classPacks": "Pacotes de aulas",
   "listingAttribute.memberships": "Planos de adesão",
-  "listingAttribute.beginnerSessions": "Sessões para principiantes",
+  "listingAttribute.beginnerSessions": "Sessões para aprender o básico",
   "listingAttribute.transNonbinarySessions":
     "Sessões para pessoas trans e não binárias",
   "listingAttribute.privateChanging": "Cabines privadas para mudar de roupa",
@@ -1771,8 +1771,7 @@ export const marketing: Catalog = {
   "listingAttribute.giftWrapping": "Embrulho para oferta",
   "listingAttribute.refurbished": "Equipamentos recondicionados",
   "listingAttribute.dataRecovery": "Recuperação de dados",
-  "listingAttribute.beginnerHelp":
-    "Ajuda com paciência para quem está a começar",
+  "listingAttribute.beginnerHelp": "Ajuda com paciência enquanto aprendes",
   "listingAttribute.tradeIns": "Retoma de equipamentos",
   "listingAttribute.queerHistory": "História queer",
   "listingAttribute.walkingTours": "A pé",
@@ -1785,7 +1784,7 @@ export const marketing: Catalog = {
   "listingAttribute.insured": "Com seguro",
   "listingAttribute.smallJobs": "Trabalhos pequenos são bem-vindos",
   "listingAttribute.byAppointment": "Por marcação",
-  "listingAttribute.beginnerFriendly": "Bom para principiantes",
+  "listingAttribute.beginnerFriendly": "Bom para aprender",
   "listingAttribute.goodForGifts": "Bom para presentes",
   "listingAttribute.giftCards": "Cartões-oferta",
   "listingAttribute.freeFirstCall": "Primeira conversa grátis",
@@ -3541,6 +3540,8 @@ export const marketing: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} alterações de infraestrutura",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-11-29.headline":
+    "Eventos e feed refeitos para telemóveis, comunidades numa só página e instalar mostra o progresso.",
   "changelog.releases.2026-11-24.headline":
     "O Pulse Live liga-se à TV, ganha lobbies de treino e crachás de vitória, e os anúncios carregam no lugar.",
   "changelog.releases.2026-11-23.headline":
@@ -3926,6 +3927,26 @@ export const marketing: Catalog = {
     "Cria uma comunidade no telemóvel em três passos",
   "changelog.entries.quick-start-community.body":
     "Dás-lhe um nome, dizes para quem é e abres, e uma lista na página mostra o que juntar a seguir.",
+  "changelog.entries.feed-newest-joined-week-first.title":
+    "Quem chegou há menos tempo aparece primeiro no feed",
+  "changelog.entries.feed-newest-joined-week-first.body":
+    "Quem se juntou esta semana aparece acima de quem se juntou na semana passada, mesmo que já conheças alguém.",
+  "changelog.entries.communities-on-one-page.title":
+    "Comunidades numa só página",
+  "changelog.entries.communities-on-one-page.body":
+    "As tuas comunidades ficam no topo para voltares depressa, e um seletor As minhas / Outras filtra o diretório.",
+  "changelog.entries.feed-cards-fit-phones-and-tablets.title":
+    "Cartões do feed arrumados para telemóveis e tablets",
+  "changelog.entries.feed-cards-fit-phones-and-tablets.body":
+    "Conta comigo e Responder numa só linha, o Conectar vira ícone nas listas e a comunidade aparece só uma vez.",
+  "changelog.entries.events-page-on-phones.title":
+    "Página de eventos refeita para telemóveis e modo escuro",
+  "changelog.entries.events-page-on-phones.body":
+    "Os filtros abrem numa folha, tocar num dia do calendário mostra logo os eventos desse dia e os cartões mostram primeiro o essencial.",
+  "changelog.entries.watch-the-app-install.title":
+    "Acompanha a instalação da app",
+  "changelog.entries.watch-the-app-install.body":
+    "Depois de aceitares a instalação, um ecrã acompanha-a e podes continuar a navegar até um aviso dizer que está pronta.",
   "changelog.entries.quiz-win-badges.title":
     "Quem vence as noites de quiz oficiais ganha crachás",
   "changelog.entries.quiz-win-badges.body":
@@ -12002,7 +12023,7 @@ export const marketing: Catalog = {
   "arriving.commQuick.eyebrow": "Por onde começar",
   "arriving.commQuick.title": "Comunidades para <em>quem chega agora.</em>",
   "arriving.commQuick.intro":
-    "Comunidades boas para quem está a começar, que se encontram presencialmente aqui na cidade. Escolhe uma e aparece duas vezes.",
+    "Comunidades acolhedoras que se encontram presencialmente aqui na cidade. Escolhe uma e aparece duas vezes.",
   "arriving.commQuick.browseCta": "Ver todas as comunidades",
   "arriving.commQuick.loading": "A carregar comunidades",
   "arriving.commQuick.empty":

@@ -1,6 +1,11 @@
 import { useState } from "react";
+import { FiHeart } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import { communityPath } from "../../app/routeMap";
+import { Translation } from "../../shared/i18n/Translation";
+import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { Avatar, Button, SpaceLabel } from "../../shared/components/ui";
+import { Avatar, SpaceLabel } from "../../shared/components/ui";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { markdownLitePlainText } from "../../shared/markdown";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
@@ -13,6 +18,8 @@ import {
   splitStudioSummaryText,
 } from "../studio/share/studioPostText";
 import { FEED_POST, type FeedPost } from "./feed.data";
+import { relativeTime } from "./api/feed.adapters";
+import { formatDemoPostAge } from "./demoPostAge";
 import { MoreMenu, ReportModal } from "./FeedModeration";
 import { FeedPostActions, FeedReasonLine } from "./FeedPostActions";
 import type { FeedReason } from "./api/feed.api";
@@ -24,6 +31,7 @@ import {
   FeedCardHead,
   FeedCardShell,
   FeedIdentity,
+  FeedMetaSegments,
   FeedQuote,
 } from "./FeedCard";
 import styles from "./FeedCard.module.css";
@@ -40,6 +48,12 @@ import styles from "./FeedCard.module.css";
  * Accepts either a standalone demo `post` (the feed's own mock) or an
  * aggregated `hub` item from the communities hub pulse; both normalize to
  * the same shape below.
+ *
+ * The community is named once, on the meta line, as a link to it. The
+ * eyebrow already says the post comes from a community the reader is in, so
+ * the "You're in {community}" reason line is left out here, and the reply
+ * count lives on the Reply action alone (the `hub` card, which has no Reply
+ * action, keeps it on the meta line).
  */
 export function CommunityPostCard({
   post = FEED_POST,
@@ -71,6 +85,7 @@ export function CommunityPostCard({
   parentName?: string | null;
 }) {
   const { t } = useTranslation();
+  const fmt = useFormat();
   const { demoMode } = useDemoMode();
   const [reporting, setReporting] = useState(false);
 
@@ -99,7 +114,7 @@ export function CommunityPostCard({
   const quoteText = markdownLitePlainText(studioText.visibleText);
   // A flat post arrives with an empty `context` (the server leaves its title
   // blank), so the card names the audience in the reader's language on its
-  // meta line. It has no community to open, so it carries no footer link.
+  // meta line. It has no community to open, so its meta line is plain text.
   const isFlatPost = !hub && !post.context;
   const communityName = hub
     ? hub.communityName
@@ -109,8 +124,7 @@ export function CommunityPostCard({
   // above), since `FeedPost` itself has no such field.
   const communityParentName = hub ? (hub.parentName ?? null) : parentName;
   // A live post's `replies` is an empty seed (see `feedItemToPost`); the true
-  // count rides on `signals`, so the meta line and the Reply action read the
-  // same number.
+  // count rides on `signals`, which is what the Reply action shows.
   const replyCount = hub
     ? hub.post.replies.length
     : (signals?.replyCount ?? post.replies.length);
@@ -123,8 +137,20 @@ export function CommunityPostCard({
   const threadLink = hub
     ? communityPostPath(hub.communitySlug, hub.post.id)
     : (post.link ?? "/communities");
-  const time = hub ? hub.post.time : post.time;
+  const communityHref = hub
+    ? communityPath(hub.communitySlug)
+    : communityPathFromPermalink(threadLink);
+  const time = hub
+    ? formatDemoPostAge(hub.post.time ?? "", fmt)
+    : post.createdAt
+      ? relativeTime(post.createdAt, fmt)
+      : post.time;
   const subjectId = hub ? hub.post.id : post.id;
+  const openThreadLink = (
+    <FeedActionLink to={threadLink}>
+      {t("feed:action.openThread")}
+    </FeedActionLink>
+  );
 
   return (
     <FeedCardShell accent="ink">
@@ -153,19 +179,24 @@ export function CommunityPostCard({
           </FeedAvatarLink>
         }
         name={
-          <span>
-            {authorName} <MemberStaffBadge slug={authorSlug} />
+          // The name and its badge share a wrapping flex line, so the badge
+          // drops whole beneath a long name.
+          <span className={styles.bylineName}>
+            {authorName}
+            <MemberStaffBadge slug={authorSlug} />
           </span>
         }
         meta={
-          isFlatPost
-            ? t("feed:post.flatMeta", { count: replyCount })
-            : t("feed:post.inCommunity", {
-                community: communityParentName
-                  ? `${communityParentName}, ${communityName}`
-                  : communityName,
-                count: replyCount,
-              })
+          isFlatPost ? (
+            communityName
+          ) : (
+            <PostCommunityMeta
+              href={communityHref}
+              parentName={communityParentName}
+              name={communityName}
+              replyCount={hub ? replyCount : undefined}
+            />
+          )
         }
       />
       {quoteText && <FeedQuote>{quoteText}</FeedQuote>}
@@ -173,46 +204,30 @@ export function CommunityPostCard({
       {studioText.target && (
         <LazyStudioShareCard target={studioText.target} surface="post" />
       )}
-      <FeedReasonLine
-        reason={signals?.reason}
-        subject={signals?.reasonSubject}
-      />
-      <FeedActions
-        primary={
-          <Button variant="ghost" size="sm" to={threadLink}>
-            {t("feed:action.openThread")}
-          </Button>
-        }
-        secondary={
-          // A `hub` card is an aggregate of somebody else's community
-          // timeline with no post id the feed can act on, so it keeps the
-          // read-only count it always showed.
-          hub ? (
-            reactionCount > 0 ? (
-              <span className={styles.reactionHint}>
-                {t("feed:action.countMeIn", { count: reactionCount })}
-              </span>
-            ) : undefined
-          ) : (
-            <FeedPostActions
-              postId={subjectId}
-              reactionCount={signals?.reactionCount ?? reactionCount}
-              replyCount={replyCount}
-              myReaction={signals?.myReaction ?? null}
-            />
-          )
-        }
-        link={
-          isFlatPost ? undefined : (
-            <FeedActionLink to={threadLink}>
-              <SpaceLabel
-                parentName={communityParentName}
-                name={communityName}
-              />
-            </FeedActionLink>
-          )
-        }
-      />
+      {signals?.reason !== "membership" && (
+        <FeedReasonLine
+          reason={signals?.reason}
+          subject={signals?.reasonSubject}
+        />
+      )}
+      {hub ? (
+        // A `hub` card is an aggregate of somebody else's community timeline
+        // with no post id the feed can act on, so it keeps the read-only
+        // count it always showed.
+        <FeedActions
+          variant="bar"
+          primary={<HubReactionCount count={reactionCount} />}
+          link={openThreadLink}
+        />
+      ) : (
+        <FeedPostActions
+          postId={subjectId}
+          reactionCount={signals?.reactionCount ?? reactionCount}
+          replyCount={replyCount}
+          myReaction={signals?.myReaction ?? null}
+          trailing={openThreadLink}
+        />
+      )}
       {reporting && (
         <ReportModal
           authorName={authorName}
@@ -223,4 +238,73 @@ export function CommunityPostCard({
       )}
     </FeedCardShell>
   );
+}
+
+/**
+ * The hub card's read-only reaction count: a small quiet heart and the
+ * number, drawn so it never reads as the tappable heart on live cards. A
+ * screen reader hears the full sentence instead.
+ */
+function HubReactionCount({ count }: { count: number }) {
+  const { t } = useTranslation();
+  const fmt = useFormat();
+  if (count <= 0) return null;
+  return (
+    <span className={styles.reactionHint}>
+      <FiHeart aria-hidden />
+      <span aria-hidden>{fmt.number(count)}</span>
+      <span className="visuallyHidden">
+        {t("feed:action.countMeIn", { count })}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * The meta line's "in {community}", with the community as a quiet link to
+ * it. `replyCount` is passed only by the `hub` card, which has no Reply
+ * action to carry the count.
+ */
+function PostCommunityMeta({
+  href,
+  parentName,
+  name,
+  replyCount,
+}: {
+  href: string;
+  parentName: string | null;
+  name: string;
+  replyCount?: number;
+}) {
+  const { t } = useTranslation();
+  const communityLine = (
+    <Translation
+      i18nKey="feed:post.inCommunityLink"
+      slots={{
+        community: (
+          <Link className={styles.bylineLink} to={href}>
+            <SpaceLabel parentName={parentName} name={name} />
+          </Link>
+        ),
+      }}
+    />
+  );
+  if (replyCount === undefined) return communityLine;
+  return (
+    <FeedMetaSegments
+      segments={[communityLine, t("feed:post.replies", { count: replyCount })]}
+    />
+  );
+}
+
+/** The path prefix of a post permalink (`communityPostPath`). */
+const POST_PERMALINK_PATTERN = /^(\/community\/[^/?#]+)\/post\//;
+
+/**
+ * The community a live post's permalink sits in
+ * (`/community/:slug/post/:id` gives `/community/:slug`). A link of any other
+ * shape is returned as it is, so the meta link still opens the post.
+ */
+function communityPathFromPermalink(permalink: string): string {
+  return POST_PERMALINK_PATTERN.exec(permalink)?.[1] ?? permalink;
 }

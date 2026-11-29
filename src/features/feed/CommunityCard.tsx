@@ -14,6 +14,7 @@ import {
   FeedCardHead,
   FeedCardShell,
   FeedIdentity,
+  FeedMetaSegments,
   FeedQuote,
   FeedStat,
   FeedTagRow,
@@ -42,18 +43,22 @@ export function CommunityCard() {
     <FeedCardShell accent="jade">
       <FeedCardHead
         label={t("feed:card.eyebrow.community")}
-        timestamp={c.activity}
+        timestamp={t(c.activityKey)}
       />
       <FeedIdentity
         lead={
           <Avatar initials={c.initials} tint={c.tint} size={46} alt={c.name} />
         }
         name={c.name}
-        meta={t("feed:community.meta", {
-          count: c.memberCount,
-          visibility: c.visibility,
-          city: c.city,
-        })}
+        meta={
+          <FeedMetaSegments
+            segments={[
+              t("feed:community.members", { count: c.memberCount }),
+              t(c.visibilityKey),
+              t(c.cityKey),
+            ]}
+          />
+        }
       />
       <FeedQuote>{c.quote}</FeedQuote>
       <FeedTagRow tags={tags} />

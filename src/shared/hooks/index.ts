@@ -21,7 +21,9 @@ export { useRefineDrawer } from "./useRefineDrawer";
 export { useSubmitFlow, type FlowStatus } from "./useSubmitFlow";
 export {
   useInstallPrompt,
+  useInstallProgress,
   detectPlatform,
+  type InstallProgressStatus,
   type InstallPromptApi,
   type InstallPlatform,
   type InstallOutcome,

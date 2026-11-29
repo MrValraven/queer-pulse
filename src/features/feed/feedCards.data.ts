@@ -1,10 +1,13 @@
 import type { AvatarTint } from "../../shared/components/ui";
 
 /**
- * Scripted enrichment for the redesigned demo feed cards. English,
- * untranslated: this is prototype persona content (like `FEED_POST` in
- * `feed.data.ts`), NOT UI chrome. Live mode never reads this; its cards
- * render from the thin `FeedItem` instead (see `api/feed.adapters.ts`).
+ * Scripted enrichment for the redesigned demo feed cards. Titles, quotes,
+ * names and venues are prototype persona content (like `FEED_POST` in
+ * `feed.data.ts`) and stay as written. The UI parts (price, access tags,
+ * access tier, city, activity) are stored as catalog keys or structured
+ * values, and the cards resolve them in the reader's language. Live mode
+ * never reads this; its cards render from the thin `FeedItem` instead (see
+ * `api/feed.adapters.ts`).
  *
  * Every slug below is real and routable, verified against the app's own
  * data files (not invented):
@@ -43,12 +46,17 @@ export const DEMO_MEMBER = {
   vouched: false,
 };
 
+/** A demo event's price: free, or an amount in euros the card formats. */
+export type DemoGatheringPrice =
+  { kind: "free" } | { kind: "paid"; amountInEuros: number };
+
 /** Gathering card. Day/month/title/venue/host match the real
- *  `GATHERINGS["queer-book-club"]` record; `going`/`capacity`/`price`/`tags`
- *  are scripted card enrichment. So is `coverImageUrl`: that record carries no
- *  cover, and the card needs one to show the cover banner a live gathering
- *  with a photo gets. It is a 4:5 portrait poster, so demo mode shows the
- *  banner's poster treatment (whole poster over its blurred backdrop). */
+ *  `GATHERINGS["queer-book-club"]` record; `going`/`capacity`/`price`, the
+ *  access tags and who is going are scripted card enrichment. So is
+ *  `coverImageUrl`: that record carries no cover, and the card needs one to
+ *  show the cover banner a live gathering with a photo gets. It is a 4:5
+ *  portrait poster, so demo mode shows the banner's poster treatment (whole
+ *  poster over its blurred backdrop). */
 export const DEMO_GATHERING = {
   slug: "queer-book-club",
   day: "19",
@@ -62,31 +70,31 @@ export const DEMO_GATHERING = {
     "This month: a queer classic in the courtyard. Come even if you didn't finish. Nobody checks.",
   going: 12,
   capacity: 16,
-  price: "Free",
-  tags: [
-    { label: "Step-free venue" },
-    { label: "Sober-friendly" },
-    { label: "Kai is going", accent: true },
+  price: { kind: "free" } as DemoGatheringPrice,
+  accessTagKeys: [
+    "feed:card.gathering.tag.stepFree",
+    "feed:card.gathering.tag.soberFriendly",
   ],
+  /** Members the reader knows who are going, shown as a social-proof line. */
+  goingMemberNames: ["Kai"],
 };
 
 /** Community card. Name/slug/memberCount/visibility match the real
  *  "Trans & Non-Binary Hub" record (`communities.ts` + `LIVING["trans-hub"]`,
- *  request-to-join tier); quote/tags/activity are scripted card enrichment. */
+ *  request-to-join tier); quote/city/activity are scripted card enrichment. */
 export const DEMO_COMMUNITY = {
   slug: "trans-hub",
   name: "Trans & Non-Binary Hub",
   initials: "TN",
   tint: "coral" as AvatarTint,
   memberCount: 147,
-  visibility: "Request to join",
-  city: "Lisbon",
+  visibilityKey: "communities:badges.tier.request",
+  cityKey: "feed:place.lisbon",
   quote:
     "Healthcare navigation, mutual aid, and a monthly dinner nobody leaves early.",
   newThisWeek: 9,
-  tags: ["Mutual aid", "Healthcare"],
   posts7d: 21,
-  activity: "Active daily",
+  activityKey: "feed:community.activity.daily",
 };
 
 /** Feed sidebar/hero banner counts: invented, platform-voice social proof. */

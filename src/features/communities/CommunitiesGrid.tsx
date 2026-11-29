@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef } from "react";
 import {
   FadeIn,
   LoadErrorState,
@@ -14,6 +14,8 @@ import { SuggestedCommunitiesSection } from "./SuggestedCommunitiesSection";
 import { CommunitiesDiscoverEmptyState } from "./CommunitiesDiscoverEmptyState";
 import type { DiscoverCommunities } from "./useDiscoverCommunities";
 import { useSuggestedBand } from "./useSuggestedBand";
+import { useJoinLandingSpot } from "./useJoinLandingSpot";
+import type { Community } from "../homepage/data/types";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import styles from "./CommunitiesPage.module.css";
 
@@ -33,40 +35,37 @@ function CommunityCardSkeleton() {
 }
 
 /**
- * The communities card grid, shared verbatim by both `/communities` tabs. The
- * `discover` state driving it is owned by `CommunitiesHubPage` and shared with
- * `CommunitiesFilterLayout`, whose sidebar and results top hold the search,
- * filters, sort and chip row; this grid is that layout's results body. Its
- * `scope` is the only difference between the two tabs: "discover" draws from
- * the platform directory, "mine" from the viewer's own
- * memberships (see `useDiscoverCommunities`). Renders bare, with no page
- * background or frame of its own, inside the layout's results column.
- *
- * `beforeGrid` is a slot above the cards: the "My communities" tab drops its
- * weekly digest in there.
+ * The `/communities` directory's card grid, the results body of
+ * `CommunitiesFilterLayout`. The `discover` state driving it is owned by
+ * `CommunitiesHubPage`; its `membership` (the Membership control's pick) is
+ * the only thing that changes which pool it draws from. Renders bare inside
+ * the layout's results column.
  *
  * `isPending` lets the host hold the grid on its skeletons past its own
- * fetch. The "My communities" tab needs it: its membership map (a separate
- * query) decides whether the tab shows this grid at all, so if the list
- * endpoint lands first the grid would otherwise flash "no communities match"
- * before the host even knows whether the member has any.
+ * fetch. Joined needs it: the membership map (a separate query) decides
+ * whether that pick stands at all, so if the list endpoint lands first the
+ * grid would otherwise flash "no communities match" before the host knows
+ * whether the member has any.
  */
 export function CommunitiesGrid({
   discover,
-  beforeGrid,
   isPending = false,
+  onShowAll,
 }: {
   discover: DiscoverCommunities;
-  beforeGrid?: ReactNode;
   isPending?: boolean;
+  /** Switches the Membership control back to All, for the empty state a
+   *  Not joined pick shows once the member has joined every community. */
+  onShowAll: () => void;
 }) {
   const { t } = useTranslation();
   const { isMember } = useCommunityMembership();
-  const { demoMode, featured, scope } = discover;
+  const { demoMode, featured, membership } = discover;
+  const isJoinedOnly = membership === "joined";
   const isShowingSkeletons = discover.isShowingSkeletons || isPending;
   const suggestedBand = useSuggestedBand(featured?.slug);
   const isShowingSuggested =
-    scope === "discover" &&
+    !isJoinedOnly &&
     !discover.hasActiveRefinement &&
     suggestedBand.isShowingBand;
   const suggestedSlugs = new Set(
@@ -80,6 +79,22 @@ export function CommunitiesGrid({
   const isShowingBrowseHead =
     isShowingSuggested && !isShowingSkeletons && browseItems.length > 0;
 
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { captureLandingSpot, focusLandingSpot } = useJoinLandingSpot(
+    gridRef,
+    browseItems.map((community) => community.slug),
+  );
+  const handleJoin = (community: Community) => {
+    captureLandingSpot(community.slug);
+    discover.setJoining(community);
+  };
+  const handleCloseJoin = () => {
+    // Runs before the modal unmounts. On Not joined the joined card has left
+    // the list, so its focus restore lands nowhere and this spot stands.
+    focusLandingSpot();
+    discover.setJoining(null);
+  };
+
   /** Demo reads the session membership store; live trusts the card's own DTO. */
   const isJoined = (
     slug: string | undefined,
@@ -88,8 +103,6 @@ export function CommunitiesGrid({
 
   return (
     <>
-      {beforeGrid}
-
       {discover.isShowingFeatured && featured && (
         <div className={styles.featured}>
           <FeaturedCommunityCard
@@ -101,9 +114,9 @@ export function CommunitiesGrid({
 
       {/* "Suggested for you" sits between the featured hero and the browse
           grid, the same slot the featured card occupies in the discovery
-          hierarchy. Discover only: on "My communities" every suggestion is by
-          definition a community the viewer has not joined, which is a stranger
-          in a list of your own. It also drops out the moment the member starts
+          hierarchy. Hidden on Joined: every suggestion is by definition a
+          community the viewer has not joined, which is a stranger in a list
+          of your own. It also drops out the moment the member starts
           narrowing the directory, same rule as the featured card: a
           connection-ranked band is not an answer to a search they typed. The
           section renders nothing when the list is empty, so most viewers see
@@ -113,7 +126,7 @@ export function CommunitiesGrid({
           gets its own heading so it reads as the rest of the directory. The
           section stays mounted even once the band empties, because its join
           modal outlives the card that opened it. */}
-      {scope === "discover" && !discover.hasActiveRefinement && (
+      {!isJoinedOnly && !discover.hasActiveRefinement && (
         <SuggestedCommunitiesSection excludeSlug={featured?.slug} />
       )}
 
@@ -126,6 +139,8 @@ export function CommunitiesGrid({
           isOpenOnly={discover.isOpenOnly}
           isBusyOnly={discover.isBusyOnly}
           tagIds={discover.tagIds}
+          membership={membership}
+          onShowAll={onShowAll}
           setSearchInput={discover.setSearchInput}
           setFilter={discover.setFilter}
           setOpenOnly={discover.setIsOpenOnly}
@@ -140,7 +155,7 @@ export function CommunitiesGrid({
               title={t("communities:discover.browse.heading")}
             />
           )}
-          <div className={styles.gridInLayout}>
+          <div ref={gridRef} className={styles.gridInLayout}>
             {isShowingSkeletons
               ? Array.from({ length: 6 }).map((_, index) => (
                   <CommunityCardSkeleton key={index} />
@@ -155,7 +170,7 @@ export function CommunitiesGrid({
                     <CommunityCard
                       community={community}
                       joined={isJoined(community.slug, community.myRole)}
-                      onJoin={discover.setJoining}
+                      onJoin={handleJoin}
                     />
                   </FadeIn>
                 ))}
@@ -186,7 +201,7 @@ export function CommunitiesGrid({
       {discover.joining && (
         <CommunityJoinFlowModal
           community={discover.joining}
-          onClose={() => discover.setJoining(null)}
+          onClose={handleCloseJoin}
         />
       )}
     </>

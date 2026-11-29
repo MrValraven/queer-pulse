@@ -47,7 +47,11 @@ export function BulkBar() {
       <Button variant="ghost-dark" onClick={bulkExport}>
         {t("myevents:bulk.export")}
       </Button>
-      <Button variant="ghost-dark" onClick={bulkCancel}>
+      <Button
+        variant="ghost-dark"
+        className={sx("bulk-danger")}
+        onClick={bulkCancel}
+      >
         {t("myevents:bulk.cancelRsvps")}
       </Button>
     </BulkActionBar>

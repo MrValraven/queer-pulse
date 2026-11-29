@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { sx } from "./myEvents.styles";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat, type Formatters } from "../../shared/i18n/format";
+import { CalendarHeader } from "../../shared/components/calendar";
 import { useMyEvents } from "./MyEventsContext";
 import { CalendarGrid } from "./CalendarGrid";
 import { CalendarSubscribe } from "./CalendarSubscribe";
@@ -35,7 +36,10 @@ function monthLabel(
   });
 }
 
-/** The right-hand calendar aside: nav, grid, legend, subscribe, insights. */
+/** The right-hand calendar aside: the shared calendar header (the same Today
+ *  pill and arrows as Discover's month, with the Month/Week/Year switch under
+ *  them), the grid, legend, subscribe and insights. The header stays mounted
+ *  across views, so switching keeps focus on the switch. */
 export function CalendarCard() {
   const { t } = useTranslation();
   const fmt = useFormat();
@@ -45,63 +49,32 @@ export function CalendarCard() {
 
   return (
     <aside className={sx("cal-card")} ref={cardRef}>
-      <div className={sx("cal-top")}>
-        <div className={sx("cal-month")}>{label}</div>
-        <div className={sx("cal-controls")}>
-          <button
-            type="button"
-            className={sx("cal-today-btn")}
-            onClick={c.goToday}
-          >
-            {t("myevents:calendar.today")}
-          </button>
-          <button
-            type="button"
-            className={sx("cal-arrow")}
-            onClick={() => c.shiftMonth(-1)}
-            aria-label={t("myevents:calendar.prevAria")}
-          >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path
-                d="M15 5l-7 7 7 7"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className={sx("cal-arrow")}
-            onClick={() => c.shiftMonth(1)}
-            aria-label={t("myevents:calendar.nextAria")}
-          >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path
-                d="M9 5l7 7-7 7"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div className={sx("cal-views")}>
-        {VIEWS.map((v) => (
-          <button
-            key={v.key}
-            type="button"
-            className={sx(`cal-view-btn${c.calView === v.key ? " on" : ""}`)}
-            onClick={() => c.setCalView(v.key)}
-          >
-            {t(v.labelKey)}
-          </button>
-        ))}
-      </div>
+      <CalendarHeader
+        label={label}
+        todayLabel={t("myevents:calendar.today")}
+        previousLabel={t("myevents:calendar.prevAria")}
+        nextLabel={t("myevents:calendar.nextAria")}
+        onToday={c.goToday}
+        onPrevious={() => c.shiftMonth(-1)}
+        onNext={() => c.shiftMonth(1)}
+        extraControls={
+          <div className={sx("cal-views")}>
+            {VIEWS.map((v) => (
+              <button
+                key={v.key}
+                type="button"
+                className={sx(
+                  `cal-view-btn${c.calView === v.key ? " on" : ""}`,
+                )}
+                aria-pressed={c.calView === v.key}
+                onClick={() => c.setCalView(v.key)}
+              >
+                {t(v.labelKey)}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       <CalendarGrid cardRef={cardRef} />
 
@@ -117,6 +90,10 @@ export function CalendarCard() {
         <div className={sx("cal-leg")}>
           <span className={sx("ld pending")} />{" "}
           {t("myevents:calendar.legend.pending")}
+        </div>
+        <div className={sx("cal-leg")}>
+          <span className={sx("ld past")} />{" "}
+          {t("myevents:calendar.legend.past")}
         </div>
       </div>
 

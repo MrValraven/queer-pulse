@@ -949,7 +949,7 @@ export const subprofiles: Catalog = {
   "quest.format.both": "Online and in person",
   "quest.vibe.queer_led": "Queer-led",
   "quest.vibe.trans_led": "Trans-led",
-  "quest.vibe.beginner_friendly": "Beginner-friendly",
+  "quest.vibe.beginner_friendly": "Open to learners",
   "quest.vibe.adults_only": "18+",
   "quest.vibe.neurodivergent_friendly": "Neurodivergent-friendly",
   "quest.vibe.accessible_venue": "Accessible venue",

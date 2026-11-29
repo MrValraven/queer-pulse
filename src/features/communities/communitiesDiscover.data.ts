@@ -1,14 +1,29 @@
 import type { CommunityType } from "../homepage/data/types";
 
-/** Which pool the communities grid is showing: the whole discover directory,
- *  or only the communities the viewer already belongs to ("My communities").
- *  Maps 1:1 onto the list endpoint's `filter` param. */
-export type CommunitiesScope = "discover" | "mine";
+/** The directory's Membership control. "all" is the whole directory (the
+ *  default, absent from the URL), "joined" the viewer's own communities and
+ *  "not-joined" the rest. Spelled as it reads in `?membership=`. */
+export type CommunitiesMembership = "all" | "joined" | "not-joined";
+export const MEMBERSHIP_OPTIONS: CommunitiesMembership[] = [
+  "all",
+  "joined",
+  "not-joined",
+];
 
-/** "Newest"/"Name" are sent to the server; "active" ("Most active") is not —
- *  the backend does support `sort=active` off the indexed `active_this_week`
- *  counter, but the frontend still drains every page and re-sorts in memory
- *  (see the drain note in `useDiscoverCommunities`). */
+/** The list endpoint's `filter` param for each Membership option. "all"
+ *  omits it, so the default grid keeps the unfiltered query key. */
+export const MEMBERSHIP_API_FILTER: Record<
+  CommunitiesMembership,
+  "mine" | "not_joined" | undefined
+> = {
+  all: undefined,
+  joined: "mine",
+  "not-joined": "not_joined",
+};
+
+/** Every option is a server sort: "newest" is the endpoint's default order,
+ *  "name" orders A to Z and "active" ("Most active") orders by the indexed
+ *  `active_this_week` counter. */
 export type DiscoverSort = "newest" | "name" | "active";
 export const SORT_OPTIONS: DiscoverSort[] = ["newest", "name", "active"];
 

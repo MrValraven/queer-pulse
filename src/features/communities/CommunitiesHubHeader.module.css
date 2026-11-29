@@ -1,11 +1,10 @@
 /* The `/communities` header's own pieces. The header itself (eyebrow, h1,
    lead, hairline, the actions row) is the shared `FilterPageHeader`; these
-   style the invitations link in its note line and the primary action beside
-   the pill tabs. */
+   style the waiting-on-you links in its note line and the primary action. */
 
-/* PRD-140. The only route to the invitations shelf. Rendered only when an
-   invitation is waiting, so it reads as news. */
-/* The waiting-on-you links under the lead, side by side, wrapping on a phone. */
+/* PRD-140. The only route to the invitations shelf, rendered only when
+   something is waiting, so it reads as news. Side by side, wrapping on a
+   phone. */
 .hubLinks {
   display: inline-flex;
   flex-wrap: wrap;
@@ -40,31 +39,12 @@
   border-radius: var(--radius-4);
 }
 
-/* On a phone the actions row stacks: the pill tabs take the first line (their
-   own module shares it between the two tabs) and "Start a community" runs
-   the full width under them. Tablets keep both inline at their own width. */
+/* On a phone "Start a community" runs the full width of the actions row.
+   Tablets keep it at its own width. */
 @media (--sm) {
   .startCta {
     flex: 1 0 100%;
     width: 100%;
     justify-content: center;
   }
-}
-
-/* `TabSwapSlot`: the active tab's line and the other tab's line share one
-   grid cell, so the slot takes the taller of the two and the header (and the
-   tab row under it) holds its height when the tab switches. The reserved
-   copy keeps its box and paints nothing. */
-.swapSlot {
-  display: grid;
-}
-.swapShown,
-.swapReserved {
-  grid-area: 1 / 1;
-  min-inline-size: 0;
-}
-.swapReserved {
-  visibility: hidden;
-  pointer-events: none;
-  user-select: none;
 }

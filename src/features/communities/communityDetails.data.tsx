@@ -295,8 +295,8 @@ export const COMMUNITY_DETAILS: Record<string, CommunityDetail> = {
     about: [
       <>
         We run together every Sunday morning. Different routes, different paces,
-        same values. Whether you've never run 5K or you're training for a
-        marathon, if you're queer and you're in Lisbon, you belong here.
+        same values. Whether you want to learn to run a 5K or you're training
+        for a marathon, if you're queer and you're in Lisbon, you belong here.
       </>,
       <>
         The community started with six people and a WhatsApp group. Now we meet
@@ -305,11 +305,11 @@ export const COMMUNITY_DETAILS: Record<string, CommunityDetail> = {
       </>,
     ],
     whoFor: [
-      "Queer runners of all paces, from nervous beginners to half-marathon trainers",
+      "Queer runners of all paces, from first jogs to half-marathon training",
       "People who want to meet others while being active, beyond the bars",
       "Newcomers who want to explore Lisbon on foot with people they trust",
     ],
-    tags: ["Running", "Outdoors", "All paces", "Beginners welcome", "Sundays"],
+    tags: ["Running", "Outdoors", "All paces", "Open to learners", "Sundays"],
     organiser: {
       slug: "monica",
       initials: "MR",

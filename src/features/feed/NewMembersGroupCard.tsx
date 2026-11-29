@@ -1,6 +1,7 @@
 import { useId } from "react";
+import { FiArrowRight } from "react-icons/fi";
 import { INACTIVE_MEMBER_LABEL_KEY } from "../../shared/api/refs";
-import { AvatarStack } from "../../shared/components/ui";
+import { Avatar, Button } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { FeedItem } from "./api/feed.api";
@@ -73,17 +74,23 @@ export function NewMembersGroupCard({
             isContinuation,
           )}
         </h2>
-        {/* Decorative: every face here is named in the list below. */}
-        <AvatarStack
-          aria-hidden
-          className={styles.stack}
-          size={28}
-          avatars={members.slice(0, STACK_AVATAR_COUNT).map((member) => ({
-            initials: member.initials,
-            tint: member.tint,
-            src: member.avatarSrc,
-          }))}
-        />
+        {/* Decorative: every face here is named in the list below. The
+            card's own stack, so each face sits on an opaque paper disc with a
+            paper ring and the head's container query can drop faces. */}
+        <div className={styles.stack} aria-hidden="true">
+          {members.slice(0, STACK_AVATAR_COUNT).map((member, faceIndex) => (
+            <Avatar
+              key={member.slug || `${member.name}-${member.createdAt}`}
+              className={styles.stackFace}
+              style={{ zIndex: STACK_AVATAR_COUNT - faceIndex }}
+              size={28}
+              initials={member.initials}
+              tint={member.tint}
+              src={member.avatarSrc}
+              alt=""
+            />
+          ))}
+        </div>
       </div>
       <ul
         id={listId}
@@ -108,9 +115,10 @@ export function NewMembersGroupCard({
         ))}
       </ul>
       {hasCollapsedRows && (
-        <button
+        <Button
           ref={toggleRef}
-          type="button"
+          variant="quiet"
+          size="sm"
           className={styles.toggle}
           aria-expanded={isExpanded}
           aria-controls={listId}
@@ -119,7 +127,15 @@ export function NewMembersGroupCard({
           {isExpanded
             ? t("feed:memberCard.group.showFewer")
             : t("feed:memberCard.group.showAll", { count })}
-        </button>
+          <FiArrowRight
+            aria-hidden
+            className={
+              isExpanded
+                ? `${styles.toggleIcon} ${styles.toggleIconOpen}`
+                : styles.toggleIcon
+            }
+          />
+        </Button>
       )}
     </FeedCardShell>
   );

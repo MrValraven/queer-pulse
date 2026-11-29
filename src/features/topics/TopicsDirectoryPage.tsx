@@ -29,11 +29,11 @@ function TopicCardSkeleton() {
 }
 
 /**
- * DISC-4 — the topics directory: every topic, searchable, with a follow
- * toggle on each card. Mirrors `CommunitiesDiscover`'s directory-page layout
- * (search row + responsive card grid + skeleton/empty states,
- * `features/communities/CommunitiesPage.tsx`) since topics are the same
- * shape of problem — a flat, followable directory — just without server-side
+ * DISC-4: the topics directory, every topic, searchable, with a follow
+ * toggle on each card. Mirrors the `/communities` directory layout (search
+ * row, responsive card grid, skeleton and empty states,
+ * `features/communities/CommunitiesHubPage.tsx`), since topics are the same
+ * shape of problem: a flat, followable directory, here without server-side
  * pagination (`GET /topics` already returns the full list in one call).
  */
 export function TopicsDirectoryPage() {

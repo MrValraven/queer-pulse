@@ -3,21 +3,21 @@ import { sx } from "./myEvents.styles";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat, type Formatters } from "../../shared/i18n/format";
 import type { TFunction } from "../../shared/i18n/types";
+import {
+  MonthCalendarGrid,
+  type CalendarDotTone,
+  type CalendarMarker,
+} from "../../shared/components/calendar";
 import { useMyEvents } from "./MyEventsContext";
-import { eventDays, isInMonth, ymd, dotClass } from "./myEvents.helpers";
+import {
+  eventDays,
+  isInMonth,
+  ymd,
+  dotClass,
+  parseDate,
+} from "./myEvents.helpers";
 import { clockToday } from "./myEvents.clock";
 import type { MyEvent } from "./myEvents.types";
-
-/** Mon–Sun short weekday labels for the month grid's header row, localized. */
-function weekHeadLabels(fmt: Formatters): string[] {
-  // 2024-01-01 is a Monday — a stable anchor to walk a Mon..Sun week from.
-  const monday = new Date(2024, 0, 1);
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(monday);
-    d.setDate(d.getDate() + i);
-    return fmt.date(d, { weekday: "short" });
-  });
-}
 
 /** Distinct category dots for a given day. */
 function Dots({ events }: { events: MyEvent[] }) {
@@ -84,7 +84,7 @@ function CalendarYearView({
   );
 }
 
-/** The Mon–Sun week grid. */
+/** The Monday to Sunday week grid. */
 function CalendarWeekView({
   weekStart,
   byDate,
@@ -161,12 +161,30 @@ function CalendarWeekView({
   );
 }
 
-/** The month grid, including the hover "peek" popover of a day's events. */
+/** The shared palette's tone for each status the legend names. */
+const STATUS_TONE: Record<string, CalendarDotTone> = {
+  hosting: "accent",
+  going: "jade",
+  past: "muted",
+  pending: "hollow",
+};
+
+function statusMarker(event: MyEvent): CalendarMarker {
+  return {
+    tone: STATUS_TONE[dotClass(event.category)] ?? "hollow",
+    label: event.title,
+  };
+}
+
+/**
+ * The month grid: the shared month calendar Discover uses too, with every day
+ * a control (picking any day filters the list to it, behind the "Showing"
+ * chip), plus the hover "peek" popover of a day's events.
+ */
 function CalendarMonthView({
   viewY,
   viewM,
   byDate,
-  weekHead,
   selectedDate,
   selectDay,
   cardRef,
@@ -176,96 +194,54 @@ function CalendarMonthView({
   viewY: number;
   viewM: number;
   byDate: Record<string, MyEvent[]>;
-  weekHead: string[];
   selectedDate: string | null;
   selectDay: (ds: string) => void;
   cardRef: RefObject<HTMLElement | null>;
   t: TFunction;
   fmt: Formatters;
 }) {
-  const gridRef = useRef<HTMLDivElement>(null);
   const [peek, setPeek] = useState<{
     items: MyEvent[];
     left: number;
     top: number;
   } | null>(null);
 
-  const showPeek = (el: HTMLElement, ds: string) => {
-    const items = byDate[ds];
-    if (!items?.length || !cardRef.current) return;
-    const cr = cardRef.current.getBoundingClientRect();
-    const tr = el.getBoundingClientRect();
+  const showPeek = (day: Date | null, cell: HTMLElement | null) => {
+    const items = day ? byDate[ymd(day)] : undefined;
+    if (!cell || !items?.length || !cardRef.current) {
+      setPeek(null);
+      return;
+    }
+    const cardRect = cardRef.current.getBoundingClientRect();
+    const cellRect = cell.getBoundingClientRect();
     setPeek({
       items,
-      left: tr.left - cr.left + tr.width / 2,
-      top: tr.top - cr.top - 10,
+      left: cellRect.left - cardRect.left + cellRect.width / 2,
+      top: cellRect.top - cardRect.top - 10,
     });
   };
 
-  const todayTime = clockToday().getTime();
-  const first = new Date(viewY, viewM, 1);
-  const startOffset = (first.getDay() + 6) % 7;
-  const days = new Date(viewY, viewM + 1, 0).getDate();
-  const cells: (number | null)[] = [
-    ...Array<null>(startOffset).fill(null),
-    ...Array.from({ length: days }, (_, i) => i + 1),
-  ];
-
   return (
     <>
-      <div
-        className={sx("cal-grid")}
-        ref={gridRef}
-        aria-label={t("myevents:calendar.gridAria")}
-      >
-        {weekHead.map((d) => (
-          <div key={d} className={sx("cal-dow")} aria-hidden>
-            {d}
-          </div>
-        ))}
-        {cells.map((dn, i) => {
-          if (dn === null)
-            return (
-              <div key={`e${i}`} className={sx("cal-cell blank")} aria-hidden />
-            );
-          const ds = `${viewY}-${String(viewM + 1).padStart(2, "0")}-${String(dn).padStart(2, "0")}`;
-          const dt = new Date(viewY, viewM, dn);
-          const evs = byDate[ds] || [];
-          const isTd = dt.getTime() === todayTime;
-          const sel = selectedDate === ds;
-          const dayLabel = fmt.date(dt, {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          });
-          const eventsPart = evs.length
-            ? t("myevents:calendar.cellEventCount", { count: evs.length })
-            : t("myevents:calendar.cellNoEvents");
-          const label =
-            dayLabel +
-            (isTd ? t("myevents:calendar.cellAriaToday") : "") +
-            ", " +
-            eventsPart;
-          return (
-            <button
-              key={ds}
-              type="button"
-              className={sx(
-                `cal-cell${evs.length ? " has" : ""}${isTd ? " today" : ""}${sel ? " selected" : ""}`,
-              )}
-              aria-label={label}
-              aria-pressed={sel}
-              onClick={() => selectDay(ds)}
-              onMouseEnter={(e) => evs.length && showPeek(e.currentTarget, ds)}
-              onMouseLeave={() => setPeek(null)}
-              onFocus={() => setPeek(null)}
-            >
-              {dn}
-              <Dots events={evs} />
-            </button>
-          );
-        })}
-      </div>
+      <MonthCalendarGrid<MyEvent>
+        month={{ year: viewY, month: viewM }}
+        today={clockToday()}
+        selectedDay={selectedDate ? parseDate(selectedDate) : null}
+        getDayEvents={(day) => byDate[ymd(day)] ?? []}
+        getMarker={statusMarker}
+        onSelectDay={(day) => selectDay(ymd(day))}
+        getDayLabel={(day, { eventCount, isToday }) =>
+          fmt.date(day, { day: "numeric", month: "long", year: "numeric" }) +
+          (isToday ? t("myevents:calendar.cellAriaToday") : "") +
+          ", " +
+          (eventCount
+            ? t("myevents:calendar.cellEventCount", { count: eventCount })
+            : t("myevents:calendar.cellNoEvents"))
+        }
+        isEveryDayInteractive
+        onDayHover={showPeek}
+        gridLabel={t("myevents:calendar.gridAria")}
+      />
       <div
         className={`${sx("cal-peek")} ${peek ? sx("show") : ""}`}
         style={
@@ -296,7 +272,6 @@ export function CalendarGrid({
 }) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const weekHead = useMemo(() => weekHeadLabels(fmt), [fmt]);
   const {
     events,
     viewY,
@@ -349,7 +324,6 @@ export function CalendarGrid({
       viewY={viewY}
       viewM={viewM}
       byDate={byDate}
-      weekHead={weekHead}
       selectedDate={selectedDate}
       selectDay={selectDay}
       cardRef={cardRef}

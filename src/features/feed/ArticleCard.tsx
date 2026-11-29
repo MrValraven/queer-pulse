@@ -14,6 +14,7 @@ import {
   FeedCardHead,
   FeedCardShell,
   FeedIdentity,
+  FeedMetaSegments,
   FeedQuote,
   FeedStat,
 } from "./FeedCard";
@@ -26,9 +27,10 @@ const LANGUAGE_LABEL_KEY: Record<string, string> = {
   pt: "common:language.pt",
 };
 
-/** The lead art strip's rendered height. Passed to `ImageSlot` as a number so
- *  the slot reserves the box before the file arrives and the card never jumps. */
-const ART_HEIGHT = 148;
+/** The lead art strip's height. The stylesheet sets it from the strip's own
+ *  width (2:1, up to 260px), so the slot reserves the box before the file
+ *  arrives and the card never jumps. */
+const ART_HEIGHT = "var(--fc-art-height)";
 
 /** The widest a feed card's art strip is ever rendered, at 2x, for hosts that
  *  can resize on request. */
@@ -111,28 +113,23 @@ export function ArticleCard({ item }: { item: FeedItem }) {
         name={item.title}
         meta={
           <FeedStat icon={<FiBookOpen aria-hidden />}>
-            {byline ? (
-              <Link
-                className={styles.bylineLink}
-                to={`${routes.author}/${byline.slug}`}
-              >
-                {t("feed:article.byline", { name: byline.name })}
-              </Link>
-            ) : (
-              t("feed:article.byline", { name: bylineName })
-            )}
-            {readMinutes > 0 && (
-              <>
-                {" · "}
-                {t("magazine:format.minRead", { count: readMinutes })}
-              </>
-            )}
-            {strapline && (
-              <>
-                {" · "}
-                {strapline}
-              </>
-            )}
+            <FeedMetaSegments
+              segments={[
+                byline ? (
+                  <Link
+                    className={styles.bylineLink}
+                    to={`${routes.author}/${byline.slug}`}
+                  >
+                    {t("feed:article.byline", { name: byline.name })}
+                  </Link>
+                ) : (
+                  t("feed:article.byline", { name: bylineName })
+                ),
+                readMinutes > 0 &&
+                  t("magazine:format.minRead", { count: readMinutes }),
+                strapline,
+              ]}
+            />
           </FeedStat>
         }
       />

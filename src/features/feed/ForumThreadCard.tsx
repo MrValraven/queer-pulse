@@ -3,7 +3,7 @@ import { FiEye, FiEyeOff, FiMessageSquare } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
 import type { TFunction } from "../../shared/i18n/types";
-import { Avatar, Button } from "../../shared/components/ui";
+import { Avatar } from "../../shared/components/ui";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import {
   authorDisplayName,
@@ -120,16 +120,14 @@ export function ForumThreadCard({ item }: { item: FeedItem }) {
       <FeedQuote>{item.title}</FeedQuote>
       <ThreadExcerpt item={item} />
       <FeedReasonLine reason={item.reason} subject={item.reasonSubject} />
+      {/* One bar: the like on the left, "Open thread" trailing. The old
+          "Forum" link went to the same thread, so the bar's link replaces it. */}
       <FeedActions
-        primary={
-          <Button variant="ghost" size="sm" to={item.link}>
-            {t("feed:action.openThread")}
-          </Button>
-        }
-        secondary={<ForumThreadLikeButton item={item} />}
+        variant="bar"
+        primary={<ForumThreadLikeButton item={item} />}
         link={
           <FeedActionLink to={item.link}>
-            {t("forum:threadPage.breadcrumbForum")}
+            {t("feed:action.openThread")}
           </FeedActionLink>
         }
       />
@@ -223,15 +221,25 @@ function ThreadBylineAvatar({ byline }: { byline: ThreadByline }) {
  */
 function threadMetaLine(item: FeedItem, t: TFunction): string {
   if (!item.category) return item.summary;
-  const replies = t("feed:card.forumThread.replies", {
-    count: item.replyCount ?? 0,
-  });
+  const replies = keepTogether(
+    t("feed:card.forumThread.replies", { count: item.replyCount ?? 0 }),
+  );
   const categoryMeta = CATS.find((category) => category.id === item.category);
   if (!categoryMeta) return replies;
   return t("feed:card.forumThread.meta", {
-    category: t(categoryMeta.nameKey),
+    category: keepTogether(t(categoryMeta.nameKey)),
     replies,
   });
+}
+
+/**
+ * Joins a meta part's words with no-break spaces, so a narrow card wraps the
+ * line at the " · " between parts and never inside "3 replies" or a
+ * two-word category. The line stays one text node, the way the forum list
+ * prints it.
+ */
+function keepTogether(text: string): string {
+  return text.replace(/ /g, "\u00A0");
 }
 
 /**

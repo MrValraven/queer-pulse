@@ -452,6 +452,15 @@ export default defineConfig({
         background_color: "#2d1b3d",
         // Discoverable in app stores / install dialogs that surface categories.
         categories: ["social", "lifestyle"],
+        // Lists this web app as its own related app, so
+        // `navigator.getInstalledRelatedApps()` can confirm an install has
+        // finished (InstallProgress reads it after the install dialog is
+        // accepted). Chrome resolves the url against this manifest's own URL.
+        // `prefer_related_applications` stays at its default of false, which
+        // keeps Chrome offering the install.
+        related_applications: [
+          { platform: "webapp", url: "/manifest.webmanifest" },
+        ],
         // Long-press / jump-list quick actions from the installed icon. Paths
         // mirror routeMap.ts — keep in sync if those slugs change. Icons are
         // intentionally omitted (the app icon is a poor per-shortcut glyph);

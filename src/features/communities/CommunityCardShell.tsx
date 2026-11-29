@@ -11,6 +11,7 @@ import {
   CARD_TAG_DISPLAY_CAP,
   COMMUNITY_TAG_LABEL_KEY,
 } from "./communityTags.data";
+import { communityTypeLabelKey } from "./communityTypeLabel";
 import styles from "./CommunitiesPage.module.css";
 
 /** The identity mark's rendered edge, in CSS pixels. Mirrors `.cardMarkImg`'s
@@ -27,12 +28,12 @@ const CARD_MARK_PX = 44;
  *
  * Every surface that shows a community as a card renders through this, so the
  * discover grid (`CommunityCard`) and a member's profile pins
- * (`ProfileCommunityCard`) stay the same object rather than drifting apart.
+ * (`ProfileCommunityCard`) stay the same object.
  * What differs between them is passed in as two slots:
  *
- *  - `badge` — the shoulder's right-hand chip. Discover puts the access tier
+ *  - `badge` : the shoulder's right-hand chip. Discover puts the access tier
  *    or "You're in" there; a profile pin puts the owner's role.
- *  - `footAction` — the footer's right-hand control. Discover puts the join
+ *  - `footAction` : the footer's right-hand control. Discover puts the join
  *    pill there; a profile pin has none, since the whole card already links
  *    to the community.
  *
@@ -77,15 +78,15 @@ export function CommunityCardShell({
    *  thing in that position. */
   avatarImageUrl?: string | null;
   tags?: string[];
-  /** Faces overlapping the shoulder's bottom edge. Demo-only in practice —
+  /** Faces overlapping the shoulder's bottom edge. Demo-only in practice;
    *  see `CommunityCard`'s `getLiving` lookup. */
   roster?: Person[];
   badge?: ReactNode;
   footAction?: ReactNode;
-  /** Extra root classes — pass them from this same CSS module so the
+  /** Extra root classes: pass them from this same CSS module so the
    *  `.privateCard .shoulder` style descendant selectors still match. */
   className?: string;
-  /** Renders the same card as an inert `<div>` instead of a `<Link>`, for the
+  /** Renders the same card as an inert `<div>` (no `<Link>`), for the
    *  edit modal's live preview: a card inside a dialog must not be tabbable
    *  and must not navigate the member away from the form they are filling in. */
   isPreview?: boolean;
@@ -93,6 +94,7 @@ export function CommunityCardShell({
   const { t } = useTranslation();
   const { demoMode } = useDemoMode();
   const shownRoster = roster ?? [];
+  const typeLabelKey = communityTypeLabelKey(typeLabel);
   // A mark is a plain view-model field on both sides of the mode split: live
   // cards get it from the card DTO through `cardDtoToCommunity`, the edit
   // modal's preview from the draft the owner is typing into. Nothing here
@@ -113,9 +115,9 @@ export function CommunityCardShell({
       >
         {coverImageUrl && (
           // The photo replaces the flat colour as the letterhead's ground, so
-          // its chrome (type label, badge, roster) rides a scrim rather than
-          // the raw image. Rendered as an <img> via ImageSlot, never a CSS
-          // background, so a broken/missing cover falls back cleanly.
+          // its chrome (type label, badge, roster) rides a scrim over
+          // the raw image. Rendered as an <img> via ImageSlot
+          // so a broken or missing cover falls back cleanly.
           <span className={styles.shoulderPhoto} aria-hidden>
             <ImageSlot
               src={coverImageUrl}
@@ -131,7 +133,9 @@ export function CommunityCardShell({
           </span>
         )}
         <div className={styles.cardTop}>
-          <span className={styles.type}>{typeLabel}</span>
+          <span className={styles.type}>
+            {typeLabelKey ? t(typeLabelKey) : typeLabel}
+          </span>
           {badge}
         </div>
         {avatarImageUrl && (
@@ -189,7 +193,7 @@ export function CommunityCardShell({
       <div className={styles.foot}>
         <span className={styles.metaStack}>
           {countLabel && <span className={styles.meta}>{countLabel}</span>}
-          {/* The demo registry carries no activity, the live card DTO does —
+          {/* The demo registry carries no activity, the live card DTO does:
               so this line appears wherever a real number exists and is simply
               absent where none does, in either mode. */}
           {activeThisWeek !== undefined && (

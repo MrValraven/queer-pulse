@@ -1,0 +1,151 @@
+/* "Needs your attention" in the "Your communities" band: one compact row on
+   the cream page, the label then a light pill per community. It sizes by its
+   own width, since the band shares the frame with the filters page and the
+   viewport says little about the room it has. The Collapse around it is a
+   flow-root, so the top margin stays inside the fold and animates with it. */
+.row {
+  container: hub-todos / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap-xs);
+  margin-top: var(--gap-sm);
+}
+
+.label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--icon-gap-inline);
+  /* Wide: the row aligns to the top, so the label is as tall as a pill and
+     sits level with the pills' first row (their box pads the same amount). */
+  min-block-size: calc(1.4 * var(--text-13) + 2 * var(--icon-gap-inline) + 2px);
+  margin-block-start: var(--icon-gap-inline);
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.label svg {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+}
+
+/* Wide: the pills follow the label and wrap. The padding keeps the links'
+   focus rings inside the box, which clips once it scrolls on phones. */
+.pills {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--icon-gap-inline);
+  list-style: none;
+}
+
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--icon-gap-inline);
+  max-inline-size: 100%;
+  padding: var(--icon-gap-inline) var(--gap-sm);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  font-size: var(--text-13);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* The loading pill: the same box as a real one, a bar inside it. */
+.pillSkeleton {
+  inline-size: 22ch;
+  block-size: 1lh;
+}
+
+.pillName,
+.pillCount {
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+
+.pillName {
+  overflow: hidden;
+  max-inline-size: 24ch;
+  font-weight: 700;
+  color: var(--text-strong);
+  text-overflow: ellipsis;
+}
+
+.pillCount {
+  font-weight: 600;
+  color: var(--jade-ink);
+}
+.pillCountFlag {
+  color: var(--accent-ink);
+}
+/* The separator is decorative: the alt text after the slash is empty, so a
+   screen reader reads the count alone. The first line is the fallback for an
+   engine without alt text, which drops the whole second declaration. */
+.pillCount::before {
+  content: "\00B7";
+  content: "\00B7" / "";
+  margin-inline-end: var(--icon-gap-inline);
+  color: var(--ink-40);
+}
+
+@media (hover: hover) {
+  .pillName:hover,
+  .pillCount:hover {
+    text-decoration: underline;
+  }
+}
+
+.pillName:focus-visible,
+.pillCount:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.error {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--icon-gap-inline) var(--gap-xs);
+  font-size: var(--text-13);
+  color: var(--ink-60);
+}
+
+/* Narrow: the label takes its own line and the pills run under it. Past two
+   pills they sit on two rows that scroll sideways, so a long list never
+   stacks down the screen. */
+@container hub-todos (max-width: 830px) {
+  .label {
+    min-block-size: 0;
+    margin-block-start: 0;
+  }
+  .pills {
+    flex-basis: 100%;
+    margin-inline: calc(-1 * var(--icon-gap-inline));
+  }
+  .pillsTwoRows {
+    display: grid;
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, max-content);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--icon-gap-inline);
+    scrollbar-width: thin;
+  }
+  .pillsTwoRows .pill {
+    scroll-snap-align: start;
+  }
+  .pillName {
+    max-inline-size: 18ch;
+  }
+}

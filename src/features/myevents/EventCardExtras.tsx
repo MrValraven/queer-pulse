@@ -1,3 +1,11 @@
+import {
+  FiAlertTriangle,
+  FiInfo,
+  FiRepeat,
+  FiShield,
+  FiSlash,
+  FiXCircle,
+} from "react-icons/fi";
 import { sx } from "./myEvents.styles";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useMyEvents } from "./MyEventsContext";
@@ -64,17 +72,7 @@ export function AlertStrip({ ev }: { ev: MyEvent }) {
   if (!ev.changed) return null;
   return (
     <div className={sx("ev-alert")}>
-      <svg
-        className={sx("ai")}
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        aria-hidden
-      >
-        <circle cx="8" cy="8" r="6.3" />
-        <path d="M8 5v.4M8 7.4v3.6" strokeLinecap="round" />
-      </svg>
+      <FiInfo className={sx("ai")} aria-hidden />
       <span>
         <strong>{t("myevents:alert.plansChanged")}</strong> {ev.changed}{" "}
         <button
@@ -96,16 +94,7 @@ export function ConflictNote({ ev }: { ev: MyEvent }) {
   if (!other) return null;
   return (
     <div className={sx("ev-conflict")}>
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        aria-hidden
-      >
-        <path d="M8 1.8 14.8 13H1.2L8 1.8Z" strokeLinejoin="round" />
-        <path d="M8 6.5v3M8 11.2v.3" strokeLinecap="round" />
-      </svg>
+      <FiAlertTriangle aria-hidden />
       <span>
         <strong>
           {t("myevents:conflict.clashesWith", { title: other.title })}
@@ -121,28 +110,22 @@ export function EdgeNote({ ev }: { ev: MyEvent }) {
   const { t } = useTranslation();
   const { toast } = useMyEvents();
   if (ev.cancelled) {
+    // The host reads that the event is off; everyone else reads who called it
+    // off, and a member who held a place reads that it was released. The
+    // card's own "Find similar" button is the way on, so the note stops here.
+    const isHost = ev.category === "hosting";
+    const hasReleasedPlace =
+      ev.category === "going" || ev.category === "waitlisted";
     return (
       <div className={sx("ev-edge cancel")}>
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          aria-hidden
-        >
-          <circle cx="8" cy="8" r="6.3" />
-          <path d="M5.5 5.5l5 5M10.5 5.5l-5 5" strokeLinecap="round" />
-        </svg>
+        <FiXCircle aria-hidden />
         <span>
-          <strong>{t("myevents:edge.cancelledTitle")}</strong>{" "}
-          {t("myevents:edge.cancelledBody")}{" "}
-          <button
-            type="button"
-            onClick={() => toast(t("myevents:edge.findingSimilarToast"))}
-          >
-            {t("myevents:edge.findSomethingSimilar")}
-          </button>
-          .
+          <strong>
+            {isHost
+              ? t("myevents:edge.cancelledHostingTitle")
+              : t("myevents:edge.cancelledTitle")}
+          </strong>
+          {hasReleasedPlace && <> {t("myevents:edge.cancelledBody")}</>}
         </span>
       </div>
     );
@@ -150,18 +133,7 @@ export function EdgeNote({ ev }: { ev: MyEvent }) {
   if (ev.review) {
     return (
       <div className={sx("ev-edge review")}>
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          aria-hidden
-        >
-          <path
-            d="M8 1.5 14 4v4c0 3.5-2.6 5.6-6 6.5C4.6 13.6 2 11.5 2 8V4l6-2.5Z"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <FiShield aria-hidden />
         <span>
           <strong>{t("myevents:edge.reviewTitle")}</strong>{" "}
           {t("myevents:edge.reviewBody")}{" "}
@@ -171,7 +143,6 @@ export function EdgeNote({ ev }: { ev: MyEvent }) {
           >
             {t("myevents:edge.seeStatus")}
           </button>
-          .
         </span>
       </div>
     );
@@ -179,16 +150,7 @@ export function EdgeNote({ ev }: { ev: MyEvent }) {
   if (ev.blocked) {
     return (
       <div className={sx("ev-edge block")}>
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          aria-hidden
-        >
-          <circle cx="8" cy="8" r="6.3" />
-          <path d="M3.6 3.6l8.8 8.8" strokeLinecap="round" />
-        </svg>
+        <FiSlash aria-hidden />
         <span>{t("myevents:edge.blockedBody")}</span>
       </div>
     );
@@ -224,18 +186,7 @@ export function SeriesLine({ ev }: { ev: MyEvent }) {
         )
       }
     >
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
-      >
-        <path d="M3 6a5 5 0 0 1 8-1.6L13 6M13 2.6V6H9.6" />
-        <path d="M13 10a5 5 0 0 1-8 1.6L3 10M3 13.4V10h3.6" />
-      </svg>
+      <FiRepeat aria-hidden />
       {ev.series.label}
       {ev.series.more ? ` · ${ev.series.more}` : ""}
     </button>

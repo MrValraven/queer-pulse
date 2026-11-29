@@ -2769,7 +2769,7 @@ const IRON_ORCHID: DemoSubprofile = {
   displayName: "Iron Orchid",
   avatarUrl: null,
   tagline: "Pole as strength and as language. I perform, and I teach.",
-  bio: "Iron Orchid is a pole practice built on strength, control, and expression. I perform showcases across the city and teach weekly classes for every body: beginners welcome, no prior athletic background assumed. Trans and queer students especially welcome.",
+  bio: "Iron Orchid is a pole practice built on strength, control, and expression. I perform showcases across the city and teach weekly classes for every body: anyone who wants to learn is welcome, no athletic background assumed. Trans and queer students especially welcome.",
   coverUrl: null,
   accent: "coral",
   availability: "booking",
@@ -2794,7 +2794,7 @@ const IRON_ORCHID: DemoSubprofile = {
       slug: "maria",
       name: "Maria Ferreira",
       avatarUrl: null,
-      note: "Iron Orchid's beginner class was the first time a studio felt built for a body like mine.",
+      note: "Iron Orchid's learn-to-pole class was the first time a studio felt built for a body like mine.",
     },
     {
       slug: "anika",
@@ -2830,7 +2830,7 @@ const IRON_ORCHID: DemoSubprofile = {
       id: "itm-classes-beginner-pole-foundations",
       section: "classes",
       createdAt: "2025-11-21T16:37:00.000Z",
-      title: "Beginner pole: foundations",
+      title: "Pole foundations for learners",
       subtitle: "Level 1 · weekly · Estúdio Norte",
       description:
         "Grip, spins, and your first climb, at a pace that assumes nothing. Every body, every week.",

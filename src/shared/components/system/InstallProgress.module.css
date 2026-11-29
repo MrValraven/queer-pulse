@@ -1,0 +1,218 @@
+/* The install progress screen (inside the shared Modal) and the chip it
+   minimizes to. */
+
+/* The head title's own block, so a two-line title splits evenly. */
+.title {
+  display: block;
+  text-wrap: balance;
+}
+
+/* Eases the sheet between the installing and finished heights (the height is
+   animated from InstallProgress.tsx). It always clips, which is safe because
+   nothing inside takes focus and the content's own padding holds the icon's
+   shadow and badge. */
+.heightFrame {
+  overflow: hidden;
+}
+
+/* The live region stays mounted for the whole screen; only its content swaps,
+   so the change from installing to finished is announced. */
+.status {
+  padding: 4px 0 8px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.iconFrame {
+  position: relative;
+  display: inline-flex;
+}
+
+.appIcon {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-16);
+  box-shadow: var(--shadow-e1);
+}
+
+/* The mark on the icon's corner once the run ends. The ring in the dialog's
+   own cream surface cuts it out of the icon. The glyph stays light in both
+   themes: the jade fill is locked dark, and the violet one lightens in dark
+   mode only as far as a light glyph still reads on it. */
+.badge {
+  position: absolute;
+  inset-inline-end: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-avatar);
+  border: 2px solid var(--cream);
+  color: rgba(var(--cream-rgb), 1);
+  font-size: var(--text-14);
+}
+
+/* Confirmed installed. */
+.badgeInstalled {
+  background: var(--jade-button);
+}
+
+/* Still settling: the browser has not confirmed it yet. */
+.badgeUnconfirmed {
+  background: var(--violet);
+}
+
+.body {
+  margin: 0;
+  max-width: 34ch;
+  font-family: var(--sans);
+  font-size: var(--text-14-5);
+  line-height: 1.55;
+  color: var(--ink-60);
+  text-wrap: pretty;
+}
+
+/* Indeterminate bar: a short coral segment sweeping across a faint track. */
+.track {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--accent-rgb), 0.16);
+}
+
+.indicator {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  animation: installSweep 1.4s var(--ease-in-out) infinite;
+}
+
+@keyframes installSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.footerButton {
+  width: 100%;
+  justify-content: center;
+}
+
+/* The minimized run. Centred under 1024px, and above every fixed bottom card:
+   the tab bar and home indicator (--bottom-inset), the consent banner, the
+   install nudge and the Studio player bar, each through the inset it
+   publishes. Low in the stack like the nudge, so any open sheet or modal
+   covers it. */
+.chip {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(
+    max(
+        var(--bottom-inset, env(safe-area-inset-bottom, 0px)),
+        var(--consent-inset, 0px),
+        var(--install-nudge-inset, 0px)
+      ) + var(--studio-player-inset, 0px) + 12px
+  );
+  z-index: var(--z-sticky);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  min-height: 44px;
+  margin-inline: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-family: var(--sans);
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--text-strong);
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.12);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-toast);
+  cursor: pointer;
+}
+
+/* The chip's own shadow ties the global ring on specificity, so the two-tone
+   ring is restated with the shadow kept under it. */
+.chip:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream), var(--shadow-toast);
+}
+
+/* On a wide screen a centred chip sits over the page's reading column, so it
+   moves to the bottom inline-end corner, keeping the bottom offset above. The
+   toast deck rests at the top inline-end there, so the two never meet. */
+@media (min-width: 1024px) {
+  .chip {
+    inset-inline: auto calc(24px + env(safe-area-inset-right));
+    margin-inline: 0;
+  }
+
+  /* A surface that moves the toast deck to the bottom edge (the Pulse Live
+     studio, see Toast.module.css) puts it in that same corner, so the chip
+     takes the bottom inline-start corner there. */
+  :global(html[data-toast-placement="bottom"]) .chip {
+    inset-inline: calc(24px + env(safe-area-inset-left)) auto;
+  }
+}
+
+/* Same reasoning as the install nudge: while a conversation is open on a
+   phone the composer owns the bottom edge. */
+:global(html[data-messages-thread="true"]) .chip {
+  display: none;
+}
+
+.spinner {
+  flex: none;
+  font-size: var(--text-15);
+  color: var(--accent);
+  animation: installSpin 1s linear infinite;
+}
+
+@keyframes installSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion, from the OS or the in-app toggle: the bar holds still as a
+   partial coral fill, which still reads as under way, and the spinner stops
+   turning. */
+@media (prefers-reduced-motion: reduce) {
+  .indicator {
+    width: 60%;
+    animation: none;
+  }
+  .spinner {
+    animation: none;
+  }
+}
+
+:global(html[data-reduce-motion="true"]) .indicator {
+  width: 60%;
+  animation: none;
+}
+
+:global(html[data-reduce-motion="true"]) .spinner {
+  animation: none;
+}

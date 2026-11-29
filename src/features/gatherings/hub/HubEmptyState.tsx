@@ -1,12 +1,18 @@
 import { Button, Reveal } from "../../../shared/components/ui";
+import type { TranslateOptions } from "../../../shared/i18n/types";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import styles from "./HubEmptyState.module.css";
 
 interface HubEmptyStateProps {
   titleKey: string;
+  /** Values interpolated into the title, such as the search the member typed. */
+  titleValues?: TranslateOptions;
   bodyKey?: string;
   ctaLabelKey?: string;
+  /** The CTA as a link. Pass this or `onCtaClick`, never both. */
   ctaTo?: string;
+  /** The CTA as a button that acts in place (clear the search, say). */
+  onCtaClick?: () => void;
   /** Lighter treatment for a scoped/filtered empty (e.g. Browse's "no
    *  matches") — smaller art, tighter padding, no forced CTA. */
   compact?: boolean;
@@ -23,9 +29,11 @@ interface HubEmptyStateProps {
  */
 export function HubEmptyState({
   titleKey,
+  titleValues,
   bodyKey,
   ctaLabelKey,
   ctaTo,
+  onCtaClick,
   compact = false,
   className,
 }: HubEmptyStateProps) {
@@ -37,11 +45,22 @@ export function HubEmptyState({
   return (
     <Reveal as="div" className={cls} role="status">
       <HubSparkCalendar />
-      <h3 className={styles.title}>{t(titleKey)}</h3>
+      <h3 className={styles.title}>{t(titleKey, titleValues)}</h3>
       {bodyKey && <p className={styles.body}>{t(bodyKey)}</p>}
       {ctaLabelKey && ctaTo && (
         <div className={styles.actions}>
-          <Button variant="primary" to={ctaTo}>
+          <Button variant="primary" to={ctaTo} className={styles.primaryCta}>
+            {t(ctaLabelKey)}
+          </Button>
+        </div>
+      )}
+      {ctaLabelKey && onCtaClick && !ctaTo && (
+        <div className={styles.actions}>
+          <Button
+            variant="primary"
+            onClick={onCtaClick}
+            className={styles.primaryCta}
+          >
             {t(ctaLabelKey)}
           </Button>
         </div>

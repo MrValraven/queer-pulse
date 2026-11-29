@@ -1,0 +1,416 @@
+/* The shared month calendar: header (CalendarHeader.tsx), grid
+   (MonthCalendarGrid.tsx), day cells (MonthCalendarDay.tsx) and dots
+   (CalendarDot.tsx). Both calendars on /events (Discover and My events) draw
+   their month from these rules, so a cell, today, the picked day, a past day,
+   a dot and the header controls are one look everywhere. A caller only adds a
+   frame around the grid (through `className`) and its own legend. */
+
+/* ---------- Header ---------- */
+
+/* The header is a size container, so the label can step down when its own
+   column is narrow (My events' card at 320px) instead of breaking a month
+   name mid-word. */
+.header {
+  container-type: inline-size;
+  margin-block-end: var(--gap-sm);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+
+/* A long month ("Setembro de 2026") may take two lines inside its own column;
+   the controls beside it keep their size and place. */
+.periodLabel {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  font-family: var(--serif);
+  font-size: var(--text-23);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+  text-wrap: balance;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.todayPill {
+  min-block-size: 34px;
+  margin-inline-end: 4px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--accent-rgb), 0.08);
+  font-family: var(--sans);
+  font-size: var(--text-12-5);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent-text);
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1.5px solid rgba(var(--line-rgb), 0.14);
+  border-radius: 50%;
+  background: transparent;
+  font-size: var(--text-15);
+  color: var(--ink-60);
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+@media (hover: hover) {
+  .todayPill:hover {
+    background: rgba(var(--accent-rgb), 0.16);
+  }
+
+  .arrow:hover {
+    border-color: var(--line-strong);
+    color: var(--text-strong);
+  }
+}
+
+/* The app-wide focus ring resets the radius to 4px; each control keeps its
+   own shape. */
+.todayPill:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.arrow:focus-visible {
+  border-radius: 50%;
+}
+
+.todayPill:active,
+.arrow:active {
+  transform: scale(0.97);
+}
+
+/* A caller's extra row (My events' Month/Week/Year switch). Its own bottom
+   margin is dropped, since the header already spaces the grid below it. */
+.extraControls {
+  margin-block-start: var(--gap-sm);
+}
+
+.extraControls > :last-child {
+  margin-block-end: 0;
+}
+
+/* Touch and phone: a 44px hit area for every control (WCAG 2.5.8). The
+   icon stays the same size; only the circle and the pill grow. */
+@media (--md), (pointer: coarse) {
+  .arrow {
+    width: var(--tap-min);
+    height: var(--tap-min);
+  }
+
+  .todayPill {
+    min-block-size: var(--tap-min);
+  }
+}
+
+/* Phone: the label and every control share one row down to 320px. */
+@media (--md) {
+  .periodLabel {
+    font-size: var(--text-20);
+  }
+
+  .controls {
+    gap: 0;
+  }
+
+  .todayPill {
+    margin-inline-end: 2px;
+    padding: 6px 12px;
+    font-size: var(--text-12);
+  }
+}
+
+@container (max-width: 280px) {
+  .periodLabel {
+    font-size: var(--text-17);
+  }
+}
+
+/* ---------- Grid ---------- */
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.weekday {
+  padding: 4px 0 8px;
+  text-align: center;
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+/* A near-square cell: square while the column is narrow, never under the
+   48px tap floor, never taller than 64px when the column is wide. The number
+   sits at the top and the dots at the foot. */
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-inline-size: 0;
+  aspect-ratio: 1 / 1;
+  min-block-size: calc(var(--tap-min) + 4px);
+  max-block-size: 64px;
+  margin: 0;
+  padding: 8px 2px 0;
+  appearance: none;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-11);
+  font-family: var(--sans);
+  font-size: var(--text-14);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  text-align: center;
+  transition:
+    background 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    color 0.16s var(--ease);
+}
+
+/* Blanks before day 1 and after the last day keep the grid whole. */
+.blank {
+  pointer-events: none;
+}
+
+.hasEvents {
+  font-weight: 600;
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .interactive:not(.selected):hover {
+    background: rgba(var(--line-rgb), 0.08);
+  }
+}
+
+.interactive:active {
+  transform: scale(0.97);
+}
+
+/* Days already gone step back to the body-copy grey and a lighter weight
+   (still 5.9:1), so the month's remaining days lead. A past day with events
+   still opens; it just reads as history. */
+.past {
+  color: var(--ink-60);
+  font-weight: 400;
+}
+
+/* Today: a coral ring plus bolder coral numerals, never colour alone. */
+.today {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+/* The picked day is a solid fill, the strongest state in the grid. Plum with
+   cream numerals in light; in dark plum would sink into the plum paper, so the
+   fill turns coral with plum numerals instead (5.5:1). Each dot keeps a ring
+   in the fill's contrasting tone, so a dot that shares the fill's colour (a
+   coral dot on the dark coral fill) still shows. */
+.selected {
+  --selected-dot-ring: var(--cream);
+  background: var(--plum);
+  border-color: var(--line-strong);
+  color: rgba(var(--cream-rgb), 1);
+}
+
+.selected.today {
+  border-color: var(--accent);
+}
+
+[data-theme="dark"] .selected {
+  --selected-dot-ring: var(--plum);
+  background: var(--accent);
+  border-color: var(--accent);
+  /* css-scale-allow: non-flipping-text (dark type on a coral fill) */
+  color: var(--plum);
+}
+
+/* The app-wide focus ring resets the radius to 4px; a day keeps its shape
+   and lifts over its neighbours so the ring is never clipped by them. */
+.day:focus-visible {
+  z-index: 1;
+  border-radius: var(--radius-11);
+}
+
+/* ---------- Dots ---------- */
+
+.dots {
+  position: absolute;
+  inset-block-end: 7px;
+  inset-inline-start: 50%;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+  transform: translateX(-50%);
+}
+
+[dir="rtl"] .dots {
+  transform: translateX(50%);
+}
+
+.dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.toneAccent {
+  background: var(--accent);
+}
+
+.toneJade {
+  background: var(--jade);
+}
+
+.toneViolet {
+  background: var(--violet);
+}
+
+.toneMuted {
+  background: rgba(var(--line-rgb), 0.28);
+}
+
+.toneHollow {
+  background: transparent;
+  border: 1.5px solid var(--ink-40);
+}
+
+/* On a past day the dots step back with the number. The muted tone is
+   already quiet, so it keeps its strength. */
+.past .dot:not(.toneMuted) {
+  opacity: 0.5;
+}
+
+.selected .dot {
+  outline: 1.5px solid var(--selected-dot-ring);
+}
+
+/* Room for the rings, so neighbouring dots do not merge into one shape. */
+.selected .dots {
+  gap: 4px;
+}
+
+.selected .toneHollow {
+  border-color: currentColor;
+}
+
+/* "+N": the dots past the cap. */
+.moreDots {
+  margin-inline-start: 1px;
+  font-size: var(--text-11);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- Desktop chips ---------- */
+
+/* Chips are hidden until the desktop cutover, where they replace the dots. */
+.chips {
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  inline-size: 100%;
+}
+
+@media (--mobile-up) {
+  /* Each cell is a size container so a caller's chips can drop detail when
+     the cell is narrow. Only here: a size container cannot take its width
+     from its content. */
+  .withChips .day {
+    container-type: inline-size;
+    aspect-ratio: auto;
+    min-block-size: 84px;
+    max-block-size: none;
+    padding: 8px 6px;
+  }
+
+  .withChips .dots {
+    display: none;
+  }
+
+  .withChips .chips {
+    display: flex;
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (--md) {
+  .weekdays,
+  .days {
+    gap: 2px;
+  }
+
+  .weekday {
+    letter-spacing: 0.02em;
+  }
+
+  .dots {
+    gap: 2px;
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  /* Rings just touch, so three dots and "+N" still fit a 320px cell. */
+  .selected .dots {
+    gap: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day,
+  .todayPill,
+  .arrow {
+    transition: none;
+  }
+
+  .interactive:active,
+  .todayPill:active,
+  .arrow:active {
+    transform: none;
+  }
+}

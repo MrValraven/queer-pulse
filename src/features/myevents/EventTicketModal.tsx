@@ -7,7 +7,12 @@ import { useMyEvents } from "./MyEventsContext";
 import { AvStack, PriceChip } from "./EventCardParts";
 import { downloadICS } from "./myEvents.ics";
 import { isOnline } from "./myEvents.helpers";
-import { joinWhenParts, myEventWhen } from "./myEvents.when";
+import {
+  joinWhenParts,
+  myEventLongDate,
+  myEventWhen,
+  myEventZoneLabel,
+} from "./myEvents.when";
 
 /**
  * The real ticket for a confirmed RSVP: event details straight off the
@@ -15,7 +20,7 @@ import { joinWhenParts, myEventWhen } from "./myEvents.when";
  * fixture. Mounted only while open, keyed by event id (see MyEventsBody).
  */
 export function EventTicketModal() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const fmt = useFormat();
   const { ticket, closeTicket, byId, toast } = useMyEvents();
   const ev = ticket.eventId ? byId(ticket.eventId) : undefined;
@@ -28,6 +33,15 @@ export function EventTicketModal() {
     day: "numeric",
     month: "long",
   });
+  // Two days apart or more keeps that range. A single day (or an overnight
+  // one) reads day first, "Wednesday 2 December", like the calendar's labels.
+  const isDateRange = when.isMultiDay && !when.nextDayNote;
+  const dateLine = isDateRange ? when.dateText : myEventLongDate(ev, fmt, t);
+  const timeLine = joinWhenParts(
+    when.timeText,
+    myEventZoneLabel(ev, language),
+    when.nextDayNote,
+  );
 
   const statusText =
     ev.category === "waitlisted"
@@ -41,7 +55,7 @@ export function EventTicketModal() {
       onClose={closeTicket}
       eyebrow={t("myevents:ticketModal.eyebrow")}
       title={ev.title}
-      sub={`${when.dateText} · ${joinWhenParts(when.timeText, when.nextDayNote)}`}
+      sub={dateLine ? `${dateLine} · ${timeLine}` : timeLine}
       footer={
         <Button
           variant="jade"

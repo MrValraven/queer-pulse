@@ -4,15 +4,16 @@ import {
   tintForSlug,
 } from "../../../shared/api/refs";
 import { initialsFromName } from "../../../shared/lib/initials";
-import { formatRelative } from "../../../shared/lib/date";
+import { formatRelativeCompact } from "../../../shared/lib/date";
 import type { Formatters } from "../../../shared/i18n/format";
 import type { TFunction } from "../../../shared/i18n/types";
 import type { FeedPost } from "../feed.data";
 import type { FeedItem } from "./feed.api";
 
-// Historical name kept for existing importers (e.g. `FeedCards`), now backed by
-// the shared `formatRelative` in `shared/lib/date`.
-export { formatRelative as relativeTime } from "../../../shared/lib/date";
+// Historical name kept for existing importers (e.g. `FeedCards`). Card heads
+// share one narrow row with the eyebrow and menu, so they use the compact age
+// ("2h", "5d") from `shared/lib/date`.
+export { formatRelativeCompact as relativeTime } from "../../../shared/lib/date";
 
 // Map a backend `FeedItem` onto the EXISTING `FeedPost` view-model the feed
 // cards render.
@@ -57,7 +58,7 @@ export function feedItemToPost(
     authorName: name,
     authorInitials: isInactive ? "" : initials(name),
     authorTint: tint,
-    time: formatRelative(item.createdAt, fmt),
+    time: formatRelativeCompact(item.createdAt, fmt),
     context: item.title,
     body: item.summary,
     likeCount: item.reactionCount ?? 0,

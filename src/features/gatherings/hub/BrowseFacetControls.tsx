@@ -32,15 +32,19 @@ export function ChipRow<Value extends string>({
   options,
   active,
   onChange,
+  className,
 }: {
   options: readonly FacetOption<Value>[];
   active: Value;
   onChange: (value: Value) => void;
+  /** Added to the row, for a group that lays its chips out differently
+   *  (the kind group's two columns in the phone sheet). */
+  className?: string;
 }) {
   const fmt = useFormat();
   const nameFor = useFacetOptionName();
   return (
-    <div className={styles.group}>
+    <div className={className ? `${styles.group} ${className}` : styles.group}>
       {options.map((option) => {
         const Icon = option.icon;
         const isSelected = active === option.value;
@@ -101,6 +105,7 @@ export function FacetSelect({
   return (
     <Select
       size="sm"
+      className={styles.facetSelect}
       labelledBy={labelledBy}
       options={options.map((option) => ({
         value: option.value,

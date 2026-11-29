@@ -18,7 +18,7 @@ function stubDiscover(
   const items = [stubCommunity("a"), stubCommunity("b")];
   return {
     demoMode: true,
-    scope: "discover",
+    membership: "all",
     q: "",
     searchInput: "",
     setSearchInput: vi.fn(),

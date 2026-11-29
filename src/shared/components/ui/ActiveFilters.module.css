@@ -27,7 +27,9 @@
   font-family: var(--sans);
   font-size: var(--text-12-5);
   font-weight: 600;
-  color: var(--accent-ink);
+  /* --accent-ink measured 3.5:1 on this tint over cream; --accent-text
+     clears 4.5:1 in both themes. */
+  color: var(--accent-text);
   background: rgba(var(--accent-rgb), 0.1);
   border: 1px solid rgba(var(--accent-rgb), 0.22);
   border-radius: var(--radius-pill);

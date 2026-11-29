@@ -3,7 +3,7 @@ import { useTranslation } from "./useTranslation";
 import { intlLocale } from "./locale";
 
 /** The `Intl` measurement units this app formats. Extend as call sites need. */
-export type FormatUnit = "second" | "minute" | "hour" | "day";
+export type FormatUnit = "second" | "minute" | "hour" | "day" | "week";
 
 /** Every `formatToParts` type that belongs to the NUMBER rather than the unit
  *  mark around it. Used to split "12 min" back into "12" and " min". */

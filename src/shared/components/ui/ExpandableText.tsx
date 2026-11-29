@@ -10,6 +10,7 @@ import { FiChevronDown } from "react-icons/fi";
 import { useTranslation } from "../../i18n/useTranslation";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import styles from "./ExpandableText.module.css";
+import { syncEndsSentenceMarker } from "./expandableTextSentenceEnd";
 
 /** Added on top of the fold's own duration for the safety net below. A
  *  transition that never starts (an unchanged height, a backgrounded tab) fires
@@ -48,7 +49,9 @@ interface ExpandableTextProps {
   /** How the collapsed block is clipped.
    *
    *  `"lines"` uses `-webkit-line-clamp`, which adds the familiar ellipsis on
-   *  the last visible line. It forces `display: -webkit-box`, so it destroys
+   *  the last visible line. When that line already ends a sentence the block
+   *  drops the ellipsis and clips by height instead, so a bio never reads
+   *  "ears.…" (see `expandableTextSentenceEnd`). It forces `display: -webkit-box`, so it destroys
    *  any multi-column or drop-cap treatment the caller's own CSS applies.
    *
    *  `"height"` clips to the same number of line boxes with `max-height`,
@@ -117,18 +120,42 @@ export function ExpandableText({
   // phone, and a late webfont swap changes the count again. Measuring is
   // skipped while expanded or mid-fold (nothing is clipped then, and the toggle
   // must stay put so "Show less" does not vanish out from under the reader).
+  // The same pass decides whether the last visible line ends a sentence, and a
+  // MutationObserver re-runs it when the words change under a fixed box (a
+  // mention resolving to a display name).
   useLayoutEffect(() => {
     const node = bodyRef.current;
     if (!node || isExpanded || isAnimating) return;
     const measure = () => {
-      setIsOverflowing(node.scrollHeight - node.clientHeight > 1);
+      const isClipping = node.scrollHeight - node.clientHeight > 1;
+      setIsOverflowing(isClipping);
+      syncEndsSentenceMarker(
+        node,
+        isClipping &&
+          clampMode === "lines" &&
+          node.hasAttribute("data-clamped"),
+      );
     };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [isExpanded, isAnimating, resetKey]);
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(measure);
+    resizeObserver?.observe(node);
+    const mutationObserver =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(measure);
+    mutationObserver?.observe(node, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => {
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+    };
+  }, [isExpanded, isAnimating, resetKey, clampMode]);
 
   // The fold itself. While it runs the block carries no clamp at all — the full
   // text is laid out and an inline `max-height` does the clipping — because a

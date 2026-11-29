@@ -38,14 +38,16 @@
   box-shadow: var(--ring-cream);
 }
 
+/* --accent-text, so the coral label clears 4.5:1 on the white thumb
+   (--accent-ink was 4.21:1). */
 .tabOn {
   background: var(--paper);
-  color: var(--accent-ink);
+  color: var(--accent-text);
   box-shadow: var(--shadow-card);
 }
 @media (hover: hover) and (pointer: fine) {
   .tabOn:hover {
-    color: var(--accent-ink);
+    color: var(--accent-text);
   }
 }
 
@@ -54,6 +56,13 @@
    track instead, which lifts it the way the white thumb lifts on cream. */
 :global([data-theme="dark"]) .tabOn {
   background: rgba(var(--line-rgb), 0.14);
+  /* Coral on the cream-tinted thumb was 4.04:1; strong type clears AA. */
+  color: var(--text-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  :global([data-theme="dark"]) .tabOn:hover {
+    color: var(--text-strong);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

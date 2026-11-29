@@ -8,8 +8,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--gap-xs);
+  gap: var(--gap-grid);
   padding-block: 4px;
+  padding-inline: 4px;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -18,17 +19,22 @@
   display: none;
 }
 
-/* The moving pill. Positioned imperatively (inset-inline-start/inline-size)
-   by the component so it always matches the active tab's true box; only its
-   `transform` is ever transitioned (FLIP), so the size/position writes above
-   never animate a layout property. */
+/* The moving indicator: a 2px coral rule under the tab that is on, at every
+   width. The sub-tabs are the second level under the My events | Discover
+   switch, so they are drawn as quiet underline tabs: a solid plum pill
+   outweighed the primary switch, and on the dark page (#2d1b3d on #0e0820,
+   about 1.3:1) it vanished. Positioned imperatively (inset-inline-start /
+   inline-size) by the component so it always matches the active tab's true
+   box; only its `transform` is ever transitioned (FLIP), so the size and
+   position writes never animate a layout property. */
 .indicator {
   position: absolute;
-  inset-block: 4px;
+  inset-block: auto 4px;
   inset-inline-start: 0;
   inline-size: 0;
-  border-radius: var(--radius-pill);
-  background: var(--plum);
+  block-size: 2px;
+  border-radius: 0;
+  background: var(--accent);
   transform-origin: left center;
   transition: transform var(--dur-base) var(--ease);
   z-index: 0;
@@ -47,11 +53,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 44px;
-  padding-inline: 20px;
+  min-block-size: var(--tap-min);
+  padding-inline: 2px;
   padding-block: 8px;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: transparent;
   color: var(--ink-60);
   font: inherit;
@@ -59,9 +65,7 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    color 0.16s var(--ease),
-    background 0.16s var(--ease);
+  transition: color 0.16s var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
   .tab:hover {
@@ -70,16 +74,11 @@
 }
 .tab:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
+  outline-offset: -2px;
   box-shadow: var(--ring-cream);
 }
 .tabOn {
-  color: rgba(var(--cream-rgb), 1);
-}
-@media (hover: hover) and (pointer: fine) {
-  .tabOn:hover {
-    color: rgba(var(--cream-rgb), 1);
-  }
+  color: var(--text-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -88,48 +87,23 @@
   }
 }
 
-/* On a phone the sub-tabs are quiet underline tabs, the same second-level
-   style as My events' List | Calendar row (MyEvents.module.css, `.mview`):
-   left aligned, no track and no pill, a hairline under the row and a 2px
-   coral rule under the tab that is on. The rule is the same FLIP indicator,
-   so it still slides between tabs (transform only, instant under reduced
-   motion), and the component re-measures it whenever the row resizes. The
-   tabs fit a 320px phone in either language, so the row drops its scroller
-   here, which leaves the end tabs' focus rings unclipped. */
+/* On a phone the row spans the header with a hairline under it, the same
+   second-level style as My events' own rows. The tabs fit a 320px phone in
+   either language, so the row drops its scroller here, which leaves the end
+   tabs' focus rings unclipped. */
 @media (--md) {
   .list {
     inline-size: 100%;
-    gap: var(--gap-grid);
-    padding-block: 0;
+    padding: 0;
     overflow-x: visible;
     border-block-end: 1px solid rgba(var(--line-rgb), 0.1);
   }
 
   .tab {
-    min-block-size: var(--tap-min);
-    padding: 0 2px;
-    border-radius: 0;
     font-size: var(--text-13);
-  }
-
-  .tab:focus-visible {
-    outline-offset: -2px;
   }
 
   .indicator {
     inset-block: auto -1px;
-    block-size: 2px;
-    border-radius: 0;
-    background: var(--accent);
-  }
-
-  .tabOn {
-    color: var(--text-strong);
-  }
-}
-
-@media (--md) and (hover: hover) and (pointer: fine) {
-  .tabOn:hover {
-    color: var(--text-strong);
   }
 }

@@ -55,6 +55,13 @@
   margin-block-start: 8px;
 }
 
+/* The quiet shadow the page header's Host button wears, in place of the
+   primary button's coral glow, which haloed heavily on dark paper. */
+.actions > .primaryCta,
+.actions > .primaryCta:hover:not(:disabled):not([aria-disabled="true"]) {
+  --button-glow: var(--shadow-card);
+}
+
 /* Spark ring + mark: the only moving part of the illustration — a slow,
    subtle "something's about to happen" pulse on transform/opacity only. */
 .spark {

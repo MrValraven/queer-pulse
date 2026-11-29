@@ -46,7 +46,7 @@ const IDENTITY_FOCUS_TAGS: CommunityTagOption[] = [
 
 // Group: format & vibe
 const FORMAT_VIBE_TAGS: CommunityTagOption[] = [
-  tagOption("beginner-friendly", "Beginner Friendly"),
+  tagOption("beginner-friendly", "Open to Learners"),
   tagOption("in-person-meetups", "In-Person Meetups"),
   tagOption("virtual-online", "Virtual/Online"),
   tagOption("local-city-based", "Local/City-Based"),

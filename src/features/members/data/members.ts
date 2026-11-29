@@ -1274,7 +1274,7 @@ const SEED_ENTRIES: Record<string, Omit<Member, "id">> = {
       },
       {
         category: "Workshop",
-        title: "Beginners wheel-throwing, monthly",
+        title: "Wheel-throwing for learners, monthly",
         year: "2024–25",
         image:
           "https://plus.unsplash.com/premium_photo-1675791726816-1ac1e815f579?q=80&w=800&auto=format&fit=crop",
@@ -1295,7 +1295,7 @@ const SEED_ENTRIES: Record<string, Omit<Member, "id">> = {
     voucherNames: "Tomás & Inês",
     related: ["tomas", "ines", "andre"],
     skills: [
-      { name: "Wheel-throwing workshops", meta: "Trade · beginners welcome" },
+      { name: "Wheel-throwing workshops", meta: "Trade · open to learners" },
       { name: "Glaze testing", meta: "Available · studio swaps" },
       { name: "Two studio desks", meta: "Offering · bright Graça light" },
     ],
@@ -2714,7 +2714,7 @@ const SEED_ENTRIES: Record<string, Omit<Member, "id">> = {
     board: [
       {
         kind: "offering",
-        title: "Risograph workshop, beginners",
+        title: "Risograph workshop, learn the basics",
         slug: "riso-101",
         status: "open",
         expiresAt: "2026-10-25T12:00:00.000Z",
@@ -3004,7 +3004,7 @@ const SEED_ENTRIES: Record<string, Omit<Member, "id">> = {
       },
       {
         icon: FiCalendar,
-        title: "Co-ran a beginner code night",
+        title: "Co-ran a learn-to-code night",
         sub: "Marvila · 12 learners",
         to: routes.events,
         occurredAt: activityDaysAgo(12),

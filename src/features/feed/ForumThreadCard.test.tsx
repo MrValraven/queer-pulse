@@ -158,9 +158,6 @@ describe("ForumThreadCard", () => {
     expect(
       screen.queryByRole("button", { name: "Like this thread" }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Remove your like" }),
-    ).not.toBeInTheDocument();
   });
 
   it("shows the opening post's vote count on an unliked thread (FEED-LIKE)", async () => {
@@ -186,7 +183,7 @@ describe("ForumThreadCard", () => {
       }),
     );
 
-    const likeButton = screen.getByRole("button", { name: "Remove your like" });
+    const likeButton = screen.getByRole("button", { name: "Like this thread" });
     expect(likeButton).toHaveAttribute("aria-pressed", "true");
     expect(likeButton).toHaveTextContent("5");
   });

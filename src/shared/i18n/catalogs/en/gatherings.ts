@@ -299,17 +299,26 @@ export const gatherings: Catalog = {
   // Calendar
   "calendar.prevMonth": "Previous month",
   "calendar.nextMonth": "Next month",
-  "calendar.upcomingTitle": "All upcoming events",
   "calendar.emptyTitle": "No upcoming events",
   "calendar.emptyDescription":
     "The calendar's quiet for now. Browse what's happening across the community, or be the one to start something.",
   "calendar.browseEventsCta": "Browse events",
   "calendar.selectedDayLabel": "Selected day",
-  "calendar.selectDayPrompt": "Click any day with events to see details",
+  "calendar.selectDayPrompt": "Choose a day with events to see them",
+  "calendar.today": "Today",
+  "calendar.dayAria_one": "{date}, {count} event",
+  "calendar.dayAria_other": "{date}, {count} events",
+  "calendar.dayAriaToday_one": "{date}, today, {count} event",
+  "calendar.dayAriaToday_other": "{date}, today, {count} events",
+  "calendar.chipMore_one": "+{count} more",
+  "calendar.chipMore_other": "+{count} more",
+  "calendar.stillOn": "Still on",
   "calendar.noEventsDay": "No events on this day.",
-  "calendar.subscribeTitle": "Subscribe to calendar",
-  "calendar.subscribeBody":
-    "A feed you can subscribe to from Google Calendar, Apple Calendar or Outlook is still being built. Until it lands, open any event and add that one to your calendar from its page.",
+  "calendar.feedNote":
+    "The events you join can follow you into Google Calendar, Apple Calendar or Outlook through your own feed.",
+  "calendar.feedCta": "Subscribe in My events",
+  "calendar.monthUpcomingTitle": "Coming up in {month}",
+  "calendar.monthEmpty": "No upcoming events in {month} yet.",
   "calendar.hostCta": "Host your own event",
 
   // Events
@@ -562,7 +571,7 @@ export const gatherings: Catalog = {
   "catalog.details.terrain.flat": "Flat",
   "catalog.details.terrain.mixed": "Mixed",
   "catalog.details.terrain.steep": "Steep",
-  "catalog.details.isBeginnerFriendly.label": "Good for beginners",
+  "catalog.details.isBeginnerFriendly.label": "Open to learners",
   "catalog.details.isBeginnerFriendly.hint":
     "Nobody needs to have done this before.",
   "catalog.details.runtimeMinutes.label": "Runtime, in minutes",
@@ -572,7 +581,7 @@ export const gatherings: Catalog = {
   "catalog.goodToKnow.title": "Good to know",
   "catalog.goodToKnow.adultsOnly": "Adults only, 18 and over",
   "catalog.goodToKnow.soberFriendly": "Sober friendly",
-  "catalog.goodToKnow.beginnerFriendly": "Good for beginners",
+  "catalog.goodToKnow.beginnerFriendly": "Open to learners",
   "catalog.goodToKnow.runtime": "Runs about {minutes} min",
 
   // gatheringExtras.ts: labels for the themes, content notes, RSVP cutoff and
@@ -580,7 +589,7 @@ export const gatherings: Catalog = {
   "extras.theme.transLed": "Trans-led",
   "extras.theme.sober": "Sober",
   "extras.theme.adultsOnly": "18+",
-  "extras.theme.beginnersWelcome": "Beginners welcome",
+  "extras.theme.beginnersWelcome": "Learners welcome",
   "extras.theme.portuguesePractice": "Portuguese practice",
   "extras.theme.newcomersToLisbon": "Newcomers to Lisbon",
   "extras.theme.familyFriendly": "Family friendly",
@@ -1890,6 +1899,19 @@ export const gatherings: Catalog = {
   "hub.browse.noMatch.title": "Nothing matches those filters.",
   "hub.browse.noMatch.body":
     "Try a wider stretch of dates, another neighbourhood, or any kind of event.",
+  "hub.highlights.browseAll_one": "Browse {count} event",
+  "hub.highlights.browseAll_other": "Browse all {count} events",
+  "hub.browse.searchPlaceholderShort": "Search events",
+  "hub.browse.noSearchMatch.title": "No events match “{query}”",
+  "hub.browse.noSearchMatch.body":
+    "Check the spelling, or search for a neighbourhood or a kind of event.",
+  "hub.browse.clearSearch": "Clear search",
+  "hub.browse.clearFilters": "Clear filters",
+  "hub.browse.filtersSheetTitle": "Refine events",
+  "hub.browse.showResults_one": "Show {count} event",
+  "hub.browse.showResults_other": "Show {count} events",
+  "hub.browse.showResultsLoading": "Show events",
+  "hub.browse.monthRange": "{from} and {to}",
   "hub.calendar.heading": "The month at a glance",
   "hub.host.title": "Hosting <em>something</em>?",
   "hub.host.body":

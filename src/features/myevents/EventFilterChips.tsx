@@ -30,6 +30,9 @@ export function EventFilterChips() {
             disabled={count === 0 && !isOn}
             onClick={() => toggleFilter(filter.key)}
           >
+            {filter.icon && (
+              <filter.icon className={sx("chip-icon")} aria-hidden />
+            )}
             {t(filter.labelKey)}{" "}
             {count !== undefined && <span className={sx("fc")}>{count}</span>}
           </button>

@@ -10,6 +10,9 @@ export interface MyCommunityDigestResult {
   communities: CommunityDigestEntryDTO[];
   isLoading: boolean;
   isError: boolean;
+  /** What the failed request threw, so a surface can name the cause.
+   *  `null` while nothing has failed, and always in demo mode. */
+  error: unknown;
   refetch: () => void;
 }
 
@@ -30,7 +33,8 @@ const EMPTY: CommunityDigestEntryDTO[] = [];
  * `getLiving` mock registry instead. The `/communities` route is auth-gated
  * (see `authGate.ts`), so `!demoMode` is the whole gate here, matching
  * `useMyCommunities`. `options.enabled` is for a caller that mounts the hook
- * before it knows it needs the data.
+ * before it knows it needs the data: `/communities` holds it until the
+ * membership map has landed with at least one community.
  *
  * No `staleTime`/`gcTime` override: the app-wide 30s default is right for a
  * seven-day window, which cannot move meaningfully inside one visit.
@@ -55,6 +59,7 @@ export function useMyCommunityDigest(
       communities: EMPTY,
       isLoading: false,
       isError: false,
+      error: null,
       refetch: NOOP,
     };
   }
@@ -62,6 +67,7 @@ export function useMyCommunityDigest(
     communities: query.data?.communities ?? EMPTY,
     isLoading: enabled && query.isLoading,
     isError: query.isError,
+    error: query.error,
     refetch: () => void query.refetch(),
   };
 }

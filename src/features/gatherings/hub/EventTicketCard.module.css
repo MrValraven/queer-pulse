@@ -438,20 +438,6 @@
   }
 }
 
-/* The kicker's date, in small caps in the accent. */
-.dateLine {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--sans);
-  font-size: var(--text-11-5);
-  font-weight: 700;
-  letter-spacing: var(--ls-eyebrow);
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-
 /* "Tonight" and "Happening now" in the kicker: the urgent ribbon's coral
    fill at the kicker's own small size. */
 .kickerPill {
@@ -464,7 +450,7 @@
      flip. */
   color: var(--plum);
   font-family: var(--sans);
-  font-size: var(--text-10);
+  font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: var(--ls-label);
   line-height: 1.5;

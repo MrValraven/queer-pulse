@@ -59,6 +59,7 @@ export function EventsHeader({
             <Button
               variant="primary"
               size={isPhoneHeader ? "sm" : "md"}
+              className={styles.hostCta}
               onClick={() => setIsHostChoiceOpen(true)}
               aria-haspopup="dialog"
             >

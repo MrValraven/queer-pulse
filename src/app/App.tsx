@@ -54,6 +54,7 @@ import { ConsentBanner } from "../shared/components/consent/ConsentBanner";
 import { ConsentPreferencesGate } from "../shared/components/consent/ConsentPreferencesGate";
 import { PolicyReacceptanceGate } from "../features/auth/PolicyReacceptanceGate";
 import { PwaUpdatePrompt } from "../shared/components/system/PwaUpdatePrompt";
+import { InstallProgress } from "../shared/components/system/InstallProgress";
 import { OfflineGate } from "../features/system/OfflineGate";
 import { AppLaunch } from "../features/system/AppLaunch";
 import { ScrollManager } from "./ScrollManager";
@@ -223,6 +224,12 @@ export function App() {
             browser tab (it reads DisplayModeProvider and renders null), so the
             web and the prerender pass never see it. */}
         <AppLaunch />
+        {/* The "Installing QueerPulse" screen and chip shown after the member
+            accepts the browser's install dialog. A sibling of the router so
+            it survives every route change, PwaPromptPage included; it needs
+            toasts and t(), both provided by RootProviders above, and no
+            router context. Renders nothing until an install is accepted. */}
+        <InstallProgress />
         <BrowserRouter>
           <ScrollManager />
           {/* Speaks each route change into a polite live region and lands

@@ -1,0 +1,7 @@
+/* The directory's search row, drawn here so the Membership control can sit
+   between it and the count row. Same box as the shared results top's own
+   search row. */
+.searchRow {
+  display: flex;
+  margin-bottom: var(--gap-sm);
+}

@@ -1,0 +1,17 @@
+/* The zero-height mark "Show only my communities" scrolls to, just above the
+   directory. It also holds the directory's visually hidden heading, which is
+   absolutely placed, so the mark keeps no height. The margin keeps the
+   directory's top clear of the floating nav. */
+.directoryAnchor {
+  position: relative;
+  scroll-margin-top: var(--nav-band);
+}
+
+/* Phones: the app bar slides away while the page scrolls down to the
+   directory (useAppBarScrollAway), so clearing the whole nav band left a
+   blank strip above it. Clear the notch and a breath of space. */
+@media (--mobile) {
+  .directoryAnchor {
+    scroll-margin-top: calc(env(safe-area-inset-top) + var(--gap-sm));
+  }
+}

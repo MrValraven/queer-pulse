@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { FadeIn, SkeletonLine } from "../ui";
+import { useState, type ReactNode } from "react";
+import { Collapse, FadeIn, SkeletonLine } from "../ui";
 import styles from "./FilterPage.module.css";
 
 interface FilterPageHeaderProps {
@@ -41,6 +41,16 @@ export function FilterPageHeader({
   tabs,
 }: FilterPageHeaderProps) {
   const hasTabs = tabs !== undefined && tabs !== null;
+  // A note can arrive after load (a count that waits on data), so it folds in
+  // and out through Collapse. The last non-empty note stays rendered while
+  // the fold closes, so the line does not empty out mid-animation.
+  const [shownNote, setShownNote] = useState({ note, isNoteLive });
+  if (
+    note &&
+    (shownNote.note !== note || shownNote.isNoteLive !== isNoteLive)
+  ) {
+    setShownNote({ note, isNoteLive });
+  }
   return (
     <FadeIn
       as="header"
@@ -57,12 +67,14 @@ export function FilterPageHeader({
       ) : (
         lead && <p className={styles.lead}>{lead}</p>
       )}
-      {note && (
+      <Collapse isOpen={Boolean(note)}>
         <div className={styles.note}>
-          {isNoteLive && <span className={styles.noteDot} aria-hidden />}
-          {note}
+          {shownNote.isNoteLive && (
+            <span className={styles.noteDot} aria-hidden />
+          )}
+          {shownNote.note}
         </div>
-      )}
+      </Collapse>
       {actions && <div className={styles.headActions}>{actions}</div>}
       {hasTabs && <div className={styles.headTabs}>{tabs}</div>}
     </FadeIn>

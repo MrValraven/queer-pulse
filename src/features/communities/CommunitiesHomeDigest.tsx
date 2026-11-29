@@ -14,9 +14,9 @@ export interface HubDigest {
   joined: number;
 }
 
-/** The quiet "this week" band on the "My communities" tab, sitting between
- *  the category chips and the grid: label, the counts, and a note saying the
- *  band is the whole notification and nothing here pings you.
+/** The quiet "this week" band on `/communities`, above the pulse below the
+ *  directory: label, the counts, and a note saying the band is the whole
+ *  notification and nothing here pings you.
  *
  *  The band lays itself out by its own width (the frame is an inline-size
  *  container), because the filters sidebar narrows the results column

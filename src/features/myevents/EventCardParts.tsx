@@ -1,3 +1,4 @@
+import { FiUsers } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
 import { sx } from "./myEvents.styles";
@@ -10,7 +11,11 @@ import {
   timeStr,
   COMMITTED,
 } from "./myEvents.helpers";
-import { joinWhenParts, myEventSpanNote } from "./myEvents.when";
+import {
+  joinWhenParts,
+  myEventSpanNote,
+  myEventZoneLabel,
+} from "./myEvents.when";
 import { JoinLinkButton } from "./JoinLinkButton";
 import type { AvatarSpec, MyEvent } from "./myEvents.types";
 
@@ -33,15 +38,15 @@ export function AvStack({ who }: { who?: AvatarSpec[] }) {
 
 /** Time · venue · (directions / join) line. */
 export function EventMeta({ ev, links }: { ev: MyEvent; links: boolean }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const fmt = useFormat();
   const { toast } = useMyEvents();
-  // No date sits on this line (the tile at the card's edge carries it), so the
-  // span has to be spelled out beside the clock: a bare "23:00 – 04:00" reads
-  // as an evening that ended before it started.
+  // No date sits on this line (the date stamp at the card's edge carries it),
+  // so the span has to be spelled out beside the clock: a bare "23:00 – 04:00"
+  // reads as an evening that ended before it started.
   const timeLabel = joinWhenParts(
     timeStr(ev),
-    ev.timezone,
+    myEventZoneLabel(ev, language),
     myEventSpanNote(ev, fmt, t),
   );
   return (
@@ -92,20 +97,28 @@ export function UrgencyChip({ ev }: { ev: MyEvent }) {
   );
 }
 
-export function FriendsLine({ ev }: { ev: MyEvent }) {
+/** The connections-going link. In the attendee footer it is the short form
+ *  ("3 connections"), sharing one row with the names going. */
+export function FriendsLine({
+  ev,
+  isInline = false,
+}: {
+  ev: MyEvent;
+  isInline?: boolean;
+}) {
   const { t } = useTranslation();
   const { toast } = useMyEvents();
   if (!ev.friends) return null;
   return (
     <button
       type="button"
-      className={sx("ev-friends")}
+      className={sx(`ev-friends${isInline ? " inline" : ""}`)}
       onClick={() => toast(t("myevents:card.friendsToast"))}
     >
-      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-        <path d="M5.5 8a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4ZM11 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM1.5 13c0-2.3 1.8-3.6 4-3.6s4 1.3 4 3.6H1.5ZM10.4 9.5c1.9.1 3.3 1.3 3.3 3.5h-2.6c0-1.4-.3-2.5-.7-3.5Z" />
-      </svg>
-      {t("myevents:card.friendsGoing", { count: ev.friends })}
+      <FiUsers aria-hidden />
+      {isInline
+        ? t("myevents:card.friendsShort", { count: ev.friends })
+        : t("myevents:card.friendsGoing", { count: ev.friends })}
     </button>
   );
 }

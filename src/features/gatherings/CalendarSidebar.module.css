@@ -1,66 +1,107 @@
-/* Selected-day sidebar, shared by CalendarSidebar.tsx.
-   Split out of the old CalendarPage.module.css when the standalone
-   Calendar page was absorbed into the Events Hub (CalendarView tab). */
+/* The picked-day panel and the calendar's quiet extras, shared by
+   CalendarSidebar.tsx. On desktop both sit in a sticky rail beside the grid;
+   on phones and tablets CalendarView mounts the day panel under the grid and
+   the extras after the upcoming list. */
 
+/* The rail sticks below the top bar. A busy day can be taller than the
+   screen, so the rail scrolls inside itself instead of pinning its own lower
+   half out of reach until the page ends. The small inline padding keeps the
+   cards' focus rings and hover lift clear of the scroll clip. */
 .side {
   position: sticky;
   top: 96px;
+  max-block-size: calc(100dvh - 96px - var(--gap-sm));
+  margin-inline: -6px;
+  padding: 4px 6px var(--gap-sm);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
-@media (width <= 860px) {
+@media (--mobile) {
   .side {
     position: static;
+    max-block-size: none;
+    overflow: visible;
   }
 }
 
-.csHead {
-  margin-bottom: 18px;
+.dayPanel {
+  scroll-margin-block: calc(var(--sticky-top, 0px) + var(--gap-sm))
+    calc(var(--bottom-inset, 0px) + var(--gap-sm));
+}
+
+.eyebrow {
+  margin-bottom: 6px;
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.dayHeading {
+  margin-bottom: var(--gap-sm);
   font-family: var(--serif);
   font-size: var(--text-20);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--text-strong);
+  scroll-margin-block-start: calc(var(--sticky-top, 0px) + var(--gap-sm));
 }
 
-.csSelectedDay {
-  margin-bottom: 14px;
-  font-size: var(--text-13);
-  font-weight: 600;
-  color: var(--ink-40);
+/* Focus only lands here by script (after a tap on a phone), so no ring. */
+.dayHeading:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .eventList {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-bottom: 4px;
 }
 
 .emptyDay {
   padding: 12px 0;
   font-size: var(--text-14);
-  color: var(--ink-40);
-}
-
-.subStrip {
-  margin-top: 32px;
-  padding: 24px 26px;
-  background: var(--cream);
-  border: 1px solid rgba(var(--line-rgb), 0.09);
-  border-radius: var(--radius-card);
-}
-
-.subStrip h3 {
-  margin-bottom: 10px;
-  font-family: var(--serif);
-  font-size: var(--text-20);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--text-strong);
-}
-
-.subStrip p {
-  margin-bottom: 0;
-  font-size: var(--text-14);
-  line-height: 1.6;
   color: var(--ink-60);
+}
+
+.extras {
+  margin-top: var(--gap-lg);
+}
+
+/* A small note under a hairline, with a link to the feed in My events. It
+   should never compete with the day's events for attention. */
+.subNote {
+  padding-top: var(--gap-sm);
+  border-top: 1px solid rgba(var(--line-rgb), 0.09);
+}
+
+.subNote p {
+  margin-bottom: 0;
+  font-size: var(--text-13);
+  line-height: 1.55;
+  color: var(--ink-60);
+}
+
+.feedLink,
+.hostLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: var(--tap-min);
+  margin-top: 6px;
+  font-size: var(--text-13-5);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+@media (hover: hover) {
+  .feedLink:hover,
+  .hostLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }

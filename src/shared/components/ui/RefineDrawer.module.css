@@ -155,7 +155,7 @@
 .groupLabel {
   display: block;
   margin-bottom: 9px;
-  font-size: var(--text-11);
+  font-size: var(--text-12);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -164,7 +164,7 @@
 .note {
   margin: 7px 0 0;
   max-width: 34ch;
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   line-height: 1.45;
   font-style: italic;
   color: var(--ink-40);

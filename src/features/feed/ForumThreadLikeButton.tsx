@@ -1,10 +1,10 @@
 import { FiHeart } from "react-icons/fi";
-import { Button } from "../../shared/components/ui";
 import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFeedPostActions } from "./api/useFeedPostActions";
 import type { FeedItem } from "./api/feed.api";
+import { FeedBarActionButton } from "./FeedBarAction";
 
 /**
  * FEED-LIKE: like a `forum_thread` card straight from the feed by casting
@@ -14,6 +14,11 @@ import type { FeedItem } from "./api/feed.api";
  * tombstoned opening post), which is the card's only gate: forum-thread feed
  * cards are live-only, so there is no demo-local overlay to keep here the way
  * `FeedPostActions` keeps one for community posts.
+ *
+ * It is a bar action (`FeedActions` variant "bar"): the heart and the vote
+ * count, with the full name in `aria-label`. That name is the same whether
+ * or not the member has liked the thread; `aria-pressed` carries the state.
+ * A thread nobody has liked yet shows the heart alone.
  */
 export function ForumThreadLikeButton({ item }: { item: FeedItem }) {
   const { t } = useTranslation();
@@ -27,15 +32,11 @@ export function ForumThreadLikeButton({ item }: { item: FeedItem }) {
   const count = item.reactionCount ?? 0;
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      aria-pressed={hasLiked}
-      aria-label={t(
-        hasLiked
-          ? "feed:card.forumThread.unlikeAria"
-          : "feed:card.forumThread.likeAria",
-      )}
+    <FeedBarActionButton
+      icon={<FiHeart aria-hidden />}
+      label={t("feed:card.forumThread.likeAria")}
+      isPressed={hasLiked}
+      isReaction
       onClick={() =>
         likeThread({
           threadId: item.id,
@@ -44,8 +45,9 @@ export function ForumThreadLikeButton({ item }: { item: FeedItem }) {
         })
       }
     >
-      <FiHeart aria-hidden />{" "}
-      <RollingNumber value={fmt.number(count)} numericValue={count} />
-    </Button>
+      {count > 0 && (
+        <RollingNumber value={fmt.number(count)} numericValue={count} />
+      )}
+    </FeedBarActionButton>
   );
 }

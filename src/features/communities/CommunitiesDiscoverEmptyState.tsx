@@ -4,16 +4,19 @@ import { EmptyState } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import type { CommunityType } from "../homepage/data/types";
+import type { CommunitiesMembership } from "./communitiesDiscover.data";
 
 /**
- * The Discover grid's "nothing to show" state — three branches, ordered by
- * specificity: a search that came up empty, a category/toggle filter that
- * came up empty, then the platform-wide "no communities exist yet" fallback.
- * `type`/`q`/`access` are server-side query params (COM-3), so an empty
- * result here means the server (plus the client-side "busy" filter) found
- * nothing, not that a client-side re-filter over one loaded page came up
- * short. Split out of `CommunitiesDiscover` purely to keep that component
- * under the repo's 200-line cap.
+ * The `/communities` grid's "nothing to show" state, for every Membership
+ * pick. Five branches, ordered by specificity: a search that came up empty,
+ * a category or toggle filter that came up empty, a Joined pick with no
+ * refinement (none of the member's communities list here yet, as when every
+ * membership is a space, which the Joined list leaves out), a Not joined
+ * pick with no refinement (the member already belongs to every community),
+ * then the "no communities yet" fallback. Both Membership branches switch
+ * back to All. The header and the outro already offer "Start a community",
+ * so neither repeats it. Every filter is a server-side query param (COM-3), so an empty
+ * result here means the server found nothing across every page.
  */
 export function CommunitiesDiscoverEmptyState({
   q,
@@ -21,6 +24,8 @@ export function CommunitiesDiscoverEmptyState({
   isOpenOnly,
   isBusyOnly,
   tagIds,
+  membership,
+  onShowAll,
   setSearchInput,
   setFilter,
   setOpenOnly,
@@ -32,6 +37,8 @@ export function CommunitiesDiscoverEmptyState({
   isOpenOnly: boolean;
   isBusyOnly: boolean;
   tagIds: string[];
+  membership: CommunitiesMembership;
+  onShowAll: () => void;
   setSearchInput: Dispatch<SetStateAction<string>>;
   setFilter: Dispatch<SetStateAction<"all" | CommunityType>>;
   setOpenOnly: Dispatch<SetStateAction<boolean>>;
@@ -68,6 +75,34 @@ export function CommunitiesDiscoverEmptyState({
             setBusyOnly(false);
             setTagIds([]);
           },
+        }}
+      />
+    );
+  }
+
+  if (membership === "joined") {
+    return (
+      <EmptyState
+        icon={<FiUsers />}
+        title={t("communities:discover.empty.joined.title")}
+        description={t("communities:discover.empty.joined.description")}
+        action={{
+          label: t("communities:discover.empty.allJoined.cta"),
+          onClick: onShowAll,
+        }}
+      />
+    );
+  }
+
+  if (membership === "not-joined") {
+    return (
+      <EmptyState
+        icon={<FiUsers />}
+        title={t("communities:discover.empty.allJoined.title")}
+        description={t("communities:discover.empty.allJoined.description")}
+        action={{
+          label: t("communities:discover.empty.allJoined.cta"),
+          onClick: onShowAll,
         }}
       />
     );

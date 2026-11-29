@@ -13,7 +13,7 @@ import styles from "./SuggestedCommunitiesSection.module.css";
 /**
  * Where focus goes once the join wizard closes and the card that opened it has
  * been joined out of the band. Returns the surface the member is still on: the
- * Discover tabpanel, or the page's `main` in any other host.
+ * nearest tab panel when a host has one, else the page's `main`.
  *
  * A container is not focusable by default, so it gets `tabindex="-1"` (which
  * keeps it out of the tab order while letting it take focus programmatically).

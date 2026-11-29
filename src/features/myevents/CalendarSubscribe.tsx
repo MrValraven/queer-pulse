@@ -1,3 +1,4 @@
+import { FiDownload, FiRefreshCw, FiRss } from "react-icons/fi";
 import { useState } from "react";
 import { sx } from "./myEvents.styles";
 import { ConfirmDialog } from "../../shared/components/ui/ConfirmDialog";
@@ -105,23 +106,7 @@ export function CalendarSubscribe() {
         className={sx("cal-sub-btn")}
         onClick={() => void subscribeToFeed()}
       >
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          aria-hidden
-        >
-          <circle
-            cx="3.5"
-            cy="12.5"
-            r="1.3"
-            fill="currentColor"
-            stroke="none"
-          />
-          <path d="M3 8.2a4.8 4.8 0 0 1 4.8 4.8M3 4.2a8.8 8.8 0 0 1 8.8 8.8" />
-        </svg>
+        <FiRss aria-hidden />
         <span className={sx("csb-t")}>
           {t("myevents:calSubscribe.feedTitle")}
           <span className={sx("csb-sub")}>
@@ -130,17 +115,7 @@ export function CalendarSubscribe() {
         </span>
       </button>
       <button type="button" className={sx("cal-sub-btn")} onClick={exportMonth}>
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          <path d="M8 2.5v8M5 7.5 8 10.5l3-3M3 13h10" />
-        </svg>
+        <FiDownload aria-hidden />
         <span className={sx("csb-t")}>
           {t("myevents:calSubscribe.exportTitle")}
           <span className={sx("csb-sub")}>
@@ -175,17 +150,7 @@ function ResetFeedLinkButton({ onReset }: { onReset: () => Promise<void> }) {
         className={sx("cal-sub-btn")}
         onClick={() => setIsConfirmOpen(true)}
       >
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          <path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v2.5h-2.5" />
-        </svg>
+        <FiRefreshCw aria-hidden />
         <span className={sx("csb-t")}>
           {t("myevents:calSubscribe.resetTitle")}
           <span className={sx("csb-sub")}>

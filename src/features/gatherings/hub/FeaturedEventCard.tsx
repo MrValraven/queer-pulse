@@ -7,6 +7,7 @@ import { useFormat } from "../../../shared/i18n/format";
 import type { CalendarEvent } from "../data";
 import { eventZoneFormat } from "../eventTimezone";
 import { gatheringWhen } from "../gatheringSchedule";
+import { hubTimeOptions } from "./eventTime";
 import { GatheringBookmarkButton } from "../GatheringBookmarkButton";
 import { EventCommunityMenu } from "./EventCommunityMenu";
 import { EventDateStamp } from "./EventDateStamp";
@@ -138,10 +139,15 @@ function FeaturedEventHero({
       month: "long",
       ...zone.dateOptions,
     },
-    zone.timeOptions,
+    hubTimeOptions(zone.timeOptions),
   );
 
-  const isUnderWay = timeBucketOf(lead, readAt) === "now";
+  const leadBucket = timeBucketOf(lead, readAt);
+  const isUnderWay = leadBucket === "now";
+  // "Tonight" and "Happening now" already say the day on the cover's ribbon,
+  // so side by side the copy column drops its printed stamp and opens on
+  // "Next up". Further out, the stamp is what names the day.
+  const isDaySaidByRibbon = isUnderWay || leadBucket === "tonight";
   // Side by side, the printed stamp carries the day, so the date line drops
   // its date from view (`.whenDate`). A span of two days or more keeps it: the
   // stamp only shows the first day.
@@ -157,9 +163,11 @@ function FeaturedEventHero({
         <article className={styles.card} aria-labelledby={titleId}>
           <FeaturedEventMedia lead={lead} now={readAt} />
           <div className={styles.body}>
-            <div className={styles.paperStamp}>
-              <EventDateStamp event={lead} size="hero" surface="paper" />
-            </div>
+            {!isDaySaidByRibbon && (
+              <div className={styles.paperStamp}>
+                <EventDateStamp event={lead} size="hero" surface="paper" />
+              </div>
+            )}
             <div className={styles.heading}>
               <Eyebrow live={isUnderWay} className={`${styles.eyebrow}`}>
                 {t("gatherings:hub.featured.eyebrow")}
@@ -199,7 +207,7 @@ function FeaturedEventHero({
               )}
             </div>
             <div className={styles.actions}>
-              <Button to={lead.to} size="lg">
+              <Button to={lead.to} size="lg" className={styles.primaryCta}>
                 {t("gatherings:hub.hero.rsvp")}
               </Button>
               {lead.slug && (

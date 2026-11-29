@@ -46,12 +46,14 @@ const ACCENT_VAR: Record<FeedAccent, string> = {
   ink: "var(--ink)",
 };
 
-/** Parallel AA-safe TEXT tokens for `--fc-accent-ink`. `--accent`/`--jade` are
- *  brand fill colours that fail WCAG AA 4.5:1 as small text on `--paper`; use
- *  this var for text (eyebrow, text-link, tinted-tag label) and keep
- *  `--fc-accent` for non-text fills (dot, meter fill, tinted-tag background). */
+/** Parallel TEXT tokens for `--fc-accent-ink`. `--accent`/`--jade` are brand
+ *  fill colours that fail WCAG AA 4.5:1 as small text on `--paper`, and so
+ *  does `--accent-ink` (4.21:1), so coral text takes `--accent-text` (5.94:1
+ *  on paper, plain `--accent` in dark mode). Use this var for text (eyebrow,
+ *  text-link, tinted-tag label) and keep `--fc-accent` for non-text fills
+ *  (dot, meter fill, tinted-tag background). */
 const ACCENT_INK_VAR: Record<FeedAccent, string> = {
-  coral: "var(--accent-ink)",
+  coral: "var(--accent-text)",
   jade: "var(--jade-ink)",
   ink: "var(--ink)",
 };
@@ -89,7 +91,7 @@ export function FeedCardHead({
     <div className={styles.head}>
       <span className={styles.eyebrow}>
         <span className={styles.dot} aria-hidden />
-        {label}
+        <span className={styles.eyebrowText}>{label}</span>
       </span>
       {timestamp && <span className={styles.time}>{timestamp}</span>}
     </div>
@@ -201,15 +203,44 @@ export function FeedStat({
   );
 }
 
+/**
+ * The card's footer. `default` is the row most cards use: buttons on the
+ * left, the trailing link on the right, dropping to its own right-aligned
+ * line when the two do not fit together. `bar` is the post and thread cards'
+ * single row of quiet icon + label actions (`FeedBarActionButton`) with the
+ * link trailing, and a `below` slot that opens at full width underneath it.
+ */
 export function FeedActions({
   primary,
   secondary,
   link,
+  variant = "default",
+  below,
 }: {
   primary: ReactNode;
   secondary?: ReactNode;
   link?: ReactNode;
+  variant?: "default" | "bar";
+  /** Bar only: content beneath the row, such as the inline reply composer. */
+  below?: ReactNode;
 }) {
+  if (variant === "bar") {
+    return (
+      <>
+        <div className={styles.divider} />
+        <div className={styles.actionBar}>
+          <div className={styles.actionBarRow}>
+            <div className={styles.actionBarButtons}>
+              {primary}
+              {secondary}
+            </div>
+            {link && <div className={styles.actionBarLink}>{link}</div>}
+          </div>
+          {below}
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <div className={styles.divider} />
@@ -218,9 +249,39 @@ export function FeedActions({
           {primary}
           {secondary}
         </div>
-        {link && <div>{link}</div>}
+        {link && <div className={styles.actionsLink}>{link}</div>}
       </div>
     </>
+  );
+}
+
+/**
+ * A meta line of parts joined by " · ". Each part wraps as one piece, so a
+ * narrow card breaks the line between parts and never inside one. Empty
+ * parts (a missing read time, no strapline) are skipped with their dot.
+ *
+ * The dots are drawn by the stylesheet, one before every part, and the one
+ * that starts each line is clipped away, so a wrapped line never ends or
+ * starts on a stray dot. Screen readers hear the parts with no dots.
+ */
+export function FeedMetaSegments({ segments }: { segments: ReactNode[] }) {
+  const shownSegments = segments.filter(
+    (segment) =>
+      segment !== null &&
+      segment !== undefined &&
+      segment !== false &&
+      segment !== "",
+  );
+  return (
+    <span className={styles.metaSegments}>
+      {shownSegments.map((segment, segmentIndex) => (
+        // The parts are positional and never reorder, so the index is a
+        // stable key here.
+        <span key={segmentIndex} className={styles.metaSegment}>
+          <span className={styles.metaSegmentText}>{segment}</span>
+        </span>
+      ))}
+    </span>
   );
 }
 

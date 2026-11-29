@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { TestProviders } from "../../../test/TestProviders";
 import type { CalendarEvent } from "../data";
@@ -55,15 +55,34 @@ function renderCalendar(events: CalendarEvent[], now: Date) {
   });
 }
 
+/** The "All upcoming events" list. Day cells and the picked-day panel can
+ *  name the same event, so list assertions look inside this one region. */
+function upcomingList(container: HTMLElement) {
+  const list = container.querySelector<HTMLElement>("[data-calendar-upcoming]");
+  if (!list) throw new Error("The upcoming list did not render");
+  return within(list);
+}
+
+/** The picked-day panel (the rail on desktop, under the grid on phones). */
+function dayPanel(container: HTMLElement) {
+  const panel = container.querySelector<HTMLElement>("[data-calendar-day]");
+  if (!panel) throw new Error("The picked-day panel did not render");
+  return within(panel);
+}
+
 describe("CalendarView", () => {
   it("keeps a gathering that is running under all upcoming", () => {
-    renderCalendar([OVERNIGHT_PARTY], DURING_THE_PARTY);
-    expect(screen.getByText("Overnight party")).toBeInTheDocument();
+    const { container } = renderCalendar([OVERNIGHT_PARTY], DURING_THE_PARTY);
+    expect(
+      upcomingList(container).getByText("Overnight party"),
+    ).toBeInTheDocument();
   });
 
   it("still drops a gathering that has ended", () => {
-    renderCalendar([LAST_NIGHT], DURING_THE_PARTY);
-    expect(screen.queryByText("Last night's supper")).not.toBeInTheDocument();
+    const { container } = renderCalendar([LAST_NIGHT], DURING_THE_PARTY);
+    expect(
+      upcomingList(container).queryByText("Last night's supper"),
+    ).not.toBeInTheDocument();
   });
 
   it("dots every day a three-day festival runs on", () => {
@@ -81,12 +100,33 @@ describe("CalendarView", () => {
     expect(container.querySelectorAll('[title="Supper club"]')).toHaveLength(1);
   });
 
-  it("lists a festival under the second day of its run", () => {
-    renderCalendar([FESTIVAL], DURING_THE_PARTY);
-    // Only the "all upcoming" list carries it before a day is picked.
-    expect(screen.getAllByText("Three-day festival")).toHaveLength(1);
-    fireEvent.click(screen.getByText("18"));
-    // Now the selected-day sidebar carries it too.
-    expect(screen.getAllByText("Three-day festival")).toHaveLength(2);
+  it("opens on today when an event is running today", () => {
+    const { container } = renderCalendar([FESTIVAL], DURING_THE_PARTY);
+    // Today (the 18th) is the festival's second day, so it is picked already.
+    expect(
+      dayPanel(container).getByText("Three-day festival"),
+    ).toBeInTheDocument();
+  });
+
+  it("opens on the next day with events when today has none", () => {
+    const { container } = renderCalendar(
+      [gathering({ title: "Supper club", date: new Date(2026, 9, 20, 19, 0) })],
+      new Date(2026, 9, 10, 12, 0),
+    );
+    expect(dayPanel(container).getByText("Supper club")).toBeInTheDocument();
+  });
+
+  it("lists a festival under each later day of its run", () => {
+    const { container } = renderCalendar([FESTIVAL], DURING_THE_PARTY);
+    fireEvent.click(screen.getByText("19"));
+    expect(
+      dayPanel(container).getByText("Three-day festival"),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves a day with nothing on out of the tab order", () => {
+    const { container } = renderCalendar([FESTIVAL], DURING_THE_PARTY);
+    // October 2026 has 31 days; only the festival's three are controls.
+    expect(container.querySelectorAll("[aria-pressed]")).toHaveLength(3);
   });
 });

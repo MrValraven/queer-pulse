@@ -359,6 +359,29 @@ export const system: Catalog = {
   "pwaInstall.nudge.install": "Install",
   "pwaInstall.nudge.notNow": "Not now",
 
+  // ── InstallProgress.tsx ──────────────────────────────────────────────────
+  // Shown once the member accepts the browser's install dialog, while the
+  // browser builds the app in the background. The "Desktop" variants name the
+  // computer's app list; the others name a phone's home screen.
+  "installProgress.installing.title": "Installing QueerPulse",
+  "installProgress.installing.body":
+    "Your phone is adding QueerPulse to your home screen. This usually takes under a minute.",
+  "installProgress.installing.bodyDesktop":
+    "Your browser is adding QueerPulse to your apps. This usually takes a few seconds.",
+  "installProgress.installed.title": "QueerPulse is installed",
+  "installProgress.installed.body":
+    "Open it from your home screen whenever you like.",
+  "installProgress.installed.bodyDesktop":
+    "Open it from your apps whenever you like.",
+  "installProgress.unconfirmed.title": "Almost there",
+  "installProgress.unconfirmed.body":
+    "QueerPulse should appear on your home screen in a moment.",
+  "installProgress.unconfirmed.bodyDesktop":
+    "QueerPulse should appear in your apps in a moment.",
+  "installProgress.chipHint": "Show install progress",
+  "installProgress.keepBrowsing": "Keep browsing",
+  "installProgress.done": "Done",
+
   // ── StatusPage.tsx / StatusComponents.tsx / status.data.ts ───────────────
   "status.hero.allOperational": "All systems operational",
   "status.hero.title": "Platform <em>status</em>",

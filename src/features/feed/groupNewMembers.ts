@@ -132,11 +132,13 @@ function sortNewestFirst(items: FeedItem[]): FeedItem[] {
 /**
  * The one folding rule live and demo share. Every entry carrying a new member
  * (`newMemberOf` returns it) is bucketed by the week it joined in. A week with
- * at least `MIN_NEW_MEMBERS_TO_GROUP` people becomes ONE group, placed where
- * the first of its members sat in the list, with its members sorted newest
- * first. A week with a single person keeps that person as a plain entry, and
- * every other entry keeps its place and order. `asGroup` also receives the
- * week's first member in list order, the member whose spot the group takes.
+ * at least `MIN_NEW_MEMBERS_TO_GROUP` people becomes ONE group, with its
+ * members sorted newest first. The groups take the spots where each week's
+ * first member sat in the list, and those spots are handed out newest week
+ * first, so "this week" always reads above "last week". A week with a single
+ * person keeps that person as a plain entry, and every other entry keeps its
+ * place and order. `asGroup` also receives the week's first member in list
+ * order.
  */
 function foldNewMembersByWeek<Entry, Rendered>(
   entries: Entry[],
@@ -159,6 +161,16 @@ function foldNewMembersByWeek<Entry, Rendered>(
     return { weekStart, newMember };
   });
 
+  // The group slots go to the weeks newest first. The backend ranks members
+  // by affinity, so last week's connections can sit above this week's
+  // newcomers; placing each group at its own first member would then show
+  // "joined last week" above "joined this week". Keys are "YYYY-MM-DD", so
+  // comparing them as strings orders them by date.
+  const groupedWeeksNewestFirst = [...membersByWeek]
+    .filter(([, weekMembers]) => weekMembers.length >= MIN_NEW_MEMBERS_TO_GROUP)
+    .map(([weekStart]) => weekStart)
+    .sort((first, second) => (first < second ? 1 : first > second ? -1 : 0));
+
   const rendered: Rendered[] = [];
   const placedWeeks = new Set<string>();
   entries.forEach((entry, index) => {
@@ -175,13 +187,18 @@ function foldNewMembersByWeek<Entry, Rendered>(
     }
     if (placedWeeks.has(memberWeek.weekStart)) return;
     placedWeeks.add(memberWeek.weekStart);
-    // The first entry of a week to reach this point is the one the group
-    // replaces, so its member is the week's first in list order.
+    // This entry opens a group slot, and the slot takes the newest week not
+    // yet placed. Each week's member list was filled in list order, so its
+    // first member is the week's first in list order.
+    const slotWeekStart =
+      groupedWeeksNewestFirst[placedWeeks.size - 1] ?? memberWeek.weekStart;
+    const slotWeekMembers = membersByWeek.get(slotWeekStart) ?? weekMembers;
+    const firstMemberInListOrder = slotWeekMembers[0] ?? memberWeek.newMember;
     rendered.push(
       asGroup(
-        memberWeek.weekStart,
-        sortNewestFirst(weekMembers),
-        memberWeek.newMember,
+        slotWeekStart,
+        sortNewestFirst(slotWeekMembers),
+        firstMemberInListOrder,
       ),
     );
   });
@@ -202,8 +219,8 @@ function foldNewMembersByWeek<Entry, Rendered>(
  * adds entries after the ones already rendered.
  *
  * Within a page the `foldNewMembersByWeek` rule applies: two or more members
- * of one week become one group at the first member's position, newest first,
- * and a lone member stays a plain item. A group for a week that already got
+ * of one week become one group, the page's groups fill their weeks' first
+ * spots newest week first, and a lone member stays a plain item. A group for a week that already got
  * a GROUP card on an earlier page is a continuation (`isContinuation`), keyed
  * by `newMembersContinuationKey` and headed as "more people joined". A week
  * shown earlier only as a lone plain card has no group yet, so its first
@@ -275,8 +292,8 @@ export type DemoRenderEntry<Entry extends DemoFeedEntry> =
 /**
  * The demo list as render entries, under the `foldNewMembersByWeek` rule live
  * applies to each page: when grouping, the entries carrying a new member fold
- * into one group per calendar week, each at the position of the first of its
- * members, newest first, and a week with a single new member stays plain.
+ * into one group per calendar week, the groups fill their weeks' first spots
+ * newest week first, and a week with a single new member stays plain.
  * The demo list is one fixed page, so its groups are never continuations.
  */
 export function demoFeedRenderEntries<Entry extends DemoFeedEntry>(

@@ -1,3 +1,4 @@
+import { FiCheck } from "react-icons/fi";
 import { useId, useState } from "react";
 import { Select } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -146,9 +147,7 @@ export function RsvpGuestField({
           className={sx(`guest-cb${isBringingGuest ? " on" : ""}`)}
           aria-hidden="true"
         >
-          <svg viewBox="0 0 14 14" aria-hidden>
-            <path d="M2.5 7.5 6 11l5.5-7" />
-          </svg>
+          <FiCheck aria-hidden />
         </span>
         <span className={sx("guest-txt")}>
           {t("myevents:rsvpModal.bringingGuest")}

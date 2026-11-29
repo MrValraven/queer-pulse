@@ -60,8 +60,29 @@
   aspect-ratio: 4 / 5;
 }
 
+/* The Highlights grid sets `--poster-featured-ratio` to a shorter 4:5 on
+   wide screens; every other page keeps the poster's 3:4. */
 .featured .frame {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--poster-featured-ratio, 3 / 4);
+}
+
+/* On the dark page the plum foot of the scrim met the near-black ground
+   with no edge, and the drop shadow does not read there. A faint cream
+   hairline inside the frame keeps the poster's outline. */
+:global([data-theme="dark"]) .frame {
+  box-shadow:
+    var(--shadow-e3),
+    inset 0 0 0 1px rgba(var(--cream-rgb), 0.1);
+}
+
+/* The cream date stub, pinned top-left on the cover exactly as the hero and
+   the Browse tickets wear it. Above the scrim and the image. */
+.stamp {
+  position: absolute;
+  inset-block-start: var(--gap-sm);
+  inset-inline-start: var(--gap-sm);
+  z-index: 1;
+  display: flex;
 }
 
 /* The cover slot's own frame zooms on hover, so a poster's sharp image and
@@ -146,6 +167,21 @@
   transition: transform var(--dur-fast) var(--ease);
 }
 
+/* The ribbon as a chip in the poster's bottom badge row, beside the price,
+   since the stamp holds the top leading corner. It takes the urgent fill
+   from `.urgentRibbon` below. */
+.ribbonChip {
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 /* The urgent ribbon ("Happening now", "Tonight") on the Browse ticket cards
    and the hero: a coral fill that stands off a dark cover where the plum one
    sank into it. Added beside `.ribbon`, and after it in this file so it wins
@@ -187,6 +223,14 @@
 /* With a community menu on that corner, the pill steps in beside it. */
 .shell .featured .cta {
   inset-inline-end: calc(var(--gap-sm) + var(--card-menu-size) + var(--gap-xs));
+}
+
+/* A touch screen never sees the hover reveal, and the whole poster is
+   already the link, so there the pill only crowded the menu and the stamp. */
+@media (hover: none) {
+  .cta {
+    display: none;
+  }
 }
 
 /* "See it →" affordance — list row, trailing edge. Invisible at rest on every
@@ -319,12 +363,11 @@
   font-weight: 700;
 }
 
-/* The on-cover chips (price, "Gathering", theme tags) sit straight on the
+/* The on-cover chips ("Gathering", theme tags) sit straight on the
    photo, which may be bright where the scrim is thin. A plum backing at 0.72
    with a light blur keeps cream type legible over a white wall or a sunlit
    table. --plum-rgb and --cream-rgb do not flip, so this reads the same in
    both themes. */
-.pricePillScrim,
 .kindGatheringScrim,
 .themeTagScrim {
   background: rgba(var(--plum-rgb), 0.72);
@@ -334,6 +377,20 @@
   backdrop-filter: var(--blur-sm);
 }
 
+/* One price chip per surface. On a cover it is the cream ticket stub's own
+   fill with plum type, opaque, so it reads the same over a bright photo, a
+   dark one and the plum scrim (a translucent plum chip turned solid on one
+   cover and a bare outline on another). The fill is locked light, so it is
+   the same in both themes. */
+.pricePillScrim {
+  background: rgb(var(--cream-rgb));
+  box-shadow: var(--shadow-e1);
+  /* css-scale-allow: non-flipping-text. The ground under this label is a
+     locked-light fill, so it must stay dark. --text-strong would flip. */
+  color: var(--plum);
+}
+
+/* On paper it is a jade tint in both themes. */
 .pricePill {
   background: rgba(var(--jade-rgb), 0.12);
   color: var(--jade-ink);
@@ -406,7 +463,9 @@
     justify-content: flex-end;
     aspect-ratio: auto;
     min-block-size: 75cqi;
-    padding-block-start: calc(var(--gap-sm) * 2 + 1.75rem);
+    /* The top band stays clear for the date stub (about 4.25rem) and the
+       menu trigger beside it. */
+    padding-block-start: calc(var(--gap-sm) + 4.25rem + var(--gap-xs));
   }
 
   .featured .overlay {
@@ -437,13 +496,16 @@
     margin-block-start: 0;
   }
 
+  /* The overlay is shorter since the kind badge and the far-off ribbons
+     left it, so the ramp eases sooner and the top of the cover shows its
+     own colours. */
   .featured .scrim {
     background: linear-gradient(
       to top,
       rgba(var(--plum-rgb), 0.94) 0%,
-      rgba(var(--plum-rgb), 0.86) 45%,
-      rgba(var(--plum-rgb), 0.6) 72%,
-      rgba(var(--plum-rgb), 0.24) 90%,
+      rgba(var(--plum-rgb), 0.84) 38%,
+      rgba(var(--plum-rgb), 0.5) 62%,
+      rgba(var(--plum-rgb), 0.16) 82%,
       transparent 100%
     );
   }
@@ -749,7 +811,7 @@
 }
 
 /* `.themeTagScrim`'s fill sits with the other on-cover chips, under
-   `.pricePillScrim` above. */
+   `.kindGatheringScrim` above. */
 
 /* Loading placeholders reuse the live cards' classes for their footprint.
    They are inert, so they take no pointer: no hover lift, tint or shadow. */

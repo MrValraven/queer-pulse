@@ -16,16 +16,16 @@ function hubPanelId(view: HubView): string {
  * tabindex + Left/Right/Home/End move focus AND selection (automatic
  * activation); Enter/Space also work because these are real `<button>`s, so
  * the browser fires a click on them natively — no extra key handling needed.
- * The active pill is a single element that FLIPs (transform-only) between
- * tab positions/widths, so the moving indicator never animates a layout
- * property.
+ * The active underline is a single element that FLIPs (transform-only)
+ * between tab positions/widths, so the moving indicator never animates a
+ * layout property.
  *
  * It renders in the `/events` header (after the My events | Discover switch,
  * before the Host action on wide screens, on a row of its own on a phone), so
  * it is a bare tablist with no bar of its own. It used to be a sticky
- * full-bleed bar under the hero. On a phone the same indicator is drawn as
- * a sliding underline (see the stylesheet). Either way it re-measures
- * whenever the row or a tab changes size.
+ * full-bleed bar under the hero. At every width the indicator is a sliding
+ * 2px underline, so the row reads as the second tab level (see the
+ * stylesheet). It re-measures whenever the row or a tab changes size.
  */
 export function EventsHubTabs({
   active,

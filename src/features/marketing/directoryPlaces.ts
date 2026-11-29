@@ -1186,7 +1186,7 @@ export const DIRECTORY_PLACES: DirectoryPlace[] = [
         tint: C,
         byline: "she/her · client",
         stars: 5,
-        text: "First-record sliding scale meant I could actually afford to make the thing properly. Patient with a total beginner.",
+        text: "First-record sliding scale meant I could actually afford to make the thing properly. Patient with someone who just wanted to learn.",
         helpful: 8,
       },
     ],

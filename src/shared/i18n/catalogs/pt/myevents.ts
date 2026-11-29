@@ -38,7 +38,7 @@ export const myevents: Catalog = {
   "pills.saved": "Guardados e convites",
 
   // ── Toolbar (EventToolbar) ─────────────────────────────────────────────────
-  "toolbar.searchPlaceholder": "Pesquisa os teus eventos por nome ou local…",
+  "toolbar.searchPlaceholder": "Pesquisa os teus eventos",
   "toolbar.searchAria": "Pesquisar os teus eventos",
   "toolbar.filter.inperson": "Presencial",
   "toolbar.filter.online": "Online",
@@ -51,11 +51,14 @@ export const myevents: Catalog = {
   "toolbar.sort.date": "Por data",
   "toolbar.sort.community": "Por comunidade",
   "toolbar.sort.status": "Por estado",
-  "toolbar.density.compact": "Compacto",
-  "toolbar.density.comfortable": "Confortável",
+  "toolbar.density.compactView": "Vista compacta",
   "toolbar.select.select": "Selecionar",
   "toolbar.select.done": "Concluído",
-  "toolbar.tzNote": "Horário de Lisboa (WEST)",
+  "toolbar.filtersSheetTitle": "Refinar os teus eventos",
+  "toolbar.showResults_one": "Mostrar {count} evento",
+  "toolbar.showResults_other": "Mostrar {count} eventos",
+  "toolbar.showResultsLoading": "Mostrar eventos",
+  "toolbar.tzNote": "Horas apresentadas na hora de Lisboa",
 
   // ── Day filter chip (DayFilterChip) ────────────────────────────────────────
   "dayFilter.showing": "A mostrar <strong>{label}</strong>",
@@ -64,6 +67,7 @@ export const myevents: Catalog = {
   // ── Mobile list/calendar toggle (MobileViewToggle) ────────────────────────
   "mobileView.list": "Lista",
   "mobileView.calendar": "Calendário",
+  "mobileView.groupAria": "Mostrar eventos como",
 
   // ── Offline banner ─────────────────────────────────────────────────────────
   "offline.banner":
@@ -152,6 +156,8 @@ export const myevents: Catalog = {
   "card.spotsOpen_other": "{count} vagas livres",
   "card.friendsGoing_one": "{count} das tuas conexões vai",
   "card.friendsGoing_other": "{count} das tuas conexões vão",
+  "card.friendsShort_one": "{count} conexão",
+  "card.friendsShort_other": "{count} conexões",
   "card.friendsToast": "A mostrar conexões que vão…",
 
   // ── "Happening now / starts in" bar (myEvents.helpers.ts soonLabel) ───────
@@ -174,6 +180,7 @@ export const myevents: Catalog = {
   "badges.goingCount_other": "{count} pessoas vão",
   "badges.goingFull": "{count} pessoas vão · esgotado",
   "badges.didntMakeIt": "Não foste",
+  "badges.cancelled": "Cancelado",
   "badges.attended": "Foste",
   "badges.inPhotos_one": "Estás em {count} fotografia",
   "badges.inPhotos_other": "Estás em {count} fotografias",
@@ -220,16 +227,19 @@ export const myevents: Catalog = {
 
   // ── Card tools row (EventCardActions EventTools) ──────────────────────────
   "tools.reminderOn": "Lembrete ativo",
+  "tools.reminderOnShort": "Lembrete",
   "tools.reminderInfoTooltip":
     "Vais receber um lembrete na app antes de o evento começar",
   "tools.addToCalendar": "Adicionar ao calendário",
+  "tools.addToCalendarShort": "Guardar data",
   "tools.addedToCalendarToast": "Adicionado ao teu calendário",
-  "tools.moreOptionsAria": "Mais opções",
+  "tools.moreOptionsAria": "Mais opções para {title}",
   "tools.more": "Mais",
   "tools.switchToGoing": "Confirmar que vou",
   "tools.yourDetails": "Os teus dados",
   "tools.cantMakeIt": "Não posso ir",
   "tools.inviteCoHost": "Convidar para coorganizar",
+  "tools.inviteCoHostShort": "Juntar equipa",
   "tools.dayOfDetails": "Detalhes do dia",
   "tools.leaveWaitlist": "Sair da lista de espera",
   "tools.tellHostWhy": "Explicar a quem organiza",
@@ -267,12 +277,11 @@ export const myevents: Catalog = {
     "à mesma hora. Só podes estar num sítio. Talvez valha a pena deixar um deles.",
   "edge.cancelledTitle": "Quem organiza cancelou este evento.",
   "edge.cancelledBody": "A tua confirmação foi anulada.",
-  "edge.findSomethingSimilar": "encontrar algo semelhante",
-  "edge.findingSimilarToast": "A encontrar eventos semelhantes…",
+  "edge.cancelledHostingTitle": "Este evento foi cancelado.",
   "edge.reviewTitle": "Em análise.",
   "edge.reviewBody":
     "Chegou uma denúncia, por isso a nossa equipa está a analisar este evento. Continua visível enquanto verificamos.",
-  "edge.seeStatus": "ver estado",
+  "edge.seeStatus": "Ver estado",
   "edge.seeStatusToast": "A abrir o estado da análise…",
   "edge.blockedBody":
     "Alguém que bloqueaste vai a este evento. Essa pessoa não te vê, e tu também não a vês na noite do evento.",
@@ -301,6 +310,7 @@ export const myevents: Catalog = {
   "calendar.legend.hosting": "Organizas",
   "calendar.legend.going": "Vais",
   "calendar.legend.pending": "Guardado · lista de espera · convite",
+  "calendar.legend.past": "Passados",
   "calendar.gridAria": "Calendário de eventos",
   "calendar.nothingPlanned": "Nada planeado",
   // Um dia seguinte de um convívio de vários dias, na grelha semanal.
@@ -346,6 +356,8 @@ export const myevents: Catalog = {
 
   // ── Overflow menu (MoreMenu) ───────────────────────────────────────────────
   "moreMenu.share": "Partilhar este evento",
+  "moreMenu.sheetEyebrow": "Opções do evento",
+  "moreMenu.hideDayOf": "Esconder detalhes do dia",
   "moreMenu.shareToast": "Link do evento copiado. Partilha-o onde quiseres",
   "moreMenu.shareCopyFailToast":
     "Não foi possível copiar o link. Tenta de novo",
@@ -452,6 +464,7 @@ export const myevents: Catalog = {
 
   // ── Ticket modal (EventTicketModal) ───────────────────────────────────────
   "ticketModal.eyebrow": "O teu bilhete",
+  "ticketModal.dateLine": "{weekday}, {day} de {month}",
   "ticketModal.statusLabel": "Estado",
   "ticketModal.whereLabel": "Onde",
   "ticketModal.online": "Online",

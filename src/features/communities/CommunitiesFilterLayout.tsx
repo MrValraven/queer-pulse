@@ -1,7 +1,11 @@
 import { useMemo, type ReactNode } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { useMotionPrefs } from "../../app/providers/motionPrefs";
-import { SearchInput, SkeletonLine } from "../../shared/components/ui";
+import {
+  Collapse,
+  SearchInput,
+  SkeletonLine,
+} from "../../shared/components/ui";
 import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import {
   AppliedChipsRow,
@@ -23,27 +27,35 @@ import type { CommunitiesFilterSectionKey } from "./communitiesFilterSections";
 import { useCommunitiesActiveFilters } from "./useCommunitiesActiveFilters";
 import type { DiscoverCommunities } from "./useDiscoverCommunities";
 import styles from "./CommunitiesPage.module.css";
+import layoutStyles from "./CommunitiesFilterLayout.module.css";
 
 /**
- * The `/communities` filter layout, shared by both tabs: the sticky filters
- * sidebar beside the results column (search, live count, Filters button,
- * sort, applied chips, then the tab's own grid as `children`), plus the
- * mobile filters sheet. The view state comes in as `filterPage`, owned by
- * `CommunitiesHubPage`, so switching tabs keeps the open sections and the
- * shown or hidden sidebar along with the filters themselves.
+ * The `/communities` directory layout: the sticky filters sidebar beside the
+ * results column (search, the Membership control's row, then the live
+ * count, Filters button and sort, applied chips, then the grid as
+ * `children`), plus the mobile filters sheet. The view state comes in as
+ * `filterPage`, owned by `CommunitiesHubPage`.
+ *
+ * The search row is drawn here and handed to `FilterResultsTop` as nothing,
+ * because the shared results top keeps its own search row and count row
+ * together, and the Membership control belongs between them: the scope
+ * reads before the result.
  */
 export function CommunitiesFilterLayout({
   discover,
   filterPage,
   isPending = false,
+  membershipControl,
   children,
 }: {
   discover: DiscoverCommunities;
   filterPage: FilterPageState<CommunitiesFilterSectionKey>;
-  /** The host holds its grid on skeletons past the list's own fetch (the
-   *  "My communities" tab waits on the membership map), so the count waits
-   *  with it. */
+  /** The host holds its grid on skeletons past the list's own fetch (Joined
+   *  waits on the membership map), so the count waits with it. */
   isPending?: boolean;
+  /** The Membership control, on its own row between the search box and the
+   *  count row. */
+  membershipControl?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -88,11 +100,11 @@ export function CommunitiesFilterLayout({
   // Not known while the grid still shows the previous sort or filter's rows
   // either: that count belongs to the run being replaced.
   const isCountKnown = !isCountLoading && !discover.isShowingStaleResults;
-  // A member who belongs to no communities gets the tab's empty state, and
-  // filtering an empty pool is an affordance for nothing, so the sidebar,
-  // search, Filters button and sort step away. They stay while the pool is
-  // not known to be empty yet, and whenever a refinement is on, so a search
-  // that found nothing can always be cleared.
+  // An empty pool gets the grid's empty state, and filtering an empty pool
+  // is an affordance for nothing, so the sidebar, search, Filters button and
+  // sort step away. They stay while the pool is not known to be empty yet,
+  // and whenever a refinement is on, so a search that found nothing can
+  // always be cleared. The Membership control keeps its own rule.
   const isShowingControls =
     !isCountKnown || resultCount > 0 || discover.hasActiveRefinement;
 
@@ -124,25 +136,28 @@ export function CommunitiesFilterLayout({
         sidebar={<CommunitiesFilterSidebar {...sidebarProps} />}
       >
         <div>
+          <Collapse isOpen={isShowingControls}>
+            <div className={layoutStyles.searchRow}>
+              <SearchInput
+                className={filterPageClassNames.search}
+                value={discover.searchInput}
+                onChange={discover.setSearchInput}
+                // The full placeholder runs past a phone-width field (the
+                // field ends it in an ellipsis), so phones get the short
+                // "Search communities" phrase the field is labelled with.
+                placeholder={
+                  filterPage.isMobile
+                    ? t("communities:discover.search.ariaLabel")
+                    : t("communities:discover.search.placeholder")
+                }
+                ariaLabel={t("communities:discover.search.ariaLabel")}
+              />
+            </div>
+          </Collapse>
+
+          {membershipControl}
+
           <FilterResultsTop
-            search={
-              isShowingControls ? (
-                <SearchInput
-                  className={filterPageClassNames.search}
-                  value={discover.searchInput}
-                  onChange={discover.setSearchInput}
-                  // The full placeholder runs past a phone-width field (the
-                  // field ends it in an ellipsis), so phones get the short
-                  // "Search communities" phrase the field is labelled with.
-                  placeholder={
-                    filterPage.isMobile
-                      ? t("communities:discover.search.ariaLabel")
-                      : t("communities:discover.search.placeholder")
-                  }
-                  ariaLabel={t("communities:discover.search.ariaLabel")}
-                />
-              ) : undefined
-            }
             count={
               <CommunitiesResultCount
                 count={resultCount}
@@ -191,7 +206,7 @@ export function CommunitiesFilterLayout({
 /** The live count sentence, "12 communities", with the number large, serif
  *  and coral. A shimmer stands in while the first page is still loading and
  *  while the grid still shows the previous run's rows. It fades out with the
- *  sort when an empty pool hands the column to the tab's empty state, which
+ *  sort when an empty pool hands the column to the grid's empty state, which
  *  already says there is nothing here. */
 function CommunitiesResultCount({
   count,

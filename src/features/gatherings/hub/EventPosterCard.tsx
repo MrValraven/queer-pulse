@@ -12,12 +12,12 @@ import { gatheringWhen } from "../gatheringSchedule";
 import { sizedCover } from "./coverUrl";
 import { EventCommunityMenu } from "./EventCommunityMenu";
 import { EventCoverFallback } from "./EventCoverFallback";
+import { EventDateStamp } from "./EventDateStamp";
 import {
   CtaPill,
   EventSpan,
   EventTime,
   FormatLine,
-  KindTag,
   MetaRow,
   PricePill,
   RunByLine,
@@ -25,9 +25,19 @@ import {
   WhenRibbon,
 } from "./eventCardParts";
 import { HostingCommunityLine } from "./HostingCommunityLine";
+import { timeBucketOf, type TimeBucket } from "./pickHighlights";
 import styles from "./EventPosterCard.module.css";
 
 export type PosterVariant = "lead" | "featured" | "list" | "compact";
+
+/** The buckets that earn a ribbon on a poster: under way, later today, and
+ *  this weekend. Further out, the date stamp already says it all, and a
+ *  "Coming up" on half the grid told the reader nothing. */
+const POSTER_RIBBON_BUCKETS: ReadonlySet<TimeBucket> = new Set([
+  "now",
+  "tonight",
+  "weekend",
+]);
 
 /** Retina-aware (~2×) download width per variant's rendered CSS size. The
  *  `lead` poster is already the big hero image, so it keeps the source width. */
@@ -138,9 +148,6 @@ export function EventPosterCard({
           <PosterAwareImageSlot {...imageProps} />
         </span>
         <span className={styles.listBody}>
-          <span className={styles.badgeRow}>
-            <KindTag kind={event.kind} />
-          </span>
           <FormatLine event={event} className={`${styles.formatLine}`} />
           <h3 className={styles.titleList}>{event.title}</h3>
           <RunByLine event={event} className={styles.runByLine} />
@@ -175,12 +182,22 @@ export function EventPosterCard({
     );
   }
 
-  const showRibbon = !isPast && (variant === "lead" || variant === "featured");
+  const showRibbon =
+    !isPast && POSTER_RIBBON_BUCKETS.has(timeBucketOf(event, effectiveNow));
+  // The stamp is decorative, so the link names the date itself.
+  const zone = eventZoneFormat(event.timezone, event.date);
+  const spokenDate = fmt.date(event.date, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(isPast ? { year: "numeric" as const } : {}),
+    ...zone.dateOptions,
+  });
 
   const link = (
     <Link
       to={event.to}
-      aria-label={event.title}
+      aria-label={`${event.title}, ${spokenDate}`}
       className={`${styles.link} ${styles[variant]}`}
     >
       <span className={styles.frame}>
@@ -194,13 +211,28 @@ export function EventPosterCard({
         )}
         <span className={styles.scrim} aria-hidden />
         <span className={styles.scrimHover} aria-hidden />
-        {showRibbon && <WhenRibbon event={event} now={effectiveNow} />}
+        {/* The cream ticket stub every hub card wears (the hero, the Browse
+            tickets). A past event keeps the chip below, which can carry the
+            year. */}
+        {!isPast && (
+          <span className={styles.stamp}>
+            <EventDateStamp event={event} size="card" surface="onImage" />
+          </span>
+        )}
         {variant === "featured" && <CtaPill className={`${styles.cta}`} />}
         <span className={styles.overlay}>
-          <span className={styles.badgeRow}>
-            <DateChip event={event} fmt={fmt} t={t} hasYear={isPast} />
-            <KindTag kind={event.kind} onScrim />
-          </span>
+          {(isPast || showRibbon) && (
+            <span className={styles.badgeRow}>
+              {isPast && <DateChip event={event} fmt={fmt} t={t} hasYear />}
+              {showRibbon && (
+                <WhenRibbon
+                  event={event}
+                  now={effectiveNow}
+                  className={`${styles.ribbonChip} ${styles.urgentRibbon}`}
+                />
+              )}
+            </span>
+          )}
           <FormatLine event={event} className={`${styles.formatLineScrim}`} />
           <h3 className={styles.title}>{event.title}</h3>
           <RunByLine event={event} className={styles.runByLineScrim} />

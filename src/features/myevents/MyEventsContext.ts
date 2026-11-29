@@ -20,6 +20,17 @@ export interface MoreMenuState {
   eventId: string | null;
   /** The "More" trigger the menu is anchored to; re-measured on scroll. */
   anchor: HTMLElement | null;
+  /** What the card handed over for the phone sheet, where the card drops
+   *  its Day-of details, Your details and Can't make it tools. */
+  extras?: MoreMenuExtras;
+}
+
+export interface MoreMenuExtras {
+  /** The card's day-of panel, which the sheet offers to show or hide. */
+  dayOf?: { isShown: boolean; onToggle: () => void };
+  /** Whether the card shows Your details and Can't make it (an upcoming
+   *  going RSVP), so the sheet offers them too. */
+  hasRsvpTools?: boolean;
 }
 
 export interface MyEventsValue {
@@ -115,7 +126,11 @@ export interface MyEventsValue {
 
   // more menu
   moreMenu: MoreMenuState;
-  openMore: (eventId: string, anchor: HTMLElement) => void;
+  openMore: (
+    eventId: string,
+    anchor: HTMLElement,
+    extras?: MoreMenuExtras,
+  ) => void;
   closeMore: () => void;
 
   // safety flows

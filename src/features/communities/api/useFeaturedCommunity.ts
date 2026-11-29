@@ -18,9 +18,9 @@ import {
  *
  * Demo mode reads the module-level `featuredCommunity.demo.ts` store (kept in
  * sync by the admin console's `useUpdateAdminCommunity` toggle) and looks the
- * slug up in the Discover page's own static registry — see that file's doc
- * comment for why a demo toggle can land on a slug Discover doesn't
- * recognize (graceful `null`, not a crash). `useSyncExternalStore` re-renders
+ * slug up in the directory's own static registry (see that file's doc
+ * comment for why a demo toggle can land on a slug the directory doesn't
+ * recognize: the hook answers a graceful `null`). `useSyncExternalStore` re-renders
  * this hook the moment the admin toggle fires, with no network round-trip to
  * invalidate. Live mode calls `GET /communities/featured` and adapts the
  * result through the existing `cardDtoToCommunity`, same as `useCommunities`.
@@ -40,9 +40,8 @@ export function useFeaturedCommunity(
 
   const query = useQuery<Community | null>({
     queryKey: ["communities", "featured", demoMode, language],
-    // Callers may gate this off where a featured hero has no place (the
-    // "My communities" grid), so the request is never made rather than made
-    // and discarded.
+    // Callers gate this off where a featured hero has no place (the
+    // directory's Joined pick), so the request is only made when it is used.
     enabled: !demoMode && enabled,
     queryFn: async () => {
       const dto = await getFeaturedCommunity();

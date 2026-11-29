@@ -402,7 +402,7 @@ export function isGatheringThemeKey(
  * Ruling R6: three themes repeat a question a family's details already ask.
  *
  * A party asks "adults only?" and "sober friendly?", and a move gathering asks
- * "good for beginners?". While the chosen family asks one of those, the
+ * "open to learners?". While the chosen family asks one of those, the
  * matching theme chip is hidden and dropped from the form, so the host answers
  * the question once. Kept as a list of pairs, so a reader sees every overlap
  * in one place and each one is written out explicitly.

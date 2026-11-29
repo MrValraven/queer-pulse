@@ -2444,7 +2444,7 @@ export const resources: Catalog = {
   "sharedEquipment.care3":
     "Agree on consumables (ink, thread, board, glaze) up front: who buys them, and how people chip in when they use a lot.",
   "sharedEquipment.care4":
-    "Write down who may use each machine and who can show a beginner how it works.",
+    "Write down who may use each machine and who can show others how it works.",
 
   "sharedEquipment.outro.title": "Make <em>something.</em>",
   "sharedEquipment.outro.sub":

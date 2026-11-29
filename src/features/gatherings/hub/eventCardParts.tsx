@@ -9,6 +9,8 @@ import { formatLabel } from "../gatheringCatalog";
 import { MAX_GATHERING_THEMES, THEME_LABEL_KEYS } from "../gatheringExtras";
 import { eventZoneFormat } from "../eventTimezone";
 import { gatheringWhen } from "../gatheringSchedule";
+import { formatHubPrice } from "./eventPrice";
+import { hubTimeOptions } from "./eventTime";
 import { timeBucketOf, timeBucketLabelKey } from "./pickHighlights";
 import styles from "./EventPosterCard.module.css";
 
@@ -50,7 +52,7 @@ export function EventTime({
   fmt: Formatters;
 }) {
   const zone = eventZoneFormat(event.timezone, event.date);
-  return <>{fmt.time(event.date, zone.timeOptions)}</>;
+  return <>{fmt.time(event.date, hubTimeOptions(zone.timeOptions))}</>;
 }
 
 /**
@@ -81,7 +83,7 @@ export function EventSpan({
     fmt,
     t,
     zone.dateOptions,
-    zone.timeOptions,
+    hubTimeOptions(zone.timeOptions),
   );
   return (
     <>
@@ -156,11 +158,11 @@ export function PricePill({
       ? t("gatherings:events.ticketedTag")
       : event.priceMax !== undefined
         ? t("gatherings:events.priceRange", {
-            min: fmt.currency(event.priceMin),
-            max: fmt.currency(event.priceMax),
+            min: formatHubPrice(fmt, event.priceMin),
+            max: formatHubPrice(fmt, event.priceMax),
           })
         : t("gatherings:events.priceSingle", {
-            price: fmt.currency(event.priceMin),
+            price: formatHubPrice(fmt, event.priceMin),
           });
   return (
     <span className={onScrim ? styles.pricePillScrim : styles.pricePill}>

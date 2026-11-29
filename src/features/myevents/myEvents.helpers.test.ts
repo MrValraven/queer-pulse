@@ -31,10 +31,10 @@ import type { MyEvent } from "./myEvents.types";
  *  the assertions about the branch taken rather than about the catalog. */
 const t: TFunction = (key: string) => key;
 
-/** `DEMO_TODAY` is the dashboard's demo anchor (Mon 29 Jun 2026), and the
- *  helpers read the demo clock when no provider has switched it, so every
- *  fixture below is written relative to it and the suite holds on any day it
- *  runs. */
+/** `DEMO_TODAY` is the dashboard's demo anchor (the real date, held at
+ *  16:30), and the helpers read the demo clock when no provider has switched
+ *  it, so every fixture that reads the clock is written relative to it and the
+ *  suite holds on any day it runs. */
 function dayOffsetFromToday(offset: number): string {
   const day = new Date(DEMO_TODAY);
   day.setDate(day.getDate() + offset);
@@ -56,14 +56,16 @@ function event(overrides: Partial<MyEvent> & { id: string }): MyEvent {
 describe("an overnight gathering", () => {
   const overnight = event({
     id: "overnight",
-    date: "2026-06-29",
+    date: dayOffsetFromToday(0),
     start: "23:00",
     end: "04:00",
-    endDate: "2026-06-30",
+    endDate: dayOffsetFromToday(1),
   });
 
   it("is happening now at 01:00 the following morning", () => {
-    const oneInTheMorning = new Date(2026, 5, 30, 1, 0);
+    const oneInTheMorning = new Date(DEMO_TODAY);
+    oneInTheMorning.setDate(oneInTheMorning.getDate() + 1);
+    oneInTheMorning.setHours(1, 0, 0, 0);
     expect(soonLabel(overnight, t, oneInTheMorning)).toBe(
       "myevents:soon.happeningNow",
     );
@@ -72,9 +74,9 @@ describe("an overnight gathering", () => {
   it("still counts as on today once the clock has passed midnight", () => {
     // Both of its days, so the join link, the ticket and the check-in survive
     // the moment the date rolls over.
-    expect(isOnDay(overnight, "2026-06-29")).toBe(true);
-    expect(isOnDay(overnight, "2026-06-30")).toBe(true);
-    expect(isOnDay(overnight, "2026-07-01")).toBe(false);
+    expect(isOnDay(overnight, dayOffsetFromToday(0))).toBe(true);
+    expect(isOnDay(overnight, dayOffsetFromToday(1))).toBe(true);
+    expect(isOnDay(overnight, dayOffsetFromToday(2))).toBe(false);
   });
 
   it("keeps its join link and ticket on its opening day", () => {

@@ -21,20 +21,33 @@
   background:
     radial-gradient(
       circle at 82% 12%,
-      rgba(var(--fallback-hue-rgb), 0.2) 0%,
+      rgba(var(--fallback-hue-rgb), calc(0.2 * var(--fallback-lift, 1))) 0%,
       transparent 58%
     ),
     radial-gradient(
       circle at 10% 100%,
-      rgba(var(--fallback-pair-rgb), 0.14) 0%,
+      rgba(var(--fallback-pair-rgb), calc(0.14 * var(--fallback-lift, 1))) 0%,
       transparent 62%
     ),
     linear-gradient(
-      rgba(var(--fallback-hue-rgb), var(--fallback-wash)),
-      rgba(var(--fallback-hue-rgb), var(--fallback-wash))
+      rgba(
+        var(--fallback-hue-rgb),
+        calc(var(--fallback-wash) * var(--fallback-lift, 1))
+      ),
+      rgba(
+        var(--fallback-hue-rgb),
+        calc(var(--fallback-wash) * var(--fallback-lift, 1))
+      )
     ),
     var(--paper);
   pointer-events: none;
+}
+
+/* On the dark --paper the same faint tints mixed into a grey slate, so there
+   the hue and both pools of light come up by about three quarters and the
+   cover keeps its family colour. */
+:global([data-theme="dark"]) .field {
+  --fallback-lift: 1.75;
 }
 
 /* ── Tones, one per family (see FAMILY_TONE) ── */

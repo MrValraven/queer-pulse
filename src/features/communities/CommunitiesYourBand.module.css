@@ -1,0 +1,150 @@
+/* The "Your communities" band above the directory: a heading row, the quick
+   links strip and the to-dos row, kept short so the directory starts above
+   the fold. Its Collapse is a flow-root, so the bottom margin stays inside
+   the fold and animates with it. */
+.band {
+  margin-bottom: var(--gap-lg);
+}
+
+/* At least a tap target tall, so the heading's placeholder and the real
+   heading give the row the same height. */
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-xs) var(--gap-sm);
+  min-block-size: var(--tap-min);
+  margin-bottom: var(--gap-xs);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-24);
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+/* The heading's placeholder: one line of the heading's own type size. */
+.headingSkeleton {
+  font-size: var(--text-24);
+  inline-size: 9em;
+  max-inline-size: 60%;
+  block-size: 1lh;
+}
+
+/* ---- quick links strip ---- */
+/* The strip sizes by its own width: the band shares the frame with the
+   filters sidebar's page, so the viewport says little about the room it has.
+   The links take the row, and the prev/next pair sits at its end. */
+.strip {
+  container: your-communities-strip / inline-size;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+
+/* One row at every width that scrolls sideways and snaps to each link. The
+   padding keeps the links' focus rings inside the scroll box, which clips,
+   and the matching negative margin lines the first link up with the
+   heading. The thin scrollbar stays, as the sign that there is more. */
+.quickLinks {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--gap-xs);
+  min-inline-size: 0;
+  margin: 0 calc(-1 * var(--icon-gap-inline));
+  padding: var(--icon-gap-inline);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--icon-gap-inline);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--line-rgb), 0.2) transparent;
+}
+
+/* Phones: the strip runs to the screen edges, so a link scrolls out under
+   the edge of the screen, and the padding and snap padding put the first
+   link back on the gutter line. The gutter is
+   what the viewport has beyond the band's own width (100cqi). A pointer
+   device shows the prev/next pair at the strip's end, so the bleed would
+   slide the list under those buttons; it applies on touch screens only. */
+@media (--mobile) and (hover: none) {
+  .quickLinks {
+    --strip-bleed: calc((100vw - 100cqi) / 2);
+    margin-inline: calc(-1 * var(--strip-bleed));
+    padding-inline: var(--strip-bleed);
+    scroll-padding-inline: var(--strip-bleed);
+  }
+}
+
+/* The prev/next pair: only where there is hover, since a touch screen
+   swipes the strip. */
+.pager {
+  display: none;
+}
+@media (hover: hover) {
+  .pager {
+    display: flex;
+    flex: none;
+    gap: var(--icon-gap-inline);
+  }
+}
+
+/* A placeholder pill the height of a real link. */
+.quickLinkSkeleton {
+  inline-size: 16ch;
+  block-size: var(--tap-min);
+  border-radius: var(--radius-pill);
+}
+
+.quickLinkItem {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.quickLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  min-height: var(--tap-min);
+  padding-block: var(--icon-gap-inline);
+  padding-inline: var(--icon-gap-inline) var(--gap-sm);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--text-strong);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .quickLink:hover {
+    border-color: rgba(var(--line-rgb), 0.2);
+    box-shadow: var(--shadow-e2);
+  }
+}
+
+.quickLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.quickLinkName {
+  max-inline-size: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quickLink {
+    transition: none;
+  }
+}

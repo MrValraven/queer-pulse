@@ -2473,7 +2473,7 @@ export const resources: Catalog = {
   "sharedEquipment.care3":
     "Combinem os consumíveis (tinta, linha, cartão, vidrado) logo de início: quem os compra e como contribuem as pessoas que usam muito.",
   "sharedEquipment.care4":
-    "Escrevam quem pode usar cada máquina e quem pode mostrar a uma pessoa principiante como funciona.",
+    "Escrevam quem pode usar cada máquina e quem pode mostrar às outras pessoas como funciona.",
 
   "sharedEquipment.outro.title": "Faz <em>alguma coisa.</em>",
   "sharedEquipment.outro.sub":

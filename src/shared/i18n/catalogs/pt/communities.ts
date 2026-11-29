@@ -28,15 +28,21 @@ export const communities: Catalog = {
   "seo.detail.imageAlt": "Imagem de capa da comunidade {name}",
   "seo.post.title": "Uma publicação em {name} · QueerPulse",
 
-  // ── Merged page shell (CommunitiesHubPage + header + top tabs) ────────────
+  // ── Page shell (CommunitiesHubPage + header + membership control) ──────────
   "hubShell.eyebrow": "Comunidades",
   "hubShell.title": "Comunidades e",
   "hubShell.titleEm": "coletivos",
   "hubShell.subtitle":
     "Conhece as comunidades que já estão a juntar pessoas por Lisboa fora. Encontra uma onde te apeteça entrar, ou começa a tua própria.",
-  "topTabs.mine": "As minhas comunidades",
-  "topTabs.discover": "Descobrir",
-  "topTabs.ariaLabel": "Vistas de comunidades",
+  "yourBand.heading_one": "A tua comunidade",
+  "yourBand.heading_other": "As tuas {count} comunidades",
+  "yourBand.showOnly": "Mostrar só as minhas",
+  "yourBand.strip.next": "Mostrar mais comunidades",
+  "yourBand.strip.previous": "Mostrar comunidades anteriores",
+  "membership.label": "Mostrar comunidades",
+  "membership.option.all": "Todas",
+  "membership.option.joined": "As minhas",
+  "membership.option.notJoined": "Outras",
 
   // ── Categorias de comunidade partilhadas ──────────────────────────────────
   "category.all": "Todas as comunidades",
@@ -46,8 +52,14 @@ export const communities: Catalog = {
   "category.support": "Apoio",
   "category.sports": "Desporto",
   "category.professional": "Profissional",
+  "category.private": "Privada",
+  "category.transNb": "Trans e NB",
+  "category.elders": "Séniores 50+",
+  "category.youth": "Jovens 18–25",
+  "category.queerPoc": "Queer POC",
+  "category.accessCare": "Acessibilidade e cuidado",
 
-  // ── Diretório de descoberta (CommunitiesPage) ─────────────────────────────
+  // ── Diretório (CommunitiesFilterLayout + CommunitiesGrid) ─────────────────
   "discover.search.placeholder": "Pesquisa comunidades por nome ou tema",
   "discover.search.ariaLabel": "Pesquisar comunidades",
   "discover.sort.label": "Ordenar por",
@@ -57,6 +69,15 @@ export const communities: Catalog = {
   "discover.empty.none.description":
     "O diretório ainda está a dar os primeiros passos. Sê das primeiras pessoas a juntar a tua gente. Começa uma comunidade e o resto segue-se.",
   "discover.empty.none.cta": "Começar uma comunidade",
+  "discover.empty.allJoined.title": "Já fazes parte de todas as comunidades",
+  "discover.empty.allJoined.description":
+    "Não sobra nenhuma comunidade do diretório para entrares. Começa uma tua e junta a tua gente.",
+  "discover.empty.allJoined.cta": "Mostrar todas as comunidades",
+  "discover.empty.joined.description":
+    "Esta lista mostra as comunidades a que te juntas. Os espaços onde estás vivem na página da comunidade a que pertencem.",
+  "discover.empty.joined.title":
+    "Ainda não aparece aqui nenhuma das tuas comunidades",
+  "discover.directoryHeading": "Diretório de comunidades",
   "discover.empty.search.title": "Nada corresponde à tua pesquisa",
   "discover.empty.search.description":
     "Tenta outra palavra, ou limpa a pesquisa para veres todo o diretório.",
@@ -111,18 +132,8 @@ export const communities: Catalog = {
   "card.stats.active_one": "{count} pessoa ativa esta semana",
   "card.stats.active_other": "{count} pessoas ativas esta semana",
 
-  // ── Hub de comunidades (CommunitiesHomePage + digest + feed + sidebar) ───
-  "hub.eyebrow": "As tuas comunidades e coletivos",
-  "hub.welcome": "Olá de novo, <em>{name}</em>",
-  "hub.sub_one":
-    "Vê o que tem acontecido em {count} comunidade de que fazes parte.",
-  "hub.sub_other":
-    "Vê o que tem acontecido nas {count} comunidades de que fazes parte.",
-  "hub.discoverCta": "Descobrir comunidades",
+  // ── As tuas comunidades + digest + feed + sidebar ──────────────────────────
   "hub.startCta": "Começar uma comunidade",
-  "hub.empty.title": "Ainda não te juntaste a nenhuma comunidade",
-  "hub.empty.description":
-    "Explora por interesse e encontra o teu lugar. Sem pressa.",
   "hub.digest.label": "Esta semana, sem alarido",
   "hub.digest.note":
     "Sem notificações a mais: só a semana das tuas comunidades num relance.",
@@ -140,6 +151,17 @@ export const communities: Catalog = {
   "hub.todos.requests_other": "{count} pedidos",
   "hub.todos.reports_one": "{count} denúncia",
   "hub.todos.reports_other": "{count} denúncias",
+  "hub.todos.error.offline":
+    "Não deu para carregar as tuas tarefas: estás offline.",
+  "hub.todos.error.network":
+    "Não deu para carregar as tuas tarefas: a ligação ao QueerPulse caiu.",
+  "hub.todos.error.session":
+    "Não deu para carregar as tuas tarefas: a tua sessão terminou. Volta a entrar para as veres.",
+  "hub.todos.error.server":
+    "Não deu para carregar as tuas tarefas: o nosso servidor teve um problema.",
+  "hub.todos.error.status":
+    "Não deu para carregar as tuas tarefas: o servidor respondeu com o erro {status}.",
+  "hub.todos.error.reason": "Não deu para carregar as tuas tarefas: {reason}.",
   "hub.pulse.label": "O teu pulso",
   "hub.pulse.empty.title": "Tudo calmo por agora",
   "hub.pulse.empty.description":
@@ -153,8 +175,7 @@ export const communities: Catalog = {
   "hub.sidebar.upcomingCount_one": "{count} evento a caminho",
   "hub.sidebar.upcomingCount_other": "{count} eventos a caminho",
   "hub.sidebar.upcoming": "Em breve nas tuas comunidades",
-  "hub.sidebar.suggestions": "Comunidades de que podes gostar",
-  "hub.sidebar.ariaLabel": "Próximos eventos e sugestões",
+  "hub.sidebar.ariaLabel": "Próximos eventos",
   "hub.pulseCard.announcement": "Anúncio",
   "hub.pulseCard.open": "Abrir",
 
@@ -2478,7 +2499,7 @@ export const communities: Catalog = {
   "tag.leather-kink": "Couro & Kink",
   "tag.bear-cub": "Ursos & Cubs",
   "tag.drag-performance": "Drag & Artes Performativas",
-  "tag.beginner-friendly": "Para Iniciantes",
+  "tag.beginner-friendly": "Para Quem Quer Aprender",
   "tag.in-person-meetups": "Eventos Presenciais",
   "tag.virtual-online": "Virtual/Online",
   "tag.local-city-based": "Local/Na Cidade",

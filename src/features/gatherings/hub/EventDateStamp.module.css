@@ -28,6 +28,22 @@
 }
 
 /* ── Sizes ── */
+
+/* The list-row and card size: My events cards, the Browse phone row. */
+.compact {
+  gap: 2px;
+  min-inline-size: 2.75rem;
+}
+
+.compact .month,
+.compact .weekday {
+  font-size: var(--text-10-5);
+}
+
+.compact .day {
+  font-size: var(--text-22);
+}
+
 .card {
   gap: 3px;
   min-inline-size: 3.25rem;
@@ -35,7 +51,7 @@
 
 .card .month,
 .card .weekday {
-  font-size: var(--text-10);
+  font-size: var(--text-11);
 }
 
 .card .day {
@@ -63,6 +79,34 @@
   align-items: flex-start;
   text-align: start;
   min-inline-size: 0;
+}
+
+/* ── Orientation ──
+   The same three parts on one line, in the same order (month, numeral,
+   weekday), for a row too short for the column. The numeral steps down so
+   the line keeps to a label's height, and the parts share one baseline. */
+.inline {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+  min-inline-size: 0;
+}
+
+.inline.compact .day {
+  font-size: var(--text-17);
+}
+
+@media (--md) {
+  .inlineOnPhone {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 5px;
+    min-inline-size: 0;
+  }
+
+  .inlineOnPhone.compact .day {
+    font-size: var(--text-17);
+  }
 }
 
 /* ── Surfaces ── */
@@ -93,6 +137,10 @@
   /* css-scale-allow: non-flipping-text. The ground under this label is a
      locked-light fill, so it must stay dark. --text-strong would flip. */
   color: var(--plum);
+}
+
+.compact.onImage {
+  padding: 5px 7px 6px;
 }
 
 .hero.onImage {

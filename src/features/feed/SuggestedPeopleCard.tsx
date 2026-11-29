@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { FiClock, FiUserPlus, FiX } from "react-icons/fi";
-import { Avatar, Button } from "../../shared/components/ui";
+import { FiClock, FiMessageCircle, FiUserPlus, FiX } from "react-icons/fi";
+import { Avatar, Button, IconButton } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useConnectionsHydrated } from "../../app/providers/useConnections";
 import { useMemberContact } from "../connect/useMemberContact";
@@ -67,12 +67,14 @@ function SuggestionReason({ person }: { person: SuggestedPerson }) {
  *
  * The action reads the way it does on LinkedIn: "Connect" until a request
  * goes out, "Pending" while it waits (opening it again lands on the modal's
- * "already reached out" notice), "Message" once the pair is connected.
+ * "already reached out" notice), "Message" once the pair is connected. All
+ * three are the outlined ink pill with an icon, the same tone the "people
+ * joined" card's rows use (MemberContactButton's `ghost` tone).
  *
- * The dismiss control is a real button with its own accessible name (the
- * a11y budget is zero, so an unlabelled icon control fails the build), and it
- * sits outside the `<Link>` rather than inside it: nesting a button in a
- * router link is banned here.
+ * The dismiss control is an `IconButton` with its own accessible name (the
+ * a11y budget is zero, so an unlabelled icon control fails the build) and the
+ * full 44px target, and it sits outside the `<Link>` rather than inside it:
+ * nesting a button in a router link is banned here.
  */
 export function SuggestedPeopleCard({
   person,
@@ -88,14 +90,14 @@ export function SuggestedPeopleCard({
 
   return (
     <article className={styles.card}>
-      <button
-        type="button"
+      <IconButton
+        size="sm"
         className={styles.dismiss}
         aria-label={t("connect:suggested.dismissAria", { name: person.name })}
         onClick={() => onDismiss(person.slug)}
       >
         <FiX aria-hidden />
-      </button>
+      </IconButton>
       <Link to={`/members/${person.slug}`} className={styles.identity}>
         <Avatar
           initials={person.initials}
@@ -116,7 +118,9 @@ export function SuggestedPeopleCard({
         onClick={() => contact({ slug: person.slug, name: person.name })}
       >
         {connected ? (
-          t("connect:contact.message")
+          <>
+            <FiMessageCircle aria-hidden /> {t("connect:contact.message")}
+          </>
         ) : hasSentRequest ? (
           <>
             <FiClock aria-hidden /> {t("connect:suggested.pending")}

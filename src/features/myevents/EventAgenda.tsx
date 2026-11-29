@@ -13,17 +13,32 @@ import { buildAgenda } from "./myEvents.agenda";
 import { EventCard } from "./EventCard";
 import { EmptyState } from "./EmptyState";
 
+/** The loading list, in the event card's own shape (see the Skeleton block
+ *  in MyEvents.module.css), so the real cards land where it stood. */
 function AgendaSkeleton({ n = 4 }: { n?: number }) {
   return (
-    <div className={sx("sk-wrap")}>
+    <div className={sx("sk-wrap")} aria-hidden>
+      <div className={sx("sk-label qp-skeleton")} />
       {Array.from({ length: n }, (_, i) => (
         <div key={i} className={sx("sk-card")}>
           <div className={sx("sk-tile qp-skeleton")} />
-          <div className={sx("sk-lines")}>
-            <div className={sx("sk-line tall qp-skeleton")} />
-            <div className={sx("sk-line qp-skeleton")} />
-            <div className={sx("sk-line short qp-skeleton")} />
+          <div className={sx("sk-body")}>
+            <div className={sx("sk-top")}>
+              <div className={sx("sk-stamp qp-skeleton")} />
+              <div className={sx("sk-pill qp-skeleton")} />
+            </div>
+            <div className={sx("sk-line title qp-skeleton")} />
+            <div className={sx("sk-line meta qp-skeleton")} />
+            <div className={sx("sk-foot")}>
+              <div className={sx("sk-avatars qp-skeleton")} />
+              <div className={sx("sk-line foot qp-skeleton")} />
+            </div>
+            <div className={sx("sk-tools")}>
+              <div className={sx("sk-tool qp-skeleton")} />
+              <div className={sx("sk-tool qp-skeleton")} />
+            </div>
           </div>
+          <div className={sx("sk-side qp-skeleton")} />
         </div>
       ))}
     </div>
@@ -111,7 +126,7 @@ export function EventAgenda() {
       {result.groups.map((g) => (
         <div
           key={g.isEnded ? "ended" : (g.label ?? "all")}
-          className={sx("grp")}
+          className={sx(`grp${g.span ? ` grp-${g.span}` : ""}`)}
         >
           {g.label && <div className={sx("grp-label")}>{g.label}</div>}
           {g.subtitle && <p className={sx("grp-sub")}>{g.subtitle}</p>}

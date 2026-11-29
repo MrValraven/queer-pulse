@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FiHeart, FiMessageCircle, FiInfo } from "react-icons/fi";
-import { Button } from "../../shared/components/ui";
-import { RollingNumber } from "../../shared/components/ui/RollingNumber";
+import { Button, Collapse } from "../../shared/components/ui";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useFormat } from "../../shared/i18n/format";
-import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFeedPostActions } from "./api/useFeedPostActions";
 import type { FeedReason } from "./api/feed.api";
+import { FeedActions } from "./FeedCard";
+import {
+  FeedBarActionButton,
+  FeedBarCount,
+  FeedBarWords,
+} from "./FeedBarAction";
 import styles from "./FeedCard.module.css";
 
 /**
@@ -50,20 +53,26 @@ export function FeedReasonLine({
  * In DEMO mode the counts live in local state (the feed hook is disabled, so
  * there is no cache to patch) and nothing leaves the browser. In LIVE mode
  * the props ARE the cache, so the patched count flows straight back down.
+ *
+ * It renders the card's whole action bar: the reaction and reply on the
+ * left, the card's `trailing` link on the right, and the reply composer
+ * folding open at full width beneath them.
  */
 export function FeedPostActions({
   postId,
   reactionCount = 0,
   replyCount = 0,
   myReaction = null,
+  trailing,
 }: {
   postId: string;
   reactionCount?: number;
   replyCount?: number;
   myReaction?: string | null;
+  /** The bar's trailing link (the card's "Open thread"). */
+  trailing?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const fmt = useFormat();
   const { demoMode } = useDemoMode();
   const { react, reply, isReplying } = useFeedPostActions();
 
@@ -72,6 +81,7 @@ export function FeedPostActions({
   const [demoReplyCount, setDemoReplyCount] = useState(replyCount);
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const replyButtonRef = useRef<HTMLButtonElement>(null);
 
   const hasReacted = demoMode ? demoReacted : myReaction !== null;
   const shownReactionCount = demoMode ? demoReactionCount : reactionCount;
@@ -95,98 +105,119 @@ export function FeedPostActions({
     reply({ postId, body });
     setDraft("");
     setIsComposerOpen(false);
+    // The Reply button that sent it folds away with the field.
+    replyButtonRef.current?.focus({ preventScroll: true });
   };
 
   return (
-    <>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-pressed={hasReacted}
-        aria-label={t(
-          hasReacted ? "feed:post.unlikeAria" : "feed:post.likeAria",
-        )}
-        onClick={toggleReaction}
-      >
-        <FiHeart aria-hidden />{" "}
-        {shownReactionCount > 0 ? (
-          // One span, so the button's flex gap never splits the sentence.
-          <span>
-            <Translation
-              i18nKey="feed:action.countMeIn"
-              values={{ count: shownReactionCount }}
-              slots={{
-                count: (
-                  <RollingNumber
-                    value={fmt.number(shownReactionCount)}
-                    numericValue={shownReactionCount}
-                  />
-                ),
-              }}
+    <FeedActions
+      variant="bar"
+      primary={
+        <FeedBarActionButton
+          icon={<FiHeart aria-hidden />}
+          // One name in both states, starting with the visible words:
+          // `aria-pressed` alone says whether this member has reacted.
+          label={t("feed:action.react")}
+          isPressed={hasReacted}
+          isReaction
+          onClick={toggleReaction}
+        >
+          {shownReactionCount > 0 ? (
+            <FeedBarCount
+              i18nKey="feed:action.countMeInBar"
+              count={shownReactionCount}
             />
-          </span>
-        ) : (
-          t("feed:action.react")
-        )}
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-expanded={isComposerOpen}
-        aria-label={t("feed:post.replyAria")}
-        onClick={() => setIsComposerOpen((open) => !open)}
-      >
-        <FiMessageCircle aria-hidden />{" "}
-        {shownReplyCount > 0 ? (
-          <span>
-            <Translation
+          ) : (
+            <FeedBarWords>{t("feed:action.react")}</FeedBarWords>
+          )}
+        </FeedBarActionButton>
+      }
+      secondary={
+        <FeedBarActionButton
+          icon={<FiMessageCircle aria-hidden />}
+          label={t("feed:post.replyAria")}
+          buttonRef={replyButtonRef}
+          isExpanded={isComposerOpen}
+          onClick={() => setIsComposerOpen((isOpen) => !isOpen)}
+        >
+          {shownReplyCount > 0 ? (
+            <FeedBarCount
               i18nKey="feed:post.replyCount"
-              values={{ count: shownReplyCount }}
-              slots={{
-                count: (
-                  <RollingNumber
-                    value={fmt.number(shownReplyCount)}
-                    numericValue={shownReplyCount}
-                  />
-                ),
-              }}
+              count={shownReplyCount}
             />
-          </span>
-        ) : (
-          t("feed:action.reply")
-        )}
-      </Button>
-      {isComposerOpen && (
-        <div className={styles.inlineComposer}>
-          <textarea
-            className={styles.inlineComposerField}
-            aria-label={t("feed:composer.srLabel")}
-            placeholder={t("feed:composer.placeholder")}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+          ) : (
+            // No count to fall back on, so the word stays at every width.
+            t("feed:action.reply")
+          )}
+        </FeedBarActionButton>
+      }
+      link={trailing}
+      below={
+        <Collapse isOpen={isComposerOpen}>
+          <InlineReplyComposer
+            draft={draft}
+            onDraftChange={setDraft}
+            isSending={isReplying}
+            onSend={sendReply}
+            onCancel={() => {
+              setDraft("");
+              setIsComposerOpen(false);
+              // The field is going away, so focus goes back to the action
+              // that opened it.
+              replyButtonRef.current?.focus({ preventScroll: true });
+            }}
           />
-          <div className={styles.inlineComposerRow}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setDraft("");
-                setIsComposerOpen(false);
-              }}
-            >
-              {t("feed:action.cancel")}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={!draft.trim() || isReplying}
-              onClick={sendReply}
-            >
-              {t("feed:action.reply")}
-            </Button>
-          </div>
-        </div>
-      )}
-    </>
+        </Collapse>
+      }
+    />
+  );
+}
+
+/** The reply field and its Cancel / Reply pair, at the card's full width. */
+function InlineReplyComposer({
+  draft,
+  onDraftChange,
+  isSending,
+  onSend,
+  onCancel,
+}: {
+  draft: string;
+  onDraftChange: (draft: string) => void;
+  isSending: boolean;
+  onSend: () => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  // The composer mounts as the Collapse starts opening, so the field takes
+  // focus at once and a phone reader types on the first tap. No scroll: the
+  // fold is still growing, and the page stays where the reader left it.
+  useEffect(() => {
+    fieldRef.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <div className={styles.inlineComposer}>
+      <textarea
+        ref={fieldRef}
+        className={styles.inlineComposerField}
+        aria-label={t("feed:composer.srLabel")}
+        placeholder={t("feed:composer.placeholder")}
+        value={draft}
+        onChange={(event) => onDraftChange(event.target.value)}
+      />
+      <div className={styles.inlineComposerRow}>
+        <Button variant="ghost" size="sm" onClick={onCancel}>
+          {t("feed:action.cancel")}
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
+          disabled={!draft.trim() || isSending}
+          onClick={onSend}
+        >
+          {t("feed:action.reply")}
+        </Button>
+      </div>
+    </div>
   );
 }

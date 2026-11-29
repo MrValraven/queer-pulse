@@ -135,10 +135,10 @@
    option carries the whole phrase as its accessible name instead. */
 .chipCount,
 .optionCount {
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  opacity: 0.55;
+  opacity: 0.8;
 }
 
 /* Nothing matches this chip under the other filters. It stays in place,
@@ -192,53 +192,61 @@
   max-width: 260px;
 }
 
-/* ── Phone: each chip group is one row that scrolls sideways ──
-   Wrapped, the eleven kind chips took about one line each and the drawer
-   stood a screen and a half tall, with "When" far below the fold. On a
-   phone every group keeps to one line: it scrolls on its own axis, snaps
-   chip by chip, hides its scrollbar and fades at both ends so a cut chip
-   reads as "more this way".
-
-   The row reaches out over the panel's side padding (the negative margin)
-   and pays it back as its own padding, so the first chip still lines up
-   with the group label while the fade sits outside the chips at rest. The
-   block padding, paid back the same way, leaves room for the focus ring:
-   the scroller clips on both axes, and the ring sits 3px off the chip with
-   the cream halo around it. Snapping and keyboard scrolling keep the
-   focused chip clear of the fade through the matching scroll padding.
-   `contain: inline-size` stops the row's full chip width counting as its
-   minimum: the group sits in a fieldset, which grows to its content's
-   minimum by default and pushed the whole panel off the screen. */
-@media (--md) {
-  .group {
-    --chip-row-bleed: var(--gap-sm);
-    --chip-row-ring-room: 8px;
-    contain: inline-size;
-    flex-wrap: nowrap;
-    margin-inline: calc(-1 * var(--chip-row-bleed));
-    margin-block: calc(-1 * var(--chip-row-ring-room));
-    padding: var(--chip-row-ring-room) var(--chip-row-bleed);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: var(--chip-row-bleed);
-    scrollbar-width: none;
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      black 10px,
-      black calc(100% - 10px),
-      transparent 100%
-    );
+/* Stacked under the neighbourhood select (the split stacks at 860px), the
+   format select takes the same full width. */
+@media (--mobile) {
+  .typeField {
+    max-width: none;
   }
+}
 
-  .group::-webkit-scrollbar {
-    display: none;
+/* The facet selects keep their compact type, and on a touch screen their
+   trigger grows to the 44px target the chips beside them already have.
+   Qualified by the attribute to outrank the Select's own `.trigger.sm`. */
+@media (--mobile), (pointer: coarse) {
+  .facetSelect > button[aria-haspopup] {
+    min-height: var(--tap-min);
   }
+}
 
-  .group > .chip {
-    flex: none;
-    white-space: nowrap;
-    scroll-snap-align: start;
-  }
+/* ── Phone: the filters sheet ──
+   Below 640px the groups open in a bottom sheet (`FiltersSheet`) instead of
+   the inline drawer, so every chip group wraps onto as many lines as it
+   needs and no picked chip is ever cut at the edge. The bands repeat the
+   drawer's rhythm: a hairline under every group but the last. */
+.sheetGroups > * + * {
+  margin-block-start: 18px;
+}
+
+.sheetGroups > *:not(:last-child) {
+  padding-block-end: 18px;
+  border-block-end: 1px solid rgba(var(--line-rgb), 0.07);
+}
+
+:global([data-theme="dark"]) .sheetGroups > *:not(:last-child) {
+  border-block-end-color: rgba(var(--cream-rgb), 0.08);
+}
+
+/* The kind group is the sheet's longest: ten chips, one per row at 375px,
+   which made the sheet scroll a long way. In the sheet it lays out as two
+   columns of tiles instead; a long label wraps inside its tile, and the
+   count keeps to the tile's trailing edge. The inline drawer (wider
+   screens) keeps the wrapping row. */
+.sheetGroups .kindGroup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sheetGroups .kindGroup > .chip {
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-16);
+  text-align: start;
+  line-height: 1.25;
+}
+
+.sheetGroups .kindGroup .chipCount {
+  margin-inline-start: auto;
+  padding-inline-start: 4px;
 }

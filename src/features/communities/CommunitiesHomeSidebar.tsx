@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
 import { FiCalendar } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { leadingInitials } from "../../shared/lib/initials";
 import { communityPath } from "../../app/routeMap";
-import type { Community } from "../homepage/data/types";
 import type { CommunityEvent } from "./community.model";
 import type { CommunityRole } from "./membership.types";
 import styles from "./CommunitiesHomePage.module.css";
@@ -13,6 +11,9 @@ export interface MyCommunity {
   name: string;
   count: string;
   role: CommunityRole;
+  /** The community's own mark, where the source carries one (the demo
+   *  directory does; `GET /me/communities` does not, so live draws initials). */
+  avatarImageUrl?: string | null;
 }
 /** A dated gathering from the demo mock registry. */
 export interface UpcomingItem {
@@ -25,8 +26,8 @@ export interface UpcomingItem {
  *
  * `GET /me/communities/digest` counts them without naming them, and no
  * endpoint answers "the gatherings across all my communities" in one call, so
- * the live card says how many and links into the community rather than
- * inventing titles and dates. Listing them properly would mean a request per
+ * the live card says how many and links into the community, with no invented
+ * titles or dates. Listing them properly would mean a request per
  * community, which is the fan-out the digest exists to replace.
  */
 export interface UpcomingCountItem {
@@ -36,25 +37,21 @@ export interface UpcomingCountItem {
 }
 
 /**
- * The "My communities" rail: what's coming up, and communities worth a look.
+ * The rail below the `/communities` directory, for a viewer with memberships:
+ * what's coming up. The communities you belong to are the "Your communities"
+ * band's quick links and the directory's cards, and communities worth a look
+ * are the directory's own "Suggested for you" band.
  *
- * It used to lead with a text list of the communities you belong to — that is
- * now the page's own card grid, so the list would just repeat it in miniature.
- *
- * Both cards hide themselves when empty rather than carrying an empty state.
- * That is honest for each: an empty `upcoming` means no gathering is scheduled
- * in any of your communities, and `GET /communities/suggested` answers `[]`
- * for a member whose connections are all in rooms they have already joined.
- * Neither is news worth a panel.
+ * The card hides itself when empty, with no empty state of its own. That is
+ * honest: an empty `upcoming` means no gathering is scheduled in any of your
+ * communities, which is not news worth a panel.
  */
 export function CommunitiesHomeSidebar({
   upcoming,
   upcomingCounts,
-  suggestions,
 }: {
   upcoming: UpcomingItem[];
   upcomingCounts: UpcomingCountItem[];
-  suggestions: Community[];
 }) {
   const { t } = useTranslation();
   return (
@@ -96,53 +93,6 @@ export function CommunitiesHomeSidebar({
               </div>
             </Link>
           ))}
-        </div>
-      )}
-
-      {suggestions.length > 0 && (
-        <div className={styles.sbCard}>
-          <div className={styles.sbLbl}>
-            {t("communities:hub.sidebar.suggestions")}
-          </div>
-          {/* `Community.slug` is optional on the shared card shape, and a row
-              with no slug has nowhere to link, so it is dropped rather than
-              rendered as a dead link to `/community/undefined`. */}
-          {suggestions.map((community) =>
-            community.slug ? (
-              <Link
-                key={community.slug}
-                to={communityPath(community.slug)}
-                className={[styles.sbRow, styles.sbRowTop].join(" ")}
-              >
-                {/* The community's own mark, else its initials, as the detail
-                    hero does. Decorative: the name sits right beside it. */}
-                <div
-                  className={[styles.sbIc, styles.sbIcSuggest].join(" ")}
-                  aria-hidden
-                >
-                  {community.avatarImageUrl ? (
-                    <img
-                      className={styles.sbIcImg}
-                      src={community.avatarImageUrl}
-                      alt=""
-                      width={36}
-                      height={36}
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    leadingInitials(community.name, { fallback: "•" })
-                  )}
-                </div>
-                <div className={styles.sbRowMain}>
-                  <div className={styles.sbName}>{community.name}</div>
-                  {community.description && (
-                    <div className={styles.sbDesc}>{community.description}</div>
-                  )}
-                  <div className={styles.sbMeta}>{community.count}</div>
-                </div>
-              </Link>
-            ) : null,
-          )}
         </div>
       )}
     </aside>

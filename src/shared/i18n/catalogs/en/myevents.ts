@@ -39,7 +39,7 @@ export const myevents: Catalog = {
   "pills.saved": "Saved & invites",
 
   // ── Toolbar (EventToolbar) ─────────────────────────────────────────────────
-  "toolbar.searchPlaceholder": "Search your events by name or place…",
+  "toolbar.searchPlaceholder": "Search your events",
   "toolbar.searchAria": "Search your events",
   "toolbar.filter.inperson": "In person",
   "toolbar.filter.online": "Online",
@@ -52,11 +52,14 @@ export const myevents: Catalog = {
   "toolbar.sort.date": "By date",
   "toolbar.sort.community": "By community",
   "toolbar.sort.status": "By status",
-  "toolbar.density.compact": "Compact",
-  "toolbar.density.comfortable": "Comfortable",
+  "toolbar.density.compactView": "Compact view",
   "toolbar.select.select": "Select",
   "toolbar.select.done": "Done",
-  "toolbar.tzNote": "Times shown in Lisbon (WEST)",
+  "toolbar.filtersSheetTitle": "Refine your events",
+  "toolbar.showResults_one": "Show {count} event",
+  "toolbar.showResults_other": "Show {count} events",
+  "toolbar.showResultsLoading": "Show events",
+  "toolbar.tzNote": "Times shown in Lisbon time",
 
   // ── Day filter chip (DayFilterChip) ────────────────────────────────────────
   "dayFilter.showing": "Showing <strong>{label}</strong>",
@@ -65,6 +68,7 @@ export const myevents: Catalog = {
   // ── Mobile list/calendar toggle (MobileViewToggle) ────────────────────────
   "mobileView.list": "List",
   "mobileView.calendar": "Calendar",
+  "mobileView.groupAria": "Show events as",
 
   // ── Offline banner ─────────────────────────────────────────────────────────
   "offline.banner":
@@ -162,6 +166,8 @@ export const myevents: Catalog = {
   "card.spotsOpen_other": "{count} spots open",
   "card.friendsGoing_one": "{count} of your connections are going",
   "card.friendsGoing_other": "{count} of your connections are going",
+  "card.friendsShort_one": "{count} connection",
+  "card.friendsShort_other": "{count} connections",
   "card.friendsToast": "Showing connections who are going…",
 
   // ── "Happening now / starts in" bar (myEvents.helpers.ts soonLabel) ───────
@@ -184,6 +190,7 @@ export const myevents: Catalog = {
   "badges.goingCount_other": "{count} going",
   "badges.goingFull": "{count} going · full",
   "badges.didntMakeIt": "Didn't make it",
+  "badges.cancelled": "Cancelled",
   "badges.attended": "Attended",
   "badges.inPhotos_one": "You're in {count} photo",
   "badges.inPhotos_other": "You're in {count} photos",
@@ -229,16 +236,19 @@ export const myevents: Catalog = {
 
   // ── Card tools row (EventCardActions EventTools) ──────────────────────────
   "tools.reminderOn": "Reminder on",
+  "tools.reminderOnShort": "Reminder on",
   "tools.reminderInfoTooltip":
     "You'll get a reminder in the app before this starts",
   "tools.addToCalendar": "Add to calendar",
+  "tools.addToCalendarShort": "Add date",
   "tools.addedToCalendarToast": "Added to your calendar",
-  "tools.moreOptionsAria": "More options",
+  "tools.moreOptionsAria": "More options for {title}",
   "tools.more": "More",
   "tools.switchToGoing": "Switch to going",
   "tools.yourDetails": "Your details",
   "tools.cantMakeIt": "Can't make it",
   "tools.inviteCoHost": "Invite a co-host",
+  "tools.inviteCoHostShort": "Add co-host",
   "tools.dayOfDetails": "Day-of details",
   "tools.leaveWaitlist": "Leave waitlist",
   "tools.tellHostWhy": "Tell the host why",
@@ -259,7 +269,7 @@ export const myevents: Catalog = {
   "access.label.stepfree": "Step-free access",
   "access.label.quiet": "Quiet corner",
   "access.label.interpret": "PT / EN",
-  "access.label.bsl": "BSL interpreted",
+  "access.label.bsl": "LGP interpreted",
   "access.label.masks": "Masks encouraged",
 
   // ── Access + edge-case notes (EventCardExtras) ────────────────────────────
@@ -276,12 +286,11 @@ export const myevents: Catalog = {
     "at the same time. You can only be in one place. You might want to let one go.",
   "edge.cancelledTitle": "The host cancelled this event.",
   "edge.cancelledBody": "Your RSVP was released.",
-  "edge.findSomethingSimilar": "find something similar",
-  "edge.findingSimilarToast": "Finding similar events…",
+  "edge.cancelledHostingTitle": "This event is cancelled.",
   "edge.reviewTitle": "Under review.",
   "edge.reviewBody":
     "A report came in, so this event is being checked by our team. It stays up while we look.",
-  "edge.seeStatus": "see status",
+  "edge.seeStatus": "See status",
   "edge.seeStatusToast": "Opening the review status…",
   "edge.blockedBody":
     "Someone you've blocked is going to this. They won't see you, and you won't see them on the night.",
@@ -310,6 +319,7 @@ export const myevents: Catalog = {
   "calendar.legend.hosting": "Hosting",
   "calendar.legend.going": "Going",
   "calendar.legend.pending": "Saved · waitlist · invite",
+  "calendar.legend.past": "Past",
   "calendar.gridAria": "Event calendar",
   "calendar.nothingPlanned": "Nothing planned",
   // A later day of a multi-day gathering in the week grid. The start time
@@ -357,6 +367,8 @@ export const myevents: Catalog = {
 
   // ── Overflow menu (MoreMenu) ───────────────────────────────────────────────
   "moreMenu.share": "Share this event",
+  "moreMenu.sheetEyebrow": "Event options",
+  "moreMenu.hideDayOf": "Hide day-of details",
   "moreMenu.shareToast": "Event link copied. Share it anywhere",
   "moreMenu.shareCopyFailToast": "Couldn't copy the link. Try again",
   "moreMenu.inviteFriend": "Invite a friend",
@@ -437,7 +449,7 @@ export const myevents: Catalog = {
   "rsvpModal.contribution.payItForward": "€15: pay it forward",
   "rsvpModal.accessNeeds": "Access needs",
   "rsvpModal.accessPlaceholder":
-    "Step-free route, a quiet spot, BSL, anything that helps you be there comfortably…",
+    "Step-free route, a quiet spot, LGP, anything that helps you be there comfortably…",
   "rsvpModal.dietaryNeeds": "Dietary needs",
   "rsvpModal.dietaryPlaceholder":
     "Allergies, vegan, halal, kosher, for events where food is shared…",
@@ -455,6 +467,7 @@ export const myevents: Catalog = {
 
   // ── Ticket modal (EventTicketModal) ───────────────────────────────────────
   "ticketModal.eyebrow": "Your ticket",
+  "ticketModal.dateLine": "{weekday} {day} {month}",
   "ticketModal.statusLabel": "Status",
   "ticketModal.whereLabel": "Where",
   "ticketModal.online": "Online",

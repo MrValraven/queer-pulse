@@ -23,11 +23,11 @@ export { escapeIcsText as escapeText };
  *
  * Demo mode has no raw ISO (its mock authors wall-clock times directly), so it
  * falls back to `atTime`, which already resolves a wall-clock time against the
- * event's own `timezone` when that is a real IANA zone and interprets it
- * locally otherwise. A `TZID` parameter would be the other route, but a TZID
- * has to name a `VTIMEZONE` component carried in the same file, and the demo
- * fixture's zone is a display abbreviation ("WEST") rather than a zone id —
- * so a resolved UTC instant is both more correct and more portable.
+ * event's own `timezone` (an IANA id such as "Europe/Lisbon", the shape the
+ * live DTO sends) and interprets it locally when there is none or the name is
+ * unusable. A `TZID` parameter would be the other route, but a TZID has to
+ * name a `VTIMEZONE` component carried in the same file, so a resolved UTC
+ * instant is both simpler and more portable.
  */
 function instantFor(ev: MyEvent, which: "start" | "end"): Date | null {
   const iso = which === "start" ? ev.startAtIso : ev.endAtIso;

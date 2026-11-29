@@ -114,7 +114,7 @@ export function MemberNameBlock({
       {neighbourhood && (
         <p className={styles.meta}>
           <FiMapPin className={styles.metaIcon} aria-hidden />
-          {neighbourhood}
+          <span className={styles.metaText}>{neighbourhood}</span>
         </p>
       )}
     </div>

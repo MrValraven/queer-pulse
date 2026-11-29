@@ -215,9 +215,9 @@ const RUNNERS_EVENTS: CommunityEvent[] = [
     id: "run-e3",
     dd: "22",
     mm: "Jun",
-    title: "Beginners-only 5 km",
+    title: "Learn-to-run 5 km",
     meta: "Sunday · 9:00 · riverside flat",
-    spots: "beginners welcome",
+    spots: "open to learners",
   },
   {
     id: "run-e4",

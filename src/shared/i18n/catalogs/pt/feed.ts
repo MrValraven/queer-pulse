@@ -99,6 +99,9 @@ export const feed: Catalog = {
   // ── FeedCards: SavedArticleCard / RecapCard ─────────────────────────────
   "card.savedArticle.eyebrow": "Dos teus guardados",
   "card.recap.eyebrow": "Resumo do evento",
+  "card.recap.attended": "Participaste",
+  "card.recap.attendees_one": "{count} pessoa esteve lá",
+  "card.recap.attendees_other": "{count} pessoas estiveram lá",
 
   // ── Etiquetas de ação partilhadas ────────────────────────────────────────
   "action.connect": "Conectar",
@@ -113,9 +116,7 @@ export const feed: Catalog = {
   "composer.placeholder": "Escreve uma resposta…",
 
   // ── PostCard / PostActions ──────────────────────────────────────────────
-  "post.unlikeAria": "Remover gosto da publicação",
-  "post.likeAria": "Gostar da publicação",
-  "post.replyCount": "Responder · {count}",
+  "post.replyCount": "<words>Responder · </words>{count}",
   "post.replyAria": "Responder à publicação",
 
   // ── FeedModeration: MoreMenu / BlockConfirmModal / ReportModal ──────────
@@ -191,7 +192,6 @@ export const feed: Catalog = {
   "card.forumThread.replies_one": "{count} resposta",
   "card.forumThread.replies_other": "{count} respostas",
   "card.forumThread.likeAria": "Gostar do tópico",
-  "card.forumThread.unlikeAria": "Remover gosto do tópico",
   "card.communityPost.flatContext": "Publicado para toda a gente",
   "action.viewProfileAria": "Ver o perfil de {name}",
   "action.join": "Juntar-me",
@@ -200,7 +200,9 @@ export const feed: Catalog = {
   "action.saveSpot": "Guardar lugar",
   "action.maybe": "Talvez",
   "action.details": "Detalhes",
+  "action.seeEvent": "Ver evento",
   "action.countMeIn": "Conta comigo · {count}",
+  "action.countMeInBar": "<words>Conta comigo · </words>{count}",
   "action.openThread": "Abrir conversa",
   "gathering.spots": "{going} vão · {spots} vagas livres",
   "gathering.full": "{going} vão · esgotado",
@@ -211,13 +213,20 @@ export const feed: Catalog = {
   "gathering.whenTomorrow": "Amanhã · {time}",
   "gathering.tookPlace": "Aconteceu a {date}",
   "card.gathering.anonymousHost": "QueerPulse",
-  "community.meta": "{count} membros · {visibility} · {city}",
+  "card.gathering.free": "Gratuito",
+  "card.gathering.tag.stepFree": "Espaço sem degraus",
+  "card.gathering.tag.soberFriendly": "Bom para quem não bebe",
+  // Alguém que a pessoa conhece e que vai, por baixo do medidor de lugares.
+  "card.gathering.memberGoing": "{name} vai estar lá",
+  "community.members_one": "{count} membro",
+  "community.members_other": "{count} membros",
   "community.newThisWeek": "{count} novidades esta semana",
   "community.posts7d": "{count} publicações em 7 dias",
-  "post.inCommunity_one": "em {community} · {count} resposta",
-  "post.inCommunity_other": "em {community} · {count} respostas",
-  "post.flatMeta_one": "Publicado para toda a gente · {count} resposta",
-  "post.flatMeta_other": "Publicado para toda a gente · {count} respostas",
+  "community.activity.daily": "Ativa todos os dias",
+  "place.lisbon": "Lisboa",
+  "post.inCommunityLink": "em {community}",
+  "post.replies_one": "{count} resposta",
+  "post.replies_other": "{count} respostas",
   "banner.joined": "{count} pessoas juntaram-se perto de ti esta semana",
   "banner.sharing": "{count} partilham as tuas comunidades",
 

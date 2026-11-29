@@ -28,11 +28,47 @@ const FILTER_TO_CATEGORY: Partial<Record<EventFilter, EventCategory>> = {
   saved: "saved",
 };
 
+/** The `YYYY-MM-DD` date + `HH:MM` time `instant` reads on the wall clock of
+ *  `timeZone`, or null when that zone name is unusable. */
+function wallClockPartsIn(
+  instant: Date,
+  timeZone: string,
+): { date: string; time: string } | null {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).formatToParts(instant);
+    const partOf = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((part) => part.type === type)?.value ?? "";
+    return {
+      date: `${partOf("year")}-${partOf("month")}-${partOf("day")}`,
+      time: `${partOf("hour")}:${partOf("minute")}`,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Split an ISO timestamp into the `YYYY-MM-DD` date + `HH:MM` time strings
- *  `MyEvent` stores separately. */
-function splitIso(iso: string | undefined): { date: string; time: string } {
+ *  `MyEvent` stores separately. With the event's own IANA `timeZone` the
+ *  strings are that zone's wall clock, the same clock `atTime` reads them
+ *  back in and the zone label after the time names. Without one (an invite
+ *  row's lean summary) they stay in the browser's zone, as `atTime` then
+ *  reads them. */
+function splitIso(
+  iso: string | undefined,
+  timeZone?: string,
+): { date: string; time: string } {
   const d = iso ? new Date(iso) : null;
   if (!d || Number.isNaN(d.getTime())) return { date: "", time: "" };
+  const zoned = timeZone ? wallClockPartsIn(d, timeZone) : null;
+  if (zoned) return zoned;
   const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   return { date, time };
@@ -118,12 +154,12 @@ export function eventCardToMyEvent(
   filter: EventFilter,
   t: TFunction,
 ): MyEvent {
-  const { date, time } = splitIso(dto.startAt);
+  const { date, time } = splitIso(dto.startAt, dto.timezone);
   // Both halves of the end, so a gathering that runs past midnight or across
   // several days keeps its real closing day. Splitting off the clock time
   // alone left every "My events" surface reading the end against the START's
   // day, which put a 23:00 to 04:00 party's end before its own beginning.
-  const endParts = dto.endAt ? splitIso(dto.endAt) : null;
+  const endParts = dto.endAt ? splitIso(dto.endAt, dto.timezone) : null;
   return {
     id: dto.slug,
     category: FILTER_TO_CATEGORY[filter] ?? "going",

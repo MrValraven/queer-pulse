@@ -211,20 +211,23 @@ describe("FeedListBody (live mode)", () => {
   it("says why a ranked item is in the feed, naming the fact behind it (SOC-04)", async () => {
     renderLiveBody(MIXED_TYPE_FEED_ITEMS);
 
-    // Membership names the community; a followed topic names the topic; an
-    // item with no explicit tie says exactly that and nothing more. The
-    // gathering and the article both carry the "recent" reason, so the line
-    // shows once on each of those two cards.
-    await screen.findByText("You're in Trans Wellness Circle");
+    // A followed topic names the topic; an item with no explicit tie says
+    // exactly that and nothing more. The gathering and the article both carry
+    // the "recent" reason, so the line shows once on each of those two cards.
+    // The community post's membership reason stays hidden: its eyebrow already
+    // says "From a community you're in" and its meta names the community.
     await screen.findByText("You follow nightlife");
     expect(await screen.findAllByText("New across QueerPulse")).toHaveLength(2);
+    expect(
+      screen.queryByText("You're in Trans Wellness Circle"),
+    ).not.toBeInTheDocument();
   });
 
   it("renders the community_post card's inline reaction and reply controls with the item's counts (SOC-04)", async () => {
     renderLiveBody([COMMUNITY_POST_ITEM]);
 
     const reactButton = await screen.findByRole("button", {
-      name: "Like post",
+      name: "Count me in",
     });
     expect(reactButton).toHaveAttribute("aria-pressed", "false");
     expect(reactButton).toHaveTextContent("Count me in · 3");
@@ -239,7 +242,7 @@ describe("FeedListBody (live mode)", () => {
     renderLiveBody([{ ...COMMUNITY_POST_ITEM, myReaction: "like" }]);
 
     const reactButton = await screen.findByRole("button", {
-      name: "Unlike post",
+      name: "Count me in",
     });
     expect(reactButton).toHaveAttribute("aria-pressed", "true");
   });

@@ -1,5 +1,6 @@
-/* Layout glue only — MonthGrid / AllUpcomingEvents keep their own styles
-   (CalendarGrid.module.css) and CalendarSidebar keeps its own
+/* Layout glue only. The month grid is the shared MonthCalendar
+   (shared/components/calendar), framed in CalendarGrid.module.css with
+   AllUpcomingEvents, and CalendarSidebar keeps its own
    (CalendarSidebar.module.css). */
 
 .section {
@@ -58,20 +59,63 @@
   min-inline-size: 0;
 }
 
+/* Small desktops: a slimmer rail gives the grid's day cells room for their
+   event chips. */
+@media (--desk-split) {
+  .layout {
+    grid-template-columns: 1fr 300px;
+    gap: 28px;
+  }
+}
+
 @media (--mobile) {
   .layout {
     grid-template-columns: 1fr;
   }
 }
 
-/* Phone: a tighter top. The month switcher's own phone rule lives with its
-   styles in CalendarGrid.module.css. */
+/* Phones and tablets: the picked day sits straight under the grid. */
+.inlineDay {
+  margin-top: var(--gap-lg);
+}
+
+/* The month's list ends in one button that opens Browse with everything. */
+.browseAll {
+  display: flex;
+  justify-content: center;
+  padding-block-start: var(--gap-lg);
+}
+
+/* Phone: a tighter top, and one heading. The month label leads the view, so
+   "The month at a glance" stays for screen readers only, and the legend sits
+   under the grid it explains. The month header's own phone rule lives in
+   the shared MonthCalendar.module.css. */
 @media (--md) {
   .section {
     padding-block-start: var(--gap-sm);
   }
 
   .head {
-    margin-block-end: var(--card-pad);
+    margin-block-end: 0;
+  }
+
+  .heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .legendUnderGrid {
+    margin-block-start: var(--gap-xs);
+  }
+
+  .legendUnderGrid .legend {
+    gap: var(--gap-sm);
   }
 }

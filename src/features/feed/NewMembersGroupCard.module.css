@@ -24,22 +24,46 @@
   color: var(--ink);
   text-wrap: balance;
 }
+/* The faces overlap left over right (the first face is on top, set inline).
+   Each one sits on an opaque paper disc, so a tinted initials face never
+   shows the face beneath it through its translucent tint, and carries a
+   2px paper ring (--ring-paper) drawn as a shadow, so the layout still
+   measures 28px faces. The ring is the card's own surface in both themes. The
+   stack is inset by the ring's width so the last ring never touches the
+   head's edge. */
 .stack {
+  display: flex;
   flex: none;
-  /* Half the difference between a 28px face and the title's 24px line. */
-  margin-top: -2px;
+  /* Half the difference between a 28px face and the title's 24px line, plus
+     the 2px ring inset. */
+  margin-top: -4px;
+  padding: 2px;
+  isolation: isolate;
 }
-/* A narrow card shows three faces, which leaves the title room to stay on
-   two lines. The stack is decorative, so nothing is lost. */
+.stackFace {
+  background: var(--paper);
+  box-shadow: var(--ring-paper);
+}
+.stackFace + .stackFace {
+  margin-left: -8px;
+}
+/* Narrower heads show fewer faces so the title keeps its room: three on a
+   phone or a tablet column, two in the narrowest cards. The stack is
+   decorative, so nothing is lost. */
 @container new-members-head (max-width: 360px) {
-  .stack > :nth-child(n + 4) {
+  .stackFace:nth-child(n + 4) {
+    display: none;
+  }
+}
+@container new-members-head (max-width: 300px) {
+  .stackFace:nth-child(n + 3) {
     display: none;
   }
 }
 
 /* ── Rows ── */
-/* The rows size against the list's own width, so a narrow card stacks them
-   whatever the viewport. */
+/* The rows size against the list's own width, so a narrow card folds the
+   contact buttons to icons whatever the viewport. */
 .list {
   /* The fold's row motion: how far a revealed row rises into place, and how
      far apart the cascade starts each one. */
@@ -48,7 +72,8 @@
   /* How long a closing fold waits before its height moves, so the rows it
      hides have all but faded when the clip edge reaches them. */
   --new-members-close-lead: 60ms;
-  container-type: inline-size;
+  /* MemberContactButton folds to its icon when this is narrow. */
+  container: member-contact / inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -111,7 +136,8 @@
   transition-delay: 0s;
   transition-timing-function: var(--ease-out);
 }
-/* Wide: avatar, text and contact button on one line. */
+/* Avatar, text and contact button on one line at every width, the button
+   centred on the row. The text column takes what is left and wraps. */
 .row {
   display: flex;
   align-items: center;
@@ -132,6 +158,8 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+/* Name and pronouns wrap as two whole pieces: the pronouns drop to the next
+   line together, never split. */
 .rowName {
   margin: 0;
   font-family: var(--serif);
@@ -158,87 +186,91 @@
   color: var(--ink-60);
   white-space: nowrap;
 }
+/* Two lines at most, so a long community name can never stretch a row. */
 .rowMeta {
   margin: 4px 0 0;
   font-size: var(--text-13);
   line-height: 1.35;
   color: var(--ink-60);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .rowAction {
+  display: flex;
   flex: none;
-  margin-left: auto;
 }
 /* MemberContactButton renders nothing for the viewer's own row. */
 .rowAction:empty {
   display: none;
 }
-/* The separator and the join time wrap as one piece. */
+/* The separator and the join time wrap as one piece, so the meta line breaks
+   between its segments and the time never sits on a line alone. */
 .joinedTime {
   white-space: nowrap;
 }
-/* Narrow: the button moves under the text, so the name keeps the whole text
-   column and wraps less. */
-@container (max-width: 340px) {
-  .row {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    column-gap: 12px;
-    row-gap: 8px;
-  }
-  .rowAction {
-    grid-column: 2;
-    margin-left: 0;
-    justify-self: start;
-  }
-}
 
 /* ── Show all / Show fewer ── */
-/* The scroll margins are the clearances the card is brought back within
+/* A text link with an arrow, lined up with the rows' text column (past the
+   40px avatar and the 12px gap). It is a quiet `sm` Button stripped to its
+   label: Button keeps the 44px hit area on touch through its own `::after`,
+   and the custom properties clear the quiet wash, whose state rules outrank
+   any class here. `button.toggle` outranks Button's single-class rules
+   whatever order the modules load in.
+
+   The scroll margins are the clearances the card is brought back within
    when a long list folding shut leaves the toggle off screen: clear of the
    fixed nav above and any bottom bar below, with a little air. */
-.toggle {
+button.toggle {
+  --button-quiet-hover: transparent;
+  --button-quiet-active: transparent;
   scroll-margin-block: calc(var(--sticky-top) + 12px)
     calc(var(--bottom-inset) + 12px);
   align-self: flex-start;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: var(--sans);
+  gap: 6px;
+  margin-left: calc(40px + 12px - 6px);
+  padding: 0 6px;
+  background: transparent;
   font-size: var(--text-14);
   font-weight: 600;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--line-2);
   text-underline-offset: 3px;
-  cursor: pointer;
+  transition: text-decoration-color var(--dur-base) var(--ease);
 }
 @media (hover: hover) {
-  .toggle:hover {
+  button.toggle:hover {
     text-decoration-color: currentColor;
   }
 }
-/* A full touch target on phones; it still reads as a text link. */
-@media (pointer: coarse) {
-  .toggle {
-    min-height: 44px;
-  }
+/* The arrow points on while the list is folded and turns to point up once it
+   is open, in step with the fold. */
+.toggleIcon {
+  flex: none;
+  transition: transform var(--dur-base) var(--ease);
+}
+.toggleIconOpen {
+  transform: rotate(-90deg);
 }
 
 .avatarLink:focus-visible,
-.nameLink:focus-visible,
-.toggle:focus-visible {
+.nameLink:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
   box-shadow: var(--ring-cream);
 }
-.nameLink:focus-visible,
-.toggle:focus-visible {
+.nameLink:focus-visible {
   border-radius: var(--radius-4);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .avatarLink {
+  .avatarLink,
+  button.toggle,
+  .toggleIcon {
     transition: none;
   }
 }

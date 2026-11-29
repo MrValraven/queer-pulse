@@ -47,6 +47,9 @@ export function EventPills() {
               disabled={isDisabled}
               onClick={() => setPill(entry.key)}
             >
+              {entry.icon && (
+                <entry.icon className={sx("chip-icon")} aria-hidden />
+              )}
               {t(entry.labelKey)}{" "}
               {count !== undefined && <span className={sx("pc")}>{count}</span>}
             </button>
