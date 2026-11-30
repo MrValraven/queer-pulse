@@ -1,5 +1,17 @@
 /* Continue watching on the plum hub: cream tokens throughout (var(--ink) and
    var(--text-strong) are cream-page ink and vanish on plum). */
+
+/* The "Your library" link keeps its small type; an invisible layer stretches
+   its hit area to the 44px tap floor. */
+.head a {
+  position: relative;
+}
+.head a::after {
+  content: "";
+  position: absolute;
+  inset-block: calc((100% - var(--tap-min)) / 2);
+  inset-inline: 0;
+}
 .rail {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -15,18 +27,40 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
-@media (--xs) {
+/* Phones: a sideways shelf like the other hub rails, bleeding to the screen
+   edge and snapping card by card. */
+@media (--md) {
   .rail {
-    grid-template-columns: 1fr;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: min(72%, 280px);
+    gap: var(--gap-sm);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--wrap-px));
+    padding: 12px var(--wrap-px);
+    scroll-padding-inline: var(--wrap-px);
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .card {
+    scroll-snap-align: start;
   }
 }
 
+/* A little padding, cancelled by a matching negative margin, keeps the
+   keyboard ring clear of the poster and the text under it. */
 .card {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 44px;
-  border-radius: var(--radius-12);
+  padding: 6px;
+  margin: -6px;
+  border-radius: var(--radius-16);
   touch-action: manipulation;
 }
 .card:focus-visible {
@@ -99,7 +133,7 @@
 .title {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: var(--text-16);
+  font-size: var(--text-18);
   color: rgba(var(--cream-rgb), 1);
   line-height: 1.16;
 }
@@ -107,8 +141,6 @@
   font-style: italic;
 }
 .left {
-  font-size: var(--text-12);
-  color: rgba(var(--cream-rgb), 0.66);
-  font-family: var(--serif);
-  font-style: italic;
+  font-size: var(--text-13-5);
+  color: rgba(var(--cream-rgb), 0.7);
 }

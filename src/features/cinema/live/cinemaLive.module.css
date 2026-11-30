@@ -16,3 +16,49 @@
   inset: 0;
   border-radius: var(--radius-badge);
 }
+
+/* CinemaQueryState's wrapper, in three placements:
+   1. Free-standing (a page wrapper that already clears the nav, like the
+      film and people pages' `.page`): the wrap width and gutters, a little
+      air above and a viewport-tall band, so the panel never touches the
+      screen edges and the footer does not ride up under it.
+   2. Inside a `.wrap` (a page section under its own header): a plain block
+      in that section's flow.
+   3. Straight under the Cinema <main> or the watch body: the shells add the
+      nav clearance or drop the gutters (CinemaShell.module.css `.main`,
+      CinemaWatchShell.module.css `.body`). */
+.queryStage {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 70svh;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: var(--gap-lg) calc(var(--wrap-px) + env(safe-area-inset-right))
+    var(--section-y-80) calc(var(--wrap-px) + env(safe-area-inset-left));
+}
+.queryStage[data-cinema-query-stage="notice"] {
+  min-height: 0;
+  padding-bottom: var(--gap-lg);
+}
+:global(.wrap) .queryStage {
+  display: block;
+  min-height: 0;
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+}
+:global(.wrap) .queryStage[data-cinema-query-stage="notice"] {
+  margin-bottom: var(--gap-lg);
+}
+/* The load error / not-found panel as a raised panel on the dark surface: a
+   faint wash and a solid hairline in place of the shared dashed empty frame.
+   Built on --ink-rgb / --line-rgb so the light page (My credits without a
+   Cinema grant) keeps a plum-on-cream version of the same panel. */
+.queryStage > .queryPanel {
+  background: rgba(var(--ink-rgb), 0.04);
+  border: 1px solid rgba(var(--line-rgb), 0.14);
+}
+.queryStage[data-cinema-query-stage="panel"] > .queryPanel {
+  padding: var(--section-y-64) var(--card-pad);
+}

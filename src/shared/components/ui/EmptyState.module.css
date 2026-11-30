@@ -30,6 +30,14 @@
   font-size: var(--text-24);
   margin-bottom: 4px;
 }
+/* The error tone for a failed load: amber says "something went wrong" where
+   jade would read as success. The icon clears 3:1 over its tint in both
+   themes: --amber-ink 4.60:1 on the cream page and 5.02:1 on paper; dark
+   aliases it to --amber, 7.37:1 on dark paper and 6.25:1 on Cinema plum. */
+.iconError {
+  background: rgba(var(--amber-rgb), 0.14);
+  color: var(--amber-ink);
+}
 
 .title {
   font-family: var(--serif);

@@ -52,7 +52,7 @@ export function SubmitPromisePanel() {
             ) : (
               <>
                 {r.pre}
-                <em>{r.em}</em>
+                {r.em}
                 {r.post}
               </>
             )}

@@ -14,7 +14,7 @@ export function FilmLiveQnaStrip() {
         <span className={styles.live} />
         <div>
           <strong>Live Q&amp;A with Maria · Wed 10 June, 21:00 Lisbon.</strong>{" "}
-          Co-hosted with Casa do Comum. <em>Live captions in EN &amp; PT.</em>
+          Co-hosted with Casa do Comum. Live captions in EN &amp; PT.
         </div>
         {/* eslint-enable local/no-literal-string */}
         <Link to={routes.rsvp}>

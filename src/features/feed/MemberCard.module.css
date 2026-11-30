@@ -196,14 +196,13 @@ span.badge svg {
   gap: 4px;
   min-width: 0;
 }
-/* FeedQuote's serif italic, shown as written: the member's own line breaks
+/* FeedQuote's sans text, shown as written: the member's own line breaks
    stay. ExpandableText folds it to four lines and brings the toggle. */
 .bio {
   margin: 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: var(--text-16);
-  line-height: 1.45;
+  font-family: var(--sans);
+  font-size: var(--text-15);
+  line-height: 1.55;
   color: var(--ink);
   white-space: pre-line;
   overflow-wrap: anywhere;

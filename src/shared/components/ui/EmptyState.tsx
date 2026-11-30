@@ -27,6 +27,10 @@ interface EmptyStateProps {
    *  a section heading; use `2` when the panel sits straight under the page
    *  `h1`, and `1` when the panel is the whole page (a not-found page). */
   headingLevel?: 1 | 2 | 3;
+  /** The icon disc's colour. `"default"` is the jade disc every empty state
+   *  has always had; `"error"` is the amber disc a failed load uses
+   *  (LoadErrorState passes it). */
+  tone?: "default" | "error";
   className?: string;
 }
 
@@ -75,6 +79,7 @@ export function EmptyState({
   secondaryAction,
   compact = false,
   headingLevel = 3,
+  tone = "default",
   className,
 }: EmptyStateProps) {
   const cls = [styles.empty, compact && styles.compact, className]
@@ -84,7 +89,12 @@ export function EmptyState({
   return (
     <div className={cls} role="status">
       {icon && (
-        <span className={styles.icon} aria-hidden>
+        <span
+          className={[styles.icon, tone === "error" && styles.iconError]
+            .filter(Boolean)
+            .join(" ")}
+          aria-hidden
+        >
           {icon}
         </span>
       )}

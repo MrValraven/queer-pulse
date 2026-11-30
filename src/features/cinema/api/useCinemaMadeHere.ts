@@ -3,7 +3,11 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { getCinemaMadeHere } from "./cinema.api";
 import type { CinemaMadeHere } from "./cinema.types";
 import { DEMO_CINEMA_MADE_HERE } from "./cinemaDemo.data";
-import { cinemaQueryKeys, retryUnlessNotFound } from "./cinemaQueryKeys";
+import {
+  INLINE_ERROR_READ_META,
+  cinemaQueryKeys,
+  retryUnlessNotFound,
+} from "./cinemaQueryKeys";
 
 const MADE_HERE_STALE_MS = 60_000;
 
@@ -18,5 +22,6 @@ export function useCinemaMadeHere(): UseQueryResult<CinemaMadeHere> {
         : getCinemaMadeHere(signal),
     staleTime: MADE_HERE_STALE_MS,
     retry: retryUnlessNotFound,
+    meta: INLINE_ERROR_READ_META,
   });
 }

@@ -19,9 +19,7 @@ export function CinemaOpenCallsHowItWorks() {
         <div className={styles.howSteps}>
           {fundSteps.map((step) => (
             <div key={step.num} className={styles.hwStep}>
-              <div className={styles.hwNum}>
-                <em>{step.num}</em>
-              </div>
+              <div className={styles.hwNum}>{step.num}</div>
               <div className={styles.hwTitle}>
                 <Translation
                   i18nKey={step.titleKey}

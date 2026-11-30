@@ -43,9 +43,13 @@
   background: rgba(var(--accent-rgb), 0.15);
   color: var(--accent-ink);
 }
+/* --jade-text is the jade made for type on this 15% jade tint: 5.23:1 over
+   the tint on the cream page and 5.73:1 on paper; dark aliases it to
+   --jade-ink, 8.95:1 on dark paper and 7.73:1 on Cinema plum. Plain --jade
+   was about 3:1 in both themes. */
 .jade {
   background: rgba(var(--jade-rgb), 0.15);
-  color: var(--jade);
+  color: var(--jade-text);
 }
 .plum {
   background: rgba(var(--plum-rgb), 0.12);
@@ -88,4 +92,12 @@
 }
 :global([data-theme="dark"]) .plum {
   background: rgba(var(--cream-rgb), 0.14);
+}
+/* On a dark ground the coral initials lift to --accent-soft. Over the coral
+   tint: 9.64:1 on dark paper and 8.22:1 on Cinema plum (coral alone was 5.05
+   and 4.31). Over the default cream disc: 9.22:1 and 7.77:1 (was 4.83 and
+   4.08). */
+:global([data-theme="dark"]) .default,
+:global([data-theme="dark"]) .coral {
+  color: var(--accent-soft);
 }

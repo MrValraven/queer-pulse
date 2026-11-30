@@ -1,26 +1,61 @@
-/* The poster slot's empty frame: a tinted field with a film glyph and no text,
-   so a narrow thumbnail never wraps a caption mid-word. Cinema always renders
-   on its dark shell, so the glyph reads in cream. */
+/* The poster slot's empty frame, for a title without a cover. Cinema always
+   renders on its dark shell, so it is drawn in cream light on plum: a soft
+   key light from the upper left falling into shadow, an inset hairline mat
+   like a slide frame, and a film glyph sized to the slot (a container
+   query), so it reads as a deliberate card at a 2-column phone width as well
+   as in a wide grid. No text, so a narrow thumbnail never wraps a caption. */
 .posterEmpty {
+  --empty-light-rgb: var(--cream-rgb);
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid rgba(var(--cream-rgb), 0.1);
-  background: rgba(var(--cream-rgb), 0.08);
-  color: rgba(var(--cream-rgb), 0.6);
-  font-size: var(--text-20);
+  container-type: size;
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background:
+    radial-gradient(
+      120% 80% at 22% 12%,
+      rgba(var(--empty-light-rgb), 0.16),
+      transparent 62%
+    ),
+    linear-gradient(
+      165deg,
+      rgba(var(--cream-rgb), 0.07),
+      rgba(var(--plum-rgb), 0.5) 100%
+    ),
+    rgba(var(--cream-rgb), 0.04);
+  color: rgba(var(--cream-rgb), 0.46);
+}
+/* The mat: an inner hairline that follows the slot's corner. */
+.posterEmpty::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.posterEmpty svg {
+  width: clamp(20px, 28cqmin, 56px);
+  height: auto;
+  stroke-width: 1.4;
 }
 .tintCoral {
-  background: rgba(var(--accent-rgb), 0.16);
-  color: var(--accent);
+  --empty-light-rgb: var(--accent-rgb);
+  color: rgba(var(--accent-rgb), 0.7);
 }
 .tintJade {
-  background: rgba(var(--jade-rgb), 0.16);
-  color: var(--jade);
+  --empty-light-rgb: var(--jade-rgb);
+  color: var(--jade-ink);
 }
 .tintPlum {
-  background: rgba(var(--cream-rgb), 0.12);
+  --empty-light-rgb: var(--plum-tint-rgb);
+}
+/* A card that draws its own centre mark (the Continue watching play disc)
+   keeps the tinted frame and drops the inner mat, so no second box shows
+   inside the card. The glyph itself is not rendered in that case. */
+.posterEmptyBare::after {
+  content: none;
 }

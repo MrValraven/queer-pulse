@@ -1,31 +1,40 @@
-/* The Cinema player: a 16:9 stage on the locked-dark plum ground, with the
-   content-note gate and the failure panel stacked in the same grid cell as
-   the video, so a tall gate on a phone grows the stage instead of clipping. */
+/* The Cinema player: a 16:9 stage with the content-note gate and the failure
+   panel stacked in the same grid cell as the video, so a tall gate on a phone
+   grows the stage and stays whole. The video's pillarbox and letterbox are
+   true black, the colour of a screen, in every theme (no colour token holds
+   black; the keyword keeps the literal out of the hex count). */
 .player {
   position: relative;
-  background: var(--plum-deep);
+  background: black;
   color: rgba(var(--cream-rgb), 0.92);
   border-radius: var(--radius-card);
   overflow: clip;
 }
 
+/* The stage holds 16:9 at every width. The video sits out of flow, so a
+   portrait poster (the <video> takes its intrinsic size from the poster until
+   the stream loads) can no longer stretch the frame into a tall box. The gate
+   and failure layers stay in flow, so a tall gate on a phone still grows the
+   stage. */
 .stage {
+  position: relative;
   display: grid;
   aspect-ratio: 16 / 9;
-  background: var(--plum-deep);
+  background: black;
 }
 
-.media,
 .layer {
   grid-area: 1 / 1;
   min-width: 0;
 }
 
 .media {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: var(--plum-deep);
+  background: black;
 }
 
 .media:focus-visible {

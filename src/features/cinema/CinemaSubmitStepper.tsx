@@ -29,43 +29,56 @@ export function CinemaSubmitStepper({
     onGo,
     (index) => index <= reached,
   );
+  const currentStep = steps[step];
   return (
-    <div
-      className={styles.stepper}
-      role="tablist"
-      aria-label={t("cinema:submit.stepper.ariaLabel")}
-    >
-      {steps.map((s, i) => {
-        const active = i === step;
-        const done = i < step;
-        const reachable = i <= reached;
-        return (
-          <button
-            key={s.labelKey}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            disabled={!reachable}
-            {...tabProps(i, active)}
-            onClick={() => reachable && onGo(i)}
-            className={[
-              styles.step,
-              active && styles.stepActive,
-              done && styles.stepDone,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            <span className={styles.stepNum}>
-              {done ? <FiCheck size={14} aria-hidden /> : i + 1}
-            </span>
-            <span>
-              <span className={styles.stepLabel}>{t(s.labelKey)}</span>
-              <span className={styles.stepSub}>{t(s.subKey)}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div
+        className={styles.stepper}
+        role="tablist"
+        aria-label={t("cinema:submit.stepper.ariaLabel")}
+      >
+        {steps.map((s, i) => {
+          const active = i === step;
+          const done = i < step;
+          const reachable = i <= reached;
+          return (
+            <button
+              key={s.labelKey}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              disabled={!reachable}
+              {...tabProps(i, active)}
+              onClick={() => reachable && onGo(i)}
+              className={[
+                styles.step,
+                active && styles.stepActive,
+                done && styles.stepDone,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <span className={styles.stepNum}>
+                {done ? <FiCheck size={14} aria-hidden /> : i + 1}
+              </span>
+              <span className={styles.stepText}>
+                <span className={styles.stepLabel}>{t(s.labelKey)}</span>
+                <span className={styles.stepSub}>{t(s.subKey)}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {/* Phone only: the current step's name under the numbers-only strip.
+          Hidden from assistive tech, which reads it from the selected tab. */}
+      {currentStep && (
+        <p className={styles.stepCurrent} aria-hidden>
+          <span className={styles.stepCurrentLabel}>
+            {t(currentStep.labelKey)}
+          </span>
+          <span className={styles.stepCurrentSub}>{t(currentStep.subKey)}</span>
+        </p>
+      )}
+    </>
   );
 }

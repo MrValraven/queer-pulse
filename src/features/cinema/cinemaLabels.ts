@@ -118,13 +118,25 @@ export function formatDurationLabel(
     1,
     Math.round(durationSeconds / SECONDS_PER_MINUTE),
   );
+  // Non-breaking spaces keep "1h 44m" (pt "1 h 44 min") on one line in
+  // narrow card meta rows.
   if (totalMinutes >= MINUTES_PER_HOUR) {
-    return t("cinema:live.common.durationHours", {
-      hours: Math.floor(totalMinutes / MINUTES_PER_HOUR),
-      minutes: totalMinutes % MINUTES_PER_HOUR,
-    });
+    return keepOnOneLine(
+      t("cinema:live.common.durationHours", {
+        hours: Math.floor(totalMinutes / MINUTES_PER_HOUR),
+        minutes: totalMinutes % MINUTES_PER_HOUR,
+      }),
+    );
   }
-  return t("cinema:live.common.durationMinutes", { minutes: totalMinutes });
+  return keepOnOneLine(
+    t("cinema:live.common.durationMinutes", { minutes: totalMinutes }),
+  );
+}
+
+const NON_BREAKING_SPACE = " ";
+
+function keepOnOneLine(label: string): string {
+  return label.replace(/ /g, NON_BREAKING_SPACE);
 }
 
 /** 65 becomes "1:05", 3725 becomes "1:02:05". */

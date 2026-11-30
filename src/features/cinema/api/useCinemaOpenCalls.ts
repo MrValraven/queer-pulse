@@ -4,6 +4,8 @@ import { getCinemaOpenCall, getCinemaOpenCalls } from "./cinema.api";
 import type { CinemaOpenCall } from "./cinema.types";
 import { DEMO_CINEMA_OPEN_CALLS } from "./cinemaDemo.data";
 import {
+  INLINE_ERROR_PRIVATE_READ_META,
+  INLINE_ERROR_READ_META,
   cinemaQueryKeys,
   demoNotFound,
   retryUnlessNotFound,
@@ -22,6 +24,7 @@ export function useCinemaOpenCalls(): UseQueryResult<CinemaOpenCall[]> {
         : getCinemaOpenCalls(signal),
     staleTime: OPEN_CALLS_STALE_MS,
     retry: retryUnlessNotFound,
+    meta: INLINE_ERROR_READ_META,
   });
 }
 
@@ -49,6 +52,6 @@ export function useCinemaOpenCall(
     },
     staleTime: OPEN_CALLS_STALE_MS,
     retry: retryUnlessNotFound,
-    meta: { isPrivateQueryKey: true },
+    meta: INLINE_ERROR_PRIVATE_READ_META,
   });
 }

@@ -47,7 +47,7 @@ export function LiveSection() {
             <div className={styles.liveMain}>
               <h4>
                 {e.titlePre}
-                <em>{e.titleEm}</em>
+                {e.titleEm}
                 {e.titlePost}
               </h4>
               <div className={styles.lmSub}>{e.sub}</div>
@@ -119,33 +119,25 @@ export function LedgerSection() {
           <span className={styles.k}>
             {t("cinema:ledger.card.paidToFilmmakers")}
           </span>
-          <span className={styles.v}>
-            <em>{fmt.currency(8420)}</em>
-          </span>
+          <span className={styles.v}>{fmt.currency(8420)}</span>
         </div>
         <div className={styles.lcRow}>
           <span className={styles.k}>
             {t("cinema:ledger.card.filmsStreamed")}
           </span>
-          <span className={styles.v}>
-            <em>{fmt.number(14207)}</em>
-          </span>
+          <span className={styles.v}>{fmt.number(14207)}</span>
         </div>
         <div className={styles.lcRow}>
           <span className={styles.k}>
             {t("cinema:ledger.card.averageShare")}
           </span>
-          <span className={styles.v}>
-            <em>{fmt.number(82)}</em>%
-          </span>
+          <span className={styles.v}>{fmt.number(82)}%</span>
         </div>
         <div className={styles.lcRow}>
           <span className={styles.k}>
             {t("cinema:ledger.card.openCommissions")}
           </span>
-          <span className={styles.v}>
-            <em>{fmt.number(4)}</em>
-          </span>
+          <span className={styles.v}>{fmt.number(4)}</span>
         </div>
         <div className={styles.lcFoot}>{t("cinema:ledger.card.footnote")}</div>
       </div>

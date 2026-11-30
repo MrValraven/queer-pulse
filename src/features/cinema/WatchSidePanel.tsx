@@ -4,7 +4,7 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { FACTS, LOBBY, TABS, type WatchTab } from "./watchPage.data";
 import styles from "./WatchPage.module.css";
 
-/** Maps FACTS's plain-English keys (data.ts tuple labels) to catalog keys —
+/** Maps FACTS's plain-English keys (data.ts tuple labels) to catalog keys:
  * chrome field labels, resolved via t(). */
 const FACTS_LABEL_KEYS: Record<string, string> = {
   Director: "cinema:watch.facts.director",
@@ -71,16 +71,14 @@ export function WatchSidePanel() {
       {tab === "film-info" && (
         <div className={styles.spBody}>
           {/* eslint-disable local/no-literal-string -- this film's own title, credits, and curator pull-quote; content per the scope rule, arrives over the wire in live mode */}
-          <div className={styles.spTitle}>
-            The light <em>between</em> rooms
-          </div>
+          <div className={styles.spTitle}>The light between rooms</div>
           <div className={styles.spMeta}>
             Maria Vasconcelos · Portugal, 2025 · 92 min
           </div>
           <div className={styles.spNote}>
             "A patient, generous film about Lisbon's working-class queer elders.{" "}
-            <em>Stay for the second hour.</em>"
-            <span className="who">João Ribeiro, programmer</span>
+            Stay for the second hour."
+            <span className={styles.who}>João Ribeiro, programmer</span>
           </div>
           {/* eslint-enable local/no-literal-string */}
           <div className={styles.spFacts}>

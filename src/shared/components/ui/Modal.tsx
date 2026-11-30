@@ -13,6 +13,7 @@ import { useDismiss, useScrimDismiss } from "./useDismiss";
 import { useInertWhileCovered } from "./modalStack";
 import { useFocusHandBack, useModalExit } from "./useModalExit";
 import { IsInsideModalContext } from "./modalBodyContext";
+import { useDialogTheme } from "./dialogThemeContext";
 import styles from "./Modal.module.css";
 
 interface ModalProps {
@@ -89,6 +90,7 @@ export function Modal({
   useInertWhileCovered(scrimRef, exit.isClosing);
   const scrimProps = useScrimDismiss(exit.close);
   const titleId = useId();
+  const dialogTheme = useDialogTheme();
   // Portal to <body> so the fixed scrim is anchored to the viewport, never to a
   // transformed/contained ancestor. A `transform`, `filter`, `contain: paint`
   // or `content-visibility: auto` on any ancestor establishes a containing
@@ -131,6 +133,7 @@ export function Modal({
           ]
             .filter(Boolean)
             .join(" ")}
+          data-theme={dialogTheme}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
@@ -208,6 +211,7 @@ export function ModalSheet({
   const overlayRef = useRef<HTMLDivElement>(null);
   useInertWhileCovered(overlayRef, exit.isClosing);
   const scrimProps = useScrimDismiss(exit.close);
+  const dialogTheme = useDialogTheme();
   // Drag-to-dismiss for the mobile sheet. Touch-only (mouse is ignored so the
   // desktop centered dialog is untouched); a downward drag past the threshold
   // closes, anything shorter springs back. The transform is written directly to
@@ -276,6 +280,7 @@ export function ModalSheet({
           ]
             .filter(Boolean)
             .join(" ")}
+          data-theme={dialogTheme}
           role="dialog"
           aria-modal="true"
           aria-label={ariaLabel}
@@ -340,6 +345,7 @@ export function SideSheet({
   useInertWhileCovered(scrimRef, exit.isClosing);
   const scrimProps = useScrimDismiss(exit.close);
   const titleId = useId();
+  const dialogTheme = useDialogTheme();
   // Cut the presence context, as in <Modal> above.
   return createPortal(
     <PresenceContext.Provider value={null}>
@@ -363,6 +369,7 @@ export function SideSheet({
           ]
             .filter(Boolean)
             .join(" ")}
+          data-theme={dialogTheme}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}

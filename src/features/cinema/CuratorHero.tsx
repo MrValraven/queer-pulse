@@ -25,7 +25,7 @@ export function CuratorHero({ curator }: { curator: CuratorProfile }) {
           </div>
         </div>
 
-        <div>
+        <div className={styles.textCol}>
           <div className={styles.kicker}>
             {curator.kicker.map((k, i) => (
               <span key={k.label} className={styles.kickerGroup}>
@@ -37,8 +37,7 @@ export function CuratorHero({ curator }: { curator: CuratorProfile }) {
             ))}
           </div>
           <h1 className={styles.name}>
-            {curator.namePre}
-            <em>{curator.nameEm}</em>
+            {`${curator.namePre}${curator.nameEm}`}
           </h1>
           {curator.pronouns && (
             <div className={styles.pron}>{curator.pronouns}</div>

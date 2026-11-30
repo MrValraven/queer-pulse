@@ -3455,9 +3455,21 @@ export const marketing: Catalog = {
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-11-30.headline":
     "Book clubs get their own home, and events can take RSVPs on another site.",
+  "changelog.entries.cinema-reads-well-everywhere.title":
+    "Cinema reads well on every screen",
+  "changelog.entries.cinema-reads-well-everywhere.body":
+    "Every Cinema page stays dark and legible in light mode and fits phones, from browse to the player.",
+  "changelog.entries.feed-posts-in-plain-type.title":
+    "Feed posts are easier to read",
+  "changelog.entries.feed-posts-in-plain-type.body":
+    "Post text, event descriptions and member bios in the feed now use the app's plain, upright type.",
   "changelog.entries.ask-to-join.title": "Asking to join is clearer",
   "changelog.entries.ask-to-join.body":
     "Every invite button now says what it opens, and asking starts with whether you know a member.",
+  "changelog.entries.cinema-open-call-story.title":
+    "A Cinema open call story in admin Marketing",
+  "changelog.entries.cinema-open-call-story.body":
+    "Admins can download an Instagram story, in English and Portuguese, inviting queer filmmakers to show their films on Cinema.",
   "changelog.entries.cinema-for-invited-members.title":
     "Cinema opens for invited members",
   "changelog.entries.cinema-for-invited-members.body":

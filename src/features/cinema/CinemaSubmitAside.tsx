@@ -32,7 +32,7 @@ export function CinemaSubmitAside() {
         </div>
         {/* eslint-disable local/no-literal-string -- this open call's own instance content (mirrors the mock commission on the open-calls page); content per the scope rule, stays English */}
         <div className={styles.saJadeTitle}>
-          Lisbon, after the flood: <em>€2,500 commission</em>
+          Lisbon, after the flood: €2,500 commission
         </div>
         <div className={styles.saJadeBody}>
           Short film commission, closes 21 June. 13 applications so far.

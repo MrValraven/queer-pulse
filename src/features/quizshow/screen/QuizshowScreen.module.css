@@ -1045,6 +1045,18 @@
   text-shadow: none;
 }
 
+/* A long prompt (a bilingual question of four lines or more) steps its type
+   down, so on a 16:9 laptop the answer grid under it keeps its full height.
+   The measure is in ch, so the line breaks stay the same and only the height
+   drops. Alone in `read` it keeps the same 1.2 zoom over its own size. */
+.prompt[data-long="true"] {
+  font-size: calc(var(--screen-question) * 0.8);
+}
+
+.promptZone[data-waiting="true"] .prompt[data-long="true"] {
+  font-size: calc(var(--screen-question) * 0.96);
+}
+
 /* Picture, answers and (order, typed, closest) the reveal's column as fixed
    columns side by side, the same from `read` to `reveal`, so nothing changes
    width when the counts arrive. Multiple choice and true or false hold their

@@ -1,0 +1,847 @@
+<!doctype html>
+<!--
+  QueerPulse Cinema open call, an Instagram story.
+
+  The Studio open call's twin (studio-story.html): cream type on plum, coral
+  for the headline's italic turn, the pulse dot and the call to action.
+
+  Three groups down one column (80 to 1000 px), spaced on one scale
+  (8/16/24/32/48/64/96):
+    hook  the eyebrow, the headline, a dek saying Cinema is the film
+          streaming platform inside QueerPulse, and the picture. The
+          picture is a cinema seen from the back row: the brand's pulse dot
+          (brandMark.geometry.json, drawn exactly) is the projector lens,
+          with a little cream heat in its core. A soft beam fans out from it
+          to the right edge, carrying seeded dust motes that thin out with
+          distance, over two rows of plum-deep heads and shoulders, every
+          one different (buns, curls, a mohawk, a cap, long hair, a couple
+          leaning together), each caught by a coral rim light where the
+          beam passes. Everything stays upright.
+    why   three numbered reasons to bring a film to Cinema, each a title
+          and a support line, with Fraunces italic numerals in coral.
+    act   the coral pill inviting a conversation about the film, its arrow
+          pointing down at Instagram's reply box, and a hint line asking
+          people to message us about what they're working on.
+
+  One 1080 x 1920 canvas, Instagram's native story size. All text sits
+  between y 266 and y 1590, clear of the profile bar at the top and the
+  reply box and stickers at the foot. ?lang=pt switches the copy to
+  Portuguese; both languages share one type scale.
+  `node scripts/launch-flyer/render.mjs cinema-open-call` writes the PNGs and
+  the dashboard preview into public/marketing-flyers/.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>QueerPulse Cinema open call</title>
+    <style>
+      @font-face {
+        font-family: "Fraunces";
+        font-style: normal;
+        font-weight: 100 900;
+        src: url("../../public/marketing-videos/fonts/fraunces.woff2")
+          format("woff2");
+      }
+      @font-face {
+        font-family: "Fraunces";
+        font-style: italic;
+        font-weight: 100 900;
+        src: url("../../public/marketing-videos/fonts/fraunces-italic.woff2")
+          format("woff2");
+      }
+      @font-face {
+        font-family: "DM Sans";
+        font-style: normal;
+        font-weight: 100 1000;
+        src: url("../../public/marketing-videos/fonts/dm-sans.woff2")
+          format("woff2");
+      }
+
+      :root {
+        --plum: #2d1b3d;
+        --plum-deep: #1f1229;
+        --coral: #e8775a;
+        --cream: #f7f3ee;
+        --cream-dek: rgba(247, 243, 238, 0.8);
+        --cream-support: rgba(247, 243, 238, 0.72);
+        --cream-hint: rgba(247, 243, 238, 0.7);
+        --cream-muted: rgba(247, 243, 238, 0.62);
+
+        /* One spacing scale for the whole canvas. */
+        --space-8: 8px;
+        --space-16: 16px;
+        --space-24: 24px;
+        --space-32: 32px;
+        --space-48: 48px;
+        --space-64: 64px;
+        --space-96: 96px;
+
+        /* The text column runs from 80 to 1000 px. */
+        --gutter: 80px;
+        /* The safe band: Instagram's profile bar above, the reply box below. */
+        --safe-top: 266px;
+        --safe-bottom: 1590px;
+        /* The picture's size: dot, rings, halos, beam and audience scale
+           together from the ring's left edge, which lines up with the text
+           column. At 0.655 the dot's outer ring fills the 168 px band. */
+        --picture-height: 168px;
+        --art-scale: 0.655;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--plum);
+      }
+      body {
+        position: relative;
+        font-family: "DM Sans", sans-serif;
+        color: var(--cream);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── The stage: plum, deepening towards the foot, and a coral halo
+         behind the dot. Gradient halos only, no blurred shadows. ── */
+      #stage {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: linear-gradient(
+          180deg,
+          var(--plum) 0%,
+          var(--plum) 46%,
+          var(--plum-deep) 100%
+        );
+      }
+      .halo {
+        position: absolute;
+        border-radius: 50%;
+      }
+      #halo-dot {
+        left: -320px;
+        width: 900px;
+        height: 760px;
+        margin-top: -380px;
+        background: radial-gradient(
+          closest-side,
+          rgba(232, 119, 90, 0.26),
+          rgba(232, 119, 90, 0.07) 55%,
+          rgba(232, 119, 90, 0)
+        );
+      }
+      /* A faint cream wash behind the beam. */
+      #halo-beam {
+        left: 284px;
+        width: 1100px;
+        height: 520px;
+        margin-top: -260px;
+        background: radial-gradient(
+          closest-side,
+          rgba(247, 243, 238, 0.06),
+          rgba(247, 243, 238, 0)
+        );
+      }
+      #grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.035;
+        pointer-events: none;
+      }
+
+      /* ── Layout: three groups in one column inside the safe band. The
+         groups sit at least 48 px apart; the act group takes margin-top:
+         auto, so any spare height collects above the pill and the pill
+         stays at the foot of the band in both languages. ── */
+      #layout {
+        position: absolute;
+        left: var(--gutter);
+        right: var(--gutter);
+        top: var(--safe-top);
+        height: calc(var(--safe-bottom) - var(--safe-top));
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-48);
+      }
+      #layout > * {
+        flex-shrink: 0;
+      }
+      .act {
+        margin-top: auto;
+      }
+
+      /* ── Hook ── */
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        font-size: 26px;
+        line-height: 32px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--cream-muted);
+        white-space: nowrap;
+      }
+      .eyebrow b {
+        font-weight: 700;
+        color: var(--cream);
+      }
+      /* 16 px of air either side of the dot; the left margin gives back the
+         letter-spacing the last letter before it already carries. */
+      .eyebrow .dot {
+        flex: none;
+        width: var(--space-8);
+        height: var(--space-8);
+        margin: 0 var(--space-16) 0 calc(var(--space-16) - 0.16em);
+        border-radius: 50%;
+        background: var(--coral);
+      }
+      .headline {
+        margin-top: var(--space-24);
+        font-family: "Fraunces", serif;
+        font-size: 124px;
+        font-weight: 440;
+        line-height: 0.98;
+        letter-spacing: -0.03em;
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 30;
+        white-space: nowrap;
+      }
+      .headline span {
+        display: block;
+      }
+      .headline em {
+        font-style: italic;
+        font-weight: 360;
+        letter-spacing: -0.02em;
+        color: var(--coral);
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 100;
+      }
+
+      /* The dek says what Cinema is. Capped at 720 px so EN and PT both fall
+         into two balanced lines and the layout matches. */
+      .dek {
+        max-width: 720px;
+        margin-top: var(--space-24);
+        font-size: 34px;
+        font-weight: 400;
+        line-height: 1.25;
+        text-wrap: balance;
+        color: var(--cream-dek);
+      }
+
+      /* The picture: the projector lens, its beam and the audience, in a
+         fixed band. */
+      #picture {
+        position: relative;
+        height: var(--picture-height);
+        margin-top: var(--space-24);
+      }
+      #art {
+        position: absolute;
+        inset: 0;
+        transform: scale(var(--art-scale));
+        transform-origin: 0 50%;
+      }
+      #art > * {
+        position: absolute;
+        top: 50%;
+      }
+      #visual {
+        left: calc(-1 * var(--gutter));
+        width: 1080px;
+        height: 320px;
+        margin-top: -160px;
+        overflow: visible;
+      }
+
+      /* ── Why: three numbered reasons. The numeral sits on the title's
+         baseline; the support line hangs under the title. ── */
+      .perks {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-32);
+      }
+      .perks li {
+        display: grid;
+        grid-template-columns: var(--space-48) 1fr;
+        column-gap: var(--space-24);
+        align-items: first baseline;
+      }
+      .perks .num {
+        font-family: "Fraunces", serif;
+        font-style: italic;
+        font-size: 48px;
+        font-weight: 360;
+        /* A short line box, so the numeral sits on the title's baseline
+           without making the row taller than the title and support lines. */
+        line-height: 0.8;
+        color: var(--coral);
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 100;
+      }
+      .perks .title,
+      .perks .support {
+        display: block;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+      .perks .title {
+        font-size: 38px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--cream);
+      }
+      .perks .support {
+        margin-top: 4px;
+        font-size: 32px;
+        font-weight: 400;
+        color: var(--cream-support);
+      }
+
+      /* ── Act: the pill points down at Instagram's reply box ── */
+      .cta {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 108px;
+        padding: 0 var(--space-96);
+        border-radius: 999px;
+        background: var(--coral);
+        color: var(--plum);
+        font-size: 40px;
+        font-weight: 680;
+        letter-spacing: -0.015em;
+        white-space: nowrap;
+      }
+      .cta svg {
+        position: absolute;
+        right: var(--space-32);
+        top: 50%;
+        width: 40px;
+        height: 40px;
+        margin-top: -20px;
+        fill: none;
+        stroke: var(--plum);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .hint {
+        margin-top: var(--space-24);
+        font-size: 28px;
+        line-height: 1.25;
+        text-align: center;
+        color: var(--cream-hint);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="layout">
+        <div class="hook">
+          <p class="eyebrow" id="eyebrow"></p>
+          <h1 class="headline" id="headline"></h1>
+          <p class="dek" id="dek"></p>
+          <div id="picture">
+            <div id="art">
+              <div class="halo" id="halo-dot"></div>
+              <div class="halo" id="halo-beam"></div>
+              <svg id="visual" viewBox="0 0 1080 320" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+        <ol class="perks" id="perks"></ol>
+        <div class="act">
+          <p class="cta" id="cta"></p>
+          <p class="hint" id="hint"></p>
+        </div>
+      </div>
+
+      <div id="grain"></div>
+    </div>
+
+    <script>
+      const COPY = {
+        en: {
+          eyebrowBrand: "QueerPulse Cinema",
+          eyebrowCall: "Open call",
+          headline: ["We’re looking", "for queer", "<em>filmmakers</em>"],
+          dek: "Cinema is the film streaming platform inside QueerPulse",
+          perks: [
+            ["An all-queer audience", "Queer from the first row to the last"],
+            [
+              "Community finds community",
+              "Your people find your film, with no ads or algorithm",
+            ],
+            [
+              "You don’t need the big screen to be seen",
+              "Your film stays yours, withdraw it any time",
+            ],
+          ],
+          cta: "Let’s talk about your film",
+          hint: "Send us a message and tell us what you’re working on",
+        },
+        pt: {
+          eyebrowBrand: "QueerPulse Cinema",
+          eyebrowCall: "Chamada aberta",
+          headline: ["Procuramos", "<em>cineastas</em>", "queer"],
+          dek: "O Cinema é a plataforma de streaming de filmes dentro do QueerPulse",
+          perks: [
+            ["Um público todo queer", "Queer da primeira à última fila"],
+            [
+              "A comunidade encontra a comunidade",
+              "A tua gente encontra-te, sem anúncios nem algoritmo",
+            ],
+            [
+              "Não precisas do grande ecrã para te verem",
+              "O teu filme continua teu, retira-o quando quiseres",
+            ],
+          ],
+          cta: "Vamos falar do teu filme",
+          hint: "Manda-nos uma mensagem e conta-nos em que estás a trabalhar",
+        },
+      };
+      // A down arrow, 40 x 40, stroked: it points at the reply box.
+      const ARROW_DOWN =
+        '<svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="7" x2="20" y2="33"/><polyline points="9 22 20 33 31 22"/></svg>';
+
+      const lang =
+        new URLSearchParams(location.search).get("lang") === "pt"
+          ? "pt"
+          : "en";
+      const copy = COPY[lang];
+      document.documentElement.lang = lang === "pt" ? "pt-PT" : "en";
+      const $ = (selector) => document.querySelector(selector);
+
+      $("#eyebrow").innerHTML =
+        `<b>${copy.eyebrowBrand}</b><span class="dot"></span>${copy.eyebrowCall}`;
+      $("#headline").innerHTML = copy.headline
+        .map((line) => `<span>${line}</span>`)
+        .join("");
+      $("#dek").textContent = copy.dek;
+      $("#perks").innerHTML = copy.perks
+        .map(
+          ([title, support], index) =>
+            `<li><span class="num">${index + 1}</span><span><span class="title">${title}</span><span class="support">${support}</span></span></li>`,
+        )
+        .join("");
+      $("#cta").innerHTML = `<span>${copy.cta}</span>${ARROW_DOWN}`;
+      $("#hint").textContent = copy.hint;
+
+      // Seeded generator (the flyer's), so the grain is the same each run.
+      function rng(seed) {
+        return () => {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          let value = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          value =
+            (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+          return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const NS = "http://www.w3.org/2000/svg";
+      const svgEl = (tag, attrs, parent) => {
+        const node = document.createElementNS(NS, tag);
+        for (const key in attrs) node.setAttribute(key, attrs[key]);
+        parent.appendChild(node);
+        return node;
+      };
+
+      /* ── The pulse dot, from brandMark.geometry.json at 6x ── */
+      const MARK = {
+        viewBox: 64,
+        centre: 32,
+        core: { r: 10 },
+        innerRing: { r: 15, strokeWidth: 1.75, opacity: 0.55 },
+        outerArc: {
+          strokeWidth: 1.5,
+          opacity: 0.28,
+          path: "M48.55 19.07 A21 21 0 1 1 34.92 11.21",
+        },
+      };
+      const MARK_SCALE = 6;
+      // The outer ring's left edge (206 - 21 x 6 = 80) sits on the gutter,
+      // which is the art's scale origin, so it stays on the text column at
+      // any --art-scale.
+      const DOT = { x: 206, y: 160 };
+      const visual = $("#visual");
+      const markSize = MARK.viewBox * MARK_SCALE;
+      const mark = svgEl(
+        "svg",
+        {
+          x: DOT.x - markSize / 2,
+          y: DOT.y - markSize / 2,
+          width: markSize,
+          height: markSize,
+          viewBox: `0 0 ${MARK.viewBox} ${MARK.viewBox}`,
+          overflow: "visible",
+        },
+        visual,
+      );
+
+      /* ── The picture draws in its own units (the 1080 x 320 viewBox),
+         scaled by --art-scale from the ring's left edge. ── */
+      // The lens's cream heat, laid over the mark once the mark is drawn.
+      let lensGlow = null;
+
+      const BRAND = {
+        plumDeep: "#1f1229",
+        coral: "#e8775a",
+        cream: "#f7f3ee",
+      };
+      const rootStyle = getComputedStyle(document.documentElement);
+      const artScale =
+        parseFloat(rootStyle.getPropertyValue("--art-scale")) || 1;
+      const gutter = parseFloat(rootStyle.getPropertyValue("--gutter")) || 80;
+      // The canvas's right edge in the picture's units, plus a bleed, so
+      // anything that runs off the edge does so at any --art-scale.
+      const CANVAS_RIGHT = gutter + (1080 - gutter + 24) / artScale;
+      const defs = svgEl("defs", {}, visual);
+      let defCount = 0;
+      const nextId = (prefix) => `${prefix}-${++defCount}`;
+      const gradient = (kind, attrs, stops) => {
+        const id = nextId(kind === "linearGradient" ? "lg" : "rg");
+        const node = svgEl(kind, { id, ...attrs }, defs);
+        for (const [offset, color, opacity = 1] of stops)
+          svgEl(
+            "stop",
+            { offset, "stop-color": color, "stop-opacity": opacity },
+            node,
+          );
+        return `url(#${id})`;
+      };
+      const blurFilter = (deviation) => {
+        const id = nextId("blur");
+        const filter = svgEl(
+          "filter",
+          { id, x: "-50%", y: "-50%", width: "200%", height: "200%" },
+          defs,
+        );
+        svgEl("feGaussianBlur", { stdDeviation: deviation }, filter);
+        return `url(#${id})`;
+      };
+
+      /* ── The picture: the pulse dot is the projector lens. A beam fans out
+         from it over rows of heads and shoulders, every one different,
+         each caught by a little coral light where the beam passes. ── */
+      // One person seen from behind, at their own origin: the foot of the
+      // shoulders sits on y 0 and the head is about 90 units up.
+      function drawPerson(parent, { x, y, scale, hair, headShift = 0 }) {
+        const person = svgEl(
+          "g",
+          { transform: `translate(${x} ${y}) scale(${scale})` },
+          parent,
+        );
+        const headX = headShift;
+        const headY = -66 + Math.abs(headShift) * 0.4;
+        svgEl(
+          "path",
+          { d: "M-46 0 C -46 -26, -32 -39, -13 -41 L 13 -41 C 32 -39, 46 -26, 46 0 Z" },
+          person,
+        );
+        svgEl(
+          "path",
+          { d: `M-8 -36 L ${headX - 8} ${headY + 10} L ${headX + 8} ${headY + 10} L 8 -36 Z` },
+          person,
+        );
+        svgEl("ellipse", { cx: headX, cy: headY, rx: 17, ry: 21 }, person);
+        const top = headY - 21;
+        switch (hair) {
+          case "bun":
+            svgEl("circle", { cx: headX + 2, cy: top - 6, r: 10 }, person);
+            break;
+          case "curls":
+            for (const [dx, dy, r] of [
+              [-17, 8, 8],
+              [-13, -2, 9],
+              [-5, -6, 9],
+              [5, -7, 9],
+              [14, -2, 9],
+              [18, 8, 8],
+              [-19, 18, 7],
+              [20, 18, 7],
+            ])
+              svgEl("circle", { cx: headX + dx, cy: top + dy + 4, r }, person);
+            break;
+          case "mohawk":
+            svgEl(
+              "rect",
+              { x: headX - 4.5, y: top - 18, width: 9, height: 30, rx: 4.5 },
+              person,
+            );
+            break;
+          case "cap":
+            svgEl(
+              "path",
+              { d: `M${headX - 19} ${top + 18} C ${headX - 20} ${top - 4}, ${headX + 20} ${top - 4}, ${headX + 19} ${top + 18} Z` },
+              person,
+            );
+            svgEl(
+              "rect",
+              { x: headX + 10, y: top + 13, width: 22, height: 5, rx: 2.5 },
+              person,
+            );
+            svgEl("circle", { cx: headX, cy: top - 1, r: 2.6 }, person);
+            break;
+          case "long":
+            svgEl(
+              "path",
+              { d: `M${headX - 20} ${headY - 2} C ${headX - 22} ${top - 6}, ${headX + 22} ${top - 6}, ${headX + 20} ${headY - 2} L ${headX + 24} -30 C ${headX + 10} -25, ${headX - 10} -25, ${headX - 24} -30 Z` },
+              person,
+            );
+            break;
+          case "afro":
+            svgEl("circle", { cx: headX, cy: headY - 6, r: 29 }, person);
+            break;
+          case "ponytail":
+            svgEl(
+              "rect",
+              { x: headX - 5, y: headY - 4, width: 10, height: 34, rx: 5 },
+              person,
+            );
+            break;
+          default:
+            for (const side of [-1, 1])
+              svgEl(
+                "ellipse",
+                { cx: headX + side * 17, cy: headY + 2, rx: 3.5, ry: 6 },
+                person,
+              );
+        }
+      }
+      // The back row, then the front row, left to right. The couple in the
+      // front row leans together by shifting their heads; both stay upright.
+      const AUDIENCE_BACK = [
+        { x: 462, hair: "short" },
+        { x: 571, hair: "curls" },
+        { x: 690, hair: "long" },
+        { x: 801, hair: "ponytail" },
+        { x: 918, hair: "short" },
+        { x: 1030, hair: "bun" },
+        { x: 1150, hair: "afro" },
+        { x: 1262, hair: "short" },
+        { x: 1381, hair: "long" },
+        { x: 1494, hair: "cap" },
+        { x: 1612, hair: "curls" },
+      ];
+      const AUDIENCE_FRONT = [
+        { x: 404, hair: "long" },
+        { x: 524, hair: "bun" },
+        { x: 640, hair: "cap" },
+        { x: 762, hair: "short", headShift: 9 },
+        { x: 852, hair: "long", headShift: -11 },
+        { x: 978, hair: "curls" },
+        { x: 1097, hair: "mohawk" },
+        { x: 1212, hair: "short" },
+        { x: 1334, hair: "afro" },
+        { x: 1452, hair: "bun" },
+        { x: 1571, hair: "ponytail" },
+      ];
+      function drawAudienceArt() {
+        const random = rng(77);
+        const apex = { x: DOT.x + 18, y: DOT.y - 4 };
+        const beamEdge = { top: 20, bottom: 242 };
+        const beamPoints = `${apex.x},${apex.y - 12} ${CANVAS_RIGHT},${beamEdge.top} ${CANVAS_RIGHT},${beamEdge.bottom} ${apex.x},${apex.y + 12}`;
+        const beamInk = gradient(
+          "linearGradient",
+          { gradientUnits: "userSpaceOnUse", x1: apex.x, y1: 0, x2: CANVAS_RIGHT, y2: 0 },
+          [
+            [0, BRAND.cream, 0.34],
+            [0.3, BRAND.cream, 0.13],
+            [1, BRAND.cream, 0.04],
+          ],
+        );
+        svgEl(
+          "polygon",
+          { points: beamPoints, fill: beamInk, filter: blurFilter(5) },
+          visual,
+        );
+        // A warmer core inside the beam, off centre, as a lamp throws it.
+        svgEl(
+          "polygon",
+          {
+            points: `${apex.x},${apex.y - 5} ${CANVAS_RIGHT},${beamEdge.top + 58} ${CANVAS_RIGHT},${beamEdge.top + 150} ${apex.x},${apex.y + 5}`,
+            fill: gradient(
+              "linearGradient",
+              { gradientUnits: "userSpaceOnUse", x1: apex.x, y1: 0, x2: CANVAS_RIGHT, y2: 0 },
+              [
+                [0, BRAND.coral, 0.3],
+                [0.5, BRAND.coral, 0.08],
+                [1, BRAND.coral, 0],
+              ],
+            ),
+            filter: blurFilter(8),
+          },
+          visual,
+        );
+        // Dust motes caught in the beam, thicker near the lens.
+        const motes = svgEl("g", { fill: BRAND.cream }, visual);
+        for (let mote = 0; mote < 70; mote++) {
+          const along = Math.pow(random(), 1.6);
+          const x = apex.x + 30 + along * (CANVAS_RIGHT - apex.x - 30);
+          const topY = apex.y - 12 + (beamEdge.top - apex.y + 12) * (x - apex.x) / (CANVAS_RIGHT - apex.x);
+          const bottomY = apex.y + 12 + (beamEdge.bottom - apex.y - 12) * (x - apex.x) / (CANVAS_RIGHT - apex.x);
+          svgEl(
+            "circle",
+            {
+              cx: x,
+              cy: topY + 6 + random() * (bottomY - topY - 12),
+              r: 0.7 + random() * random() * 1.8,
+              opacity: (0.25 + random() * 0.5) * (1 - along * 0.6),
+            },
+            motes,
+          );
+        }
+
+        // The audience, fading out below the picture band.
+        const fadeOut = svgEl(
+          "mask",
+          { id: "audience-fade", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: CANVAS_RIGHT + 40, height: 360 },
+          defs,
+        );
+        svgEl(
+          "rect",
+          {
+            width: CANVAS_RIGHT + 40,
+            height: 360,
+            fill: gradient(
+              "linearGradient",
+              { gradientUnits: "userSpaceOnUse", x1: 0, y1: 262, x2: 0, y2: 304 },
+              [
+                [0, "#fff"],
+                [1, "#000"],
+              ],
+            ),
+          },
+          fadeOut,
+        );
+        const audience = svgEl("g", { mask: "url(#audience-fade)" }, visual);
+        const rows = [
+          { people: AUDIENCE_BACK, y: 286, scale: 0.92, fill: "#26172f" },
+          { people: AUDIENCE_FRONT, y: 326, scale: 1.24, fill: BRAND.plumDeep },
+        ];
+        // The rim light: each row's top edge in coral, kept to where the
+        // beam reaches.
+        const reachId = nextId("beam-reach");
+        const reach = svgEl(
+          "mask",
+          { id: reachId, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: CANVAS_RIGHT + 40, height: 360 },
+          defs,
+        );
+        svgEl(
+          "polygon",
+          {
+            points: `${apex.x + 60},${apex.y - 10} ${CANVAS_RIGHT},${beamEdge.top} ${CANVAS_RIGHT},${beamEdge.bottom + 34} ${apex.x + 60},${apex.y + 30}`,
+            fill: "#fff",
+            filter: blurFilter(14),
+          },
+          reach,
+        );
+        for (const row of rows) {
+          const rowId = nextId("audience-row");
+          const rowGroup = svgEl("g", { id: rowId }, defs);
+          for (const person of row.people)
+            drawPerson(rowGroup, {
+              ...person,
+              x: person.x + (random() - 0.5) * 10,
+              y: row.y + (random() - 0.5) * 4,
+              scale: row.scale * (0.94 + random() * 0.1),
+            });
+          const lit = svgEl("g", { mask: `url(#${reachId})` }, audience);
+          svgEl(
+            "use",
+            { href: `#${rowId}`, fill: BRAND.coral, transform: "translate(0 -3)", opacity: 0.95 },
+            lit,
+          );
+          svgEl("use", { href: `#${rowId}`, fill: row.fill }, audience);
+        }
+        // The lens: a little cream heat in the dot's core, laid over the
+        // mark once it is drawn.
+        lensGlow = svgEl(
+          "circle",
+          {
+            cx: DOT.x,
+            cy: DOT.y,
+            r: 30,
+            fill: gradient("radialGradient", {}, [
+              [0, BRAND.cream, 0.85],
+              [0.5, BRAND.cream, 0.25],
+              [1, BRAND.cream, 0],
+            ]),
+          },
+          visual,
+        );
+      }
+
+      drawAudienceArt();
+
+      // The mark, the projector's lens, drawn exactly over the beam's start.
+      svgEl(
+        "circle",
+        {
+          cx: MARK.centre,
+          cy: MARK.centre,
+          r: MARK.innerRing.r,
+          fill: "none",
+          stroke: "#e8775a",
+          "stroke-width": MARK.innerRing.strokeWidth,
+          "stroke-opacity": MARK.innerRing.opacity,
+        },
+        mark,
+      );
+      svgEl(
+        "path",
+        {
+          d: MARK.outerArc.path,
+          fill: "none",
+          stroke: "#e8775a",
+          "stroke-width": MARK.outerArc.strokeWidth,
+          "stroke-opacity": MARK.outerArc.opacity,
+          "stroke-linecap": "round",
+        },
+        mark,
+      );
+      svgEl(
+        "circle",
+        {
+          cx: MARK.centre,
+          cy: MARK.centre,
+          r: MARK.core.r,
+          fill: "#e8775a",
+        },
+        mark,
+      );
+      visual.appendChild(mark);
+      if (lensGlow) visual.appendChild(lensGlow);
+
+      /* ── Grain: one 256px tile of seeded grey noise, repeated ── */
+      {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 256;
+        const context = canvas.getContext("2d"),
+          image = context.createImageData(256, 256),
+          noise = rng(2026);
+        for (let i = 0; i < image.data.length; i += 4) {
+          const value = noise() * 255;
+          image.data[i] = image.data[i + 1] = image.data[i + 2] = value;
+          image.data[i + 3] = 255;
+        }
+        context.putImageData(image, 0, 0);
+        $("#grain").style.backgroundImage = `url(${canvas.toDataURL()})`;
+      }
+    </script>
+  </body>
+</html>

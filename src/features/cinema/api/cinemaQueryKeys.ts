@@ -60,3 +60,17 @@ export function retryUnlessNotFound(
 export function demoNotFound(code: string): ApiError {
   return new ApiError(404, code, { statusCode: 404, code, message: code });
 }
+
+/**
+ * `meta` for a Cinema read whose failure the page names inline
+ * (CinemaQueryState, the submit call banner, the terms step). The global
+ * query toast would repeat that cause on top of the panel, so it stays quiet;
+ * the cache handler still reports an unexpected failure first.
+ */
+export const INLINE_ERROR_READ_META = { silentError: true } as const;
+
+/** The same, for a read whose key holds a slug, handle or typed search text. */
+export const INLINE_ERROR_PRIVATE_READ_META = {
+  silentError: true,
+  isPrivateQueryKey: true,
+} as const;

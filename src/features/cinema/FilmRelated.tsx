@@ -51,7 +51,7 @@ export function FilmRelated(props: {
               <div className={styles.rfEb}>{film.eyebrow}</div>
               <div className={styles.rfTitle}>
                 {film.title.pre}
-                {film.title.em && <em>{film.title.em}</em>}
+                {film.title.em}
                 {film.title.post}
               </div>
               <div className={styles.rfMeta}>{film.meta}</div>

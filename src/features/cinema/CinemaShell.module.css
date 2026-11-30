@@ -3,25 +3,34 @@
   /* Permanently-dark island: base text must use the non-flipping light cream
      channels (var(--cream) flips to near-black in dark mode). */
   color: rgba(var(--cream-rgb), 0.92);
+  /* Native controls (scrollbars, date inputs, selects) render dark too. */
+  color-scheme: dark;
   min-height: 100svh;
-  /* Height of the floating header pill; the phone menu sheet sits under it. */
+  /* Height of the floating header pill; the menu sheet sits under it. */
   --cinema-nav-h: calc(var(--tap-min) + 20px);
+  /* The pill's top edge: clear of the notch / Dynamic Island in standalone. */
+  --cinema-nav-top: max(18px, env(safe-area-inset-top));
+  /* Everything a page has to start below to sit clear of the pill. Add a
+     section gap on top of it. */
+  --cinema-nav-clearance: calc(var(--cinema-nav-top) + var(--cinema-nav-h));
 }
 
+/* ── Floating nav pill ── */
 .nav {
   position: fixed;
   /* Move the whole floating pill down to clear the notch/Dynamic Island in
      standalone (padding alone left the pill's top edge under the inset). */
-  top: max(18px, env(safe-area-inset-top));
+  top: var(--cinema-nav-top);
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-nav);
-  width: calc(100% - 40px);
-  max-width: 1180px;
+  /* Same side margin as the page gutter, so the pill lines up with content. */
+  width: calc(100% - 2 * var(--wrap-px));
+  max-width: var(--maxw-nav);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
   padding: 10px 12px 10px 22px;
   background: rgba(var(--plum-rgb), 0.6);
   backdrop-filter: var(--blur-nav);
@@ -49,6 +58,12 @@
 .brand em {
   font-style: italic;
 }
+.brand:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+  border-radius: var(--radius-pill);
+}
 .brandTag {
   font-family: var(--sans);
   font-size: var(--text-10);
@@ -65,71 +80,127 @@
   background: var(--accent);
   flex: none;
 }
+
+/* The links sit in pills of their own: the current page is a filled pill
+   with a hairline edge, so it reads by shape as well as by colour. The side
+   padding eases off as the row narrows toward the compact cutover. */
 .links {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 2px;
+  min-width: 0;
 }
 .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--tap-min) - 8px);
+  padding: 0 clamp(8px, 1vw, 14px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
   font-size: var(--text-13-5);
   font-weight: 500;
-  color: rgba(var(--cream-rgb), 0.66);
-  transition: color var(--dur-base) var(--ease);
+  color: rgba(var(--cream-rgb), 0.72);
+  transition:
+    color var(--dur-base) var(--ease),
+    background-color var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease);
 }
 .linkActive {
   color: rgba(var(--cream-rgb), 1);
+  background: rgba(var(--cream-rgb), 0.1);
+  border-color: rgba(var(--cream-rgb), 0.16);
 }
 @media (hover: hover) {
   .link:hover {
     color: rgba(var(--cream-rgb), 1);
+    background: rgba(var(--cream-rgb), 0.06);
+  }
+  .linkActive:hover {
+    background: rgba(var(--cream-rgb), 0.12);
   }
 }
+.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
 .right {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+/* ── Page stage for a whole-page state ──
+   CinemaQueryState marks its load error, not-found and access panels with
+   `data-cinema-query-stage`. Straight under <main> (no page header above it)
+   the panel starts below the pill, takes the wrap width and sits in a
+   viewport-tall band, so it reads as a composed screen. Inside a page
+   section it stays in that section's flow and none of this applies. */
+.main > [data-cinema-query-stage] {
+  /* Width, gutters and centring come from .queryStage in
+     live/cinemaLive.module.css; here only what the pill asks for. */
+  min-height: 88svh;
+  padding-top: calc(var(--cinema-nav-clearance) + var(--section-y-48));
+}
+/* The quiet "showing what we had" notice keeps the page under it, which
+   brings its own top spacing, so the notice only clears the pill. */
+.main > [data-cinema-query-stage="notice"] {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+/* ── Footer ── */
 .footer {
-  border-top: 1px solid rgba(var(--cream-rgb), 0.14);
-  padding: var(--section-y-56) 0 var(--section-y-48);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.12);
+  padding: var(--section-y-56) 0 var(--gap-lg);
 }
 .footGrid {
-  display: flex;
-  justify-content: space-between;
-  gap: 40px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--gap-lg) 64px;
 }
 .footBrand {
-  max-width: 300px;
+  max-width: 34ch;
 }
 .footBrand .brand {
+  display: inline-flex;
   color: rgba(var(--cream-rgb), 1);
 }
 .footBrand p {
   font-size: var(--text-13-5);
-  color: rgba(var(--cream-rgb), 0.5);
-  margin-top: 16px;
+  color: rgba(var(--cream-rgb), 0.62);
+  margin-top: 12px;
   line-height: 1.6;
 }
 .footCols {
-  display: flex;
-  gap: 64px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--gap-lg) clamp(32px, 5vw, 72px);
+}
+.footCol {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
 }
 .footCol h4 {
   font-size: var(--text-12);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 16px;
+  margin: 0 0 8px;
   font-weight: 600;
 }
 .footCol a {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   font-size: var(--text-14);
-  color: rgba(var(--cream-rgb), 0.66);
-  margin-bottom: 11px;
+  color: rgba(var(--cream-rgb), 0.72);
+  border-radius: var(--radius-tag);
   transition: color var(--dur-base) var(--ease);
 }
 @media (hover: hover) {
@@ -137,45 +208,54 @@
     color: rgba(var(--cream-rgb), 1);
   }
 }
+.footCol a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
 .footBase {
-  margin-top: 48px;
-  padding-top: 24px;
+  margin-top: 40px;
+  padding-top: 20px;
   border-top: 1px solid rgba(var(--cream-rgb), 0.1);
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   flex-wrap: wrap;
   font-size: var(--text-13);
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.6);
 }
 
+/* ── Compact menu (toggle, dimmed page, sheet) ──
+   The menu renders before the pill in the DOM and shares its layer, so the
+   pill paints over the dimmed page and stays crisp while the sheet is open. */
 .menuToggle {
   display: none;
 }
 .menuScrim {
   position: fixed;
   inset: 0;
-  z-index: var(--z-sticky);
+  z-index: var(--z-nav);
+  background: rgba(var(--plum-rgb), 0.62);
 }
 .menuSheet {
   position: fixed;
-  z-index: var(--z-sticky);
-  left: 20px;
-  right: 20px;
-  top: calc(max(18px, env(safe-area-inset-top)) + var(--cinema-nav-h) + 8px);
-  max-width: 1180px;
-  margin: 0 auto;
+  z-index: var(--z-nav);
+  top: calc(var(--cinema-nav-clearance) + 8px);
+  /* Right-aligned under the toggle; full gutter width on a phone. */
+  right: max(var(--wrap-px), calc((100% - var(--maxw-nav)) / 2));
+  width: min(calc(100% - 2 * var(--wrap-px)), 380px);
+  transform-origin: top right;
 }
 .menuPanel {
   max-height: calc(
-    100dvh - max(18px, env(safe-area-inset-top)) - var(--cinema-nav-h) - 8px -
+    100dvh - var(--cinema-nav-clearance) - 8px -
       max(18px, env(safe-area-inset-bottom))
   );
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  padding: 8px 8px max(12px, env(safe-area-inset-bottom));
   background: var(--plum);
-  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   border-radius: var(--radius-24);
   box-shadow: var(--shadow-nav);
   outline: none;
@@ -184,10 +264,13 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  gap: 2px;
 }
 .menuLink {
   display: flex;
   align-items: center;
+  gap: 12px;
   min-height: var(--tap-min);
   padding: 0 14px;
   border-radius: var(--radius-14);
@@ -196,9 +279,24 @@
   color: rgba(var(--cream-rgb), 0.78);
   touch-action: manipulation;
 }
+/* Same marker as the pill: a filled row, plus the brand's coral dot. */
 .menuLinkActive {
   color: rgba(var(--cream-rgb), 1);
-  background: rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.1);
+}
+.menuLinkActive::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (hover: hover) {
+  .menuLink:hover {
+    color: rgba(var(--cream-rgb), 1);
+    background: rgba(var(--cream-rgb), 0.06);
+  }
 }
 .menuLink:focus-visible {
   outline: var(--focus-ring);
@@ -209,12 +307,14 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 8px;
+  padding: 12px 6px 0;
   border-top: 1px solid rgba(var(--cream-rgb), 0.12);
 }
 
-@media (--mobile) {
+/* Live: the links fold into the menu below --nav-compact (the JS twin is
+   LIVE_NAV_COMPACT_MAX_PX in cinemaShell.data.ts). */
+@media (--nav-compact) {
   .links,
   .right {
     display: none;
@@ -227,3 +327,47 @@
     display: block;
   }
 }
+/* Demo: the price button needs more room, so it folds sooner (the JS twin
+   is DEMO_NAV_COMPACT_MAX_PX). */
+@media (max-width: 1239px) {
+  .navDemo .links,
+  .navDemo .right {
+    display: none;
+  }
+  .navDemo {
+    min-height: var(--cinema-nav-h);
+    padding-right: 8px;
+  }
+  .navDemo .menuToggle {
+    display: block;
+  }
+}
+
+@media (--compact) {
+  .footGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footCols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .footCol a {
+    min-height: var(--tap-min);
+  }
+  .footCol h4 {
+    margin-bottom: 4px;
+  }
+}
+@media (--sm) {
+  .footer {
+    padding-top: var(--section-y-48);
+  }
+  .footCols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-lg) 20px;
+  }
+  .footBase {
+    margin-top: var(--gap-lg);
+    flex-direction: column;
+  }
+}
+

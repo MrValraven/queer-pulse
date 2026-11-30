@@ -1,45 +1,25 @@
 /* ===========================================================
-   Made Here (Shorts) — QueerPulse Cinema community catalogue
+   Made Here (Shorts): QueerPulse Cinema community catalogue
    Ported from the design bundle (qp-shorts.css + inline <style>).
    =========================================================== */
 
-/* ── Header ── */
+/* ── Header ──
+   The two glows are sized in percent of the header itself, so each one has
+   fully faded before the section's bottom edge at any width: no clipped orb
+   and no hard seam where the header meets the shelves. */
 .header {
-  padding: var(--section-y-128) 0 var(--section-y-64);
-  background: var(--plum);
+  padding: var(--section-y-128) 0 var(--section-y-56);
+  background:
+    radial-gradient(
+      42% 78% at 92% 0%,
+      rgba(var(--accent-rgb), 0.2),
+      transparent
+    ),
+    radial-gradient(34% 46% at 0% 46%, rgba(var(--jade-rgb), 0.1), transparent),
+    var(--plum);
   color: rgba(var(--cream-rgb), 1);
   position: relative;
   overflow: hidden;
-}
-.header::before {
-  content: "";
-  position: absolute;
-  top: -10%;
-  right: -8%;
-  width: 540px;
-  height: 540px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50%,
-    rgba(var(--accent-rgb), 0.22),
-    transparent 62%
-  );
-  pointer-events: none;
-}
-.header::after {
-  content: "";
-  position: absolute;
-  bottom: -20%;
-  left: -10%;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50%,
-    rgba(var(--jade-rgb), 0.16),
-    transparent 64%
-  );
-  pointer-events: none;
 }
 .shInner {
   position: relative;
@@ -49,12 +29,15 @@
   gap: 56px;
   align-items: end;
 }
+.shInnerSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
 .shEb {
   font-size: var(--text-11-5);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--accent);
   margin-bottom: 16px;
   display: flex;
   align-items: center;
@@ -104,12 +87,12 @@
   padding: 20px 22px;
 }
 .shStat .k {
-  font-size: var(--text-10-5);
+  font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(var(--cream-rgb), 0.5);
-  margin-bottom: 8px;
+  color: rgba(var(--cream-rgb), 0.72);
+  margin-bottom: 10px;
 }
 .shStat .v {
   font-family: var(--serif);
@@ -124,8 +107,8 @@
   color: var(--accent);
 }
 .shStat .note {
-  font-size: var(--text-12);
-  color: rgba(var(--cream-rgb), 0.5);
+  font-size: var(--text-12-5);
+  color: rgba(var(--cream-rgb), 0.7);
   margin-top: 6px;
   font-family: var(--serif);
   font-style: italic;
@@ -136,12 +119,28 @@
     gap: 28px;
   }
 }
+@media (--md) {
+  .header {
+    padding-bottom: var(--section-y-48);
+  }
+  .shStats {
+    gap: 10px;
+  }
+  .shStat {
+    padding: 14px 16px;
+    border-radius: var(--radius-14);
+  }
+  .shStat .v {
+    font-size: var(--text-32);
+  }
+}
 
-/* ── Body ── */
+/* ── Body ──
+   The page stays on the shell's plum: no full-bleed ground of its own, so the
+   shelves read as one surface with the header above. */
 .body {
-  padding: var(--section-y-64) 0 var(--section-y-104);
-  background: var(--cream);
-  color: var(--ink);
+  padding: 0 0 var(--section-y-104);
+  color: rgba(var(--cream-rgb), 0.92);
 }
 
 /* ── Curator's letter ── */
@@ -150,22 +149,13 @@
   grid-template-columns: auto 1fr;
   gap: 22px;
   align-items: start;
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.05);
   border: 1px solid rgba(var(--line-rgb), 0.12);
   border-radius: var(--radius-18);
   padding: 24px 28px;
-  margin-bottom: 26px;
+  margin: var(--gap-lg) 0 26px;
   position: relative;
   overflow: hidden;
-}
-.curatorNote::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--accent);
 }
 .cnAv {
   width: 3.059em; /* 52 / 17 */
@@ -186,7 +176,7 @@
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--jade-ink);
   margin-bottom: 9px;
 }
 .cnBody {
@@ -241,7 +231,7 @@
   box-shadow: var(--ring-jade);
 }
 .accessNote strong {
-  color: var(--jade);
+  color: var(--jade-ink);
   font-style: normal;
   font-family: var(--sans);
   font-weight: 600;
@@ -252,7 +242,7 @@
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: 0;
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.05);
   border: 1px solid rgba(var(--line-rgb), 0.12);
   border-radius: var(--radius-22);
   overflow: hidden;
@@ -288,7 +278,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--jade-ink);
   margin-bottom: 14px;
   display: flex;
   align-items: center;
@@ -336,7 +326,7 @@
 }
 .spMaker .grant {
   font-size: var(--text-12);
-  color: var(--jade);
+  color: var(--jade-ink);
   margin-top: 2px;
 }
 .spGoal {
@@ -364,7 +354,7 @@
 .spGoalBar {
   height: 8px;
   border-radius: var(--radius-pill);
-  background: rgba(var(--plum-rgb), 0.09);
+  background: rgba(var(--cream-rgb), 0.1);
   overflow: hidden;
 }
 .spGoalBar i {
@@ -437,7 +427,7 @@
   margin-top: 5px;
 }
 .spNudge a {
-  color: var(--jade);
+  color: var(--jade-ink);
   font-weight: 600;
 }
 .shareBtn {
@@ -470,29 +460,47 @@
 }
 
 /* ── Shared section divider ── */
-/* Shorts section divider — the local per-shelf overrides layered onto the
-   shared <SectionHead>: the 2px rule, the tighter 24px title, and the muted
-   ink-40 link that matches the light "Made Here" surface. */
+/* Shorts section divider: the local per-shelf overrides layered onto the
+   shared <SectionHead>. A hairline under each head and a generous gap above it
+   carry the rhythm, since every shelf sits on the same plum. */
 .shortsSectionHead {
   align-items: baseline;
-  margin: 40px 0 24px;
+  margin: var(--section-y-56) 0 var(--gap-grid);
   padding-bottom: 14px;
-  border-bottom: 2px solid var(--line-strong);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.14);
 }
 .shortsSectionHead h2 {
-  font-size: var(--text-24);
+  font-size: var(--text-28);
 }
 .shortsSectionHead p {
-  font-size: var(--text-13-5);
-  color: var(--ink-40);
+  font-size: var(--text-14);
+  color: var(--ink-60);
 }
 .shortsSectionHead a {
-  font-size: var(--text-13);
-  color: var(--ink-40);
+  position: relative;
+  font-size: var(--text-13-5);
+  font-weight: 600;
+  color: rgba(var(--cream-rgb), 0.78);
+}
+/* The shelf link keeps its small type; an invisible layer stretches its hit
+   area to the 44px tap floor. */
+.shortsSectionHead a::after {
+  content: "";
+  position: absolute;
+  inset-block: calc((100% - var(--tap-min)) / 2);
+  inset-inline: 0;
 }
 @media (hover: hover) {
   .shortsSectionHead a:hover {
-    color: var(--text-strong);
+    color: var(--accent);
+  }
+}
+@media (--md) {
+  .shortsSectionHead {
+    margin-top: var(--section-y-48);
+  }
+  .shortsSectionHead h2 {
+    font-size: var(--text-24);
   }
 }
 
@@ -500,7 +508,7 @@
 .shortsGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 22px;
+  gap: var(--gap-lg) var(--gap-grid);
   margin-bottom: 48px;
 }
 @media (max-width: 1100px) {
@@ -511,42 +519,122 @@
 @media (--lg) {
   .shortsGrid {
     grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (--xs) {
-  .shortsGrid {
-    grid-template-columns: 1fr;
+    gap: var(--gap-grid) var(--gap-sm);
   }
 }
 
-/* ── Short card ── */
+/* ── Shelf rail ──
+   A curated shelf scrolls sideways: four and a bit cards on a laptop so the
+   next one peeks in, two and a bit on a phone. On phones the rail runs to the
+   screen edges and snaps card by card. */
+.shelfRail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * var(--gap-grid)) / 4.35);
+  gap: var(--gap-grid);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding: 6px 0 var(--gap-sm);
+  margin-bottom: var(--gap-sm);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--cream-rgb), 0.22) transparent;
+}
+.shelfRail > * {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (max-width: 1100px) {
+  .shelfRail {
+    grid-auto-columns: calc((100% - 2 * var(--gap-grid)) / 3.3);
+  }
+}
+@media (--lg) {
+  .shelfRail {
+    grid-auto-columns: 44%;
+    gap: var(--gap-sm);
+    margin-inline: calc(-1 * var(--wrap-px));
+    padding-inline: var(--wrap-px);
+    scroll-padding-inline: var(--wrap-px);
+    scrollbar-width: none;
+  }
+  .shelfRail::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Short card ──
+   The same catalogue entry as the Browse film card: poster with a duration
+   plate and a bookmark, then a coral eyebrow, the serif title and a quiet
+   sans meta line. */
 .shortCard {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
   position: relative;
+  border-radius: var(--radius-14);
+}
+.shortCard:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .scPoster {
   aspect-ratio: 3 / 4;
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-14);
   overflow: hidden;
   background: var(--plum);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   position: relative;
+  margin-bottom: 6px;
   transition:
     transform 0.35s var(--ease),
-    box-shadow 0.35s var(--ease);
+    box-shadow 0.35s var(--ease),
+    border-color 0.25s;
 }
 @media (hover: hover) {
   .shortCard:hover .scPoster {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-lift);
+    border-color: rgba(var(--cream-rgb), 0.22);
   }
+  .shortCard:hover .scTitle {
+    color: var(--accent-soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scPoster {
+    transition: none;
+  }
+  .shortCard:hover .scPoster {
+    transform: none;
+  }
+}
+/* Live card: the runtime sits top left, uppercase on a near-opaque plum plate,
+   the Browse duration badge, so it reads over any poster. */
+.scDuration {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 7px 9px;
+  border-radius: var(--radius-7);
+  background: rgba(var(--plum-rgb), 0.88);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  color: rgba(var(--cream-rgb), 1);
+  white-space: nowrap;
 }
 .scRuntime {
   position: absolute;
   bottom: 10px;
   right: 10px;
-  /* Near-black wash (not --plum-rgb): legibility badge over a poster still,
+  /* Near-black wash: legibility badge over a poster still,
      kept deliberately darker than the brand plum. See report re DES-08. */
   background: rgba(10, 6, 20, 0.72);
   color: rgba(var(--cream-rgb), 0.9);
@@ -589,72 +677,82 @@
   border-radius: var(--radius-5);
   backdrop-filter: var(--blur-sm);
 }
+/* The watchlist bookmark: the Browse save disc on a plum plate. */
 .scSave {
   position: absolute;
-  top: 9px;
-  right: 9px;
-  /* Local in-component layering over the poster (a badge, not app chrome):
+  top: 8px;
+  right: 8px;
+  /* Local in-component layering over the poster (a badge inside the card):
      kept within the bare 0-3 range, above the sibling caption badge. */
   z-index: 3;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: none;
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
   cursor: pointer;
-  background: rgba(10, 6, 20, 0.5);
-  backdrop-filter: var(--blur-sm);
+  background: rgba(var(--plum-rgb), 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
+  color: rgba(var(--cream-rgb), 1);
   transition:
-    transform 0.2s var(--ease),
-    background 0.2s;
+    background 0.18s var(--ease),
+    color 0.18s var(--ease);
+}
+/* The visible disc stays small; the hit area reaches the 44px tap floor. */
+.scSave::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--tap-min) - 36px) / -2);
+  border-radius: 50%;
+}
+.scSave:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .scSave svg {
   width: 15px;
   height: 15px;
-  stroke: rgba(var(--cream-rgb), 1);
   fill: none;
-  transition:
-    fill 0.2s,
-    stroke 0.2s;
 }
 @media (hover: hover) {
   .scSave:hover {
-    transform: scale(1.12);
-    background: rgba(10, 6, 20, 0.7);
+    background: rgba(var(--plum-rgb), 1);
+    color: var(--accent-soft);
   }
 }
-.scSave.saved svg {
-  fill: var(--accent);
-  stroke: var(--accent);
-}
 .scSave.saved {
-  background: rgba(10, 6, 20, 0.62);
+  color: var(--accent-soft);
+}
+.scSave.saved svg {
+  fill: currentColor;
 }
 .scEb {
-  font-size: var(--text-10);
+  font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--accent);
 }
 .scTitle {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: var(--text-16-5);
-  color: var(--text-strong);
-  line-height: 1.18;
+  font-size: var(--text-18);
+  color: rgba(var(--cream-rgb), 1);
+  line-height: 1.16;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  transition: color 0.2s var(--ease);
 }
 .scTitle em {
   font-style: italic;
 }
 .scMaker {
-  font-size: var(--text-12);
-  color: var(--ink-40);
-  font-family: var(--serif);
-  font-style: italic;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: rgba(var(--cream-rgb), 0.72);
 }
 .scGrantInline {
   display: inline-block;
@@ -676,9 +774,9 @@
   gap: 5px;
 }
 .mood {
-  font-size: var(--text-10);
-  color: var(--ink-60);
-  background: rgba(var(--plum-rgb), 0.05);
+  font-size: var(--text-11);
+  color: rgba(var(--cream-rgb), 0.78);
+  background: rgba(var(--cream-rgb), 0.08);
   border-radius: var(--radius-6);
   padding: 3px 8px;
   font-weight: 500;
@@ -817,8 +915,7 @@
 .rail {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 22px;
-  margin-bottom: 48px;
+  gap: var(--gap-grid);
 }
 @media (max-width: 1100px) {
   .rail {
@@ -827,18 +924,39 @@
 }
 @media (--lg) {
   .rail {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 72%;
+    gap: var(--gap-sm);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--wrap-px));
+    padding: 12px var(--wrap-px);
+    scroll-padding-inline: var(--wrap-px);
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    scroll-snap-align: start;
   }
 }
-@media (--xs) {
-  .rail {
-    grid-template-columns: 1fr;
-  }
-}
+/* The card carries a little padding (cancelled by a matching negative margin)
+   so the keyboard ring sits clear of the poster and the text under it. */
 .cwCard {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 6px;
+  margin: -6px;
+  border-radius: var(--radius-16);
+}
+.cwCard:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .cwPoster {
   aspect-ratio: 16 / 10;
@@ -880,12 +998,13 @@
     transform: scale(1.1);
   }
 }
+/* The disc is light in both themes, so the glyph is painted plum on it. */
 .cwPlay svg {
   width: 16px;
   height: 16px;
   margin-left: 2px;
   fill: var(--plum);
-  color: var(--text-strong);
+  stroke: var(--plum);
 }
 .cwBar {
   position: absolute;
@@ -912,10 +1031,8 @@
   font-style: italic;
 }
 .cwLeft {
-  font-size: var(--text-12);
-  color: var(--ink-40);
-  font-family: var(--serif);
-  font-style: italic;
+  font-size: var(--text-13);
+  color: rgba(var(--cream-rgb), 0.72);
 }
 
 /* ── Curated programmes ── */
@@ -1029,31 +1146,52 @@
 .progShare svg {
   width: 14px;
   height: 14px;
-  stroke: var(--cream);
+  stroke: rgba(var(--cream-rgb), 1);
 }
 
 /* ── Meet the makers ── */
 .makersRow {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 16px;
-  margin-bottom: 48px;
+  gap: var(--gap-sm);
+}
+.makersRow > * {
+  min-width: 0;
 }
 @media (--wide) {
   .makersRow {
     grid-template-columns: repeat(3, 1fr);
   }
 }
-@media (--sm) {
+@media (--lg) {
   .makersRow {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 40%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--wrap-px));
+    padding: 6px var(--wrap-px) 0;
+    scroll-padding-inline: var(--wrap-px);
+    scrollbar-width: none;
+  }
+  .makersRow::-webkit-scrollbar {
+    display: none;
+  }
+  .makersRow > * {
+    scroll-snap-align: start;
   }
 }
 .makerCard {
-  background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  background: rgba(var(--cream-rgb), 0.05);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: var(--radius-16);
-  padding: 22px 18px;
+  padding: 22px 16px 20px;
   text-align: center;
   transition:
     transform 0.3s var(--ease),
@@ -1071,15 +1209,15 @@
   color: var(--text-strong);
 }
 .mkRole {
-  font-size: var(--text-11-5);
-  color: var(--ink-40);
+  font-size: var(--text-12-5);
+  color: rgba(var(--cream-rgb), 0.7);
   font-family: var(--serif);
   font-style: italic;
   margin-top: 3px;
 }
 .mkStat {
-  font-size: var(--text-11);
-  color: var(--jade);
+  font-size: var(--text-12);
+  color: var(--jade-ink);
   font-weight: 600;
   margin-top: 9px;
 }
@@ -1103,7 +1241,7 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.05);
   border: 1.5px solid rgba(var(--line-rgb), 0.14);
   border-radius: var(--radius-pill);
   padding: 11px 18px;
@@ -1151,7 +1289,7 @@
   font-size: var(--text-13-5);
   color: var(--text-strong);
   font-weight: 600;
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.05);
   border: 1.5px solid rgba(var(--line-rgb), 0.14);
   border-radius: var(--radius-pill);
   padding: 10px 36px 10px 16px;
@@ -1165,6 +1303,14 @@
 }
 .selWrap select:hover {
   border-color: var(--line-strong);
+}
+@media (--md) {
+  .selWrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+  }
 }
 .btnSurprise {
   display: inline-flex;
@@ -1224,7 +1370,7 @@
 .fgSep {
   width: 1px;
   align-self: stretch;
-  background: rgba(var(--plum-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.14);
   margin: 2px 4px;
 }
 .fChip {
@@ -1235,7 +1381,7 @@
   border: 1.5px solid rgba(var(--line-rgb), 0.14);
   cursor: pointer;
   transition: all 0.18s;
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.05);
   white-space: nowrap;
   user-select: none;
 }
@@ -1246,13 +1392,13 @@
   }
 }
 .fChip.on {
-  background: var(--plum);
+  background: rgba(var(--accent-rgb), 0.18);
   color: rgba(var(--cream-rgb), 1);
-  border-color: var(--line-strong);
+  border-color: var(--accent);
 }
 .fChip.jade.on {
-  background: var(--jade);
-  border-color: var(--jade);
+  background: rgba(var(--jade-rgb), 0.22);
+  border-color: var(--jade-ink);
 }
 .fChip.all.on {
   background: var(--accent);
@@ -1293,7 +1439,7 @@
   font-size: var(--text-12);
   font-weight: 600;
   color: var(--text-strong);
-  background: rgba(var(--plum-rgb), 0.06);
+  background: rgba(var(--cream-rgb), 0.08);
   border: none;
   border-radius: var(--radius-pill);
   padding: 5px 8px 5px 12px;
@@ -1301,7 +1447,7 @@
   transition: background 0.18s;
 }
 .actPill:hover {
-  background: rgba(var(--plum-rgb), 0.11);
+  background: rgba(var(--cream-rgb), 0.12);
 }
 .actPill svg {
   width: 11px;
@@ -1363,7 +1509,7 @@
 .wpCal {
   display: flex;
   flex-direction: column;
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.05);
   border: 1px solid rgba(var(--line-rgb), 0.12);
   border-radius: var(--radius-20);
   overflow: hidden;
@@ -1382,7 +1528,7 @@
   border-bottom: none;
 }
 .wpCalRow:hover {
-  background: rgba(var(--plum-rgb), 0.02);
+  background: rgba(var(--cream-rgb), 0.03);
 }
 .wpCalRow.next {
   background: rgba(var(--jade-rgb), 0.05);
@@ -1412,7 +1558,7 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--jade-ink);
 }
 .wcDm small {
   display: block;
@@ -1453,7 +1599,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--jade-ink);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1467,7 +1613,7 @@
 
 /* ── Community voting ── */
 .voteCard {
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.05);
   border: 1px solid rgba(var(--line-rgb), 0.12);
   border-radius: var(--radius-20);
   padding: 30px 34px;
@@ -1516,7 +1662,7 @@
   transition:
     border-color 0.2s,
     transform 0.2s;
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.05);
   text-align: left;
   font-family: var(--sans);
   width: 100%;
@@ -1578,7 +1724,7 @@
   opacity: 1;
 }
 .voCta {
-  color: var(--jade);
+  color: var(--jade-ink);
   font-weight: 600;
 }
 .voteOpt.voted .voCta {
@@ -1629,7 +1775,7 @@
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--jade-ink);
   margin-bottom: 12px;
 }
 .trNums {

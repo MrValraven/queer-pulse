@@ -2,7 +2,6 @@ import { FiFilm } from "react-icons/fi";
 import { routes } from "../../../../app/routeMap";
 import {
   Button,
-  EmptyState,
   SkeletonBlock,
   SkeletonLine,
 } from "../../../../shared/components/ui";
@@ -12,25 +11,23 @@ import { OpenCallsStrip } from "../../CinemaClosing";
 import { cinemaFilmPath, cinemaFilmWatchPath } from "../../cinemaPaths";
 import { toCoverView } from "../../api/cinema.adapters";
 import type { CinemaHome } from "../../api/cinema.types";
-import { useHubLabels, weekLabelOf } from "./hubLabels";
+import { useHubLabels } from "./hubLabels";
 import styles from "../../CinemaPage.module.css";
 import liveStyles from "../cinemaLive.module.css";
+import screenStyles from "./LiveHubScreen.module.css";
 
 /** The cover film, linking to its watch page and its film page. */
 export function LiveHubCover({ home }: { home: CinemaHome }) {
   const labels = useHubLabels();
-  const { t, fmt } = labels;
+  const { t } = labels;
   if (home.cover === null) return null;
   const { slug } = home.cover.title;
-  const weekLabel = weekLabelOf(home.week, t, fmt);
 
+  // The week label already sits in the masthead right above the cover.
   return (
     <CinemaCover
       view={toCoverView(home.cover, labels)}
-      marks={[
-        t("cinema:cover.nowShowing"),
-        ...(weekLabel === null ? [] : [weekLabel]),
-      ]}
+      marks={[t("cinema:cover.nowShowing")]}
       actions={
         <>
           <Button size="lg" to={cinemaFilmWatchPath(slug)}>
@@ -45,23 +42,67 @@ export function LiveHubCover({ home }: { home: CinemaHome }) {
   );
 }
 
+/** A softly lit, empty cinema screen with one way on: the catalogue by
+ *  default, or the action the caller passes. */
+export function LiveHubScreen({
+  title,
+  body,
+  actionLabel,
+  actionTo = routes.cinemaBrowse,
+  isCompact = false,
+  isLast = false,
+}: {
+  title: string;
+  body: string;
+  /** The button label; defaults to "Browse all films". */
+  actionLabel?: string;
+  /** Where the button leads; defaults to the catalogue. */
+  actionTo?: string;
+  /** The shorter frame used in the cover's place above other rails. */
+  isCompact?: boolean;
+  /** Adds the closing space when nothing follows the screen. */
+  isLast?: boolean;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <section
+      className={[screenStyles.stage, isLast && screenStyles.stageEnd]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <div className="wrap">
+        <div
+          className={[screenStyles.screen, isCompact && screenStyles.compact]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          <span className={screenStyles.icon} aria-hidden>
+            <FiFilm />
+          </span>
+          <h2 className={screenStyles.title}>{title}</h2>
+          <p className={screenStyles.body}>{body}</p>
+          <div className={screenStyles.action}>
+            <Button size="lg" to={actionTo}>
+              {actionLabel ?? t("cinema:live.hub.outro.cta")}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Shown in the cover's place while no cover film is set. */
 export function LiveHubNoProgramme() {
   const { t } = useTranslation();
 
   return (
-    <div className={styles.sec}>
-      <EmptyState
-        icon={<FiFilm />}
-        headingLevel={2}
-        title={t("cinema:live.hub.noProgramme.title")}
-        description={t("cinema:live.hub.noProgramme.body")}
-        action={{
-          label: t("cinema:live.hub.outro.cta"),
-          to: routes.cinemaBrowse,
-        }}
-      />
-    </div>
+    <LiveHubScreen
+      isCompact
+      title={t("cinema:live.hub.noProgramme.title")}
+      body={t("cinema:live.hub.noProgramme.body")}
+    />
   );
 }
 
@@ -81,22 +122,33 @@ const SKELETON_FILM_COUNT = 4;
 /** Stands in for the mast and the programme row while the hub loads. */
 export function LiveHubSkeleton() {
   return (
-    <section className={styles.body} aria-hidden>
-      <div className="wrap">
-        <SkeletonLine width="40%" height={44} />
-        <div className={styles.prog}>
-          {Array.from({ length: SKELETON_FILM_COUNT }).map((_, index) => (
-            <div key={index} className={styles.film}>
-              <div className={styles.poster}>
-                <SkeletonBlock className={liveStyles.skeletonPoster} />
-              </div>
-              <SkeletonLine width="45%" height={11} />
-              <SkeletonLine width="80%" height={18} />
-              <SkeletonLine width="65%" height={12} />
-            </div>
-          ))}
+    <div aria-hidden>
+      <section className={styles.mast}>
+        <div className="wrap">
+          <div className={screenStyles.skeletonMast}>
+            <SkeletonLine width="18%" height={11} />
+            <SkeletonLine width="62%" height={72} />
+            <SkeletonLine width="48%" height={14} />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <section className={styles.body}>
+        <div className="wrap">
+          <SkeletonLine width="32%" height={32} />
+          <div className={`${styles.prog} ${screenStyles.skeletonRow}`}>
+            {Array.from({ length: SKELETON_FILM_COUNT }).map((_, index) => (
+              <div key={index} className={styles.film}>
+                <div className={styles.poster}>
+                  <SkeletonBlock className={liveStyles.skeletonPoster} />
+                </div>
+                <SkeletonLine width="45%" height={11} />
+                <SkeletonLine width="80%" height={18} />
+                <SkeletonLine width="65%" height={12} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

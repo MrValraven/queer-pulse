@@ -64,7 +64,7 @@ export function WatchParties({ notify }: { notify: (m: string) => void }) {
                 )}
                 <div className={styles.wcTitle}>
                   {w.titlePre}
-                  <em>{w.titleEm}</em>
+                  {w.titleEm}
                   {w.titlePost}
                 </div>
                 <div className={styles.wcSub}>{w.sub}</div>
@@ -154,7 +154,7 @@ export function CommunityVote({ notify }: { notify: (m: string) => void }) {
               />
               <span className={styles.voTitle}>
                 {o.titlePre}
-                <em>{o.titleEm}</em>
+                {o.titleEm}
               </span>
               <span className={styles.voDesc}>{o.desc}</span>
               <span className={styles.voFoot}>
@@ -192,9 +192,7 @@ export function Transparency() {
         <div className={styles.trNums}>
           {transparencyNums.map((n) => (
             <div key={n.k} className={styles.trNum}>
-              <div className={styles.v}>
-                <em>{n.v}</em>
-              </div>
+              <div className={styles.v}>{n.v}</div>
               <div className={styles.k}>{n.k}</div>
             </div>
           ))}

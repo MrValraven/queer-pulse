@@ -31,10 +31,10 @@ export function FilmmakerDemoActions({
         <FiCornerDownRight aria-hidden />
         {t("cinema:filmmaker.hero.tipCta", { name })}
       </Button>
-      <Button variant="ghost" to={routes.studioCalls}>
+      <Button variant="ghost-dark" to={routes.studioCalls}>
         {t("cinema:filmmaker.hero.requestScreeningCta")}
       </Button>
-      <Button variant="ghost" to={routes.members}>
+      <Button variant="ghost-dark" to={routes.members}>
         {t("cinema:filmmaker.hero.connectCta")}
       </Button>
     </>
@@ -72,22 +72,9 @@ export function FilmmakerHero({ filmmaker, actions }: FilmmakerHeroProps) {
               </div>
             )}
           </div>
-
-          {filmmaker.stats && filmmaker.stats.length > 0 && (
-            <div className={styles.statStrip}>
-              {filmmaker.stats.map((s) => (
-                <div key={s.k} className={styles.stat}>
-                  <div className={styles.k}>{s.k}</div>
-                  <div className={styles.v}>{s.v}</div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {actions && <div className={styles.actions}>{actions}</div>}
         </div>
 
-        <div>
+        <div className={styles.textCol}>
           <div className={styles.kicker}>
             {filmmaker.kicker.map((k, i) => (
               <span key={k.label} className={styles.kickerGroup}>
@@ -98,10 +85,7 @@ export function FilmmakerHero({ filmmaker, actions }: FilmmakerHeroProps) {
               </span>
             ))}
           </div>
-          <h1 className={styles.name}>
-            {filmmaker.namePre}
-            <em>{filmmaker.nameEm}</em>
-          </h1>
+          <h1 className={styles.name}>{fullName}</h1>
           {filmmaker.pronouns && (
             <div className={styles.pron}>{filmmaker.pronouns}</div>
           )}
@@ -126,10 +110,21 @@ export function FilmmakerHero({ filmmaker, actions }: FilmmakerHeroProps) {
               )}
             </div>
           )}
-          {filmmaker.links.length > 0 && (
-            <div className={styles.links}>
+          {filmmaker.stats && filmmaker.stats.length > 0 && (
+            <div className={styles.statStrip}>
+              {filmmaker.stats.map((s) => (
+                <div key={s.k} className={styles.stat}>
+                  <div className={styles.k}>{s.k}</div>
+                  <div className={styles.v}>{s.v}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {(actions || filmmaker.links.length > 0) && (
+            <div className={styles.actions}>
+              {actions}
               {filmmaker.links.map((l) => (
-                <Button key={l.label} variant="ghost" to={l.to}>
+                <Button key={l.label} variant="ghost-dark" to={l.to}>
                   {l.label}
                 </Button>
               ))}

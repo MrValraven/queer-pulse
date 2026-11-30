@@ -55,12 +55,10 @@ export function LiveOpenCallsHow() {
             components={{ em: <em /> }}
           />
         </h2>
-        <div className={`${sharedStyles.howSteps} ${styles.howStepsThree}`}>
+        <div className={sharedStyles.howSteps}>
           {HOW_STEP_NUMBERS.map((stepNumber, index) => (
             <div key={stepNumber} className={sharedStyles.hwStep}>
-              <div className={sharedStyles.hwNum}>
-                <em>{stepNumber}</em>
-              </div>
+              <div className={sharedStyles.hwNum}>{stepNumber}</div>
               <div className={sharedStyles.hwTitle}>
                 {t(`cinema:live.openCalls.how.step${index + 1}.title`)}
               </div>

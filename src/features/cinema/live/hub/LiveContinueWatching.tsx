@@ -25,7 +25,7 @@ export function LiveContinueWatching({
     <div>
       <SectionHead
         dark
-        className={pageStyles.cinemaSectionHead}
+        className={`${pageStyles.cinemaSectionHead} ${styles.head}`}
         title={
           <Translation
             i18nKey="cinema:shorts.shelf.continueWatching.title"
@@ -40,7 +40,12 @@ export function LiveContinueWatching({
         {items.map((item) => (
           <Link key={item.key} to={item.to} className={styles.card}>
             <div className={styles.poster}>
-              <PosterSlot tint={item.tint} src={item.image} radius={12} />
+              <PosterSlot
+                tint={item.tint}
+                src={item.image}
+                radius={12}
+                isGlyphHidden
+              />
               <div className={styles.play}>
                 <span>
                   <FiPlay aria-hidden />

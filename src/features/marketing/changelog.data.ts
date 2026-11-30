@@ -63,6 +63,32 @@ export const CHANGELOG_DATA: ChangelogYear[] = [
     year: "2026",
     entries: [
       {
+        id: "cinema-reads-well-everywhere",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("cinema-reads-well-everywhere"),
+        tag: {
+          labelKey: "marketing:changelog.tag.cinema",
+          to: routes.cinema,
+        },
+      },
+      {
+        id: "cinema-open-call-story",
+        category: "feature",
+        date: "30 Nov 2026",
+        ...entryKeys("cinema-open-call-story"),
+      },
+      {
+        id: "feed-posts-in-plain-type",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("feed-posts-in-plain-type"),
+        tag: {
+          labelKey: "marketing:changelog.tag.feed",
+          to: routes.feed,
+        },
+      },
+      {
         id: "ask-to-join",
         category: "improvement",
         date: "30 Nov 2026",

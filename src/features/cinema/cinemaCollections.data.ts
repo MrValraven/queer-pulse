@@ -116,7 +116,7 @@ export const collections: Collection[] = [
     titlePre: "Iberian queer cinema, ",
     titleEm: "1974–now",
     titlePost: "",
-    desc: "From the carnation revolution to Almodóvar to TikTok-native shorts from Porto. A 24-film arc through Portuguese and Spanish queer image-making, starting before Year Zero.",
+    desc: "From the carnation revolution to Almodóvar to TikTok-native shorts from Porto. An arc through Portuguese and Spanish queer image-making, starting before Year Zero.",
     curator: "João Ribeiro & Sofía Castro",
     curatorInitials: "JR",
     curatorRole: "lead curators",

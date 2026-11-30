@@ -73,7 +73,7 @@ export function CollectionsHeader({
           <div className={styles.quote}>
             <div className={styles.quoteText}>
               {quote.pre}
-              <em>{quote.em}</em>
+              {quote.em}
               {quote.post}
             </div>
             <div className={styles.quoteAttr}>{quote.attr}</div>
@@ -143,7 +143,7 @@ export function CollectionCard({ c }: { c: Collection }) {
       </div>
       <div className={styles.cardFooter}>
         <span>{c.footLeft}</span>
-        <em>{c.footRight}</em>
+        <span>{c.footRight}</span>
       </div>
     </Link>
   );
@@ -160,7 +160,7 @@ export function ProposeCollection() {
         <div className={styles.proposeEb}>{eyebrow}</div>
         <h2 className={styles.proposeTitle}>
           {titlePre}
-          <em>{titleEm}</em>
+          {titleEm}
           {titlePost}
         </h2>
         <p className={styles.proposeBody}>{body}</p>
@@ -183,7 +183,7 @@ export function ProposeCollection() {
             <span className={styles.stepNum}>{i + 1}</span>
             <span>
               {step.pre}
-              {step.em && <em>{step.em}</em>}
+              {step.em}
               {step.post}
             </span>
           </div>

@@ -9046,6 +9046,9 @@ export const admin: Catalog = {
   "marketingVideos.merchCard.download.backPng": "Descarregar PNG das costas",
   "marketingVideos.merchCard.download.backPdf": "Descarregar PDF das costas",
   "marketingVideos.merchCard.download.backSvg": "Descarregar SVG das costas",
+  "marketingVideos.flyers.cinema-open-call.title": "Convocatória do Cinema",
+  "marketingVideos.flyers.cinema-open-call.summary":
+    "Uma story de Instagram a convidar cineastas queer a mostrar os seus filmes no QueerPulse Cinema, em inglês e português.",
   "marketingVideos.flyers.studio-open-call.title": "Convocatória do Studio",
   "marketingVideos.flyers.studio-open-call.summary":
     "Uma story de Instagram a convidar artistas e DJs queer de Lisboa a juntar a sua música ao QueerPulse Studio, em inglês e português.",

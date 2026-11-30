@@ -50,9 +50,7 @@ export function FilmHeroPoster() {
           {t("cinema:film.tipjar.heading")}
         </div>
         {/* eslint-disable local/no-literal-string -- this film's filmmaker's own name; content per the scope rule */}
-        <div className={styles.tipjarName}>
-          Maria <em>Vasconcelos</em>
-        </div>
+        <div className={styles.tipjarName}>Maria Vasconcelos</div>
         {/* eslint-enable local/no-literal-string */}
         <div className={styles.tipjarSub}>
           {t("cinema:film.tipjar.note", { name: FILMMAKER_NAME })}

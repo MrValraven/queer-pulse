@@ -20,7 +20,12 @@ import {
   type CinemaBrowseQuery,
 } from "./cinemaBrowseQuery";
 import { demoFacets, demoTitlesPage } from "./cinemaDemo.data";
-import { cinemaQueryKeys, retryUnlessNotFound } from "./cinemaQueryKeys";
+import {
+  INLINE_ERROR_PRIVATE_READ_META,
+  INLINE_ERROR_READ_META,
+  cinemaQueryKeys,
+  retryUnlessNotFound,
+} from "./cinemaQueryKeys";
 
 const FACETS_STALE_MS = 5 * 60 * 1000;
 
@@ -70,8 +75,8 @@ export function useCinemaTitlesInfinite(
     placeholderData: keepPreviousData,
     retry: retryUnlessNotFound,
     meta: hasPrivateFilter(normalizedQuery)
-      ? { isPrivateQueryKey: true }
-      : undefined,
+      ? INLINE_ERROR_PRIVATE_READ_META
+      : INLINE_ERROR_READ_META,
   });
 }
 

@@ -3,7 +3,7 @@
   padding: var(--section-y-144) 0 var(--section-y-88);
   position: relative;
   overflow: hidden;
-  border-bottom: 2px solid rgba(var(--cream-rgb), 0.16);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.12);
 }
 .hero::before {
   content: "";
@@ -36,7 +36,7 @@
   pointer-events: none;
 }
 .heroInner {
-  max-width: 860px;
+  max-width: 900px;
   position: relative;
   z-index: 2;
 }
@@ -45,7 +45,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(var(--cream-rgb), 0.55);
+  color: var(--accent);
   margin-bottom: 20px;
 }
 .heroTitle {
@@ -88,7 +88,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.7);
   padding-top: 8px;
   line-height: 1.4;
 }
@@ -117,14 +117,25 @@
   color: rgba(var(--cream-rgb), 1);
 }
 
-/* ── Principles ── */
+/* ── Principles ──
+   An editorial numbered list: the heading holds the left column (and stays
+   in view on wide screens) while the points run down the right, each one a
+   row under a hairline. This is the Cinema's one numbered-step treatment
+   (a coral upright serif numeral beside each row), shared with Membership's
+   "how access works" and Open calls' "how a call works". */
 .principles {
-  padding: var(--section-y-88) 0;
+  padding: var(--section-y-96) 0;
   border-bottom: 1px solid rgba(var(--cream-rgb), 0.12);
 }
+.prLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: var(--section-y-64);
+  align-items: start;
+}
 .prHead {
-  text-align: center;
-  margin-bottom: 56px;
+  position: sticky;
+  top: calc(var(--cinema-nav-h, 64px) + 48px);
 }
 .prHead h2 {
   font-family: var(--serif);
@@ -132,58 +143,51 @@
   font-size: var(--text-display);
   color: rgba(var(--cream-rgb), 1);
   letter-spacing: -0.022em;
+  line-height: 1.04;
 }
 .prHead h2 em {
   font-style: italic;
   color: var(--accent);
 }
-.prGrid {
+.prList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.prRow {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
-}
-.prCard {
-  background: rgba(var(--cream-rgb), 0.04);
-  border: 1px solid rgba(var(--cream-rgb), 0.12);
-  border-radius: var(--radius-20);
-  padding: 30px 32px;
-  transition:
-    transform 0.35s var(--ease),
-    border-color 0.35s var(--ease),
-    background 0.35s var(--ease);
-}
-@media (hover: hover) {
-  .prCard:hover {
-    transform: translateY(-3px);
-    border-color: rgba(var(--cream-rgb), 0.24);
-    background: rgba(var(--cream-rgb), 0.06);
-  }
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--gap-grid);
+  align-items: baseline;
+  padding: 28px 0 30px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.12);
 }
 .prNum {
   font-family: var(--serif);
   font-weight: 300;
-  font-size: var(--text-54);
-  color: rgba(var(--cream-rgb), 0.16);
+  font-size: var(--text-40);
+  color: var(--accent);
   letter-spacing: -0.02em;
   line-height: 1;
-  margin-bottom: 14px;
 }
 .prTitle {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: var(--text-22);
+  font-size: var(--text-24);
   color: rgba(var(--cream-rgb), 1);
   letter-spacing: -0.012em;
-  margin-bottom: 12px;
+  line-height: 1.2;
+  margin-bottom: 10px;
 }
 .prTitle em {
   font-style: italic;
   color: var(--accent);
 }
 .prBody {
-  font-size: var(--text-14);
-  color: rgba(var(--cream-rgb), 0.62);
+  font-size: var(--text-15);
+  color: rgba(var(--cream-rgb), 0.74);
   line-height: 1.7;
+  max-width: 58ch;
 }
 .prBody em {
   font-style: italic;
@@ -242,7 +246,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.7);
   margin-bottom: 16px;
 }
 .svvLabel {
@@ -287,7 +291,7 @@
 }
 .svvK {
   font-size: var(--text-11);
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.7);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 700;
@@ -295,7 +299,7 @@
 }
 .svvNote {
   font-size: var(--text-12-5);
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.68);
   margin-top: 16px;
   font-family: var(--serif);
   font-style: italic;
@@ -376,7 +380,7 @@
 }
 .avJade {
   background: rgba(var(--jade-rgb), 0.2);
-  color: var(--jade);
+  color: var(--jade-ink);
 }
 .avPlum {
   background: rgba(var(--cream-rgb), 0.1);
@@ -393,7 +397,7 @@
 }
 .ccRole {
   font-size: var(--text-12-5);
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.7);
   font-family: var(--serif);
   font-style: italic;
   margin-top: 2px;
@@ -476,7 +480,6 @@
 
 /* ── Responsive ── */
 @media (--compact) {
-  .prGrid,
   .councilGrid {
     grid-template-columns: 1fr 1fr;
   }
@@ -485,14 +488,52 @@
     grid-template-columns: 1fr;
     gap: 40px;
   }
+  .prLayout {
+    grid-template-columns: 1fr;
+    gap: var(--gap-lg);
+  }
+  .prHead {
+    position: static;
+  }
 }
 @media (--lg) {
   .deedInner {
     grid-template-columns: 1fr;
     gap: 18px;
   }
-  .prGrid {
-    grid-template-columns: 1fr;
+}
+@media (--md) {
+  .hero {
+    padding: var(--section-y-120) 0 var(--section-y-56);
+  }
+  .heroSub {
+    font-size: var(--text-17);
+    margin-top: 20px;
+  }
+  .principles,
+  .deed,
+  .split,
+  .council,
+  .gov {
+    padding: var(--section-y-64) 0;
+  }
+  .prLayout {
+    gap: var(--gap-grid);
+  }
+  .prRow {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: var(--gap-sm);
+    padding: 22px 0 24px;
+  }
+  .prNum {
+    font-size: var(--text-30);
+  }
+  .prTitle {
+    font-size: var(--text-21);
+    margin-bottom: 8px;
+  }
+  .prBody {
+    font-size: var(--text-14-5);
   }
 }
 @media (--sm) {

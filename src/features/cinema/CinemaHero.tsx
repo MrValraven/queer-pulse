@@ -5,7 +5,6 @@ import { Button, ImageSlot } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { SplitTitle } from "./CinemaAtoms";
 import {
   DEMO_COVER_VIEW,
   DEMO_MAST_SECTION_LINKS,
@@ -55,7 +54,7 @@ export function CinemaMast({
           </div>
           <div className={styles.mastMeta}>
             {dateRangeLabel !== null && (
-              <div className={styles.issue}>{dateRangeLabel}</div>
+              <div className={styles.mastDate}>{dateRangeLabel}</div>
             )}
             <div className={styles.mastTag}>
               <Translation i18nKey={taglineKey} components={{ em: <em /> }} />
@@ -190,11 +189,9 @@ export function CinemaCover({
       <div className={styles.cvText}>
         <div className={styles.cvKicker}>{view.kicker}</div>
         <h2 className={styles.cvTitle}>
-          <SplitTitle
-            pre={view.title.pre}
-            em={view.title.em}
-            post={view.title.post}
-          />
+          {view.title.pre}
+          {view.title.em && <em>{view.title.em}</em>}
+          {view.title.post}
         </h2>
         <div className={styles.cvMetaLine}>{view.meta}</div>
         {view.curatorBody && (

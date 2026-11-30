@@ -11,11 +11,10 @@ const EMPTY_TINT_CLASS: Record<ImageSlotTint, string | undefined> = {
 };
 
 /**
- * A split display title with the coral-italic emphasis word:
- * `pre` + `<em>em</em>` + `post`. Style-agnostic - the emphasis colour comes
- * from each consumer's own `h2/h3 em` rule, so the one atom serves every cinema
- * poster/collection/watch title that follows the `titlePre/titleEm/titlePost`
- * data shape. (Promoted from the shorts-only `ShortTitle`.)
+ * A display title joined from the `titlePre/titleEm/titlePost` data shape as
+ * plain text. Card, poster, collection and watch titles render without the
+ * coral-italic emphasis, which Cinema keeps for page hero and section-head
+ * titles only. (Promoted from the shorts-only `ShortTitle`.)
  */
 export function SplitTitle({
   pre,
@@ -29,7 +28,7 @@ export function SplitTitle({
   return (
     <>
       {pre}
-      {em && <em>{em}</em>}
+      {em}
       {post}
     </>
   );
@@ -40,7 +39,9 @@ export function SplitTitle({
  * parent element owns the aspect-ratio frame and any sibling badges; this fills
  * it. Style-agnostic - pass `radius` to match each card's corner. With no image
  * it shows a tinted frame with a film glyph and no text; a surface that wants a
- * caption passes `placeholder`.
+ * caption passes `placeholder`. A card that draws its own centre mark over the
+ * slot (a play disc) passes `isGlyphHidden`, which drops the film glyph and the
+ * inner mat so only the tinted frame stays under that mark.
  */
 export function PosterSlot({
   src,
@@ -49,6 +50,7 @@ export function PosterSlot({
   radius = 12,
   placeholder,
   srcSize,
+  isGlyphHidden = false,
 }: {
   src?: string;
   tint?: ImageSlotTint;
@@ -56,11 +58,13 @@ export function PosterSlot({
   radius?: number;
   placeholder?: string;
   srcSize?: number;
+  isGlyphHidden?: boolean;
 }) {
   if (!src && placeholder === undefined) {
     const emptyClassName = [
       styles.posterEmpty,
       EMPTY_TINT_CLASS[tint ?? "default"],
+      isGlyphHidden && styles.posterEmptyBare,
     ]
       .filter(Boolean)
       .join(" ");
@@ -72,7 +76,7 @@ export function PosterSlot({
         aria-label={alt || undefined}
         aria-hidden={alt ? undefined : true}
       >
-        <FiFilm aria-hidden />
+        {!isGlyphHidden && <FiFilm aria-hidden />}
       </div>
     );
   }

@@ -47,7 +47,7 @@ export function CinemaCollectionAside({ data }: { data: CollectionDetail }) {
               <div>
                 <div className={styles.rcTitle}>
                   {rc.titlePre}
-                  {rc.titleEm && <em>{rc.titleEm}</em>}
+                  {rc.titleEm}
                   {rc.titlePost}
                 </div>
                 <div className={styles.rcBy}>{rc.by}</div>

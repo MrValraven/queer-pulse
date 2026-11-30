@@ -286,6 +286,7 @@ function LiveFilmStoryFields({ form, blockerKey }: LiveSubmitStepProps) {
           value={draft.posterKey ?? ""}
           onChange={(key) => set("posterKey", key ? key : null)}
           isPosterAware
+          buttonClassName={styles.uploadButtonHit}
         />
       </FormField>
       <FormField

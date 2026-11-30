@@ -32,14 +32,16 @@ export function AboutHero({
 
   return (
     <section className={styles.hero}>
-      <div className={`wrap ${styles.heroInner}`}>
-        <div className={styles.heroEb}>{t(eyebrowKey)}</div>
-        <h1 className={styles.heroTitle}>
-          <Translation i18nKey={titleKey} components={{ em: <em /> }} />
-        </h1>
-        <p className={styles.heroSub}>
-          <Translation i18nKey={subKey} components={{ em: <em /> }} />
-        </p>
+      <div className="wrap">
+        <div className={styles.heroInner}>
+          <div className={styles.heroEb}>{t(eyebrowKey)}</div>
+          <h1 className={styles.heroTitle}>
+            <Translation i18nKey={titleKey} components={{ em: <em /> }} />
+          </h1>
+          <p className={styles.heroSub}>
+            <Translation i18nKey={subKey} components={{ em: <em /> }} />
+          </p>
+        </div>
       </div>
     </section>
   );
@@ -84,21 +86,25 @@ export function Principles({
 
   return (
     <section className={styles.principles}>
-      <div className="wrap">
+      <div className={`wrap ${styles.prLayout}`}>
         <div className={styles.prHead}>
           <h2>
             <Translation i18nKey={titleKey} components={{ em: <em /> }} />
           </h2>
         </div>
-        <div className={styles.prGrid}>
+        <ol className={styles.prList}>
           {principles.map((p) => (
-            <div key={p.num} className={styles.prCard}>
-              <div className={styles.prNum}>{p.num}</div>
-              <div className={styles.prTitle}>{p.title}</div>
-              <div className={styles.prBody}>{p.body}</div>
-            </div>
+            <li key={p.num} className={styles.prRow}>
+              <div className={styles.prNum} aria-hidden>
+                {p.num}
+              </div>
+              <div>
+                <div className={styles.prTitle}>{p.title}</div>
+                <div className={styles.prBody}>{p.body}</div>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

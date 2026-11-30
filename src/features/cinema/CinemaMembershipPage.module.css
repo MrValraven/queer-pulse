@@ -1,6 +1,29 @@
+/* Cinema is always dark: every surface here sits on the shell's plum, raised
+   panels are a faint cream wash with a hairline. */
 .hero {
-  padding: var(--section-y-144) 0 var(--section-y-64);
-  text-align: center;
+  padding: calc(
+      max(18px, env(safe-area-inset-top)) + var(--cinema-nav-h) +
+        var(--section-y-64)
+    )
+    0 var(--section-y-56);
+  position: relative;
+  overflow: hidden;
+  /* Left-aligned like every other Cinema hero. The glow is sized in percent
+     of the hero, so it fades out before the section edge at any width. */
+  background: radial-gradient(
+    42% 78% at 92% 0%,
+    rgba(var(--accent-rgb), 0.16),
+    transparent
+  );
+}
+@media (--lg) {
+  .hero {
+    padding: calc(
+        max(18px, env(safe-area-inset-top)) + var(--cinema-nav-h) +
+          var(--gap-lg)
+      )
+      0 var(--gap-lg);
+  }
 }
 .eb {
   display: inline-flex;
@@ -8,27 +31,26 @@
   gap: 9px;
   font-size: var(--text-12);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-40);
+  color: var(--accent);
   margin-bottom: 20px;
 }
 .eb .live {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--jade);
+  background: var(--jade-ink);
   box-shadow: var(--ring-jade);
 }
 .title {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(2.375rem, 5.5vw, 4.5rem);
-  color: var(--text-strong);
+  font-size: var(--text-credits-hero);
+  color: rgba(var(--cream-rgb), 1);
   letter-spacing: -0.025em;
   line-height: 1;
   max-width: 18ch;
-  margin: 0 auto;
 }
 .title em {
   font-style: italic;
@@ -36,10 +58,16 @@
 }
 .sub {
   font-size: var(--text-17);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.8);
   line-height: 1.65;
-  max-width: 56ch;
-  margin: 24px auto 0;
+  max-width: 52ch;
+  margin-top: 22px;
+}
+@media (--lg) {
+  .sub {
+    font-size: var(--text-16);
+    margin-top: 16px;
+  }
 }
 
 .tiers {
@@ -52,8 +80,8 @@
   align-items: start;
 }
 .tier {
-  background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: var(--radius-card);
   padding: 32px 30px;
   display: flex;
@@ -62,7 +90,7 @@
   position: relative;
 }
 .featured {
-  border-color: var(--line-strong);
+  border-color: rgba(var(--accent-rgb), 0.45);
   box-shadow: var(--shadow-e4);
 }
 .tierBadge {
@@ -70,7 +98,8 @@
   top: -12px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--plum);
+  background: var(--plum-bright);
+  border: 1px solid rgba(var(--cream-rgb), 0.24);
   color: rgba(var(--cream-rgb), 1);
   font-size: var(--text-11);
   font-weight: 700;
@@ -84,13 +113,13 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
 }
 .tierName {
   font-family: var(--serif);
   font-weight: 400;
   font-size: var(--text-28);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.95);
   letter-spacing: -0.015em;
 }
 .tierName em {
@@ -107,7 +136,7 @@
   font-family: var(--serif);
   font-weight: 400;
   font-size: var(--text-40);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.95);
   letter-spacing: -0.02em;
 }
 .amount em {
@@ -115,17 +144,17 @@
 }
 .per {
   font-size: var(--text-14);
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
 }
 .tierDesc {
   font-size: var(--text-14);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.78);
   line-height: 1.6;
   margin-bottom: 16px;
 }
 .tierDesc em {
   font-style: italic;
-  color: var(--accent-ink);
+  color: var(--accent-soft);
 }
 .features {
   display: flex;
@@ -138,7 +167,7 @@
   align-items: flex-start;
   gap: 10px;
   font-size: var(--text-13-5);
-  color: var(--ink);
+  color: rgba(var(--cream-rgb), 0.9);
   line-height: 1.45;
 }
 .tf svg {
@@ -148,17 +177,17 @@
   margin-top: 2px;
 }
 .tf.yes svg {
-  color: var(--jade);
+  color: var(--jade-ink);
 }
 .tf.no {
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
 }
 .tf.no svg {
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
 }
 .tf em {
   font-style: normal;
-  color: var(--accent-ink);
+  color: var(--accent-soft);
   font-weight: 600;
 }
 .tierAction {
@@ -170,14 +199,14 @@
 }
 .tierNote {
   font-size: var(--text-12);
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
   text-align: center;
   margin-top: 10px;
 }
 
 .pays {
   padding: var(--section-y-80) 0;
-  background: var(--cream);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
 }
 .paysH {
   text-align: center;
@@ -187,7 +216,7 @@
   font-family: var(--serif);
   font-weight: 400;
   font-size: var(--text-title);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.95);
   letter-spacing: -0.02em;
 }
 .paysH h2 em {
@@ -196,7 +225,7 @@
 }
 .paysH .sub {
   font-size: var(--text-15);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.78);
   max-width: 52ch;
   margin: 12px auto 0;
   line-height: 1.6;
@@ -207,8 +236,8 @@
   gap: 18px;
 }
 .payCard {
-  background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.09);
+  background: rgba(var(--cream-rgb), 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: var(--radius-18);
   padding: 28px 26px;
 }
@@ -226,22 +255,22 @@
   height: 22px;
 }
 .pcIcon.coral {
-  background: rgba(var(--accent-rgb), 0.12);
-  color: var(--accent-ink);
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent-soft);
 }
 .pcIcon.jade {
-  background: rgba(var(--jade-rgb), 0.12);
-  color: var(--jade);
+  background: rgba(var(--jade-rgb), 0.2);
+  color: var(--jade-ink);
 }
 .pcIcon.plum {
-  background: rgba(var(--plum-rgb), 0.08);
-  color: var(--text-strong);
+  background: rgba(var(--plum-tint-rgb), 0.16);
+  color: var(--plum-tint-strong);
 }
 .pcTitle {
   font-family: var(--serif);
   font-weight: 500;
   font-size: var(--text-20);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.95);
   letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
@@ -251,7 +280,7 @@
 }
 .pcBody {
   font-size: var(--text-13-5);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.78);
   line-height: 1.6;
   margin-bottom: 16px;
 }
@@ -259,7 +288,7 @@
   font-family: var(--serif);
   font-weight: 400;
   font-size: var(--text-34);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.95);
   letter-spacing: -0.02em;
 }
 .pcNum em {
@@ -268,7 +297,7 @@
 }
 .pcNumSub {
   font-size: var(--text-12-5);
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
   margin-top: 2px;
 }
 
@@ -281,7 +310,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
   margin-bottom: 32px;
 }
 .ledgerInner {
@@ -290,22 +319,22 @@
   gap: 16px;
 }
 .ls {
-  background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.09);
+  background: rgba(var(--cream-rgb), 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: var(--radius-16);
   padding: 22px 24px;
   text-align: center;
 }
 .ls .k {
   font-size: var(--text-12-5);
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
   font-weight: 600;
 }
 .ls .v {
   font-family: var(--serif);
   font-weight: 300;
   font-size: var(--text-38);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.95);
   letter-spacing: -0.02em;
   line-height: 1;
   margin: 8px 0 4px;
@@ -315,7 +344,7 @@
 }
 .ls .note {
   font-size: var(--text-12);
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
 }
 .ledgerFoot {
   text-align: center;
@@ -324,7 +353,7 @@
 .ledgerFoot a {
   font-size: var(--text-13-5);
   font-weight: 600;
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.95);
 }
 
 @media (--compact) {
@@ -340,8 +369,144 @@
   }
 }
 
-:global([data-theme="dark"]) .tier,
-:global([data-theme="dark"]) .payCard,
-:global([data-theme="dark"]) .ls {
-  border-color: rgba(var(--cream-rgb), 0.1);
+/* ── Live: access status and how access works ── */
+.statusSection {
+  padding: 0 0 var(--section-y-64);
+}
+.accessPanel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  max-width: 760px;
+  padding: 24px 28px;
+  background: rgba(var(--cream-rgb), 0.05);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+  border-radius: var(--radius-22);
+}
+.accessIcon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(var(--jade-rgb), 0.22);
+  color: var(--jade-ink);
+}
+.accessIcon svg {
+  width: 24px;
+  height: 24px;
+}
+.accessText {
+  min-width: 0;
+}
+.accessTitle {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-26);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: rgba(var(--cream-rgb), 1);
+}
+.accessTitle em {
+  font-style: italic;
+  color: var(--accent);
+}
+.accessBody {
+  font-size: var(--text-15);
+  line-height: 1.6;
+  color: rgba(var(--cream-rgb), 0.8);
+  margin-top: 4px;
+}
+@media (--md) {
+  .statusSection {
+    padding-bottom: var(--section-y-48);
+  }
+  .accessPanel {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 14px;
+    padding: 28px 22px 22px;
+  }
+  .accessTitle {
+    font-size: var(--text-24);
+  }
+  .accessCta {
+    width: 100%;
+  }
+}
+
+.steps {
+  padding: var(--section-y-64) 0 var(--section-y-104);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
+}
+/* The Cinema's one numbered-step treatment, as on About's principles: the
+   heading holds the left column, the steps run down the right as rows under
+   hairlines, each with a coral upright serif numeral beside it. */
+.stepsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: var(--section-y-64);
+  align-items: start;
+}
+.stepsTitle {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: var(--text-display);
+  color: rgba(var(--cream-rgb), 1);
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+}
+.stepsTitle em {
+  font-style: italic;
+  color: var(--accent);
+}
+.stepList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--gap-grid);
+  align-items: baseline;
+  padding: 28px 0 30px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.12);
+}
+.stepNum {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: var(--text-40);
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.stepText {
+  font-size: var(--text-16);
+  color: rgba(var(--cream-rgb), 0.84);
+  line-height: 1.6;
+  max-width: 58ch;
+}
+@media (--compact) {
+  .stepsLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-lg);
+  }
+}
+@media (--md) {
+  .steps {
+    padding: var(--section-y-48) 0 var(--section-y-64);
+  }
+  .stepsLayout {
+    gap: var(--gap-grid);
+  }
+  .step {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: var(--gap-sm);
+    padding: 22px 0 24px;
+  }
+  .stepNum {
+    font-size: var(--text-30);
+  }
 }

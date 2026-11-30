@@ -15,7 +15,7 @@ export function CinemaSubmitPage() {
   if (demoMode) return <DemoCinemaSubmitPage />;
   return (
     <CinemaShell>
-      <div className={styles.light}>
+      <div className={styles.surface}>
         <CinemaSubmitHeader />
         <section className={styles.subBody}>
           <div className={`wrap ${styles.sbInner}`}>
@@ -33,7 +33,7 @@ function SubmitComingSoon() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   return (
-    <div style={{ gridColumn: "1 / -1" }}>
+    <div className={styles.statusFrame}>
       <SuccessPanel
         title={t("cinema:submit.comingSoon.title")}
         em={t("cinema:submit.comingSoon.em")}

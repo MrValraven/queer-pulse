@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { FiChevronRight } from "react-icons/fi";
+import { FiArrowLeft, FiChevronRight } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { CollectionDetail } from "./cinemaCollection.data";
 import styles from "./CinemaCollectionPage.module.css";
@@ -13,28 +13,32 @@ function curatorLinkForName(name: string): string | null {
   return slug ? `${routes.cinemaCurator}/${slug}` : null;
 }
 
-/** Plum collection header: breadcrumb, live tag, serif title, stats, curators. */
+/** Plum collection header: breadcrumb (a back link on phones), eyebrow, serif
+ *  title, stats, curators. */
 export function CinemaCollectionHeader({ data }: { data: CollectionDetail }) {
   const { t } = useTranslation();
   return (
     <section className={styles.header}>
       <div className={`wrap ${styles.headerInner}`}>
+        <Link to={routes.cinemaCollections} className={styles.crumbBack}>
+          <FiArrowLeft aria-hidden />
+          {t("cinema:live.collection.aside.allCollectionsCta")}
+        </Link>
         <div className={styles.crumb}>
           <Link to={routes.cinema}>{t("cinema:brand.tag")}</Link>
           <span className={styles.sep} aria-hidden>
             <FiChevronRight />
           </span>
-          <Link to={routes.cinemaBrowse}>{t("cinema:nav.collections")}</Link>
+          <Link to={routes.cinemaCollections}>
+            {t("cinema:nav.collections")}
+          </Link>
           <span className={styles.sep} aria-hidden>
             <FiChevronRight />
           </span>
           <span className={styles.cur}>{data.crumbTitle}</span>
         </div>
 
-        <div className={styles.tag}>
-          <span className={styles.live} aria-hidden />
-          {data.tagLine}
-        </div>
+        <div className={styles.tag}>{data.tagLine}</div>
 
         <h1 className={styles.title}>
           {data.titlePre}

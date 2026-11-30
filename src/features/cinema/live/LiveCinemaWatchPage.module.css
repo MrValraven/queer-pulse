@@ -1,9 +1,21 @@
 /* The live watch page: the player on the locked-dark ground, then the film's
    title, with the start failure panel folding in between. */
+/* The frame narrows on a short, wide screen so the whole 16:9 stage fits
+   under the nav with the title still peeking below it: the reserve is the
+   shell's top padding plus room for the toolbar and the heading. */
 .frame {
   display: grid;
   gap: var(--gap-grid);
-  max-width: var(--maxw);
+  max-width: min(
+    var(--maxw),
+    max(
+      30rem,
+      calc(
+        (100svh - var(--section-y-56) - var(--gap-lg) - var(--section-y-144)) *
+          16 / 9
+      )
+    )
+  );
   margin-inline: auto;
 }
 
@@ -11,15 +23,41 @@
    does not jump when the player lands. */
 .placeholder {
   aspect-ratio: 16 / 9;
-  background: var(--plum-deep);
+  background: black;
   border-radius: var(--radius-card);
+}
+
+/* The film's heading under the stage, aligned with the player's inner edge. */
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  max-width: var(--maxw-text);
+}
+
+.kicker {
+  margin: 0;
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .title {
   margin: 0;
   font-family: var(--serif);
   font-weight: 300;
-  font-size: var(--text-26);
+  font-size: var(--text-heading);
+  line-height: 1.1;
   letter-spacing: -0.02em;
   color: rgba(var(--cream-rgb), 1);
+  text-wrap: balance;
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: rgba(var(--cream-rgb), 0.72);
 }

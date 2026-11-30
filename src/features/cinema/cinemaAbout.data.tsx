@@ -96,15 +96,15 @@ export function buildSplitLegend(
 ): { value: ReactNode; label: string }[] {
   return [
     {
-      value: <em>{fmt.currency(2.4)}</em>,
+      value: fmt.currency(2.4),
       label: t("cinema:about.split.legend.filmmaker"),
     },
     {
-      value: <em>{fmt.currency(0.36)}</em>,
+      value: fmt.currency(0.36),
       label: t("cinema:about.split.legend.paymentFees"),
     },
     {
-      value: <em>{fmt.currency(0.24)}</em>,
+      value: fmt.currency(0.24),
       label: t("cinema:about.split.legend.hosting"),
     },
   ];
@@ -126,11 +126,7 @@ export const curators: Curator[] = [
     initials: "JR",
     slug: "joao-ribeiro",
     tone: "coral",
-    name: (
-      <>
-        João <em>Ribeiro</em>
-      </>
-    ),
+    name: <>João Ribeiro</>,
     role: "Programming lead · Lisbon",
     pronouns: "he/him",
     bio: "Documentary and essay film. Specialises in Iberian cinema and the politics of the archive. Programmes the cover film each week.",
@@ -140,11 +136,7 @@ export const curators: Curator[] = [
     initials: "DO",
     slug: "d-okoye",
     tone: "jade",
-    name: (
-      <>
-        D. <em>Okoye</em>
-      </>
-    ),
+    name: <>D. Okoye</>,
     role: "Curator · Lagos / London",
     pronouns: "they/them",
     bio: "West African ballroom, diaspora cinema, and trans documentary. Focuses on films where the subject and filmmaker are in genuine collaboration.",
@@ -154,11 +146,7 @@ export const curators: Curator[] = [
     initials: "SM",
     slug: "sara-marques",
     tone: "coral",
-    name: (
-      <>
-        Sara <em>Marques</em>
-      </>
-    ),
+    name: <>Sara Marques</>,
     role: "Curator · Lisbon",
     pronouns: "she/her",
     bio: "Narrative feature and generational storytelling. Programmes the Made Here track and manages filmmaker submissions. Writes the weekly curator's notebook.",
@@ -168,11 +156,7 @@ export const curators: Curator[] = [
     initials: "YR",
     slug: "yara-reis",
     tone: "plum",
-    name: (
-      <>
-        Yara <em>Reis</em>
-      </>
-    ),
+    name: <>Yara Reis</>,
     role: "Curator · São Paulo",
     pronouns: "she/her",
     bio: "Lesbian sci-fi, speculative documentary, and non-Western queer futures. Manages the East Asian and Latin American collection tracks.",
@@ -182,11 +166,7 @@ export const curators: Curator[] = [
     initials: "SC",
     slug: "sofia-castro",
     tone: "jade",
-    name: (
-      <>
-        Sofía <em>Castro</em>
-      </>
-    ),
+    name: <>Sofía Castro</>,
     role: "Curator · Madrid",
     pronouns: "ella/ella",
     bio: "Spanish and Galician queer cinema. Co-curates the Iberian collection with João. Specialist in regional cinema and languages that don't appear in mainstream catalogues.",
@@ -196,11 +176,7 @@ export const curators: Curator[] = [
     initials: "LH",
     slug: "laila-hassan",
     tone: "coral",
-    name: (
-      <>
-        Laila <em>Hassan</em>
-      </>
-    ),
+    name: <>Laila Hassan</>,
     role: "Curator · Cairo / London",
     pronouns: "she/her",
     bio: "North African and Middle Eastern cinema and the politics of archiving under censorship. Manages the access and translation programme.",
@@ -218,31 +194,27 @@ export function buildLedgerRows(
   return [
     {
       k: t("cinema:about.gov.ledger.sustainers"),
-      v: <em>{fmt.number(1240)}</em>,
+      v: fmt.number(1240),
     },
     {
       k: t("cinema:about.gov.ledger.paidToFilmmakers"),
-      v: <em>{fmt.currency(8420)}</em>,
+      v: fmt.currency(8420),
     },
     {
       k: t("cinema:about.gov.ledger.filmsStreamed"),
-      v: <em>{fmt.number(14207)}</em>,
+      v: fmt.number(14207),
     },
     {
       k: t("cinema:about.gov.ledger.averageShare"),
-      v: (
-        <>
-          <em>{fmt.number(82)}</em>%
-        </>
-      ),
+      v: <>{fmt.number(82)}%</>,
     },
     {
       k: t("cinema:about.gov.ledger.commissioningPool", { season: 3 }),
-      v: <em>{fmt.currency(13200)}</em>,
+      v: fmt.currency(13200),
     },
     {
       k: t("cinema:about.gov.ledger.filmsInCatalogue"),
-      v: <em>{fmt.number(142)}</em>,
+      v: fmt.number(142),
     },
   ];
 }

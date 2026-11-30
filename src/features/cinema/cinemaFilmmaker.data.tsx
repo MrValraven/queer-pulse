@@ -89,38 +89,26 @@ export const FILMMAKERS: Record<string, Filmmaker> = {
         Documentary filmmaker based in Marvila, Lisbon. Three features and seven
         shorts since 2014, mostly about the city she grew up in, the people it
         keeps invisible, and the small architectures of survival they build for
-        themselves. Member of the Lisbon Documentary Co-op.{" "}
-        <em>All of her work is made in Marvila or about it.</em>
+        themselves. Member of the Lisbon Documentary Co-op. All of her work is
+        made in Marvila or about it.
       </>
     ),
     statement:
       "I make films about people who were never asked whether they wanted to be documented. The asking is the film, half the time: watching someone decide whether to trust a camera is more interesting than anything the camera then records.",
     statementWho: "Maria Vasconcelos, 2025 director's note",
     stats: [
-      { k: "Films on QP", v: <em>4</em> },
+      { k: "Films on QP", v: "4" },
       {
         k: "Total watches",
-        v: (
-          <>
-            32,<em>141</em>
-          </>
-        ),
+        v: <>32,141</>,
       },
       {
         k: "Paid by co-op",
-        v: (
-          <>
-            €<em>14.8k</em>
-          </>
-        ),
+        v: <>€14.8k</>,
       },
       {
         k: "Avg share",
-        v: (
-          <>
-            <em>82</em>%
-          </>
-        ),
+        v: <>82%</>,
       },
     ],
     filmography: [
@@ -218,7 +206,7 @@ export const FILMMAKERS: Record<string, Filmmaker> = {
         kind: "Live Q&A · Premiere",
         titlePre: "In conversation · ",
         titleEm: "The light between rooms",
-        sub: "Online + at the room · Casa do Comum, Lisbon · 21:00 · 142 going",
+        sub: "Online + in person · Casa do Comum, Lisbon · 21:00 · 142 going",
       },
       {
         day: "28",

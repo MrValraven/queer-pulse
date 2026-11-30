@@ -11,10 +11,7 @@ import { EMPTY_BROWSE_QUERY } from "../api/cinemaBrowseQuery";
 import { toContinueViews, toMakerViews } from "../api/cinemaListings.adapters";
 import { useCinemaMadeHere } from "../api/useCinemaMadeHere";
 import { CinemaShell } from "../CinemaShell";
-import {
-  CinemaShortsHeader,
-  type ShortsHeaderStat,
-} from "../CinemaShortsHeader";
+import { CinemaShortsHeader } from "../CinemaShortsHeader";
 import { ContinueWatching, MeetTheMakers } from "../CinemaShortsShelves";
 import styles from "../CinemaShortsPage.module.css";
 import { CinemaQueryState } from "./CinemaQueryState";
@@ -50,17 +47,7 @@ function LiveMadeHereSkeleton() {
 
 function LiveMadeHereBody({ data }: { data: CinemaMadeHere }) {
   const labels = useMadeHereLabels();
-  const { t, fmt } = labels;
-  const stats: ShortsHeaderStat[] = [
-    {
-      k: t("cinema:live.madeHere.stat.shelves"),
-      v: fmt.number(data.shelves.length),
-    },
-    {
-      k: t("cinema:live.madeHere.stat.makers"),
-      v: fmt.number(data.makers.length),
-    },
-  ];
+  const { t } = labels;
   const continueViews = useMemo(
     () => toContinueViews(data.continueWatching, labels),
     [data.continueWatching, labels],
@@ -69,10 +56,7 @@ function LiveMadeHereBody({ data }: { data: CinemaMadeHere }) {
 
   return (
     <>
-      <CinemaShortsHeader
-        stats={stats}
-        subKey="cinema:live.madeHere.headerSub"
-      />
+      <CinemaShortsHeader subKey="cinema:live.madeHere.headerSub" />
       <section className={styles.body}>
         <div className="wrap">
           <ContinueWatching

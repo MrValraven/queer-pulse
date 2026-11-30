@@ -22,7 +22,10 @@
  * `admin:marketingVideos.flyers.<id>.title` and `.summary` i18n keys.
  */
 export type MarketingFlyerId =
-  "studio-open-call" | "first-event" | "queer-history-quiz-night";
+  | "cinema-open-call"
+  | "studio-open-call"
+  | "first-event"
+  | "queer-history-quiz-night";
 
 /**
  * The shape of the piece: an A5 print flyer, a 9:16 Instagram story or a
@@ -42,6 +45,7 @@ export interface MarketingFlyer {
 
 /** Newest first. */
 export const MARKETING_FLYERS: readonly MarketingFlyer[] = [
+  { id: "cinema-open-call", format: "story", files: ["png", "pngPt"] },
   { id: "studio-open-call", format: "story", files: ["png", "pngPt"] },
   {
     id: "first-event",

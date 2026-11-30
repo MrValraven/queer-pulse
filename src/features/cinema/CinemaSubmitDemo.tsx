@@ -102,7 +102,7 @@ export function DemoCinemaSubmitPage() {
 
   return (
     <CinemaShell>
-      <div className={styles.light}>
+      <div className={styles.surface}>
         <CinemaSubmitHeader aside={<SubmitPromisePanel />} />
 
         <section className={styles.subBody}>
@@ -119,17 +119,9 @@ export function DemoCinemaSubmitPage() {
               />
             ) : phase === "sending" ? (
               <div className={styles.formBlock}>
-                <div style={{ textAlign: "center", padding: "48px 0" }}>
+                <div className={styles.sending}>
                   <Spinner />
-                  <p
-                    style={{
-                      marginTop: 18,
-                      fontFamily: "var(--serif)",
-                      fontStyle: "italic",
-                      fontSize: 20,
-                      color: "var(--plum)",
-                    }}
-                  >
+                  <p className={styles.sendingText}>
                     {t("cinema:submit.sending.text")}
                   </p>
                 </div>
@@ -199,7 +191,7 @@ function SubmitDone({ onAnother }: { onAnother: () => void }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   return (
-    <div style={{ gridColumn: "1 / -1" }}>
+    <div className={styles.statusFrame}>
       <SuccessPanel
         title={t("cinema:submit.success.title")}
         em={t("cinema:submit.success.em")}

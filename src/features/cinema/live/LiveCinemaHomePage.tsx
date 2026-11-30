@@ -1,8 +1,7 @@
 import { useMemo } from "react";
-import { FiFilm } from "react-icons/fi";
 import { routes } from "../../../app/routeMap";
 import { PageMeta } from "../../../shared/seo";
-import { Button, EmptyState, Outro } from "../../../shared/components/ui";
+import { Button, Outro } from "../../../shared/components/ui";
 import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useCinemaHome } from "../api/useCinemaHome";
@@ -27,6 +26,7 @@ import {
   LiveHubCover,
   LiveHubNoProgramme,
   LiveHubOpenCalls,
+  LiveHubScreen,
   LiveHubSkeleton,
 } from "./hub/LiveHubSections";
 import { useHubLabels, weekLabelOf } from "./hub/hubLabels";
@@ -67,17 +67,11 @@ function LiveHubBody({ home }: { home: CinemaHome }) {
 
   return (
     <>
-      <CinemaMast
-        issueLabel={t("cinema:live.hub.issueLabel")}
-        dateRangeLabel={weekLabelOf(home.week, labels.t, labels.fmt)}
-        sectionLinks={LIVE_MAST_SECTION_LINKS}
-        activeIndex={0}
-        taglineKey="cinema:live.hub.mastTagline"
-      />
+      <LiveHubMast week={home.week} />
       <LiveHubCover home={home} />
+      {home.cover === null && <LiveHubNoProgramme />}
       <section className={styles.body}>
         <div className="wrap">
-          {home.cover === null && <LiveHubNoProgramme />}
           {sections.picks.length > 0 && (
             <ProgrammeSection
               films={sections.picks}
@@ -116,6 +110,7 @@ function LiveHubBody({ home }: { home: CinemaHome }) {
         </div>
       </section>
       <Outro
+        className={styles.hubOutro}
         title={
           <Translation
             i18nKey="cinema:live.hub.outro.title"
@@ -132,24 +127,46 @@ function LiveHubBody({ home }: { home: CinemaHome }) {
   );
 }
 
-function LiveHubEmpty() {
-  const { t } = useTranslation();
+/** The Cinema masthead with this week's label, so every hub state reads as
+ *  Cinema and clears the fixed nav pill. */
+function LiveHubMast({ week }: { week: CinemaHome["week"] }) {
+  const { t, fmt } = useHubLabels();
 
   return (
-    <section className={styles.body}>
-      <div className="wrap">
-        <EmptyState
-          icon={<FiFilm />}
-          headingLevel={1}
-          title={t("cinema:live.hub.empty.title")}
-          description={t("cinema:live.hub.empty.body")}
-          action={{
-            label: t("cinema:live.hub.outro.cta"),
-            to: routes.cinemaBrowse,
-          }}
-        />
-      </div>
-    </section>
+    <CinemaMast
+      issueLabel={t("cinema:live.hub.issueLabel")}
+      dateRangeLabel={weekLabelOf(week, t, fmt)}
+      sectionLinks={LIVE_MAST_SECTION_LINKS}
+      activeIndex={0}
+      taglineKey="cinema:live.hub.mastTagline"
+    />
+  );
+}
+
+/** Nothing is up yet: the masthead, a dark screen inviting a submission (the
+ *  catalogue is empty too) and, when calls are open, the open calls strip. */
+function LiveHubEmpty({ home }: { home: CinemaHome }) {
+  const { t } = useTranslation();
+  const hasOpenCalls = home.openCalls.length > 0;
+
+  return (
+    <>
+      <LiveHubMast week={home.week} />
+      <LiveHubScreen
+        isLast={!hasOpenCalls}
+        title={t("cinema:live.hub.empty.title")}
+        body={t("cinema:live.hub.empty.body")}
+        actionLabel={t("cinema:nav.submitCta")}
+        actionTo={routes.cinemaSubmit}
+      />
+      {hasOpenCalls && (
+        <section className={styles.body}>
+          <div className="wrap">
+            <LiveHubOpenCalls count={home.openCalls.length} />
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -158,6 +175,24 @@ function LiveHubEmpty() {
 export function LiveCinemaHomePage() {
   const { t } = useTranslation();
   const query = useCinemaHome();
+  // A failed first read keeps the masthead (without a week) like the empty
+  // hub does, and the error panel sits under it inside the page flow.
+  const isErrorWithoutData = query.isError && query.data === undefined;
+  const queryState = (
+    <CinemaQueryState
+      query={query}
+      skeleton={<LiveHubSkeleton />}
+      errorTitleKey="cinema:live.hub.errorTitle"
+    >
+      {(home) =>
+        isHubEmpty(home) ? (
+          <LiveHubEmpty home={home} />
+        ) : (
+          <LiveHubBody home={home} />
+        )
+      }
+    </CinemaQueryState>
+  );
 
   return (
     <CinemaShell>
@@ -165,15 +200,16 @@ export function LiveCinemaHomePage() {
         title={t("cinema:live.hub.metaTitle")}
         description={t("cinema:live.hub.metaDescription")}
       />
-      <CinemaQueryState
-        query={query}
-        skeleton={<LiveHubSkeleton />}
-        errorTitleKey="cinema:live.hub.errorTitle"
-      >
-        {(home) =>
-          isHubEmpty(home) ? <LiveHubEmpty /> : <LiveHubBody home={home} />
-        }
-      </CinemaQueryState>
+      {isErrorWithoutData ? (
+        <>
+          <LiveHubMast week={null} />
+          <section className={styles.body}>
+            <div className="wrap">{queryState}</div>
+          </section>
+        </>
+      ) : (
+        queryState
+      )}
     </CinemaShell>
   );
 }

@@ -54,7 +54,12 @@ export function ContinueWatching({
         {items.map((item) => (
           <Link key={item.key} to={item.to} className={styles.cwCard}>
             <div className={styles.cwPoster}>
-              <PosterSlot tint={item.tint} src={item.image} radius={12} />
+              <PosterSlot
+                tint={item.tint}
+                src={item.image}
+                radius={12}
+                isGlyphHidden
+              />
               <div className={styles.cwPlay}>
                 <span>
                   <FiPlay aria-hidden />
@@ -133,7 +138,7 @@ export function Programmes({ shelf }: { shelf: ShortsShelf }) {
               <span className={styles.progCount}>{p.count}</span>
               <div className={styles.progTitle}>
                 {p.titlePre}
-                <em>{p.titleEm}</em>
+                {p.titleEm}
               </div>
               <div className={styles.progCurator}>{p.curator}</div>
             </div>

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { FiAlertCircle } from "react-icons/fi";
 import { ApiError } from "../../../shared/api/client";
 import { Collapse, EmptyState } from "../../../shared/components/ui";
+import { useFormat } from "../../../shared/i18n/format";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { PageMeta } from "../../../shared/seo/PageMeta";
 import { routes } from "../../../app/routeMap";
@@ -11,6 +12,7 @@ import type {
   CinemaPlaybackSession,
   CinemaTitleDetail,
 } from "../api/cinema.types";
+import { toFilmDetailView } from "../api/cinema.adapters";
 import { cinemaAccessKeys } from "../api/cinemaAccess.keys";
 import { isCinemaNotFound } from "../api/cinemaQueryKeys";
 import { useCinemaFilm } from "../api/useCinemaFilm";
@@ -58,6 +60,30 @@ export function WatchUnavailableNotice() {
 /** The dark 16:9 block that holds the stage while a read or a mint is in flight. */
 export function WatchStagePlaceholder() {
   return <div className={styles.placeholder} aria-hidden />;
+}
+
+/** Under the player: the format and year, the title, then the directors with
+ *  the country and running time, the same lines the film page leads with. */
+function WatchFilmHeading({ film }: { film: CinemaTitleDetail }) {
+  const { t, language } = useTranslation();
+  const fmt = useFormat();
+  const hero = useMemo(
+    () => toFilmDetailView(film, { t, language, fmt }).hero,
+    [film, t, language, fmt],
+  );
+  const directorNames = hero.meta.people.map((person) => person.name);
+  const metaLine = [directorNames.join(", "), hero.meta.detail]
+    .filter((part) => part !== "")
+    .join("\u00a0· ");
+  return (
+    <header className={styles.heading}>
+      {hero.kicker.items.length > 0 && (
+        <p className={styles.kicker}>{hero.kicker.items.join("\u00a0· ")}</p>
+      )}
+      <h1 className={styles.title}>{film.title}</h1>
+      {metaLine !== "" && <p className={styles.meta}>{metaLine}</p>}
+    </header>
+  );
 }
 
 /**
@@ -219,7 +245,7 @@ function LiveWatchStage({
           />
         )}
       </Collapse>
-      <h1 className={styles.title}>{film.title}</h1>
+      <WatchFilmHeading film={film} />
     </div>
   );
 }

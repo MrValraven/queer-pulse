@@ -1,15 +1,17 @@
 /* Spacing and skeleton rules for the live Made here page. The card, grid,
    header and section-head looks come from CinemaShortsPage.module.css. */
 
-.catalogue {
-  margin-top: var(--gap-lg);
-}
-
+/* The catalogue controls sit in one raised panel so search, caption language,
+   sort and format read as a single tool above the grid. */
 .filters {
   display: flex;
   flex-direction: column;
   gap: var(--gap-sm);
   margin-bottom: var(--gap-lg);
+  padding: 18px 20px;
+  background: rgba(var(--cream-rgb), 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  border-radius: var(--radius-18);
 }
 
 .controlRow {
@@ -21,6 +23,24 @@
 
 .searchField {
   flex: 1 1 var(--menu-min-md);
+}
+
+@media (--md) {
+  .filters {
+    padding: var(--gap-sm);
+    border-radius: var(--radius-16);
+  }
+  /* Search, caption language and sort each take a full line with their labels
+     above, so "Any caption language" fits its select at 360px. */
+  .controlRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-sm);
+  }
+  /* The compact select trigger is 40px; on phones it grows to the tap floor. */
+  .select > button[aria-haspopup] {
+    min-height: var(--tap-min);
+  }
 }
 
 .loadMore {

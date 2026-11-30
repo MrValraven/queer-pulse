@@ -43,7 +43,9 @@ import type {
 } from "./cinema.types";
 
 const MAX_PERCENT = 100;
-const META_SEPARATOR = " · ";
+// The space before the dot is a no-break space, so a wrapped meta line breaks
+// after the dot and the next line never opens with one.
+const META_SEPARATOR = " · ";
 
 export interface CinemaLabelContext {
   t: TFunction;

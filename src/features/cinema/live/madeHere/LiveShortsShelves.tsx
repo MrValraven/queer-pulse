@@ -15,8 +15,8 @@ interface LiveShortsShelvesProps {
 }
 
 /** The shorts shelves in order. Each shelf shows its collection's title and
- *  tagline, a link to the collection and a grid of its shorts. A shelf with no
- *  visible short is left out. */
+ *  tagline, a link to the collection and a sideways rail of its shorts. A
+ *  shelf with no visible short is left out. */
 export function LiveShortsShelves({ shelves, labels }: LiveShortsShelvesProps) {
   const { t } = labels;
   return (
@@ -32,7 +32,7 @@ export function LiveShortsShelves({ shelves, labels }: LiveShortsShelvesProps) {
               linkTo={cinemaCollectionPath(shelf.collection.slug)}
               linkLabel={t("cinema:live.madeHere.shelfCta")}
             />
-            <div className={styles.shortsGrid}>
+            <div className={styles.shelfRail}>
               {shelf.titles.map((title, index) => (
                 <FadeIn
                   key={title.id}

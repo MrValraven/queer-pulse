@@ -88,26 +88,23 @@ export const CURATORS: Record<string, CuratorProfile> = {
         Programming lead and founding council member. João is a film critic and
         archivist based in Marvila, Lisbon. He has written on Portuguese cinema
         for Expresso, Público, and DocLisboa. His programming thesis is,
-        roughly:{" "}
-        <em>
-          that the room where queer people lived always precedes the film about
-          it.
-        </em>
+        roughly: that the room where queer people lived always precedes the film
+        about it.
       </>
     ),
     pull: (
       <>
         "I programme the cover film each week. I try to choose something that
-        resists the easy arc: <em>no coming out, no reveal, no redemption</em>.
-        Just people, in rooms, living."
+        resists the easy arc: no coming out, no reveal, no redemption. Just
+        people, in rooms, living."
       </>
     ),
     focus: ["PT", "Documentary", "Archive"],
     stats: [
-      { k: "Films programmed", v: <em>68</em> },
-      { k: "Collections curated", v: <em>3</em> },
-      { k: "Weeks as cover programmer", v: <em>23</em> },
-      { k: "Notebook essays", v: <em>46</em> },
+      { k: "Films programmed", v: "68" },
+      { k: "Collections curated", v: "3" },
+      { k: "Weeks as cover programmer", v: "23" },
+      { k: "Notebook essays", v: "46" },
     ],
     programmes: [
       {
@@ -123,8 +120,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "A patient, generous film about Lisbon's working-class queer elders,
-            made over three years in the kitchens that raised them.{" "}
-            <em>Stay for the second hour.</em>"
+            made over three years in the kitchens that raised them. Stay for the
+            second hour."
           </>
         ),
         to: routes.film,
@@ -141,8 +138,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "Tanaka takes a premise that could be sentimental (son cooks dinner
-            to come out) and makes something almost Ozu-like from it.{" "}
-            <em>The patience of it.</em>"
+            to come out) and makes something almost Ozu-like from it. The
+            patience of it."
           </>
         ),
         to: routes.film,
@@ -159,8 +156,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "Watch it as coded silence. The thing that cannot be named
-            accumulates until the last scene.{" "}
-            <em>It's the most Portuguese film in the archive.</em>"
+            accumulates until the last scene. It's the most Portuguese film in
+            the archive."
           </>
         ),
         to: routes.film,
@@ -204,8 +201,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         quote: (
           <>
             "We chose six films this week that share one thing: they refuse the
-            cleanness of the coming-out arc. They are messy, slow, alive.{" "}
-            <em>Watch them in the order you want.</em>"
+            cleanness of the coming-out arc. They are messy, slow, alive. Watch
+            them in the order you want."
           </>
         ),
         foot: "On this week's programme",
@@ -216,11 +213,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         quote: (
           <>
             "There is a difference between a film that was made in secret and a
-            film that feels like a secret. O Crime do Padre Amaro is both.{" "}
-            <em>
-              I have watched it six times and each time the last scene surprises
-              me.
-            </em>
+            film that feels like a secret. O Crime do Padre Amaro is both. I
+            have watched it six times and each time the last scene surprises me.
             "
           </>
         ),
@@ -232,8 +226,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         quote: (
           <>
             "What Tanaka does with domestic space, the way the kitchen is both{" "}
-            <em>staging ground and safe room</em>, is exactly what I'm trying to
-            find in everything we programme."
+            staging ground and safe room, is exactly what I'm trying to find in
+            everything we programme."
           </>
         ),
         foot: "On Mother, weather",
@@ -264,23 +258,22 @@ export const CURATORS: Record<string, CuratorProfile> = {
     bio: (
       <>
         West African ballroom, diaspora cinema, and trans documentary. Okoye
-        programmes for genuine collaboration:{" "}
-        <em>where the subject and the filmmaker are in the room together</em>,
-        not one looking at the other.
+        programmes for genuine collaboration: films where the subject and the
+        filmmaker are in the room together, looking at each other as equals.
       </>
     ),
     pull: (
       <>
         "I will not programme a film that watches its subjects from the outside.{" "}
-        <em>The camera has to be let in.</em>"
+        The camera has to be let in."
       </>
     ),
     focus: ["West Africa", "Ballroom", "Trans"],
     stats: [
-      { k: "Films programmed", v: <em>31</em> },
-      { k: "Collections curated", v: <em>1</em> },
-      { k: "Weeks as cover programmer", v: <em>9</em> },
-      { k: "Notebook essays", v: <em>14</em> },
+      { k: "Films programmed", v: "31" },
+      { k: "Collections curated", v: "1" },
+      { k: "Weeks as cover programmer", v: "9" },
+      { k: "Notebook essays", v: "14" },
     ],
     programmes: [
       {
@@ -293,7 +286,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "A ballroom film made from inside the houses, by the people who live
-            there. <em>Nobody here is being explained.</em>"
+            there. Nobody here is being explained."
           </>
         ),
         to: routes.film,
@@ -308,7 +301,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "A trans migration story that refuses to be only about the border.{" "}
-            <em>The best hour is the ordinary one.</em>"
+            The best hour is the ordinary one."
           </>
         ),
         to: routes.film,
@@ -332,7 +325,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         quote: (
           <>
             "Collaboration is not a credit at the end. It is who holds the
-            camera, who decides the cut, <em>who gets to say stop</em>."
+            camera, who decides the cut, who gets to say stop."
           </>
         ),
         foot: "On Houses of Lagos",
@@ -358,21 +351,21 @@ export const CURATORS: Record<string, CuratorProfile> = {
       <>
         Narrative feature and generational storytelling. Sara programmes the
         Made Here track, manages filmmaker submissions, and writes the weekly
-        curator's notebook. <em>She reads every pitch that comes in.</em>
+        curator's notebook. She reads every pitch that comes in.
       </>
     ),
     pull: (
       <>
-        "Made here does not mean small. It means{" "}
-        <em>the person who made it can walk to the screening</em>."
+        "Made here does not mean small. It means the person who made it can walk
+        to the screening."
       </>
     ),
     focus: ["Narrative", "Made here", "PT/BR"],
     stats: [
-      { k: "Films programmed", v: <em>41</em> },
-      { k: "Collections curated", v: <em>2</em> },
-      { k: "Weeks as cover programmer", v: <em>12</em> },
-      { k: "Notebook essays", v: <em>28</em> },
+      { k: "Films programmed", v: "41" },
+      { k: "Collections curated", v: "2" },
+      { k: "Weeks as cover programmer", v: "12" },
+      { k: "Notebook essays", v: "28" },
     ],
     programmes: [
       {
@@ -385,7 +378,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "Three generations in one Lisbon flat. It could have been a play; it
-            is entirely a film. <em>Watch the hands.</em>"
+            is entirely a film. Watch the hands."
           </>
         ),
         to: routes.film,
@@ -399,8 +392,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         meta: "Made-here track · Portugal, 2024",
         note: (
           <>
-            "The clearest thing we programmed all season.{" "}
-            <em>Made ten minutes from the room.</em>"
+            "The clearest thing we programmed all season. Made ten minutes from
+            Casa do Comum."
           </>
         ),
         to: routes.film,
@@ -424,7 +417,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         quote: (
           <>
             "The Made Here track is not a charity slot. It is the argument that{" "}
-            <em>proximity is a kind of authorship</em>."
+            proximity is a kind of authorship."
           </>
         ),
         foot: "On the Made Here track",
@@ -449,22 +442,22 @@ export const CURATORS: Record<string, CuratorProfile> = {
     bio: (
       <>
         Lesbian sci-fi, speculative documentary, and non-Western queer futures.
-        Yara manages the East Asian and Latin American collection tracks.{" "}
-        <em>She programmes the future tense.</em>
+        Yara manages the East Asian and Latin American collection tracks. She
+        programmes the future tense.
       </>
     ),
     pull: (
       <>
-        "Every speculative film is a documentary about the present.{" "}
-        <em>The spaceship is always a country.</em>"
+        "Every speculative film is a documentary about the present. The
+        spaceship is always a country."
       </>
     ),
     focus: ["Sci-fi", "BR", "East Asia"],
     stats: [
-      { k: "Films programmed", v: <em>27</em> },
-      { k: "Collections curated", v: <em>1</em> },
-      { k: "Weeks as cover programmer", v: <em>7</em> },
-      { k: "Notebook essays", v: <em>11</em> },
+      { k: "Films programmed", v: "27" },
+      { k: "Collections curated", v: "1" },
+      { k: "Weeks as cover programmer", v: "7" },
+      { k: "Notebook essays", v: "11" },
     ],
     programmes: [
       {
@@ -476,8 +469,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         meta: "Mei Lin · Taiwan, 2025",
         note: (
           <>
-            "Two women, one station, no rescue coming.{" "}
-            <em>It is the most tender thing we showed all year.</em>"
+            "Two women, one station, no rescue coming. It is the most tender
+            thing we showed all year."
           </>
         ),
         to: routes.film,
@@ -492,7 +485,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "A favela imagined fifty years on, still queer, still standing.{" "}
-            <em>Speculation as survival.</em>"
+            Speculation as survival."
           </>
         ),
         to: routes.film,
@@ -515,8 +508,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         week: "Week 19 · 12 May 2026",
         quote: (
           <>
-            "We keep asking what a queer future looks like.{" "}
-            <em>These filmmakers already live there and send back footage.</em>"
+            "We keep asking what a queer future looks like. These filmmakers
+            already live there and send back footage."
           </>
         ),
         foot: "On Lesbian sci-fi",
@@ -542,22 +535,22 @@ export const CURATORS: Record<string, CuratorProfile> = {
       <>
         Spanish and Galician queer cinema. Sofía co-curates the Iberian
         collection with João and specialises in regional cinema and languages
-        that never appear in mainstream catalogues.{" "}
-        <em>She programmes in the languages the market forgets.</em>
+        that never appear in mainstream catalogues. She programmes in the
+        languages the market forgets.
       </>
     ),
     pull: (
       <>
-        "A language is not a subtitle problem.{" "}
-        <em>It is who a film is allowed to be for.</em>"
+        "A language is not a subtitle problem. It is who a film is allowed to be
+        for."
       </>
     ),
     focus: ["ES", "Galician", "Regional"],
     stats: [
-      { k: "Films programmed", v: <em>22</em> },
-      { k: "Collections curated", v: <em>2</em> },
-      { k: "Weeks as cover programmer", v: <em>6</em> },
-      { k: "Notebook essays", v: <em>9</em> },
+      { k: "Films programmed", v: "22" },
+      { k: "Collections curated", v: "2" },
+      { k: "Weeks as cover programmer", v: "6" },
+      { k: "Notebook essays", v: "9" },
     ],
     programmes: [
       {
@@ -570,7 +563,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "A Galician-language love story the festivals filed under Spanish.{" "}
-            <em>We filed it correctly.</em>"
+            We filed it correctly."
           </>
         ),
         to: routes.film,
@@ -585,7 +578,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "Small-town Andalucía, one long summer, nothing named until it has
-            to be. <em>The heat does the talking.</em>"
+            to be. The heat does the talking."
           </>
         ),
         to: routes.film,
@@ -608,11 +601,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         week: "Week 16 · 28 April 2026",
         quote: (
           <>
-            "When we say Iberian we mean the plural.{" "}
-            <em>
-              Galician, Basque, Catalan, Portuguese: the border is the subject.
-            </em>
-            "
+            "When we say Iberian we mean the plural. Galician, Basque, Catalan,
+            Portuguese: the border is the subject. "
           </>
         ),
         foot: "On Iberian queer cinema",
@@ -639,21 +629,21 @@ export const CURATORS: Record<string, CuratorProfile> = {
       <>
         North African and Middle Eastern cinema and the politics of archiving
         under censorship. Laila manages the access and translation programme.{" "}
-        <em>She keeps the films that were meant to disappear.</em>
+        She keeps the films that were meant to disappear.
       </>
     ),
     pull: (
       <>
-        "An archive under censorship is not neutral storage.{" "}
-        <em>It is an argument that this happened.</em>"
+        "An archive under censorship is not neutral storage. It is an argument
+        that this happened."
       </>
     ),
     focus: ["MENA", "Archive", "Access"],
     stats: [
-      { k: "Films programmed", v: <em>19</em> },
-      { k: "Collections curated", v: <em>1</em> },
-      { k: "Weeks as cover programmer", v: <em>5</em> },
-      { k: "Notebook essays", v: <em>8</em> },
+      { k: "Films programmed", v: "19" },
+      { k: "Collections curated", v: "1" },
+      { k: "Weeks as cover programmer", v: "5" },
+      { k: "Notebook essays", v: "8" },
     ],
     programmes: [
       {
@@ -666,7 +656,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "Thought lost for forty years. What survives is a coded, tender,
-            furious film. <em>Someone hid this on purpose.</em>"
+            furious film. Someone hid this on purpose."
           </>
         ),
         to: routes.film,
@@ -681,7 +671,7 @@ export const CURATORS: Record<string, CuratorProfile> = {
         note: (
           <>
             "On the underground networks that kept queer film moving.{" "}
-            <em>Distribution as resistance.</em>"
+            Distribution as resistance."
           </>
         ),
         to: routes.film,
@@ -704,8 +694,8 @@ export const CURATORS: Record<string, CuratorProfile> = {
         week: "Week 14 · 14 April 2026",
         quote: (
           <>
-            "Access and archive are the same programme.{" "}
-            <em>A film nobody can reach has been censored twice.</em>"
+            "Access and archive are the same programme. A film nobody can reach
+            has been censored twice."
           </>
         ),
         foot: "On the access programme",

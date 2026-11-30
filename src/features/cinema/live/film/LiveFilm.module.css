@@ -6,7 +6,13 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--gap-xs);
-  padding: var(--gap-sm);
+  padding: var(--gap-sm) var(--gap-grid) var(--gap-grid);
+}
+
+@media (--sm) {
+  .actionsFoot {
+    padding: var(--gap-sm);
+  }
 }
 
 .photosensitivity {
@@ -61,4 +67,22 @@
   margin-top: 0.15em;
   font-size: var(--text-12);
   color: var(--ink-40);
+}
+
+/* A collection title is a one-line link; it keeps its look and takes a hit
+   area --tap-min tall. The list gap keeps two titles' areas apart. */
+a.itemTitle {
+  position: relative;
+}
+a.itemTitle::after {
+  content: "";
+  position: absolute;
+  inset-block: calc((100% - var(--tap-min)) / 2);
+  inset-inline: 0;
+}
+a.itemTitle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+  border-radius: var(--radius-5);
 }

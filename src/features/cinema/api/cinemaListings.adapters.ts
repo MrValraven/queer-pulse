@@ -68,7 +68,7 @@ const SECONDS_PER_MINUTE = 60;
 const MILLISECONDS_PER_DAY = 86_400_000;
 const CLOSING_SOON_DAYS = 7;
 const PERCENT_MAX = 100;
-const SEPARATOR = " · ";
+const SEPARATOR = "\u00a0· ";
 
 function twoDigits(position: number): string {
   return String(position).padStart(2, "0");

@@ -56,6 +56,7 @@ export function LoadErrorState({
       className={className}
       compact={compact}
       headingLevel={headingLevel}
+      tone="error"
       icon={<FiAlertCircle />}
       title={
         title ?? (

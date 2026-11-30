@@ -25,7 +25,7 @@ export const cinema: Catalog = {
   "nav.sustainCta": "Sustain · {price}/mo",
   "brand.tag": "Cinema",
   "footer.tagline":
-    "A queer professional network rooted in Lisbon. Cinema is one of its rooms.",
+    "A queer professional network rooted in Lisbon. Cinema is one part of it.",
   "footer.cinema.heading": "Cinema",
   "footer.cinema.thisWeek": "This week",
   "footer.cinema.browseAll": "Browse all",
@@ -50,7 +50,7 @@ export const cinema: Catalog = {
   "mast.issueLabel": "Programme: Week {week} · {year}",
   "mast.dateRange": "{start} to {end}",
   "mast.tagline":
-    "A theatre, an archive, a co-op. <em>Eighty percent of every rent</em> goes to the filmmaker.",
+    "A theatre, an archive, a co-op. Eighty percent of every rent goes to the filmmaker.",
   "mast.sectionNav.thisWeek": "This week",
   "mast.sectionNav.browseAll": "Browse all",
   "mast.sectionNav.collections": "Collections",
@@ -61,7 +61,7 @@ export const cinema: Catalog = {
   "mast.sectionNav.openCalls": "Open calls",
   "ask.text":
     "Not sure what to watch? Tell us your mood and we'll pick one film, chosen by curators.",
-  "ask.cta": "Ask the room",
+  "ask.cta": "Ask the curators",
   "cover.nowShowing": "Now showing",
   "cover.freeForSustainers": "Free for sustainers",
   "cover.liveQna": "Live Q&A · Wed 21:00",
@@ -84,7 +84,7 @@ export const cinema: Catalog = {
   "programme.lead":
     "Six films, hand-picked. Available all week. Rotates Monday at noon Lisbon.",
   "programme.allCta": "All programmes",
-  "programme.notebook.eyebrow": "Curator's <em>notebook</em>",
+  "programme.notebook.eyebrow": "Curator's notebook",
   "programme.notebook.week": "week {week}",
   "programme.notebook.readMoreCta": "Read the full note",
   "collectionsSection.title": "Wander a <em>collection</em>",
@@ -104,10 +104,10 @@ export const cinema: Catalog = {
   "live.fullCalendarCta": "Open full calendar",
   "live.badge.premiere": "Premiere",
   "live.badge.watchParty": "Watch party",
-  "live.badge.inTheRoom": "In the room",
+  "live.badge.inTheRoom": "In person",
   "live.rsvpCta": "Confirm attendance",
   "ledger.eyebrow": "How this works",
-  "ledger.title": "The room <em>pays</em> the filmmaker.",
+  "ledger.title": "The co-op <em>pays</em> the filmmaker.",
   "ledger.body":
     "QueerPulse Cinema runs as a co-op. 80% of every rent or buy goes to the filmmaker. 100% of every tip. The rest covers payments, hosting, and captioning. The ledger is public. The split is non-negotiable.",
   "ledger.submitCta": "Submit your film",
@@ -125,15 +125,16 @@ export const cinema: Catalog = {
   "openCallsStrip.eyebrow_other": "{count} calls open now",
   "openCallsStrip.title": "Make the <em>next</em> one.",
   "openCallsStrip.body":
-    "Commissions, residencies, and mentorships: funded by sustainers, paid by the co-op. <em>{count} calls open · {amount} available this season.</em>",
+    "Commissions, residencies, and mentorships: funded by sustainers, paid by the co-op. {count} calls open · {amount} available this season.",
   "openCallsStrip.cta": "See all open calls",
   "aboutStrip.eyebrow": "The co-op",
-  "aboutStrip.title": "A theatre, an archive, <em>a room</em>.",
+  "aboutStrip.title": "A theatre, an archive, <em>a co-op</em>.",
   "aboutStrip.body":
     "Programmed by queer people, paid to queer people, governed by the filmmakers and sustainers who make it possible. Read what QueerPulse Cinema actually is: the deed, the split, the curators' council.",
   "aboutStrip.cta": "Read the co-op story",
   "outro.title": "Watch <em>together</em>.",
-  "outro.sub": "Cinema is a room with people in it. The room is open.",
+  "outro.sub":
+    "Cinema is its members, watching together. There's a seat for you.",
   "outro.sustainCta": "Sustain the cinema",
 
   // ── Browse (CinemaBrowsePage.tsx, CinemaBrowseControls.tsx) ───────────────
@@ -141,7 +142,7 @@ export const cinema: Catalog = {
   "browse.hero.title": "Browse <em>everything</em>",
   "browse.hero.lead":
     "{count} films, programmed by queer people and paid to queer people. Filter by access, format, language, and mood, guided by curators.",
-  "browse.filters.heading": "Filter <em>&</em> sort",
+  "browse.filters.heading": "Filter & sort",
   "browse.filters.clearAll": "Clear all",
   "browse.filters.groupAccess": "Access",
   "browse.filters.groupFormat": "Format",
@@ -254,9 +255,8 @@ export const cinema: Catalog = {
   "film.body.filmWords.title": "The film's own <em>words</em>",
   "film.body.cast.title": "Cast & <em>crew</em>",
   "film.body.tag.member": "QueerPulse member",
-  "film.body.filmmaker.stat.films_one": "<em>{count}</em> film on the cinema",
-  "film.body.filmmaker.stat.films_other":
-    "<em>{count}</em> films on the cinema",
+  "film.body.filmmaker.stat.films_one": "{count} film on the cinema",
+  "film.body.filmmaker.stat.films_other": "{count} films on the cinema",
   "film.body.filmmaker.stat.earned": "earned here",
   "film.body.filmmaker.viewProfileCta": "View profile",
   "film.body.filmmaker.followCta": "Follow filmmaker",
@@ -300,8 +300,7 @@ export const cinema: Catalog = {
     "{count} collection · {filmTotal} films total",
   "collectionsIndex.summary_other":
     "{count} collections · {filmTotal} films total",
-  "collectionsIndex.empty.title":
-    "<em>Still</em> no collections in this filter.",
+  "collectionsIndex.empty.title": "Still no collections in this filter.",
   "collectionsIndex.empty.body":
     "The council is always building. Try another lens.",
   "collectionsIndex.empty.resetCta": "Show all collections",
@@ -389,10 +388,10 @@ export const cinema: Catalog = {
   "shorts.outro.browseCta": "Browse all community films",
   "shorts.header.eyebrow": "Community films · all free to watch",
   "shorts.header.sub":
-    "Shorts, mid-lengths, and documentary works made by QueerPulse members. <em>Free to watch, paid to make.</em> Tip the filmmaker. 100% goes to them.",
+    "Shorts, mid-lengths, and documentary works made by QueerPulse members. Free to watch, paid to make. Tip the filmmaker. 100% goes to them.",
   "shorts.curatorNote.readPastNotesCta": "read past notes",
   "shorts.accessNote.body":
-    "<strong>Every film is captioned.</strong> Content notes appear on each film, and audio-described works are marked <em>AD</em>. Filter by your access needs below.",
+    "<strong>Every film is captioned.</strong> Content notes appear on each film, and audio-described works are marked AD. Filter by your access needs below.",
   "shorts.spotlight.mostWatchedBadge": "Most watched this week",
   "shorts.spotlight.communityPickKicker": "Community pick · week {week}",
   "shorts.spotlight.watchNowCta": "Watch now · free",
@@ -443,8 +442,8 @@ export const cinema: Catalog = {
     "No films fit that combination. Loosen a filter, or tell us what you wish existed. We commission from member requests.",
   "shorts.catalog.empty.clearCta": "Clear filters",
   "shorts.catalog.empty.suggestCta": "Suggest a film",
-  "shorts.catalog.count_one": "<em>{count}</em> film · all free to watch",
-  "shorts.catalog.count_other": "<em>{count}</em> films · all free to watch",
+  "shorts.catalog.count_one": "{count} film · all free to watch",
+  "shorts.catalog.count_other": "{count} films · all free to watch",
   "shorts.card.runtime": "{minutes} min",
   "shorts.card.ccBadge": "CC",
   "shorts.card.adBadge": "AD",
@@ -456,7 +455,7 @@ export const cinema: Catalog = {
   "shorts.card.noContentNotes": "no content notes",
   "shorts.watchParties.title": "Watch <em>together</em>",
   "shorts.watchParties.sub":
-    "Live rooms where the whole set plays at once, makers in the chat",
+    "Live screenings where the whole set plays at once, makers in the chat",
   "shorts.watchParties.hostCta": "Host one",
   "shorts.watchParties.nextBadge": "Next up",
   "shorts.watchParties.goingCount_one": "{count} going",
@@ -472,7 +471,7 @@ export const cinema: Catalog = {
   "shorts.transparency.heading": "Where the money went · June",
   "shorts.transparency.ledgerCta": "See the open ledger",
   "shorts.submitCta.eyebrow": "Your film could be here",
-  "shorts.submitCta.title": "Made something? <em>Submit it.</em>",
+  "shorts.submitCta.title": "Made something? Submit it.",
   "shorts.submitCta.body":
     "Any QueerPulse member can submit to the Made Here track. Free to list, free to watch. You keep your rights. Tips go 100% to you. There's also a {amount} commission closing 21 June.",
   "shorts.submitCta.cta": "Submit your film",
@@ -508,41 +507,41 @@ export const cinema: Catalog = {
   "about.hero.eyebrow": "QueerPulse Cinema · the co-op",
   "about.hero.title": "A theatre, an archive, <em>a co-op</em>.",
   "about.hero.sub":
-    "QueerPulse Cinema is a room: programmed by queer people, <em>paid to queer people</em>, governed by the filmmakers and sustainers who make it possible.",
-  "about.deed.label": "The <em>deed</em> · in plain language",
+    "QueerPulse Cinema is programmed by queer people, paid to queer people, and governed by the filmmakers and sustainers who make it possible.",
+  "about.deed.label": "The deed · in plain language",
   "about.deed.p1":
     "QueerPulse Cinema exists because streaming platforms were not built for us. They take 70%. They show our films between things we'd never choose. They bury our communities in single-identity tags and algorithmic traps.",
   "about.deed.p2":
     "So we built something different. <strong>80% of every rent or buy</strong> goes to the filmmaker, paid the following Monday. 100% of every tip goes to them directly. The split is the same for every filmmaker, with no exceptions, ever.",
   "about.deed.p3":
-    "The contract is non-exclusive. <em>You keep your film.</em> You can show it anywhere else. We hold no lock-in, no territory exclusivity, no right of first refusal. We're only showing it.",
+    "The contract is non-exclusive. You keep your film. You can show it anywhere else. We hold no lock-in, no territory exclusivity, no right of first refusal. We're only showing it.",
   "about.deed.p4":
     "The curators' council (six people, rotating yearly) programmes the catalogue. They're paid a stipend voted on by patron-level sustainers. The ledger is public. The commissioning fund is public. The split calculation is public.",
-  "about.deed.p5": "<em>That's the whole deal.</em>",
+  "about.deed.p5": "That's the whole deal.",
   "about.principles.title": "Six <em>principles</em>",
-  "about.principles.p1.title": "The filmmaker <em>comes first</em>",
+  "about.principles.p1.title": "The filmmaker comes first",
   "about.principles.p1.body":
-    "80% of every transaction, paid weekly. 100% of tips. The split is the same for everyone. No exceptions. No renegotiation. <em>It's in the deed.</em>",
-  "about.principles.p2.title": "Programming is <em>authorship</em>",
+    "80% of every transaction, paid weekly. 100% of tips. The split is the same for everyone. No exceptions. No renegotiation. It's in the deed.",
+  "about.principles.p2.title": "Programming is authorship",
   "about.principles.p2.body":
     "Curators are authors: they write introductions, build arguments, programme sequences. Their names are on everything they choose.",
-  "about.principles.p3.title": "Access is <em>first-class</em>",
+  "about.principles.p3.title": "Access is first-class",
   "about.principles.p3.body":
     "Every film has captions. Audio description grows weekly. Content notes with timecodes on every title. Sign language tracks where we can. This is not a nice-to-have.",
-  "about.principles.p4.title": "Non-exclusive, <em>always</em>",
+  "about.principles.p4.title": "Non-exclusive, always",
   "about.principles.p4.body":
     "We never own the film. Filmmakers can show it anywhere, any time, in any format. No territory exclusivity. No lock-in. The contract terminates with 30 days' notice from either party.",
-  "about.principles.p5.title": "The ledger is <em>public</em>",
+  "about.principles.p5.title": "The ledger is public",
   "about.principles.p5.body":
     "Every month we publish: total paid to filmmakers, total streams, average filmmaker share, commissioning pool balance. Audited quarterly. No asterisks.",
-  "about.principles.p6.title": "The door <em>stays open</em>",
+  "about.principles.p6.title": "The door stays open",
   "about.principles.p6.body":
     "Community films are always free. Open events are always free. A sustainer's fee is never a condition of watching something that was made here, for the community.",
   "about.split.title": "The split, <em>explained</em>",
   "about.split.body1":
     "When you rent a film for {rentPrice}, {filmmakerShare} goes to the filmmaker. That's 80%. The remaining 20% covers payment processing (Stripe/IBAN, roughly 12%) and video hosting and captioning costs (roughly 8%).",
   "about.split.body2":
-    "For a direct buy at {buyPrice}, the same 80/20 applies: <em>{buyFilmmakerShare} to the filmmaker.</em> For tips, 100% goes to them. We don't take anything off a tip.",
+    "For a direct buy at {buyPrice}, the same 80/20 applies: {buyFilmmakerShare} to the filmmaker. For tips, 100% goes to them. We don't take anything off a tip.",
   "about.split.body3":
     "The sustainer library pool is distributed monthly based on per-minute-watched, with 80% going to filmmakers from the subscriber revenue after platform costs.",
   "about.split.viewAccountsCta": "View the full public accounts",
@@ -555,7 +554,7 @@ export const cinema: Catalog = {
   "about.council.title": "The curators' <em>council</em>",
   "about.council.sub":
     "Six people who programme the cinema. They rotate every year, nominated by the community, confirmed by sustainers' vote. Each brings a different geography, focus, and way of looking.",
-  "about.gov.ledgerTitle": "Public <em>ledger</em> · {month}",
+  "about.gov.ledgerTitle": "Public ledger · {month}",
   "about.gov.ledger.sustainers": "Sustainers",
   "about.gov.ledger.paidToFilmmakers": "Paid to filmmakers this month",
   "about.gov.ledger.filmsStreamed": "Films streamed this month",
@@ -563,21 +562,21 @@ export const cinema: Catalog = {
   "about.gov.ledger.commissioningPool": "Commissioning pool (season {season})",
   "about.gov.ledger.filmsInCatalogue": "Films in catalogue",
   "about.gov.fullAccountsCta": "Full accounts",
-  "about.gov.decisionsTitle": "How decisions <em>get made</em>",
+  "about.gov.decisionsTitle": "How decisions get made",
   "about.gov.decision.programme": "Programme decisions",
-  "about.gov.decision.programmeValue": "Curators' <em>council</em>",
+  "about.gov.decision.programmeValue": "Curators' council",
   "about.gov.decision.stipend": "Curator stipend",
-  "about.gov.decision.stipendValue": "Patron <em>vote</em>",
+  "about.gov.decision.stipendValue": "Patron vote",
   "about.gov.decision.revenueSplit": "Revenue split",
-  "about.gov.decision.revenueSplitValue": "Non-<em>negotiable</em>",
+  "about.gov.decision.revenueSplitValue": "Non-negotiable",
   "about.gov.decision.openCallBriefs": "Open call briefs",
-  "about.gov.decision.openCallBriefsValue": "Council + <em>community</em>",
+  "about.gov.decision.openCallBriefsValue": "Council + community",
   "about.gov.decision.annualAssembly": "Annual assembly",
-  "about.gov.decision.annualAssemblyValue": "All <em>patrons</em>",
+  "about.gov.decision.annualAssemblyValue": "All patrons",
   "about.gov.decision.audit": "Audit",
-  "about.gov.decision.auditValue": "<em>Quarterly</em>",
+  "about.gov.decision.auditValue": "Quarterly",
   "about.gov.rightsCta": "Filmmaker rights",
-  "about.outro.title": "Sustain <em>the room</em>.",
+  "about.outro.title": "Sustain <em>the cinema</em>.",
   "about.outro.sub":
     "{price}/mo. Cancel any time. Every sustainer keeps the door open.",
   "about.outro.cta": "Become a sustainer",
@@ -591,20 +590,20 @@ export const cinema: Catalog = {
   "rights.hero.eyebrow": "For filmmakers · your rights",
   "rights.hero.title": "Your film <em>stays yours</em>.",
   "rights.hero.sub":
-    "Everything about how the co-op treats your work: the split, the contract, what we can and can't do, how you leave if you want to. <em>Plain language, no asterisks.</em>",
+    "Everything about how the co-op treats your work: the split, the contract, what we can and can't do, how you leave if you want to. Plain language, no asterisks.",
   "rights.hero.shortVersionHeading": "The short version",
   "rights.shortVersion.revenueSplit.label": "Revenue split",
-  "rights.shortVersion.revenueSplit.value": "<em>80</em>% to you",
+  "rights.shortVersion.revenueSplit.value": "80% to you",
   "rights.shortVersion.tips.label": "Tips",
-  "rights.shortVersion.tips.value": "<em>100</em>% to you",
+  "rights.shortVersion.tips.value": "100% to you",
   "rights.shortVersion.contractType.label": "Contract type",
-  "rights.shortVersion.contractType.value": "Non-<em>exclusive</em>",
+  "rights.shortVersion.contractType.value": "Non-exclusive",
   "rights.shortVersion.territory.label": "Territory",
-  "rights.shortVersion.territory.value": "You <em>choose</em>",
+  "rights.shortVersion.territory.value": "You choose",
   "rights.shortVersion.exitNotice.label": "Exit notice",
-  "rights.shortVersion.exitNotice.value": "<em>30</em> days",
+  "rights.shortVersion.exitNotice.value": "30 days",
   "rights.shortVersion.rightsRetained.label": "Your rights retained",
-  "rights.shortVersion.rightsRetained.value": "<em>All</em>",
+  "rights.shortVersion.rightsRetained.value": "All",
   "rights.sideNav.ariaLabel": "On this page",
   "rights.section.contract.label": "The contract",
   "rights.section.contract.title": "The <em>contract</em>",
@@ -619,8 +618,7 @@ export const cinema: Catalog = {
   "rights.section.access.label": "Accessibility",
   "rights.section.access.title": "<em>Accessibility</em>",
   "rights.contractCard.eyebrow": "The contract, in plain language",
-  "rights.contractCard.title":
-    "What you agree to, and what <em>we</em> agree to.",
+  "rights.contractCard.title": "What you agree to, and what we agree to.",
   "rights.contractCard.point.pay": "We pay 80% of every transaction to you",
   "rights.contractCard.point.tips": "100% of tips goes to you, no fees skimmed",
   "rights.contractCard.point.nonExclusive":
@@ -641,7 +639,7 @@ export const cinema: Catalog = {
   // deadlines and applicant counts are that call's own instance content and
   // stay English, matching the mock-data precedent elsewhere in this file. ──
   "openCalls.hero.sub":
-    "Commissions, residencies, and mentorships: funded by sustainers, paid by the co-op, distributed through the cinema. <em>Queer filmmakers only. Anyone can apply.</em>",
+    "Commissions, residencies, and mentorships: funded by sustainers, paid by the co-op, distributed through the cinema. Queer filmmakers only. Anyone can apply.",
   "openCalls.hero.seasonLabel": "Season 3 · spring/summer 2026",
   "openCalls.hero.sidebarNote":
     "Funded by sustainers' subscriptions. Pool grows each month. Every new sustainer adds ~{amount} to the next season's fund.",
@@ -650,16 +648,16 @@ export const cinema: Catalog = {
   "openCalls.hero.stat.applicationsSoFar": "Applications so far",
   "openCalls.hero.stat.filmsFunded": "Films funded to date",
   "openCalls.how.title": "How the <em>fund</em> works",
-  "openCalls.how.step1.title": "Sustainers <em>fund it</em>",
+  "openCalls.how.step1.title": "Sustainers fund it",
   "openCalls.how.step1.body":
     "Every sustainer's {price}/mo contributes ~{poolShare} per month to the commissioning pool. The pool total is public.",
-  "openCalls.how.step2.title": "Curators <em>define calls</em>",
+  "openCalls.how.step2.title": "Curators define calls",
   "openCalls.how.step2.body":
     "Each season, the curators' council writes the briefs: open, specific, grounded in the films they want to see exist.",
-  "openCalls.how.step3.title": "Filmmakers <em>apply</em>",
+  "openCalls.how.step3.title": "Filmmakers apply",
   "openCalls.how.step3.body":
     "Applications reviewed by the curators' council. Decisions within 14 days. Written feedback whether you're accepted or not.",
-  "openCalls.how.step4.title": "Films <em>premiere here</em>",
+  "openCalls.how.step4.title": "Films premiere here",
   "openCalls.how.step4.body":
     "Commissioned work premieres on QueerPulse Cinema first, then is distributed freely or with a revenue split the filmmaker chooses.",
   "openCalls.body.commissionsTitle": "Commissions <em>& grants</em>",
@@ -682,11 +680,12 @@ export const cinema: Catalog = {
   // marketing copy (never fetched), so unlike most of this file every string
   // here is translated, not left as content. ───────────────────────────────
   "membership.hero.eyebrow": "QueerPulse Cinema · sustainer membership",
-  "membership.hero.title": "The room <em>stays open</em> because you're in it.",
+  "membership.hero.title":
+    "The cinema <em>stays open</em> because you're in it.",
   "membership.hero.sub":
     "Sustainers fund the films, the commissions, the captions, and the curators. In return: everything. No algorithm, no lock-in, no dark patterns. Cancel any time.",
   "membership.tier.free.tag": "Free · always",
-  "membership.tier.free.name": "The <em>door</em>",
+  "membership.tier.free.name": "The door",
   "membership.tier.free.desc":
     "The door is open. Community films, made-here shorts, and selected free-tier films. No account needed. No time limit.",
   "membership.tier.free.feature1": "All free-tier films (40+ in catalogue)",
@@ -698,7 +697,7 @@ export const cinema: Catalog = {
   "membership.tier.free.feature7": "Votes on open calls",
   "membership.tier.free.cta": "Browse free films",
   "membership.tier.sustainer.tag": "Sustainer · monthly",
-  "membership.tier.sustainer.name": "The <em>room</em>",
+  "membership.tier.sustainer.name": "The seat",
   "membership.tier.sustainer.desc":
     "Everything in the cinema, plus your {price} directly funds the commissioning pool, the captioning fund, and the curators' stipend. The number is transparent.",
   "membership.tier.sustainer.feature1": "Everything in Free",
@@ -713,7 +712,7 @@ export const cinema: Catalog = {
     "Cancel any time. No lock-in. No dark patterns.",
   "membership.tier.sustainer.badge": "Most sustainers choose this",
   "membership.tier.patron.tag": "Patron · monthly",
-  "membership.tier.patron.name": "The <em>patron</em>",
+  "membership.tier.patron.name": "The patron",
   "membership.tier.patron.desc":
     "Everything in Sustainer, plus your name on the public patron wall and a larger contribution to the commissioning pool (~{poolShare}/mo after costs).",
   "membership.tier.patron.feature1": "Everything in Sustainer",
@@ -729,15 +728,15 @@ export const cinema: Catalog = {
   "membership.pays.title": "Where the money <em>actually</em> goes",
   "membership.pays.sub":
     "We publish the full breakdown quarterly. Here's the headline version, honest numbers, updated monthly.",
-  "membership.pays.filmmakers.title": "Paid to <em>filmmakers</em>",
+  "membership.pays.filmmakers.title": "Paid to filmmakers",
   "membership.pays.filmmakers.body":
     "80% of every rent or buy goes directly to the filmmaker. Tips are 100% theirs. The sustainer pool is distributed monthly by per-minute-watched.",
   "membership.pays.filmmakers.numSub": "This month · to filmmakers",
-  "membership.pays.commissioning.title": "Commissioning <em>fund</em>",
+  "membership.pays.commissioning.title": "Commissioning fund",
   "membership.pays.commissioning.body":
     "~20% of sustainer subscriptions goes into the commissioning pool: open calls, residencies, and captioning support for community filmmakers.",
   "membership.pays.commissioning.numSub": "Available this season",
-  "membership.pays.curators.title": "Curators & <em>captions</em>",
+  "membership.pays.curators.title": "Curators & captions",
   "membership.pays.curators.body":
     "The curators' council receives a quarterly stipend voted on by patrons. A separate captioning fund supports filmmakers who can't afford captioning.",
   "membership.pays.curators.numSub": "Curators on the council",
@@ -773,8 +772,8 @@ export const cinema: Catalog = {
   "submit.promise.row.yourShareTip": "Your share of every tip",
   "submit.promise.row.paidToYou": "Paid to you",
   "submit.promise.row.contractType": "Contract type",
-  "submit.promise.value.weekly": "<em>Weekly</em>",
-  "submit.promise.value.nonExclusive": "Non-<em>exclusive</em>",
+  "submit.promise.value.weekly": "Weekly",
+  "submit.promise.value.nonExclusive": "Non-exclusive",
   "submit.stepper.ariaLabel": "Submission steps",
   "submit.step.theFilm.label": "The film",
   "submit.step.theFilm.sub": "Basic info",
@@ -838,7 +837,7 @@ export const cinema: Catalog = {
   // ── Submit wizard form (CinemaSubmitStep1.tsx, CinemaSubmitSteps234.tsx,
   // CinemaSubmitReview.tsx, CinemaSubmitParts.tsx, CinemaSubmitWidgets.tsx).
   // "submit.form.*" — per-step headings/labels/placeholders/help text.
-  "submit.form.step1.heading": "Tell us about <em>your film</em>",
+  "submit.form.step1.heading": "Tell us about your film",
   "submit.form.step1.sub":
     "Basic information, visible on the film's public page",
   "submit.form.step1.title.label": "Film title",
@@ -879,7 +878,7 @@ export const cinema: Catalog = {
   "submit.form.step1.screener.placeholder":
     "https://vimeo.com/… or paste a WeTransfer link",
 
-  "submit.form.step2.heading": "Accessibility <em>assets</em>",
+  "submit.form.step2.heading": "Accessibility assets",
   "submit.form.step2.sub":
     "Captions, audio description, sign-language tracks. We help if you're stuck. Nobody's turned away over cost.",
   "submit.form.step2.captions.label": "Do you have captions?",
@@ -909,7 +908,7 @@ export const cinema: Catalog = {
     "How long the film stays in the catalogue. You can pull it earlier at any time, no penalty.",
   "submit.form.step3.term.ariaLabel": "Term",
 
-  "submit.form.step4.heading": "How you want <em>to sell</em>",
+  "submit.form.step4.heading": "How you want to sell",
   "submit.form.step4.sub":
     "You choose. You can change this after submission, once per year.",
   "submit.form.step4.rentPrice.label": "Rental price (€2–8)",
@@ -1070,7 +1069,7 @@ export const cinema: Catalog = {
   "watch.nav.watchingAs": "Watching as <strong>{name}</strong>",
   "watch.nav.signInCta": "Sign in to save progress",
   "watch.overlay.ariaLabel": "Content notes before watching",
-  "watch.overlay.heading": "Before you <em>watch</em>",
+  "watch.overlay.heading": "Before you watch",
   "watch.overlay.sub_one":
     "This film has {count} content note. Take a moment, then decide when you're ready.",
   "watch.overlay.sub_other":
@@ -1151,8 +1150,7 @@ export const cinema: Catalog = {
   "comingSoon.preview.open.body":
     "Captions are part of the plan from the start, so more of us can watch every film on the programme.",
   "comingSoon.why.eyebrow": "Why it matters",
-  "comingSoon.why.quote":
-    "Our stories land differently when <em>we tell them</em>.",
+  "comingSoon.why.quote": "Our stories land differently when we tell them.",
   "comingSoon.why.p1":
     "Queer films made by queer people catch what an outside camera misses: the inside jokes, the silences, the places we actually meet. They are how a lot of us first saw ourselves on a screen.",
   "comingSoon.why.p2":
@@ -1185,7 +1183,7 @@ export const cinema: Catalog = {
   "access.gate.loadingLabel": "Checking your Cinema access",
   // Cinema v1: player
   "player.regionLabel": "{title}, film player",
-  "player.gate.heading": "Before you <em>press play</em>",
+  "player.gate.heading": "Before you press play",
   "player.gate.sub_one": "{count} content note for this film",
   "player.gate.sub_other": "{count} content notes for this film",
   "player.gate.photosensitivity":
@@ -1506,8 +1504,7 @@ export const cinema: Catalog = {
   // made here
   "live.madeHere.metaTitle": "Made here",
   "live.madeHere.metaDescription": "Short films by people in our communities.",
-  "live.madeHere.headerSub":
-    "Short films by people in our <em>communities</em>.",
+  "live.madeHere.headerSub": "Short films by people in our communities.",
   "live.madeHere.stat.shelves": "Shelves",
   "live.madeHere.stat.makers": "Makers",
   "live.madeHere.shelfCta": "Open the shelf",
@@ -1592,12 +1589,12 @@ export const cinema: Catalog = {
   "live.submit.field.notesForTeam.label": "Notes for our team",
   "live.submit.field.notesForTeam.placeholder":
     "Screener password, anything else we should know",
-  "live.submit.rights.heading": "Your <em>rights</em>",
+  "live.submit.rights.heading": "Your rights",
   "live.submit.rights.body":
     "You keep every right to your film. Cinema streams it free to invited QueerPulse members until you withdraw it, and you can withdraw it at any time from your submissions.",
   "live.submit.rights.confirm":
     "I hold the rights to this film, including its music, archive footage and everyone who appears in it, and I allow free streaming to invited QueerPulse members until I withdraw it.",
-  "live.submit.review.heading": "Check and <em>send</em>",
+  "live.submit.review.heading": "Check and send",
   "live.submit.review.sub": "This is what our team will see.",
   "live.submit.review.termsTitle": "The screening agreement",
   "live.submit.review.termsVersion": "Version {version}, in effect from {date}",
@@ -1685,19 +1682,19 @@ export const cinema: Catalog = {
   "live.about.hero.sub":
     "QueerPulse Cinema streams queer films free to invited members. Our team and our curators choose what goes up.",
   "live.about.principles.title": "How it <em>works</em>",
-  "live.about.principle1.title": "Free for invited <em>members</em>",
+  "live.about.principle1.title": "Free for invited members",
   "live.about.principle1.body":
     "Members with Cinema access watch every film at no cost.",
-  "live.about.principle2.title": "Chosen with <em>care</em>",
+  "live.about.principle2.title": "Chosen with care",
   "live.about.principle2.body":
     "Our team and curators pick the films and say why each one is here.",
-  "live.about.principle3.title": "Filmmakers keep their <em>rights</em>",
+  "live.about.principle3.title": "Filmmakers keep their rights",
   "live.about.principle3.body":
     "A filmmaker can withdraw their film at any time and it comes down at once.",
-  "live.about.principle4.title": "Captions where we <em>have them</em>",
+  "live.about.principle4.title": "Captions where we have them",
   "live.about.principle4.body":
     "Every caption track a film has is in the player. The film page lists them.",
-  "live.about.principle5.title": "Content notes <em>first</em>",
+  "live.about.principle5.title": "Content notes first",
   "live.about.principle5.body":
     "Notes about what a film shows appear before you press play.",
   "live.about.how.title": "How films <em>arrive</em>",
@@ -1734,18 +1731,15 @@ export const cinema: Catalog = {
     "When our team takes a film, you allow free streaming to invited QueerPulse members until you withdraw it. Nothing more.",
   "live.rights.shortHeading": "The short version",
   "live.rights.row.whoWatches.label": "Who watches",
-  "live.rights.row.whoWatches.value": "Invited <em>QueerPulse members</em>",
+  "live.rights.row.whoWatches.value": "Invited QueerPulse members",
   "live.rights.row.allow.label": "What you allow",
-  "live.rights.row.allow.value": "Free <em>streaming</em> on Cinema",
+  "live.rights.row.allow.value": "Free streaming on Cinema",
   "live.rights.row.yourRights.label": "Your rights",
-  "live.rights.row.yourRights.value":
-    "Stay <em>yours</em>, show it anywhere else too",
+  "live.rights.row.yourRights.value": "Stay yours, show it anywhere else too",
   "live.rights.row.ending.label": "Ending it",
-  "live.rights.row.ending.value":
-    "Withdraw <em>any time</em>, it comes down at once",
+  "live.rights.row.ending.value": "Withdraw any time, it comes down at once",
   "live.rights.row.weKeep.label": "What we keep",
-  "live.rights.row.weKeep.value":
-    "Your confirmation and the <em>agreement version</em>",
+  "live.rights.row.weKeep.value": "Your confirmation and the agreement version",
   "live.rights.nav.terms": "The agreement",
   "live.rights.nav.faq": "Questions",
   "live.rights.nav.contact": "Contact",

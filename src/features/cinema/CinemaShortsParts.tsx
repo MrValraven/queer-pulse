@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FiHeart } from "react-icons/fi";
+import { FiBookmark, FiHeart } from "react-icons/fi";
 import { FadeIn } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
@@ -36,7 +36,7 @@ export function ShortCard({
   return (
     <Link to={routes.film} className={cls} data-film={film.id}>
       <div className={styles.scPoster}>
-        <PosterSlot tint={film.tint} radius={12} />
+        <PosterSlot tint={film.tint} radius={14} />
         <span className={styles.scFree}>{t("cinema:access.free")}</span>
         <span className={styles.scRuntime}>
           {t("cinema:shorts.card.runtime", { minutes: film.runtime })}
@@ -60,7 +60,7 @@ export function ShortCard({
             if (e.key === "Enter" || e.key === " ") toggleSave(e);
           }}
         >
-          <FiHeart aria-hidden />
+          <FiBookmark aria-hidden />
         </span>
       </div>
       <div className={styles.scEb}>

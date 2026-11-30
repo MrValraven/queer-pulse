@@ -11,18 +11,20 @@ export function FilmCrumb(props: {
 }) {
   const { trail, current, backTo, backLabel } = props;
   return (
-    <section className={styles.crumb}>
+    <section>
       <div className="wrap">
         <div className={styles.crumbRow}>
-          {trail.map((step) => (
-            <Fragment key={step.to}>
-              <Link to={step.to}>{step.label}</Link>
-              <span className={styles.sep} aria-hidden>
-                <FiChevronRight />
-              </span>
-            </Fragment>
-          ))}
-          <span className={styles.cur}>{current}</span>
+          <div className={styles.crumbTrail}>
+            {trail.map((step) => (
+              <Fragment key={step.to}>
+                <Link to={step.to}>{step.label}</Link>
+                <span className={styles.sep} aria-hidden>
+                  <FiChevronRight />
+                </span>
+              </Fragment>
+            ))}
+            <span className={styles.cur}>{current}</span>
+          </div>
           <Link to={backTo} className={styles.crumbBack}>
             <FiArrowLeft aria-hidden /> {backLabel}
           </Link>

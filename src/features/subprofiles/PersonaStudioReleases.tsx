@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import { ImageSlot } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import type { StudioReleaseCardView } from "../studio/api/studio.adapters";
+import {
+  STUDIO_RELEASE_TYPE_LABEL_KEY,
+  type StudioReleaseCardView,
+} from "../studio/api/studio.adapters";
 import styles from "./PersonaStudioReleases.module.css";
 
 /** Studio releases as cards above the section's hand-entered items. Each
@@ -38,7 +41,9 @@ export function PersonaStudioReleases({
             <span className={styles.title}>{release.title}</span>
             <span className={styles.meta}>
               {[
-                t(`subprofiles:studioReleases.type.${release.type}`),
+                // Studio's own label map covers every release type, the
+                // performance formats (edit, lip-sync) and podcasts included.
+                t(STUDIO_RELEASE_TYPE_LABEL_KEY[release.type]),
                 release.releaseYear,
               ]
                 .filter(Boolean)

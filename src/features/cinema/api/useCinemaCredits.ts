@@ -15,6 +15,7 @@ import {
 } from "./cinema.api";
 import { DEMO_CINEMA_MY_CREDITS } from "./cinemaDemo.data";
 import {
+  INLINE_ERROR_READ_META,
   cinemaQueryKeys,
   demoNotFound,
   retryUnlessNotFound,
@@ -44,6 +45,7 @@ export function useMyCinemaCredits(options?: {
     enabled: options?.enabled ?? true,
     staleTime: demoMode ? Infinity : undefined,
     retry: retryUnlessNotFound,
+    meta: INLINE_ERROR_READ_META,
   });
 }
 

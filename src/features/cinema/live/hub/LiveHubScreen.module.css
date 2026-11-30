@@ -1,0 +1,129 @@
+/* The hub's quiet "screen": what the hub shows in the cover's place when no
+   cover film is set, and the whole stage when no films are up yet. A wide,
+   softly lit frame on the plum page, sized like a cinema screen on desktop
+   and as a tall panel on phones. */
+.stage {
+  padding: var(--section-y-56) 0 0;
+}
+.stageEnd {
+  padding-bottom: var(--section-y-112);
+}
+
+.screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-sm);
+  min-height: 420px;
+  aspect-ratio: 2.39 / 1;
+  padding: var(--section-y-56) var(--card-pad-lg);
+  text-align: center;
+  border-radius: var(--radius-panel);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background:
+    radial-gradient(
+      ellipse 70% 80% at 50% 38%,
+      rgba(var(--cream-rgb), 0.07),
+      transparent 72%
+    ),
+    rgba(var(--cream-rgb), 0.03);
+}
+/* The light that spills below the screen, as in a dark room. */
+.screen::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -36px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(var(--accent-rgb), 0.16),
+    transparent 70%
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+.screen > * {
+  flex: none;
+}
+.compact {
+  min-height: 380px;
+  aspect-ratio: auto;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-avatar);
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+  margin-bottom: var(--gap-xs);
+}
+.icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.title {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: var(--text-title);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: rgba(var(--cream-rgb), 1);
+  max-width: 22ch;
+  text-wrap: balance;
+}
+.body {
+  font-size: var(--text-16);
+  line-height: 1.6;
+  color: rgba(var(--cream-rgb), 0.72);
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+.action {
+  margin-top: var(--gap-xs);
+}
+
+/* Stands in for the mast while the hub loads, with the mast's own top
+   clearance so nothing sits under the fixed nav pill. */
+.skeletonMast {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  padding-bottom: var(--gap-lg);
+}
+.skeletonRow {
+  margin-top: var(--gap-lg);
+}
+
+@media (--wide) {
+  .screen,
+  .compact {
+    aspect-ratio: auto;
+  }
+}
+@media (--md) {
+  .stage {
+    padding-top: var(--section-y-48);
+  }
+  .stageEnd {
+    padding-bottom: var(--section-y-80);
+  }
+  .screen {
+    min-height: 440px;
+    padding: var(--section-y-48) var(--card-pad);
+  }
+  .compact {
+    min-height: 0;
+  }
+}

@@ -172,7 +172,7 @@ describe("cinema adapters", () => {
   it("a film with no directors still maps", () => {
     expect(
       toFilmCardView({ ...cardFixture, directors: [] }, labels).metaLine,
-    ).not.toMatch(/^ · /);
+    ).not.toMatch(/^\s*·/);
     expect(directorsLine({ ...cardFixture, directors: [] }, "en")).toBe("");
   });
 

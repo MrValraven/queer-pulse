@@ -7,18 +7,14 @@ import { routes } from "../../app/routeMap";
 export const heroStats: { labelKey: string; v: ReactNode }[] = [
   {
     labelKey: "cinema:openCalls.hero.stat.totalAvailable",
-    v: (
-      <>
-        €<em>13.2k</em>
-      </>
-    ),
+    v: <>€13.2k</>,
   },
-  { labelKey: "cinema:openCalls.hero.stat.activeCalls", v: <em>4</em> },
+  { labelKey: "cinema:openCalls.hero.stat.activeCalls", v: "4" },
   {
     labelKey: "cinema:openCalls.hero.stat.applicationsSoFar",
-    v: <em>28</em>,
+    v: "28",
   },
-  { labelKey: "cinema:openCalls.hero.stat.filmsFunded", v: <em>12</em> },
+  { labelKey: "cinema:openCalls.hero.stat.filmsFunded", v: "12" },
 ];
 
 export type CallStatus = "closing" | "open" | "closed";
@@ -64,37 +60,24 @@ export const commissions: Commission[] = [
           in the months after.
         </p>
         <p>
-          <em>No prior exhibition credits required.</em> First-time filmmakers
-          are strongly encouraged. Mentorship included from a working
-          documentary filmmaker.
+          No exhibition credits needed: anyone who wants to make this film can
+          apply. Mentorship included from a working documentary filmmaker.
         </p>
       </>
     ),
     details: [
       {
         k: "Format",
-        v: (
-          <>
-            Short · <em>10–25 min</em>
-          </>
-        ),
+        v: <>Short · 10–25 min</>,
       },
       {
         k: "Applications",
-        v: (
-          <>
-            <em>13</em> so far
-          </>
-        ),
+        v: <>13 so far</>,
       },
-      { k: "Mentorship", v: <em>Included</em> },
+      { k: "Mentorship", v: "Included" },
       { k: "Territory", v: "Portugal" },
     ],
-    amount: (
-      <>
-        €<em>2,500</em>
-      </>
-    ),
+    amount: <>€2,500</>,
     amountLabel: "Commission fee",
     deadline: "Sunday 21 June 2026",
     remaining: "12 days remaining",
@@ -125,35 +108,19 @@ export const commissions: Commission[] = [
     details: [
       {
         k: "Format",
-        v: (
-          <>
-            Doc · <em>50–90 min</em>
-          </>
-        ),
+        v: <>Doc · 50–90 min</>,
       },
       {
         k: "Applications",
-        v: (
-          <>
-            <em>7</em> so far
-          </>
-        ),
+        v: <>7 so far</>,
       },
-      { k: "Support", v: <em>Full</em> },
+      { k: "Support", v: "Full" },
       {
         k: "Premiere",
-        v: (
-          <>
-            Nov <em>2026</em>
-          </>
-        ),
+        v: <>Nov 2026</>,
       },
     ],
-    amount: (
-      <>
-        €<em>8,000</em>
-      </>
-    ),
+    amount: <>€8,000</>,
     amountLabel: "Commission fee",
     deadline: "Tuesday 30 June 2026",
     remaining: "21 days remaining",
@@ -184,20 +151,12 @@ export const smallCalls: SmallCall[] = [
     body: "Paid two-week residency at Casa do Comum in Lisbon: working space, accommodation, and daily access to the queer archive. Open to filmmakers at any stage. No deliverable required: come to make, think, or rest.",
     meta: [
       {
-        v: (
-          <>
-            €<em>1,200</em>
-          </>
-        ),
+        v: <>€1,200</>,
         k: "Stipend",
       },
-      { v: <em>5 Jul</em>, k: "Deadline" },
+      { v: "5 Jul", k: "Deadline" },
       {
-        v: (
-          <>
-            <em>4</em> spots
-          </>
-        ),
+        v: <>4 spots</>,
         k: "Available",
       },
     ],
@@ -212,13 +171,9 @@ export const smallCalls: SmallCall[] = [
     body: "Paired one-to-one mentorship with a working queer filmmaker: development, pre-production, rough cut feedback. 4 months, 8 sessions. Mentors include Maria Vasconcelos, Akin Diallo, and Laila Hassan.",
     meta: [
       { v: "Free", k: "Cost" },
-      { v: <em>15 Jul</em>, k: "Deadline" },
+      { v: "15 Jul", k: "Deadline" },
       {
-        v: (
-          <>
-            <em>4</em> spots
-          </>
-        ),
+        v: <>4 spots</>,
         k: "Available",
       },
     ],

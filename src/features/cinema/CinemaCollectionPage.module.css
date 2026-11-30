@@ -1,7 +1,10 @@
-/* ─────────────────────────── Header (plum) ─────────────────────────── */
+/* The whole collection page sits on the Cinema shell's plum. Raised panels are
+   a faint cream wash with a hairline; every colour reads the cream channels,
+   which never flip, so the page holds in both app themes. */
+
+/* ─────────────────────────── Header ─────────────────────────── */
 .header {
   padding: var(--section-y-120) 0 0;
-  background: var(--plum);
   color: rgba(var(--cream-rgb), 1);
   position: relative;
   overflow: hidden;
@@ -20,7 +23,7 @@
   height: 600px;
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(var(--accent-rgb), 0.22),
+    rgba(var(--accent-rgb), 0.18),
     transparent 62%
   );
 }
@@ -31,56 +34,79 @@
   height: 500px;
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(var(--jade-rgb), 0.16),
+    rgba(var(--jade-rgb), 0.14),
     transparent 64%
   );
 }
 .headerInner {
   position: relative;
   z-index: 2;
-  padding-bottom: var(--section-y-64);
+  padding-bottom: var(--section-y-48);
 }
 
 .crumb {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: var(--text-12);
-  color: rgba(var(--cream-rgb), 0.5);
+  gap: 4px 10px;
+  font-size: var(--text-12-5);
+  color: rgba(var(--cream-rgb), 0.62);
   margin-bottom: 28px;
   flex-wrap: wrap;
 }
 .crumb a {
-  color: rgba(var(--cream-rgb), 0.7);
+  color: rgba(var(--cream-rgb), 0.74);
+  border-radius: var(--radius-4);
   transition: color 0.2s var(--ease);
 }
-.crumb a:hover {
-  color: rgba(var(--cream-rgb), 1);
+.crumb a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+@media (hover: hover) {
+  .crumb a:hover {
+    color: rgba(var(--cream-rgb), 1);
+  }
 }
 .sep {
-  opacity: 0.4;
+  display: inline-flex;
+  opacity: 0.5;
 }
 .cur {
-  color: var(--accent);
+  color: rgba(var(--cream-rgb), 1);
+  font-weight: 600;
+}
+/* Phones swap the trail for one back link to the collections index. */
+.crumbBack {
+  display: none;
+  align-items: center;
+  gap: var(--icon-gap-inline);
+  min-height: var(--tap-min);
+  margin-bottom: 12px;
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: rgba(var(--cream-rgb), 0.78);
+  border-radius: var(--radius-6);
+  transition: color 0.2s var(--ease);
+}
+.crumbBack:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+@media (hover: hover) {
+  .crumbBack:hover {
+    color: rgba(var(--cream-rgb), 1);
+  }
 }
 
 .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   font-size: var(--text-11-5);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--accent);
   margin-bottom: 18px;
-}
-.live {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--jade);
-  box-shadow: var(--ring-jade);
 }
 
 .title {
@@ -89,8 +115,9 @@
   font-size: clamp(2.75rem, 6.5vw, 5.75rem);
   color: rgba(var(--cream-rgb), 1);
   letter-spacing: -0.026em;
-  line-height: 0.96;
+  line-height: 0.98;
   max-width: 22ch;
+  text-wrap: balance;
 }
 .title em {
   font-style: italic;
@@ -101,29 +128,30 @@
 .metaRow {
   display: flex;
   align-items: center;
-  gap: 24px;
-  margin-top: 26px;
+  gap: 16px 28px;
+  margin-top: 32px;
   flex-wrap: wrap;
-  padding-top: 26px;
-  border-top: 1px solid rgba(var(--cream-rgb), 0.16);
+  padding-top: 24px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.14);
 }
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 .statK {
-  font-size: var(--text-10-5);
+  font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.66);
 }
 .statV {
   font-family: var(--serif);
-  font-size: var(--text-22);
+  font-size: var(--text-24);
   color: rgba(var(--cream-rgb), 1);
   letter-spacing: -0.012em;
+  line-height: 1.1;
 }
 .statV em {
   font-style: italic;
@@ -131,13 +159,13 @@
 }
 .statSep {
   width: 1px;
-  height: 36px;
-  background: rgba(var(--cream-rgb), 0.18);
+  height: 40px;
+  background: rgba(var(--cream-rgb), 0.16);
 }
 .curators {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 14px 24px;
   margin-left: auto;
   flex-wrap: wrap;
 }
@@ -147,49 +175,84 @@
   align-items: center;
 }
 .curAv {
-  width: 2.769em; /* 36 / 13 */
-  height: 2.769em;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(var(--accent-rgb), 0.22);
+  background: rgba(var(--accent-rgb), 0.2);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
   color: var(--accent-soft);
-  font-family: var(--serif);
-  font-size: var(--text-13);
-  font-weight: 500;
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: none;
 }
 .curName {
-  font-size: var(--text-13);
-  color: rgba(var(--cream-rgb), 0.82);
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: rgba(var(--cream-rgb), 0.94);
+}
+/* The name keeps its text size; an invisible layer stretches the hit area
+   to the tap floor around it. */
+.curName a {
+  position: relative;
+  color: inherit;
+  border-radius: var(--radius-4);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--cream-rgb), 0.3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s var(--ease);
+}
+.curName a::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--tap-min)) / 2) -6px;
+}
+.curName a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+@media (hover: hover) {
+  .curName a:hover {
+    text-decoration-color: var(--accent);
+  }
 }
 .curRole {
-  font-size: var(--text-11-5);
-  color: rgba(var(--cream-rgb), 0.5);
-  font-family: var(--serif);
-  font-style: italic;
+  font-size: var(--text-12);
+  color: rgba(var(--cream-rgb), 0.68);
+  margin-top: 2px;
 }
 
 /* ─────────────────────────── Curator essay ─────────────────────────── */
 .essay {
-  padding: var(--section-y-64) 0;
-  background: var(--cream);
-  border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
+  padding: var(--section-y-56) 0;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
 }
 .essayInner {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 56px;
   align-items: start;
+}
+/* No details card: the essay runs alone and its one action sits under it. */
+.essayInnerSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.essayAction {
+  margin-top: 28px;
 }
 .intro {
   font-family: var(--serif);
   font-size: var(--text-22);
   font-weight: 300;
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.94);
   line-height: 1.55;
   letter-spacing: -0.008em;
-  max-width: 56ch;
+  max-width: 54ch;
+  text-wrap: pretty;
 }
 .intro em {
   font-style: italic;
@@ -200,24 +263,24 @@
 }
 .body p {
   font-size: var(--text-16);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.74);
   line-height: 1.75;
   margin-bottom: 16px;
-  max-width: 60ch;
+  max-width: 64ch;
 }
 .body p:last-child {
   margin-bottom: 0;
 }
 .body em {
   font-style: italic;
-  color: var(--accent-ink);
+  color: var(--accent-soft);
 }
 
 .detailsCard {
-  background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.05);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: var(--radius-20);
-  padding: 26px 28px;
+  padding: 24px 26px;
 }
 .detailsHead {
   font-size: var(--text-11);
@@ -225,43 +288,50 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
+/* Label and value share a row; the label keeps to one line and a long value
+   (two curators' names) wraps inside its own column, aligned to the end. */
 .detailsRow {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px dashed rgba(var(--line-rgb), 0.12);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.1);
 }
 .detailsRow:last-of-type {
   border-bottom: none;
   padding-bottom: 0;
 }
 .detailsK {
+  flex: none;
+  white-space: nowrap;
   font-size: var(--text-13);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.7);
 }
 .detailsV {
+  min-width: 0;
+  text-align: end;
   font-family: var(--serif);
   font-size: var(--text-18);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.96);
   letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 .detailsV em {
   font-style: italic;
   color: var(--accent);
 }
 .detailsNote {
-  font-size: var(--text-12-5);
-  color: var(--ink-40);
-  font-family: var(--serif);
-  font-style: italic;
+  font-size: var(--text-13);
+  color: rgba(var(--cream-rgb), 0.7);
   margin-top: 14px;
   line-height: 1.5;
 }
 .detailsActions {
-  margin-top: 18px;
+  margin-top: 20px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -273,22 +343,27 @@
 
 /* ─────────────────────────── Body: films + aside ─────────────────────── */
 .bodySection {
-  padding: var(--section-y-48) 0 var(--section-y-104);
-  background: var(--cream);
+  padding: var(--section-y-48) 0 var(--section-y-96);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
 }
 .bodyInner {
   display: grid;
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: 56px;
   align-items: start;
 }
 
+/* The live page has no rail: the list keeps a reading width. */
+.bodySolo {
+  max-width: var(--maxw-page);
+}
+
 .orderNote {
-  padding: 24px 28px;
-  background: rgba(var(--jade-rgb), 0.06);
-  border: 1px solid rgba(var(--jade-rgb), 0.18);
+  padding: 22px 26px;
+  background: rgba(var(--jade-rgb), 0.1);
+  border: 1px solid rgba(var(--jade-rgb), 0.28);
   border-radius: var(--radius-18);
-  margin-bottom: 40px;
+  margin-bottom: 32px;
   display: flex;
   gap: 16px;
   align-items: flex-start;
@@ -296,14 +371,14 @@
 .orderNote svg {
   width: 20px;
   height: 20px;
-  color: var(--jade);
+  color: var(--jade-soft);
   flex: none;
   margin-top: 3px;
 }
 .orderNote p {
   font-family: var(--serif);
   font-size: var(--text-17);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.94);
   line-height: 1.52;
   letter-spacing: -0.005em;
 }
@@ -318,40 +393,51 @@
 /* ── Numbered, ordered film entries ── */
 .entry {
   display: grid;
-  grid-template-columns: 56px 140px 1fr auto;
-  gap: 22px;
+  grid-template-columns: 56px 140px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "num poster main side"
+    "num poster notes side";
+  grid-template-rows: auto 1fr;
+  column-gap: 24px;
   align-items: start;
   padding: 32px 0;
-  border-top: 1px solid rgba(var(--line-rgb), 0.1);
-  transition:
-    background 0.2s var(--ease),
-    padding 0.2s var(--ease);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
 }
-.entry:hover {
-  background: rgba(255, 255, 255, 0.6);
-  padding-left: 12px;
-  padding-right: 12px;
+/* The section rule already opens the list, so the first entry drops its own. */
+.filmList > :first-child > .entry {
+  border-top: none;
+  padding-top: 8px;
 }
 .entryNum {
+  grid-area: num;
   font-family: var(--serif);
   font-weight: 300;
   font-size: var(--text-42);
-  color: rgba(var(--ink-rgb), 0.18);
+  color: rgba(var(--cream-rgb), 0.55);
   letter-spacing: -0.02em;
   line-height: 1;
-  padding-top: 6px;
+  padding-top: 4px;
   text-align: right;
 }
 .entryNum em {
   font-style: italic;
 }
 .poster {
+  grid-area: poster;
   aspect-ratio: 3 / 4;
   border-radius: var(--radius-12);
   overflow: hidden;
-  background: var(--plum);
+  background: rgba(var(--cream-rgb), 0.05);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   position: relative;
-  box-shadow: var(--shadow-e2);
+}
+.entryMain {
+  grid-area: main;
+  min-width: 0;
+}
+.entryNotes {
+  grid-area: notes;
+  min-width: 0;
 }
 .kicker {
   display: flex;
@@ -369,131 +455,165 @@
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: var(--ink-40);
+  background: rgba(var(--cream-rgb), 0.5);
 }
 .kicker .kind {
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
 }
 .entryTitle {
   font-family: var(--serif);
   font-weight: 400;
   font-size: var(--text-28);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 1);
   line-height: 1.1;
   letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
 }
 .entryTitle em {
   font-style: italic;
   color: var(--accent);
 }
 .entryMeta {
-  font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-14);
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.72);
   margin-top: 8px;
 }
+/* The curator's note: a raised quote panel under the title. */
 .why {
-  margin: 14px 0 0;
-  padding: 14px 18px 14px 22px;
-  border-left: 3px solid var(--accent);
-  background: rgba(var(--accent-rgb), 0.05);
-  border-radius: 0 var(--radius-10) var(--radius-10) 0;
+  margin: 16px 0 0;
+  padding: 16px 20px;
+  background: rgba(var(--cream-rgb), 0.045);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  border-radius: var(--radius-14);
   font-family: var(--serif);
+  font-style: italic;
   font-size: var(--text-16);
-  color: var(--text-strong);
-  line-height: 1.52;
-  max-width: 56ch;
+  color: rgba(var(--cream-rgb), 0.92);
+  line-height: 1.55;
+  max-width: 58ch;
 }
 .why em {
-  font-style: italic;
+  font-style: normal;
   color: var(--accent);
 }
 .who {
   font-family: var(--sans);
-  font-size: var(--text-12);
-  color: var(--ink-40);
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-style: normal;
+  font-size: var(--text-11-5);
+  color: var(--accent-soft);
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   display: block;
   margin-top: 10px;
 }
 .entryTags {
   display: flex;
-  gap: 5px;
+  gap: 6px;
   flex-wrap: wrap;
   margin-top: 12px;
 }
 .entryTag {
-  font-size: var(--text-10-5);
+  font-size: var(--text-11-5);
+  font-weight: 500;
   padding: 3px 8px;
-  border-radius: var(--radius-5);
-  background: rgba(var(--plum-rgb), 0.06);
-  color: var(--ink-60);
+  border-radius: var(--radius-6);
+  background: rgba(var(--cream-rgb), 0.06);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  color: rgba(var(--cream-rgb), 0.74);
 }
 .entrySide {
+  grid-area: side;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  align-items: flex-end;
-  padding-top: 4px;
+  align-items: stretch;
+  padding-top: 2px;
 }
 .price {
   font-family: var(--serif);
   font-size: var(--text-18);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 0.96);
   letter-spacing: -0.01em;
+  text-align: end;
 }
 .priceFree {
-  color: var(--jade);
+  color: var(--jade-soft);
 }
 .entryBtn {
   font-size: var(--text-13);
   white-space: nowrap;
+  justify-content: center;
+}
+.entryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: 0 12px;
+  font-size: var(--text-13);
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgba(var(--cream-rgb), 0.8);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--cream-rgb), 0.3);
+  text-underline-offset: 3px;
+  border-radius: var(--radius-pill);
+  transition:
+    color 0.2s var(--ease),
+    text-decoration-color 0.2s var(--ease);
+}
+.entryLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+@media (hover: hover) {
+  .entryLink:hover {
+    color: rgba(var(--cream-rgb), 1);
+    text-decoration-color: var(--accent);
+  }
 }
 
 .showMore {
   padding: 28px 0;
-  border-top: 1px solid rgba(var(--line-rgb), 0.1);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
   text-align: center;
 }
 .showNote {
   font-size: var(--text-14);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.72);
   margin-bottom: 16px;
 }
 
 /* ── Sticky aside ── */
 .aside {
   position: sticky;
-  top: 96px;
+  top: calc(var(--cinema-nav-h, 64px) + 40px);
 }
 .asideCard {
-  background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.05);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: var(--radius-20);
   padding: 22px 24px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .asideHead {
   font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.7);
   margin-bottom: 14px;
 }
 .progHint {
-  font-family: var(--serif);
   font-size: var(--text-13);
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.72);
   margin-bottom: 6px;
-  font-style: italic;
 }
 .prog {
   height: 6px;
-  background: rgba(var(--plum-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.12);
   border-radius: var(--radius-pill);
   overflow: hidden;
   margin: 8px 0;
@@ -506,9 +626,7 @@
 }
 .progNote {
   font-size: var(--text-12-5);
-  color: var(--ink-40);
-  font-family: var(--serif);
-  font-style: italic;
+  color: rgba(var(--cream-rgb), 0.7);
   line-height: 1.5;
 }
 .related {
@@ -517,32 +635,41 @@
 }
 .rc {
   display: flex;
+  align-items: center;
   gap: 12px;
-  padding: 14px 0;
-  border-top: 1px solid rgba(var(--line-rgb), 0.08);
+  padding: 12px 0;
+  min-height: var(--tap-min);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
+  border-radius: var(--radius-6);
 }
 .rc:first-child {
   border-top: none;
   padding-top: 0;
 }
+.rc:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
 .rcAv {
-  width: 2.5em; /* 40 / 16 */
-  height: 2.5em;
-  border-radius: var(--radius-10);
-  background: rgba(var(--plum-rgb), 0.08);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.2);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--serif);
-  font-size: var(--text-16);
-  color: var(--text-strong);
-  font-style: italic;
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-soft);
   flex: none;
 }
 .rcTitle {
   font-family: var(--serif);
-  font-size: var(--text-15);
-  color: var(--text-strong);
+  font-size: var(--text-16);
+  color: rgba(var(--cream-rgb), 0.96);
   line-height: 1.2;
   letter-spacing: -0.008em;
   transition: color 0.2s var(--ease);
@@ -550,19 +677,21 @@
 .rcTitle em {
   font-style: italic;
 }
-.rc:hover .rcTitle {
-  color: var(--accent);
+@media (hover: hover) {
+  a.rc:hover .rcTitle {
+    color: var(--accent-soft);
+  }
 }
 .rcBy {
-  font-size: var(--text-11-5);
-  color: var(--ink-40);
+  font-size: var(--text-12);
+  color: rgba(var(--cream-rgb), 0.68);
   margin-top: 3px;
 }
 
-/* ─────────────────────────── Outro (plum) ─────────────────────────── */
+/* ─────────────────────────── Outro (demo page) ─────────────────────── */
 .outro {
   padding: var(--section-y-88) 0;
-  background: var(--plum);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
   color: rgba(var(--cream-rgb), 1);
   text-align: center;
 }
@@ -584,35 +713,51 @@
 }
 .outroSub {
   font-size: var(--text-16);
-  color: rgba(var(--cream-rgb), 0.7);
+  color: rgba(var(--cream-rgb), 0.72);
   margin: 16px 0 28px;
   line-height: 1.6;
 }
+/* The live page's shared Outro: a hairline parts it from the film list. */
+.outroRule {
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
+}
 
 .backRow {
-  padding: 24px 0 40px;
-  background: var(--cream);
+  padding: 16px 0 32px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
 }
 .back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--icon-gap-inline);
+  min-height: var(--tap-min);
   font-size: var(--text-14);
-  color: var(--ink-60);
+  font-weight: 600;
+  color: rgba(var(--cream-rgb), 0.74);
+  border-radius: var(--radius-6);
   transition: color 0.2s var(--ease);
 }
-.back:hover {
-  color: var(--accent);
+.back:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+@media (hover: hover) {
+  .back:hover {
+    color: var(--accent-soft);
+  }
 }
 
 /* ─────────────────────────── Not found ─────────────────────────── */
 .notFound {
   padding: var(--section-y-160) 0 var(--section-y-120);
-  background: var(--cream);
   text-align: center;
 }
 .notFound h1 {
   font-family: var(--serif);
   font-weight: 300;
   font-size: var(--text-display);
-  color: var(--text-strong);
+  color: rgba(var(--cream-rgb), 1);
   letter-spacing: -0.02em;
   margin: 8px 0 16px;
 }
@@ -622,7 +767,7 @@
 }
 .notFound p {
   font-size: var(--text-16);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.72);
   line-height: 1.7;
   max-width: 46ch;
   margin: 0 auto 28px;
@@ -631,27 +776,115 @@
 /* ─────────────────────────── Responsive ─────────────────────────── */
 @media (max-width: 960px) {
   .bodyInner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
   }
   .aside {
     position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 16px;
+  }
+  .asideCard {
+    margin-bottom: 0;
   }
 }
 @media (--compact) {
   .essayInner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .detailsCard {
+    max-width: 34rem;
   }
 }
+/* Tablets and phones: the poster sits beside the title block with the
+   running number above it, the curator's note and the tags run the full
+   width under both, and the two actions share one row at the tap floor. */
 @media (--lg) {
   .entry {
-    grid-template-columns: 40px 100px 1fr;
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-areas:
+      "poster num"
+      "poster main"
+      "notes notes"
+      "side side";
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 16px;
+    padding: 28px 0;
+  }
+  .entryNum {
+    font-size: var(--text-22);
+    text-align: left;
+    padding-top: 0;
+    margin-bottom: 8px;
+  }
+  .entryTitle {
+    font-size: var(--text-22);
+  }
+  .entryMeta {
+    font-size: var(--text-13);
+  }
+  .why {
+    margin-top: 18px;
+    padding: 14px 16px;
+    font-size: var(--text-15);
+    max-width: none;
   }
   .entrySide {
-    grid-column: 2 / -1;
     flex-direction: row;
     align-items: center;
     flex-wrap: wrap;
-    margin-top: 4px;
+    margin-top: 16px;
+  }
+  .entrySide .price {
+    flex-basis: 100%;
+    text-align: start;
+  }
+  .entryBtn,
+  .entryLink {
+    flex: 1 1 0;
+    min-height: var(--tap-min);
+  }
+}
+@media (--md) {
+  .crumb {
+    display: none;
+  }
+  .crumbBack {
+    display: inline-flex;
+  }
+  .headerInner {
+    padding-bottom: 36px;
+  }
+  .metaRow {
+    margin-top: 24px;
+    padding-top: 20px;
+  }
+  .curators {
+    margin-left: 0;
+    flex-basis: 100%;
+    padding-top: 16px;
+    border-top: 1px solid rgba(var(--cream-rgb), 0.1);
+  }
+  .intro {
+    font-size: var(--text-19);
+  }
+  .body p {
+    font-size: var(--text-15);
+  }
+  .essay {
+    padding: 40px 0;
+  }
+  .detailsCard {
+    padding: 20px;
+  }
+  .orderNote {
+    padding: 18px;
+    gap: 12px;
+  }
+  .orderNote p {
+    font-size: var(--text-15);
   }
 }
 

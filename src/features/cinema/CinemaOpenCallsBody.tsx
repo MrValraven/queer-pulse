@@ -36,7 +36,7 @@ export function CommissionCard({ call }: { call: Commission }) {
         </div>
         <h3 className={styles.cardTitle}>
           {call.titlePre}
-          <em>{call.titleEm}</em>
+          {call.titleEm}
           {call.titlePost}
         </h3>
         <div className={styles.cardBody}>{call.body}</div>
@@ -99,7 +99,7 @@ function SmallCallCard({ call }: { call: SmallCall }) {
       <div className={styles.scKicker}>{call.kicker}</div>
       <h3>
         {call.titlePre}
-        <em>{call.titleEm}</em>
+        {call.titleEm}
         {call.titlePost}
       </h3>
       <p>{call.body}</p>
@@ -140,7 +140,7 @@ function PastFilmCard({ film }: { film: PastFilm }) {
       </div>
       <div className={styles.pfTitle}>
         {film.titlePre}
-        {film.titleEm && <em>{film.titleEm}</em>}
+        {film.titleEm}
         {film.titlePost}
       </div>
       <div className={styles.pfMeta}>{film.meta}</div>

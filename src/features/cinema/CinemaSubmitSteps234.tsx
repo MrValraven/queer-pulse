@@ -15,7 +15,7 @@ import type { SubmitForm } from "./useSubmitForm";
 import { FbHead, FieldLabel, RadioGrid } from "./CinemaSubmitParts";
 import styles from "./CinemaSubmitPage.module.css";
 
-/** Step 2 — captions, audio description, sign-language tracks. */
+/** Step 2: captions, audio description, sign-language tracks. */
 export function CinemaSubmitStep2({ form }: { form: SubmitForm }) {
   const { t } = useTranslation();
   const { draft, set, toggle } = form;
@@ -106,7 +106,7 @@ export function CinemaSubmitStep2({ form }: { form: SubmitForm }) {
   );
 }
 
-/** Step 3 — territory, term, rights confirmation. */
+/** Step 3: territory, term, rights confirmation. */
 export function CinemaSubmitStep3({ form }: { form: SubmitForm }) {
   const { t } = useTranslation();
   const { draft, set } = form;
@@ -149,8 +149,8 @@ export function CinemaSubmitStep3({ form }: { form: SubmitForm }) {
       </FormField>
 
       {/* i18n sweep: this checkbox is a binding legal representation ("I
-          hold the rights to distribute this film…"). Left English —
-          deliberately NOT routed through t() — per the sweep brief §6/§7:
+          hold the rights to distribute this film…"). Left in English on
+          purpose and kept out of t(), per the sweep brief §6/§7:
           a subtly-off pt-PT rendering would change what a filmmaker is
           agreeing to. Same reasoning the Cinema Rights-page contract FAQ
           was left English for. Flagged in the sweep report; do not
@@ -180,7 +180,7 @@ export function CinemaSubmitStep3({ form }: { form: SubmitForm }) {
   );
 }
 
-/** Step 4 — revenue model, with optional pricing. */
+/** Step 4: revenue model, with optional pricing. */
 export function CinemaSubmitStep4({ form }: { form: SubmitForm }) {
   const { t } = useTranslation();
   const { draft, set } = form;

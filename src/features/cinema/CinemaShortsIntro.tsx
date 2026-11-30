@@ -20,10 +20,10 @@ export function CuratorNote() {
         </div>
         {/* eslint-disable local/no-literal-string -- curator's own weekly note and byline; content per the scope rule, arrives over the wire in live mode */}
         <p className={styles.cnBody}>
-          This week is about <em>staying</em>: films where nobody leaves the
-          room, or wishes they hadn't. Start with <em>The first Sunday</em> if
-          you only have half an hour, then let it lead you outward. Everything
-          here was made by someone you could meet.
+          This week is about staying: films where nobody leaves the room, or
+          wishes they hadn't. Start with The first Sunday if you only have half
+          an hour, then let it lead you outward. Everything here was made by
+          someone you could meet.
         </p>
         <p className={styles.cnSign}>
           João Reis, community programmer ·{" "}
@@ -75,16 +75,14 @@ export function Spotlight({ shelf }: { shelf: ShortsShelf }) {
           {t("cinema:shorts.spotlight.communityPickKicker", { week: 23 })}
         </div>
         {/* eslint-disable local/no-literal-string -- spotlighted film's own title, credits, synopsis, maker name, and funding tally; content per the scope rule, arrives over the wire in live mode */}
-        <h2 className={styles.spTitle}>
-          The first <em>Sunday</em>
-        </h2>
+        <h2 className={styles.spTitle}>The first Sunday</h2>
         <div className={styles.spMeta}>
           Inês Tavares &amp; collective · documentary · 28 min · 2026
         </div>
         <p className={styles.spDesc}>
           Inside Lisbon's first community-run queer Sunday roast at Casa do
           Comum. Made collectively, funded by 47 sustainers in 11 days through
-          the spring micro-campaign. Shows what a room looks like when it
+          the spring micro-campaign. Shows what a community looks like when it
           decides to feed itself.
         </p>
         <div className={styles.spMaker}>

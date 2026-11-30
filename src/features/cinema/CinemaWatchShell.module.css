@@ -1,7 +1,9 @@
 /* The content band under the watch shell's fixed nav. The top padding clears
    the nav (and the notch on a phone) before the player or a notice starts. */
 .body {
-  padding-block: calc(var(--section-y-56) + var(--gap-lg) + env(safe-area-inset-top))
+  padding-block: calc(
+      var(--section-y-56) + var(--gap-lg) + env(safe-area-inset-top)
+    )
     var(--section-y-64);
   padding-inline: var(--wrap-px);
 }
@@ -27,4 +29,17 @@
   .backLink {
     min-height: var(--tap-min);
   }
+}
+
+/* A load error or stale link on the watch routes (CinemaQueryState straight
+   in the body) sits centred in the theatre at a readable width. */
+.body > [data-cinema-query-stage] {
+  /* The body already pads below the nav and at the sides. */
+  min-height: 60svh;
+  max-width: var(--maxw-page);
+  padding: 0;
+}
+.body > [data-cinema-query-stage="notice"] {
+  min-height: 0;
+  margin-bottom: var(--gap-lg);
 }

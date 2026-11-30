@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiFilm, FiX } from "react-icons/fi";
+import { FiBookmark, FiFilm, FiX } from "react-icons/fi";
 import { EmptyState, FadeIn } from "../../shared/components/ui";
 import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import { SplitTitle, PosterSlot } from "./CinemaAtoms";
@@ -78,15 +78,7 @@ function FilmCard({
           {accessLabel(film, t, fmt)}
         </span>
         <div className={styles.fcSaves}>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-          >
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-          </svg>
+          <FiBookmark aria-hidden />
         </div>
       </div>
       <div className={styles.fcEb}>

@@ -7,7 +7,7 @@ import {
 } from "react-icons/fi";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { CinemaComingSoon } from "./CinemaComingSoon";
-import { PageShell } from "../../shared/components/layout";
+import { CinemaShell } from "./CinemaShell";
 import { Button, EmptyState, FadeIn, Outro } from "../../shared/components/ui";
 import { useSimulatedLoad } from "../../shared/hooks";
 import { Translation } from "../../shared/i18n/Translation";
@@ -34,78 +34,84 @@ function DemoCinemaCuratorPage() {
 
   if (!curator) {
     return (
-      <PageShell>
-        <div className={styles.body}>
-          <EmptyState
-            icon={<FiFilm />}
-            title={t("cinema:curator.notFound.title")}
-            description={t("cinema:curator.notFound.description")}
-            action={{
-              label: t("cinema:curator.notFound.backCta"),
-              to: routes.cinema,
-            }}
-          />
+      <CinemaShell>
+        <div className={styles.page}>
+          <div className={`wrap ${styles.body}`}>
+            <EmptyState
+              icon={<FiFilm />}
+              title={t("cinema:curator.notFound.title")}
+              description={t("cinema:curator.notFound.description")}
+              action={{
+                label: t("cinema:curator.notFound.backCta"),
+                to: routes.cinema,
+              }}
+            />
+          </div>
         </div>
-      </PageShell>
+      </CinemaShell>
     );
   }
 
   const name = `${curator.namePre}${curator.nameEm}`;
 
   return (
-    <PageShell>
-      <section className={styles.crumb}>
-        <div className="wrap">
-          <div className={styles.crumbRow}>
-            <Link to={routes.cinema}>{t("cinema:brand.tag")}</Link>
-            <span className={styles.sep} aria-hidden>
-              <FiChevronRight />
-            </span>
-            <Link to={routes.cinemaAbout}>
-              {t("cinema:curator.crumb.council")}
-            </Link>
-            <span className={styles.sep} aria-hidden>
-              <FiChevronRight />
-            </span>
-            <span className={styles.cur}>{name}</span>
-            <Link to={routes.cinemaAbout} className={styles.crumbBack}>
-              <FiArrowLeft aria-hidden /> {t("cinema:curator.crumb.backCta")}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <CuratorHero curator={curator} />
-
-      {loading ? (
-        <CinemaCuratorSkeleton />
-      ) : (
-        <section className={styles.body}>
-          <div className={`wrap ${styles.bodyGrid}`}>
-            <FadeIn>
-              <CuratorMain curator={curator} />
-            </FadeIn>
-            <FadeIn delay={120}>
-              <CuratorAside curator={curator} />
-            </FadeIn>
+    <CinemaShell>
+      <div className={styles.page}>
+        <section className={styles.crumb}>
+          <div className="wrap">
+            <div className={styles.crumbRow}>
+              <div className={styles.trail}>
+                <Link to={routes.cinema}>{t("cinema:brand.tag")}</Link>
+                <span className={styles.sep} aria-hidden>
+                  <FiChevronRight />
+                </span>
+                <Link to={routes.cinemaAbout}>
+                  {t("cinema:curator.crumb.council")}
+                </Link>
+                <span className={styles.sep} aria-hidden>
+                  <FiChevronRight />
+                </span>
+                <span className={styles.cur}>{name}</span>
+              </div>
+              <Link to={routes.cinemaAbout} className={styles.crumbBack}>
+                <FiArrowLeft aria-hidden /> {t("cinema:curator.crumb.backCta")}
+              </Link>
+            </div>
           </div>
         </section>
-      )}
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="cinema:about.principles.p2.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={curator.outroSub}
-      >
-        <Button size="lg" to={curator.leadCollectionTo}>
-          {t("cinema:curator.outro.openCollectionCta")}{" "}
-          <FiArrowRight aria-hidden />
-        </Button>
-      </Outro>
-    </PageShell>
+        <CuratorHero curator={curator} />
+
+        {loading ? (
+          <CinemaCuratorSkeleton />
+        ) : (
+          <section className={styles.body}>
+            <div className={`wrap ${styles.bodyGrid}`}>
+              <FadeIn>
+                <CuratorMain curator={curator} />
+              </FadeIn>
+              <FadeIn delay={120}>
+                <CuratorAside curator={curator} />
+              </FadeIn>
+            </div>
+          </section>
+        )}
+
+        <Outro
+          title={
+            <Translation
+              i18nKey="cinema:about.principles.p2.title"
+              components={{ em: <em /> }}
+            />
+          }
+          sub={curator.outroSub}
+        >
+          <Button size="lg" to={curator.leadCollectionTo}>
+            {t("cinema:curator.outro.openCollectionCta")}{" "}
+            <FiArrowRight aria-hidden />
+          </Button>
+        </Outro>
+      </div>
+    </CinemaShell>
   );
 }

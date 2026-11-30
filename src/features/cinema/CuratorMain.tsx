@@ -52,11 +52,11 @@ export function CuratorMain({ curator }: { curator: CuratorProfile }) {
                   <div className={styles.piEb}>{p.eyebrow}</div>
                   <div className={styles.piTitle}>
                     {p.titlePre}
-                    {p.titleEm && <em>{p.titleEm}</em>}
+                    {p.titleEm}
                     {p.titlePost}
                   </div>
                   <div className={styles.piMeta}>{p.meta}</div>
-                  <div className={styles.piNote}>{p.note}</div>
+                  {p.note && <div className={styles.piNote}>{p.note}</div>}
                 </div>
               </Link>
             ))}
@@ -86,7 +86,7 @@ export function CuratorMain({ curator }: { curator: CuratorProfile }) {
                 <div className={styles.ctEb}>{c.eyebrow}</div>
                 <h3 className={styles.ctTitle}>
                   {c.titlePre}
-                  {c.titleEm && <em>{c.titleEm}</em>}
+                  {c.titleEm}
                   {c.titlePost}
                 </h3>
                 <div className={styles.ctFoot}>

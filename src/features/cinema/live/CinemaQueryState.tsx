@@ -11,6 +11,7 @@ import {
   cinemaErrorMessageKeyOf,
   isCinemaErrorCode,
 } from "../cinemaErrors.data";
+import styles from "./cinemaLive.module.css";
 
 export interface CinemaNotFoundCopy {
   titleKey: string;
@@ -32,6 +33,27 @@ interface CinemaQueryStateProps<T> {
   /** Copy for a 404 (a stale link). Without it a 404 reads as any other failure. */
   notFound?: CinemaNotFoundCopy;
   children: (data: T) => ReactNode;
+}
+
+/** The wrapper every settled-without-data panel sits in. The data attribute
+ *  is the hook CinemaShell and WatchShell use to give a whole-page panel its
+ *  stage (nav clearance, wrap width, height); inside a page section it is a
+ *  plain block. `notice` marks the quiet stale-data notice. */
+function QueryStage({
+  isNotice = false,
+  children,
+}: {
+  isNotice?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={styles.queryStage}
+      data-cinema-query-stage={isNotice ? "notice" : "panel"}
+    >
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -74,14 +96,17 @@ export function CinemaQueryState<T>({
   if (query.isError && !isFinalRefusal && query.data !== undefined) {
     return (
       <>
-        <LoadErrorState
-          compact
-          headingLevel={2}
-          title={t("cinema:live.error.staleTitle")}
-          description={causeLine(query.error)}
-          onRetry={() => void query.refetch()}
-          isRetrying={query.isRefetching}
-        />
+        <QueryStage isNotice>
+          <LoadErrorState
+            compact
+            headingLevel={2}
+            className={styles.queryPanel}
+            title={t("cinema:live.error.staleTitle")}
+            description={causeLine(query.error)}
+            onRetry={() => void query.refetch()}
+            isRetrying={query.isRefetching}
+          />
+        </QueryStage>
         {children(query.data)}
       </>
     );
@@ -89,23 +114,29 @@ export function CinemaQueryState<T>({
   if (query.isError) {
     if (notFound && isCinemaNotFound(query.error)) {
       return (
-        <EmptyState
-          icon={<FiFilm />}
-          headingLevel={1}
-          title={t(notFound.titleKey)}
-          description={t(notFound.bodyKey)}
-          action={{ label: t(notFound.ctaKey), to: notFound.to }}
-        />
+        <QueryStage>
+          <EmptyState
+            icon={<FiFilm />}
+            headingLevel={1}
+            className={styles.queryPanel}
+            title={t(notFound.titleKey)}
+            description={t(notFound.bodyKey)}
+            action={{ label: t(notFound.ctaKey), to: notFound.to }}
+          />
+        </QueryStage>
       );
     }
     return (
-      <LoadErrorState
-        headingLevel={2}
-        title={t(errorTitleKey)}
-        description={causeLine(query.error)}
-        onRetry={() => void query.refetch()}
-        isRetrying={query.isRefetching}
-      />
+      <QueryStage>
+        <LoadErrorState
+          headingLevel={2}
+          className={styles.queryPanel}
+          title={t(errorTitleKey)}
+          description={causeLine(query.error)}
+          onRetry={() => void query.refetch()}
+          isRetrying={query.isRefetching}
+        />
+      </QueryStage>
     );
   }
   if (query.isPending || query.data === undefined) return <>{skeleton}</>;

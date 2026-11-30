@@ -63,26 +63,24 @@ export function LiveCinemaCollectionsPage() {
               const [featured, ...rest] = views;
               return (
                 <>
-                  <div className={styles.sortBar}>
-                    <span
-                      className={styles.sbRight}
-                      aria-live="polite"
-                      aria-atomic="true"
-                    >
-                      <Translation
-                        i18nKey="cinema:live.collections.summary"
-                        values={{ count: views.length }}
-                        slots={{
-                          count: (
-                            <RollingNumber
-                              value={fmt.number(views.length)}
-                              numericValue={views.length}
-                            />
-                          ),
-                        }}
-                      />
-                    </span>
-                  </div>
+                  <p
+                    className={styles.countLine}
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    <Translation
+                      i18nKey="cinema:live.collections.summary"
+                      values={{ count: views.length }}
+                      slots={{
+                        count: (
+                          <RollingNumber
+                            value={fmt.number(views.length)}
+                            numericValue={views.length}
+                          />
+                        ),
+                      }}
+                    />
+                  </p>
                   {featured ? (
                     <>
                       <FadeIn>
@@ -119,6 +117,7 @@ export function LiveCinemaCollectionsPage() {
       </section>
 
       <Outro
+        className={styles.outroRule}
         title={
           <Translation
             i18nKey="cinema:live.collections.outro.title"

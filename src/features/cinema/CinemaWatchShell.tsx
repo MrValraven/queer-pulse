@@ -1,12 +1,14 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowLeft, FiFilm } from "react-icons/fi";
 import { EmptyState } from "../../shared/components/ui";
+import { DialogThemeContext } from "../../shared/components/ui/dialogThemeContext";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import styles from "./WatchPage.module.css";
 import shellStyles from "./CinemaWatchShell.module.css";
 import { routes } from "../../app/routeMap";
+import { useCinemaCanvas } from "./useCinemaCanvas";
 
 interface WatchShellProps {
   children: ReactNode;
@@ -25,33 +27,39 @@ export function WatchShell({
   backLabelKey,
 }: WatchShellProps) {
   const { t } = useTranslation();
+  const rootRef = useRef<HTMLDivElement>(null);
+  useCinemaCanvas(rootRef);
   const resolvedBackTo = backTo ?? routes.cinemaBrowse;
   const resolvedBackLabelKey =
     backLabelKey ??
     (backTo ? "cinema:watch.nav.backToFilm" : "cinema:live.watch.backToBrowse");
+  // Dark in both app themes, like CinemaShell: the dark tokens apply to the
+  // whole subtree so notices and buttons stay legible on the black page.
   return (
-    <div className={styles.root}>
-      <nav className={`${styles.nav} ${shellStyles.nav}`}>
-        <Link to={routes.cinemaBrowse} className={styles.brand}>
-          <span className={styles.pulseDot} aria-hidden />
-          <span>
-            <Translation
-              i18nKey="shared:brand.wordmark"
-              components={{ em: <em style={{ fontStyle: "italic" }} /> }}
-            />
-          </span>
-        </Link>
-        <div className={`${styles.navLinks} ${shellStyles.navLinks}`}>
-          <Link to={resolvedBackTo} className={shellStyles.backLink}>
-            <FiArrowLeft aria-hidden /> {t(resolvedBackLabelKey)}
+    <DialogThemeContext.Provider value="dark">
+      <div ref={rootRef} className={styles.root} data-theme="dark">
+        <nav className={`${styles.nav} ${shellStyles.nav}`}>
+          <Link to={routes.cinemaBrowse} className={styles.brand}>
+            <span className={styles.pulseDot} aria-hidden />
+            <span>
+              <Translation
+                i18nKey="shared:brand.wordmark"
+                components={{ em: <em style={{ fontStyle: "italic" }} /> }}
+              />
+            </span>
           </Link>
-          <Link to={routes.cinema} className={shellStyles.homeLink}>
-            {t("cinema:watch.nav.cinemaHome")}
-          </Link>
-        </div>
-      </nav>
-      <div className={shellStyles.body}>{children}</div>
-    </div>
+          <div className={`${styles.navLinks} ${shellStyles.navLinks}`}>
+            <Link to={resolvedBackTo} className={shellStyles.backLink}>
+              <FiArrowLeft aria-hidden /> {t(resolvedBackLabelKey)}
+            </Link>
+            <Link to={routes.cinema} className={shellStyles.homeLink}>
+              {t("cinema:watch.nav.cinemaHome")}
+            </Link>
+          </div>
+        </nav>
+        <div className={shellStyles.body}>{children}</div>
+      </div>
+    </DialogThemeContext.Provider>
   );
 }
 

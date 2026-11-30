@@ -6,6 +6,7 @@
     pnpm flyers                                      every piece
     node scripts/launch-flyer/render.mjs first-event       the event flyer only
     node scripts/launch-flyer/render.mjs studio-open-call  the Studio story only
+    node scripts/launch-flyer/render.mjs cinema-open-call  the Cinema story only
     node scripts/launch-flyer/render.mjs queer-history-quiz-night  the quiz banner only
 
   first-event (flyer.html): writes qr.svg (queerpulse.com, plum on white)
@@ -20,6 +21,10 @@
   Instagram re-compresses anything bigger. Writes <id>.png (English),
   <id>-pt.png (Portuguese, from ?lang=pt) and <id>-preview.jpg (540 x 960,
   from the English) for the dashboard card. No PDF and no QR.
+
+  cinema-open-call (cinema-story.html): the QueerPulse Cinema open call,
+  calling queer filmmakers, as an Instagram story. Same canvas and files as
+  studio-open-call.
 
   queer-history-quiz-night (queer-history-quiz-night.html): the Pulse Live
   queer history quiz night as an event cover banner, sized for the events
@@ -128,10 +133,13 @@ async function renderFirstEvent(browser) {
   console.log(`Wrote qr.svg and ${FLYER_ID} PNG, PDFs and preview to ${OUT}`);
 }
 
-async function renderStudioOpenCall(browser) {
-  const STORY_ID = "studio-open-call";
+/**
+ * Renders a 1080 x 1920 Instagram story: <id>.png (English), <id>-pt.png
+ * (Portuguese) and <id>-preview.jpg (540 x 960) for the dashboard card.
+ */
+async function renderStory(browser, STORY_ID, sourceFile) {
   const CANVAS = { width: 1080, height: 1920 };
-  const storyHref = pathToFileURL(join(HERE, "studio-story.html")).href;
+  const storyHref = pathToFileURL(join(HERE, sourceFile)).href;
 
   for (const [lang, suffix] of [
     ["en", ""],
@@ -198,7 +206,10 @@ async function renderQueerHistoryQuizNight(browser) {
 
 const PIECES = {
   "first-event": renderFirstEvent,
-  "studio-open-call": renderStudioOpenCall,
+  "studio-open-call": (browser) =>
+    renderStory(browser, "studio-open-call", "studio-story.html"),
+  "cinema-open-call": (browser) =>
+    renderStory(browser, "cinema-open-call", "cinema-story.html"),
   "queer-history-quiz-night": renderQueerHistoryQuizNight,
 };
 

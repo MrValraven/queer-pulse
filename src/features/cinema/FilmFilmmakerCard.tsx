@@ -27,7 +27,7 @@ export function FilmFilmmakerCard() {
               to={`${routes.cinemaFilmmaker}/${FILMMAKER_SLUG}`}
               className={styles.fmName}
             >
-              Maria <em>Vasconcelos</em>
+              Maria Vasconcelos
             </Link>
             <div className={styles.fmRole}>Director · Lisbon</div>
           </div>
@@ -47,9 +47,7 @@ export function FilmFilmmakerCard() {
             />
           </div>
           <div className={styles.fmStat}>
-            <span className={styles.n}>
-              €<em>4.2k</em>
-            </span>
+            <span className={styles.n}>€4.2k</span>
             {t("cinema:film.body.filmmaker.stat.earned")}
           </div>
         </div>

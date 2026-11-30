@@ -3,6 +3,7 @@
   /* Permanently-dark island: base text must use the non-flipping light cream
      channels (var(--cream) flips to near-black in dark mode). */
   color: rgba(var(--cream-rgb), 0.92);
+  color-scheme: dark;
   min-height: 100svh;
 }
 .nav {
@@ -23,8 +24,10 @@
 }
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 9px;
+  white-space: nowrap;
   font-family: var(--serif);
   font-weight: 600;
   font-size: var(--text-19);
@@ -91,7 +94,7 @@
 }
 /* The advisory card now renders inside the shared <ModalSheet success> (plum
    surface, which supplies its own scrim/focus-trap), so it only needs its own
-   padding — the sheet zeroes padding in success mode. */
+   padding: the sheet zeroes padding in success mode. */
 .overlayCard {
   max-width: 460px;
   margin: 0 auto;
@@ -271,6 +274,7 @@
   color: var(--text-strong);
 }
 .ctrlTime {
+  white-space: nowrap;
   font-size: var(--text-12-5);
   color: rgba(var(--cream-rgb), 0.6);
   font-variant-numeric: tabular-nums;
@@ -283,6 +287,7 @@
 }
 .ctrlPill {
   appearance: none;
+  white-space: nowrap;
   background: none;
   font-family: inherit;
   font-size: var(--text-11);
@@ -359,9 +364,9 @@
   line-height: 1.6;
   margin-top: 18px;
   padding: 16px 18px;
-  border-left: 3px solid var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
   background: rgba(var(--cream-rgb), 0.05);
-  border-radius: 0 var(--radius-12) var(--radius-12) 0;
+  border-radius: var(--radius-12);
 }
 .spNote em {
   font-style: italic;
@@ -581,8 +586,10 @@
     border-top: 1px solid rgba(var(--cream-rgb), 0.1);
     max-height: 420px;
   }
+  /* One column: the frame keeps the film's 16:9 shape. */
   .screen {
-    min-height: 56vh;
+    flex: none;
+    aspect-ratio: 16 / 9;
   }
   .belowGrid {
     grid-template-columns: 1fr;
@@ -594,5 +601,43 @@
   }
   .navLinks {
     display: none;
+  }
+  .nav {
+    gap: var(--gap-sm);
+    padding-inline: var(--wrap-px);
+  }
+  /* The demo's "Watching as" line leaves the phone bar; the sign-in button
+     stays. */
+  .navRight > span {
+    display: none;
+  }
+  .stage {
+    padding-top: calc(var(--section-y-72) + env(safe-area-inset-top));
+  }
+}
+@media (--sm) {
+  .brand .cin {
+    display: none;
+  }
+  .controls {
+    padding: var(--gap-sm) var(--wrap-px) var(--gap-grid);
+  }
+  /* Transport and time on the first row; captions, audio description and
+     the subtitle language on the second. */
+  .controlsRow {
+    flex-wrap: wrap;
+    row-gap: var(--gap-xs);
+    gap: var(--gap-xs);
+  }
+  .ctrlSpace {
+    flex-basis: 100%;
+  }
+  .ctrlBtn,
+  .ctrlPill {
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+  }
+  .belowGrid {
+    gap: var(--gap-lg);
   }
 }

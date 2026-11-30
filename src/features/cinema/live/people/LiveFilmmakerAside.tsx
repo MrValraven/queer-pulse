@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { Button } from "../../../../shared/components/ui";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
@@ -6,28 +7,13 @@ import { cinemaSubmitPath } from "../../cinemaPaths";
 import styles from "../../CinemaFilmmakerPage.module.css";
 import liveStyles from "../cinemaLive.module.css";
 
-interface LiveFilmmakerAsideProps {
-  filmCount: number;
-}
-
-/** The live filmmaker aside: where to find more films and how to send one. No
- * tips, earnings or splits; those never render in live. */
-export function LiveFilmmakerAside({ filmCount }: LiveFilmmakerAsideProps) {
+/** The live filmmaker aside: how to send a film, then a plain link on to
+ * every film. The film count lives in the filmography head only. No tips,
+ * earnings or splits; those never render in live. */
+export function LiveFilmmakerAside() {
   const { t } = useTranslation();
   return (
     <aside className={styles.aside}>
-      <div className={styles.asideCard}>
-        <div className={styles.acHead}>
-          {t("cinema:live.filmmaker.aside.filmsTitle")}
-        </div>
-        <div className={`${styles.acBody} ${liveStyles.asideBody}`}>
-          {t("cinema:filmmaker.main.filmsTotal", { count: filmCount })}
-        </div>
-        <Button variant="ghost" to={routes.cinemaBrowse}>
-          {t("cinema:live.filmmaker.aside.browseCta")}
-        </Button>
-      </div>
-
       <div className={styles.asideCard}>
         <div className={styles.acHead}>
           {t("cinema:live.filmmaker.aside.submitTitle")}
@@ -35,11 +21,15 @@ export function LiveFilmmakerAside({ filmCount }: LiveFilmmakerAsideProps) {
         <div className={`${styles.acBody} ${liveStyles.asideBody}`}>
           {t("cinema:live.filmmaker.aside.submitBody")}
         </div>
-        <Button variant="ghost" to={cinemaSubmitPath()}>
+        <Button variant="ghost-dark" to={cinemaSubmitPath()}>
           {t("cinema:live.filmmaker.aside.submitCta")}{" "}
           <FiArrowRight aria-hidden />
         </Button>
       </div>
+      <Link to={routes.cinemaBrowse} className={styles.asideLink}>
+        {t("cinema:live.filmmaker.aside.browseCta")}
+        <FiArrowRight aria-hidden />
+      </Link>
     </aside>
   );
 }

@@ -1,15 +1,30 @@
-/* Cinema film-submission wizard. Light content sections framed by the dark
-   CinemaShell nav/footer - the `.light` wrapper paints cream so no plum bleeds. */
+/* Cinema film-submission wizard, on the shell's plum surface like every other
+   Cinema page. The shell forces the dark token set, where --paper is darker
+   than plum and --cream is the near-black page colour, so `.surface` re-points
+   both for everything inside it, shared FormField, Select and ChipSelect
+   controls included:
+   --paper  the raised panel: plum with a 5% cream wash, opaque so a Select
+            menu that opens over a panel stays solid.
+   --cream  the input well: the deep plum, one step below the page. */
 
-.light {
-  background: var(--cream);
+.surface {
+  --paper: color-mix(in srgb, rgb(var(--cream-rgb)) 5%, var(--plum));
+  --cream: var(--plum-deep);
+  --submit-edge: rgba(var(--cream-rgb), 0.12);
+  --submit-edge-soft: rgba(var(--cream-rgb), 0.08);
+  background: var(--plum);
   color: var(--ink);
+}
+.surface ::placeholder {
+  /* 5.5:1 on the deep plum well. */
+  color: rgba(var(--cream-rgb), 0.55);
+  opacity: 1;
 }
 
 /* ── Header ── */
 .subHeader {
   padding: var(--section-y-120) 0 var(--section-y-48);
-  border-bottom: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--submit-edge-soft);
 }
 .shInner {
   display: grid;
@@ -22,13 +37,14 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  /* --accent on plum: 5.4:1. */
   color: var(--accent-ink);
   margin-bottom: 16px;
 }
 .shTitle {
   font-family: var(--serif);
   font-weight: 300;
-  font-size: clamp(2.875rem, 6.5vw, 5.25rem);
+  font-size: var(--text-credits-hero);
   color: var(--text-strong);
   letter-spacing: -0.026em;
   line-height: 0.96;
@@ -46,7 +62,7 @@
 }
 .promise {
   background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.1);
+  border: 1px solid var(--submit-edge);
   border-radius: var(--radius-20);
   padding: 24px 26px;
 }
@@ -62,30 +78,32 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px dashed rgba(var(--line-rgb), 0.12);
+  border-bottom: 1px dashed var(--submit-edge);
 }
 .spRow:last-of-type {
   border-bottom: none;
   padding-bottom: 0;
 }
-.spRow .k {
+.spRow :global(.k) {
   font-size: var(--text-13);
   color: var(--ink-60);
 }
-.spRow .v {
+.spRow :global(.v) {
   font-family: var(--serif);
   font-size: var(--text-18);
   color: var(--text-strong);
   letter-spacing: -0.01em;
+  text-align: right;
 }
-.spRow .v em {
+.spRow :global(.v) em {
   font-style: italic;
   color: var(--accent);
 }
 .spNote {
-  font-size: var(--text-11-5);
-  color: var(--ink-40);
+  font-size: var(--text-12);
+  color: var(--ink-60);
   margin-top: 12px;
   font-family: var(--serif);
   font-style: italic;
@@ -98,7 +116,7 @@
 }
 .sbInner {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 56px;
   align-items: start;
 }
@@ -110,16 +128,18 @@
   gap: 4px;
   margin-bottom: 44px;
   background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.1);
+  border: 1px solid var(--submit-edge);
   border-radius: var(--radius-18);
   padding: 6px;
 }
 .step {
   flex: 1;
+  min-width: 0;
+  min-height: var(--tap-min);
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-radius: var(--radius-12);
   border: none;
   background: transparent;
@@ -131,16 +151,17 @@
   cursor: default;
 }
 .stepActive {
-  background: var(--plum);
+  background: rgba(var(--cream-rgb), 0.08);
 }
 @media (hover: hover) {
   .stepDone:hover {
-    background: rgba(var(--plum-rgb), 0.06);
+    background: rgba(var(--cream-rgb), 0.05);
   }
 }
 .step:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .stepNum {
   width: 2.333em; /* 28 / 12 */
@@ -152,19 +173,24 @@
   font-size: var(--text-12);
   font-weight: 700;
   flex: none;
-  background: rgba(var(--plum-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.1);
   color: var(--text-strong);
   transition:
     background var(--dur-base) var(--ease),
     color var(--dur-base) var(--ease);
 }
+/* Cream numerals on the strong coral fill: 4.56:1. */
 .stepActive .stepNum {
-  background: var(--accent);
+  background: var(--accent-fill-strong);
   color: rgba(var(--cream-rgb), 1);
 }
+/* Cream tick on the jade button fill: 5.14:1. */
 .stepDone .stepNum {
-  background: var(--jade);
+  background: var(--jade-button);
   color: rgba(var(--cream-rgb), 1);
+}
+.stepText {
+  min-width: 0;
 }
 .stepLabel {
   display: block;
@@ -178,17 +204,26 @@
 }
 .stepSub {
   display: block;
-  font-size: var(--text-11);
+  font-size: var(--text-11-5);
   color: var(--ink-40);
+  margin-top: 2px;
 }
+/* 0.72 holds 5.8:1 on the lit step; 0.55 measured 4.2:1. */
 .stepActive .stepSub {
-  color: rgba(var(--cream-rgb), 0.55);
+  color: rgba(var(--cream-rgb), 0.72);
+}
+/* Kept out of view at every width: on phones the numbered strip shows the
+   position and the step panel's own header names the step, so a third
+   label here would only repeat it. Each tab keeps its name for assistive
+   tech. */
+.stepCurrent {
+  display: none;
 }
 
 /* ── Form blocks ── */
 .formBlock {
   background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.1);
+  border: 1px solid var(--submit-edge);
   border-radius: var(--radius-22);
   padding: 36px 40px;
 }
@@ -198,14 +233,15 @@
   gap: 14px;
   margin-bottom: 28px;
   padding-bottom: 22px;
-  border-bottom: 1px solid rgba(var(--line-rgb), 0.08);
+  border-bottom: 1px solid var(--submit-edge-soft);
 }
 .fbNum {
   width: 2.375em; /* 38 / 16 */
   height: 2.375em;
   border-radius: 50%;
-  background: var(--plum);
-  color: rgba(var(--cream-rgb), 1);
+  background: rgba(var(--cream-rgb), 0.06);
+  border: 1px solid var(--submit-edge);
+  color: rgba(var(--cream-rgb), 0.92);
   font-family: var(--serif);
   font-size: var(--text-16);
   font-weight: 500;
@@ -221,6 +257,7 @@
   font-size: var(--text-22);
   color: var(--text-strong);
   letter-spacing: -0.012em;
+  line-height: 1.2;
 }
 .fbTitle em {
   font-style: italic;
@@ -228,8 +265,39 @@
 }
 .fbSub {
   font-size: var(--text-13);
-  color: var(--ink-40);
+  color: var(--ink-60);
   margin-top: 3px;
+}
+
+/* FieldLabel: the optional marker and the italic "why" line. They sit inside
+   the uppercase FormField label, so both reset its caps and tracking. */
+.fieldOpt {
+  font-weight: 400;
+  color: var(--ink-40);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* With a "why" line the label wraps it onto its own row with flex order, so
+   the required star stays beside the field name instead of under the line. */
+span:has(> .fieldWhy) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.3em;
+}
+.fieldWhy {
+  order: 1;
+  flex-basis: 100%;
+  display: block;
+  margin-top: 3px;
+  font-family: var(--serif);
+  font-size: var(--text-12);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-60);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .fieldRow {
@@ -250,8 +318,9 @@
   gap: 10px;
 }
 .rOpt {
+  min-height: var(--tap-min);
   padding: 12px 14px;
-  border: 1.5px solid rgba(var(--line-rgb), 0.14);
+  border: 1.5px solid var(--submit-edge);
   border-radius: var(--radius-12);
   cursor: pointer;
   background: var(--cream);
@@ -274,14 +343,16 @@
   box-shadow: var(--ring-cream);
 }
 .rOptOn {
-  border-color: var(--line-strong);
-  background: rgba(var(--plum-rgb), 0.05);
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.08);
 }
+/* The radio ring is the control's own boundary: --line-strong is 4.7:1 on
+   the well. */
 .rDot {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid rgba(var(--line-rgb), 0.24);
+  border: 2px solid var(--line-strong);
   flex: none;
   display: flex;
   align-items: center;
@@ -292,16 +363,17 @@
 }
 .rOptOn .rDot,
 .revCardOn .rDot {
-  border-color: var(--line-strong);
-  background: var(--plum);
+  border-color: var(--accent);
+  background: var(--accent-fill-strong);
 }
 .rDot::after {
   content: "";
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--cream);
+  background: rgba(var(--cream-rgb), 1);
   opacity: 0;
+  transition: opacity var(--dur-base) var(--ease);
 }
 .rOptOn .rDot::after,
 .revCardOn .rDot::after {
@@ -311,25 +383,25 @@
   font-size: var(--text-13-5);
   color: var(--text-strong);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 .rSub {
   display: block;
-  font-size: var(--text-11-5);
-  color: var(--ink-40);
+  font-size: var(--text-12);
+  color: var(--ink-60);
   font-weight: 400;
   margin-top: 2px;
 }
 
 /* ── Upload zone ── */
 .uploadZone {
-  border: 2px dashed rgba(var(--line-rgb), 0.22);
+  border: 2px dashed rgba(var(--cream-rgb), 0.3);
   border-radius: var(--radius-14);
   padding: 36px;
   text-align: center;
   cursor: pointer;
-  background: rgba(var(--plum-rgb), 0.02);
-  color: var(--ink-40);
+  background: var(--cream);
+  color: var(--ink-60);
   width: 100%;
   transition:
     border-color var(--dur-base) var(--ease),
@@ -338,15 +410,16 @@
 @media (hover: hover) {
   .uploadZone:hover {
     border-color: var(--line-strong);
-    background: rgba(var(--plum-rgb), 0.04);
+    background: rgba(var(--cream-rgb), 0.04);
   }
 }
 .uploadZone:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .uploadZone svg {
-  color: var(--ink-40);
+  color: var(--ink-60);
   margin: 0 auto 12px;
 }
 .uzTitle {
@@ -356,12 +429,12 @@
 }
 .uzSub {
   font-size: var(--text-13);
-  color: var(--ink-40);
+  color: var(--ink-60);
   margin-top: 6px;
   line-height: 1.5;
 }
 .uzNote {
-  font-size: var(--text-11-5);
+  font-size: var(--text-12);
   color: var(--ink-40);
   margin-top: 10px;
   font-family: var(--serif);
@@ -370,20 +443,22 @@
 .uzFilled {
   border-style: solid;
   border-color: var(--jade);
-  background: rgba(var(--jade-rgb), 0.06);
-  color: var(--jade);
+  background: rgba(var(--jade-rgb), 0.08);
+  color: var(--jade-ink);
+}
+.uzFilled svg {
+  color: var(--jade-ink);
 }
 
-/* ── Content notes builder ── */
+/* ── Content notes builder ──
+   A flat block inside the step panel: one hairline on top, no fill and no
+   box, so it reads as part of the form. */
 .cnBuilder {
-  border: 1px solid rgba(var(--line-rgb), 0.12);
-  border-radius: var(--radius-14);
-  overflow: hidden;
+  margin-top: var(--gap-xs);
+  border-top: 1px solid var(--submit-edge-soft);
 }
 .cnbHead {
-  padding: 14px 18px;
-  background: rgba(var(--plum-rgb), 0.04);
-  border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
+  padding: var(--gap-sm) 0 var(--gap-xs);
   font-size: var(--text-12-5);
   font-weight: 600;
   color: var(--text-strong);
@@ -392,8 +467,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr 130px auto;
   gap: 12px;
-  padding: 12px 18px;
-  border-bottom: 1px solid rgba(var(--line-rgb), 0.06);
+  padding: var(--gap-xs) 0;
+  border-bottom: 1px solid var(--submit-edge-soft);
   align-items: center;
 }
 .cnEntry:last-of-type {
@@ -405,41 +480,52 @@
    and break the 1fr 1fr 130px row. See FormField.module.css's GOTCHA note. */
 .cnEntry .cnInput {
   width: 100%;
+  min-height: var(--tap-min);
   padding: 9px 12px;
-  border: 1.5px solid rgba(var(--line-rgb), 0.16);
+  border: 1.5px solid rgba(var(--cream-rgb), 0.45);
   border-radius: var(--radius-10);
   font-family: var(--sans);
   font-size: var(--text-13-5);
   color: var(--ink);
   background: var(--cream);
   outline: none;
-  transition: border-color var(--dur-base) var(--ease);
+  transition:
+    border-color var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease);
 }
 .cnEntry .cnInput:focus {
-  border-color: var(--line-strong);
+  border-color: var(--focus-field-border);
+  box-shadow: var(--focus-field-glow);
+}
+.cnEntry .cnInput[aria-invalid="true"] {
+  border-color: var(--accent-ink);
 }
 .cnRemove {
   border: none;
   background: transparent;
-  color: var(--ink-40);
+  color: var(--ink-60);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 4px;
   border-radius: var(--radius-8);
 }
 @media (hover: hover) {
   .cnRemove:hover {
     color: var(--accent-ink);
+    background: rgba(var(--cream-rgb), 0.05);
   }
 }
 .cnRemove:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 .cnAdd {
-  padding: 12px 18px;
+  min-height: var(--tap-min);
+  padding: var(--gap-xs) 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -453,12 +539,13 @@
 }
 @media (hover: hover) {
   .cnAdd:hover {
-    background: rgba(var(--accent-rgb), 0.04);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
 .cnAdd:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: -2px;
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 
 /* ── Revenue cards ── */
@@ -469,10 +556,10 @@
 }
 .revCard {
   padding: 20px 22px;
-  border: 2px solid rgba(var(--line-rgb), 0.14);
+  border: 2px solid var(--submit-edge);
   border-radius: var(--radius-16);
   cursor: pointer;
-  background: var(--paper);
+  background: var(--cream);
   text-align: left;
   transition:
     border-color var(--dur-base) var(--ease),
@@ -480,7 +567,7 @@
 }
 @media (hover: hover) {
   .revCard:hover {
-    border-color: rgba(var(--line-rgb), 0.28);
+    border-color: var(--line-strong);
   }
 }
 .revCard:focus-visible {
@@ -489,8 +576,8 @@
   box-shadow: var(--ring-cream);
 }
 .revCardOn {
-  border-color: var(--line-strong);
-  background: rgba(var(--plum-rgb), 0.04);
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 .rcHead {
   display: flex;
@@ -512,18 +599,20 @@
   margin-left: auto;
   padding: 3px 8px;
   border-radius: var(--radius-5);
-  font-size: var(--text-10-5);
+  font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .rcTagFree {
-  background: rgba(var(--jade-rgb), 0.16);
-  color: var(--jade);
+  background: rgba(var(--jade-rgb), 0.18);
+  color: var(--jade-ink);
 }
+/* --accent-soft over the coral tint clears 7:1; --accent itself measured
+   3.8:1 there. */
 .rcTagPaid {
-  background: rgba(var(--accent-rgb), 0.14);
-  color: var(--accent-ink);
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent-soft);
 }
 .rcDesc {
   font-size: var(--text-13);
@@ -532,7 +621,7 @@
 }
 .rcSplit {
   font-size: var(--text-12);
-  color: var(--jade);
+  color: var(--jade-ink);
   font-weight: 600;
   margin-top: 8px;
 }
@@ -549,27 +638,31 @@
   align-items: flex-start;
   gap: 12px;
   padding: 16px 18px;
-  border: 1.5px solid rgba(var(--line-rgb), 0.14);
+  border: 1.5px solid var(--submit-edge);
   border-radius: var(--radius-14);
   background: var(--cream);
   cursor: pointer;
   text-align: left;
   width: 100%;
-  transition: border-color var(--dur-base) var(--ease);
+  transition:
+    border-color var(--dur-base) var(--ease),
+    background var(--dur-base) var(--ease);
 }
 .confirmOn {
   border-color: var(--jade);
-  background: rgba(var(--jade-rgb), 0.05);
+  background: rgba(var(--jade-rgb), 0.08);
 }
 .confirm:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
+/* The box is the checkbox's own boundary: --line-strong is 4.7:1 on the well. */
 .confirmBox {
   width: 20px;
   height: 20px;
   border-radius: var(--radius-6);
-  border: 2px solid rgba(var(--line-rgb), 0.24);
+  border: 2px solid var(--line-strong);
   flex: none;
   display: flex;
   align-items: center;
@@ -577,11 +670,12 @@
   color: transparent;
   transition:
     border-color var(--dur-base) var(--ease),
-    background var(--dur-base) var(--ease);
+    background var(--dur-base) var(--ease),
+    color var(--dur-base) var(--ease);
 }
 .confirmOn .confirmBox {
-  border-color: var(--jade);
-  background: var(--jade);
+  border-color: var(--jade-button);
+  background: var(--jade-button);
   color: rgba(var(--cream-rgb), 1);
 }
 .confirmText {
@@ -599,13 +693,15 @@
   flex-direction: column;
   gap: 2px;
 }
+/* Label, value, edit: the value reads from a fixed left edge instead of
+   floating between the other two. */
 .reviewRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto;
+  align-items: center;
   gap: 20px;
-  padding: 13px 0;
-  border-bottom: 1px dashed rgba(var(--line-rgb), 0.12);
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--submit-edge);
 }
 .reviewRow:last-of-type {
   border-bottom: none;
@@ -619,7 +715,8 @@
   font-size: var(--text-14);
   color: var(--text-strong);
   font-weight: 500;
-  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .rvEmpty {
   color: var(--ink-40);
@@ -633,12 +730,14 @@
   font-size: var(--text-12);
   font-weight: 600;
   cursor: pointer;
-  padding: 2px 4px;
+  min-height: var(--tap-min);
+  padding: 2px 8px;
   border-radius: var(--radius-6);
 }
 .rvEdit:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 
 .agreeField {
@@ -652,13 +751,13 @@
   justify-content: space-between;
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid rgba(var(--line-rgb), 0.1);
+  border-top: 1px solid var(--submit-edge-soft);
   flex-wrap: wrap;
   gap: 12px;
 }
 .hint {
   font-size: var(--text-13);
-  color: var(--ink-40);
+  color: var(--ink-60);
   font-family: var(--serif);
   font-style: italic;
 }
@@ -670,14 +769,18 @@
 /* ── Sidebar ── */
 .aside {
   position: sticky;
-  top: 96px;
+  /* Clears the fixed floating Cinema nav pill. */
+  top: calc(
+    max(var(--nav-top), env(safe-area-inset-top)) + var(--cinema-nav-h) +
+      var(--gap-grid)
+  );
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 .saCard {
   background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.1);
+  border: 1px solid var(--submit-edge);
   border-radius: var(--radius-18);
   padding: 20px 22px;
 }
@@ -686,8 +789,8 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-40);
-  margin-bottom: 12px;
+  color: var(--ink-60);
+  margin-bottom: 14px;
 }
 .saPoint {
   display: flex;
@@ -702,7 +805,7 @@
   margin-bottom: 0;
 }
 .saPoint svg {
-  color: var(--jade);
+  color: var(--jade-ink);
   flex: none;
   margin-top: 2px;
 }
@@ -722,11 +825,11 @@
   margin-top: 10px;
 }
 .saJade {
-  background: rgba(var(--jade-rgb), 0.06);
-  border-color: rgba(var(--jade-rgb), 0.22);
+  background: color-mix(in srgb, var(--jade) 8%, var(--paper));
+  border-color: rgba(var(--jade-rgb), 0.32);
 }
 .saJade .saHead {
-  color: var(--jade);
+  color: var(--jade-ink);
 }
 .saJadeTitle {
   font-family: var(--serif);
@@ -751,6 +854,27 @@
   max-width: 620px;
   margin: 40px auto 0;
 }
+/* The status panels (sending, done, coming soon) span the grid. The shared
+   SuccessPanel paints plum, which vanishes on this plum page, so it takes the
+   raised panel and its edge here. */
+.statusFrame {
+  grid-column: 1 / -1;
+}
+.statusFrame > :first-child {
+  background: var(--paper);
+  border: 1px solid var(--submit-edge);
+}
+.sending {
+  text-align: center;
+  padding: var(--section-y-48) 0;
+}
+.sendingText {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--text-20);
+  color: var(--text-strong);
+}
 
 @media (max-width: 960px) {
   .shInner {
@@ -758,31 +882,116 @@
     gap: 28px;
   }
   .sbInner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-lg);
   }
   .aside {
     position: static;
   }
 }
-@media (max-width: 680px) {
-  .stepper {
-    flex-direction: column;
+@media (--lg) {
+  .stepSub {
+    display: none;
   }
+  .formBlock {
+    padding: 28px 24px;
+  }
+}
+@media (max-width: 680px) {
   .fieldRow3 {
     grid-template-columns: 1fr 1fr;
   }
+  /* Topic and description take full rows; timecode shares the last row with
+     the remove button. */
   .cnEntry {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: var(--gap-sm) 0;
+  }
+  .cnEntry > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
   }
 }
 @media (--sm) {
-  .radioGrid {
-    grid-template-columns: 1fr 1fr;
+  /* Numbers only: each step is a 44px cell, the current one lit; the step
+     panel's header below names the step. */
+  .stepper {
+    margin-bottom: var(--gap-grid);
+    padding: 4px;
+    gap: 2px;
   }
+  .step {
+    position: relative;
+    justify-content: center;
+    padding: 4px;
+  }
+  .stepNum {
+    width: 2.667em; /* 32 / 12 */
+    height: 2.667em;
+  }
+  .stepText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .fbHead {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+  }
+  .formBlock {
+    padding: 24px 18px;
+    border-radius: var(--radius-18);
+  }
+  .radioGrid,
   .revCards,
   .fieldRow,
+  .fieldRow3,
   .priceRow {
     grid-template-columns: 1fr;
+  }
+  .fieldRow,
+  .fieldRow3 {
+    gap: 0;
+  }
+  /* iOS zooms the page on focus under 16px. */
+  .cnEntry .cnInput {
+    font-size: var(--text-16);
+  }
+  /* Label and edit on one line, the value under them at full width. */
+  .reviewRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "key edit"
+      "value value";
+    align-items: center;
+    gap: 2px 12px;
+    padding: 10px 0;
+  }
+  .rvK {
+    grid-area: key;
+  }
+  .rvV {
+    grid-area: value;
+  }
+  .reviewRow > :last-child {
+    grid-area: edit;
+  }
+  .formNav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .navBtns > * {
+    flex: 1;
+  }
+  .saCard {
+    padding: 18px;
+  }
+  .promise {
+    padding: 20px;
   }
 }
 
@@ -791,6 +1000,7 @@
   .stepNum,
   .rOpt,
   .rDot,
+  .rDot::after,
   .uploadZone,
   .revCard,
   .cnInput,
@@ -798,4 +1008,18 @@
   .confirmBox {
     transition: none;
   }
+}
+
+/* The poster picker's add, change and remove chips keep their look and take
+   a hit area --tap-min tall at every width (the shared field adds one only
+   for coarse pointers). It grows only in height, so two chips side by side
+   never share a tap. */
+.uploadButtonHit {
+  position: relative;
+}
+.uploadButtonHit::after {
+  content: "";
+  position: absolute;
+  inset-block: calc((100% - var(--tap-min)) / 2);
+  inset-inline: 0;
 }

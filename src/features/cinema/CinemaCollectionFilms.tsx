@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { FiInfo } from "react-icons/fi";
 import { Button, FadeIn } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -16,7 +17,7 @@ function FilmEntry({ film }: { film: CollectionFilm }) {
   return (
     <div className={styles.entry}>
       <div className={styles.entryNum} aria-hidden>
-        <em>{film.num}</em>
+        {film.num}
       </div>
       <div className={styles.poster}>
         <PosterSlot src={film.image} tint={film.tint} radius={12} />
@@ -35,17 +36,23 @@ function FilmEntry({ film }: { film: CollectionFilm }) {
           />
         </div>
         <div className={styles.entryMeta}>{film.meta}</div>
-        <blockquote className={styles.why}>
-          {film.why}
-          <span className={styles.who}>{film.who}</span>
-        </blockquote>
-        <div className={styles.entryTags}>
-          {film.tags.map((t) => (
-            <span key={t} className={styles.entryTag}>
-              {t}
-            </span>
-          ))}
-        </div>
+      </div>
+      <div className={styles.entryNotes}>
+        {film.why !== "" && (
+          <blockquote className={styles.why}>
+            {film.why}
+            {film.who !== "" && <span className={styles.who}>{film.who}</span>}
+          </blockquote>
+        )}
+        {film.tags.length > 0 && (
+          <div className={styles.entryTags}>
+            {film.tags.map((tag) => (
+              <span key={tag} className={styles.entryTag}>
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
       <div className={styles.entrySide}>
         {film.price && (
@@ -55,33 +62,25 @@ function FilmEntry({ film }: { film: CollectionFilm }) {
             {film.price}
           </div>
         )}
+        {/* Row actions stay quiet: the one coral button of the page is
+            "Start watching" above the list. */}
         <Button
           to={film.watchTo ?? routes.film}
           size="md"
-          variant={film.primary ? "primary" : "ghost"}
+          variant="ghost"
           className={styles.entryBtn}
         >
           {watchLabel}
         </Button>
         {film.filmTo ? (
-          <Button
-            to={film.filmTo}
-            size="md"
-            variant="ghost"
-            className={styles.entryBtn}
-          >
+          <Link to={film.filmTo} className={styles.entryLink}>
             {t("cinema:live.collection.filmPageCta")}
-          </Button>
+          </Link>
         ) : (
           film.secondary && (
-            <Button
-              to={routes.film}
-              size="md"
-              variant="ghost"
-              className={styles.entryBtn}
-            >
+            <Link to={routes.film} className={styles.entryLink}>
               {film.secondary}
-            </Button>
+            </Link>
           )
         )}
       </div>

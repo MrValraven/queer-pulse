@@ -23,7 +23,7 @@ export interface CollectionFilm {
   num: string;
   tint: ImageSlotTint;
   image?: string;
-  /** Small coral label above the title, e.g. "Archive" or a first-timer pick. */
+  /** Small coral label above the title, e.g. "Archive" or a place-to-start pick. */
   kicker: string;
   /** Grey format line, e.g. "Feature · 1967 · 94 min". */
   kind: string;
@@ -84,17 +84,13 @@ const iberian: CollectionDetail = {
   titlePre: "Iberian queer cinema, ",
   titleEm: "1974–now",
   stats: [
-    { k: "Films", v: <em>24</em> },
+    { k: "Films", v: "24" },
     {
       k: "Total runtime",
-      v: (
-        <>
-          <em>37h</em> 14m
-        </>
-      ),
+      v: <>37h 14m</>,
     },
-    { k: "Free to watch", v: <em>9</em> },
-    { k: "Sustainer", v: <em>15</em> },
+    { k: "Free to watch", v: "9" },
+    { k: "Sustainer", v: "15" },
   ],
   curators: [
     { initials: "JR", name: "João Ribeiro", role: "Lead curator" },
@@ -106,43 +102,31 @@ const iberian: CollectionDetail = {
     "We started building this collection in early 2024, João and I, with a shared feeling of frustration: every retrospective we'd seen of Iberian queer cinema treated the Carnation Revolution as Year Zero. As if the image-making before it had been purely heterosexual, purely obedient. It hadn't.",
     <>
       The first twelve films in this collection are, deliberately, from before
-      1978. Some are coded. Some are oblique. <em>None are invisible.</em> We
-      watch them now with a literacy that their makers didn't have, but they
-      made them anyway. That is what we wanted to start with.
+      1978. Some are coded. Some are oblique. None are invisible. We watch them
+      now with a literacy that their makers didn't have, but they made them
+      anyway. That is what we wanted to start with.
     </>,
     "The second half of the collection moves from Almodóvar, whose queer vision came partly from watching the Iberian films that couldn't show what they were, through to the current generation of Portuguese and Spanish directors for whom queerness is simply a given condition of the frame. From Marvila to Madrid, from TikTok-native short to three-hour installation work.",
     <>
       Watch in order, at least once. The argument only lands if you feel the
-      distance from film 01 to film 24. <em>After that, wander.</em>
+      distance from film 01 to film 24. After that, wander.
     </>,
   ],
   details: [
     {
       k: "Languages",
-      v: (
-        <>
-          PT · ES · <em>GL</em>
-        </>
-      ),
+      v: <>PT · ES · GL</>,
     },
     {
       k: "Years",
-      v: (
-        <>
-          1967–<em>2026</em>
-        </>
-      ),
+      v: <>1967–2026</>,
     },
     { k: "Subtitles", v: "EN · PT" },
     {
       k: "Countries",
-      v: (
-        <>
-          PT · ES · <em>+2</em>
-        </>
-      ),
+      v: <>PT · ES · +2</>,
     },
-    { k: "Last updated", v: <em>Jun 2026</em> },
+    { k: "Last updated", v: "Jun 2026" },
   ],
   detailsNote:
     "Two films added in June 2026. Sofía added a new section on Galician cinema: films 21–24.",
@@ -150,9 +134,9 @@ const iberian: CollectionDetail = {
     <>
       The order matters. <strong>Films 01–12</strong> are pre-democracy
       (1967–1978): they're coded, oblique, and worth watching in sequence before
-      you reach film 13. <em>After that, you can wander freely</em>. The second
-      half doesn't have a fixed argument. If you're short on time, films 05, 13,
-      and 20 are the three we'd pick first.
+      you reach film 13. After that, you can wander freely. The second half
+      doesn't have a fixed argument. If you're short on time, films 05, 13, and
+      20 are the three we'd pick first.
     </>
   ),
   films: [
@@ -173,7 +157,7 @@ const iberian: CollectionDetail = {
     {
       num: "05",
       tint: "coral",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Feature · 1974 · 112 min",
       titlePre: "A Noite ",
       titleEm: "Partida",
@@ -188,7 +172,7 @@ const iberian: CollectionDetail = {
     {
       num: "13",
       tint: "jade",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Feature · 1988 · 101 min",
       titlePre: "Mujeres ",
       titleEm: "al borde",
@@ -203,7 +187,7 @@ const iberian: CollectionDetail = {
     {
       num: "20",
       tint: "coral",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Documentary · 2021 · 78 min",
       titlePre: "Bicha, ",
       titleEm: "Portuguesa",
@@ -211,8 +195,8 @@ const iberian: CollectionDetail = {
       why: (
         <>
           “The film that first made me believe QueerPulse Cinema could exist.
-          Rui interviews the men who <em>were</em> the Portuguese queer
-          underground in the 1990s. Devastating and funny in equal measure.”
+          Rui interviews the men who were the Portuguese queer underground in
+          the 1990s. Devastating and funny in equal measure.”
         </>
       ),
       who: "João Ribeiro",
@@ -274,17 +258,13 @@ const transDocs: CollectionDetail = {
   titlePre: "Trans documentaries: ",
   titleEm: "the 2020s",
   stats: [
-    { k: "Films", v: <em>12</em> },
+    { k: "Films", v: "12" },
     {
       k: "Total runtime",
-      v: (
-        <>
-          <em>18h</em> 02m
-        </>
-      ),
+      v: <>18h 02m</>,
     },
-    { k: "Free to watch", v: <em>3</em> },
-    { k: "By trans makers", v: <em>5</em> },
+    { k: "Free to watch", v: "3" },
+    { k: "By trans makers", v: "5" },
   ],
   curators: [{ initials: "DO", name: "D. Okoye", role: "Lead curator" }],
   essayIntro:
@@ -294,7 +274,7 @@ const transDocs: CollectionDetail = {
     <>
       Five of the twelve are directed by trans filmmakers. The other seven I
       chose because the people in front of the lens were given final say over
-      the cut. <em>That distinction is the whole collection.</em>
+      the cut. That distinction is the whole collection.
     </>,
     "There's no single argument to watch in order here. Start anywhere. But if you only have one evening, begin with the two free titles. They're the gentlest doors into the rest.",
   ],
@@ -302,22 +282,14 @@ const transDocs: CollectionDetail = {
     { k: "Languages", v: "EN · PT · FR" },
     {
       k: "Years",
-      v: (
-        <>
-          2020–<em>2026</em>
-        </>
-      ),
+      v: <>2020–2026</>,
     },
     { k: "Subtitles", v: "EN · PT" },
     {
       k: "Countries",
-      v: (
-        <>
-          UK · PT · <em>+3</em>
-        </>
-      ),
+      v: <>UK · PT · +3</>,
     },
-    { k: "Last updated", v: <em>May 2026</em> },
+    { k: "Last updated", v: "May 2026" },
   ],
   detailsNote:
     "Every subject in this collection reviewed their own film before it was added. Three asked for changes; all three were made.",
@@ -363,8 +335,8 @@ const transDocs: CollectionDetail = {
       why: (
         <>
           “Kel spent three years finding the people Marsha's story reached in
-          the Lusophone world. <em>It's an inheritance film</em>, about what we
-          pass down when there are no institutions to hold it.”
+          the Lusophone world. It's an inheritance film, about what we pass down
+          when there are no institutions to hold it.”
         </>
       ),
       who: "D. Okoye",
@@ -426,16 +398,12 @@ const parents: CollectionDetail = {
   titleEm: "could",
   titlePost: " watch",
   stats: [
-    { k: "Films", v: <em>9</em> },
+    { k: "Films", v: "9" },
     {
       k: "Total runtime",
-      v: (
-        <>
-          <em>14h</em> 08m
-        </>
-      ),
+      v: <>14h 08m</>,
     },
-    { k: "Free to watch", v: <em>9</em> },
+    { k: "Free to watch", v: "9" },
     { k: "Rating", v: "Gentle" },
   ],
   curators: [{ initials: "SM", name: "Sara Marques", role: "Curator" }],
@@ -444,8 +412,8 @@ const parents: CollectionDetail = {
   essayBody: [
     "Not every queer film has to be a confrontation. Some of them are just quiet, generous, and translatable across a generation. That's what this collection is: nine films you could put on with a parent, an aunt, or the friend who is still working it out, and no one has to brace.",
     <>
-      All nine are free, on purpose. <em>A bridge shouldn't have a toll.</em> If
-      one of these opens a conversation you've been avoiding, that's the whole
+      All nine are free, on purpose. A bridge shouldn't have a toll. If one of
+      these opens a conversation you've been avoiding, that's the whole
       collection doing its job.
     </>,
     "Watch in any order. There's no argument here, only an invitation. Bring someone.",
@@ -454,18 +422,14 @@ const parents: CollectionDetail = {
     { k: "Languages", v: "PT · EN" },
     {
       k: "Years",
-      v: (
-        <>
-          1996–<em>2025</em>
-        </>
-      ),
+      v: <>1996–2025</>,
     },
     { k: "Subtitles", v: "EN · PT" },
-    { k: "Access", v: <em>All free</em> },
-    { k: "Last updated", v: <em>Apr 2026</em> },
+    { k: "Access", v: "All free" },
+    { k: "Last updated", v: "Apr 2026" },
   ],
   detailsNote:
-    "Chosen with the help of the QueerPulse family-support room. If a film here caused a hard conversation to go well, tell us. It earns its place.",
+    "Chosen with the help of the QueerPulse family-support group. If a film here caused a hard conversation to go well, tell us. It earns its place.",
   films: [
     {
       num: "01",
@@ -507,8 +471,8 @@ const parents: CollectionDetail = {
       meta: "Nuno Belo · Portugal · 2019",
       why: (
         <>
-          “A big loud family lunch where the coming-out is <em>not</em> the
-          climax. It's page ten, and the film keeps going. That's the gift.”
+          “A big loud family lunch where the coming-out is not the climax. It's
+          page ten, and the film keeps going. That's the gift.”
         </>
       ),
       who: "Sara Marques",
@@ -568,17 +532,13 @@ const lesbianScifi: CollectionDetail = {
   titlePre: "Lesbian sci-fi, ",
   titleEm: "'78 to tomorrow",
   stats: [
-    { k: "Films", v: <em>18</em> },
+    { k: "Films", v: "18" },
     {
       k: "Total runtime",
-      v: (
-        <>
-          <em>26h</em> 40m
-        </>
-      ),
+      v: <>26h 40m</>,
     },
-    { k: "Free to watch", v: <em>6</em> },
-    { k: "Rent", v: <em>12</em> },
+    { k: "Free to watch", v: "6" },
+    { k: "Rent", v: "12" },
   ],
   curators: [{ initials: "YR", name: "Yara Reis", role: "Curator" }],
   essayIntro:
@@ -586,9 +546,8 @@ const lesbianScifi: CollectionDetail = {
   essayBody: [
     "It starts, as it has to, with Born in Flames in 1978: not the first, but the loudest, the one that made the argument impossible to un-hear. From there the collection reaches forward: through the video-art tapes of the '90s, through the festival features of the 2010s, and out to the Brazilian shorts no distributor has bothered to import yet.",
     <>
-      The future has always had us in it.{" "}
-      <em>The archive just kept losing the tapes.</em> Half the work of this
-      collection was finding them.
+      The future has always had us in it. The archive just kept losing the
+      tapes. Half the work of this collection was finding them.
     </>,
     "Watch out of order if you like. Sci-fi doesn't need chronology. But the leap from film 01 to film 18 is worth feeling: forty-eight years of the same stubborn refusal to be edited out of tomorrow.",
   ],
@@ -596,22 +555,14 @@ const lesbianScifi: CollectionDetail = {
     { k: "Languages", v: "EN · PT · ES" },
     {
       k: "Years",
-      v: (
-        <>
-          1978–<em>2026</em>
-        </>
-      ),
+      v: <>1978–2026</>,
     },
     { k: "Subtitles", v: "EN · PT" },
     {
       k: "Countries",
-      v: (
-        <>
-          US · BR · <em>+4</em>
-        </>
-      ),
+      v: <>US · BR · +4</>,
     },
-    { k: "Last updated", v: <em>Jun 2026</em> },
+    { k: "Last updated", v: "Jun 2026" },
   ],
   detailsNote:
     "Four of the Brazilian shorts (films 15–18) are streaming outside Brazil for the first time here, cleared directly with the makers.",
@@ -655,12 +606,9 @@ const lesbianScifi: CollectionDetail = {
       meta: "Lin Zhao · UK/Portugal · 2017",
       why: (
         <>
-          “Two women map a planet that keeps redrawing itself overnight.
-          <em>
-            {" "}
-            It's about building a home in something that won't hold still
-          </em>
-          , which is the most lesbian premise I know.”
+          “Two women map a planet that keeps redrawing itself overnight. It's
+          about building a home in something that won't hold still , which is
+          the most lesbian premise I know.”
         </>
       ),
       who: "Yara Reis",
@@ -723,17 +671,13 @@ const houseOcean: CollectionDetail = {
   titleEm: "crossed",
   titlePost: " the ocean",
   stats: [
-    { k: "Films", v: <em>8</em> },
+    { k: "Films", v: "8" },
     {
       k: "Total runtime",
-      v: (
-        <>
-          <em>11h</em> 06m
-        </>
-      ),
+      v: <>11h 06m</>,
     },
-    { k: "Free to watch", v: <em>2</em> },
-    { k: "By diaspora makers", v: <em>6</em> },
+    { k: "Free to watch", v: "2" },
+    { k: "By diaspora makers", v: "6" },
   ],
   curators: [{ initials: "DO", name: "D. Okoye", role: "Lead curator" }],
   essayIntro:
@@ -743,8 +687,8 @@ const houseOcean: CollectionDetail = {
     <>
       The collection traces the form as it travels: from West African drag
       lineages that predate the word "ballroom," through the diaspora scenes of
-      Paris, Lisbon and London, and back again. <em>Nothing here is a copy.</em>{" "}
-      Every scene reinvented what it received.
+      Paris, Lisbon and London, and back again. Nothing here is a copy. Every
+      scene reinvented what it received.
     </>,
     "Watch them in any order. There is no single argument to follow. The point is precisely that the form has no single home. But the two free titles are the warmest way in, and I'd start there if the history is new to you.",
   ],
@@ -752,22 +696,14 @@ const houseOcean: CollectionDetail = {
     { k: "Languages", v: "EN · FR · PT · Yoruba" },
     {
       k: "Years",
-      v: (
-        <>
-          2014–<em>2025</em>
-        </>
-      ),
+      v: <>2014–2025</>,
     },
     { k: "Subtitles", v: "EN · PT" },
     {
       k: "Countries",
-      v: (
-        <>
-          NG · FR · <em>+3</em>
-        </>
-      ),
+      v: <>NG · FR · +3</>,
     },
-    { k: "Last updated", v: <em>Apr 2026</em> },
+    { k: "Last updated", v: "Apr 2026" },
   ],
   detailsNote:
     "Two of these films were nearly lost: no distributor, no preservation copy. QueerPulse Cinema paid for the transfers. That's what the sustainer fund is for.",
@@ -790,7 +726,7 @@ const houseOcean: CollectionDetail = {
     {
       num: "03",
       tint: "coral",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Documentary · 2018 · 95 min",
       titlePre: "Paris Is ",
       titleEm: "Also Ours",
@@ -798,8 +734,8 @@ const houseOcean: CollectionDetail = {
       why: (
         <>
           “What happened when the houses landed in the banlieues. Fatou refuses
-          the story where Black French kids simply imitated New York.{" "}
-          <em>They built something France still doesn't have a word for.</em>”
+          the story where Black French kids simply imitated New York. They built
+          something France still doesn't have a word for.”
         </>
       ),
       who: "D. Okoye",
@@ -810,7 +746,7 @@ const houseOcean: CollectionDetail = {
     {
       num: "05",
       tint: "jade",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Feature · 2021 · 88 min",
       titlePre: "A Casa em ",
       titleEm: "Lisboa",
@@ -889,28 +825,24 @@ const slowEastAsian: CollectionDetail = {
   titlePre: "Slow, ",
   titleEm: "East Asian",
   stats: [
-    { k: "Films", v: <em>6</em> },
+    { k: "Films", v: "6" },
     {
       k: "Total runtime",
-      v: (
-        <>
-          <em>10h</em> 18m
-        </>
-      ),
+      v: <>10h 18m</>,
     },
-    { k: "Free to watch", v: <em>1</em> },
-    { k: "Feature-length", v: <em>6</em> },
+    { k: "Free to watch", v: "1" },
+    { k: "Feature-length", v: "6" },
   ],
   curators: [{ initials: "YR", name: "Yara Reis", role: "Lead curator" }],
   essayIntro:
-    "“Western queer cinema is often in a hurry: to come out, to be seen, to resolve. These six films from Japan and Korea are in no hurry at all. They ask you to sit in the room a little longer than is comfortable.”",
+    "“Western queer cinema is often in a hurry: to come out, to be seen, to resolve. These six films from Japan and Korea are in no hurry at all. They ask you to stay with a scene a little longer than is comfortable.”",
   essayBody: [
     "This is a small collection on purpose. Six films, all feature-length, all slow in the specific way that East Asian queer cinema has made its own: elliptical, patient, more interested in the space between two people than in the declaration that might close it.",
     <>
       I don't mean slow as a compliment you give a difficult film. I mean it as
-      the actual subject. <em>Waiting is the plot.</em> The held glance, the
-      meal eaten in silence, the season that changes while nothing is said: that
-      is where these films live.
+      the actual subject. Waiting is the plot. The held glance, the meal eaten
+      in silence, the season that changes while nothing is said: that is where
+      these films live.
     </>,
     "You can watch them in any order, but watch them alone, or with one person you trust to stay quiet. They don't survive a second screen.",
   ],
@@ -918,15 +850,11 @@ const slowEastAsian: CollectionDetail = {
     { k: "Languages", v: "JA · KO" },
     {
       k: "Years",
-      v: (
-        <>
-          2009–<em>2024</em>
-        </>
-      ),
+      v: <>2009–2024</>,
     },
     { k: "Subtitles", v: "EN · PT" },
     { k: "Countries", v: "JP · KR" },
-    { k: "Last updated", v: <em>Mar 2026</em> },
+    { k: "Last updated", v: "Mar 2026" },
   ],
   detailsNote:
     "Every film here is presented in its original aspect ratio and uncut. We licensed the longer festival versions where a shorter release exists.",
@@ -934,7 +862,7 @@ const slowEastAsian: CollectionDetail = {
     {
       num: "01",
       tint: "jade",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Feature · 2009 · 118 min",
       titlePre: "The Long ",
       titleEm: "Season",
@@ -957,7 +885,7 @@ const slowEastAsian: CollectionDetail = {
       why: (
         <>
           “A Seoul apartment, two men, one winter. Park shoots almost entirely
-          in long takes. <em>The refusal to cut is the whole argument.</em>”
+          in long takes. The refusal to cut is the whole argument.”
         </>
       ),
       who: "Yara Reis",
@@ -1033,17 +961,13 @@ const queerElders: CollectionDetail = {
   titleEm: "portrait",
   titlePost: " films",
   stats: [
-    { k: "Films", v: <em>12</em> },
+    { k: "Films", v: "12" },
     {
       k: "Total runtime",
-      v: (
-        <>
-          <em>22h</em> 09m
-        </>
-      ),
+      v: <>22h 09m</>,
     },
-    { k: "Free to watch", v: <em>5</em> },
-    { k: "Filmed subjects", v: <em>12</em> },
+    { k: "Free to watch", v: "5" },
+    { k: "Filmed subjects", v: "12" },
   ],
   curators: [{ initials: "JR", name: "João Ribeiro", role: "Lead curator" }],
   essayIntro:
@@ -1052,8 +976,8 @@ const queerElders: CollectionDetail = {
     "I built this collection because I was tired of watching queer elders appear in films for ninety seconds: a talking head to authenticate someone else's story, then gone. I wanted twelve films that did the opposite: stayed in the room, past the point of comfort, until the person stopped performing and simply was.",
     <>
       The rule for inclusion was strict. One subject. Thirty minutes minimum. No
-      voiceover explaining them to us.{" "}
-      <em>The camera has to be patient enough to be forgotten.</em>
+      voiceover explaining them to us. The camera has to be patient enough to be
+      forgotten.
     </>,
     "There's no order to follow. Each film is complete in itself. But five are free, and I chose those five to be the ones I'd want a younger person to see first: proof, mostly, that there is an after, and that it can be tender.",
   ],
@@ -1061,37 +985,29 @@ const queerElders: CollectionDetail = {
     { k: "Languages", v: "PT · EN · ES · FR" },
     {
       k: "Years",
-      v: (
-        <>
-          2016–<em>2026</em>
-        </>
-      ),
+      v: <>2016–2026</>,
     },
     { k: "Subtitles", v: "EN · PT" },
     {
       k: "Countries",
-      v: (
-        <>
-          PT · UK · <em>+4</em>
-        </>
-      ),
+      v: <>PT · UK · +4</>,
     },
-    { k: "Last updated", v: <em>Jun 2026</em> },
+    { k: "Last updated", v: "Jun 2026" },
   ],
   detailsNote:
     "Three of the twelve subjects have since died. Their films stay exactly as they approved them. We don't add memorial cards. They didn't want them.",
   orderNote: (
     <>
-      There's no fixed order here. <em>Each portrait stands alone</em>. But if
-      you want a place to begin, films 01, 04, and 09 are the three free titles
-      I most want a younger person to see first.
+      There's no fixed order here. Each portrait stands alone. But if you want a
+      place to begin, films 01, 04, and 09 are the three free titles I most want
+      a younger person to see first.
     </>
   ),
   films: [
     {
       num: "01",
       tint: "coral",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Documentary · 2016 · 41 min",
       titlePre: "Amália, ",
       titleEm: "at Home",
@@ -1106,7 +1022,7 @@ const queerElders: CollectionDetail = {
     {
       num: "04",
       tint: "jade",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Documentary · 2019 · 52 min",
       titlePre: "Just ",
       titleEm: "Marjorie",
@@ -1115,10 +1031,7 @@ const queerElders: CollectionDetail = {
         <>
           “Marjorie transitioned at sixty-eight, in a Yorkshire village that
           decided to be kind. Lena stays with her through one ordinary year.{" "}
-          <em>
-            Nothing dramatic happens, and it's unbearable how much that matters.
-          </em>
-          ”
+          Nothing dramatic happens, and it's unbearable how much that matters. ”
         </>
       ),
       who: "João Ribeiro",
@@ -1145,7 +1058,7 @@ const queerElders: CollectionDetail = {
     {
       num: "09",
       tint: "coral",
-      kicker: "Recommended first-timer pick",
+      kicker: "A good place to start",
       kind: "Documentary · 2024 · 47 min",
       titlePre: "Kofi Keeps the ",
       titleEm: "Keys",

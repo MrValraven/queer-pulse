@@ -42,6 +42,32 @@ const ROUND_LINE_KEY = "quizshow:stage.roundOf";
 const WARM_UP_LINE_KEY = "quizshow:stage.warmUp";
 /** The fun fact lands just after the answer it explains. */
 const NOTE_DELAY_S = 0.35;
+/** Past this many drawn characters the prompt runs to four lines or more at
+ *  its 34ch measure; it steps its type down so the answers keep their row. */
+const LONG_PROMPT_CHARACTERS = 120;
+
+/**
+ * How many characters the prompt draws: under 'both' with two different,
+ * filled sides, the EN and PT lines together (the rule QuizshowStageText
+ * draws by); otherwise the one line it shows.
+ */
+function drawnPromptLength(
+  prompt: QuizshowText,
+  screenLanguage: QuizshowScreenLanguage,
+): number {
+  const englishText = prompt.en.trim();
+  const portugueseText = prompt.pt.trim();
+  if (
+    screenLanguage === "both" &&
+    englishText !== "" &&
+    portugueseText !== "" &&
+    englishText !== portugueseText
+  ) {
+    return englishText.length + portugueseText.length;
+  }
+  return pickQuizshowText(prompt, primaryLanguageOf(screenLanguage)).trim()
+    .length;
+}
 
 /** The right answer of a typed or number question; a number carries the question's unit in each language. */
 function typedAnswerOf(
@@ -374,6 +400,12 @@ export function QuizshowScreenQuestion({
             the line breaks, so the glide reads as one smooth zoom. */}
         <m.h1
           className={styles.prompt}
+          data-long={
+            drawnPromptLength(question.prompt, session.screenLanguage) >
+            LONG_PROMPT_CHARACTERS
+              ? "true"
+              : undefined
+          }
           layout={!reducedMotion}
           transition={{ layout: { duration: 0.4, ease: SCREEN_EASE } }}
         >

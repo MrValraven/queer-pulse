@@ -32,9 +32,9 @@ export function buildDemoFilmHeroView(t: TFunction): FilmHeroView {
       quote: (
         <>
           “A patient, generous film about Lisbon's working-class queer elders,
-          made over three years in the kitchens that raised them.{" "}
-          <em>Stay for the second hour</em>. It's where the film stops being
-          about loss and starts being about teaching.”
+          made over three years in the kitchens that raised them. Stay for the
+          second hour. It's where the film stops being about loss and starts
+          being about teaching.”
         </>
       ),
       whoName: "João Ribeiro",
@@ -63,14 +63,13 @@ export const DEMO_FILM_NOTE: FilmNoteView = {
     </>,
     <>
       The film that came out of those three years is patient in a way most queer
-      documentary can't afford to be. There are <em>two whole minutes</em>, near
-      minute 67, where the camera just stays on Dona Ilda's hands shelling broad
-      beans.
+      documentary can't afford to be. There are two whole minutes, near minute
+      67, where the camera just stays on Dona Ilda's hands shelling broad beans.
     </>,
     <>
       I'm programming this for week 23 because the cinema's first job is to make
-      space for films that treat queer elders as <em>teachers</em>. Stay for the
-      second hour.
+      space for films that treat queer elders as teachers. Stay for the second
+      hour.
     </>,
   ],
 };
@@ -81,9 +80,9 @@ export const DEMO_FILM_STATEMENT: { paragraphs: ReactNode[]; source: string } =
       <>
         For three years, between 2022 and 2025, the filmmaker followed eleven
         queer elders across two Lisbon neighbourhoods, Marvila and Beato, into
-        the kitchens that had hosted their lives.{" "}
-        <em>The light between rooms</em> is not a film about coming out. It is a
-        film about what was already there, before anyone had the word for it.
+        the kitchens that had hosted their lives. The light between rooms is not
+        a film about coming out. It is a film about what was already there,
+        before anyone had the word for it.
       </>,
     ],
     source:

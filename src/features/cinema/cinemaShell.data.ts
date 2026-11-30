@@ -6,6 +6,16 @@ export interface ShellLink {
   to: string;
 }
 
+/** Widest viewport that folds the live nav links into the menu sheet. It is
+ *  the JS twin of `@custom-media --nav-compact` (999px): below it the seven
+ *  links, the brand and "Submit a film" no longer fit one row with air. */
+export const LIVE_NAV_COMPACT_MAX_PX = 999;
+
+/** The demo pill also carries the membership price button, so its row runs
+ *  out of room sooner. Twin of the `.navDemo` media rule in
+ *  CinemaShell.module.css. */
+export const DEMO_NAV_COMPACT_MAX_PX = 1239;
+
 export interface ShellFooterColumn {
   headingKey: string;
   links: ShellLink[];

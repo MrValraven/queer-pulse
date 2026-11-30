@@ -7,6 +7,8 @@ import {
   demoCollection,
 } from "./cinemaDemo.data";
 import {
+  INLINE_ERROR_PRIVATE_READ_META,
+  INLINE_ERROR_READ_META,
   cinemaQueryKeys,
   demoNotFound,
   retryUnlessNotFound,
@@ -25,6 +27,7 @@ export function useCinemaCollections(): UseQueryResult<CinemaCollectionCard[]> {
         : getCinemaCollections(signal),
     staleTime: COLLECTIONS_STALE_MS,
     retry: retryUnlessNotFound,
+    meta: INLINE_ERROR_READ_META,
   });
 }
 
@@ -50,6 +53,6 @@ export function useCinemaCollection(
     },
     staleTime: COLLECTIONS_STALE_MS,
     retry: retryUnlessNotFound,
-    meta: { isPrivateQueryKey: true },
+    meta: INLINE_ERROR_PRIVATE_READ_META,
   });
 }

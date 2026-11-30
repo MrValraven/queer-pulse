@@ -1,40 +1,20 @@
-/* ── Hero ── */
+/* ── Hero ──
+   Both glows are sized in percent of the hero itself, so each one has fully
+   faded before the section's bottom edge at any width: no clipped orb and no
+   hard seam where the hero meets the list of calls. */
 .hero {
   padding: var(--section-y-128) 0 0;
-  background: var(--plum);
+  background:
+    radial-gradient(
+      42% 78% at 92% 0%,
+      rgba(var(--accent-rgb), 0.2),
+      transparent
+    ),
+    radial-gradient(34% 46% at 0% 46%, rgba(var(--jade-rgb), 0.1), transparent),
+    var(--plum);
   color: rgba(var(--cream-rgb), 1);
   position: relative;
   overflow: hidden;
-}
-.hero::before {
-  content: "";
-  position: absolute;
-  top: -10%;
-  right: -8%;
-  width: 580px;
-  height: 580px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50%,
-    rgba(var(--accent-rgb), 0.22),
-    transparent 62%
-  );
-  pointer-events: none;
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  bottom: -20%;
-  left: -8%;
-  width: 440px;
-  height: 440px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50%,
-    rgba(var(--jade-rgb), 0.16),
-    transparent 64%
-  );
-  pointer-events: none;
 }
 .heroInner {
   position: relative;
@@ -43,7 +23,7 @@
   grid-template-columns: 1fr 360px;
   gap: 56px;
   align-items: end;
-  padding-bottom: var(--section-y-64);
+  padding-bottom: var(--section-y-56);
 }
 .heroInnerSingle {
   grid-template-columns: 1fr;
@@ -53,7 +33,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--accent);
   margin-bottom: 18px;
   display: flex;
   align-items: center;
@@ -102,7 +82,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(var(--cream-rgb), 0.55);
+  color: rgba(var(--cream-rgb), 0.72);
   margin-bottom: 16px;
   display: flex;
   align-items: center;
@@ -134,21 +114,22 @@
   color: var(--accent);
 }
 .sidebarNote {
-  font-size: var(--text-12);
-  color: rgba(var(--cream-rgb), 0.5);
+  font-size: var(--text-12-5);
+  color: rgba(var(--cream-rgb), 0.68);
   margin-top: 14px;
   font-family: var(--serif);
   font-style: italic;
   line-height: 1.5;
 }
 
-/* ── Body ── */
+/* ── Body ──
+   No ground of its own: the calls sit on the shell's plum, right under the
+   hero, and each call is a raised panel. */
 .body {
-  padding: var(--section-y-72) 0 var(--section-y-104);
-  background: var(--cream);
+  padding: var(--gap-lg) 0 var(--section-y-96);
 }
 .section {
-  margin-bottom: 72px;
+  margin-bottom: var(--section-y-64);
 }
 .section:last-child {
   margin-bottom: 0;
@@ -158,9 +139,9 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 24px;
-  padding-bottom: 16px;
-  border-bottom: 2px solid var(--line-strong);
-  margin-bottom: 32px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.14);
+  margin-bottom: var(--gap-grid);
   flex-wrap: wrap;
 }
 .secHead h2 {
@@ -176,7 +157,7 @@
 }
 .count {
   font-size: var(--text-14);
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.72);
 }
 .allLink {
   font-size: var(--text-13);
@@ -189,23 +170,27 @@
 
 /* Large commission card */
 .card {
-  background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: var(--radius-22);
   overflow: hidden;
   display: grid;
   grid-template-columns: 1fr 280px;
   transition:
     transform 0.35s var(--ease),
-    box-shadow 0.35s var(--ease);
+    box-shadow 0.35s var(--ease),
+    border-color 0.35s var(--ease);
   margin-bottom: 18px;
 }
 .card:last-child {
   margin-bottom: 0;
 }
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: rgba(var(--cream-rgb), 0.2);
+  }
 }
 .cardMain {
   padding: 36px 40px;
@@ -222,7 +207,7 @@
   flex-wrap: wrap;
 }
 .kickerType {
-  color: var(--jade);
+  color: var(--jade-ink);
 }
 .kickerDot {
   width: 3px;
@@ -237,7 +222,7 @@
   border-radius: var(--radius-5);
 }
 .kickerOpen {
-  color: var(--jade);
+  color: var(--jade-ink);
 }
 .kickerClosed {
   color: var(--ink-60);
@@ -257,39 +242,31 @@
 }
 .cardBody p {
   font-size: var(--text-15);
-  color: var(--ink-60);
+  color: rgba(var(--cream-rgb), 0.74);
   line-height: 1.72;
-  max-width: 58ch;
+  max-width: 62ch;
   margin-top: 18px;
 }
 .cardBody em {
   font-style: italic;
   color: var(--accent-ink);
 }
+/* The facts of a call: label over value, in even columns that wrap as a
+   grid, so a long value never knocks its neighbours out of line. */
 .details {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--gap-sm) var(--gap-lg);
   margin-top: 24px;
-  flex-wrap: wrap;
-  gap: 0 20px;
-  border-top: 1px solid rgba(var(--line-rgb), 0.1);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
   padding-top: 18px;
 }
-.det {
-  padding-right: 20px;
-  margin-right: 20px;
-  border-right: 1px solid rgba(var(--line-rgb), 0.1);
-}
-.det:last-child {
-  border-right: none;
-  margin-right: 0;
-  padding-right: 0;
-}
 .det .k {
-  font-size: var(--text-10-5);
+  font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-40);
+  color: rgba(var(--cream-rgb), 0.68);
 }
 .det .v {
   font-family: var(--serif);
@@ -303,8 +280,8 @@
   color: var(--accent);
 }
 .cardSide {
-  background: rgba(var(--plum-rgb), 0.03);
-  border-left: 1px solid rgba(var(--line-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
+  border-left: 1px solid rgba(var(--cream-rgb), 0.1);
   padding: 36px 30px;
   display: flex;
   flex-direction: column;
@@ -333,19 +310,25 @@
   margin-top: 6px;
   display: block;
 }
+/* The deadline is a plain block under a hairline that belongs to the side
+   column, with no fill or box of its own. */
 .deadline {
-  padding: 14px 16px;
-  background: rgba(var(--accent-rgb), 0.08);
-  border: 1px solid rgba(var(--accent-rgb), 0.2);
-  border-radius: var(--radius-12);
+  padding-top: 14px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.14);
+}
+/* First in the side column (no amount above it), the column's own edge is
+   the hairline, so the block drops its own to avoid a double line. */
+.deadline:first-child {
+  padding-top: 0;
+  border-top: none;
 }
 .dlLabel {
   font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent-ink);
-  margin-bottom: 4px;
+  color: rgba(var(--cream-rgb), 0.74);
+  margin-bottom: 6px;
 }
 .dlDate {
   font-family: var(--serif);
@@ -354,13 +337,13 @@
   letter-spacing: -0.01em;
 }
 .dlRemain {
-  font-size: var(--text-12);
-  color: var(--ink-60);
+  font-size: var(--text-13);
+  color: rgba(var(--cream-rgb), 0.74);
   margin-top: 3px;
 }
 .applied {
-  font-size: var(--text-12-5);
-  color: var(--ink-40);
+  font-size: var(--text-13);
+  color: rgba(var(--cream-rgb), 0.7);
   font-family: var(--serif);
   font-style: italic;
 }
@@ -380,7 +363,7 @@
   gap: 20px;
 }
 .sc {
-  background: var(--paper);
+  background: rgba(var(--cream-rgb), 0.04);
   border: 1px solid rgba(var(--line-rgb), 0.12);
   border-radius: var(--radius-20);
   padding: 28px 30px;
@@ -391,16 +374,18 @@
     transform 0.35s var(--ease),
     box-shadow 0.35s var(--ease);
 }
-.sc:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
+@media (hover: hover) {
+  .sc:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
 }
 .scKicker {
   font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--jade);
+  color: var(--jade-ink);
 }
 .sc h3 {
   font-family: var(--serif);
@@ -501,16 +486,17 @@
   font-style: italic;
 }
 .pfMeta {
-  font-size: var(--text-11-5);
-  color: var(--ink-40);
+  font-size: var(--text-12-5);
+  color: rgba(var(--cream-rgb), 0.7);
   font-family: var(--serif);
   font-style: italic;
 }
 
 /* ── How it works ── */
 .how {
-  padding: var(--section-y-72) 0;
-  background: var(--plum);
+  padding: var(--section-y-80) 0;
+  background: rgba(var(--cream-rgb), 0.03);
+  border-block: 1px solid rgba(var(--cream-rgb), 0.1);
   color: rgba(var(--cream-rgb), 1);
   position: relative;
   overflow: hidden;
@@ -530,9 +516,16 @@
   );
   pointer-events: none;
 }
+/* The Cinema's one numbered-step treatment, as on About's principles: the
+   heading holds the left column, the steps run down the right as rows under
+   hairlines, each with a coral upright serif numeral beside it. */
 .howInner {
   position: relative;
   z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: var(--section-y-64);
+  align-items: start;
 }
 .how h2 {
   font-family: var(--serif);
@@ -540,47 +533,51 @@
   font-size: var(--text-display);
   color: rgba(var(--cream-rgb), 1);
   letter-spacing: -0.022em;
-  margin-bottom: 40px;
+  line-height: 1.04;
 }
 .how h2 em {
   font-style: italic;
   color: var(--accent);
 }
 .howSteps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
-}
-.hwStep {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+}
+.hwStep {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  column-gap: var(--gap-grid);
+  row-gap: 10px;
+  align-items: baseline;
+  padding: 28px 0 30px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.12);
 }
 .hwNum {
+  grid-row: span 2;
   font-family: var(--serif);
   font-weight: 300;
-  font-size: var(--text-56);
-  color: rgba(var(--cream-rgb), 0.2);
+  font-size: var(--text-40);
+  color: var(--accent);
   letter-spacing: -0.02em;
   line-height: 1;
 }
-.hwNum em {
-  font-style: italic;
-}
 .hwTitle {
   font-family: var(--serif);
-  font-size: var(--text-19);
+  font-weight: 400;
+  font-size: var(--text-24);
   color: rgba(var(--cream-rgb), 1);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
 }
 .hwTitle em {
   font-style: italic;
   color: var(--accent);
 }
 .hwBody {
-  font-size: var(--text-14);
-  color: rgba(var(--cream-rgb), 0.65);
-  line-height: 1.65;
+  font-size: var(--text-15);
+  color: rgba(var(--cream-rgb), 0.74);
+  line-height: 1.7;
+  max-width: 58ch;
 }
 
 @media (max-width: 960px) {
@@ -599,12 +596,56 @@
   .pastGrid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .howSteps {
-    grid-template-columns: 1fr 1fr;
+  .howInner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-lg);
   }
 }
 @media (--lg) {
   .smallCalls {
     grid-template-columns: 1fr;
+  }
+}
+@media (--md) {
+  .section {
+    margin-bottom: var(--section-y-48);
+  }
+  .secHead h2 {
+    font-size: var(--text-24);
+  }
+  .cardMain {
+    padding: 24px 20px 22px;
+  }
+  .cardSide {
+    padding: 20px;
+    gap: var(--gap-sm);
+  }
+  .details {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap-sm);
+  }
+  .sc {
+    padding: 22px 20px;
+  }
+  .how {
+    padding: var(--section-y-56) 0;
+  }
+  .howInner {
+    gap: var(--gap-grid);
+  }
+  .hwStep {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: var(--gap-sm);
+    row-gap: 8px;
+    padding: 22px 0 24px;
+  }
+  .hwNum {
+    font-size: var(--text-30);
+  }
+  .hwTitle {
+    font-size: var(--text-21);
+  }
+  .hwBody {
+    font-size: var(--text-14-5);
   }
 }

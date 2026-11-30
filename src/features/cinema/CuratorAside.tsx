@@ -38,7 +38,7 @@ export function CuratorAside({ curator }: { curator: CuratorProfile }) {
                   {c.namePre}
                   {c.nameEm}
                 </div>
-                <div className={styles.ocFocus}>{c.focus.join(" · ")}</div>
+                <div className={styles.ocFocus}>{c.focus.join("\u00a0· ")}</div>
               </div>
             </Link>
           ))}
@@ -52,7 +52,11 @@ export function CuratorAside({ curator }: { curator: CuratorProfile }) {
         <div className={styles.caBody}>
           {t("cinema:curator.aside.contactBody", { name })}
         </div>
-        <Button variant="ghost" to={routes.contact} style={{ width: "100%" }}>
+        <Button
+          variant="ghost-dark"
+          to={routes.contact}
+          style={{ width: "100%" }}
+        >
           {t("cinema:curator.aside.contactCta", { name })}
         </Button>
       </div>
@@ -64,7 +68,11 @@ export function CuratorAside({ curator }: { curator: CuratorProfile }) {
         <div className={styles.caBody}>
           {t("cinema:curator.aside.proposeBody")}
         </div>
-        <Button variant="ghost" to={routes.contact} style={{ width: "100%" }}>
+        <Button
+          variant="ghost-dark"
+          to={routes.contact}
+          style={{ width: "100%" }}
+        >
           {t("cinema:curator.aside.proposeCta")} <FiArrowRight aria-hidden />
         </Button>
       </div>

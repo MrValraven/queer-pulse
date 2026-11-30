@@ -1,4 +1,4 @@
-import { PageShell } from "../../shared/components/layout";
+import { CinemaShell } from "./CinemaShell";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
@@ -20,11 +20,11 @@ export function CinemaMembershipPage() {
 export function DemoCinemaMembershipPage() {
   const { t } = useTranslation();
   return (
-    <PageShell>
+    <CinemaShell>
       <section className={styles.hero}>
         <div className="wrap">
           <div className={styles.eb}>
-            <span className={styles.live} />{" "}
+            <span className={styles.live} aria-hidden />{" "}
             {t("cinema:membership.hero.eyebrow")}
           </div>
           <h1 className={styles.title}>
@@ -40,6 +40,6 @@ export function DemoCinemaMembershipPage() {
       <CinemaMembershipTiers />
       <CinemaMembershipPays />
       <CinemaMembershipLedger />
-    </PageShell>
+    </CinemaShell>
   );
 }

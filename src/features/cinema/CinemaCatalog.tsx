@@ -154,8 +154,8 @@ export function ProgrammeNotebook() {
         {/* eslint-disable local/no-literal-string -- curator's own programming note and byline; content per the scope rule, arrives over the wire in live mode */}
         <p className={styles.nq}>
           “We chose six films this week that share one thing: they refuse the
-          cleanness of the coming-out arc. They are messy, slow, alive.{" "}
-          <em>Watch them in the order you want.</em>”
+          cleanness of the coming-out arc. They are messy, slow, alive. Watch
+          them in the order you want.”
         </p>
         <div className={styles.sig}>
           Sara Marques, programming lead.{" "}
@@ -221,8 +221,8 @@ export function CollectionsSection({
             <div className={styles.collBy}>
               <Avatar
                 initials={collection.avatarInitials}
-                tint="coral"
-                size={22}
+                tint="plum"
+                size={30}
               />
               {collection.by}
             </div>
@@ -231,7 +231,7 @@ export function CollectionsSection({
                 {collection.count && <span>{collection.count}</span>}
                 {collection.total && (
                   <span>
-                    <em>{collection.total}</em>{" "}
+                    {collection.total}{" "}
                     {t("cinema:collectionsSection.totalSuffix")}
                   </span>
                 )}

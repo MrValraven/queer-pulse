@@ -51,7 +51,7 @@ export function FilmmakerMain({ filmmaker }: { filmmaker: Filmmaker }) {
               <div className={styles.fgEb}>{film.eyebrow}</div>
               <div className={styles.fgTitle}>
                 {film.titlePre}
-                {film.titleEm && <em>{film.titleEm}</em>}
+                {film.titleEm}
                 {film.titlePost}
               </div>
               <div className={styles.fgMeta}>{film.meta}</div>
@@ -81,7 +81,7 @@ export function FilmmakerMain({ filmmaker }: { filmmaker: Filmmaker }) {
                 <div>
                   <div className={styles.festName}>
                     {f.namePre}
-                    {f.nameEm && <em>{f.nameEm}</em>}
+                    {f.nameEm}
                   </div>
                   <div className={styles.festDetail}>{f.detail}</div>
                 </div>
@@ -118,7 +118,7 @@ export function FilmmakerMain({ filmmaker }: { filmmaker: Filmmaker }) {
                   <div className={styles.evKind}>{ev.kind}</div>
                   <h4>
                     {ev.titlePre}
-                    {ev.titleEm && <em>{ev.titleEm}</em>}
+                    {ev.titleEm}
                     {ev.titlePost}
                   </h4>
                   <div className={styles.evSub}>{ev.sub}</div>

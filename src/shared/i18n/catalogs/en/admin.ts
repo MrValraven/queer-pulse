@@ -8928,6 +8928,9 @@ export const admin: Catalog = {
   "marketingVideos.merchCard.download.backPng": "Download back PNG",
   "marketingVideos.merchCard.download.backPdf": "Download back PDF",
   "marketingVideos.merchCard.download.backSvg": "Download back SVG",
+  "marketingVideos.flyers.cinema-open-call.title": "Cinema open call",
+  "marketingVideos.flyers.cinema-open-call.summary":
+    "An Instagram story inviting queer filmmakers to show their films on QueerPulse Cinema, in English and Portuguese.",
   "marketingVideos.flyers.studio-open-call.title": "Studio open call",
   "marketingVideos.flyers.studio-open-call.summary":
     "An Instagram story inviting queer musicians and DJs in Lisbon to add their music to QueerPulse Studio, in English and Portuguese.",

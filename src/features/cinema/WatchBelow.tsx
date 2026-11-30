@@ -56,9 +56,7 @@ export function WatchBelow() {
           </div>
           <div className={styles.splitLegend}>
             <div>
-              <span className="v">
-                <em>80%</em>
-              </span>
+              <span className="v">80%</span>
               {t("cinema:watch.below.splitLegend.filmmaker")}
             </div>
             <div>

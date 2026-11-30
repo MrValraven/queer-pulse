@@ -3,7 +3,11 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { getCinemaHome } from "./cinema.api";
 import type { CinemaHome } from "./cinema.types";
 import { DEMO_CINEMA_HOME } from "./cinemaDemo.data";
-import { cinemaQueryKeys, retryUnlessNotFound } from "./cinemaQueryKeys";
+import {
+  INLINE_ERROR_READ_META,
+  cinemaQueryKeys,
+  retryUnlessNotFound,
+} from "./cinemaQueryKeys";
 
 const HOME_STALE_MS = 60_000;
 
@@ -20,5 +24,6 @@ export function useCinemaHome(): UseQueryResult<CinemaHome> {
       demoMode ? Promise.resolve(DEMO_CINEMA_HOME) : getCinemaHome(signal),
     staleTime: HOME_STALE_MS,
     retry: retryUnlessNotFound,
+    meta: INLINE_ERROR_READ_META,
   });
 }

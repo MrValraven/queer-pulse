@@ -86,7 +86,7 @@ function openListChips(
   return chips;
 }
 
-/** The surface the chips sit on: the dark Cinema sidebar or the light sheet. */
+/** The surface the chips sit on: a dark Cinema surface or a light one. */
 export type FacetTint = "light" | "dark";
 
 interface FacetGroupProps {
@@ -139,8 +139,8 @@ interface LiveBrowseFilterGroupsProps {
   query: CinemaBrowseQuery;
   facets: CinemaBrowseFacets | undefined;
   onToggle: (field: BrowseListField, value: string) => void;
-  /** "dark" on the Cinema sidebar, "light" inside the phone sheet, which sits
-   *  on the theme paper. */
+  /** The surface the chips sit on. The Cinema sidebar and the phone sheet are
+   *  both plum, so both pass "dark". */
   tint: FacetTint;
 }
 

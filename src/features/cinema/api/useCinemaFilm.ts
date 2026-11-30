@@ -4,6 +4,7 @@ import { getCinemaTitleById, getCinemaTitleBySlug } from "./cinema.api";
 import type { CinemaTitleCard, CinemaTitleDetail } from "./cinema.types";
 import { demoTitleById, demoTitleDetail } from "./cinemaDemo.data";
 import {
+  INLINE_ERROR_PRIVATE_READ_META,
   cinemaQueryKeys,
   demoNotFound,
   retryUnlessNotFound,
@@ -23,7 +24,7 @@ export function useCinemaFilm(slug: string | undefined) {
     queryKey: cinemaQueryKeys.titleBySlug(demoMode, resolvedSlug),
     enabled: resolvedSlug.length > 0,
     retry: retryUnlessNotFound,
-    meta: { isPrivateQueryKey: true },
+    meta: INLINE_ERROR_PRIVATE_READ_META,
     queryFn: async ({ signal }) => {
       if (demoMode) {
         const demoDetail = demoTitleDetail(resolvedSlug);
@@ -46,7 +47,7 @@ export function useCinemaTitleById(id: string | null) {
     queryKey: cinemaQueryKeys.titleById(demoMode, resolvedId),
     enabled: resolvedId.length > 0,
     retry: retryUnlessNotFound,
-    meta: { isPrivateQueryKey: true },
+    meta: INLINE_ERROR_PRIVATE_READ_META,
     queryFn: async ({ signal }) => {
       if (demoMode) {
         const demoCard = demoTitleById(resolvedId);

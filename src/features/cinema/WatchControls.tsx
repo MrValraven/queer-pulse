@@ -15,9 +15,7 @@ export function WatchPlayState() {
         </svg>
       </div>
       {/* eslint-disable local/no-literal-string -- this film's own title; content per the scope rule */}
-      <div className={styles.psTitle}>
-        The light <em>between</em> rooms
-      </div>
+      <div className={styles.psTitle}>The light between rooms</div>
       {/* eslint-enable local/no-literal-string */}
       <div className={styles.psMeta}>
         {t("cinema:watch.controls.pausedStatus", {
@@ -89,7 +87,7 @@ export function WatchControls({
           </svg>
         </span>
         <span className={styles.ctrlTime}>
-          <span className="cur">31:44</span> / 1:32:18
+          <span className={styles.cur}>31:44</span> / 1:32:18
         </span>
         <div className={styles.ctrlSpace} />
         <button

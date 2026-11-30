@@ -152,9 +152,8 @@ export const sections: RightsSection[] = [
           <>
             Gross transaction value × 80%. So a €3.00 rental = €2.40 to you. A
             €8.00 purchase = €6.40 to you. Payment processing fees (Stripe/SEPA)
-            are covered by the remaining 20%.{" "}
-            <em>They are not deducted from your 80%.</em> Tips are 100%. No
-            processing fees are deducted from tips.
+            are covered by the remaining 20%. They are not deducted from your
+            80%. Tips are 100%. No processing fees are deducted from tips.
           </>
         ),
       },
@@ -243,9 +242,9 @@ export const sections: RightsSection[] = [
           <>
             You do. The film page shows the title, synopsis, credits, poster,
             and content tags exactly as you submit them. Our curators may{" "}
-            <em>suggest</em> a collection blurb or a programming note, but they
-            never overwrite your own copy, and anything they add is clearly
-            attributed to the co-op.
+            suggest a collection blurb or a programming note, but they never
+            overwrite your own copy, and anything they add is clearly attributed
+            to the co-op.
           </>
         ),
       },
@@ -335,10 +334,9 @@ export const sections: RightsSection[] = [
         q: "Do I have to pay for captions?",
         a: (
           <>
-            No. Captioning is funded by the co-op out of the 20%. It is{" "}
-            <em>never</em> skimmed from your 80%. Every film gets captions
-            before it goes live, and we run them past you first so names and
-            spellings are right.
+            No. Captioning is funded by the co-op out of the 20%. It is never
+            skimmed from your 80%. Every film gets captions before it goes live,
+            and we run them past you first so names and spellings are right.
             <span className="highlight">
               <strong>Always free to you:</strong> captions, transcoding, and
               hosting are co-op costs.
@@ -386,11 +384,7 @@ export const contact = {
   id: "contact",
   /** Reuses the already-translated "Contact" heading from the curator aside. */
   labelKey: "cinema:curator.aside.contactHeading",
-  title: (
-    <>
-      Have a question <em>not answered here</em>?
-    </>
-  ),
+  title: <>Have a question not answered here?</>,
   body: (
     <>
       Write to <strong>hello@queerpulse.com</strong>. Someone from our team will

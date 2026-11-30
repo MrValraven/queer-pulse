@@ -24,6 +24,7 @@ import {
   DEMO_CINEMA_TERMS,
 } from "./cinemaDemo.data";
 import {
+  INLINE_ERROR_READ_META,
   cinemaQueryKeys,
   demoNotFound,
   retryUnlessNotFound,
@@ -48,6 +49,7 @@ export function useCinemaSubmissionTerms(): UseQueryResult<CinemaTerms> {
         : getCinemaSubmissionTerms(signal),
     staleTime: 0,
     retry: retryUnlessNotFound,
+    meta: INLINE_ERROR_READ_META,
   });
 }
 
@@ -67,6 +69,7 @@ export function useMyCinemaSubmissions(): UseQueryResult<
         : getMyCinemaSubmissions(signal),
     staleTime: demoMode ? Infinity : undefined,
     retry: retryUnlessNotFound,
+    meta: INLINE_ERROR_READ_META,
   });
 }
 

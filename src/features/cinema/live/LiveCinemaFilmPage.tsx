@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { PageShell } from "../../../shared/components/layout";
 import { SkeletonLine } from "../../../shared/components/ui";
 import { useFormat } from "../../../shared/i18n/format";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -9,6 +8,8 @@ import { routes } from "../../../app/routeMap";
 import { toFilmDetailView } from "../api/cinema.adapters";
 import type { CinemaTitleDetail } from "../api/cinema.types";
 import { useCinemaFilm } from "../api/useCinemaFilm";
+import { CinemaShell } from "../CinemaShell";
+import styles from "../FilmPage.module.css";
 import { FilmBody } from "../FilmBody";
 import { FilmCrumb } from "../FilmCrumb";
 import { FilmHero } from "../FilmHero";
@@ -56,6 +57,8 @@ function LoadedFilm({ detail }: { detail: CinemaTitleDetail }) {
     [view.credits, view.title, t],
   );
   const closeOwnerDialog = () => setOwnerAction(null);
+  // A film with no content notes and no collections gets no side column.
+  const hasSidebar = view.notes.length > 0 || view.collections.length > 0;
 
   return (
     <>
@@ -91,7 +94,7 @@ function LoadedFilm({ detail }: { detail: CinemaTitleDetail }) {
           view.statement.length > 0 ? { paragraphs: view.statement } : undefined
         }
         crew={crew}
-        sidebar={<LiveFilmSidebar view={view} />}
+        sidebar={hasSidebar ? <LiveFilmSidebar view={view} /> : undefined}
       />
       <FilmRelated films={view.related} />
       <FilmReportDialog
@@ -122,15 +125,17 @@ export function LiveCinemaFilmPage() {
   const { slug } = useParams<{ slug: string }>();
   const query = useCinemaFilm(slug);
   return (
-    <PageShell>
-      <CinemaQueryState
-        query={query}
-        skeleton={<FilmPageSkeleton />}
-        errorTitleKey="cinema:live.film.errorTitle"
-        notFound={NOT_FOUND_COPY}
-      >
-        {(detail) => <LoadedFilm detail={detail} />}
-      </CinemaQueryState>
-    </PageShell>
+    <CinemaShell>
+      <div className={styles.page}>
+        <CinemaQueryState
+          query={query}
+          skeleton={<FilmPageSkeleton />}
+          errorTitleKey="cinema:live.film.errorTitle"
+          notFound={NOT_FOUND_COPY}
+        >
+          {(detail) => <LoadedFilm detail={detail} />}
+        </CinemaQueryState>
+      </div>
+    </CinemaShell>
   );
 }

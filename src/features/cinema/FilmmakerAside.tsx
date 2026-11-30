@@ -109,7 +109,7 @@ export function FilmmakerAside({ filmmaker, tipRef }: FilmmakerAsideProps) {
         </div>
         {/* eslint-enable local/no-literal-string */}
         <Button
-          variant="ghost"
+          variant="ghost-dark"
           to={routes.studioCalls}
           style={{ width: "100%" }}
         >

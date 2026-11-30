@@ -4,6 +4,7 @@ import { getCinemaCurator, getCinemaFilmmaker } from "./cinema.api";
 import type { CinemaCurator, CinemaFilmmaker } from "./cinema.types";
 import { demoCurator, demoFilmmaker } from "./cinemaDemo.data";
 import {
+  INLINE_ERROR_PRIVATE_READ_META,
   cinemaQueryKeys,
   demoNotFound,
   retryUnlessNotFound,
@@ -29,7 +30,7 @@ export function useCinemaFilmmaker(
     },
     staleTime: PEOPLE_STALE_MS,
     retry: retryUnlessNotFound,
-    meta: { isPrivateQueryKey: true },
+    meta: INLINE_ERROR_PRIVATE_READ_META,
   });
 }
 
@@ -51,6 +52,6 @@ export function useCinemaCurator(
     },
     staleTime: PEOPLE_STALE_MS,
     retry: retryUnlessNotFound,
-    meta: { isPrivateQueryKey: true },
+    meta: INLINE_ERROR_PRIVATE_READ_META,
   });
 }

@@ -30,7 +30,7 @@ export function MyCreditRow({
     view.displayName.trim() !== "" && view.displayName !== view.personaName;
 
   return (
-    <li className={`${styles.row} ${styles.rowNoThumb}`}>
+    <li className={`${styles.row} ${styles.rowNoThumb} ${styles.rowSplit}`}>
       <div className={styles.body}>
         <h2 className={styles.rowTitle}>
           {hasFilmLink && view.filmHref !== null ? (
@@ -70,14 +70,14 @@ export function MyCreditRow({
         ) : (
           <p className={styles.quietLine}>{t("cinema:live.credits.noTags")}</p>
         )}
-        <div className={styles.actions}>
-          <Button variant={buttonVariant} size="sm" onClick={onSetTags}>
-            {t("cinema:live.credit.setTagsCta")}
-          </Button>
-          <Button variant={buttonVariant} size="sm" onClick={onRemove}>
-            {t("cinema:live.credit.removeMyCreditCta")}
-          </Button>
-        </div>
+      </div>
+      <div className={styles.actions}>
+        <Button variant={buttonVariant} size="sm" onClick={onSetTags}>
+          {t("cinema:live.credit.setTagsCta")}
+        </Button>
+        <Button variant={buttonVariant} size="sm" onClick={onRemove}>
+          {t("cinema:live.credit.removeMyCreditCta")}
+        </Button>
       </div>
     </li>
   );

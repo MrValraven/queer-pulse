@@ -15,7 +15,7 @@ import { FbHead } from "./CinemaSubmitParts";
 import styles from "./CinemaSubmitPage.module.css";
 
 /** Resolve a stored canonical value (e.g. `"pt"`) back to its translated
- * label for display — never render the raw stored value itself. */
+ * label for display; the raw stored value is never rendered. */
 function resolveOptionLabel(
   options: OptionKeyDef[],
   value: string,
@@ -53,7 +53,7 @@ function Row({
   );
 }
 
-/** Step 5 — a scannable summary of the draft plus the co-op agreement. */
+/** Step 5: a scannable summary of the draft plus the co-op agreement. */
 export function CinemaSubmitReview({
   form,
   onEdit,
@@ -97,7 +97,7 @@ export function CinemaSubmitReview({
         />
         <Row
           fieldLabel={t("cinema:submit.review.field.yearRuntime")}
-          value={[draft.year, runtimeLabel].filter(Boolean).join(" · ")}
+          value={[draft.year, runtimeLabel].filter(Boolean).join("\u00a0· ")}
           onEdit={() => onEdit(0)}
         />
         <Row
@@ -107,7 +107,7 @@ export function CinemaSubmitReview({
         />
         <Row
           fieldLabel={t("cinema:submit.review.field.origin")}
-          value={[country, language].filter(Boolean).join(" · ")}
+          value={[country, language].filter(Boolean).join("\u00a0· ")}
           onEdit={() => onEdit(0)}
         />
         <Row
@@ -151,8 +151,8 @@ export function CinemaSubmitReview({
       </div>
 
       {/* i18n sweep: binding legal representation, same reasoning as the
-          Step 3 rights checkbox — deliberately left English, not routed
-          through t(). Flagged in the sweep report. */}
+          Step 3 rights checkbox: left in English on purpose and kept out
+          of t(). Flagged in the sweep report. */}
       <FormField className={styles.agreeField}>
         <button
           type="button"

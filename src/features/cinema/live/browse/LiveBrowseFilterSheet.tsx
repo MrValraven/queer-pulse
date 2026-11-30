@@ -78,7 +78,7 @@ export function LiveBrowseFilterSheet({
               query={query}
               facets={facets}
               onToggle={onToggle}
-              tint="light"
+              tint="dark"
             />
           </div>
         </Modal>

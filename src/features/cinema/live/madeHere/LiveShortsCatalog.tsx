@@ -168,6 +168,7 @@ function CatalogueControls({
           <Select
             id="live-shorts-captions"
             size="sm"
+            className={localStyles.select}
             value={filters.captions}
             onChange={(value) => onChange({ captions: value ?? ANY_CAPTIONS })}
             options={captionOptions}
@@ -180,6 +181,7 @@ function CatalogueControls({
           <Select
             id="live-shorts-sort"
             size="sm"
+            className={localStyles.select}
             value={filters.sort}
             onChange={(value) => {
               const sort = CINEMA_BROWSE_SORTS.find((entry) => entry === value);
@@ -224,7 +226,7 @@ function CatalogueResults({
         data: titles.data,
         error: titles.error,
         isPending: titles.isPending,
-        // A failed next page is the footer's to report, not the whole grid's.
+        // A failed next page is reported by the footer; the grid stays put.
         isError: titles.isError && !titles.isFetchNextPageError,
         isRefetching: titles.isRefetching,
         refetch: titles.refetch,
@@ -314,7 +316,7 @@ export function LiveShortsCatalog() {
   }
 
   return (
-    <div className={localStyles.catalogue}>
+    <div>
       <SectionHead
         className={styles.shortsSectionHead}
         title={

@@ -175,7 +175,8 @@
     height: 5px;
     transform: translateX(-50%);
     border-radius: var(--radius-pill);
-    background: rgba(var(--plum-rgb), 0.18);
+    /* --line-rgb flips to cream on a dark sheet, where plum vanished. */
+    background: rgba(var(--line-rgb), 0.18);
     z-index: 2;
   }
   .modalHead {
@@ -624,5 +625,55 @@
 @media (hover: hover) {
   :global([data-theme="dark"]) .close:hover {
     background: rgba(var(--cream-rgb), 0.18);
+  }
+}
+
+/* ── Dialogs that wear a surface's dark theme ──────────────────────────────
+   Only a dialog opened inside a DialogThemeContext provider carries
+   `data-theme` on its OWN element (today the always-dark Cinema shells; see
+   dialogThemeContext.ts). The app-wide dark theme sets it only on <html>, so
+   these compound selectors match Cinema dialogs alone and every other dialog
+   in the app stays as it was, in both app themes.
+   Such a dialog takes the Cinema plum surface: --cream and --paper resolve to
+   plum inside it, so the head, the body's fields, the footer, the sticky
+   strip and the close chips (which paint with `inherit` or these tokens) all
+   sit on one plum ground. `color-scheme: dark` makes native controls (radio
+   discs, checkboxes, scrollbars) draw for a dark ground, and `color` gives
+   untinted text the dialog's own light ink in the light app theme too. */
+.modal[data-theme="dark"],
+.sheet[data-theme="dark"],
+.sideSheet[data-theme="dark"] {
+  --cream: var(--plum);
+  --paper: var(--plum);
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--plum);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+}
+.modal[data-theme="dark"] .modalFoot,
+.sideSheet[data-theme="dark"] .sideSheetHead {
+  border-color: rgba(var(--cream-rgb), 0.12);
+}
+.modal[data-theme="dark"] .modalX {
+  border-color: rgba(var(--cream-rgb), 0.2);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .modal[data-theme="dark"] .modalX:hover {
+    background: rgba(var(--cream-rgb), 0.1);
+  }
+}
+.modal[data-theme="dark"]::before,
+.sheet[data-theme="dark"] .grabber {
+  background: rgba(var(--cream-rgb), 0.3);
+}
+.sheet[data-theme="dark"] .close {
+  background-color: inherit;
+  background-image: linear-gradient(rgba(var(--cream-rgb), 0.12) 0 0);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .sheet[data-theme="dark"] .close:hover {
+    background-image: linear-gradient(rgba(var(--cream-rgb), 0.2) 0 0);
   }
 }

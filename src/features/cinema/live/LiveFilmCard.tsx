@@ -37,7 +37,7 @@ export function LiveFilmCard(props: { view: FilmCardView }) {
       <div className={styles.fcPoster}>
         <PosterSlot src={view.coverUrl} tint={view.tint} radius={14} />
         {view.durationLabel !== null && (
-          <span className={`${styles.fcBadge} ${styles.member}`}>
+          <span className={`${styles.fcBadge} ${styles.duration}`}>
             {view.durationLabel}
           </span>
         )}

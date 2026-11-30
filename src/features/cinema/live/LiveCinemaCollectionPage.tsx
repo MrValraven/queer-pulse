@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
-import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
+import { useParams } from "react-router-dom";
+import { FiArrowRight } from "react-icons/fi";
 import { routes } from "../../../app/routeMap";
 import { Button, Outro, SkeletonLine } from "../../../shared/components/ui";
 import { useFormat } from "../../../shared/i18n/format";
@@ -14,61 +14,9 @@ import { useCinemaCollection } from "../api/useCinemaCollections";
 import { CinemaCollectionEssay } from "../CinemaCollectionEssay";
 import { CinemaCollectionFilms } from "../CinemaCollectionFilms";
 import { CinemaCollectionHeader } from "../CinemaCollectionHeader";
-import type { CollectionDetail } from "../cinemaCollection.data";
 import { CinemaShell } from "../CinemaShell";
 import styles from "../CinemaCollectionPage.module.css";
 import { CinemaQueryState } from "./CinemaQueryState";
-
-/** Sticky rail: who curated the collection, and the way back to the index. */
-export function LiveCollectionAside({ data }: { data: CollectionDetail }) {
-  const { t } = useTranslation();
-  return (
-    <aside className={styles.aside}>
-      {data.curators.length > 0 && (
-        <div className={styles.asideCard}>
-          <div className={styles.asideHead}>
-            {t("cinema:live.collection.aside.curatorsTitle")}
-          </div>
-          <div className={styles.related}>
-            {data.curators.map((curator, index) => {
-              const curatorKey = curator.href ?? `${curator.name}-${index}`;
-              const content = (
-                <>
-                  <div className={styles.rcAv} aria-hidden>
-                    {curator.initials}
-                  </div>
-                  <div>
-                    <div className={styles.rcTitle}>{curator.name}</div>
-                    <div className={styles.rcBy}>{curator.role}</div>
-                  </div>
-                </>
-              );
-              return curator.href ? (
-                <Link key={curatorKey} to={curator.href} className={styles.rc}>
-                  {content}
-                </Link>
-              ) : (
-                <div key={curatorKey} className={styles.rc}>
-                  {content}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <div className={styles.asideCard}>
-        <Button
-          variant="ghost"
-          to={routes.cinemaCollections}
-          className={styles.wideBtn}
-        >
-          {t("cinema:live.collection.aside.allCollectionsCta")}
-        </Button>
-      </div>
-    </aside>
-  );
-}
 
 function collapseSpaces(text: string): string {
   return text.replace(/\s+/g, " ").trim();
@@ -146,16 +94,23 @@ export function LiveCinemaCollectionPage() {
             detail.essayIntro !== "" &&
             collapseSpaces(detail.tagLine) ===
               collapseSpaces(detail.essayIntro);
-          const data = isTaglineRepeated
-            ? {
-                ...detail,
-                tagLine: t(
-                  collection.isShortsShelf
-                    ? "cinema:live.collections.shelfTag"
-                    : "cinema:live.collections.tag",
-                ),
-              }
-            : detail;
+          // The header already names the curators and carries the film
+          // count and runtime, so the essay keeps no details card of its own
+          // and the page has no curator rail.
+          const data = {
+            ...detail,
+            details: [],
+            detailsNote: "",
+            ...(isTaglineRepeated
+              ? {
+                  tagLine: t(
+                    collection.isShortsShelf
+                      ? "cinema:live.collections.shelfTag"
+                      : "cinema:live.collections.tag",
+                  ),
+                }
+              : {}),
+          };
           const startWatchingTo = data.films[0]?.watchTo ?? null;
           return (
             <>
@@ -169,14 +124,14 @@ export function LiveCinemaCollectionPage() {
 
               <section className={styles.bodySection}>
                 <div className="wrap">
-                  <div className={styles.bodyInner}>
+                  <div className={styles.bodySolo}>
                     <CinemaCollectionFilms data={data} />
-                    <LiveCollectionAside data={data} />
                   </div>
                 </div>
               </section>
 
               <Outro
+                className={styles.outroRule}
                 title={
                   <Translation
                     i18nKey="cinema:live.collection.outro.title"
@@ -190,14 +145,6 @@ export function LiveCinemaCollectionPage() {
                   <FiArrowRight aria-hidden />
                 </Button>
               </Outro>
-
-              <div className={styles.backRow}>
-                <div className="wrap">
-                  <Link to={routes.cinema} className={styles.back}>
-                    <FiArrowLeft aria-hidden /> {t("cinema:collection.backCta")}
-                  </Link>
-                </div>
-              </div>
             </>
           );
         }}

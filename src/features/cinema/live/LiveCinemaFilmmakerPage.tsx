@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft, FiArrowRight, FiChevronRight } from "react-icons/fi";
-import { PageShell } from "../../../shared/components/layout";
 import { Button, Outro, SkeletonLine } from "../../../shared/components/ui";
 import { useFormat } from "../../../shared/i18n/format";
 import { Translation } from "../../../shared/i18n/Translation";
@@ -12,6 +11,7 @@ import type { CinemaLabelContext } from "../api/cinema.adapters";
 import { toFilmmakerProfile } from "../api/cinemaListings.adapters";
 import { useCinemaFilmmaker } from "../api/useCinemaPeople";
 import { cinemaSubmitPath } from "../cinemaPaths";
+import { CinemaShell } from "../CinemaShell";
 import styles from "../CinemaFilmmakerPage.module.css";
 import liveStyles from "./cinemaLive.module.css";
 import { FilmmakerHero } from "../FilmmakerHero";
@@ -57,77 +57,83 @@ export function LiveCinemaFilmmakerPage() {
   const query = useCinemaFilmmaker(handle);
 
   return (
-    <PageShell>
-      <CinemaQueryState
-        query={query}
-        skeleton={<FilmmakerSkeleton />}
-        errorTitleKey="cinema:live.filmmaker.errorTitle"
-        notFound={NOT_FOUND_COPY}
-      >
-        {(filmmaker) => {
-          const profile = toFilmmakerProfile(filmmaker, labels);
-          const fullName = `${profile.namePre}${profile.nameEm}`;
-          return (
-            <>
-              <PageMeta
-                title={t("cinema:live.filmmaker.metaTitle", { name: fullName })}
-                noIndex
-              />
-              <section className={styles.crumb}>
-                <div className="wrap">
-                  <div className={styles.crumbRow}>
-                    <Link to={routes.cinema}>{t("cinema:brand.tag")}</Link>
-                    <span className={styles.sep} aria-hidden>
-                      <FiChevronRight />
-                    </span>
-                    <span className={styles.cur}>{fullName}</span>
-                    <Link to={routes.cinema} className={styles.crumbBack}>
-                      <FiArrowLeft aria-hidden />{" "}
-                      {t("cinema:filmmaker.crumb.backCta")}
-                    </Link>
+    <CinemaShell>
+      <div className={styles.page}>
+        <CinemaQueryState
+          query={query}
+          skeleton={<FilmmakerSkeleton />}
+          errorTitleKey="cinema:live.filmmaker.errorTitle"
+          notFound={NOT_FOUND_COPY}
+        >
+          {(filmmaker) => {
+            const profile = toFilmmakerProfile(filmmaker, labels);
+            const fullName = `${profile.namePre}${profile.nameEm}`;
+            return (
+              <>
+                <PageMeta
+                  title={t("cinema:live.filmmaker.metaTitle", {
+                    name: fullName,
+                  })}
+                  noIndex
+                />
+                <section className={styles.crumb}>
+                  <div className="wrap">
+                    <div className={styles.crumbRow}>
+                      <div className={styles.trail}>
+                        <Link to={routes.cinema}>{t("cinema:brand.tag")}</Link>
+                        <span className={styles.sep} aria-hidden>
+                          <FiChevronRight />
+                        </span>
+                        <span className={styles.cur}>{fullName}</span>
+                      </div>
+                      <Link to={routes.cinema} className={styles.crumbBack}>
+                        <FiArrowLeft aria-hidden />{" "}
+                        {t("cinema:filmmaker.crumb.backCta")}
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </section>
+                </section>
 
-              {/* The persona button lives in `actions`, so the profile's own
+                {/* The persona button lives in `actions`, so the profile's own
                   link row is dropped to keep a single path to /p/<handle>. */}
-              <FilmmakerHero
-                filmmaker={{ ...profile, links: [] }}
-                actions={
-                  <Button
-                    variant="ghost"
-                    to={personaPath(filmmaker.persona.handle)}
-                  >
-                    {t("cinema:live.people.personaPageCta")}
+                <FilmmakerHero
+                  filmmaker={{ ...profile, links: [] }}
+                  actions={
+                    <Button
+                      variant="ghost-dark"
+                      to={personaPath(filmmaker.persona.handle)}
+                    >
+                      {t("cinema:live.people.personaPageCta")}
+                    </Button>
+                  }
+                />
+
+                <section className={styles.body}>
+                  <div className={`wrap ${styles.bodyGrid}`}>
+                    <FilmmakerMain filmmaker={profile} />
+                    <LiveFilmmakerAside />
+                  </div>
+                </section>
+
+                <Outro
+                  title={
+                    <Translation
+                      i18nKey="cinema:live.filmmaker.outro.title"
+                      components={{ em: <em /> }}
+                    />
+                  }
+                  sub={t("cinema:live.filmmaker.outro.sub")}
+                >
+                  <Button size="lg" to={cinemaSubmitPath()}>
+                    {t("cinema:live.filmmaker.outro.cta")}{" "}
+                    <FiArrowRight aria-hidden />
                   </Button>
-                }
-              />
-
-              <section className={styles.body}>
-                <div className={`wrap ${styles.bodyGrid}`}>
-                  <FilmmakerMain filmmaker={profile} />
-                  <LiveFilmmakerAside filmCount={profile.filmography.length} />
-                </div>
-              </section>
-
-              <Outro
-                title={
-                  <Translation
-                    i18nKey="cinema:live.filmmaker.outro.title"
-                    components={{ em: <em /> }}
-                  />
-                }
-                sub={t("cinema:live.filmmaker.outro.sub")}
-              >
-                <Button size="lg" to={cinemaSubmitPath()}>
-                  {t("cinema:live.filmmaker.outro.cta")}{" "}
-                  <FiArrowRight aria-hidden />
-                </Button>
-              </Outro>
-            </>
-          );
-        }}
-      </CinemaQueryState>
-    </PageShell>
+                </Outro>
+              </>
+            );
+          }}
+        </CinemaQueryState>
+      </div>
+    </CinemaShell>
   );
 }

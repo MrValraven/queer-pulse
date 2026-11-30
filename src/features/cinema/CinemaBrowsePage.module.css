@@ -1,9 +1,9 @@
 .hero {
-  padding: var(--section-y-128) 0 36px;
-  border-bottom: 2px solid rgba(var(--cream-rgb), 0.16);
+  padding: var(--section-y-128) 0 40px;
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.12);
 }
 .eyebrow {
-  font-size: var(--text-11);
+  font-size: var(--text-11-5);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -24,30 +24,45 @@
 }
 .hero p {
   font-size: var(--text-16);
-  color: rgba(var(--cream-rgb), 0.6);
+  color: rgba(var(--cream-rgb), 0.7);
   max-width: 52ch;
   margin-top: 18px;
   line-height: 1.6;
 }
 
 .body {
-  padding: 44px 0 var(--section-y-88);
+  padding: 40px 0 var(--section-y-88);
 }
 .layout {
   display: grid;
   grid-template-columns: 250px 1fr;
-  gap: 44px;
+  gap: 48px;
   align-items: flex-start;
 }
+/* The sticky sidebar clears the floating nav and never outgrows the viewport:
+   a long filter list scrolls inside it, so every group stays in reach while it
+   sticks. The small inline and block padding (paid back by the margins) keeps
+   the chips' focus rings from being clipped by the scroll box. */
 .sidebar {
+  --sidebar-top: calc(var(--cinema-nav-clearance, 82px) + var(--gap-lg));
+  --sidebar-ring-room: var(--icon-gap-inline);
   position: sticky;
-  top: 96px;
+  top: var(--sidebar-top);
+  max-height: calc(100svh - var(--sidebar-top) - var(--gap-lg));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sidebar-ring-room);
+  margin: calc(var(--sidebar-ring-room) * -1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--cream-rgb), 0.22) transparent;
 }
 .sfHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.12);
 }
 .sfHead h3 {
   font-family: var(--serif);
@@ -62,8 +77,15 @@
 .clear {
   font-size: var(--text-12-5);
   font-weight: 600;
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.7);
   cursor: pointer;
+  border-radius: var(--radius-6);
+  transition: color var(--dur-fast, 0.18s) var(--ease);
+}
+.clear:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 @media (hover: hover) {
   .clear:hover {
@@ -71,14 +93,14 @@
   }
 }
 .group {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .gLabel {
   font-size: var(--text-11);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.66);
   margin-bottom: 10px;
 }
 .activeFilters {
@@ -90,7 +112,7 @@
 }
 .afLabel {
   font-size: var(--text-12-5);
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.66);
   font-weight: 600;
 }
 .afChip {
@@ -100,27 +122,35 @@
   font-size: var(--text-12-5);
   font-weight: 600;
   color: rgba(var(--cream-rgb), 1);
-  background: rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.08);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   border-radius: var(--radius-pill);
   padding: 5px 12px;
 }
 .afChip .x {
+  display: inline-flex;
   cursor: pointer;
-  color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 0.7);
+  border-radius: var(--radius-pill);
+}
+.afChip .x:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 
 .sortBar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
   padding-bottom: 24px;
   border-bottom: 1px solid rgba(var(--cream-rgb), 0.12);
-  margin-bottom: 28px;
+  margin-bottom: 32px;
   flex-wrap: wrap;
 }
 .results {
   font-size: var(--text-14);
-  color: rgba(var(--cream-rgb), 0.6);
+  color: rgba(var(--cream-rgb), 0.7);
 }
 .results strong {
   color: rgba(var(--cream-rgb), 1);
@@ -136,7 +166,7 @@
   font-family: var(--sans);
   font-size: var(--text-13);
   font-weight: 600;
-  color: rgba(var(--cream-rgb), 0.66);
+  color: rgba(var(--cream-rgb), 0.72);
   background: transparent;
   border: 1px solid rgba(var(--cream-rgb), 0.16);
   border-radius: var(--radius-pill);
@@ -164,7 +194,7 @@
   background: var(--plum);
   border: 1px solid rgba(var(--cream-rgb), 0.16);
   border-radius: var(--radius-14);
-  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--shadow-e4);
   animation: sortIn 0.18s var(--ease);
 }
 @keyframes sortIn {
@@ -210,23 +240,32 @@
   }
 }
 
+/* ── Film cards: poster, then a quiet catalogue entry under it ── */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 24px;
 }
 .fc {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
+  min-width: 0;
   color: inherit;
+  border-radius: var(--radius-14);
+}
+.fc:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .fcPoster {
   aspect-ratio: 3/4;
   border-radius: var(--radius-14);
   overflow: hidden;
-  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   position: relative;
+  margin-bottom: 6px;
   transition:
     transform 0.35s var(--ease),
     box-shadow 0.35s var(--ease),
@@ -235,56 +274,93 @@
 @media (hover: hover) {
   .fc:hover .fcPoster {
     transform: translateY(-4px);
-    box-shadow: 0 28px 60px -32px rgba(0, 0, 0, 0.65);
-    border-color: rgba(var(--cream-rgb), 0.18);
+    box-shadow: var(--shadow-lift);
+    border-color: rgba(var(--cream-rgb), 0.22);
+  }
+  .fc:hover .fcTitle {
+    color: var(--accent-soft);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .fcPoster {
+    transition: none;
+  }
+  .fc:hover .fcPoster {
+    transform: none;
+  }
+}
+/* Badges sit on a near-opaque plum plate so they read over any poster, the
+   brightest frame included. */
 .fcBadge {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  font-size: var(--text-10-5);
+  top: 10px;
+  left: 10px;
+  font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 5px 10px;
+  line-height: 1;
+  padding: 7px 9px;
   border-radius: var(--radius-7);
-  backdrop-filter: var(--blur-md);
+  background: rgba(var(--plum-rgb), 0.88);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   z-index: 2;
 }
 .free {
-  background: rgba(var(--jade-rgb), 0.32);
   color: var(--jade-soft);
 }
 .member {
-  background: rgba(var(--accent-rgb), 0.32);
   color: var(--accent-soft);
 }
-.rent {
-  background: rgba(var(--cream-rgb), 0.18);
+.rent,
+.duration {
   color: rgba(var(--cream-rgb), 1);
 }
 .fcSaves {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(var(--plum-rgb), 0.6);
-  backdrop-filter: var(--blur-md);
+  background: rgba(var(--plum-rgb), 0.88);
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
   color: rgba(var(--cream-rgb), 1);
   z-index: 2;
+  transition:
+    background 0.18s var(--ease),
+    color 0.18s var(--ease);
+}
+/* The visible disc stays small; the hit area reaches the 44px tap floor. */
+.fcSaves::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--tap-min) - 36px) / -2);
+  border-radius: 50%;
+}
+.fcSaves[aria-pressed="true"] {
+  color: var(--accent-soft);
+}
+.fcSaves:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+@media (hover: hover) {
+  .fcSaves:hover {
+    background: rgba(var(--plum-rgb), 1);
+    color: var(--accent-soft);
+  }
 }
 .fcSaves svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 .fcEb {
-  font-size: var(--text-10-5);
+  font-size: var(--text-11);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -295,41 +371,43 @@
   font-weight: 400;
   font-size: var(--text-20);
   color: rgba(var(--cream-rgb), 1);
-  line-height: 1.14;
+  line-height: 1.16;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  transition: color 0.2s var(--ease);
 }
 .fcTitle em {
   font-style: italic;
 }
 .fcMeta {
-  font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13);
-  color: rgba(var(--cream-rgb), 0.5);
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: rgba(var(--cream-rgb), 0.72);
 }
 .fcTags {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+  margin-top: 2px;
 }
 .fcTag {
-  font-size: var(--text-11);
-  color: rgba(var(--cream-rgb), 0.55);
-  background: rgba(var(--cream-rgb), 0.07);
+  font-size: var(--text-11-5);
+  font-weight: 500;
+  color: rgba(var(--cream-rgb), 0.74);
+  background: rgba(var(--cream-rgb), 0.06);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   border-radius: var(--radius-6);
   padding: 3px 8px;
 }
 .fcCurator {
   font-size: var(--text-12-5);
-  color: rgba(var(--cream-rgb), 0.55);
-  font-style: italic;
-  font-family: var(--serif);
+  font-weight: 600;
+  color: rgba(var(--cream-rgb), 0.72);
 }
 .fcCurator .by {
   color: var(--accent);
-  font-weight: 600;
-  font-style: normal;
-  font-family: var(--sans);
+  font-weight: 700;
 }
 /* Live browse: the search field gets a floor wide enough for its placeholder,
    and the Filters button that opens the sheet is hidden until the sidebar is. */
@@ -351,26 +429,32 @@
   height: 1.25rem;
   padding: 0 var(--icon-gap-inline);
   border-radius: var(--radius-pill);
-  background: rgba(var(--accent-rgb), 0.32);
-  color: var(--accent-soft);
+  background: var(--accent-fill);
+  color: rgb(var(--cream-rgb));
   font-size: var(--text-11);
   font-weight: 700;
   line-height: 1;
 }
-/* The filter groups inside the phone sheet sit on the theme paper, so their
-   labels read in the ink channel rather than the Cinema cream. */
-.sheetFilters .gLabel {
-  color: var(--ink-60);
-}
+/* The phone filter sheet is the shared Modal. Opened inside the Cinema shell
+   it wears the shell's dark theme, and the Modal's own dark dialog rules give
+   it the plum surface in both app themes. */
 .sheetFilters .group:last-child {
   margin-bottom: 0;
+}
+.sheetFilters .group button {
+  min-height: var(--tap-min);
 }
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: 1fr;
+    gap: 32px;
   }
   .sidebar {
     position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    margin: 0;
   }
   .sidebarLive {
     display: none;
@@ -380,8 +464,21 @@
   }
 }
 @media (max-width: 720px) {
+  .body {
+    padding-top: 28px;
+  }
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 14px;
+  }
+  .fcPoster {
+    margin-bottom: 4px;
+  }
+  .fcTitle {
+    font-size: var(--text-17);
+  }
+  .fcMeta {
+    font-size: var(--text-12-5);
   }
   /* Phones: filter chips, the active chips and their remove glyph all reach
      the 44px tap floor. */
@@ -393,7 +490,6 @@
     padding-block: 0;
   }
   .afChip .x {
-    display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: var(--tap-min);
@@ -405,13 +501,33 @@
     align-items: center;
     min-height: var(--tap-min);
   }
+  /* Search on its own row, Filters and Sort side by side under it at the tap
+     floor, and the result count as a quiet line closing the bar. */
+  .sortBar {
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
   .searchField {
     flex-basis: 100%;
     max-width: none;
+    order: 0;
   }
-}
-@media (--xs) {
-  .grid {
-    grid-template-columns: 1fr;
+  .filtersToggle {
+    order: 1;
+    min-height: var(--tap-min);
+  }
+  .sortWrap {
+    order: 2;
+  }
+  /* The attribute lifts this above the shared Select's `.trigger.sm` height,
+     which otherwise holds the sort trigger at 40px. */
+  .sortWrap button[aria-haspopup="listbox"] {
+    min-height: var(--tap-min);
+  }
+  .results {
+    order: 3;
+    flex-basis: 100%;
+    font-size: var(--text-13);
   }
 }

@@ -296,7 +296,7 @@ export function LiveCinemaSubmitPage() {
         description={t("cinema:live.submit.metaDescription")}
         noIndex
       />
-      <div className={submitStyles.light}>
+      <div className={submitStyles.surface}>
         <CinemaSubmitHeader subKey="cinema:live.submit.headerSub" />
         <section className={submitStyles.subBody}>
           <div className={`wrap ${submitStyles.sbInner}`}>

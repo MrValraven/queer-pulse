@@ -141,9 +141,7 @@ export function CinemaMembershipPays() {
             <div className={styles.pcBody}>
               {t("cinema:membership.pays.filmmakers.body")}
             </div>
-            <div className={styles.pcNum}>
-              €<em>8,420</em>
-            </div>
+            <div className={styles.pcNum}>€8,420</div>
             <div className={styles.pcNumSub}>
               {t("cinema:membership.pays.filmmakers.numSub")}
             </div>
@@ -171,9 +169,7 @@ export function CinemaMembershipPays() {
             <div className={styles.pcBody}>
               {t("cinema:membership.pays.commissioning.body")}
             </div>
-            <div className={styles.pcNum}>
-              €<em>13.2k</em>
-            </div>
+            <div className={styles.pcNum}>€13.2k</div>
             <div className={styles.pcNumSub}>
               {t("cinema:membership.pays.commissioning.numSub")}
             </div>
@@ -201,9 +197,7 @@ export function CinemaMembershipPays() {
             <div className={styles.pcBody}>
               {t("cinema:membership.pays.curators.body")}
             </div>
-            <div className={styles.pcNum}>
-              <em>6</em>
-            </div>
+            <div className={styles.pcNum}>6</div>
             <div className={styles.pcNumSub}>
               {t("cinema:membership.pays.curators.numSub")}
             </div>
@@ -232,13 +226,7 @@ export function CinemaMembershipLedger() {
             <div key={l.labelKey} className={styles.ls}>
               <div className={styles.k}>{t(l.labelKey)}</div>
               <div className={styles.v}>
-                {l.v.includes("€") ? (
-                  <>
-                    €<em>{l.v.replace("€", "")}</em>
-                  </>
-                ) : (
-                  <em>{l.v}</em>
-                )}
+                {l.v.includes("€") ? <>€{l.v.replace("€", "")}</> : l.v}
               </div>
               <div className={styles.note}>{t(l.noteKey)}</div>
             </div>

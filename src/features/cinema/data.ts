@@ -211,7 +211,7 @@ export const collections = [
     tag: "Collection",
     titlePre: "Iberian queer cinema, ",
     titleEm: "1974–now",
-    desc: "From the carnation revolution to Almodóvar to TikTok-native shorts from Porto. A 24-film arc through Portuguese and Spanish queer image-making.",
+    desc: "From the carnation revolution to Almodóvar to TikTok-native shorts from Porto. An arc through Portuguese and Spanish queer image-making.",
     by: "João Ribeiro & Sofía Castro",
     av: "JR",
     count: "24 films · 9 free · 15 sustainer",
@@ -308,7 +308,7 @@ export const liveEvents = [
     titleEm: "The light between rooms",
     titlePost: ", with Maria Vasconcelos",
     sub: "Live Q&A after the screening. Co-hosted with Casa do Comum.",
-    tags: ["21:00 Lisbon · online + at the room", "EN + PT live captions"],
+    tags: ["21:00 Lisbon · online + in person", "EN + PT live captions"],
   },
   {
     date: new Date(2026, 5, 12),
@@ -326,7 +326,7 @@ export const liveEvents = [
     titlePre: "Open mic · ",
     titleEm: "Made here",
     titlePost: ", shorts night",
-    sub: "Four community-made shorts back-to-back, with directors live in the room.",
+    sub: "Four community-made shorts back-to-back, with the directors there in person.",
     tags: ["20:30 · Casa do Comum", "Open"],
   },
 ];

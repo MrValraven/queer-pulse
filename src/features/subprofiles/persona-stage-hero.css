@@ -94,6 +94,14 @@
   z-index: 1;
   padding-top: var(--hl-id-pad);
 }
+/* The scrim's height is set from the name alone, so when the pills, actions
+   and meta line make the identity block taller it reaches past that block
+   into the bio. The bio (and its Read more toggle) rises above it like the
+   identity block, so the scrim never paints over its first line. */
+.pp[data-skin="stage"][data-has-cover] .pp-hero > :not(.pp-id) {
+  position: relative;
+  z-index: 1;
+}
 .pp[data-skin="stage"][data-has-cover] .pp-name {
   text-shadow:
     0 2px 28px var(--hl-shade-deep),

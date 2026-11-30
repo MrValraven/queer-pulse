@@ -1,34 +1,54 @@
-import { useCallback, useId, useState, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { Link, NavLink } from "react-router-dom";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { Button, IconButton } from "../../shared/components/ui";
+import { DialogThemeContext } from "../../shared/components/ui/dialogThemeContext";
 import { useMediaQuery } from "../../shared/hooks/useMediaQuery";
 import { useScrolled } from "../../shared/hooks/useScrolled";
+import { mediaMax } from "../../shared/theme/breakpoints";
 import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { CinemaShellMobileMenu } from "./CinemaShellMobileMenu";
+import { useCinemaCanvas } from "./useCinemaCanvas";
 import styles from "./CinemaShell.module.css";
 import {
   DEMO_FOOTER_COLUMNS,
+  DEMO_NAV_COMPACT_MAX_PX,
   DEMO_NAV_LINKS,
   LIVE_FOOTER_COLUMNS,
+  LIVE_NAV_COMPACT_MAX_PX,
   LIVE_NAV_LINKS,
 } from "./cinemaShell.data";
 
 /** Dark co-op cinema frame: floating dark nav + cinema footer. Demo keeps the
- *  membership and ledger chrome; live carries no money surface. */
+ *  membership and ledger chrome; live carries no money surface.
+ *
+ *  Cinema is dark in both app themes. `data-theme="dark"` re-declares the dark
+ *  token set on this subtree, so shared pieces inside (EmptyState, buttons,
+ *  form fields, load errors) read the dark ink and paper even when the app is
+ *  in light mode, instead of near-black text on the plum page.
+ *
+ *  A read that fails or 404s before the page has anything to show renders
+ *  CinemaQueryState straight under `<main>`; `.main` gives that panel the
+ *  page's stage (nav clearance, wrap width, a composed height). */
 export function CinemaShell({ children }: { children: ReactNode }) {
   const { demoMode } = useDemoMode();
+  const rootRef = useRef<HTMLDivElement>(null);
+  useCinemaCanvas(rootRef);
 
+  // Dialogs portal to <body>, outside this dark subtree; the context hands
+  // them the same dark theme (see dialogThemeContext).
   return (
-    <div className={styles.root}>
-      <CinemaShellNav isDemo={demoMode} />
-      <main>{children}</main>
-      <CinemaShellFooter isDemo={demoMode} />
-    </div>
+    <DialogThemeContext.Provider value="dark">
+      <div ref={rootRef} className={styles.root} data-theme="dark">
+        <CinemaShellNav isDemo={demoMode} />
+        <main className={styles.main}>{children}</main>
+        <CinemaShellFooter isDemo={demoMode} />
+      </div>
+    </DialogThemeContext.Provider>
   );
 }
 
@@ -38,18 +58,35 @@ function CinemaShellNav({ isDemo }: { isDemo: boolean }) {
   const fmt = useFormat();
   const navLinks = isDemo ? DEMO_NAV_LINKS : LIVE_NAV_LINKS;
   const menuId = useId();
-  const isPhone = useMediaQuery("(max-width: 860px)");
+  // The links fold into the menu sheet wherever they would crowd the pill,
+  // which is wider than the phone cutover (see cinemaShell.data.ts).
+  const isCompactNav = useMediaQuery(
+    mediaMax(isDemo ? DEMO_NAV_COMPACT_MAX_PX : LIVE_NAV_COMPACT_MAX_PX),
+  );
   const [isMenuToggled, setIsMenuToggled] = useState(false);
-  const isMenuOpen = isMenuToggled && isPhone;
+  const isMenuOpen = isMenuToggled && isCompactNav;
   const closeMenu = useCallback(() => setIsMenuToggled(false), []);
 
-  // Leaving the phone layout folds the menu away (state adjusted in render).
-  if (!isPhone && isMenuToggled) setIsMenuToggled(false);
+  // Leaving the compact layout folds the menu away (state adjusted in render).
+  if (!isCompactNav && isMenuToggled) setIsMenuToggled(false);
 
   return (
     <>
+      {/* Before the pill in the DOM on purpose: both share the nav layer, so
+          the pill paints over the dimmed page while the sheet is open. */}
+      <CinemaShellMobileMenu
+        isOpen={isMenuOpen}
+        menuId={menuId}
+        navLinks={navLinks}
+        isDemo={isDemo}
+        onClose={closeMenu}
+      />
       <nav
-        className={[styles.nav, scrolled && styles.scrolled]
+        className={[
+          styles.nav,
+          isDemo && styles.navDemo,
+          scrolled && styles.scrolled,
+        ]
           .filter(Boolean)
           .join(" ")}
       >
@@ -101,13 +138,6 @@ function CinemaShellNav({ isDemo }: { isDemo: boolean }) {
           </IconButton>
         </div>
       </nav>
-      <CinemaShellMobileMenu
-        isOpen={isMenuOpen}
-        menuId={menuId}
-        navLinks={navLinks}
-        isDemo={isDemo}
-        onClose={closeMenu}
-      />
     </>
   );
 }

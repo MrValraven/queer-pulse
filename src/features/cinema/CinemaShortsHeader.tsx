@@ -8,8 +8,9 @@ export interface ShortsHeaderStat {
   note?: string;
 }
 
-/** Plum "Made here." banner with the stat tiles. The stats block renders only
- *  when stats are passed; the sub line defaults to the demo copy. */
+/** Plum "Made here." banner. The live page passes no stats, so the text runs
+ *  alone in one left-aligned column; the demo still passes its stat tiles. The
+ *  sub line defaults to the demo copy. */
 export function CinemaShortsHeader({
   stats = [],
   subKey = "cinema:shorts.header.sub",
@@ -18,9 +19,13 @@ export function CinemaShortsHeader({
   subKey?: string;
 }) {
   const { t } = useTranslation();
+  const hasStats = stats.length > 0;
+  const innerClassName = hasStats
+    ? styles.shInner
+    : `${styles.shInner} ${styles.shInnerSingle}`;
   return (
     <section className={styles.header}>
-      <div className={`wrap ${styles.shInner}`}>
+      <div className={`wrap ${innerClassName}`}>
         <div>
           <div className={styles.shEb}>
             <span className={styles.live} aria-hidden />
@@ -37,14 +42,12 @@ export function CinemaShortsHeader({
             <Translation i18nKey={subKey} components={{ em: <em /> }} />
           </p>
         </div>
-        {stats.length > 0 && (
+        {hasStats && (
           <div className={styles.shStats}>
             {stats.map((s) => (
               <div key={s.k} className={styles.shStat}>
                 <div className={styles.k}>{s.k}</div>
-                <div className={styles.v}>
-                  <em>{s.v}</em>
-                </div>
+                <div className={styles.v}>{s.v}</div>
                 {s.note && <div className={styles.note}>{s.note}</div>}
               </div>
             ))}
