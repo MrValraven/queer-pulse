@@ -109,6 +109,116 @@ describe("lyric link parity with the backend reader", () => {
   });
 });
 
+/**
+ * Readable links read the same in both link readers. The backend spec's
+ * "readable link parity rows" block holds this same table, row for row: the
+ * URL path, the kind, the lowercased param both sides keep as the id, the
+ * start and line both sides read, and the canonical path the backend builds.
+ * The frontend names a track row with a line its `lyric` kind. A row whose
+ * param is a full uuid rebuilds in the query shape here (`frontendPath`): a
+ * parsed target carries no name, and a full id without a name keeps the
+ * query shape. Change a row here and there together.
+ */
+interface ReadableParityRow {
+  urlPath: string;
+  kind: "track" | "release" | "playlist";
+  id: string;
+  startAtSeconds: number | null;
+  lineIndex: number | null;
+  path: string;
+  frontendPath?: string;
+}
+
+const READABLE_PARITY_ROWS: readonly ReadableParityRow[] = [
+  {
+    urlPath: "/studio/track/silver-hour-7c2d90e1?line=7&t=42",
+    kind: "track",
+    id: "silver-hour-7c2d90e1",
+    startAtSeconds: 42,
+    lineIndex: 7,
+    path: "/studio/track/silver-hour-7c2d90e1?t=42&line=7",
+  },
+  {
+    urlPath: "/studio/track/silver-hour-7c2d90e1?line=3",
+    kind: "track",
+    id: "silver-hour-7c2d90e1",
+    startAtSeconds: null,
+    lineIndex: 3,
+    path: "/studio/track/silver-hour-7c2d90e1?line=3",
+  },
+  {
+    urlPath: "/studio/album/dyke-bar-standards-1f9e04ab",
+    kind: "release",
+    id: "dyke-bar-standards-1f9e04ab",
+    startAtSeconds: null,
+    lineIndex: null,
+    path: "/studio/album/dyke-bar-standards-1f9e04ab",
+  },
+  {
+    urlPath: "/studio/playlist/052f33ca",
+    kind: "playlist",
+    id: "052f33ca",
+    startAtSeconds: null,
+    lineIndex: null,
+    path: "/studio/playlist/052f33ca",
+  },
+  {
+    urlPath: "/studio/playlist/Late-Night-052F33CA",
+    kind: "playlist",
+    id: "late-night-052f33ca",
+    startAtSeconds: null,
+    lineIndex: null,
+    path: "/studio/playlist/late-night-052f33ca",
+  },
+  {
+    urlPath: `/studio/track/${TRACK_ID}?t=5`,
+    kind: "track",
+    id: TRACK_ID,
+    startAtSeconds: 5,
+    lineIndex: null,
+    path: `/studio/track/${TRACK_ID}?t=5`,
+    frontendPath: `/studio/track?id=${TRACK_ID}&t=5`,
+  },
+];
+
+const READABLE_NULL_PATHS: readonly string[] = [
+  "/studio/playlist/late-night-052f33c",
+  "/studio/playlist/late--night-052f33ca",
+  "/studio/playlist/late-night-052f33ca/extra",
+  "/studio/collection/late-night-052f33ca",
+  `/studio/playlist/${"a".repeat(112)}-052f33ca`,
+];
+
+describe("readable link parity with the backend reader", () => {
+  it.each(READABLE_PARITY_ROWS)(
+    "reads $urlPath as the backend does",
+    ({ urlPath, kind, id, startAtSeconds, lineIndex, path, frontendPath }) => {
+      const target = parseStudioLink(`https://queerpulse.com${urlPath}`);
+      expect(target).not.toBeNull();
+      if (!target) return;
+      expect(target.kind).toBe(lineIndex === null ? kind : "lyric");
+      expect(target.id).toBe(id);
+      expect(target.startAtSeconds).toBe(startAtSeconds);
+      expect(target.lineIndex ?? null).toBe(lineIndex);
+      expect(studioLinkPath(target)).toBe(frontendPath ?? path);
+    },
+  );
+
+  it.each(READABLE_NULL_PATHS)("refuses %s as the backend does", (urlPath) => {
+    expect(parseStudioLink(`https://queerpulse.com${urlPath}`)).toBeNull();
+  });
+
+  it("takes a readable link out of a note as the backend does", () => {
+    const body =
+      "listen https://queerpulse.com/studio/playlist/late-night-052f33ca tonight";
+    const match = findStudioLink(body);
+    expect(match?.url).toBe(
+      "https://queerpulse.com/studio/playlist/late-night-052f33ca",
+    );
+    expect(match && textWithoutStudioLink(body, match)).toBe("listen tonight");
+  });
+});
+
 describe("studioLyricTarget", () => {
   it("starts the link at the line's whole second and round-trips", () => {
     const target = studioLyricTarget(TRACK_ID, 12, 83_750);
@@ -122,6 +232,14 @@ describe("studioLyricTarget", () => {
       `/studio/track?id=${TRACK_ID}&t=83&line=12`,
     );
     expect(parseStudioLink(studioLinkPath(target))).toEqual(target);
+  });
+
+  it("builds a readable link with the track's title", () => {
+    const target = studioLyricTarget(TRACK_ID, 12, 83_750, "Silver Hour");
+    expect(target.name).toBe("Silver Hour");
+    expect(studioLinkPath(target)).toBe(
+      "/studio/track/silver-hour-0f8a3c2e?t=83&line=12",
+    );
   });
 
   it("carries the index only, never the words", () => {

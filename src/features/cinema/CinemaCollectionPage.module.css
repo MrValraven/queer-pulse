@@ -654,3 +654,9 @@
     margin-top: 4px;
   }
 }
+
+/* ── Live loading skeleton ── */
+.skeletonStack {
+  display: grid;
+  gap: var(--gap-sm);
+}

@@ -179,4 +179,10 @@ export interface Notification {
    * answer cached from before the grant.
    */
   shouldRefreshStudioAccess?: boolean;
+  /**
+   * Opening this row or using its action reads the member's Cinema access
+   * again (`cinema_access_granted`), so the page it lands on never trusts an
+   * answer cached from before the grant.
+   */
+  shouldRefreshCinemaAccess?: boolean;
 }

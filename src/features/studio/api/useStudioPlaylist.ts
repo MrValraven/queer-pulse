@@ -12,6 +12,23 @@ import {
 import { getStudioPlaylist } from "./studioPlaylists.api";
 import { readStudio, studioKeys } from "./studioQueryKeys";
 import { useStudioAccess } from "./useStudioAccess";
+import { useStudioLinkResolvedId } from "./useStudioLinkResolvedId";
+
+/** One playlist read, by its id or by a readable link param: the server
+ *  and the demo reader both accept either. The detail options and the link
+ *  query share it. */
+export async function fetchStudioPlaylistView(
+  demoMode: boolean,
+  playlistIdOrLinkParam: string,
+): Promise<StudioPlaylistView> {
+  return toPlaylistView(
+    demoMode
+      ? (await import("./studioDemoPlaylists")).demoStudioPlaylist(
+          playlistIdOrLinkParam,
+        )
+      : await getStudioPlaylist(playlistIdOrLinkParam),
+  );
+}
 
 /** Shared with the writes, which read the cached view before patching it. */
 export function studioPlaylistQueryOptions(
@@ -22,15 +39,7 @@ export function studioPlaylistQueryOptions(
     queryKey: studioKeys.playlist(demoMode, playlistId),
     staleTime: demoMode ? Number.POSITIVE_INFINITY : undefined,
     queryFn: ({ client }): Promise<StudioPlaylistView> =>
-      readStudio(client, async () =>
-        toPlaylistView(
-          demoMode
-            ? (await import("./studioDemoPlaylists")).demoStudioPlaylist(
-                playlistId,
-              )
-            : await getStudioPlaylist(playlistId),
-        ),
-      ),
+      readStudio(client, () => fetchStudioPlaylistView(demoMode, playlistId)),
   });
 }
 
@@ -44,7 +53,8 @@ export function playlistRefreshIntervalOf(
     : false;
 }
 
-/** One playlist. A playlist the viewer may not see answers 404, which reads
+/** One playlist, by its id or by a readable link param; the detail query is
+ *  keyed by the id the param resolves to. A playlist the viewer may not see answers 404, which reads
  *  as the Studio not-found state and never says whether it exists. A
  *  collaborative playlist stays fresh without sockets: it reads itself again
  *  on window focus and every 30 seconds while the tab is visible (React
@@ -52,13 +62,18 @@ export function playlistRefreshIntervalOf(
  *  truth in demo, so only live mode polls. A loaded playlist whose latest
  *  read answered 404 (deleted, made private, the seat ended, or its owner
  *  paused) shows the not-found state and stops polling. */
-export function useStudioPlaylist(playlistId: string | null): {
+export function useStudioPlaylist(playlistIdOrLinkParam: string | null): {
   playlist: StudioPlaylistView | null;
   loadState: StudioLoadState;
 } {
   const { demoMode } = useDemoMode();
   const { hasAccess } = useStudioAccess();
-  const resolvedId = playlistId ?? (demoMode ? DEMO_DEFAULT_PLAYLIST_ID : null);
+  const requestedParam =
+    playlistIdOrLinkParam ?? (demoMode ? DEMO_DEFAULT_PLAYLIST_ID : null);
+  const { resolvedId, linkLoadState } = useStudioLinkResolvedId(
+    "playlist",
+    requestedParam,
+  );
   const query = useQuery({
     ...studioPlaylistQueryOptions(demoMode, resolvedId ?? ""),
     enabled: resolvedId !== null && (demoMode || hasAccess),
@@ -77,6 +92,8 @@ export function useStudioPlaylist(playlistId: string | null): {
             ? "always"
             : false,
   });
+  if (linkLoadState !== null)
+    return { playlist: null, loadState: linkLoadState };
   if (resolvedId === null)
     return { playlist: null, loadState: STUDIO_NOT_FOUND_STATE };
   const isGone =

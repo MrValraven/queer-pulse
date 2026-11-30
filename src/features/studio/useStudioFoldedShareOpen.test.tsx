@@ -25,7 +25,12 @@ function renderInApp(children: ReactNode) {
 
 function foldedShareWith(onOpen: () => void): StudioFoldedShare {
   return {
-    target: { kind: "release", id: "demo-release", startAtSeconds: null },
+    target: {
+      kind: "release",
+      id: "demo-release",
+      startAtSeconds: null,
+      name: "Night Bus",
+    },
     title: "Night Bus",
     onOpen,
   };
@@ -61,6 +66,7 @@ describe("a folded Share's onOpen", () => {
             kind: "playlist",
             id: "demo-playlist",
             startAtSeconds: null,
+            name: "Sunday dishes",
           },
         }}
       />,

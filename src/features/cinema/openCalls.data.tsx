@@ -21,7 +21,7 @@ export const heroStats: { labelKey: string; v: ReactNode }[] = [
   { labelKey: "cinema:openCalls.hero.stat.filmsFunded", v: <em>12</em> },
 ];
 
-export type CallStatus = "closing" | "open";
+export type CallStatus = "closing" | "open" | "closed";
 
 export interface Commission {
   id: string;
@@ -33,11 +33,17 @@ export interface Commission {
   titlePost?: string;
   body: ReactNode;
   details: { k: string; v: ReactNode }[];
-  amount: ReactNode;
-  amountLabel: string;
+  amount?: ReactNode;
+  amountLabel?: string;
   deadline: string;
   remaining: string;
-  applied: string;
+  applied?: string;
+  /** Apply target. Omitted: the demo submit page. `null`: the call is closed
+   * and `closedLabel` takes the Apply button's place. */
+  applyTo?: string | null;
+  closedLabel?: string;
+  /** `false` hides the brief download button. */
+  isBriefDownloadShown?: boolean;
 }
 
 export const commissions: Commission[] = [

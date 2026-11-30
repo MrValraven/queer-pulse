@@ -257,7 +257,7 @@ describe("toNextReleaseView", () => {
       reminders: { value: 3, isBelowThreshold: false },
     });
     expect(view?.reminders).toEqual({ value: null, isBelowThreshold: true });
-    expect(view?.href).toBe(studioReleasePath("r1"));
+    expect(view?.href).toBe(studioReleasePath("r1", "Maré alta"));
     expect(view?.publishAt.toISOString()).toBe("2026-11-02T18:00:00.000Z");
   });
   it("reads null, a missing field and an unreadable date as no next release", () => {
@@ -305,7 +305,10 @@ describe("placements", () => {
     expect(view.tracks).toHaveLength(5);
     expect(view.hiddenTrackCount).toBe(3);
     expect(view.tracks[0]?.href).toBe(
-      studioTrackPath(placementDto.tracks[0]!.id),
+      studioTrackPath(
+        placementDto.tracks[0]!.id,
+        placementDto.tracks[0]!.title,
+      ),
     );
     expect(
       toPlacementView({ ...placementDto, trackCount: 2 }).hiddenTrackCount,

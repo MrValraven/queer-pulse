@@ -1,7 +1,12 @@
+import { useId, useState } from "react";
 import { FormField, Select } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { cx } from "../../shared/lib/cx";
+import { editFieldDomId } from "./editDetailsChanges";
 import type { GatheringDetailsDraft } from "./editDetailsDraft";
+import { useEditDetailsSections } from "./editDetailsSectionsContext";
 import { EditDetailsGroup, EditDetailsSection } from "./EditDetailsSection";
+import { ExternalRsvpLinkField } from "./fields/ExternalRsvpLinkField";
 import { RsvpQuestionSwitches } from "./fields/RsvpQuestionSwitches";
 import {
   MAX_CUSTOM_RSVP_QUESTION_LENGTH,
@@ -13,7 +18,8 @@ import { RSVP_CUTOFF_OPTIONS } from "./steps/whoChapter.data";
 import fieldStyles from "./EditDetailsFields.module.css";
 
 /**
- * "RSVPs" in the edit-details modal: when they close, which questions the
+ * "RSVPs" in the edit-details modal: whether guests RSVP on another site and
+ * the link they use there, when they close, which questions the
  * RSVP details form asks, and the host's own question.
  *
  * "When it ends" is a cutoff of `null`, which the patch sends as an explicit
@@ -32,7 +38,17 @@ export function EditDetailsRsvp({
   onChange: (patch: Partial<GatheringDetailsDraft>) => void;
 }) {
   const { t } = useTranslation();
+  const fallbackFieldId = useId();
+  const sections = useEditDetailsSections();
   const cutoffLabel = t("gatherings:create.v2.who.rsvpCutoffLabel");
+  // The draft holds only the link, so the switch lives here. It opens on
+  // when a link is saved, and a link put back by "Undo section changes"
+  // turns it on again.
+  const [isExternalRsvpSwitchedOn, setIsExternalRsvpSwitchedOn] = useState(
+    draft.externalRsvpUrl.trim() !== "",
+  );
+  const isExternalRsvpOn =
+    isExternalRsvpSwitchedOn || draft.externalRsvpUrl.trim() !== "";
 
   const toggleQuestion = (key: RsvpQuestionKey) =>
     onChange({
@@ -46,6 +62,19 @@ export function EditDetailsRsvp({
   return (
     <EditDetailsSection sectionKey="rsvp">
       <div className={fieldStyles.fieldGrid}>
+        <ExternalRsvpLinkField
+          className={cx(fieldStyles.fullRow, fieldStyles.flushFirstChild)}
+          isOn={isExternalRsvpOn}
+          isEmptyAnError={false}
+          onToggle={setIsExternalRsvpSwitchedOn}
+          value={draft.externalRsvpUrl}
+          onChange={(value) => onChange({ externalRsvpUrl: value })}
+          fieldId={
+            sections
+              ? editFieldDomId(sections.editorId, "externalRsvpUrl")
+              : fallbackFieldId
+          }
+        />
         <FormField label={cutoffLabel}>
           <Select
             label={cutoffLabel}

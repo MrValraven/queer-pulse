@@ -101,6 +101,7 @@ export function StudioPlaylistHero({
     kind: "playlist",
     id: playlist.id,
     startAtSeconds: null,
+    name: playlist.name,
   } as const;
   // Public playlists only (`isPlaylistStoryShareable`), for every viewer.
   const story = useStudioStoryShare({ kind: "playlist", playlist });

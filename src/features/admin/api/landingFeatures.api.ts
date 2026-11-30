@@ -138,6 +138,9 @@ export interface LandingFeaturesResponseDTO {
    *  these two slices reads them as empty. */
   gatherings?: LandingGatheringFeatureDTO[];
   stories?: LandingStoryFeatureDTO[];
+  /** How many people joined in the last 30 days. Optional on the wire so a
+   *  client reading an older deploy that predates it reads it as absent. */
+  joinedThisMonth?: number;
 }
 
 export const getLandingFeaturesPublic = () =>

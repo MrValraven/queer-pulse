@@ -1,0 +1,25 @@
+/* The live watch page: the player on the locked-dark ground, then the film's
+   title, with the start failure panel folding in between. */
+.frame {
+  display: grid;
+  gap: var(--gap-grid);
+  max-width: var(--maxw);
+  margin-inline: auto;
+}
+
+/* Holds the 16:9 stage while the first session is minted, so the title below
+   does not jump when the player lands. */
+.placeholder {
+  aspect-ratio: 16 / 9;
+  background: var(--plum-deep);
+  border-radius: var(--radius-card);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: var(--text-26);
+  letter-spacing: -0.02em;
+  color: rgba(var(--cream-rgb), 1);
+}

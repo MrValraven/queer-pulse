@@ -1,0 +1,64 @@
+/* The live film page's own pieces: the foot of the watch block and the
+   sidebar cards. Everything else reuses FilmPage.module.css. */
+
+.actionsFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-xs);
+  padding: var(--gap-sm);
+}
+
+.photosensitivity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--icon-gap-inline);
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.photosensitivityIcon {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+.cardHeading {
+  margin: 0 0 var(--gap-sm);
+  font-family: var(--serif);
+  font-size: var(--text-18);
+  font-weight: 400;
+  color: var(--text-strong);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itemTitle {
+  display: block;
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.itemDetail {
+  display: block;
+  margin-top: 0.15em;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.timeLabel {
+  display: block;
+  margin-top: 0.15em;
+  font-size: var(--text-12);
+  color: var(--ink-40);
+}

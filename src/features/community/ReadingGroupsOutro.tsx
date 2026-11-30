@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the reading groups page. Request-invite is
@@ -31,15 +31,13 @@ export function ReadingGroupsOutro() {
           : t("community:readingGroups.outro.sub")
       }
     >
-      <Button
-        to={loggedIn ? routes.communities : requestInvitePath("reading_groups")}
-        variant="primary"
-        size="lg"
-      >
-        {loggedIn
-          ? t("community:readingGroups.outro.memberCta")
-          : t("community:readingGroups.outro.cta")}
-      </Button>
+      {loggedIn ? (
+        <Button to={routes.communities} variant="primary" size="lg">
+          {t("community:readingGroups.outro.memberCta")}
+        </Button>
+      ) : (
+        <JoinCta source="reading_groups" size="lg" hasNextStepLine />
+      )}
     </Outro>
   );
 }

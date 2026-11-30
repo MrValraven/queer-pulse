@@ -7,7 +7,7 @@ import { GENERIC_HOOD_LABEL_KEY, ONLINE_HOOD_VALUE } from "./shareKit.data";
 /** The form fields the share text reads. */
 export type ShareTextForm = Pick<
   GatheringForm,
-  "hood" | "venue" | "cap" | "cost" | "costKind"
+  "hood" | "venue" | "cap" | "cost" | "costKind" | "isExternalRsvp"
 >;
 
 const DETAIL_SEPARATOR = " · ";
@@ -48,14 +48,15 @@ export function gatheringCostLabel(form: ShareTextForm, t: TFunction): string {
   return costText || kindLabel;
 }
 
-/** "14 spots · Free", or just the cost when there is no cap. */
+/** "14 spots · Free", or just the cost when there is no cap. An event whose
+ *  guests RSVP on another site never shows spots. */
 export function gatheringSpotsAndCostLine(
   form: ShareTextForm,
   t: TFunction,
 ): string {
   const capacity = Number.parseInt(form.cap, 10);
   const spots =
-    Number.isFinite(capacity) && capacity > 0
+    !form.isExternalRsvp && Number.isFinite(capacity) && capacity > 0
       ? t("gatherings:create.v2.success.storySpots", { count: capacity })
       : "";
   return [spots, gatheringCostLabel(form, t)]

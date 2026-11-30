@@ -9,6 +9,7 @@ import { validateAuthUser } from "../../../shared/api/validation";
 import type { PolicyVersions } from "../../../shared/api/consent.api";
 import { TERMS_VERSION } from "./ageAttestation.api";
 import type { CropRect } from "../../../shared/components/ui/cropGeometry";
+import type { PhotoFraming } from "../../../shared/contracts/contracts";
 
 /**
  * `deactivated` covers BOTH member-initiated pauses and the 30-day erasure
@@ -100,6 +101,9 @@ export interface AuthUser {
     /** Saved reframe crop for `avatarUrl` (fractions of the source image),
      *  when the member cropped their avatar in the reframe editor. */
     avatarCrop?: CropRect | null;
+    /** Saved focal point and zoom for the tall portrait of `avatarUrl`.
+     *  Present only beside a photo the viewer may see. */
+    photoFraming?: PhotoFraming | null;
   };
 }
 

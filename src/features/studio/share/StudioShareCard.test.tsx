@@ -380,6 +380,17 @@ describe("StudioShareCard", () => {
   });
 });
 
+describe("StudioShareCard link states", () => {
+  it("names the cause when the link matches more than one item", async () => {
+    mocks.track = null;
+    mocks.trackState = loadState({ isLinkAmbiguous: true });
+    renderWithPlayer(<StudioShareCard target={TRACK_TARGET} surface="chat" />);
+    expect(
+      await screen.findByText("This link matches more than one item"),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("StudioShareCard layout", () => {
   it("renders a notice outside any paragraph, so post body rules leave it alone", async () => {
     mocks.track = null;

@@ -40,7 +40,7 @@ export const auth: Catalog = {
     "QueerPulse is 18+. Head back to your invite link and confirm you're 18 or older, then you're in.",
   "signIn.notice.inviteInvalid.title": "That invite isn't valid",
   "signIn.notice.inviteInvalid.body":
-    "This invite link has expired or was already used. Ask your inviter for a fresh one, or request an invite yourself.",
+    "This invite link has expired or was already used. Ask your inviter for a fresh one, or ask to join yourself.",
   "signIn.notice.inviteEmailMismatch.title":
     "This invite was set for a different email",
   "signIn.notice.inviteEmailMismatch.body":
@@ -372,7 +372,7 @@ export const auth: Catalog = {
   "inviteCode.alreadyMemberLink": "Already a member? Sign in",
 
   // ── Request an invite (prospective-member ask-to-join form + confirmation) ──
-  "requestInvite.eyebrow": "Request an invite",
+  "requestInvite.eyebrow": "Ask to join",
   "requestInvite.title": "Ask to come <em>in.</em>",
   "requestInvite.sub":
     "QueerPulse grows through trust. The surest way in is a member who'll vouch for you, so if you know someone here, ask them. If you don't, tell us a little about you and we'll take it from there.",
@@ -399,13 +399,9 @@ export const auth: Catalog = {
   "requestInvite.field.social.placeholder": "@yourname or a link",
   "requestInvite.field.social.helper":
     "Instagram, TikTok, Bluesky or wherever you hang out online, so we get a little sense of who you are. Only our review team sees it and it helps us keep everyone safe, and if you'd rather skip it that's completely fine, we'll get to know you through the rest of your answers.",
-  "requestInvite.field.mutual.label":
-    "A member's email <optional>(optional)</optional>",
   "requestInvite.field.mutual.helper":
     "The email of a member who can vouch for you. It's how we match them, and the fastest route in.",
   "requestInvite.field.mutual.placeholder": "member@example.com",
-  "requestInvite.field.mutual.error":
-    "Enter a valid email, or leave this blank.",
   // Appended to the message so the reviewer sees who to match against — there is
   // no separate field for it on POST /join-requests.
   "requestInvite.field.why.label": "Why QueerPulse",
@@ -413,6 +409,32 @@ export const auth: Catalog = {
     "What you're looking for, and what brings you here. A few honest sentences is plenty.",
   "requestInvite.field.why.error":
     "Tell us a little about what brings you here.",
+  "requestInvite.chooser.question": "Do you know someone on QueerPulse?",
+  "requestInvite.chooser.questionWithName":
+    "Hi {name}, do you know someone on QueerPulse?",
+  "requestInvite.chooser.yes": "Yes, I know a member",
+  "requestInvite.chooser.notYet": "Not yet",
+  "requestInvite.memberPath.title": "The fastest way in",
+  "requestInvite.memberPath.body":
+    "Ask them to send you an invite from QueerPulse. It skips our review, so you can join as soon as you open it.",
+  "requestInvite.memberPath.haveCode": "I have an invite code",
+  "requestInvite.memberPath.askUs": "Or ask us and name them",
+  "requestInvite.memberPath.pausedTitle": "You know someone here",
+  "requestInvite.memberPath.pausedBody":
+    "Invites from members are paused for now. You can still ask us and name them, and our team will read it.",
+  "requestInvite.memberPath.askUsPrimary": "Ask us and name them",
+  "requestInvite.memberPath.back": "Back",
+  "requestInvite.steps.progress": "Step {current} of {total}",
+  "requestInvite.steps.about": "About you",
+  "requestInvite.steps.found": "How you found us",
+  "requestInvite.steps.guidelines": "Guidelines",
+  "requestInvite.steps.next": "Next",
+  "requestInvite.steps.back": "Back",
+  "requestInvite.field.mutualRequired.label": "Your member's email",
+  "requestInvite.field.mutualRequired.errorMissing":
+    "Add the email of the member you know, so we can match them.",
+  "requestInvite.field.mutualRequired.errorInvalid":
+    "That email doesn't look right. Mind checking it?",
   "requestInvite.agree":
     "I've read the <guidelines>community guidelines</guidelines> and I'm here in good faith.",
   "requestInvite.readHint":

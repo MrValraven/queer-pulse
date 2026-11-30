@@ -88,6 +88,9 @@ export interface GatheringDetailsDraft {
    *  types, and absent reads as `""`. */
   paymentUrl?: string;
   paymentInstructions?: string;
+  /** Where guests RSVP on another site, `""` for none. While it is set the
+   *  capacity stepper folds away and the save sends no limit. */
+  externalRsvpUrl: string;
   /** When RSVPs close, or `null` for "When it ends". */
   rsvpCutoff: RsvpCutoff | null;
   /** Which RSVP questions are asked. `access` stays on (ruling R8). */

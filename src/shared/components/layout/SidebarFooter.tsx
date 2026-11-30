@@ -10,7 +10,7 @@ import {
   FiChevronsRight,
 } from "react-icons/fi";
 import { AccountMenu } from "./AccountMenu";
-import { Button } from "../ui";
+import { JoinCta } from "../../../features/auth/JoinCta";
 import { useAuth } from "../../../app/providers/authContext";
 import { useTheme } from "../../../app/providers/themeContext";
 import { useUnreadMessages } from "../../../features/messages/api/useConversations";
@@ -124,7 +124,7 @@ export function SidebarFooter({
           <Link to={routes.signIn} className={styles.signIn}>
             {t("nav:signIn")}
           </Link>
-          <Button to={routes.requestInvite}>{t("nav:requestInvite")}</Button>
+          <JoinCta />
         </div>
       )}
 

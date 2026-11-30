@@ -1,0 +1,60 @@
+/* The Cinema access error: one plum panel on the cream page, centred in the
+   space under the nav. Cream type on the plum fill, coral italic emphasis in
+   the serif heading, the same ground as the teaser's marquee. */
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: var(--section-y-64) clamp(16px, 5vw, 48px);
+}
+
+.panel {
+  width: 100%;
+  max-width: 640px;
+  padding: clamp(36px, 6vw, 56px) clamp(22px, 5vw, 48px);
+  border-radius: var(--radius-card);
+  background: var(--plum);
+  box-shadow: var(--shadow-e3);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-heading);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-heading);
+  color: rgba(var(--cream-rgb), 0.96);
+  text-wrap: balance;
+}
+.title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.title:focus {
+  outline: none;
+}
+.title:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cause {
+  margin: 16px auto 0;
+  max-width: 460px;
+  font-family: var(--sans);
+  font-size: var(--text-body-lg);
+  line-height: var(--lh-body-lg);
+  color: rgba(var(--cream-rgb), 0.72);
+  text-wrap: pretty;
+}
+
+.actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap-sm);
+}

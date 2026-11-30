@@ -3,7 +3,7 @@ import { useAuth } from "../../../app/providers/authContext";
 import { Button, ImageSlot } from "../../../shared/components/ui";
 import { useFormat } from "../../../shared/i18n/format";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../../auth/api/joinRequestSource";
+import { JoinCta } from "../../auth/JoinCta";
 import { gatheringPath } from "../../gatherings/gatheringPaths";
 import type { StudioLandingNextEventView } from "../api/studioLanding.adapters";
 import styles from "./StudioLandingProof.module.css";
@@ -62,20 +62,24 @@ export function StudioLandingNextEvent({
           {t("studio:landing.nextEvent.with", { artist: event.artist.name })}
         </span>
       </div>
-      <Button
-        variant="ghost"
-        className={styles.action}
-        to={
-          loggedIn
-            ? gatheringPath(event.slug)
-            : requestInvitePath("studio_landing")
-        }
-      >
-        {loggedIn
-          ? t("studio:landing.nextEvent.memberCta")
-          : t("studio:landing.nextEvent.visitorCta")}
-        <FiArrowRight aria-hidden="true" />
-      </Button>
+      {loggedIn ? (
+        <Button
+          variant="ghost"
+          className={styles.action}
+          to={gatheringPath(event.slug)}
+        >
+          {t("studio:landing.nextEvent.memberCta")}
+          <FiArrowRight aria-hidden="true" />
+        </Button>
+      ) : (
+        <JoinCta
+          source="studio_landing"
+          labelKey="common:joinCta.label.seeEvent"
+          variant="ghost"
+          className={styles.action}
+          hasArrow
+        />
+      )}
     </article>
   );
 }

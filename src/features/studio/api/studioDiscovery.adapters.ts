@@ -274,14 +274,14 @@ export function toCreditInboxRowView(
     track: {
       id: dto.track.id,
       title: dto.track.title,
-      href: studioTrackPath(dto.track.id),
+      href: studioTrackPath(dto.track.id, dto.track.title),
     },
     release: {
       id: dto.release.id,
       title: dto.release.title,
       coverUrl: dto.release.coverUrl,
       tint: tintForId(dto.release.id),
-      href: studioReleasePath(dto.release.id),
+      href: studioReleasePath(dto.release.id, dto.release.title),
     },
     createdAt: dto.createdAt,
     respondedAt: dto.respondedAt,

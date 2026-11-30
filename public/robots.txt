@@ -106,8 +106,7 @@ Disallow: /local/arriving
 Disallow: /local/visas
 Disallow: /business-directory
 Disallow: /spaces-map
-Disallow: /cinema/watch
-Disallow: /cinema/membership
+Disallow: /cinema/
 Disallow: /studio/dashboard
 Disallow: /studio/library
 Disallow: /studio/liked

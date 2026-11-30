@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import type { AdoptedOwnAvatar } from "./authContext";
 import { AuthContext, type AuthErrorCode } from "./authContext";
 import { PreparingContext } from "./preparingContext";
 import { useDemoMode } from "./DemoModeProvider";
@@ -179,6 +180,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser((prev) => (prev ? { ...prev, onboardedAt } : prev));
   }, []);
 
+  // A profile save that changed the photo moves the cached user to the new
+  // photo, its crop and its framing (the server reset the framing to null in
+  // that same save). The same photo again changes nothing, the same as the
+  // server, which keeps the framing of a re-sent unchanged avatar.
+  const adoptOwnAvatar = useCallback((avatar: AdoptedOwnAvatar) => {
+    setUser((previous) => {
+      if (!previous) return previous;
+      if ((previous.profile.avatarUrl ?? null) === avatar.avatarUrl) {
+        return previous;
+      }
+      return { ...previous, profile: { ...previous.profile, ...avatar } };
+    });
+  }, []);
+
   const refresh = useCallback(async () => {
     if (demoMode) return;
     // Share the on-401 single-flight + cross-tab lock (see `refreshSession`) so
@@ -239,6 +254,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       refresh,
       markOnboarded,
+      adoptOwnAvatar,
     }),
     [
       loggedIn,
@@ -249,6 +265,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       refresh,
       markOnboarded,
+      adoptOwnAvatar,
     ],
   );
 

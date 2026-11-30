@@ -56,6 +56,10 @@ export interface EventBatchTemplateDTO {
   costKind: CostKind | null;
   paymentUrl: string | null;
   paymentInstructions: string | null;
+  /** An `https:` page on another site where guests RSVP, or null. While it is
+   *  set the stored capacity is null, and every date of the batch keeps the
+   *  link. DISPLAY ONLY. */
+  externalRsvpUrl: string | null;
   accessibility: {
     answers: Record<string, EventAccessibilityAnswer>;
     note: string;

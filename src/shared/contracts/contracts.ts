@@ -106,6 +106,15 @@ export interface CommunitySummary {
   memberCount: number | null;
 }
 
+/** A member's saved focal point and zoom for their tall portrait photo.
+ *  Focus is 0..1 on each axis and zoom is 1..3. Present only beside a photo the
+ *  viewer may see; `null` or absent means the photo was never framed. */
+export interface PhotoFraming {
+  focusX: number;
+  focusY: number;
+  zoom: number;
+}
+
 export interface AuthorSummary {
   handle: string;
   displayName: string;
@@ -1261,6 +1270,9 @@ export interface FeedItem {
    *  public tags. Both absent for every other item type. */
   neighbourhood?: string | null;
   interests?: string[];
+  /** `new_member` only: the member's saved photo framing, present only beside
+   *  an `actor.avatarUrl` the viewer may see. Absent on every other type. */
+  photoFraming?: PhotoFraming | null;
   /** `forum_thread` only (PRD-167) — the opening post's own words, HTML
    *  stripped, whitespace collapsed and cut to 180 characters on a word
    *  boundary with a trailing ellipsis. Null when the opening post is

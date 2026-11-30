@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { INVITE } from "./family.data";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the family building page. Request-invite is
@@ -32,11 +32,13 @@ export function FamilyOutro() {
           : t("community:family.outro.sub")
       }
     >
-      <Button to={loggedIn ? routes.forum : INVITE} variant="primary" size="lg">
-        {loggedIn
-          ? t("community:family.outro.memberCta")
-          : t("community:family.outro.cta")}
-      </Button>
+      {loggedIn ? (
+        <Button to={routes.forum} variant="primary" size="lg">
+          {t("community:family.outro.memberCta")}
+        </Button>
+      ) : (
+        <JoinCta source="family" size="lg" hasNextStepLine />
+      )}
     </Outro>
   );
 }

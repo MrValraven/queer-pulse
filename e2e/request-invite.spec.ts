@@ -14,14 +14,23 @@ test("request-invite: filling the form shows the success panel", async ({
 }) => {
   await page.goto("/auth/request-invite");
 
+  // The page opens on a chooser; the guest form follows "Not yet".
+  await page.getByRole("button", { name: "Not yet" }).click();
+
+  // Step 1, About you.
   await page.getByPlaceholder("Alex").fill("Sam Rivers");
   await page.getByPlaceholder("Lisbon").fill("Porto");
   await page.getByPlaceholder("you@example.com").fill("sam@example.com");
+  await page.getByRole("button", { name: "Next" }).click();
+
+  // Step 2, How you found us.
+  await page.getByPlaceholder(/A friend, a post/i).fill("A friend");
   await page
     .getByPlaceholder(/What you're looking for/i)
     .fill("Looking for a warm queer community to build with.");
-  await page.getByPlaceholder(/A friend, a post/i).fill("A friend");
+  await page.getByRole("button", { name: "Next" }).click();
 
+  // Step 3, Guidelines.
   // Consent ticks only once the guidelines are read to the end: open them,
   // scroll the dialog to its last clause, then confirm.
   await page.getByRole("button", { name: "community guidelines" }).click();

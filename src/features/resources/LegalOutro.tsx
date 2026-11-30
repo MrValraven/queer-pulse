@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the legal rights page. Request-invite is guest-only, so
@@ -31,15 +31,13 @@ export function LegalOutro() {
           : t("resources:legal.outro.sub")
       }
     >
-      <Button
-        to={loggedIn ? routes.employerReviews : requestInvitePath("legal")}
-        variant="primary"
-        size="lg"
-      >
-        {loggedIn
-          ? t("resources:legal.outro.memberCta")
-          : t("resources:legal.outro.requestInviteCta")}
-      </Button>
+      {loggedIn ? (
+        <Button to={routes.employerReviews} variant="primary" size="lg">
+          {t("resources:legal.outro.memberCta")}
+        </Button>
+      ) : (
+        <JoinCta source="legal" size="lg" hasNextStepLine />
+      )}
     </Outro>
   );
 }

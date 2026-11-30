@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
@@ -17,24 +17,28 @@ import {
 } from "./cinemaAbout.data";
 import styles from "./CinemaAboutPage.module.css";
 
-export function AboutHero() {
+interface AboutHeroProps {
+  eyebrowKey?: string;
+  titleKey?: string;
+  subKey?: string;
+}
+
+export function AboutHero({
+  eyebrowKey = "cinema:about.hero.eyebrow",
+  titleKey = "cinema:about.hero.title",
+  subKey = "cinema:about.hero.sub",
+}: AboutHeroProps) {
   const { t } = useTranslation();
 
   return (
     <section className={styles.hero}>
       <div className={`wrap ${styles.heroInner}`}>
-        <div className={styles.heroEb}>{t("cinema:about.hero.eyebrow")}</div>
+        <div className={styles.heroEb}>{t(eyebrowKey)}</div>
         <h1 className={styles.heroTitle}>
-          <Translation
-            i18nKey="cinema:about.hero.title"
-            components={{ em: <em /> }}
-          />
+          <Translation i18nKey={titleKey} components={{ em: <em /> }} />
         </h1>
         <p className={styles.heroSub}>
-          <Translation
-            i18nKey="cinema:about.hero.sub"
-            components={{ em: <em /> }}
-          />
+          <Translation i18nKey={subKey} components={{ em: <em /> }} />
         </p>
       </div>
     </section>
@@ -60,18 +64,30 @@ export function TheDeed() {
   );
 }
 
-export function Principles() {
-  const principles = useMemo(() => buildPrinciples(), []);
+export interface PrincipleView {
+  num: string;
+  title: ReactNode;
+  body: ReactNode;
+}
+
+interface PrinciplesProps {
+  items?: PrincipleView[];
+  titleKey?: string;
+}
+
+export function Principles({
+  items,
+  titleKey = "cinema:about.principles.title",
+}: PrinciplesProps) {
+  const defaultPrinciples = useMemo(() => buildPrinciples(), []);
+  const principles = items ?? defaultPrinciples;
 
   return (
     <section className={styles.principles}>
       <div className="wrap">
         <div className={styles.prHead}>
           <h2>
-            <Translation
-              i18nKey="cinema:about.principles.title"
-              components={{ em: <em /> }}
-            />
+            <Translation i18nKey={titleKey} components={{ em: <em /> }} />
           </h2>
         </div>
         <div className={styles.prGrid}>
@@ -235,8 +251,8 @@ export function Governance() {
           </h3>
           {ledgerRows.map((row) => (
             <div key={row.k} className={styles.govRow}>
-              <span className="k">{row.k}</span>
-              <span className="v">{row.v}</span>
+              <span className={styles.k}>{row.k}</span>
+              <span className={styles.v}>{row.v}</span>
             </div>
           ))}
           <div className={styles.govAction}>
@@ -255,8 +271,8 @@ export function Governance() {
           </h3>
           {decisionRows.map((row) => (
             <div key={row.k} className={styles.govRow}>
-              <span className="k">{row.k}</span>
-              <span className="v">{row.v}</span>
+              <span className={styles.k}>{row.k}</span>
+              <span className={styles.v}>{row.v}</span>
             </div>
           ))}
           <div className={styles.govAction}>

@@ -3,12 +3,14 @@ import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useAuth } from "../../../app/providers/authContext";
 import { routes } from "../../../app/routeMap";
-import { requestInvitePath } from "../../auth/api/joinRequestSource";
+import { isPrerendering } from "../../../shared/prerender";
+import { JoinCta } from "../../auth/JoinCta";
+import { InlineJoinStart } from "./InlineJoinStart";
 import styles from "./Outro.module.css";
 
 export function Outro() {
   const { t } = useTranslation();
-  const { loggedIn } = useAuth();
+  const { loggedIn, checking } = useAuth();
 
   return (
     <section className={styles.outro}>
@@ -24,15 +26,22 @@ export function Outro() {
             {loggedIn ? t("homepage:outro.memberSub") : t("homepage:outro.sub")}
           </Reveal>
           <Reveal delay={140}>
-            {/* Request-invite is guest-only; members get their feed. */}
-            <Button
-              size="lg"
-              to={loggedIn ? routes.feed : requestInvitePath("homepage_outro")}
-            >
-              {loggedIn
-                ? t("homepage:outro.memberCta")
-                : t("homepage:outro.cta")}
-            </Button>
+            {/* Request-invite is guest-only; members get their feed. A
+                confirmed guest starts inline with a name; while the session
+                is still being checked the plain button holds the place. */}
+            {loggedIn ? (
+              <Button size="lg" to={routes.feed}>
+                {t("homepage:outro.memberCta")}
+              </Button>
+            ) : (
+              <div className={styles.inlineStart}>
+                {checking || isPrerendering() ? (
+                  <JoinCta source="homepage_outro" size="lg" />
+                ) : (
+                  <InlineJoinStart source="homepage_outro" align="center" />
+                )}
+              </div>
+            )}
           </Reveal>
         </div>
       </div>

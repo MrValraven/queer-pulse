@@ -7,6 +7,7 @@ import { SidebarFooter } from "./SidebarFooter";
 import { useIsLinkVisible } from "../../../app/authGate";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useStudioAccess } from "../../../features/studio/api/useStudioAccess";
+import { useCinemaAccess } from "../../../features/cinema/api/useCinemaAccess";
 import { useNavMode } from "../../../app/providers/navModeContext";
 import { useAuth } from "../../../app/providers/authContext";
 import { useUnreadCount } from "../../../features/notifications/api/useUnreadCount";
@@ -25,7 +26,14 @@ export function Sidebar({ unreadCount }: { unreadCount?: number }) {
   const isVisible = useIsLinkVisible();
   const { demoMode } = useDemoMode();
   const { hasAccess: hasStudioAccess } = useStudioAccess();
-  const menus = filterMenus(NAV_MENUS, isVisible, demoMode, hasStudioAccess);
+  const { hasAccess: hasCinemaAccess } = useCinemaAccess();
+  const menus = filterMenus(
+    NAV_MENUS,
+    isVisible,
+    demoMode,
+    hasStudioAccess,
+    hasCinemaAccess,
+  );
   const { railCollapsed, toggleRail } = useNavMode();
   const { loggedIn } = useAuth();
   // Same self-sourcing badge as the top-bar bell: an explicit prop wins, else

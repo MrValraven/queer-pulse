@@ -12,6 +12,7 @@ import { awaitCatalog } from "../../test/awaitCatalog";
 import { resetDemoPlaylists } from "./api/studioDemoPlaylists";
 import { resetDemoPurchases } from "./api/studioDemoPurchaseStore";
 import { StudioLibraryPage } from "./StudioLibraryPage";
+import { studioPlaylistPath, studioReleasePath } from "./studioPaths";
 
 const showcase = vi.hoisted(() => ({ isOn: true, hasNoPlaylists: false }));
 vi.mock("./api/useStudioMyPlaylists", async (importOriginal) => {
@@ -64,7 +65,7 @@ describe("library (demo)", () => {
       await screen.findByRole("link", { name: "Kitchen tapes" }),
     ).toHaveAttribute(
       "href",
-      "/studio/collection?id=demo-playlist-kitchen-tapes",
+      studioPlaylistPath("demo-playlist-kitchen-tapes", "Kitchen tapes"),
     );
     expect(
       within(screen.getByRole("tabpanel")).getByRole("button", {
@@ -124,7 +125,10 @@ describe("library (demo)", () => {
     ).toBeInTheDocument();
     expect(
       within(panel).getByRole("link", { name: "Bairro antigo" }),
-    ).toHaveAttribute("href", "/studio/album?id=demo-release-withdrawn");
+    ).toHaveAttribute(
+      "href",
+      studioReleasePath("demo-release-withdrawn", "Bairro antigo"),
+    );
     expect(within(panel).getByText("Withdrawn")).toBeInTheDocument();
     expect(within(panel).getByText("Demo tape, 2019")).toBeInTheDocument();
     expect(

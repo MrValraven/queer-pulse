@@ -47,6 +47,7 @@ import { authRoutes } from "../features/auth/routes";
 import { onboardingRoutes } from "../features/onboarding/routes";
 import { economyRoutes } from "../features/economy/routes";
 import { cinemaRoutes } from "../features/cinema/routes";
+import { useCinemaAccess } from "../features/cinema/api/useCinemaAccess";
 import { studioRoutes } from "../features/studio/routes";
 import { useStudioAccess } from "../features/studio/api/useStudioAccess";
 import { forumRoutes } from "../features/forum/routes";
@@ -97,6 +98,7 @@ export function AppRoutes() {
   const { demoMode } = useDemoMode();
   // Before the early returns below, so the hook order never changes.
   const studioAccess = useStudioAccess();
+  const cinemaAccess = useCinemaAccess();
   const isQuizshowVisible = useIsQuizshowVisible();
   // The Work & Economy surface isn't launched yet, so bounce its routes to the
   // roadmap, where a "Coming soon" card lists what's landing. Decided before the
@@ -173,7 +175,11 @@ export function AppRoutes() {
           {authRoutes()}
           {onboardingRoutes()}
           {economyRoutes()}
-          {cinemaRoutes(demoMode)}
+          {cinemaRoutes({
+            demoMode,
+            hasCinemaAccess: cinemaAccess.hasAccess,
+            isCinemaAccessPending: cinemaAccess.isPending,
+          })}
           {studioRoutes({
             demoMode,
             hasStudioAccess: studioAccess.hasAccess,

@@ -1286,6 +1286,7 @@ export const safety: Catalog = {
   "myReports.subject.quizshow_answer": "About a Pulse Live answer",
   "myReports.subject.quizshow_game": "About a Pulse Live game",
   "myReports.subject.community_gift": "About a community gift",
+  "myReports.subject.cinema_title": "About a film",
   "report.filing.detailsAdded":
     "You already had an open report about this, so we added your new details to it. The moderator reading it will see them.",
   "report.filing.alreadyOpen":

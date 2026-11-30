@@ -10,6 +10,7 @@ import type {
   StudioReleaseView,
   StudioTrackView,
 } from "../../api/studio.adapters";
+import { studioTrackPath } from "../../studioPaths";
 import { studioLinkUrl } from "../studioLinkTarget";
 import {
   studioStoryDisplayUrl,
@@ -173,7 +174,15 @@ describe("useStudioStoryShare", () => {
     expect(result.current.menuItem?.key).toBe("instagramStory");
     expect(result.current.menuItem?.label).toBe("Instagram story");
     expect(result.current.preview.linkToCopy).toBe(
-      studioLinkUrl({ kind: "track", id: "demo-track", startAtSeconds: null }),
+      studioLinkUrl({
+        kind: "track",
+        id: "demo-track",
+        startAtSeconds: null,
+        name: "Chosen Family",
+      }),
+    );
+    expect(result.current.preview.linkToCopy).toContain(
+      studioTrackPath("demo-track", "Chosen Family"),
     );
     expect(result.current.preview.fileNameStem).toBe("chosen-family");
   });
@@ -292,6 +301,7 @@ describe("useStudioStoryShare", () => {
         id: "demo-track",
         startAtSeconds: 12,
         lineIndex: 0,
+        name: "Chosen Family",
       }),
     );
   });
@@ -372,6 +382,53 @@ describe("useStudioStoryShare's printed link", () => {
       displayUrl: string;
     };
     expect(printed.displayUrl).not.toMatch(/[?&](t|line)=/);
-    expect(printed.displayUrl).toContain("id=demo-track");
+    expect(printed.displayUrl).toContain(
+      studioTrackPath("demo-track", "Chosen Family"),
+    );
+    expect(printed.displayUrl).not.toContain("id=");
+  });
+
+  it("copies a readable track link built from the title and the id's first eight characters", async () => {
+    const { result } = await renderStoryHook({
+      kind: "track",
+      track: trackWith({
+        id: "0f8a3c2e-5b1d-4e7a-9c3f-2a6d8b0e4f17",
+        title: "Silver Hour",
+      }),
+    });
+    expect(
+      result.current.preview.linkToCopy.endsWith(
+        "/studio/track/silver-hour-0f8a3c2e",
+      ),
+    ).toBe(true);
+  });
+
+  it("prints a readable track path without a protocol", async () => {
+    const { result } = await renderStoryHook({
+      kind: "track",
+      track: trackWith({
+        id: "0f8a3c2e-5b1d-4e7a-9c3f-2a6d8b0e4f17",
+        title: "Silver Hour",
+      }),
+    });
+    await act(async () => {
+      result.current.prepare();
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    const printed = renderStudioStoryBlob.mock.calls[0]?.[0] as {
+      displayUrl: string;
+    };
+    expect(printed.displayUrl).not.toMatch(/^https?:\/\//);
+    expect(
+      printed.displayUrl.endsWith("/studio/track/silver-hour-0f8a3c2e"),
+    ).toBe(true);
+  });
+
+  it("keeps a readable release path as it is", () => {
+    expect(
+      studioStoryDisplayUrl(
+        "https://queerpulse.org/studio/album/night-bus-052f33ca",
+      ),
+    ).toBe("queerpulse.org/studio/album/night-bus-052f33ca");
   });
 });

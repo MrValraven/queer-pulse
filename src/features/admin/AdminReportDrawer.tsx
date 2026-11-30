@@ -16,6 +16,7 @@ import {
 } from "./AdminReportDrawerDecision";
 import { AdminReportDrawerHead } from "./AdminReportDrawerHead";
 import { ReportedPhotoEvidence } from "./AdminReportPhotoEvidence";
+import { AdminCinemaTitleReportActions } from "./AdminCinemaTitleReportActions";
 import { AdminPersonaPostActions } from "./AdminPersonaPostActions";
 import { AdminQuizshowGameActions } from "./AdminQuizshowGameActions";
 import { AdminStudioReleaseActions } from "./AdminStudioReleaseActions";
@@ -136,6 +137,9 @@ export function AdminReportDrawer({
       )}
       {report.subjectType === "quizshow_game" && (
         <AdminQuizshowGameActions report={report} />
+      )}
+      {report.subjectType === "cinema_title" && (
+        <AdminCinemaTitleReportActions report={report} />
       )}
 
       <ReportDrawerActionGrid

@@ -240,6 +240,9 @@ const SESSION_REQUEST_BUDGET = [
   // The Studio route gate (AppRoutes) and the nav's being-built marker read
   // the member's Studio access once per session (`useStudioAccess()`).
   "/v1/studio/me",
+  // The Cinema route gate and the nav read the member's Cinema access once
+  // per session (`useCinemaAccess()`).
+  "/v1/cinema/me",
   // AnnouncementBanner (in both PageShell and AppShell) → usePlatformStatus().
   "/v1/platform-status",
   // The nav's bell (`useUnreadCount`) and DM (`useUnreadMessages`) badges used

@@ -1,303 +1,172 @@
 /**
- * The people in the Constellation loader. Each one sits on a loose orbit around
- * the central "you" dot, written in polar form so the same crowd can stretch
- * into a wide oval on desktop and a tall one on a phone (see
- * ConstellationLoader.geometry.ts).
+ * The vouch tree in the Constellation loader, taken from the marketing film's
+ * network scene (public/marketing-videos/pro.scene.js): you at the centre,
+ * four people you vouched in, the people each of them vouched in, and one
+ * generation further. ConstellationLoader.geometry.ts grows the tree from
+ * these numbers with the film's own seeded random, so it is the same tree on
+ * every sign-in.
  *
- * `wave` is the wave that links a dot in: 1 joins the inner circle to you, 2
- * the middle orbit, 3 the outer one (see CONSTELLATION_WAVE_AT_MS).
- * `driftTurn` bends the direction it flies in from, so the crowd arrives from
- * every edge at once.
+ * Every time below is in ms from the moment the loader is shown. The film's
+ * six seconds are compressed so the tree is grown, settled and lit before the
+ * exit starts at about 2850ms.
  */
 
 export type ConstellationTone = "coral" | "jade" | "violet" | "gold" | "rose";
 
-export interface ConstellationPerson {
-  /** Degrees, clockwise from three o'clock. */
-  angle: number;
-  /** 0 is you at the centre, 1 is the edge of the orbit. */
-  radius: number;
-  /** Dot radius in viewBox units. */
-  size: number;
-  tone: ConstellationTone;
-  /** A hollow ring outline: reads as a dot further away. */
-  isRing?: boolean;
-  wave: 1 | 2 | 3;
-  /** Degrees added to the outward fly-in direction. */
-  driftTurn: number;
-  /** Fly-in delay in ms. */
-  driftDelayMs: number;
-}
-
-export const CONSTELLATION_PEOPLE: readonly ConstellationPerson[] = [
-  // inner circle
-  {
-    angle: 14,
-    radius: 0.34,
-    size: 6.5,
-    tone: "jade",
-    wave: 1,
-    driftTurn: -18,
-    driftDelayMs: 0,
-  },
-  {
-    angle: 78,
-    radius: 0.31,
-    size: 5.5,
-    tone: "violet",
-    wave: 1,
-    driftTurn: 22,
-    driftDelayMs: 30,
-  },
-  {
-    angle: 138,
-    radius: 0.37,
-    size: 7,
-    tone: "gold",
-    wave: 1,
-    driftTurn: -10,
-    driftDelayMs: 20,
-  },
-  {
-    angle: 197,
-    radius: 0.33,
-    size: 5,
-    tone: "coral",
-    wave: 1,
-    driftTurn: 26,
-    driftDelayMs: 50,
-  },
-  {
-    angle: 252,
-    radius: 0.36,
-    size: 6,
-    tone: "rose",
-    wave: 1,
-    driftTurn: -24,
-    driftDelayMs: 20,
-  },
-  {
-    angle: 318,
-    radius: 0.3,
-    size: 5.5,
-    tone: "jade",
-    wave: 1,
-    driftTurn: 14,
-    driftDelayMs: 70,
-  },
-  // middle orbit
-  {
-    angle: 352,
-    radius: 0.64,
-    size: 4.5,
-    tone: "coral",
-    wave: 2,
-    driftTurn: 30,
-    driftDelayMs: 90,
-  },
-  {
-    angle: 40,
-    radius: 0.6,
-    size: 3.5,
-    tone: "violet",
-    isRing: true,
-    wave: 2,
-    driftTurn: -20,
-    driftDelayMs: 140,
-  },
-  {
-    angle: 104,
-    radius: 0.67,
-    size: 5,
-    tone: "jade",
-    wave: 2,
-    driftTurn: 12,
-    driftDelayMs: 70,
-  },
-  {
-    angle: 158,
-    radius: 0.62,
-    size: 4,
-    tone: "rose",
-    wave: 2,
-    driftTurn: -28,
-    driftDelayMs: 160,
-  },
-  {
-    angle: 186,
-    radius: 0.7,
-    size: 5.5,
-    tone: "violet",
-    wave: 2,
-    driftTurn: 18,
-    driftDelayMs: 100,
-  },
-  {
-    angle: 226,
-    radius: 0.6,
-    size: 3.5,
-    tone: "gold",
-    isRing: true,
-    wave: 2,
-    driftTurn: -14,
-    driftDelayMs: 180,
-  },
-  {
-    angle: 280,
-    radius: 0.66,
-    size: 4.5,
-    tone: "coral",
-    wave: 2,
-    driftTurn: 24,
-    driftDelayMs: 80,
-  },
-  {
-    angle: 312,
-    radius: 0.71,
-    size: 4,
-    tone: "gold",
-    wave: 2,
-    driftTurn: -32,
-    driftDelayMs: 150,
-  },
-  // outer orbit
-  {
-    angle: 20,
-    radius: 0.93,
-    size: 3.5,
-    tone: "gold",
-    wave: 3,
-    driftTurn: 16,
-    driftDelayMs: 200,
-  },
-  {
-    angle: 62,
-    radius: 0.88,
-    size: 4.5,
-    tone: "rose",
-    wave: 3,
-    driftTurn: -26,
-    driftDelayMs: 150,
-  },
-  {
-    angle: 90,
-    radius: 0.98,
-    size: 2.5,
-    tone: "coral",
-    isRing: true,
-    wave: 3,
-    driftTurn: 20,
-    driftDelayMs: 250,
-  },
-  {
-    angle: 128,
-    radius: 0.92,
-    size: 3.5,
-    tone: "violet",
-    wave: 3,
-    driftTurn: -12,
-    driftDelayMs: 210,
-  },
-  {
-    angle: 168,
-    radius: 0.96,
-    size: 3,
-    tone: "jade",
-    isRing: true,
-    wave: 3,
-    driftTurn: 28,
-    driftDelayMs: 270,
-  },
-  {
-    angle: 206,
-    radius: 0.9,
-    size: 4.5,
-    tone: "coral",
-    wave: 3,
-    driftTurn: -18,
-    driftDelayMs: 180,
-  },
-  {
-    angle: 244,
-    radius: 0.97,
-    size: 3,
-    tone: "jade",
-    wave: 3,
-    driftTurn: 22,
-    driftDelayMs: 220,
-  },
-  {
-    angle: 270,
-    radius: 0.9,
-    size: 2.5,
-    tone: "violet",
-    isRing: true,
-    wave: 3,
-    driftTurn: -30,
-    driftDelayMs: 280,
-  },
-  {
-    angle: 296,
-    radius: 0.94,
-    size: 4,
-    tone: "rose",
-    wave: 3,
-    driftTurn: 10,
-    driftDelayMs: 160,
-  },
-  {
-    angle: 334,
-    radius: 0.89,
-    size: 3,
-    tone: "jade",
-    wave: 3,
-    driftTurn: -22,
-    driftDelayMs: 240,
-  },
+/**
+ * The disc colours, handed out in this order within each generation and then
+ * repeated (generation 1 starts on jade, so no branch is coral beside you).
+ */
+export const TREE_TONES: readonly ConstellationTone[] = [
+  "coral",
+  "jade",
+  "violet",
+  "gold",
+  "rose",
 ];
 
-/** Half-width and half-height of the orbit, in viewBox units, per layout. */
-export const CONSTELLATION_LAYOUTS = {
-  wide: { radiusX: 330, radiusY: 228, padding: 26 },
-  narrow: { radiusX: 162, radiusY: 214, padding: 22 },
+/** The film's random seed, so the tree's jitter is identical every time. */
+export const TREE_SEED = 42;
+
+/** Where the four generation 1 branches point, in degrees clockwise from three o'clock. */
+export const TREE_BRANCH_ANGLES: readonly number[] = [-145, -40, 60, 145];
+/** The branch that lights up once every step is done: everyone it vouched in, and onwards. */
+export const TREE_HIGHLIGHT_ANGLE = 60;
+
+/** Generation 2: each branch gets this many kids, plus one more on every odd branch. */
+export const TREE_KID_BASE_COUNT = 2;
+/** Degrees between neighbouring kids of one branch. */
+export const TREE_KID_SPREAD_DEG = 34;
+/** Total width of a kid's random turn, in degrees (half each way). */
+export const TREE_KID_JITTER_DEG = 8;
+
+/** Generation 3: the branch whose kids always get two grandkids each. */
+export const TREE_FULL_BRANCH_INDEX = 2;
+export const TREE_FULL_BRANCH_GRANDKIDS = 2;
+/** Elsewhere a kid gets one grandkid at this chance, or none. */
+export const TREE_GRANDKID_CHANCE = 0.6;
+/** Degrees between neighbouring grandkids of one kid. */
+export const TREE_GRANDKID_SPREAD_DEG = 17;
+/** Total width of a grandkid's random turn, in degrees (half each way). */
+export const TREE_GRANDKID_JITTER_DEG = 6;
+
+/** Distance from you per generation (you first), in viewBox units. */
+export const TREE_GEN_RADIUS: readonly [number, number, number, number] = [
+  0, 180, 322, 448,
+];
+/** Disc diameter per generation (you first, drawn from TREE_ROOT_DIAMETER). */
+export const TREE_GEN_DIAMETER: readonly [number, number, number, number] = [
+  0, 92, 72, 58,
+];
+export const TREE_ROOT_DIAMETER = 50;
+/** Total width of each person's random push in or out, as a share of their radius. */
+export const TREE_RADIUS_JITTER = 0.1;
+
+/** The ground-coloured ring that cuts each disc out of the lines behind it. */
+export const TREE_RING_WIDTH = 3;
+/** The soft coral ring round you, and how far your glow reaches past it. */
+export const TREE_ROOT_HALO_WIDTH = 12;
+export const TREE_ROOT_GLOW_SPREAD = 6;
+export const TREE_ROOT_GLOW_BLUR = 60;
+/** The coral spark that runs down each line while it draws. */
+export const TREE_SPARK_RADIUS = 5;
+/** Room left round the outermost discs when the viewBox is fitted to the tree. */
+export const TREE_VIEWBOX_PADDING = 24;
+
+/**
+ * Wide is the film's own shape. Narrow pulls the tree in sideways and stops
+ * squashing it vertically, so it stands tall on a phone; at these factors the
+ * closest two discs (two grandkids on the lit branch) keep about 8 units of
+ * cream between their rings at rest and 3 once the branch is lit and scaled up.
+ */
+export const TREE_LAYOUTS = {
+  wide: { scaleX: 1, scaleY: 0.82, sizeScale: 1 },
+  narrow: { scaleX: 0.62, scaleY: 1, sizeScale: 0.9 },
 } as const;
 
-export type ConstellationLayout = keyof typeof CONSTELLATION_LAYOUTS;
+export type ConstellationLayout = keyof typeof TREE_LAYOUTS;
 
-/** How far beyond the orbit each dot starts its fly-in, in viewBox units. */
-export const CONSTELLATION_DRIFT_DISTANCE = 1150;
-/** How far each dot is swung back around the centre before it settles, in degrees. */
-export const CONSTELLATION_SWIRL_DEG = -46;
 /**
- * When each wave of hairlines starts, in ms from the moment the loader is
- * shown. The drawing keeps its own clock so the whole web is linked and
- * resting on screen for a beat before the exit at about 2850ms.
+ * The faces: the film's illustrated cast (Micah by Micah Lanier, CC BY 4.0,
+ * credited on the loader), handed out in the film's own order so every node
+ * wears the same face it does in the film. Each disc keeps its tone behind
+ * the face while the image loads.
  */
-export const CONSTELLATION_WAVE_AT_MS: readonly number[] = [650, 1200, 1750];
-/** Within one wave, the hairlines sweep round the centre over this many ms. */
-export const CONSTELLATION_LINE_SWEEP_MS = 100;
-/** How long one hairline takes to draw. */
-export const CONSTELLATION_LINE_DRAW_MS = 300;
-/** Extra delay on the same-orbit links, so they follow the inward ones. */
-export const CONSTELLATION_NEIGHBOUR_LAG_MS = 60;
-/**
- * Same-orbit neighbours that also get a hairline, as pairs of indices into
- * CONSTELLATION_PEOPLE, so the outer orbits read as a web.
- */
-export const CONSTELLATION_NEIGHBOUR_LINKS: readonly (readonly [
-  number,
-  number,
-])[] = [
-  [0, 1],
-  [2, 3],
-  [4, 5],
-  [6, 7],
-  [8, 9],
-  [10, 11],
-  [12, 13],
-  [14, 15],
-  [16, 17],
-  [19, 20],
-  [21, 22],
-  [23, 14],
+export const TREE_FACES_PATH = "/marketing-videos/avatars/";
+export const TREE_FACES: readonly string[] = [
+  "ines",
+  "bilal",
+  "kai",
+  "amara",
+  "daniel",
+  "priya",
+  "jordan",
+  "monica",
+  "harjit",
+  "sofia",
+  "tomas",
+  "yuki",
+  "chidi",
+  "philippine",
+  "noor",
+  "rafael",
+  "lucia",
+  "anika",
+  "sam",
+  "joana",
+  "leo",
+  "grace",
+  "mateo",
+  "eva",
 ];
+
+/* ── timing ──────────────────────────────────────────────────────────────── */
+
+/** You pop in at the very start. */
+export const TREE_ROOT_AT_MS = 0;
+/** Generation 1: one branch after another. */
+export const TREE_GEN1_TIMING = { startMs: 200, branchStepMs: 175 } as const;
+/** Generation 2: branch by branch, kid by kid. */
+export const TREE_GEN2_TIMING = {
+  startMs: 750,
+  branchStepMs: 140,
+  kidStepMs: 70,
+} as const;
+/** Generation 3: branch by branch, kid by kid, grandkid by grandkid. */
+export const TREE_GEN3_TIMING = {
+  startMs: 1300,
+  branchStepMs: 125,
+  kidStepMs: 70,
+  grandkidStepMs: 55,
+} as const;
+
+/** How long a disc takes to pop in, overshoot and land. */
+export const TREE_POP_MS = 315;
+/** A line starts drawing this long before its disc pops ... */
+export const TREE_LINE_LEAD_MS = 210;
+/** ... and lands this long after. */
+export const TREE_LINE_TAIL_MS = 35;
+/** The camera settles from close and slightly turned over this long. */
+export const TREE_CAMERA_MS = 2600;
+export const TREE_CAMERA_START_SCALE = 1.18;
+export const TREE_CAMERA_START_TURN_DEG = 3;
+/** Your heartbeat: the first beat, then one per period. */
+export const TREE_BEAT_START_MS = 600;
+export const TREE_BEAT_PERIOD_MS = 1000;
+/** The lit branch fades up while everything else dims. */
+export const TREE_HIGHLIGHT_MS = 600;
+/** On exit the lines retract and the unlit discs shrink away over this long. */
+export const TREE_EXIT_MS = 300;
+
+/** The same timing as CSS custom properties, set once on the drawing. */
+export const TREE_MOTION_VARIABLES = {
+  "--tree-pop-ms": `${TREE_POP_MS}ms`,
+  "--tree-draw-ms": `${TREE_LINE_LEAD_MS + TREE_LINE_TAIL_MS}ms`,
+  "--tree-camera-ms": `${TREE_CAMERA_MS}ms`,
+  "--tree-camera-scale": `${TREE_CAMERA_START_SCALE}`,
+  "--tree-camera-turn": `${TREE_CAMERA_START_TURN_DEG}deg`,
+  "--tree-beat-start-ms": `${TREE_BEAT_START_MS}ms`,
+  "--tree-beat-ms": `${TREE_BEAT_PERIOD_MS}ms`,
+  "--tree-highlight-ms": `${TREE_HIGHLIGHT_MS}ms`,
+  "--tree-exit-ms": `${TREE_EXIT_MS}ms`,
+} as const;

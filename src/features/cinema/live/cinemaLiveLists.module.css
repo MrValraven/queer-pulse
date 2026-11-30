@@ -1,0 +1,230 @@
+/* My submissions and My credits. One list vocabulary for both pages. The page
+   reads two channels, so the same rules sit on the permanently dark Cinema
+   shell (.onDark) and on the ordinary app page a member without a Cinema
+   grant sees. */
+.page {
+  --list-ink-rgb: var(--ink-rgb);
+  --list-line-rgb: var(--line-rgb);
+  --list-jade: var(--jade-text);
+  --list-accent: var(--accent-text);
+  padding: var(--section-y-64) 0 var(--section-y-96);
+  color: rgba(var(--list-ink-rgb), 0.92);
+}
+.onDark {
+  --list-ink-rgb: var(--cream-rgb);
+  --list-line-rgb: var(--cream-rgb);
+  --list-jade: var(--jade);
+  --list-accent: var(--accent);
+  padding-top: var(--section-y-128);
+}
+
+.head {
+  display: grid;
+  gap: var(--gap-sm);
+  max-width: var(--maxw-text);
+  margin-bottom: var(--gap-lg);
+}
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-display);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.026em;
+  color: rgba(var(--list-ink-rgb), 1);
+}
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--list-accent);
+}
+.intro {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  line-height: 1.55;
+  color: rgba(var(--list-ink-rgb), 0.72);
+}
+
+.list {
+  display: grid;
+  gap: var(--gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--gap-sm) var(--card-pad);
+  align-items: start;
+  padding: var(--card-pad);
+  border: 1px solid rgba(var(--list-line-rgb), 0.14);
+  border-radius: var(--radius-card);
+  background: rgba(var(--list-ink-rgb), 0.04);
+}
+.rowNoThumb {
+  grid-template-columns: minmax(0, 1fr);
+}
+.thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-badge);
+  background: rgba(var(--list-ink-rgb), 0.08);
+}
+.body {
+  display: grid;
+  gap: var(--gap-xs);
+  min-width: 0;
+}
+.rowHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-xs) var(--gap-sm);
+}
+.rowTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: rgba(var(--list-ink-rgb), 1);
+  overflow-wrap: anywhere;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--icon-gap-inline) var(--gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+  color: rgba(var(--list-ink-rgb), 0.72);
+}
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--list-ink-rgb), 0.4);
+  text-underline-offset: 3px;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+.rowTitle .link {
+  text-decoration-color: rgba(var(--list-ink-rgb), 0.3);
+}
+
+.badge {
+  --tone-rgb: var(--list-ink-rgb);
+  --tone-text: rgba(var(--list-ink-rgb), 0.9);
+  display: inline-flex;
+  align-items: center;
+  padding: var(--icon-gap-inline) var(--gap-xs);
+  border: 1px solid rgba(var(--tone-rgb), 0.3);
+  border-radius: var(--radius-pill);
+  background: rgba(var(--tone-rgb), 0.12);
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--tone-text);
+}
+.toneAccepted {
+  --tone-rgb: var(--jade-rgb);
+  --tone-text: var(--list-jade);
+}
+.toneDeclined {
+  --tone-rgb: var(--accent-rgb);
+  --tone-text: var(--list-accent);
+}
+.toneWithdrawn {
+  --tone-text: rgba(var(--list-ink-rgb), 0.6);
+}
+
+.note {
+  display: grid;
+  gap: var(--icon-gap-inline);
+  margin-top: var(--gap-xs);
+  padding: var(--gap-sm) var(--card-pad);
+  border-left: 3px solid var(--list-accent);
+  border-radius: var(--radius-badge);
+  background: rgba(var(--list-ink-rgb), 0.05);
+}
+.noteTitle {
+  margin: 0;
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--list-accent);
+}
+.noteText {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: rgba(var(--list-ink-rgb), 0.88);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--icon-gap-inline);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tag {
+  padding: var(--icon-gap-inline) var(--gap-xs);
+  border: 1px solid rgba(var(--list-line-rgb), 0.22);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(var(--list-ink-rgb), 0.88);
+}
+.quietLine {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+  color: rgba(var(--list-ink-rgb), 0.6);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+  margin-top: var(--gap-xs);
+}
+
+.cause {
+  margin: var(--gap-sm) 0 0;
+  font-size: var(--text-13);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--accent-text);
+}
+
+.skeletonRow {
+  width: 100%;
+  aspect-ratio: 16 / 3;
+  border-radius: var(--radius-card);
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    padding: var(--gap-sm);
+  }
+  .rowNoThumb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skeletonRow {
+    aspect-ratio: 4 / 3;
+  }
+}

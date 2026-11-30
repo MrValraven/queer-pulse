@@ -3,6 +3,8 @@ import { FiAlertCircle, FiArrowRight } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { GatheringDetail } from "./data";
+import { ExternalRsvpButton } from "./ExternalRsvpButton";
+import { externalRsvpLinkHost } from "./externalRsvpLink";
 import { manageGatheringPath } from "./gatheringPaths";
 import type { GatheringRsvpState } from "./useGatheringRsvp";
 import styles from "./GatheringPage.module.css";
@@ -31,6 +33,13 @@ import styles from "./GatheringPage.module.css";
  * matters on a phone: the sidebar stacks below the whole main column there.
  * The RSVP-cutoff banner is a guest's fact, so the host does not see it; a
  * cancelled or finished gathering still says so.
+ *
+ * WITH AN EXTERNAL RSVP LINK the row carries the link and a ghost "Mark me
+ * going" side by side at equal height, with the sidebar's "Already RSVP'd on
+ * {host}?" caption beneath it, tied to the ghost button with aria-describedby.
+ * On a phone every hero button goes full width and stacks, where the sidebar
+ * sits far below. Past the cutoff the banner says only marking yourself going
+ * here closed, and the link stays alone in the row.
  */
 export function GatheringHeroActions({
   gathering,
@@ -45,15 +54,27 @@ export function GatheringHeroActions({
 }) {
   const { t } = useTranslation();
   const stateBannerId = useId();
+  const markGoingCaptionId = useId();
   // Past the host's RSVP cutoff, a member already holding a seat can still
   // cancel it. Everyone else meets a disabled button, with the banner above
   // it as the reason (Create Gathering v2).
   const isJoinClosed = !isViewerHost && rsvp.isRsvpClosed && !rsvp.isConfirmed;
-  const stateBannerKey = rsvp.isCancelled
-    ? "gatherings:gathering.cancelledBanner"
+  // Guests RSVP on another site: the link takes the RSVP button's place for
+  // everyone not yet going, a "maybe" included (they have not RSVP'd over
+  // there yet, and "Reserve a seat" would be the wrong label). It stays up
+  // past the cutoff because only marking yourself going here closed. A
+  // confirmed viewer keeps the ghost "Cancel RSVP".
+  const externalRsvpUrl = gathering.externalRsvpUrl || null;
+  const shouldShowExternalRsvp = Boolean(externalRsvpUrl) && !rsvp.isConfirmed;
+  const stateBannerText = rsvp.isCancelled
+    ? t("gatherings:gathering.cancelledBanner")
     : rsvp.hasEnded
-      ? "gatherings:gathering.endedBanner"
-      : "gatherings:gathering.rsvpClosedBanner";
+      ? t("gatherings:gathering.endedBanner")
+      : externalRsvpUrl
+        ? t("gatherings:gathering.rsvpClosedBannerExternal", {
+            host: externalRsvpLinkHost(externalRsvpUrl) ?? externalRsvpUrl,
+          })
+        : t("gatherings:gathering.rsvpClosedBanner");
 
   return (
     <>
@@ -62,7 +83,7 @@ export function GatheringHeroActions({
           <span className={styles.stateBannerIcon} aria-hidden>
             <FiAlertCircle />
           </span>
-          <span>{t(stateBannerKey)}</span>
+          <span>{stateBannerText}</span>
         </div>
       )}
       {rsvp.canRsvp && isViewerHost && (
@@ -73,7 +94,40 @@ export function GatheringHeroActions({
           </Button>
         </div>
       )}
-      {rsvp.canRsvp && !isViewerHost && (
+      {rsvp.canRsvp &&
+        !isViewerHost &&
+        shouldShowExternalRsvp &&
+        externalRsvpUrl && (
+          <div
+            className={
+              isJoinClosed ? styles.cta : `${styles.cta} ${styles.ctaPair}`
+            }
+          >
+            <ExternalRsvpButton url={externalRsvpUrl} size="lg" />
+            {!isJoinClosed && (
+              <>
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  disabled={rsvp.isPending}
+                  aria-describedby={markGoingCaptionId}
+                  onClick={rsvp.goOrWaitlist}
+                >
+                  {rsvp.isPending
+                    ? t("gatherings:rsvpControl.pendingCta")
+                    : t("gatherings:rsvpControl.markGoingCta")}
+                </Button>
+                <p id={markGoingCaptionId} className={styles.ctaCaption}>
+                  {t("gatherings:rsvpControl.markGoingCaption", {
+                    host:
+                      externalRsvpLinkHost(externalRsvpUrl) ?? externalRsvpUrl,
+                  })}
+                </p>
+              </>
+            )}
+          </div>
+        )}
+      {rsvp.canRsvp && !isViewerHost && !shouldShowExternalRsvp && (
         <div className={styles.cta}>
           <Button
             size="lg"

@@ -116,11 +116,11 @@ export function CinemaMembershipPays() {
               components={{ em: <em /> }}
             />
           </h2>
-          <p className="sub">{t("cinema:membership.pays.sub")}</p>
+          <p className={styles.sub}>{t("cinema:membership.pays.sub")}</p>
         </div>
         <div className={styles.paysGrid}>
           <div className={styles.payCard}>
-            <div className={`${styles.pcIcon} coral`}>
+            <div className={`${styles.pcIcon} ${styles.coral}`}>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -149,7 +149,7 @@ export function CinemaMembershipPays() {
             </div>
           </div>
           <div className={styles.payCard}>
-            <div className={`${styles.pcIcon} jade`}>
+            <div className={`${styles.pcIcon} ${styles.jade}`}>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -179,7 +179,7 @@ export function CinemaMembershipPays() {
             </div>
           </div>
           <div className={styles.payCard}>
-            <div className={`${styles.pcIcon} plum`}>
+            <div className={`${styles.pcIcon} ${styles.plum}`}>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -230,8 +230,8 @@ export function CinemaMembershipLedger() {
         <div className={styles.ledgerInner}>
           {LEDGER.map((l) => (
             <div key={l.labelKey} className={styles.ls}>
-              <div className="k">{t(l.labelKey)}</div>
-              <div className="v">
+              <div className={styles.k}>{t(l.labelKey)}</div>
+              <div className={styles.v}>
                 {l.v.includes("€") ? (
                   <>
                     €<em>{l.v.replace("€", "")}</em>
@@ -240,7 +240,7 @@ export function CinemaMembershipLedger() {
                   <em>{l.v}</em>
                 )}
               </div>
-              <div className="note">{t(l.noteKey)}</div>
+              <div className={styles.note}>{t(l.noteKey)}</div>
             </div>
           ))}
         </div>

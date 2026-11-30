@@ -142,8 +142,63 @@
 .cta {
   margin-top: var(--gap-lg);
   display: flex;
-  gap: 12px;
+  gap: var(--gap-sm);
   flex-wrap: wrap;
+  align-items: stretch;
+}
+/* Every hero button shares one height. The ghost carries a 1.5px border the
+   primary does not, which left the pair 3px apart (46px against 49px); a common
+   floor above both evens them out, and keeps the tap target past 44px. The
+   :is() lifts this over the Button's own single-class rules whatever order the
+   two stylesheets load in, and lets a long host name wrap inside the pill
+   instead of pushing the page wider than the screen. */
+.cta > :is(a, button) {
+  min-height: 3.25rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* External RSVP link plus "Mark me going". Equal basis so the two read as a
+   pair: side by side they share the row evenly, and when the column cannot hold
+   two bases they wrap and each grows to the full row, so neither is ever a
+   half-width orphan. Capped so a wide hero column does not stretch them into
+   slabs. */
+.ctaPair {
+  max-width: 34rem;
+}
+.ctaPair > :is(a, button) {
+  flex: 1 1 13rem;
+}
+/* The quiet line under the pair says what "Mark me going" is for. It sits on
+   its own row, tucked up under the buttons (the row gap less one gap-xs), so it
+   reads as part of them. */
+.ctaCaption {
+  flex: 1 1 100%;
+  margin: calc(var(--gap-xs) - var(--gap-sm)) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+/* At phone width the hero actions stack, one full-width button per row, content
+   centred, whichever variant is showing (RSVP, Cancel RSVP, Manage event, the
+   external pair). Declared after the pair rule so it wins at equal weight. */
+@media (--mobile) {
+  .cta > :is(a, button) {
+    flex: 1 1 100%;
+  }
+  /* In the pair the caption leads into "Mark me going": link, caption, ghost.
+     Only the visual order changes; the DOM keeps the caption after the button
+     so reading order and aria-describedby stay as they were. The caption gives
+     up its desktop tuck-under margin and pulls the ghost button up to it, so it
+     sits nearer the button it describes than the link above. */
+  .ctaPair > button {
+    order: 2;
+  }
+  .ctaCaption {
+    order: 1;
+    margin: 0 0 calc(var(--gap-xs) - var(--gap-sm));
+    text-align: center;
+  }
 }
 
 /* "This gathering was cancelled" / "This gathering has ended" (PRD-181,

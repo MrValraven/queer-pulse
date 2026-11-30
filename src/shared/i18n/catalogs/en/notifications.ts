@@ -1820,4 +1820,34 @@ export const notifications: Catalog = {
     "a book club you're part of",
   "bookClub.type.community_ownership_offer_declined.communityNameFallback":
     "your book club",
+  // Cinema v1: notifications
+  "type.cinema_access_granted.text": "Cinema is open for you. Come and watch.",
+  "type.cinema_access_granted.meta": "Cinema access",
+  "type.cinema_submission_decided.text":
+    "Our team has decided on your Cinema submission.",
+  "type.cinema_submission_decided.meta": "Cinema submission",
+  "type.cinema_submission_decided.filmTitleFallback": "your film",
+  "type.cinema_submission_decided.accepted.text":
+    "Our team accepted {filmTitle} for Cinema. Their note is waiting for you.",
+  "type.cinema_submission_decided.accepted.meta": "Cinema submission",
+  "type.cinema_submission_decided.declined.text":
+    "Our team has decided on {filmTitle}. Their note is waiting for you.",
+  "type.cinema_submission_decided.declined.meta": "Cinema submission",
+  "type.cinema_credited.text":
+    "{personaName} is credited as {role} on {filmTitle}.",
+  "type.cinema_credited.meta": "Cinema credit",
+  "type.cinema_credited.personaNameFallback": "Your persona",
+  "type.cinema_credited.filmTitleFallback": "a film",
+  "cinemaCreditRole.director": "Director",
+  "cinemaCreditRole.coDirector": "Co-director",
+  "cinemaCreditRole.writer": "Writer",
+  "cinemaCreditRole.producer": "Producer",
+  "cinemaCreditRole.cinematographer": "Cinematographer",
+  "cinemaCreditRole.editor": "Editor",
+  "cinemaCreditRole.composer": "Composer",
+  "cinemaCreditRole.cast": "Cast",
+  "cinemaCreditRole.other": "Contributor",
+  "actions.openCinema": "Open Cinema",
+  "actions.readCinemaDecision": "Read the decision",
+  "actions.reviewCinemaCredit": "Review your credit",
 };

@@ -65,6 +65,32 @@ function slugOf(
 }
 
 /**
+ * A track's page, named by the payload's `trackTitle` when it carries one
+ * (the link is code-only otherwise, and the page fills the name in), or the
+ * fallback when the payload has no track id.
+ */
+function studioTrackHrefOf(
+  payload: Record<string, unknown> | null | undefined,
+  fallbackHref: string,
+): string {
+  const trackId = slugOf(payload, "trackId");
+  return trackId
+    ? studioTrackPath(trackId, slugOf(payload, "trackTitle") ?? null)
+    : fallbackHref;
+}
+
+/** A release's page, named by `releaseTitle` the way `studioTrackHrefOf` is. */
+function studioReleaseHrefOf(
+  payload: Record<string, unknown> | null | undefined,
+  fallbackHref: string,
+): string {
+  const releaseId = slugOf(payload, "releaseId");
+  return releaseId
+    ? studioReleasePath(releaseId, slugOf(payload, "releaseTitle") ?? null)
+    : fallbackHref;
+}
+
+/**
  * ENG-409. The destinations of the kinds in `notificationKindCopy.ts` whose
  * payload the generic `source` branches in `sourceHrefFromPayload` would
  * resolve wrongly or not at all. Returns `null` for every other type (and for
@@ -179,18 +205,14 @@ export function lifecycleSourceHref(
     // Studio v2: the new release itself. A recipient whose grant has gone
     // lands on the Studio teaser, which the route gate already shows.
     case "studio_release_published": {
-      const releaseId = slugOf(payload, "releaseId");
-      return {
-        href: releaseId ? studioReleasePath(releaseId) : routes.studio,
-      };
+      return { href: studioReleaseHrefOf(payload, routes.studio) };
     }
     // Studio artist kinds: the new episode, else its show, else Studio.
     case "studio_episode_published": {
-      const trackId = slugOf(payload, "trackId");
-      const releaseId = slugOf(payload, "releaseId");
-      if (trackId) return { href: studioTrackPath(trackId) };
       return {
-        href: releaseId ? studioReleasePath(releaseId) : routes.studio,
+        href: slugOf(payload, "trackId")
+          ? studioTrackHrefOf(payload, routes.studio)
+          : studioReleaseHrefOf(payload, routes.studio),
       };
     }
     // Studio v3: the persona page's Updates block. Without an address the
@@ -204,10 +226,7 @@ export function lifecycleSourceHref(
     case "studio_credit_requested":
       return { href: routes.studioCredits };
     case "studio_credit_accepted": {
-      const trackId = slugOf(payload, "trackId");
-      return {
-        href: trackId ? studioTrackPath(trackId) : routes.studioCredits,
-      };
+      return { href: studioTrackHrefOf(payload, routes.studioCredits) };
     }
     // Studio collaborative playlists: every row opens the playlist, where an
     // invitee meets the invite banner. A row without an id opens the library.
@@ -218,7 +237,10 @@ export function lifecycleSourceHref(
       const playlistId = slugOf(payload, "playlistId");
       return {
         href: playlistId
-          ? studioPlaylistPath(playlistId)
+          ? studioPlaylistPath(
+              playlistId,
+              slugOf(payload, "playlistName") ?? null,
+            )
           : routes.studioLibrary,
       };
     }
@@ -248,6 +270,14 @@ export function lifecycleSourceHref(
       const subprofileId = slugOf(payload, "subprofileId");
       return { href: `${studioDashboardPath(subprofileId)}#landing-previews` };
     }
+    // Cinema: a grant opens Cinema, a decision opens My submissions (the
+    // note is read there), and a credit opens the member's credits.
+    case "cinema_access_granted":
+      return { href: routes.cinema };
+    case "cinema_submission_decided":
+      return { href: routes.cinemaSubmitMine };
+    case "cinema_credited":
+      return { href: routes.cinemaMyCredits };
     // Meet the team: an invite opens the persona's Works at pane, a request
     // opens the listing's Team section (a missing listing ref leaves the row
     // without a destination). An accepted link opens the management surface
@@ -288,10 +318,7 @@ export function lifecycleSourceHref(
     // their dispute, on the release itself.
     case "studio_release_taken_down":
     case "studio_release_dispute_decided": {
-      const releaseId = slugOf(payload, "releaseId");
-      return {
-        href: releaseId ? studioReleasePath(releaseId) : routes.studio,
-      };
+      return { href: studioReleaseHrefOf(payload, routes.studio) };
     }
     // Studio safety: owners read the banner, the claim panel and our
     // team's marks on the track page; a claimant follows the claim on their
@@ -299,16 +326,14 @@ export function lifecycleSourceHref(
     case "studio_copyright_claim_accepted":
     case "studio_copyright_claim_withdrawn":
     case "studio_track_marked": {
-      const trackId = slugOf(payload, "trackId");
-      return { href: trackId ? studioTrackPath(trackId) : routes.studio };
+      return { href: studioTrackHrefOf(payload, routes.studio) };
     }
     case "studio_copyright_claim_declined":
     case "studio_copyright_claim_countered":
       return { href: studioClaimsPath(slugOf(payload, "claimId")) };
     case "studio_copyright_claim_decided": {
       if (payload?.recipientRole === "owner") {
-        const trackId = slugOf(payload, "trackId");
-        return { href: trackId ? studioTrackPath(trackId) : routes.studio };
+        return { href: studioTrackHrefOf(payload, routes.studio) };
       }
       return { href: studioClaimsPath(slugOf(payload, "claimId")) };
     }

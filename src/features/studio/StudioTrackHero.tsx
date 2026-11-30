@@ -64,7 +64,12 @@ export function StudioTrackHero({
   const foldedShare = useStudioFoldedShareItems(
     isPublished && isShareFolded
       ? {
-          target: { kind: "track", id: track.id, startAtSeconds: null },
+          target: {
+            kind: "track",
+            id: track.id,
+            startAtSeconds: null,
+            name: track.title,
+          },
           title: track.title,
           ...foldedStoryShareProps(story),
         }
@@ -214,7 +219,12 @@ export function StudioTrackHero({
               ))}
             {isShareInRow && (
               <StudioHeroShare
-                target={{ kind: "track", id: track.id, startAtSeconds: null }}
+                target={{
+                  kind: "track",
+                  id: track.id,
+                  startAtSeconds: null,
+                  name: track.title,
+                }}
                 title={track.title}
                 isIconOnly={isCompact}
                 {...heroStoryShareProps(story)}

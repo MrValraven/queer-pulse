@@ -1,0 +1,179 @@
+/* ── Cinema console: film editor (page, status bar, details, cover, dialogs) ── */
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--admin-section-gap);
+  margin-top: var(--admin-header-gap);
+}
+
+.skeletonTitle {
+  width: 40%;
+  height: var(--admin-control-h);
+}
+
+.skeletonPanel {
+  height: 180px;
+  border-radius: var(--admin-panel-radius);
+}
+
+/* Status bar */
+
+.statusActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap-xs);
+}
+
+.actionSlot {
+  flex: none;
+}
+
+.statusNote {
+  margin: var(--gap-xs) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+  overflow-wrap: anywhere;
+}
+
+/* Details form */
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0 var(--gap-sm);
+}
+
+.fieldLabel {
+  display: block;
+  margin: 0 0 var(--gap-xs);
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.fields > .fieldLabel {
+  margin-top: var(--icon-gap-inline);
+}
+
+.fieldHint {
+  margin: var(--icon-gap-inline) 0 var(--gap-sm);
+  font-size: var(--text-12);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.fieldError {
+  margin: 0 0 var(--gap-xs);
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--accent-text);
+}
+
+.formFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm);
+  margin-top: var(--admin-header-gap);
+}
+
+.formFooter .statusNote {
+  margin: 0;
+}
+
+/* Code list (countries, spoken languages) */
+
+.codeField {
+  display: flex;
+  flex-direction: column;
+}
+
+.codeEntry {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+
+.codeInput {
+  width: 96px;
+  height: var(--admin-control-h);
+  padding: 0 var(--admin-field-pad-x);
+  border: 1px solid rgba(var(--line-rgb), 0.16);
+  border-radius: var(--radius-14);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-14);
+  text-transform: none;
+}
+
+.codeChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+  margin: 0 0 var(--gap-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.codeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--icon-gap-inline);
+  padding: 0 0 0 var(--admin-field-pad-x);
+  border: 1px solid rgba(var(--line-rgb), 0.12);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  font-size: var(--text-13);
+  color: var(--ink);
+}
+
+/* Dialogs */
+
+.dialogBody {
+  margin: 0 0 var(--gap-sm);
+  font-size: var(--text-14);
+  line-height: 1.55;
+  color: var(--ink-60);
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--gap-xs);
+}
+
+.previewSkeleton {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: var(--radius-14);
+}
+
+.previewFailure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-xs);
+}
+
+.previewFailure .fieldError {
+  margin: 0;
+}

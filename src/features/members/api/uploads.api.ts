@@ -36,7 +36,9 @@ export type UploadKind =
   | "studio_audio"
   | "vj_clip"
   | "vj_thumbnail"
-  | "vj_preview";
+  | "vj_preview"
+  | "cinema-poster"
+  | "cinema-captions";
 
 /** Audio content types, accepted by the `studio_audio` kind only (Studio v1). */
 export type StudioAudioUploadContentType = "audio/mpeg" | "audio/mp4";
@@ -46,6 +48,9 @@ export type VjClipUploadContentType = "video/mp4" | "video/webm" | "image/gif";
 
 /** VJ preview content types, accepted by the `vj_preview` kind only (the browser-recorded clip preview). */
 export type VjPreviewUploadContentType = "video/webm" | "video/mp4";
+
+/** Caption file content type, accepted by the `cinema-captions` kind only (Cinema staff captions). */
+export type CinemaCaptionsUploadContentType = "text/vtt";
 
 /**
  * ============================================================================
@@ -116,7 +121,8 @@ export interface PresignRequest {
     | UploadContentType
     | DocumentContentType
     | StudioAudioUploadContentType
-    | VjClipUploadContentType;
+    | VjClipUploadContentType
+    | CinemaCaptionsUploadContentType;
   /** Byte size of the file being uploaded, so the server can reject over-cap early. */
   byteSize: number;
   /** The persona a persona-scoped kind (`studio_audio`) belongs to, so its key
@@ -149,7 +155,8 @@ export const requestUpload = (
     | UploadContentType
     | DocumentContentType
     | StudioAudioUploadContentType
-    | VjClipUploadContentType,
+    | VjClipUploadContentType
+    | CinemaCaptionsUploadContentType,
   byteSize: number,
   subprofileId?: string,
 ) =>

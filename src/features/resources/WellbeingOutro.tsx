@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the wellbeing page. Request-invite is guest-only, so
@@ -31,15 +31,13 @@ export function WellbeingOutro() {
           : t("resources:wellbeing.outro.sub")
       }
     >
-      <Button
-        to={loggedIn ? routes.solidarity : requestInvitePath("wellbeing")}
-        variant="primary"
-        size="lg"
-      >
-        {loggedIn
-          ? t("resources:wellbeing.outro.memberCta")
-          : t("resources:wellbeing.outro.cta")}
-      </Button>
+      {loggedIn ? (
+        <Button to={routes.solidarity} variant="primary" size="lg">
+          {t("resources:wellbeing.outro.memberCta")}
+        </Button>
+      ) : (
+        <JoinCta source="wellbeing" size="lg" hasNextStepLine />
+      )}
     </Outro>
   );
 }

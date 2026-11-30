@@ -11,15 +11,15 @@ export interface FilmographyEntry {
   href: string;
   image?: string;
   tint: ImageSlotTint;
-  badge: string;
+  badge?: string;
   /** Badge colour: matches a film's access model. */
-  badgeKind: "free" | "member" | "rent";
+  badgeKind?: "free" | "member" | "rent";
   eyebrow: string;
   titlePre: string;
   titleEm?: string;
   titlePost?: string;
   meta: string;
-  earned: string;
+  earned?: string;
 }
 
 export interface FestivalEntry {
@@ -52,15 +52,15 @@ export interface Filmmaker {
   kicker: { label: string; jade?: boolean }[];
   namePre: string;
   nameEm: string;
-  pronouns: string;
-  identity: FilmmakerIdentity[];
+  pronouns?: string;
+  identity?: FilmmakerIdentity[];
   bio: ReactNode;
-  statement: string;
-  statementWho: string;
-  stats: FilmmakerStat[];
+  statement?: string;
+  statementWho?: string;
+  stats?: FilmmakerStat[];
   filmography: FilmographyEntry[];
-  festivals: FestivalEntry[];
-  events: FilmmakerEvent[];
+  festivals?: FestivalEntry[];
+  events?: FilmmakerEvent[];
   /** Public profile + directory links shown under the bio. */
   links: { label: string; to: string }[];
 }

@@ -10,10 +10,18 @@ import { queueFromRelease, queueFromTracks } from "../player/studioQueue";
 /** What one card shows. Teaser: the reader has no Studio grant (signed out
  *  included) and no read is made. Withdrawn: the server answered 410
  *  `studio_release_withdrawn`. Unavailable: the item is gone (404, or a
- *  withheld track), a calm view that needs no retry. Error: a transient read
- *  failure (5xx, network, timeout), which names its reason and offers Retry. */
+ *  withheld track), a calm view that needs no retry. Ambiguous: the link's
+ *  code matches more than one visible item (404 `studio_link_ambiguous`), and
+ *  the card names that cause. Error: a transient read failure (5xx, network,
+ *  timeout), which names its reason and offers Retry. */
 export type StudioShareCardStatus =
-  "teaser" | "loading" | "withdrawn" | "unavailable" | "error" | "ready";
+  | "teaser"
+  | "loading"
+  | "withdrawn"
+  | "unavailable"
+  | "ambiguous"
+  | "error"
+  | "ready";
 
 export const GRANTED_ACCESS = { hasAccess: true, isPending: false } as const;
 
@@ -27,6 +35,7 @@ export function studioShareCardStatus(
   if (hasData) return "ready";
   if (!loadState) return "loading";
   if (loadState.isWithdrawn) return "withdrawn";
+  if (loadState.isLinkAmbiguous === true) return "ambiguous";
   // A withheld track (410 `studio_track_withheld`) reads as every other
   // refusal: the card names nothing about why.
   if (loadState.isNotFound || loadState.isTrackWithheld === true) {

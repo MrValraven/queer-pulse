@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the partners page. Request-invite is guest-only,
@@ -31,18 +31,13 @@ export function PartnersOutro() {
           : t("marketing:partners.outro.sub")
       }
     >
-      <Button
-        size="lg"
-        to={
-          loggedIn
-            ? `${routes.contact}?topic=partnership`
-            : requestInvitePath("partners")
-        }
-      >
-        {loggedIn
-          ? t("marketing:partners.outro.memberCta")
-          : t("common:cta.requestInvite")}
-      </Button>
+      {loggedIn ? (
+        <Button size="lg" to={`${routes.contact}?topic=partnership`}>
+          {t("marketing:partners.outro.memberCta")}
+        </Button>
+      ) : (
+        <JoinCta source="partners" size="lg" hasNextStepLine />
+      )}
     </Outro>
   );
 }

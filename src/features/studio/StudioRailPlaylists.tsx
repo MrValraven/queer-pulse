@@ -5,6 +5,7 @@ import { routes } from "../../app/routeMap";
 import { Collapse, CollapseListItem } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { studioListSortOf } from "./studioLibrarySort.data";
+import { isStudioLinkParamOf } from "./studioLinkParam";
 import { StudioRailFolder, StudioRailFolderMoveOut } from "./StudioRailFolder";
 import { StudioRailFolderFilingProvider } from "./StudioRailFolder.filing";
 import { useStudioRailFolders } from "./StudioRailFolder.rail";
@@ -40,15 +41,49 @@ import css from "./StudioRailPlaylists.module.css";
 
 const LIKED_ROW_KEY = "studio-liked-songs";
 
-/** The open playlist's or the open release's id, from the route: playlists
- *  share one route and releases (albums and shows) another. */
+/** The link param after `prefix` in `pathname` (`/studio/playlist/<param>`),
+ *  or null when the path is not one of that route's pages. The rail sits
+ *  outside the route that owns the param, so it reads the path itself. */
+function linkParamAfterPrefix(pathname: string, prefix: string) {
+  const routePrefix = `${prefix}/`;
+  if (!pathname.startsWith(routePrefix)) return null;
+  const rawParam = pathname.slice(routePrefix.length).split("/")[0] ?? "";
+  if (rawParam === "") return null;
+  try {
+    return decodeURIComponent(rawParam);
+  } catch {
+    return rawParam;
+  }
+}
+
+/** The open playlist's and the open release's row tests, from the route:
+ *  playlists share one old route and releases (albums and shows) another,
+ *  each matched by `?id=`. The readable routes carry `<name>-<code>`, which
+ *  names a row when the code is the row id's code, so a renamed item still
+ *  lights its row. */
 function useOpenCollectionIds() {
   const { pathname, search } = useLocation();
   const openId = new URLSearchParams(search).get("id");
+  const openPlaylistLinkParam = linkParamAfterPrefix(
+    pathname,
+    routes.studioPlaylist,
+  );
+  const openReleaseLinkParam = linkParamAfterPrefix(
+    pathname,
+    routes.studioAlbum,
+  );
+  const isOldPlaylistRoute = pathname === routes.studioCollection;
+  const isOldReleaseRoute = pathname === routes.studioAlbum;
   return {
     pathname,
-    openPlaylistId: pathname === routes.studioCollection ? openId : null,
-    openReleaseId: pathname === routes.studioAlbum ? openId : null,
+    isPlaylistRowOpen: (playlistId: string) =>
+      (isOldPlaylistRoute && openId === playlistId) ||
+      (openPlaylistLinkParam !== null &&
+        isStudioLinkParamOf(openPlaylistLinkParam, playlistId)),
+    isReleaseRowOpen: (releaseId: string) =>
+      (isOldReleaseRoute && openId === releaseId) ||
+      (openReleaseLinkParam !== null &&
+        isStudioLinkParamOf(openReleaseLinkParam, releaseId)),
   };
 }
 
@@ -72,7 +107,8 @@ export function StudioRailPlaylists() {
   const { t } = useTranslation();
   const railRows = useStudioRailRows();
   const { rows, pager, loadError } = railRows;
-  const { pathname, openPlaylistId, openReleaseId } = useOpenCollectionIds();
+  const { pathname, isPlaylistRowOpen, isReleaseRowOpen } =
+    useOpenCollectionIds();
   const listRef = useRef<HTMLElement>(null);
   const { isRailCollapsed } = useStudioRailCollapsed();
   const [menuTarget, setMenuTarget] = useState<StudioRailMenuTarget | null>(
@@ -80,6 +116,16 @@ export function StudioRailPlaylists() {
   );
   const [editPendingId, setEditPendingId] = useState<string | null>(null);
   const isLoading = railRows.isLoading;
+  const openPlaylistId =
+    rows.find(
+      (row): row is Extract<StudioRailRowModel, { kind: "playlist" }> =>
+        row.kind === "playlist" && isPlaylistRowOpen(row.playlistId),
+    )?.playlistId ?? null;
+  const openReleaseId =
+    rows.find(
+      (row): row is Extract<StudioRailRowModel, { kind: "release" }> =>
+        row.kind === "release" && isReleaseRowOpen(row.releaseId),
+    )?.releaseId ?? null;
   const memory = useStudioRailMemory(listRef, {
     isReady: !isLoading,
     activeKey:
@@ -127,14 +173,14 @@ export function StudioRailPlaylists() {
     row.kind === "release" ? (
       <StudioRailReleaseRow
         row={row}
-        isActive={openReleaseId === row.releaseId}
+        isActive={isReleaseRowOpen(row.releaseId)}
         isCompact={isRailCollapsed}
         onOpenMenu={(point) => setMenuTarget({ row, point })}
       />
     ) : (
       <StudioRailPlaylistRow
         row={row}
-        isActive={openPlaylistId === row.playlistId}
+        isActive={isPlaylistRowOpen(row.playlistId)}
         isCompact={isRailCollapsed}
         isBusy={editPendingId === row.playlistId}
         onOpenMenu={(point) => setMenuTarget({ row, point })}

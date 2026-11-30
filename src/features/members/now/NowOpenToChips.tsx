@@ -60,8 +60,10 @@ function chipInsightFor(
  * The "Open to" row: one chip per door the member leaves open, each one a
  * shortcut into the connect form with the reason already chosen.
  *
- * A visitor's chip is a real button that calls `contact()`; the owner's is an
- * inert span carrying, additionally, a count pill for how many hellos it drew
+ * A visitor's chip is a real button that calls `contact()`. In the owner's own
+ * "Preview as visitor" (`isSelf` false, yet the session owns these chips) it is
+ * the same button rendered disabled, so the preview stays faithful and inert.
+ * The owner's own view is an inert span carrying, additionally, a count pill for how many hellos it drew
  * in the current window, a dashed edge when that count is zero, and (below
  * it) a nudge to swap the door out when it has stayed at zero long enough.
  * `reasonValue()` is the single encoder both this row and the connect form's
@@ -78,7 +80,7 @@ export function NowOpenToChips({
   isLead = false,
 }: NowOpenToChipsProps) {
   const { t } = useTranslation();
-  const { contact } = useMemberContact(profile.slug);
+  const { contact, isSelf: isOwnChips } = useMemberContact(profile.slug);
   if (profile.openTo.length === 0) return null;
   const ownerInsights = isSelf ? insights : null;
   return (
@@ -116,14 +118,18 @@ export function NowOpenToChips({
               <button
                 type="button"
                 className={`${chipClass} ${styles.chipAction}`}
-                onClick={() =>
-                  contact(
-                    {
-                      slug: profile.slug,
-                      name: `${profile.first} ${profile.last}`,
-                    },
-                    reasonValue(entry),
-                  )
+                disabled={isOwnChips}
+                onClick={
+                  isOwnChips
+                    ? undefined
+                    : () =>
+                        contact(
+                          {
+                            slug: profile.slug,
+                            name: `${profile.first} ${profile.last}`,
+                          },
+                          reasonValue(entry),
+                        )
                 }
               >
                 {label}

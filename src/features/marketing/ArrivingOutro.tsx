@@ -4,7 +4,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the arriving page. Request-invite is guest-only,
@@ -32,16 +32,13 @@ export function ArrivingOutro() {
           : t("marketing:arriving.outro.sub")
       }
     >
-      <Button
-        to={loggedIn ? routes.events : requestInvitePath("arriving")}
-        variant="primary"
-        size="lg"
-      >
-        {loggedIn
-          ? t("marketing:arriving.outro.memberCta")
-          : t("marketing:arriving.outro.cta")}{" "}
-        <FiArrowRight aria-hidden />
-      </Button>
+      {loggedIn ? (
+        <Button to={routes.events} variant="primary" size="lg">
+          {t("marketing:arriving.outro.memberCta")} <FiArrowRight aria-hidden />
+        </Button>
+      ) : (
+        <JoinCta source="arriving" size="lg" hasArrow hasNextStepLine />
+      )}
     </Outro>
   );
 }

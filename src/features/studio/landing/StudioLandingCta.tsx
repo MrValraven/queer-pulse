@@ -3,6 +3,7 @@ import { useAuth } from "../../../app/providers/authContext";
 import { Button } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { requestInvitePath } from "../../auth/api/joinRequestSource";
+import { JoinCta } from "../../auth/JoinCta";
 import type { StudioLandingAudience } from "./studioLanding.data";
 import { StudioLandingAccessRequest } from "./StudioLandingAccessRequest";
 import styles from "./StudioLandingCta.module.css";
@@ -41,19 +42,17 @@ export function StudioLandingCta({
     >
       {loggedIn ? (
         <StudioLandingAccessRequest placement={placement} audience={audience} />
-      ) : (
+      ) : audience === "artist" ? (
         <Button
           variant="primary"
           size="lg"
-          to={requestInvitePath(
-            audience === "artist" ? "studio_artist" : "studio_landing",
-          )}
+          to={requestInvitePath("studio_artist")}
         >
-          {audience === "artist"
-            ? t("studio:landing.cta.applyAsArtist")
-            : t("studio:landing.cta.requestInvite")}
+          {t("studio:landing.cta.applyAsArtist")}
           <FiArrowRight aria-hidden="true" />
         </Button>
+      ) : (
+        <JoinCta source="studio_landing" size="lg" hasArrow hasNextStepLine />
       )}
     </div>
   );

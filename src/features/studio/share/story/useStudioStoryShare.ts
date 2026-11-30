@@ -111,6 +111,7 @@ function studioStoryPlanOf(
         kind: "track",
         id: track.id,
         startAtSeconds: null,
+        name: track.title,
       });
       return {
         keyPart: `track:${track.id}`,
@@ -130,6 +131,7 @@ function studioStoryPlanOf(
         kind: "release",
         id: release.id,
         startAtSeconds: null,
+        name: release.title,
       });
       return {
         keyPart: `release:${release.id}`,
@@ -149,6 +151,7 @@ function studioStoryPlanOf(
         kind: "playlist",
         id: playlist.id,
         startAtSeconds: null,
+        name: playlist.name,
       });
       return {
         keyPart: `playlist:${playlist.id}`,
@@ -166,7 +169,9 @@ function studioStoryPlanOf(
       // A lyric story needs the same live track a track story does.
       if (!isTrackStoryShareable(track)) return null;
       const lineStartMs = track.syncedLyrics?.[lineIndex]?.ms ?? 0;
-      const link = linkOf(studioLyricTarget(track.id, lineIndex, lineStartMs));
+      const link = linkOf(
+        studioLyricTarget(track.id, lineIndex, lineStartMs, track.title),
+      );
       const content = studioLyricStory(track, lineIndex, {
         t,
         displayUrl: link.displayUrl,

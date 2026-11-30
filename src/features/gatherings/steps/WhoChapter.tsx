@@ -10,6 +10,8 @@ import { AudienceScopeField } from "../AudienceScopeField";
 import { useEventHostScope } from "../eventHostScope";
 import { Field, FieldRow, SwitchRow } from "../CreateGatheringFields";
 import { LANGS } from "../createGathering.data";
+import { EXTERNAL_RSVP_LINK_ANCHOR } from "../externalRsvpLink";
+import { ExternalRsvpLinkField } from "../fields/ExternalRsvpLinkField";
 import {
   optionValueToRsvpCutoff,
   rsvpCutoffToOptionValue,
@@ -25,7 +27,8 @@ import { RSVP_CUTOFF_OPTIONS } from "./whoChapter.data";
 import styles from "./WhoChapter.module.css";
 
 /**
- * Chapter 3, "Who is it for?": capacity, language, cost, co-hosts, the business that runs it, the
+ * Chapter 3, "Who is it for?": capacity (or the link where guests RSVP on
+ * another site), language, cost, co-hosts, the business that runs it, the
  * waitlist, attendee-count and Go together switches, when RSVPs close, the
  * community it is posted to, the guest communities and who can see it. Nothing here is required.
  *
@@ -47,7 +50,19 @@ export function WhoChapter({ form }: { form: GatheringForm }) {
 
   return (
     <>
-      <CapacityStepperField form={form} />
+      {/* Guests RSVP on another site: no capacity here, so the stepper
+          folds away while the switch is on. The link field stays first so
+          turning the switch on does not move it under the host's finger. */}
+      <ExternalRsvpLinkField
+        isOn={form.isExternalRsvp}
+        onToggle={form.setIsExternalRsvp}
+        value={form.externalRsvpUrl}
+        onChange={form.setExternalRsvpUrl}
+        fieldId={EXTERNAL_RSVP_LINK_ANCHOR}
+      />
+      <Collapse isOpen={!form.isExternalRsvp}>
+        <CapacityStepperField form={form} />
+      </Collapse>
       <Field label={languageLabel} labelId={languageLabelId}>
         <SegmentedControl
           className={styles.segment}
@@ -63,13 +78,15 @@ export function WhoChapter({ form }: { form: GatheringForm }) {
       <CostKindField form={form} />
       {!isHouseEvent && <CohostPickerField form={form} />}
       {!isHouseEvent && <RunByField form={form} />}
-      <SwitchRow
-        variant="compact"
-        title={t("gatherings:create.v2.who.waitlistTitle")}
-        description={t("gatherings:create.v2.who.waitlistDescription")}
-        isChecked={form.allowWaitlist}
-        onChange={form.setAllowWaitlist}
-      />
+      <Collapse isOpen={!form.isExternalRsvp}>
+        <SwitchRow
+          variant="compact"
+          title={t("gatherings:create.v2.who.waitlistTitle")}
+          description={t("gatherings:create.v2.who.waitlistDescription")}
+          isChecked={form.allowWaitlist}
+          onChange={form.setAllowWaitlist}
+        />
+      </Collapse>
       {/* Whether the page says how many people are coming. Defaults off for
           care and support formats: a support circle whose page reads "3 going"
           tells any reader how few people are there. */}

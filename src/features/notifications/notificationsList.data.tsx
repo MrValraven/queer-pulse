@@ -668,7 +668,10 @@ function studioPlaylistEditorRow(
     meta: t(`notifications:type.${row.kind}.meta`),
     time: fmt.relativeTime(-row.age.amount, row.age.unit),
     createdAtIso: agoIso(row.age.amount, row.age.unit),
-    sourceHref: studioPlaylistPath(row.playlistId),
+    sourceHref: studioPlaylistPath(
+      row.playlistId,
+      row.textValues.playlistName ?? null,
+    ),
   };
 }
 

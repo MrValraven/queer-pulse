@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { Button, Outro } from "../../shared/components/ui";
@@ -27,8 +28,8 @@ export function LiveSection() {
             components={{ em: <em /> }}
           />
         </h2>
-        <div className="sub">{t("cinema:live.lead")}</div>
-        <Link to={routes.calendar} className="all">
+        <div className={styles.sub}>{t("cinema:live.lead")}</div>
+        <Link to={routes.calendar} className={styles.all}>
           {t("cinema:live.fullCalendarCta")} <FiArrowRight aria-hidden />
         </Link>
       </div>
@@ -36,8 +37,12 @@ export function LiveSection() {
         {liveEvents.map((e) => (
           <div key={e.date.toISOString()} className={styles.liveRow}>
             <div className={styles.liveDate}>
-              <div className="d">{fmt.date(e.date, { day: "numeric" })}</div>
-              <div className="m">{fmt.date(e.date, { weekday: "short" })}</div>
+              <div className={styles.d}>
+                {fmt.date(e.date, { day: "numeric" })}
+              </div>
+              <div className={styles.m}>
+                {fmt.date(e.date, { weekday: "short" })}
+              </div>
             </div>
             <div className={styles.liveMain}>
               <h4>
@@ -59,7 +64,7 @@ export function LiveSection() {
                       gap: 10,
                     }}
                   >
-                    {i >= 0 && <span className="dot" />}
+                    {i >= 0 && <span className={styles.dot} />}
                     {tag}
                   </span>
                 ))}
@@ -107,30 +112,38 @@ export function LedgerSection() {
       </div>
       <div className={styles.ledgerCard}>
         <div className={styles.lcHead}>
-          <span className="live" />
+          <span className={styles.live} />
           {t("cinema:ledger.card.heading")}
         </div>
         <div className={styles.lcRow}>
-          <span className="k">{t("cinema:ledger.card.paidToFilmmakers")}</span>
-          <span className="v">
+          <span className={styles.k}>
+            {t("cinema:ledger.card.paidToFilmmakers")}
+          </span>
+          <span className={styles.v}>
             <em>{fmt.currency(8420)}</em>
           </span>
         </div>
         <div className={styles.lcRow}>
-          <span className="k">{t("cinema:ledger.card.filmsStreamed")}</span>
-          <span className="v">
+          <span className={styles.k}>
+            {t("cinema:ledger.card.filmsStreamed")}
+          </span>
+          <span className={styles.v}>
             <em>{fmt.number(14207)}</em>
           </span>
         </div>
         <div className={styles.lcRow}>
-          <span className="k">{t("cinema:ledger.card.averageShare")}</span>
-          <span className="v">
+          <span className={styles.k}>
+            {t("cinema:ledger.card.averageShare")}
+          </span>
+          <span className={styles.v}>
             <em>{fmt.number(82)}</em>%
           </span>
         </div>
         <div className={styles.lcRow}>
-          <span className="k">{t("cinema:ledger.card.openCommissions")}</span>
-          <span className="v">
+          <span className={styles.k}>
+            {t("cinema:ledger.card.openCommissions")}
+          </span>
+          <span className={styles.v}>
             <em>{fmt.number(4)}</em>
           </span>
         </div>
@@ -140,17 +153,21 @@ export function LedgerSection() {
   );
 }
 
-export function OpenCallsStrip() {
+export function OpenCallsStrip({
+  count,
+  body,
+}: {
+  count: number;
+  body: ReactNode;
+}) {
   const { t } = useTranslation();
-  const fmt = useFormat();
-  const openCallsCount = 4;
 
   return (
     <div className={styles.openCallsStrip}>
       <div className={styles.openCallsText}>
         <div className={styles.openCallsEb}>
-          <span className="live" />
-          {t("cinema:openCallsStrip.eyebrow", { count: openCallsCount })}
+          <span className={styles.live} />
+          {t("cinema:openCallsStrip.eyebrow", { count })}
         </div>
         <h2>
           <Translation
@@ -158,21 +175,33 @@ export function OpenCallsStrip() {
             components={{ em: <em /> }}
           />
         </h2>
-        <p>
-          <Translation
-            i18nKey="cinema:openCallsStrip.body"
-            components={{ em: <em /> }}
-            values={{
-              count: openCallsCount,
-              amount: fmt.currency(13200),
-            }}
-          />
-        </p>
+        <p>{body}</p>
       </div>
       <Button variant="ghost-dark" to={routes.cinemaOpenCalls}>
         {t("cinema:openCallsStrip.cta")} <FiArrowRight aria-hidden />
       </Button>
     </div>
+  );
+}
+
+export function DemoOpenCallsStrip() {
+  const fmt = useFormat();
+  const openCallsCount = 4;
+
+  return (
+    <OpenCallsStrip
+      count={openCallsCount}
+      body={
+        <Translation
+          i18nKey="cinema:openCallsStrip.body"
+          components={{ em: <em /> }}
+          values={{
+            count: openCallsCount,
+            amount: fmt.currency(13200),
+          }}
+        />
+      }
+    />
   );
 }
 
@@ -200,7 +229,7 @@ export function AboutStrip() {
   );
 }
 
-export function CinemaOutro() {
+export function CinemaOutro({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
 
   return (
@@ -210,9 +239,13 @@ export function CinemaOutro() {
       }
       sub={t("cinema:outro.sub")}
     >
-      <Button size="lg" to={routes.cinemaMembership}>
-        {t("cinema:outro.sustainCta")}
-      </Button>
+      {children === undefined ? (
+        <Button size="lg" to={routes.cinemaMembership}>
+          {t("cinema:outro.sustainCta")}
+        </Button>
+      ) : (
+        children
+      )}
     </Outro>
   );
 }

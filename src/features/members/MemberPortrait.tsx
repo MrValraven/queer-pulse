@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import type { AvatarTint } from "../../shared/components/ui";
+import type { PhotoFraming } from "../../shared/contracts/contracts";
 import { imagePixelRatio, resolveAvatarSrc } from "../../shared/lib/avatarUrl";
+import {
+  clampPhotoFraming,
+  photoFramingStyle,
+} from "../marketing/photoFramingGeometry";
 import styles from "./MemberPortrait.module.css";
 
 /** Roughly the widest the portrait column gets on any card (the 30% column of
@@ -17,6 +22,10 @@ const PORTRAIT_REQUEST_WIDTH_PX = 320;
  *
  * Pass `alt` only when no visible name sits beside the portrait; with a name
  * label next to it the image is decorative and should not be read twice.
+ *
+ * `framing` is the member's saved focal point and zoom; without it the photo
+ * keeps its fixed placement. `imageRef` hands the image element to the framing
+ * editor, which measures it while the member drags.
  */
 export function MemberPortrait({
   initials,
@@ -24,12 +33,16 @@ export function MemberPortrait({
   src,
   alt = "",
   className,
+  framing,
+  imageRef,
 }: {
   initials: string;
   tint?: AvatarTint;
   src?: string;
   alt?: string;
   className?: string;
+  framing?: PhotoFraming | null;
+  imageRef?: Ref<HTMLImageElement>;
 }) {
   const [hasImageFailed, setHasImageFailed] = useState(false);
   const resolvedSrc = resolveAvatarSrc(
@@ -45,7 +58,11 @@ export function MemberPortrait({
     >
       {isShowingPhoto ? (
         <img
+          ref={imageRef}
           className={styles.photo}
+          style={
+            framing ? photoFramingStyle(clampPhotoFraming(framing)) : undefined
+          }
           src={resolvedSrc}
           alt={alt}
           loading="lazy"

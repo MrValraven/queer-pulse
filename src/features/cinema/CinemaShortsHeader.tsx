@@ -1,10 +1,22 @@
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { headerStats } from "./cinemaShorts.data";
 import styles from "./CinemaShortsPage.module.css";
 
-/** Plum "Made here." banner with the stat tiles. */
-export function CinemaShortsHeader() {
+export interface ShortsHeaderStat {
+  k: string;
+  v: string;
+  note?: string;
+}
+
+/** Plum "Made here." banner with the stat tiles. The stats block renders only
+ *  when stats are passed; the sub line defaults to the demo copy. */
+export function CinemaShortsHeader({
+  stats = [],
+  subKey = "cinema:shorts.header.sub",
+}: {
+  stats?: ShortsHeaderStat[];
+  subKey?: string;
+}) {
   const { t } = useTranslation();
   return (
     <section className={styles.header}>
@@ -22,23 +34,22 @@ export function CinemaShortsHeader() {
             .
           </h1>
           <p className={styles.shSub}>
-            <Translation
-              i18nKey="cinema:shorts.header.sub"
-              components={{ em: <em /> }}
-            />
+            <Translation i18nKey={subKey} components={{ em: <em /> }} />
           </p>
         </div>
-        <div className={styles.shStats}>
-          {headerStats.map((s) => (
-            <div key={s.k} className={styles.shStat}>
-              <div className={styles.k}>{s.k}</div>
-              <div className={styles.v}>
-                <em>{s.v}</em>
+        {stats.length > 0 && (
+          <div className={styles.shStats}>
+            {stats.map((s) => (
+              <div key={s.k} className={styles.shStat}>
+                <div className={styles.k}>{s.k}</div>
+                <div className={styles.v}>
+                  <em>{s.v}</em>
+                </div>
+                {s.note && <div className={styles.note}>{s.note}</div>}
               </div>
-              <div className={styles.note}>{s.note}</div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

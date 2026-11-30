@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import { Button, ImageSlot } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { CinemaLiveWatch } from "./CinemaLiveWatch";
+import { CinemaComingSoon } from "./CinemaComingSoon";
 import { WatchOverlay } from "./WatchOverlay";
 import { WatchControls, WatchPlayState } from "./WatchControls";
 import { WatchSidePanel } from "./WatchSidePanel";
@@ -16,15 +16,11 @@ import { routes } from "../../app/routeMap";
 
 /**
  * The watch page. Demo mode keeps the byte-for-byte mock player below; live
- * mode streams a real catalog title (deep-linked as `?title=<id>`) through the
- * signed-URL playback flow.
+ * mode shows the teaser until the live watch page replaces it.
  */
 export function WatchPage() {
   const { demoMode } = useDemoMode();
-  const [searchParams] = useSearchParams();
-  if (!demoMode) {
-    return <CinemaLiveWatch titleId={searchParams.get("title")} />;
-  }
+  if (!demoMode) return <CinemaComingSoon />;
   return <DemoWatchPage />;
 }
 

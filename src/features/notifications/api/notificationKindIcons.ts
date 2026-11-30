@@ -17,6 +17,7 @@ import {
   FiEyeOff,
   FiFeather,
   FiFileText,
+  FiFilm,
   FiFlag,
   FiGift,
   FiGrid,
@@ -267,6 +268,9 @@ export const NOTIFICATION_KIND_ICONS: Record<NotificationKind, IconType> = {
   studio_access_granted: FiHeadphones,
   studio_landing_preview_requested: FiRadio,
   studio_landing_preview_live: FiRadio,
+  cinema_access_granted: FiFilm,
+  cinema_submission_decided: FiFilm,
+  cinema_credited: FiFilm,
 
   // Magazine.
   magazine_issue_published: LuNewspaper,
@@ -487,6 +491,9 @@ export const NOTIFICATION_KIND_TONES: Record<
   studio_access_granted: "rose",
   studio_landing_preview_requested: "rose",
   studio_landing_preview_live: "rose",
+  cinema_access_granted: "rose",
+  cinema_submission_decided: "jade",
+  cinema_credited: "rose",
 
   // Magazine.
   magazine_issue_published: "rose",
@@ -585,6 +592,7 @@ const ALWAYS_CELEBRATED_KINDS: ReadonlySet<NotificationKind> =
     "studio_playlist_editor_added",
     "studio_purchase_confirmed",
     "studio_access_granted",
+    "cinema_access_granted",
     "studio_landing_preview_live",
     "listing_team_accepted",
     "listing_team_member_accepted",
@@ -635,6 +643,7 @@ const CELEBRATED_OUTCOME_KEYS: ReadonlySet<string> = new Set<string>([
   "housing_listing_decision.approve",
   "studio_copyright_claim_decided.owner.rejected",
   "studio_copyright_claim_decided.claimant.upheld",
+  "cinema_submission_decided.accepted",
 ]);
 
 /** A string payload field, or `undefined` when it is missing or not a string. */

@@ -178,6 +178,18 @@ export const UPLOAD_LIMITS: Record<UploadKind, UploadLimit> = {
   vj_clip: { maxBytes: 100 * MB, maxLabel: "100 MB" },
   vj_thumbnail: { maxBytes: 256 * 1024, maxLabel: "256 KB" },
   vj_preview: { maxBytes: 512 * 1024, maxLabel: "512 KB" },
+  // A Cinema film poster (staff cover upload): a portrait or landscape key art
+  // that renders whole. Mirrors `event-cover` (600px on each edge, 10 MB); the
+  // contract caps it at 10485760 bytes.
+  "cinema-poster": {
+    maxBytes: 10 * MB,
+    maxLabel: "10 MB",
+    minWidth: 600,
+    minHeight: 600,
+  },
+  // A Cinema caption file (WebVTT). Never read by this image pipeline: it goes
+  // through cinemaCaptionUpload.ts. Present only so the Record stays total.
+  "cinema-captions": { maxBytes: 2 * MB, maxLabel: "2 MB" },
 };
 
 /**
@@ -311,6 +323,11 @@ const MAX_DIMENSION_PX: Record<UploadKind, number> = {
   vj_clip: 0,
   vj_thumbnail: 0,
   vj_preview: 0,
+  // A poster renders whole at up to 560px tall; the wide-hero cap keeps it sharp.
+  "cinema-poster": 2560,
+  // Unused: a caption file is text and never resampled. Present only so the
+  // Record stays total.
+  "cinema-captions": 0,
 };
 
 /** Re-encode quality used once an image is actually being downscaled — a
@@ -1012,6 +1029,14 @@ export const CROP_CONFIG: Record<UploadKind, AspectConfig> = {
   vj_clip: { aspect: "free", aspectLabel: "free", allowFreeform: true },
   vj_thumbnail: { aspect: "free", aspectLabel: "free", allowFreeform: true },
   vj_preview: { aspect: "free", aspectLabel: "free", allowFreeform: true },
+  // A Cinema poster renders whole like an event poster, so staff frame it freely.
+  "cinema-poster": { aspect: "free", aspectLabel: "free", allowFreeform: true },
+  // Unused: a caption file has no crop. Present only so the Record stays total.
+  "cinema-captions": {
+    aspect: "free",
+    aspectLabel: "free",
+    allowFreeform: true,
+  },
 };
 
 /** Minimum output pixel dimensions for the crop, derived from `UPLOAD_LIMITS`. */

@@ -499,7 +499,6 @@ export const system: Catalog = {
   "status.outro.line1": "A queer network.",
   "status.outro.line2": "<em>Rooted in Lisbon.</em>",
   "status.outro.sub": "Vouched for. Community-owned. Built to last.",
-  "status.outro.cta": "Request an invite",
   "status.outro.memberSub":
     "Thanks for being part of it. The changelog shows what we have fixed and shipped lately.",
   "status.outro.memberCta": "Read the changelog",

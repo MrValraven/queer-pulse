@@ -1,10 +1,10 @@
-import { FiArrowRight, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
 import { Button } from "../../../shared/components/ui";
 import { ModalSheet } from "../../../shared/components/ui/Modal";
 import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { routes } from "../../../app/routeMap";
-import { requestInvitePath } from "../../auth/api/joinRequestSource";
+import { JoinCta } from "../../auth/JoinCta";
 import { HOUSING_PILLARS } from "./housingExplainer.data";
 import styles from "./ExplainerModal.module.css";
 
@@ -64,10 +64,7 @@ export function HousingExplainerModal({ onClose }: { onClose: () => void }) {
         <p className={styles.note}>{t("homepage:housingExplainer.note")}</p>
 
         <div className={styles.actions}>
-          <Button size="lg" to={requestInvitePath("housing_explainer")}>
-            {t("homepage:housingExplainer.requestInviteCta")}{" "}
-            <FiArrowRight aria-hidden />
-          </Button>
+          <JoinCta source="housing_explainer" size="lg" hasArrow />
           <Button size="lg" variant="ghost-dark" to={routes.signIn}>
             {t("homepage:housingExplainer.signInCta")}
           </Button>

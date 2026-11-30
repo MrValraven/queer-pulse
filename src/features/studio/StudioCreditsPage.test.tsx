@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../test/TestProviders";
 import { resetDemoCreditLedger } from "./api/studioDemoCreditLedger";
 import { StudioCreditsPage } from "./StudioCreditsPage";
+import { studioReleasePath, studioTrackPath } from "./studioPaths";
 
 const inboxControl = vi.hoisted(() => ({ isEmpty: false }));
 vi.mock("./api/studioDemoCreditReads", async (importOriginal) => {
@@ -63,8 +64,8 @@ describe("StudioCreditsPage (demo)", () => {
         .getAllByRole("link", { name: "Bicha, with love" })
         .map((link) => link.getAttribute("href")),
     ).toEqual([
-      "/studio/track?id=demo-track-home-2-01",
-      "/studio/album?id=demo-release-home-2",
+      studioTrackPath("demo-track-home-2-01", "Bicha, with love"),
+      studioReleasePath("demo-release-home-2", "Bicha, with love"),
     ]);
     const accepted = screen.getByRole("region", { name: "Accepted" });
     expect(

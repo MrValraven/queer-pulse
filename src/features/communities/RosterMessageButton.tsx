@@ -8,9 +8,16 @@ import styles from "./CommunityHubTabs.module.css";
  * The roster card's "Connect" / "Message" affordance: a `span role="button"` (no `<button>`
  * inside the profile `<Link>`, per the design rule). Its own component so
  * `useMemberContact` runs at a component top level rather than inside
- * RosterTab's `shown.map`, where a hook call would be illegal.
+ * RosterTab's `shown.map`, where a hook call would be illegal. `className`
+ * swaps in the caller's look; without one it keeps the small `.msgBtn` pill.
  */
-export function RosterMessageButton({ member }: { member: RosterMember }) {
+export function RosterMessageButton({
+  member,
+  className = styles.msgBtn,
+}: {
+  member: RosterMember;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const { connected, contact } = useMemberContact(member.slug ?? "");
   const reachOut = () =>
@@ -19,7 +26,7 @@ export function RosterMessageButton({ member }: { member: RosterMember }) {
     <span
       role="button"
       tabIndex={0}
-      className={styles.msgBtn}
+      className={className}
       onClick={reachOut}
       onKeyDown={(event) =>
         (event.key === "Enter" || event.key === " ") &&

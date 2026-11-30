@@ -95,6 +95,15 @@ export const gatherings: Catalog = {
   "rsvpControl.hostingCount_other":
     "Para já vão {count} pessoas, contando contigo.",
   "rsvpControl.hostingManageCta": "Gerir evento",
+  "rsvpControl.externalCta": "Confirmar presença em {host}",
+  "rsvpControl.markGoingCta": "Marcar que vou",
+  "rsvpControl.markGoingCaption": "Já confirmaste em {host}?",
+  "rsvpControl.markGoingClosedTitle": "Já não dá para marcar aqui",
+  "rsvpControl.externalReminder": "Encontras a tua confirmação em {host}",
+  "rsvpControl.externalMaybeNote":
+    "Decide quando quiseres. Depois de confirmares em {host}, marca aqui que vais.",
+  "rsvpControl.hostingExternalNote":
+    "Quem vem confirma em {host}. Esta contagem inclui quem também marcou aqui que vai.",
   "rsvpControl.goingTitle": "Vais <em>estar lá</em>",
   "rsvpControl.waitlistTitle": "Estás na <em>lista de espera</em>",
   "rsvpControl.goingCount_one": "{count} pessoa confirmada até agora",
@@ -805,6 +814,8 @@ export const gatherings: Catalog = {
   "create.v2.need.joinLink":
     "um link de entrada começado por http:// ou https://",
   "create.v2.need.paymentLink": "um link de pagamento que comece por https://",
+  "create.v2.need.externalRsvpLink":
+    "um link de confirmação que comece por https://",
   "create.v2.need.recurrence": "um calendário de repetição completo",
 
   // createGatheringChapters.ts: the one-line summary of a closed chapter
@@ -813,6 +824,7 @@ export const gatherings: Catalog = {
   "create.v2.summary.who.spots_one": "{count} lugar",
   "create.v2.summary.who.spots_other": "{count} lugares",
   "create.v2.summary.who.noCap": "Sem limite de lugares",
+  "create.v2.summary.who.externalRsvp": "Confirmações em {host}",
   "create.v2.summary.who.cohosts_one": "+{count} pessoa coanfitriã",
   "create.v2.summary.who.cohosts_other": "+{count} pessoas coanfitriãs",
   "create.v2.summary.access.answered":
@@ -869,6 +881,8 @@ export const gatherings: Catalog = {
   "create.v2.ready.item.joinLink":
     "O link de entrada começa por http:// ou https://",
   "create.v2.ready.item.paymentLink": "O link de pagamento começa por https://",
+  "create.v2.ready.item.externalRsvpLink":
+    "O link de confirmação começa por https://",
   "create.v2.ready.item.recurrence": "Calendário de repetição completo",
   "create.v2.ready.item.hood": "Bairro escolhido",
   "create.v2.ready.item.accessibility":
@@ -1083,6 +1097,22 @@ export const gatherings: Catalog = {
   "create.v2.who.paymentInstructionsLabel": "Instruções de pagamento",
   "create.v2.who.paymentInstructionsPlaceholder":
     "MB WAY para 912 345 678 com o teu nome, ou dinheiro à porta",
+  "create.v2.who.externalRsvpTitle": "As confirmações são feitas noutro site",
+  "create.v2.who.externalRsvpDescription":
+    "Quem vem confirma no teu link, por isso os lugares e a lista de espera saem deste evento. Na mesma, pode marcar aqui que vai, para receber a morada e os lembretes.",
+  "create.v2.who.externalRsvpLinkLabel": "Link de confirmação",
+  "create.v2.who.externalRsvpLinkPlaceholder":
+    "shotgun.live/events/o-teu-evento",
+  "create.v2.who.externalRsvpLinkEmpty":
+    "Adiciona o link onde as pessoas confirmam, ou desliga esta opção",
+  "create.v2.who.externalRsvpLinkNotHttps":
+    "O link de confirmação tem de começar por https://",
+  "create.v2.who.externalRsvpLinkNoDomain":
+    "O link de confirmação precisa de um endereço web completo, como shotgun.live/events/o-teu-evento",
+  "create.v2.who.externalRsvpLinkTooLong":
+    "O link de confirmação tem mais de 500 caracteres",
+  "create.v2.who.externalRsvpLinkUnparseable":
+    "Esse link de confirmação não é um endereço web que consigamos abrir",
 
   // steps/AccessChapter.tsx: chapter 4
   "create.v2.access.questionsLabel": "Seis perguntas",
@@ -2379,6 +2409,10 @@ export const gatherings: Catalog = {
   // (GatheringRsvpPanels.tsx, GatheringHeroActions.tsx).
   "gathering.rsvpClosedBanner":
     "As confirmações para este evento já fecharam. Podes na mesma falar com quem organiza.",
+  // O mesmo fecho num evento em que se confirma noutro site: só fechou
+  // marcar aqui que vais, o link continua a funcionar.
+  "gathering.rsvpClosedBannerExternal":
+    "Já não dá para marcar aqui que vais. Ainda podes confirmar presença em {host}.",
   "gathering.reportCta": "Denunciar este evento",
   "gathering.reportAriaLabel": "Denunciar o evento {title}",
 

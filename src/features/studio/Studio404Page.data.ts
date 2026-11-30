@@ -14,6 +14,7 @@ const MISSING_KIND_BY_PREFIX: readonly [string, StudioMissingKind][] = [
   [routes.studioTrack, "track"],
   [routes.studioArtist, "artist"],
   [routes.studioCollection, "playlist"],
+  [routes.studioPlaylist, "playlist"],
   [routes.studioScene, "scene"],
 ];
 

@@ -22,6 +22,7 @@ import {
 import { fullName, memberProfiles } from "./data/memberProfiles";
 import { directoryBlurb } from "./directoryBlurb";
 import { MemberCardBody } from "./MemberCardBody";
+import { useOwnPhotoFraming } from "./useOwnPhotoFraming";
 import { initialsOf, tintForSlug } from "./api/members.adapters";
 import {
   HOOD_OPTIONS,
@@ -463,6 +464,11 @@ export function MemberResultCard({
       : member.slug.slice(0, 2).toUpperCase();
   const tint = profile?.tint ?? tintForSlug(member.slug);
   const photo = profile?.photo ?? member.avatarUrl ?? undefined;
+  // The member's own card prefers the framing saved this session, which may
+  // be newer than the directory payload; every other card uses its payload.
+  const ownFraming = useOwnPhotoFraming(isMe ? photo : undefined);
+  const photoFraming =
+    ownFraming !== undefined ? ownFraming : (member.photoFraming ?? null);
   // Live/API cards (including the signed-in member's own) can arrive without a
   // tagline or tags; fall back to the colocated profile so the card still reads
   // as a whole person.
@@ -498,6 +504,7 @@ export function MemberResultCard({
         initials={initials}
         tint={tint}
         photo={photo}
+        photoFraming={photoFraming}
         meta={member.meta}
         blurb={blurb}
         tags={tags}

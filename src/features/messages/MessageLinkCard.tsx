@@ -14,6 +14,50 @@ const PlaceLinkCardBody = lazy(() =>
   })),
 );
 
+// The event card pulls in the gatherings card kit (the cover fallback, the
+// format catalog, the schedule and timezone helpers), deferred the same way
+// until a message actually carries an event link. Both cards below come from
+// the one module, so they share a single chunk.
+const EventLinkCardBody = lazy(() =>
+  import("./EventLinkCardBody").then((module) => ({
+    default: module.EventLinkCardBody,
+  })),
+);
+const EventLinkCardUnavailable = lazy(() =>
+  import("./EventLinkCardBody").then((module) => ({
+    default: module.EventLinkCardUnavailable,
+  })),
+);
+
+function LinkCardSkeleton() {
+  return <div className={previewStyles.skeleton} aria-hidden="true" />;
+}
+
+/** The event card's own shape while it loads. It renders inside the text
+ *  bubble and the card lands in the share group, so the layout still changes
+ *  a little when it settles (see `.eventSkeleton` in LinkPreview.module.css). */
+function EventLinkCardSkeleton() {
+  return (
+    <div className={previewStyles.eventSkeleton} aria-hidden="true">
+      <div className={previewStyles.eventSkeletonMedia} />
+      <div className={previewStyles.eventSkeletonBody}>
+        <div
+          className={`${previewStyles.eventSkeletonLine} ${previewStyles.eventSkeletonEyebrow}`}
+        />
+        <div
+          className={`${previewStyles.eventSkeletonLine} ${previewStyles.eventSkeletonTitle}`}
+        />
+        <div
+          className={`${previewStyles.eventSkeletonLine} ${previewStyles.eventSkeletonMeta}`}
+        />
+        <div
+          className={`${previewStyles.eventSkeletonLine} ${previewStyles.eventSkeletonMetaShort}`}
+        />
+      </div>
+    </div>
+  );
+}
+
 export interface MessageLinkCardProps {
   /** The first link in the message body: the OG card's own href, and the
    *  fallback accessible-name source (see `LinkPreview`). */
@@ -41,19 +85,45 @@ export interface MessageLinkCardProps {
  * did (a slim skeleton, then nothing for an unresolved/un-previewable URL); a
  * place card just replaces what used to always be the OG branch once one
  * resolves.
+ *
+ * A QueerPulse event link (`eventParam` set) never reaches the OG branch: it
+ * shows an event-shaped skeleton while the reader's own `useEvent` loads, the
+ * event card once it resolved, the neutral card once it settled with nothing
+ * they may see, and nothing at all when it failed for another reason with no
+ * cached event (the link stays as text).
  */
 export function MessageLinkCard({ url, state, isSent }: MessageLinkCardProps) {
-  const { placeSlug, place, ogPreview, isLoading } = state;
+  const { placeSlug, place, eventParam, event, ogPreview, isLoading } = state;
 
   if (isLoading) {
-    return <div className={previewStyles.skeleton} aria-hidden="true" />;
+    return eventParam !== null ? (
+      <EventLinkCardSkeleton />
+    ) : (
+      <LinkCardSkeleton />
+    );
+  }
+
+  if (eventParam !== null) {
+    if (event) {
+      return (
+        <Suspense fallback={<EventLinkCardSkeleton />}>
+          <EventLinkCardBody event={event} />
+        </Suspense>
+      );
+    }
+    if (state.isEventUnavailable) {
+      return (
+        <Suspense fallback={<LinkCardSkeleton />}>
+          <EventLinkCardUnavailable eventParam={eventParam} />
+        </Suspense>
+      );
+    }
+    return null;
   }
 
   if (placeSlug && place) {
     return (
-      <Suspense
-        fallback={<div className={previewStyles.skeleton} aria-hidden="true" />}
-      >
+      <Suspense fallback={<LinkCardSkeleton />}>
         <PlaceLinkCardBody place={place} />
       </Suspense>
     );

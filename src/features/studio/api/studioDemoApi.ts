@@ -77,6 +77,7 @@ import {
 } from "./studioDemoCredits.data";
 import {
   demoArtistPlaylistCards,
+  demoLinkedItemId,
   demoSearchPlaylistCards,
 } from "./studioDemoPlaylists";
 
@@ -321,7 +322,29 @@ export function demoStudioLatestEpisodes(
   return { items, nextCursor: null };
 }
 
-export function demoStudioRelease(releaseId: string): StudioReleaseDTO {
+/** Every release a link param may name, the withdrawn one included so its
+ *  link still answers 410. */
+const releaseLinkCandidates = () => [
+  ...allReleases().map(({ id, title }) => ({ id, name: title })),
+  { id: DEMO_WITHDRAWN_RELEASE_ID, name: "" },
+];
+
+/** Every track a link param may name, the withdrawn ones included. */
+const trackLinkCandidates = () => [
+  ...allReleases().flatMap((release) =>
+    release.tracks.map(({ id, title }) => ({ id, name: title })),
+  ),
+  ...[...DEMO_WITHDRAWN_TRACK_IDS].map((id) => ({ id, name: "" })),
+];
+
+/** One release, by its id or by a readable link param. */
+export function demoStudioRelease(
+  releaseIdOrLinkParam: string,
+): StudioReleaseDTO {
+  const releaseId = demoLinkedItemId(
+    releaseIdOrLinkParam,
+    releaseLinkCandidates,
+  );
   if (releaseId === DEMO_WITHDRAWN_RELEASE_ID) throw withdrawn();
   const match = allReleases().find((candidate) => candidate.id === releaseId);
   if (!match) throw notFound();
@@ -334,7 +357,9 @@ export function demoStudioRelease(releaseId: string): StudioReleaseDTO {
   };
 }
 
-export function demoStudioTrack(trackId: string): StudioTrackDTO {
+/** One track, by its id or by a readable link param. */
+export function demoStudioTrack(trackIdOrLinkParam: string): StudioTrackDTO {
+  const trackId = demoLinkedItemId(trackIdOrLinkParam, trackLinkCandidates);
   if (DEMO_WITHDRAWN_TRACK_IDS.has(trackId)) throw withdrawn();
   for (const candidate of allReleases()) {
     // As the server: a track the viewer may not read (a scheduled release's

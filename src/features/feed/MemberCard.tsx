@@ -8,6 +8,7 @@ import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useMemberContact } from "../connect/useMemberContact";
 import { useIsMemberCardSplit } from "../members/memberCardLayout";
+import { useOwnPhotoFraming } from "../members/useOwnPhotoFraming";
 import { initials as initialsFor } from "./api/feed.adapters";
 import type { FeedItem } from "./api/feed.api";
 import { FeedCardShell } from "./FeedCard";
@@ -54,6 +55,11 @@ function useMemberCardModel(item: FeedItem) {
   // one line into a "+N" chip.
   const interests = item.interests ?? [];
   const tint: AvatarTint = slug ? tintForSlug(slug) : "plum";
+  const photoUrl = item.actor?.avatarUrl ?? undefined;
+  // The member's own card prefers the framing saved this session.
+  const ownFraming = useOwnPhotoFraming(isSelf ? photoUrl : undefined);
+  const framing =
+    ownFraming !== undefined ? ownFraming : (item.photoFraming ?? null);
 
   return {
     slug,
@@ -74,7 +80,8 @@ function useMemberCardModel(item: FeedItem) {
       name,
       initials: isInactive ? "" : initialsFor(name),
       tint,
-      src: item.actor?.avatarUrl ?? undefined,
+      src: photoUrl,
+      framing,
     },
   };
 }

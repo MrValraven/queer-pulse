@@ -16,6 +16,7 @@ import { formatNotification } from "./formatNotification";
 import { lifecycleSourceHref } from "./notificationKindHrefs";
 import { notificationDtoToView } from "./notifications.adapters";
 import type { NotificationDTO } from "./notifications.api";
+import { studioReleasePath, studioTrackPath } from "../../studio/studioPaths";
 
 const resolvedCatalogs: Record<Language, Catalog> = {
   en: catalogs.en.notifications,
@@ -134,18 +135,23 @@ describe("studio_episode_published row", () => {
       (key) => key,
       createFormatters("en"),
     );
-    expect(view.sourceHref).toBe("/studio/track?id=episode-7");
+    expect(view.sourceHref).toBe(
+      studioTrackPath("episode-7", "Chosen family dinners"),
+    );
     expect(view.hasOwnBundleCount).toBe(true);
     expect(view.actions?.[0]).toMatchObject({
       label: "notifications:actions.listenNow",
-      href: "/studio/track?id=episode-7",
+      href: studioTrackPath("episode-7", "Chosen family dinners"),
     });
   });
 
   it("falls back to the show, then to Studio", () => {
     expect(
-      lifecycleSourceHref("studio_episode_published", { releaseId: "show-1" }),
-    ).toEqual({ href: "/studio/album?id=show-1" });
+      lifecycleSourceHref("studio_episode_published", {
+        releaseId: "show-1",
+        releaseTitle: "Late Bloomers",
+      }),
+    ).toEqual({ href: studioReleasePath("show-1", "Late Bloomers") });
     expect(lifecycleSourceHref("studio_episode_published", {})).toEqual({
       href: "/studio",
     });

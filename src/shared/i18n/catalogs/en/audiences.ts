@@ -9,7 +9,6 @@ export const audiences: Catalog = {
   "sample.label": "Sample",
   "sample.note":
     "Everything shown on this page is a sample. The people, places and events are made up for it.",
-  "cta.requestInvite": "Request an invite",
   "cta.seeHowItWorks": "See how it works",
   "tryIt.eyebrow": "Try it",
   "beforeAfter.before": "Today",

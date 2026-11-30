@@ -1,32 +1,53 @@
-import type { ReactNode } from "react";
+import { useCallback, useId, useState, type ReactNode } from "react";
+import { FiMenu, FiX } from "react-icons/fi";
 import { Link, NavLink } from "react-router-dom";
-import { Button } from "../../shared/components/ui";
+import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { routes } from "../../app/routeMap";
+import { Button, IconButton } from "../../shared/components/ui";
+import { useMediaQuery } from "../../shared/hooks/useMediaQuery";
 import { useScrolled } from "../../shared/hooks/useScrolled";
 import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { CinemaShellMobileMenu } from "./CinemaShellMobileMenu";
 import styles from "./CinemaShell.module.css";
-import { routes } from "../../app/routeMap";
+import {
+  DEMO_FOOTER_COLUMNS,
+  DEMO_NAV_LINKS,
+  LIVE_FOOTER_COLUMNS,
+  LIVE_NAV_LINKS,
+} from "./cinemaShell.data";
 
-/** i18n Pattern A — nav labels are catalog keys, sole consumer below. */
-const LINKS = [
-  { labelKey: "cinema:nav.thisWeek", to: routes.cinema },
-  { labelKey: "cinema:nav.browse", to: routes.cinemaBrowse },
-  { labelKey: "cinema:nav.collections", to: routes.cinemaCollections },
-  { labelKey: "cinema:nav.madeHere", to: routes.cinemaShorts },
-  { labelKey: "cinema:nav.openCalls", to: routes.cinemaOpenCalls },
-  { labelKey: "cinema:nav.about", to: routes.cinemaAbout },
-  { labelKey: "cinema:nav.membership", to: routes.cinemaMembership },
-];
-
-/** Dark co-op cinema frame: floating dark nav + cinema footer. */
+/** Dark co-op cinema frame: floating dark nav + cinema footer. Demo keeps the
+ *  membership and ledger chrome; live carries no money surface. */
 export function CinemaShell({ children }: { children: ReactNode }) {
-  const scrolled = useScrolled(8);
-  const { t } = useTranslation();
-  const fmt = useFormat();
+  const { demoMode } = useDemoMode();
 
   return (
     <div className={styles.root}>
+      <CinemaShellNav isDemo={demoMode} />
+      <main>{children}</main>
+      <CinemaShellFooter isDemo={demoMode} />
+    </div>
+  );
+}
+
+function CinemaShellNav({ isDemo }: { isDemo: boolean }) {
+  const scrolled = useScrolled(8);
+  const { t } = useTranslation();
+  const fmt = useFormat();
+  const navLinks = isDemo ? DEMO_NAV_LINKS : LIVE_NAV_LINKS;
+  const menuId = useId();
+  const isPhone = useMediaQuery("(max-width: 860px)");
+  const [isMenuToggled, setIsMenuToggled] = useState(false);
+  const isMenuOpen = isMenuToggled && isPhone;
+  const closeMenu = useCallback(() => setIsMenuToggled(false), []);
+
+  // Leaving the phone layout folds the menu away (state adjusted in render).
+  if (!isPhone && isMenuToggled) setIsMenuToggled(false);
+
+  return (
+    <>
       <nav
         className={[styles.nav, scrolled && styles.scrolled]
           .filter(Boolean)
@@ -43,9 +64,9 @@ export function CinemaShell({ children }: { children: ReactNode }) {
           <span className={styles.brandTag}>{t("cinema:brand.tag")}</span>
         </Link>
         <div className={styles.links}>
-          {LINKS.map((item) => (
+          {navLinks.map((item) => (
             <NavLink
-              key={item.to}
+              key={item.labelKey}
               end={item.to === routes.cinema}
               to={item.to}
               className={({ isActive }) =>
@@ -62,76 +83,79 @@ export function CinemaShell({ children }: { children: ReactNode }) {
           <Button variant="ghost-dark" to={routes.cinemaSubmit}>
             {t("cinema:nav.submitCta")}
           </Button>
-          <Button to={routes.cinemaMembership}>
-            {t("cinema:nav.sustainCta", { price: fmt.currency(7) })}
-          </Button>
+          {isDemo && (
+            <Button to={routes.cinemaMembership}>
+              {t("cinema:nav.sustainCta", { price: fmt.currency(7) })}
+            </Button>
+          )}
+        </div>
+        <div className={styles.menuToggle}>
+          <IconButton
+            tone="dark"
+            aria-label={isMenuOpen ? t("nav:closeMenu") : t("nav:openMenu")}
+            aria-expanded={isMenuOpen}
+            aria-controls={menuId}
+            onClick={() => setIsMenuToggled((isOpen) => !isOpen)}
+          >
+            {isMenuOpen ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
+          </IconButton>
         </div>
       </nav>
+      <CinemaShellMobileMenu
+        isOpen={isMenuOpen}
+        menuId={menuId}
+        navLinks={navLinks}
+        isDemo={isDemo}
+        onClose={closeMenu}
+      />
+    </>
+  );
+}
 
-      <main>{children}</main>
+function CinemaShellFooter({ isDemo }: { isDemo: boolean }) {
+  const { t } = useTranslation();
+  const columns = isDemo ? DEMO_FOOTER_COLUMNS : LIVE_FOOTER_COLUMNS;
+  const taglineKey = isDemo
+    ? "cinema:footer.tagline"
+    : "cinema:live.shell.footer.tagline";
+  const copyrightKey = isDemo
+    ? "cinema:footer.copyright"
+    : "cinema:live.shell.footer.copyright";
 
-      <footer className={styles.footer}>
-        <div className="wrap">
-          <div className={styles.footGrid}>
-            <div className={styles.footBrand}>
-              <Link to={routes.homepage} className={styles.brand}>
-                <span className={styles.pulseDot} aria-hidden />
-                <span>
-                  <Translation
-                    i18nKey="shared:brand.wordmark"
-                    components={{ em: <em /> }}
-                  />
-                </span>
-              </Link>
-              <p>{t("cinema:footer.tagline")}</p>
-            </div>
-            <div className={styles.footCols}>
-              <div className={styles.footCol}>
-                <h4>{t("cinema:footer.cinema.heading")}</h4>
-                <Link to={routes.cinema}>
-                  {t("cinema:footer.cinema.thisWeek")}
-                </Link>
-                <Link to={routes.cinemaBrowse}>
-                  {t("cinema:footer.cinema.browseAll")}
-                </Link>
-                <Link to={routes.cinemaBrowse}>
-                  {t("cinema:footer.cinema.collections")}
-                </Link>
-                <Link to={routes.cinemaMembership}>
-                  {t("cinema:footer.cinema.membership")}
-                </Link>
-              </div>
-              <div className={styles.footCol}>
-                <h4>{t("cinema:footer.filmmakers.heading")}</h4>
-                <Link to={routes.cinemaSubmit}>
-                  {t("cinema:footer.filmmakers.submit")}
-                </Link>
-                <Link to={routes.cinemaMembership}>
-                  {t("cinema:footer.filmmakers.revenueSplit")}
-                </Link>
-                <Link to={routes.cinemaRights}>
-                  {t("cinema:footer.filmmakers.rights")}
-                </Link>
-              </div>
-              <div className={styles.footCol}>
-                <h4>{t("cinema:footer.about.heading")}</h4>
-                <Link to={routes.governance}>
-                  {t("cinema:footer.about.publicLedger")}
-                </Link>
-                <Link to={routes.homepage}>
-                  {t("cinema:footer.about.queerpulse")}
-                </Link>
-              </div>
-            </div>
+  return (
+    <footer className={styles.footer}>
+      <div className="wrap">
+        <div className={styles.footGrid}>
+          <div className={styles.footBrand}>
+            <Link to={routes.homepage} className={styles.brand}>
+              <span className={styles.pulseDot} aria-hidden />
+              <span>
+                <Translation
+                  i18nKey="shared:brand.wordmark"
+                  components={{ em: <em /> }}
+                />
+              </span>
+            </Link>
+            <p>{t(taglineKey)}</p>
           </div>
-          <div className={styles.footBase}>
-            <div>
-              {t("cinema:footer.copyright", { year: new Date().getFullYear() })}
-            </div>
-            <div>{t("cinema:footer.split")}</div>
+          <div className={styles.footCols}>
+            {columns.map((column) => (
+              <div key={column.headingKey} className={styles.footCol}>
+                <h4>{t(column.headingKey)}</h4>
+                {column.links.map((link) => (
+                  <Link key={link.labelKey} to={link.to}>
+                    {t(link.labelKey)}
+                  </Link>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
-      </footer>
-    </div>
+        <div className={styles.footBase}>
+          <div>{t(copyrightKey, { year: new Date().getFullYear() })}</div>
+          {isDemo && <div>{t("cinema:footer.split")}</div>}
+        </div>
+      </div>
+    </footer>
   );
 }

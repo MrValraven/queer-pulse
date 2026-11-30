@@ -9,6 +9,7 @@ import { NAV_MENUS, filterMenus } from "./navMenus";
 import { useIsLinkVisible } from "../../../app/authGate";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useStudioAccess } from "../../../features/studio/api/useStudioAccess";
+import { useCinemaAccess } from "../../../features/cinema/api/useCinemaAccess";
 import { useTranslation } from "../../i18n/useTranslation";
 import { MegaNavPanel } from "./MegaNavPanel";
 import styles from "./MegaNav.module.css";
@@ -18,11 +19,13 @@ export function MegaNav() {
   const isLinkVisible = useIsLinkVisible();
   const { demoMode } = useDemoMode();
   const { hasAccess: hasStudioAccess } = useStudioAccess();
+  const { hasAccess: hasCinemaAccess } = useCinemaAccess();
   const menus = filterMenus(
     NAV_MENUS,
     isLinkVisible,
     demoMode,
     hasStudioAccess,
+    hasCinemaAccess,
   );
   // `openKey` doubles as the panel's active section: which section the rail
   // highlights and the columns/preview render. `null` means the panel is closed.

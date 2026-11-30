@@ -1,8 +1,10 @@
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DemoModeProvider } from "../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../shared/api/client";
 import { ToastProvider } from "../../../shared/components/feedback/ToastProvider";
 import type { Conversation } from "../data";
@@ -43,8 +45,7 @@ vi.mock("./useSendToConversations", () => ({
   useSendToConversations: () => ({ sendToMany }),
 }));
 
-// The preview column unfurls the shared link; that hook needs the demo-mode
-// and query providers this suite doesn't mount, and no test reads the card.
+// The preview column unfurls the shared link; no test reads the card.
 vi.mock("../api/useLinkPreview", () => ({
   useLinkPreview: () => ({ data: undefined, isLoading: false }),
   hasPreviewContent: () => false,
@@ -146,11 +147,22 @@ function makeConversation(overrides: Partial<Conversation>): Conversation {
   };
 }
 
+// The preview's `useMessageLinkCard` reads the demo flag and, for the
+// `/gatherings/*` fixture URLs below, resolves the event through `useEvent`,
+// a real query. So the suite mounts the demo-mode provider and a fresh,
+// retry-free query client per render; no test reads the event card itself.
 function renderModal(children: ReactNode) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
-    <MemoryRouter>
-      <ToastProvider>{children}</ToastProvider>
-    </MemoryRouter>,
+    <DemoModeProvider>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <ToastProvider>{children}</ToastProvider>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </DemoModeProvider>,
   );
 }
 

@@ -4,6 +4,7 @@ import { useAuth } from "../../app/providers/authContext";
 import { useConnect } from "../../app/providers/useConnect";
 import { useConnectionsHydrated } from "../../app/providers/useConnections";
 import { routes } from "../../app/routeMap";
+import { useIsOwnSlug } from "./useIsOwnSlug";
 
 /**
  * Contact affordance for a member: message, answer, or connect, resolved from
@@ -24,21 +25,25 @@ import { routes } from "../../app/routeMap";
  * that design intends.
  *
  * `isSelf` flags the signed-in member's own slug, so a surface that lists
- * someone (a gathering's host, a roster) can drop the affordance entirely
- * instead of offering you a connection to yourself.
+ * someone (an event's host, a roster) can drop the affordance entirely, and
+ * the own-profile visitor preview can render it disabled. `contact()` also
+ * does nothing for your own slug, so a surface that missed the flag still
+ * cannot open a request addressed to yourself.
  */
 export function useMemberContact(slug: string) {
   const { isConnected, isIncoming } = useConnectionsHydrated();
   const { openConnect } = useConnect();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const isSelf = slug !== "" && user?.profile.slug === slug;
+  const isSelf = useIsOwnSlug(slug);
+  const ownSlug = user?.profile.slug;
   const connected = isConnected(slug);
   // Accepted wins: once a request is answered the pair is simply connected.
   const hasIncomingRequest = !connected && isIncoming(slug);
 
   const contact = useCallback(
     (member: { slug: string; name: string }, reason?: string) => {
+      if (member.slug === ownSlug) return;
       if (isConnected(member.slug)) {
         void navigate(routes.messages, {
           state: { to: { slug: member.slug, name: member.name } },
@@ -50,7 +55,7 @@ export function useMemberContact(slug: string) {
         openConnect(member.slug, reason);
       }
     },
-    [isConnected, navigate, openConnect],
+    [isConnected, navigate, openConnect, ownSlug],
   );
 
   return { connected, hasIncomingRequest, isSelf, contact };

@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the micro-grants page. Request-invite is guest-only, so
@@ -31,15 +31,13 @@ export function MicroGrantsOutro() {
           : t("resources:microGrants.outro.sub")
       }
     >
-      <Button
-        to={loggedIn ? routes.barter : requestInvitePath("micro_grants")}
-        variant="primary"
-        size="lg"
-      >
-        {loggedIn
-          ? t("resources:microGrants.outro.memberCta")
-          : t("resources:microGrants.outro.joinCta")}
-      </Button>
+      {loggedIn ? (
+        <Button to={routes.barter} variant="primary" size="lg">
+          {t("resources:microGrants.outro.memberCta")}
+        </Button>
+      ) : (
+        <JoinCta source="micro_grants" size="lg" hasNextStepLine />
+      )}
     </Outro>
   );
 }

@@ -1692,7 +1692,6 @@ export const economy: Catalog = {
   "employerReviews.outro.title": "O teu trabalho <em>importa.</em>",
   "employerReviews.outro.sub":
     "Mereces saber onde te estás a meter. Tal como todas as outras pessoas.",
-  "employerReviews.outro.cta": "Pedir um convite",
   "employerReviews.outro.memberSub":
     "Encontraste uma empresa que te parece certa? Vê que vagas estão abertas na bolsa de emprego.",
   "employerReviews.outro.memberCta": "Ver vagas",
@@ -1903,7 +1902,6 @@ export const economy: Catalog = {
   "barter.outro.title": "As competências são <em>a moeda.</em>",
   "barter.outro.sub":
     "A Troca QueerPulse está aberta a todas as pessoas da comunidade. Quanto mais ofereces, mais podes pedir.",
-  "barter.outro.cta": "Junta-te à rede",
   "barter.outro.memberSub":
     "Queres ir mais a fundo com uma pessoa? A mentoria junta-te a alguém, um para um, para partilhares o que sabes.",
   "barter.outro.memberCta": "Encontrar mentoria",
@@ -2641,7 +2639,6 @@ export const economy: Catalog = {
   "solidarity.outro.title": "Cuidar é um <em>ato coletivo.</em>",
   "solidarity.outro.sub":
     "A QueerPulse liga a comunidade a profissionais que acreditam no acesso tanto quanto tu.",
-  "solidarity.outro.cta": "Junta-te à rede",
   "solidarity.outro.memberSub":
     "Precisas de mais apoio? No Bem-estar tens terapeutas, apoio entre pares, recursos de crise e redução de danos num só sítio.",
   "solidarity.outro.memberCta": "Explorar bem-estar",

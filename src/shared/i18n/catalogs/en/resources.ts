@@ -149,7 +149,6 @@ export const resources: Catalog = {
   "legal.outro.title": "You have <em>rights.</em>",
   "legal.outro.sub":
     "Knowledge is the first line of defence. Share these resources with anyone who needs them.",
-  "legal.outro.requestInviteCta": "Request an invite",
   "legal.outro.memberSub":
     "Know your rights at work, then see what members say about the places they work.",
   "legal.outro.memberCta": "Read employer reviews",
@@ -390,7 +389,6 @@ export const resources: Catalog = {
   "queer101.outro.title": "You're welcome <em>here.</em>",
   "queer101.outro.sub":
     "Wherever you are in the process. However long it takes. This community isn't going anywhere.",
-  "queer101.outro.joinCta": "Join QueerPulse",
   "queer101.outro.exploreCta": "Explore communities",
   "queer101.outro.memberSub":
     "Keep learning at your own pace. Communities are where people talk all of this through together.",
@@ -625,8 +623,7 @@ export const resources: Catalog = {
 
   "wellbeing.outro.title": "You belong <em>here.</em>",
   "wellbeing.outro.sub":
-    "If you're not yet a member, request an invite. If you are, everything above is in the member area, with no separate login needed.",
-  "wellbeing.outro.cta": "Request an invite",
+    "If you're not yet a member, ask to join. If you are, everything above is in the member area, with no separate login needed.",
   "wellbeing.outro.memberSub":
     "Some practitioners here offer sliding-scale fees. Find one that fits your budget.",
   "wellbeing.outro.memberCta": "Find sliding-scale care",
@@ -752,7 +749,6 @@ export const resources: Catalog = {
   "transHub.outro.title": "You're seen <em>here.</em>",
   "transHub.outro.sub":
     "Everyone on QueerPulse was vouched for by a member. If someone you trust is already here, ask them to vouch for you.",
-  "transHub.outro.cta": "Request an invite",
   "transHub.outro.memberSub":
     "Talking to someone who has been there helps. Learn how peer support works and how to ask for it.",
   "transHub.outro.memberCta": "Find peer support",
@@ -1550,7 +1546,6 @@ export const resources: Catalog = {
   "microGrants.outro.title": "The community <em>funds itself.</em>",
   "microGrants.outro.sub":
     "Every project here was made possible by members contributing what they could spare. The fund grows with the network.",
-  "microGrants.outro.joinCta": "Join the network",
   "microGrants.outro.memberSub":
     "Members also back each other by trading skills. See what people are offering.",
   "microGrants.outro.memberCta": "Browse skill swaps",

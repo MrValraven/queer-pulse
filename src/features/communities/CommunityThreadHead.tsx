@@ -79,11 +79,13 @@ export function CommunityThreadHead({
 
   return (
     <div className={styles.thHead}>
-      <div className={styles.thVote}>
+      <div
+        className={[styles.thVote, voted && styles.thVoteOn]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <IconButton
-          className={[styles.vbtn, voted && styles.vbtnVoted]
-            .filter(Boolean)
-            .join(" ")}
+          className={styles.vbtn}
           aria-label={t("communities:detail.thread.upvoteAria")}
           aria-pressed={voted}
           onClick={onToggleVote}
@@ -135,37 +137,42 @@ export function CommunityThreadHead({
               {t("communities:detail.thread.editedMark")}
             </span>
           )}
-          <span className={styles.thReplies}>
-            <FiMessageCircle />{" "}
-            <Translation
-              i18nKey="communities:detail.thread.replies"
-              values={{ count: data.replyCount }}
-              slots={{
-                count: (
-                  <RollingNumber
-                    value={fmt.number(data.replyCount)}
-                    numericValue={data.replyCount}
-                  />
-                ),
-              }}
-            />
-          </span>
-          <span className={styles.opMenu}>
-            <PostActionsMenu
-              canEdit={opCanEdit}
-              canDelete={opCanDelete}
-              canRestore={opCanRestore}
-              canViewHistory={opCanViewHistory}
-              onEdit={onEditOp}
-              onDelete={onDeleteOp}
-              onRestore={onRestoreOp}
-              onHistory={onHistoryOp}
-              canPin={opCanPin}
-              pinned={opPinned}
-              onTogglePin={onTogglePinOp}
-              canReport={opCanReport}
-              onReport={onReportOp}
-            />
+          {/* Reply count and the actions menu travel as one cluster pinned to
+              the row's end, so a wrapping meta row moves them down together
+              and never strands the menu alone on a line. */}
+          <span className={styles.thEnd}>
+            <span className={styles.thReplies}>
+              <FiMessageCircle aria-hidden />{" "}
+              <Translation
+                i18nKey="communities:detail.thread.replies"
+                values={{ count: data.replyCount }}
+                slots={{
+                  count: (
+                    <RollingNumber
+                      value={fmt.number(data.replyCount)}
+                      numericValue={data.replyCount}
+                    />
+                  ),
+                }}
+              />
+            </span>
+            <span className={styles.opMenu}>
+              <PostActionsMenu
+                canEdit={opCanEdit}
+                canDelete={opCanDelete}
+                canRestore={opCanRestore}
+                canViewHistory={opCanViewHistory}
+                onEdit={onEditOp}
+                onDelete={onDeleteOp}
+                onRestore={onRestoreOp}
+                onHistory={onHistoryOp}
+                canPin={opCanPin}
+                pinned={opPinned}
+                onTogglePin={onTogglePinOp}
+                canReport={opCanReport}
+                onReport={onReportOp}
+              />
+            </span>
           </span>
         </div>
       </div>

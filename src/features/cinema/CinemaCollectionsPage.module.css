@@ -171,6 +171,11 @@
   gap: 3px;
   opacity: 0.9;
 }
+.mosaicSingle {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  position: relative;
+}
 .overlay {
   position: absolute;
   inset: 0;
@@ -552,4 +557,20 @@
   .featText {
     padding: 32px 28px;
   }
+}
+
+/* ── Live empty state ── */
+.liveEmpty {
+  text-align: center;
+  padding: var(--section-y-48) 0;
+}
+.liveEmptyTitle {
+  font-family: var(--serif);
+  font-size: var(--text-22);
+  color: rgb(var(--cream-rgb));
+  margin-bottom: var(--gap-xs);
+}
+.liveEmptyBody {
+  color: rgba(var(--cream-rgb), 0.6);
+  font-size: var(--text-14);
 }

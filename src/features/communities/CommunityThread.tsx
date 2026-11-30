@@ -1,17 +1,13 @@
-import { Button } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { Collapse } from "../../shared/components/ui";
 import { ConfirmDeleteModal } from "../forum/ConfirmDeleteModal";
 import { ReportReplyModal } from "../forum/ReportReplyModal";
-import type { Person, Thread as ThreadData } from "./communityDetails";
-import { AV_CLASS } from "./communityAvatar";
+import type { Thread as ThreadData } from "./communityDetails";
 import { CommunityThreadHead } from "./CommunityThreadHead";
-import { CommunityThreadReplyRow } from "./CommunityThreadReplyRow";
+import { CommunityThreadRail } from "./CommunityThreadRail";
 import { CommunityThreadOpText } from "./CommunityThreadOpText";
 import { CommunityInlineTextEditor } from "./CommunityInlineTextEditor";
-import { CommunityFrozenComposerNotice } from "./CommunityFrozenComposerNotice";
 import { CommunityHistoryModal } from "./CommunityHistoryModal";
 import { CommunityTakedownDialog } from "./CommunityTakedownDialog";
-import { MentionTextarea } from "../../shared/mentions/MentionTextarea";
 import { ResolvedMentionNamesProvider } from "../../shared/mentions/ResolvedMentionText";
 import { useCommunityThreadState } from "./useCommunityThreadState";
 import type {
@@ -40,24 +36,22 @@ export function CommunityThread({
    *  explanation instead of leaving an input that would just 403. */
   frozen?: boolean;
 }) {
+  const threadState = useCommunityThreadState(
+    data,
+    slug,
+    canModerate,
+    isMember,
+  );
   const {
     t,
-    demoMode,
-    viewer,
     deletePost,
     deleteReply,
-    isReplyPending,
     isSavingOpEdit,
-    isSavingReplyEdit,
     open,
     setOpen,
     voted,
-    replyText,
-    setReplyText,
     editingOp,
     setEditingOp,
-    editingReplyId,
-    setEditingReplyId,
     confirmDelete,
     setConfirmDelete,
     isDeleteTargetOwnContent,
@@ -75,24 +69,27 @@ export function CommunityThread({
     opCanViewHistory,
     opCanPin,
     opCanReport,
-    replies,
     mentionTexts,
-    repliesPaging,
     toggleVote,
-    postReply,
     saveOpEdit,
-    saveReplyEdit,
     runDelete,
     runRestorePost,
-    runRestoreReply,
     runTogglePinOp,
     onReportOp,
-    onReportReply,
-    canReportReply,
-  } = useCommunityThreadState(data, slug, canModerate, isMember);
+  } = threadState;
+  // A short post's heading is its whole first line, so a one-line post would
+  // print the same words twice: once as the title and again as the body. The
+  // words then stay in the title only. The tombstone and the editor always
+  // show, since neither repeats the title.
+  const isOpBodyRepeatingTitle =
+    !opDeleted && !editingOp && isSameText(opBody, data.title);
 
   return (
-    <div className={styles.thread}>
+    <div
+      className={[styles.thread, open && styles.threadOpen]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <CommunityThreadHead
         data={data}
         communitySlug={slug}
@@ -119,95 +116,38 @@ export function CommunityThread({
         onTogglePinOp={runTogglePinOp}
         onReportOp={onReportOp}
       />
-      {open && (
+      <Collapse isOpen={open}>
         <ResolvedMentionNamesProvider texts={mentionTexts}>
           <div className={styles.thBody}>
-            {opDeleted ? (
-              <p className={styles.tombstone}>
-                {t("communities:detail.thread.tombstone")}
-              </p>
-            ) : editingOp ? (
-              <CommunityInlineTextEditor
-                initial={opBody}
-                isBusy={isSavingOpEdit}
-                hasFormatting
-                onCancel={() => setEditingOp(false)}
-                onSave={saveOpEdit}
-              />
-            ) : (
-              <CommunityThreadOpText text={opBody} />
-            )}
-            {replies.map((threadReply) => (
-              <CommunityThreadReplyRow
-                key={
-                  threadReply.id ?? `${threadReply.name}:${threadReply.text}`
-                }
-                reply={threadReply}
-                communitySlug={slug}
-                demoMode={demoMode}
-                isEditing={
-                  !!threadReply.id && editingReplyId === threadReply.id
-                }
-                isSavingEdit={isSavingReplyEdit}
-                canReport={canReportReply(threadReply)}
-                onStartEdit={() =>
-                  threadReply.id && setEditingReplyId(threadReply.id)
-                }
-                onCancelEdit={() => setEditingReplyId(null)}
-                onSaveEdit={(text) =>
-                  threadReply.id && saveReplyEdit(threadReply.id, text)
-                }
-                onDelete={() =>
-                  threadReply.id &&
-                  setConfirmDelete({ kind: "reply", replyId: threadReply.id })
-                }
-                onRestore={() =>
-                  threadReply.id && runRestoreReply(threadReply.id)
-                }
-                onHistory={() =>
-                  threadReply.id &&
-                  data.id &&
-                  setHistoryTarget({ postId: data.id, replyId: threadReply.id })
-                }
-                onReport={() => onReportReply(threadReply)}
-              />
-            ))}
-            {repliesPaging.hasMore && (
-              <div className={styles.loadMoreReplies}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={repliesPaging.isLoadingMore}
-                  onClick={repliesPaging.loadMore}
-                  style={{ padding: "6px 14px", fontSize: 13 }}
-                >
-                  {repliesPaging.isLoadingMore
-                    ? t("communities:detail.thread.loadingMoreReplies")
-                    : t("communities:detail.thread.loadMoreRepliesCta")}
-                </Button>
+            {!isOpBodyRepeatingTitle && (
+              <div className={styles.opBlock}>
+                {opDeleted ? (
+                  <p className={styles.tombstone}>
+                    {t("communities:detail.thread.tombstone")}
+                  </p>
+                ) : editingOp ? (
+                  <CommunityInlineTextEditor
+                    initial={opBody}
+                    isBusy={isSavingOpEdit}
+                    hasFormatting
+                    onCancel={() => setEditingOp(false)}
+                    onSave={saveOpEdit}
+                  />
+                ) : (
+                  <CommunityThreadOpText text={opBody} />
+                )}
               </div>
             )}
-            {/* A visitor can read the thread but never gets a composer: the
-                POST would 403, and before this gate they could type a reply,
-                see a "Reply posted" toast, and then an error toast on top of
-                an optimistic reply that stayed on screen. */}
-            {isMember &&
-              (frozen ? (
-                <div className={styles.replyBar}>
-                  <CommunityFrozenComposerNotice />
-                </div>
-              ) : (
-                <ThreadReplyBar
-                  viewer={viewer}
-                  value={replyText}
-                  onChange={setReplyText}
-                  onPost={postReply}
-                  isPending={isReplyPending}
-                />
-              ))}
+            <CommunityThreadRail
+              threadState={threadState}
+              postId={data.id}
+              communitySlug={slug}
+              isMember={isMember}
+              isFrozen={frozen}
+            />
           </div>
         </ResolvedMentionNamesProvider>
-      )}
+      </Collapse>
       <ThreadModals
         slug={slug}
         confirmDelete={confirmDelete}
@@ -222,6 +162,13 @@ export function CommunityThread({
       />
     </div>
   );
+}
+
+/** True when two texts read the same once every run of whitespace (line
+ *  breaks included) collapses to a single space. */
+function isSameText(firstText: string, secondText: string): boolean {
+  const normalise = (text: string) => text.replace(/\s+/g, " ").trim();
+  return normalise(firstText) === normalise(secondText);
 }
 
 /** The three dialogs a thread can raise (confirm delete, edit history, report),
@@ -296,51 +243,5 @@ function ThreadModals({
         />
       )}
     </>
-  );
-}
-
-/** The thread's own reply composer: avatar, mention-aware textarea, and a
- *  send button that stays disabled (and says so) while the reply is in
- *  flight. */
-function ThreadReplyBar({
-  viewer,
-  value,
-  onChange,
-  onPost,
-  isPending,
-}: {
-  /** The signed-in member, so the composer shows their own initials rather
-   *  than a hardcoded chip. `null` while the session is still resolving. */
-  viewer: Person | null;
-  value: string;
-  onChange: (next: string) => void;
-  onPost: () => void;
-  isPending: boolean;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className={styles.replyBar}>
-      <div className={[styles.rAv, AV_CLASS[viewer?.tint ?? "plum"]].join(" ")}>
-        {viewer?.initials ?? "?"}
-      </div>
-      <MentionTextarea
-        className={styles.replyTa}
-        rows={1}
-        placeholder={t("communities:detail.thread.replyPlaceholder")}
-        aria-label={t("communities:detail.thread.replyAria")}
-        value={value}
-        onChange={onChange}
-      />
-      <Button
-        variant="primary"
-        onClick={onPost}
-        disabled={isPending}
-        style={{ padding: "9px 16px", fontSize: 13 }}
-      >
-        {isPending
-          ? t("communities:common.loading")
-          : t("communities:detail.thread.replyCta")}
-      </Button>
-    </div>
   );
 }

@@ -1319,7 +1319,6 @@ export const subprofiles: Catalog = {
   "pageState.membersOnly.description":
     "Esta persona é visível para membros da comunidade com sessão iniciada.",
   "pageState.membersOnly.action": "Iniciar sessão",
-  "pageState.membersOnly.secondaryAction": "Pedir um convite",
   "pageState.removed.title": "Esta persona foi retirada",
   "pageState.removed.description":
     "Já não cumpre as nossas diretrizes de comunidade e deixou de estar visível.",
@@ -1669,13 +1668,18 @@ export const subprofiles: Catalog = {
   "event.row.openPrefix": "Abrir evento",
   "poem.reader.withLabel": "Com {names}",
   "poem.reader.sectionBreak": "Separador de secção",
-  "poem.reader.copyLink": "Copiar link",
   "poem.reader.copyLinkAria": "Copiar link para o poema “{title}”",
   "poem.reader.copy": "Copiar poema",
   "poem.reader.copied": "Poema copiado",
   "poem.reader.previous": "Poema anterior",
   "poem.reader.next": "Próximo poema",
   "poem.reader.position": "{index} de {total}",
+  "poem.reader.textSize": "Tamanho do texto",
+  "poem.reader.textSmaller": "Diminuir o texto",
+  "poem.reader.textLarger": "Aumentar o texto",
+  "poem.reader.poemsBy": "Poemas de {name}",
+  "poem.reader.allPoems": "Todos os poemas",
+  "poem.reader.byName": "de {name}",
   // Event detail sheet (collective events/nights)
   "event.sheet.dialogLabel": "{title}, detalhes do evento",
   "event.sheet.close": "Fechar",

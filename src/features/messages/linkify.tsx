@@ -302,12 +302,13 @@ function renderPlainLinks(text: string): ReactNode {
  *  - trailing: `placeLink.url` is the last thing in `text` (only whitespace,
  *    if anything, follows it, which is what a note plus `buildShareBody`'s
  *    `\n<url>` line produces). The text before it renders as usual (trimmed
- *    of the trailing whitespace/newline that separated it from the URL, so
- *    the newline never survives into the rendered run), then an en dash, then
- *    the place-name link, all on one run.
+ *    of the trailing whitespace/newline that separated it from the URL), then
+ *    one `<br />`, then the place-name link on its own line, the way the note
+ *    and the URL sat in the stored text. The `<br />` holds whether or not the
+ *    caller's container preserves newlines.
  *  - mid-text: something other than whitespace follows `placeLink.url`. Only
  *    that URL token is swapped for the place-name link, in place, with no
- *    dash; everything else in `text` renders exactly as it does today.
+ *    line break; everything else in `text` renders exactly as it does today.
  *
  * A message with no match for `placeLink.url` at all (shouldn't happen:
  * callers only pass a `placeLink` once its own `useMessageLinkCard` resolved
@@ -346,7 +347,7 @@ export function renderWithLinks(
     return (
       <>
         {precedingText && renderPlainLinks(precedingText)}
-        {precedingText && " – "}
+        {precedingText && <br />}
         <PlaceLinkAnchor to={placeLink.to} name={placeLink.name} />
       </>
     );

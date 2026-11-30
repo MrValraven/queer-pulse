@@ -7,6 +7,7 @@ import type { AdminBotSummaryDTO } from "../../features/admin/api/adminBots.api"
 import type { JobCardDTO } from "../../features/economy/api/jobs.api";
 import type { Paginated } from "../../shared/api/refs";
 import type { StudioMeDTO } from "../../features/studio/api/studio.types";
+import type { CinemaMe } from "../../features/cinema/api/cinema.types";
 import { subprofileHandlers } from "./subprofiles.handlers";
 import { handleHandlers } from "./handles.handlers";
 import { ambassadorHandlers } from "./ambassadors.handlers";
@@ -123,6 +124,15 @@ export const handlers = [
     HttpResponse.json<StudioMeDTO>({
       hasAccess: false,
       uploadablePersonas: [],
+    }),
+  ),
+  // The Cinema route gate and the nav read this once per signed-in session;
+  // the default member holds no Cinema access grant.
+  http.get(`${API_V1}/cinema/me`, () =>
+    HttpResponse.json<CinemaMe>({
+      hasAccess: false,
+      hasPendingRequest: false,
+      canManage: false,
     }),
   ),
   ...subprofileHandlers(API_V1),

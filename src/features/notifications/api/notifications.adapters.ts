@@ -488,6 +488,44 @@ function applyStudioKindExtras(
     view.shouldRefreshStudioAccess = true;
 }
 
+/** Cinema kinds: their one action each, and the access refresh a grant asks
+ *  for when the row is opened (the Cinema pages must not trust an answer
+ *  cached from before the grant). */
+function applyCinemaKindExtras(
+  view: Notification,
+  dto: NotificationDTO,
+  t: TFunction,
+): void {
+  if (dto.type === "cinema_access_granted") {
+    view.shouldRefreshCinemaAccess = true;
+    view.actions = [
+      {
+        label: t("notifications:actions.openCinema"),
+        variant: "primary",
+        href: routes.cinema,
+      },
+    ];
+  }
+  if (dto.type === "cinema_submission_decided") {
+    view.actions = [
+      {
+        label: t("notifications:actions.readCinemaDecision"),
+        variant: "primary",
+        href: routes.cinemaSubmitMine,
+      },
+    ];
+  }
+  if (dto.type === "cinema_credited") {
+    view.actions = [
+      {
+        label: t("notifications:actions.reviewCinemaCredit"),
+        variant: "primary",
+        href: routes.cinemaMyCredits,
+      },
+    ];
+  }
+}
+
 /**
  * Studio discovery: a credit request offers one action, straight to the
  * credits inbox, where the member accepts or declines. Studio purchases: a
@@ -560,13 +598,21 @@ function studioEpisodeActionsOf(
   t: TFunction,
 ): Notification["actions"] | undefined {
   if (dto.type !== "studio_episode_published") return undefined;
-  const trackId = (dto.payload as { trackId?: unknown } | null)?.trackId;
+  const episodePayload = dto.payload as {
+    trackId?: unknown;
+    trackTitle?: unknown;
+  } | null;
+  const trackId = episodePayload?.trackId;
   if (typeof trackId !== "string" || !trackId) return undefined;
+  const trackTitle =
+    typeof episodePayload?.trackTitle === "string" && episodePayload.trackTitle
+      ? episodePayload.trackTitle
+      : null;
   return [
     {
       label: t("notifications:actions.listenNow"),
       variant: "primary",
-      href: studioTrackPath(trackId),
+      href: studioTrackPath(trackId, trackTitle),
     },
   ];
 }
@@ -828,14 +874,22 @@ export function notificationDtoToView(
   // Studio v2: one action, straight to the new release. A payload without a
   // release id drops the action and keeps the row.
   if (dto.type === "studio_release_published") {
-    const releaseId = (dto.payload as { releaseId?: unknown } | null)
-      ?.releaseId;
+    const releasePayload = dto.payload as {
+      releaseId?: unknown;
+      releaseTitle?: unknown;
+    } | null;
+    const releaseId = releasePayload?.releaseId;
     if (typeof releaseId === "string" && releaseId) {
+      const releaseTitle =
+        typeof releasePayload?.releaseTitle === "string" &&
+        releasePayload.releaseTitle
+          ? releasePayload.releaseTitle
+          : null;
       view.actions = [
         {
           label: t("notifications:actions.listenNow"),
           variant: "primary",
-          href: studioReleasePath(releaseId),
+          href: studioReleasePath(releaseId, releaseTitle),
         },
       ];
     }
@@ -861,6 +915,7 @@ export function notificationDtoToView(
   }
 
   applyStudioKindExtras(view, dto, t);
+  applyCinemaKindExtras(view, dto, t);
   applyListingTeamAction(view, dto, t);
   // Community badges: the row's actions and glyph.
   applyCommunityBadgeRow(view, dto.type, dto.payload, t, textValues ?? {});

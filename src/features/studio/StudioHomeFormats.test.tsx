@@ -4,6 +4,7 @@ import { TestProviders } from "../../test/TestProviders";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { StudioBrowsePage } from "./StudioBrowsePage";
 import { StudioRoom } from "./StudioRoom";
+import { studioTrackPath } from "./studioPaths";
 
 describe("Studio home by format (demo)", () => {
   it("shows the three format shelves under All", async () => {
@@ -24,7 +25,10 @@ describe("Studio home by format (demo)", () => {
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("link", { name: "Chosen family dinners" }),
-    ).toHaveAttribute("href", "/studio/track?id=demo-episode-late-bloomers-03");
+    ).toHaveAttribute(
+      "href",
+      studioTrackPath("demo-episode-late-bloomers-03", "Chosen family dinners"),
+    );
     // The owner's draft episode stays off every home shelf.
     expect(screen.queryByText("Our parents, part two")).toBeNull();
     const newReleases = await screen.findByRole("region", {

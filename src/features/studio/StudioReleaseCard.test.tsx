@@ -8,6 +8,7 @@ import {
   type StudioPlayerValue,
 } from "./player/studioPlayerContext";
 import { StudioReleaseCard } from "./StudioReleaseCard";
+import { studioReleasePath } from "./studioPaths";
 
 const release = toReleaseCardView({
   id: "r1",
@@ -77,6 +78,6 @@ describe("StudioReleaseCard", () => {
     renderCard();
     expect(
       await screen.findByRole("link", { name: "Salt water" }),
-    ).toHaveAttribute("href", "/studio/album?id=r1");
+    ).toHaveAttribute("href", studioReleasePath("r1", "Salt water"));
   });
 });

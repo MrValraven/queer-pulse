@@ -12,6 +12,7 @@ import {
 } from "./player/ui/studioPlayerTestHarness";
 import { StudioEpisodeHero } from "./StudioEpisodeHero";
 import { StudioTrackPage } from "./StudioTrackPage";
+import { studioReleasePath } from "./studioPaths";
 
 afterEach(() => clearStudioEpisodeMemory());
 
@@ -42,7 +43,10 @@ describe("the episode page (demo)", () => {
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole("link", { name: "Late Bloomers" })[0],
-    ).toHaveAttribute("href", "/studio/album?id=demo-release-late-bloomers");
+    ).toHaveAttribute(
+      "href",
+      studioReleasePath("demo-release-late-bloomers", "Late Bloomers"),
+    );
     expect(
       screen.getByRole("heading", { name: "Show notes" }),
     ).toBeInTheDocument();

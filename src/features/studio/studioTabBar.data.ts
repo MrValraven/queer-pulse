@@ -48,6 +48,7 @@ export const STUDIO_TABS: StudioTab[] = [
     to: routes.studioLibrary,
     sectionPaths: [
       routes.studioCollection,
+      routes.studioPlaylist,
       routes.studioLiked,
       routes.studioListening,
     ],

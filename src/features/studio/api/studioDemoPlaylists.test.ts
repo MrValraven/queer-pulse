@@ -347,3 +347,17 @@ describe("demo playlist store, format tracks", () => {
     ).toHaveLength(before.entries.length);
   });
 });
+
+describe("demo playlist readable links", () => {
+  it("reads a playlist by its readable link param", () => {
+    expect(demoStudioPlaylist("dyke-bar-standards-7323c572").id).toBe(
+      "demo-playlist-dyke-bar-standards",
+    );
+  });
+
+  it("reads the playlist a single code match names, whatever the name", () => {
+    expect(demoStudioPlaylist("whatever-7323c572").id).toBe(
+      "demo-playlist-dyke-bar-standards",
+    );
+  });
+});

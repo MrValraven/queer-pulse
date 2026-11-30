@@ -61,6 +61,12 @@ export const routes = {
   /** Studio discovery: the featured hero, the two shelves and the scenes
    *  (`StudioAdminPage`). Moderator and Admin. */
   adminStudio: "/admin/studio",
+  /** Cinema staff console (`CinemaAdminPage`): films, collections, programme,
+   *  open calls, submissions and the waiting queue. Maintainer only. */
+  adminCinema: "/admin/cinema",
+  /** The Cinema film editor (`CinemaAdminFilmPage`) for one title id.
+   *  Maintainer only. */
+  adminCinemaFilm: "/admin/cinema/films/:id",
   /** Music events console (`AdminMusicEventsPage`): QueerPulse-hosted music
    *  events, their invite requests and lineup replies. Admin and the
    *  `music_manager_producer` grant. */
@@ -512,6 +518,7 @@ export const routes = {
   studioBrowse: "/studio/browse",
   studioCheckout: "/studio/checkout",
   studioCollection: "/studio/collection",
+  studioPlaylist: "/studio/playlist",
   studioCredits: "/studio/credits",
   studioDashboard: "/studio/dashboard",
   studioListening: "/studio/listening",
@@ -642,6 +649,24 @@ export const routes = {
   cinemaShorts: "/cinema/made-here",
   cinemaOpenCalls: "/cinema/open-calls",
   cinemaRights: "/cinema/rights",
+  /** One Cinema film page (`LiveCinemaFilmPage`). Granted members only. */
+  cinemaFilm: "/cinema/films/:slug",
+  /** The watch page for one Cinema film (`LiveCinemaWatchPage`). Granted
+   *  members only. */
+  cinemaFilmWatch: "/cinema/films/:slug/watch",
+  /** One Cinema collection (`LiveCinemaCollectionPage`). Granted members
+   *  only. */
+  cinemaCollection: "/cinema/collections/:slug",
+  /** A filmmaker profile (`LiveCinemaFilmmakerPage`). Granted members only. */
+  cinemaFilmmakerProfile: "/cinema/filmmakers/:handle",
+  /** A curator profile (`LiveCinemaCuratorPage`). Granted members only. */
+  cinemaCuratorProfile: "/cinema/curators/:handle",
+  /** The member's own submissions (`LiveCinemaMySubmissionsPage`). Granted
+   *  members only. */
+  cinemaSubmitMine: "/cinema/submit/mine",
+  /** My credits (`LiveCinemaMyCreditsPage`). Any signed-in member, with or
+   *  without a Cinema grant. */
+  cinemaMyCredits: "/cinema/credits",
 } as const;
 
 export type RouteKey = keyof typeof routes;

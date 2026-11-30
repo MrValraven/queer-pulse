@@ -48,7 +48,13 @@ export function StudioPreviewPage() {
 
   if (preview?.publishedReleaseId)
     return (
-      <Navigate to={studioReleasePath(preview.publishedReleaseId)} replace />
+      <Navigate
+        to={studioReleasePath(
+          preview.publishedReleaseId,
+          preview.release?.title ?? null,
+        )}
+        replace
+      />
     );
   let body;
   if (loadState.isNotFound) body = <StudioPreviewLinkGone />;

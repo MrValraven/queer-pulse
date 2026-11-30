@@ -45,6 +45,9 @@
   align-items: end;
   padding-bottom: var(--section-y-64);
 }
+.heroInnerSingle {
+  grid-template-columns: 1fr;
+}
 .heroEb {
   font-size: var(--text-11-5);
   font-weight: 700;
@@ -235,6 +238,9 @@
 }
 .kickerOpen {
   color: var(--jade);
+}
+.kickerClosed {
+  color: var(--ink-60);
 }
 .cardTitle {
   font-family: var(--serif);

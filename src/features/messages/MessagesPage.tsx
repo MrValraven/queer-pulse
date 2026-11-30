@@ -107,7 +107,7 @@ export function MessagesPage() {
   useHideBottomTabBarInThread(isMobile, view);
   useKeepThreadDocumentAtTop(isMobile && view === "thread");
   // See useMobileThreadHistoryEntry's own doc.
-  useMobileThreadHistoryEntry(isMobile, view, setView);
+  useMobileThreadHistoryEntry(isMobile, view, setView, activeId);
 
   return (
     <AppShell fullHeight chromeless>

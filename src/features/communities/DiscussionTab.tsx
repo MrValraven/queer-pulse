@@ -21,7 +21,6 @@ import { usePostImageAttach } from "./usePostImageAttach";
 import { CommunityThread } from "./CommunityThread";
 import { CommunityFrozenComposerNotice } from "./CommunityFrozenComposerNotice";
 import { CommunityPostComposer } from "./CommunityPostComposer";
-import detail from "./CommunityDetailPage.module.css";
 import styles from "./CommunityHubTabs.module.css";
 
 type Chip = "All" | "Pinned" | "Newest";
@@ -125,26 +124,47 @@ export function DiscussionTab({
 
   return (
     <div>
-      <div
-        className={styles.searchRow}
-        style={{ display: "flex", alignItems: "center", gap: 8 }}
-      >
-        <div style={{ flex: 1 }}>
-          <SearchInput
-            ariaLabel={t("communities:detail.discussion.searchAria")}
-            placeholder={t("communities:detail.discussion.searchPlaceholder")}
-            value={searchTerm}
-            onChange={setSearchTerm}
-          />
-        </div>
+      <div className={styles.discussionToolbar}>
+        <SearchInput
+          className={styles.discussionSearch}
+          ariaLabel={t("communities:detail.discussion.searchAria")}
+          placeholder={t("communities:detail.discussion.searchPlaceholder")}
+          value={searchTerm}
+          onChange={setSearchTerm}
+        />
+        <FilterChips
+          className={styles.discussionChips}
+          label={t("communities:detail.discussion.filterAria")}
+          options={chipOptions}
+          value={chip}
+          onChange={(value) => setChip(value as Chip)}
+        />
       </div>
-      <FilterChips
-        className={styles.chips}
-        label={t("communities:detail.discussion.filterAria")}
-        options={chipOptions}
-        value={chip}
-        onChange={(value) => setChip(value as Chip)}
-      />
+
+      {/* Starting a discussion is the first thing a member sees, above the
+          threads it will join. */}
+      {isMember &&
+        (frozen ? (
+          <div className={styles.discussionComposerSlot}>
+            <CommunityFrozenComposerNotice />
+          </div>
+        ) : (
+          <CommunityPostComposer
+            viewer={viewer}
+            avatarSize={30}
+            className={styles.discussionComposer}
+            textareaClassName={styles.discussionComposerField}
+            actionsClassName={styles.discussionComposerActions}
+            placeholder={t("communities:detail.forum.newPostPlaceholder")}
+            value={newPost}
+            onChange={setNewPost}
+            onSubmit={post}
+            submitLabel={t("communities:detail.forum.postCta")}
+            submitVariant="primary"
+            isSubmitDisabled={newPost.trim().length === 0}
+            attach={imageAttach}
+          />
+        ))}
 
       {shown.length === 0 && paging.isError ? (
         // A failed post read must not read as "no discussions yet" (DES-22).
@@ -195,29 +215,6 @@ export function DiscussionTab({
           loadingLabel={t("communities:common.loading")}
         />
       )}
-
-      {isMember &&
-        (frozen ? (
-          <div style={{ marginTop: 16 }}>
-            <CommunityFrozenComposerNotice />
-          </div>
-        ) : (
-          <CommunityPostComposer
-            style={{ marginTop: 16 }}
-            viewer={viewer}
-            avatarSize={30}
-            className={detail.newPost}
-            textareaClassName={detail.npTa}
-            placeholder={t("communities:detail.forum.newPostPlaceholder")}
-            value={newPost}
-            onChange={setNewPost}
-            onSubmit={post}
-            submitLabel={t("communities:detail.forum.postCta")}
-            submitVariant="ghost"
-            submitStyle={{ fontSize: 13 }}
-            attach={imageAttach}
-          />
-        ))}
     </div>
   );
 }

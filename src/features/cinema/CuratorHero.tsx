@@ -40,31 +40,41 @@ export function CuratorHero({ curator }: { curator: CuratorProfile }) {
             {curator.namePre}
             <em>{curator.nameEm}</em>
           </h1>
-          <div className={styles.pron}>{curator.pronouns}</div>
-          <div className={styles.identity}>
-            {curator.identity.map((id) => (
-              <span key={id}>{id}</span>
-            ))}
-          </div>
+          {curator.pronouns && (
+            <div className={styles.pron}>{curator.pronouns}</div>
+          )}
+          {curator.identity && curator.identity.length > 0 && (
+            <div className={styles.identity}>
+              {curator.identity.map((id) => (
+                <span key={id}>{id}</span>
+              ))}
+            </div>
+          )}
           <p className={styles.bio}>{curator.bio}</p>
-          <div className={styles.pull}>
-            <p>{curator.pull}</p>
-          </div>
-          <div className={styles.stats}>
-            {curator.stats.map((s) => (
-              <div key={s.k} className={styles.stat}>
-                <div className="k">{s.k}</div>
-                <div className="v">{s.v}</div>
-              </div>
-            ))}
-          </div>
-          <div className={styles.links}>
-            {curator.links.map((l) => (
-              <Button key={l.label} variant="ghost-dark" to={l.to}>
-                {l.label}
-              </Button>
-            ))}
-          </div>
+          {curator.pull && (
+            <div className={styles.pull}>
+              <p>{curator.pull}</p>
+            </div>
+          )}
+          {curator.stats && curator.stats.length > 0 && (
+            <div className={styles.stats}>
+              {curator.stats.map((s) => (
+                <div key={s.k} className={styles.stat}>
+                  <div className={styles.k}>{s.k}</div>
+                  <div className={styles.v}>{s.v}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {curator.links.length > 0 && (
+            <div className={styles.links}>
+              {curator.links.map((l) => (
+                <Button key={l.label} variant="ghost-dark" to={l.to}>
+                  {l.label}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

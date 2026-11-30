@@ -676,10 +676,14 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px 20px;
-  border-bottom: 1px solid rgba(var(--line-rgb), 0.07);
   background: var(--paper);
 }
-.tglRow:last-child {
+/* Each toggle sits in its own Collapse, so the divider belongs to that
+   wrapper: the last one standing draws none. */
+.tglItem {
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.07);
+}
+.tglItem:last-child {
   border-bottom: none;
 }
 .tglTitle {

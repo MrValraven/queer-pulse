@@ -152,6 +152,16 @@ describe("studioShareCardStatus", () => {
     ).toBe("unavailable");
   });
 
+  it("names an ambiguous link instead of waiting on it", () => {
+    expect(
+      studioShareCardStatus(
+        GRANTED,
+        loadState({ isLinkAmbiguous: true }),
+        false,
+      ),
+    ).toBe("ambiguous");
+  });
+
   it("is loading while the read is in flight", () => {
     expect(
       studioShareCardStatus(GRANTED, loadState({ isLoading: true }), false),

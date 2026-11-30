@@ -4,6 +4,11 @@ import {
   FUNDING_MUSIC_TAG,
 } from "../forum/funding/funding.data";
 import type { StudioListeningRange } from "./api/studioListening.types";
+import {
+  buildStudioLinkParam,
+  rememberStudioLinkId,
+  type StudioLinkItemKind,
+} from "./studioLinkParam";
 import type {
   StudioFormat,
   StudioGenre,
@@ -11,18 +16,49 @@ import type {
   StudioSearchType,
 } from "./api/studio.types";
 
-// Studio's id-carrying links. The routes keep their existing paths
-// (routeMap.ts) and carry the id as a query parameter.
+// Studio's item links. A playlist, release or track link is readable:
+// `/studio/<playlist|album|track>/<name>-<code>`, the item's name as a slug
+// and the first 8 characters of its id (studioLinkParam.ts). The old
+// `?id=` routes stay mounted and redirect. Other Studio pages still carry
+// their id as a query parameter.
 
-export const studioReleasePath = (releaseId: string) =>
-  `${routes.studioAlbum}?id=${encodeURIComponent(releaseId)}`;
-export const studioTrackPath = (trackId: string) =>
-  `${routes.studioTrack}?id=${encodeURIComponent(trackId)}`;
+/** The route segment every readable item route names its param by. */
+export const STUDIO_LINK_ROUTE_PARAM = "linkParam";
+export const STUDIO_PLAYLIST_ROUTE = `${routes.studioPlaylist}/:${STUDIO_LINK_ROUTE_PARAM}`;
+export const STUDIO_RELEASE_ROUTE = `${routes.studioAlbum}/:${STUDIO_LINK_ROUTE_PARAM}`;
+export const STUDIO_TRACK_ROUTE = `${routes.studioTrack}/:${STUDIO_LINK_ROUTE_PARAM}`;
+
+const STUDIO_ITEM_ROUTE_BY_KIND: Readonly<Record<StudioLinkItemKind, string>> =
+  {
+    playlist: routes.studioPlaylist,
+    release: routes.studioAlbum,
+    track: routes.studioTrack,
+  };
+
+/** Builds the readable link and remembers which id its param points at, so
+ *  the page it opens reads the id without resolving the param. */
+export function studioItemPath(
+  kind: StudioLinkItemKind,
+  id: string,
+  name: string | null,
+): string {
+  const linkParam = buildStudioLinkParam(id, name);
+  rememberStudioLinkId(kind, linkParam, id);
+  return `${STUDIO_ITEM_ROUTE_BY_KIND[kind]}/${encodeURIComponent(linkParam)}`;
+}
+
+export const studioPlaylistPath = (
+  playlistId: string,
+  playlistName: string | null,
+) => studioItemPath("playlist", playlistId, playlistName);
+export const studioReleasePath = (
+  releaseId: string,
+  releaseTitle: string | null,
+) => studioItemPath("release", releaseId, releaseTitle);
+export const studioTrackPath = (trackId: string, trackTitle: string | null) =>
+  studioItemPath("track", trackId, trackTitle);
 export const studioArtistPath = (subprofileId: string) =>
   `${routes.studioArtist}?id=${encodeURIComponent(subprofileId)}`;
-/** The playlist page lives on the old collection route (Studio v2). */
-export const studioPlaylistPath = (playlistId: string) =>
-  `${routes.studioCollection}?id=${encodeURIComponent(playlistId)}`;
 
 export function studioSearchPath(
   query: string,

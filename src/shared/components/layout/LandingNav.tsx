@@ -1,7 +1,7 @@
 import { useCallback, useRef, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { FiMoon, FiSun } from "react-icons/fi";
-import { Button } from "../ui";
+import { JoinCta } from "../../../features/auth/JoinCta";
 import { routes } from "../../../app/routeMap";
 import { useScrolled } from "../../hooks/useScrolled";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -140,11 +140,7 @@ export function LandingNav() {
         <Link to={routes.signIn} className={navStyles.signIn}>
           {t("nav:signIn")}
         </Link>
-        {!isNarrowPhone && (
-          <Button to={routes.requestInvite} size={isMobile ? "sm" : "md"}>
-            {t("nav:requestInvite")}
-          </Button>
-        )}
+        {!isNarrowPhone && <JoinCta size={isMobile ? "sm" : "md"} />}
       </div>
     </nav>
   );

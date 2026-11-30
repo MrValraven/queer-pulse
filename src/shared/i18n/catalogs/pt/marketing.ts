@@ -311,7 +311,6 @@ export const marketing: Catalog = {
   "about.outro.title": "Vem ver <em>com os teus próprios olhos.</em>",
   "about.outro.sub":
     "A melhor forma de perceber a QueerPulse é fazer parte dela.",
-  "about.outro.cta": "Pedir um convite",
   "about.outro.memberTitle": "Ainda bem que <em>estás cá.</em>",
   "about.outro.memberSub":
     "Vê o que as pessoas da comunidade estão a partilhar, a planear e a conversar agora mesmo.",
@@ -806,7 +805,7 @@ export const marketing: Catalog = {
   "help.category.technical.head": "<em>Técnico</em>",
   "help.qa.invite.q": "Como recebo um convite?",
   "help.qa.invite.a":
-    "Alguém que já está na QueerPulse <strong>dá-te um voto de confiança</strong> e envia um convite, ou podes <strong>pedir um convite</strong> e associamos-te a alguém da comunidade.",
+    "Alguém que já está na QueerPulse <strong>dá-te um voto de confiança</strong> e envia um convite, ou podes <strong>pedir para entrar</strong> e associamos-te a alguém da comunidade.",
   "help.qa.afterAccept.q": "O que acontece depois de aceitar um convite?",
   "help.qa.afterAccept.a":
     "Configuras o teu perfil e a tua conta fica ativa de imediato: sem período de espera.",
@@ -1011,7 +1010,7 @@ export const marketing: Catalog = {
     "Entra na conversa, vai aos eventos e torna-te uma cara que as pessoas gostam de ver.",
   "communitiesAbout.outro.title": "A tua gente já está aqui.",
   "communitiesAbout.outro.sub":
-    "Pede um convite e mostramos-te as comunidades onde te vais sentir em casa.",
+    "Pede para entrar e mostramos-te as comunidades onde te vais sentir em casa.",
   "communitiesAbout.outro.subSignedIn":
     "Explora-as e junta-te àquelas onde te sentes em casa.",
   "communitiesAbout.outro.viewCommunitiesCta": "Ver comunidades",
@@ -3548,7 +3547,30 @@ export const marketing: Catalog = {
     "{count} alterações de infraestrutura",
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-11-30.headline":
-    "Os clubes de leitura ganham casa própria, e os menus do Studio juntam a partilha num só sítio.",
+    "Os clubes de leitura ganham casa própria, e os eventos aceitam confirmações noutro site.",
+  "changelog.entries.ask-to-join.title": "Pedir para entrar ficou mais claro",
+  "changelog.entries.ask-to-join.body":
+    "Cada botão de convite diz agora o que abre, e o pedido começa por saber se conheces um membro.",
+  "changelog.entries.cinema-for-invited-members.title":
+    "O Cinema abre para membros convidados",
+  "changelog.entries.cinema-for-invited-members.body":
+    "Vê filmes queer gratuitamente com acesso ao Cinema, pede acesso na página do Cinema e envia o teu filme à nossa equipa através de Submeter.",
+  "changelog.entries.member-photo-reposition.title":
+    "Reposiciona a tua foto nos cartões de membro",
+  "changelog.entries.member-photo-reposition.body":
+    "Arrasta e aproxima a tua foto na pré-visualização do cartão, e os membros veem-na assim enquadrada.",
+  "changelog.entries.poem-reader-contents.title":
+    "Os poemas abrem ao lado da coleção inteira",
+  "changelog.entries.poem-reader-contents.body":
+    "O leitor mostra todos os poemas ao lado do que estás a ler, com tamanho do texto e botões de copiar numa barra discreta.",
+  "changelog.entries.studio-readable-links.title":
+    "Os links do Studio dizem o que abrem",
+  "changelog.entries.studio-readable-links.body":
+    "Os links de playlists, álbuns e faixas trazem agora o nome e um código curto, e os links antigos continuam a abrir.",
+  "changelog.entries.external-rsvp-links.title":
+    "Os eventos aceitam confirmações noutro site",
+  "changelog.entries.external-rsvp-links.body":
+    "Quem organiza junta um link do Shotgun ou Eventbrite, e quem vem pode marcar presença aqui na mesma.",
   "changelog.releases.2026-11-29.headline":
     "Stories do Instagram para eventos e música do Studio, e instalar a app mostra o progresso.",
   "changelog.releases.2026-11-24.headline":
@@ -3936,6 +3958,34 @@ export const marketing: Catalog = {
     "Cria uma comunidade no telemóvel em três passos",
   "changelog.entries.quick-start-community.body":
     "Dás-lhe um nome, dizes para quem é e abres, e uma lista na página mostra o que juntar a seguir.",
+  "changelog.entries.own-profile-preview-inert.title":
+    "Ver o teu perfil como visitante já não te contacta a ti",
+  "changelog.entries.own-profile-preview-inert.body":
+    "Os botões de Disponível para e do quadro de trocas ficam inativos, e nenhum pedido chega à tua conta.",
+  "changelog.entries.studio-persona-owner-names.title":
+    "Artistas do Studio com o nome da área mostram quem são",
+  "changelog.entries.studio-persona-owner-names.body":
+    "Uma persona ainda chamada Poet ou Musician aparece agora com o nome de quem a liga, ao lado da área.",
+  "changelog.entries.chat-event-link-cards.title":
+    "Os links de eventos no chat mostram o evento",
+  "changelog.entries.chat-event-link-cards.body":
+    "Um evento partilhado mostra a capa, a data e o local, e um evento que não podes abrir avisa-te disso.",
+  "changelog.entries.chat-back-keeps-conversation.title":
+    "Voltar atrás no telemóvel leva-te de volta à conversa",
+  "changelog.entries.chat-back-keeps-conversation.body":
+    "Abre um evento a partir de uma conversa, volta atrás e ficas nessa mesma conversa.",
+  "changelog.entries.sign-in-loader-vouch-tree.title":
+    "Entrar agora faz crescer a tua árvore de recomendações",
+  "changelog.entries.sign-in-loader-vouch-tree.body":
+    "As caras ramificam-se a partir de ti como no nosso filme de lançamento e um ramo acende-se quando o feed está pronto.",
+  "changelog.entries.community-discussion-tidier.title":
+    "As discussões das comunidades estão mais fáceis de ler e responder",
+  "changelog.entries.community-discussion-tidier.body":
+    "Começa uma discussão no topo do separador, vê quando cada resposta foi publicada e responde à vontade no telemóvel.",
+  "changelog.entries.members-tab-cards-fit-any-screen.title":
+    "Os cartões no separador Membros alinham em qualquer ecrã",
+  "changelog.entries.members-tab-cards-fit-any-screen.body":
+    "Os botões ficam todos em baixo, os distintivos partilham uma linha e no telemóvel vês uma lista arrumada.",
   "changelog.entries.studio-share-submenu.title":
     "Os menus do Studio juntam todas as formas de partilhar em Partilhar",
   "changelog.entries.studio-share-submenu.body":
@@ -10887,7 +10937,6 @@ export const marketing: Catalog = {
     "Perfis de quem faz o trabalho",
   "volunteerExplainer.pillars.changemakers.body":
     "Lê como começou quem faz a mudança em Lisboa e propõe alguém cujo trabalho merece estar lá.",
-  "volunteerExplainer.requestInviteCta": "Pedir um convite",
   "volunteerExplainer.signInCta": "Já faço parte",
 
   // ── Detalhe do Parceiro — chrome da página. O conteúdo sobre/trabalho
@@ -12070,7 +12119,6 @@ export const marketing: Catalog = {
   "arriving.firstStep.allCta": "Ver todos os eventos",
   "arriving.firstStep.locked":
     "O calendário de eventos vive dentro da QueerPulse. Quem faz parte vê o que há esta semana e diz que vai.",
-  "arriving.firstStep.lockedCta": "Pedir um convite",
 
   // ── Comunidades. Comunidades reais, da mesma fonte que a grelha de
   //    descoberta lê, cada uma a ligar à sua própria página.
@@ -12084,12 +12132,10 @@ export const marketing: Catalog = {
     "Neste momento não há nada aberto a quem acabou de chegar. Mesmo assim, vale a pena ver a lista completa.",
   "arriving.commQuick.locked":
     "As comunidades vivem dentro da QueerPulse, para que as pessoas da comunidade falem umas com as outras sem plateia.",
-  "arriving.commQuick.lockedCta": "Pedir um convite",
 
   "arriving.outro.title": "Vamos conhecer <em>a comunidade?</em>",
   "arriving.outro.sub":
-    "Pede um convite para a QueerPulse e ganha acesso à rede completa: pessoas, eventos, o quadro, e tudo o resto nesta página.",
-  "arriving.outro.cta": "Pedir um convite",
+    "Pede para entrar na QueerPulse e ganha acesso à rede completa: pessoas, eventos, o quadro, e tudo o resto nesta página.",
   "arriving.outro.memberSub":
     "Encontra um evento perto de ti e conhece pessoas ao vivo enquanto te instalas em Lisboa.",
   "arriving.outro.memberCta": "Explorar eventos",

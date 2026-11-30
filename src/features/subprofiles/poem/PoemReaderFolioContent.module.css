@@ -1,0 +1,98 @@
+/* The poem as a book page: everything starts on the verse column's left
+   edge, from the title down to the colophon. */
+.content {
+  text-align: start;
+}
+.head {
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-title);
+  font-weight: 320;
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-heading);
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+/* Subtitle and date on one italic line under the title. */
+.meta {
+  margin: 0.6rem 0 0;
+  font-family: var(--serif);
+  font-size: var(--text-body-lg);
+  font-style: italic;
+  color: var(--ink-60);
+}
+.byline {
+  margin: 0.35rem 0 0;
+  font-family: var(--serif);
+  font-size: var(--text-body-lg);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--ink-60);
+}
+/* Translation tabs on the column's left edge, in the UI face, wrapping when
+   there are several languages. */
+.content .versions {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  margin: 0 0 clamp(1.5rem, 3vw, 2rem);
+  font-family: var(--sans);
+}
+/* The verse at the reader's chosen size. The shared verse block centres
+   itself by default; here it keeps to the left edge like the rest of the
+   page. */
+.verse {
+  font-family: var(--serif);
+  font-size: calc(clamp(1.1rem, 1.7vw, 1.3rem) * var(--poem-scale, 1));
+  animation: verseIn var(--dur-base) var(--ease);
+}
+.verse > div {
+  margin-inline: 0;
+}
+.colophon {
+  margin-top: var(--section-y-48);
+  font-family: var(--serif);
+}
+.collaborators {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-body);
+  font-style: italic;
+  color: var(--ink-60);
+}
+/* The rights notice centres itself by default; the page keeps it left. */
+.colophon > div {
+  align-items: flex-start;
+  text-align: start;
+}
+
+/* Wide screens with the contents rail: its heading already names the poet. */
+@media (min-width: 900px) {
+  .bylineBesideRail {
+    display: none;
+  }
+}
+/* Below the rail's width each tab is a full 44px target. */
+@media (max-width: 899.98px) {
+  .content .versions > button {
+    min-height: 44px;
+  }
+}
+
+@keyframes verseIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verse {
+    animation: none;
+  }
+}

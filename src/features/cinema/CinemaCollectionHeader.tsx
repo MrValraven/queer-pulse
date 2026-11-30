@@ -7,6 +7,12 @@ import styles from "./CinemaCollectionPage.module.css";
 import { routes } from "../../app/routeMap";
 import { curatorSlugForName } from "./cinemaCurator.data";
 
+/** Demo lookup: the curator page for a known name, otherwise no link. */
+function curatorLinkForName(name: string): string | null {
+  const slug = curatorSlugForName(name);
+  return slug ? `${routes.cinemaCurator}/${slug}` : null;
+}
+
 /** Plum collection header: breadcrumb, live tag, serif title, stats, curators. */
 export function CinemaCollectionHeader({ data }: { data: CollectionDetail }) {
   const { t } = useTranslation();
@@ -56,11 +62,12 @@ export function CinemaCollectionHeader({ data }: { data: CollectionDetail }) {
                 <div>
                   <div className={styles.curName}>
                     {(() => {
-                      const slug = curatorSlugForName(c.name);
-                      return slug ? (
-                        <Link to={`${routes.cinemaCurator}/${slug}`}>
-                          {c.name}
-                        </Link>
+                      const curatorHref =
+                        c.href === undefined
+                          ? curatorLinkForName(c.name)
+                          : c.href;
+                      return curatorHref ? (
+                        <Link to={curatorHref}>{c.name}</Link>
                       ) : (
                         c.name
                       );

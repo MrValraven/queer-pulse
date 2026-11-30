@@ -41,6 +41,13 @@ function renderAt(path: string, options: Parameters<typeof studioRoutes>[0]) {
 }
 
 const live = { demoMode: false, isStudioAccessPending: false };
+const demo = {
+  demoMode: true,
+  hasStudioAccess: true,
+  isStudioAccessPending: false,
+};
+const RELEASE_ID = "1f9e04ab-0000-4000-8000-000000000001";
+const PLAYLIST_ID = "052f33ca-0000-4000-8000-000000000001";
 
 describe("studioRoutes", () => {
   it("keeps the demo showcase pages in demo mode", () => {
@@ -53,13 +60,19 @@ describe("studioRoutes", () => {
   });
 
   it("shows the landing to a live member without a grant", () => {
-    renderAt("/studio/album?id=r1", { ...live, hasStudioAccess: false });
+    renderAt(`/studio/album?id=${RELEASE_ID}`, {
+      ...live,
+      hasStudioAccess: false,
+    });
     expect(screen.getByText("StudioLandingPage")).toBeInTheDocument();
   });
 
   it("shows the access error with the landing kept out when the access read failed", () => {
     access.isReadFailed = true;
-    renderAt("/studio/album?id=r1", { ...live, hasStudioAccess: false });
+    renderAt(`/studio/album?id=${RELEASE_ID}`, {
+      ...live,
+      hasStudioAccess: false,
+    });
     expect(screen.getByText("StudioAccessErrorPage")).toBeInTheDocument();
     expect(screen.queryByText("StudioLandingPage")).not.toBeInTheDocument();
   });
@@ -79,7 +92,10 @@ describe("studioRoutes", () => {
   });
 
   it("opens the v1 pages for a granted member", () => {
-    renderAt("/studio/album?id=r1", { ...live, hasStudioAccess: true });
+    renderAt(`/studio/album?id=${RELEASE_ID}`, {
+      ...live,
+      hasStudioAccess: true,
+    });
     expect(screen.getByText("StudioAlbumPage")).toBeInTheDocument();
   });
 
@@ -95,7 +111,7 @@ describe("studioRoutes", () => {
 
   it.each([
     ["/studio/library", "StudioLibraryPage"],
-    ["/studio/collection?id=p1", "StudioCollectionPage"],
+    [`/studio/collection?id=${PLAYLIST_ID}`, "StudioCollectionPage"],
     ["/studio/dashboard", "StudioDashboardPage"],
     ["/studio/calls", "StudioOpenCallsPage"],
     ["/studio/solidarity-fund", "StudioSolidarityFundPage"],
@@ -130,11 +146,6 @@ describe("studioRoutes", () => {
   });
 
   it("opens the preview and the editor in the demo too", () => {
-    const demo = {
-      demoMode: true,
-      hasStudioAccess: true,
-      isStudioAccessPending: false,
-    };
     const preview = renderAt(`/studio/preview/${"a".repeat(64)}`, demo);
     expect(screen.getByText("StudioPreviewPage")).toBeInTheDocument();
     preview.unmount();
@@ -227,11 +238,6 @@ describe("studioRoutes", () => {
   });
 
   it("serves both pages in demo mode", () => {
-    const demo = {
-      demoMode: true,
-      hasStudioAccess: true,
-      isStudioAccessPending: false,
-    };
     const scene = renderAt("/studio/scene?slug=mouraria-fado", demo);
     expect(screen.getByText("StudioScenePage")).toBeInTheDocument();
     scene.unmount();
@@ -295,5 +301,33 @@ describe("studioRoutes, Your profile", () => {
   it("keeps Your profile behind the grant", () => {
     renderAt("/studio/me", { ...live, hasStudioAccess: false });
     expect(screen.queryByText("StudioMePage")).toBeNull();
+  });
+});
+
+// Readable item links (`/studio/<playlist|album|track>/<name>-<code>`) mount
+// the same pages as the old `?id=` routes, which stay mounted.
+describe("studioRoutes, readable item links", () => {
+  const readableRoutes = [
+    ["/studio/playlist/late-night-052f33ca", "StudioCollectionPage"],
+    ["/studio/album/dyke-bar-standards-1f9e04ab", "StudioAlbumPage"],
+    ["/studio/track/silver-hour-7c2d90e1", "StudioTrackPage"],
+  ];
+
+  it.each(readableRoutes)("opens %s in the demo", (path, page) => {
+    renderAt(path, demo);
+    expect(screen.getByText(page)).toBeInTheDocument();
+  });
+
+  it.each(readableRoutes)("opens %s for a granted member", (path, page) => {
+    renderAt(path, { ...live, hasStudioAccess: true });
+    expect(screen.getByText(page)).toBeInTheDocument();
+  });
+
+  it("keeps the old collection link mounting the collection page", () => {
+    renderAt(`/studio/collection?id=${PLAYLIST_ID}`, {
+      ...live,
+      hasStudioAccess: true,
+    });
+    expect(screen.getByText("StudioCollectionPage")).toBeInTheDocument();
   });
 });

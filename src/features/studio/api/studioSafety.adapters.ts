@@ -93,13 +93,16 @@ export function toMyClaimView(dto: StudioMyClaimDTO): StudioMyClaimView {
     track: {
       id: dto.track.id,
       title: dto.track.title,
-      href: dto.track.id === null ? null : studioTrackPath(dto.track.id),
+      href:
+        dto.track.id === null
+          ? null
+          : studioTrackPath(dto.track.id, dto.track.title),
       releaseId: dto.track.release.id,
       releaseTitle: dto.track.release.title,
       releaseHref:
         dto.track.release.id === null
           ? null
-          : studioReleasePath(dto.track.release.id),
+          : studioReleasePath(dto.track.release.id, dto.track.release.title),
       artistName: dto.track.artistName,
       artistHref:
         dto.track.artist === null
@@ -138,7 +141,7 @@ export function toAdminClaimView(
       title: dto.track.title,
       position: dto.track.position,
       isWithheld: dto.track.isWithheld,
-      href: studioTrackPath(dto.track.id),
+      href: studioTrackPath(dto.track.id, dto.track.title),
     },
     release: toReviewReleaseView(dto.release),
   };
@@ -178,7 +181,7 @@ export function toAdminTrackView(
     artistContentWarnings: contentWarningsOf(dto.artistContentWarnings),
     staffContentWarnings: contentWarningsOf(dto.staffContentWarnings),
     isWithheld: dto.isWithheld,
-    href: studioTrackPath(dto.id),
+    href: studioTrackPath(dto.id, dto.title),
     release: toReviewReleaseView(dto.release),
   };
 }

@@ -5,7 +5,7 @@ import { useMessageLinkCard } from "../api/useMessageLinkCard";
 import type { Conversation } from "../data";
 import { MessageLinkCard } from "../MessageLinkCard";
 import { firstLinkUrl, renderWithLinks } from "../linkify";
-import { resolveChatPlaceLink } from "../chatPlaceLink";
+import { resolveChatEventLink, resolveChatPlaceLink } from "../chatPlaceLink";
 import { useWallpaper } from "../wallpaper";
 import { LazyStudioShareCard } from "../../studio/share/LazyStudioShareCard";
 import {
@@ -41,6 +41,9 @@ export interface ShareToChatPreviewProps {
  * around it, and the note (if any) sits in its own small caption bubble
  * directly under it, styled like `.attachmentCaptionSent`; every other link
  * keeps today's single plum bubble with the OG card and note together.
+ * A settled QueerPulse event link mirrors `EventShareBubble` the same way:
+ * the event card (or the neutral card for an event the member can't open)
+ * on its own, with the note under it.
  * A Studio track, release or playlist link shows the live Studio card the
  * same way, with the note under it and the URL hidden, as `StudioShareBubble`
  * renders it once sent.
@@ -82,6 +85,15 @@ export function ShareToChatPreview({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [previewUrl, linkCard.placeSlug, linkCard.place],
   );
+  // A settled event link (its card, or the neutral card) takes the same
+  // card-first layout, through the same helper `TextBubble` uses, so the
+  // preview shows the event card exactly as the sent `EventShareBubble` will.
+  const eventLink = resolveChatEventLink(
+    previewUrl,
+    linkCard,
+    t("messages:linkPreview.eventUnavailableTitle"),
+  );
+  const cardLink = placeLink ?? eventLink;
   const trimmedBody = body.trim();
   const isLinkOnlyMessage =
     !!previewUrl &&
@@ -144,13 +156,13 @@ export function ShareToChatPreview({
               {t("messages:share.previewTime")}
             </span>
           </>
-        ) : placeLink ? (
+        ) : cardLink ? (
           <>
             <div className={styles.placeGroup}>
-              <MessageLinkCard url={placeLink.url} state={linkCard} isSent />
+              <MessageLinkCard url={cardLink.url} state={linkCard} isSent />
               {shouldRenderText && (
                 <div className={styles.placeCaption}>
-                  {renderWithLinks(body, placeLink)}
+                  {renderWithLinks(body, cardLink)}
                 </div>
               )}
             </div>

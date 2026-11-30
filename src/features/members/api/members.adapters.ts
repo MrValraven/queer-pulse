@@ -239,6 +239,7 @@ export function cardDtoToMemberCard(dto: MemberCardDTO): MemberCard {
     firstName: dto.firstName,
     lastName: dto.lastName,
     avatarUrl: dto.avatarUrl ?? null,
+    photoFraming: dto.avatarUrl ? (dto.photoFraming ?? null) : null,
     tags: (dto.tags ?? []).map((label) => ({ label })),
     openTo: toOpenToEntries(dto.openTo).flatMap((entry) =>
       entry.kind === "preset" ? [entry.id] : [],

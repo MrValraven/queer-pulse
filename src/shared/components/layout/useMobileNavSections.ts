@@ -7,6 +7,7 @@ import {
 import { useIsLinkVisible } from "../../../app/authGate";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useStudioAccess } from "../../../features/studio/api/useStudioAccess";
+import { useCinemaAccess } from "../../../features/cinema/api/useCinemaAccess";
 
 export interface VisibleMobileNavTile extends MobileNavTile {
   /** Cinema and Studio still carry the "being built" marker for most members. */
@@ -30,13 +31,19 @@ export function useMobileNavSections(): VisibleMobileNavSection[] {
   const isLinkVisible = useIsLinkVisible();
   const { demoMode } = useDemoMode();
   const { hasAccess: hasStudioAccess } = useStudioAccess();
+  const { hasAccess: hasCinemaAccess } = useCinemaAccess();
   return MOBILE_NAV_SECTIONS.map((section) => ({
     ...section,
     tiles: section.tiles
       .filter((tile) => isLinkVisible(tile.href))
       .map((tile) => ({
         ...tile,
-        isBeingBuilt: isBeingBuiltLink(tile.href, demoMode, hasStudioAccess),
+        isBeingBuilt: isBeingBuiltLink(
+          tile.href,
+          demoMode,
+          hasStudioAccess,
+          hasCinemaAccess,
+        ),
       })),
   })).filter((section) => section.tiles.length > 0);
 }

@@ -1,4 +1,5 @@
 import { memberProfiles } from "./data/memberProfiles";
+import type { PhotoFraming } from "../../shared/contracts/contracts";
 import { compareActivityBands, type ActivityBand } from "./activityBand";
 import { demoBandForSlug } from "./activityBand.data";
 import { OPEN_TO_PRESETS, openToPresetIds, type OpenToId } from "./openTo.data";
@@ -47,6 +48,9 @@ export interface MemberCard {
   firstName?: string;
   lastName?: string;
   avatarUrl?: string | null;
+  /** Saved focal point and zoom for the tall portrait of `avatarUrl`. Present
+   *  only beside a photo the viewer may see. */
+  photoFraming?: PhotoFraming | null;
   tags: { label: string; match?: boolean }[];
   // ---- structured fields the filters / sort run against ----
   openTo: OpenToId[];

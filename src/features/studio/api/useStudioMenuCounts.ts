@@ -46,7 +46,7 @@ export function useStudioCounterWindows(): StudioCounterWindows {
       )[0];
       return {
         count: openClaims.length,
-        href: oldestClaim ? studioTrackPath(oldestClaim.trackId) : null,
+        href: oldestClaim ? studioTrackPath(oldestClaim.trackId, null) : null,
       };
     },
   });

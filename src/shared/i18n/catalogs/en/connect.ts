@@ -176,6 +176,7 @@ export const connect: Catalog = {
     "That didn't go through. Check your connection and try again.",
   "form.rateLimitError":
     "You're reaching out to a lot of people right now. Give it a minute, then try again.",
+  "form.selfRequestError": "You can't send a connection request to yourself.",
   "form.dailyLimitError":
     "You've reached out to a lot of new people today. You can send more requests tomorrow.",
   "form.pendingLimitError":

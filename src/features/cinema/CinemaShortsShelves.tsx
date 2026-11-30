@@ -5,31 +5,35 @@ import {
   FadeIn,
   ImageSlot,
   SectionHead,
+  type AvatarTint,
 } from "../../shared/components/ui";
+import type { ImageSlotTint } from "../../shared/components/ui/ImageSlot";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import {
-  continueWatching,
-  getShort,
-  makers,
-  programmes,
-  type ShortsShelf,
-} from "./cinemaShorts.data";
+import { programmes, type ShortsShelf } from "./cinemaShorts.data";
 import { SplitTitle, PosterSlot } from "./CinemaAtoms";
 import styles from "./CinemaShortsPage.module.css";
 
+export interface ContinueView {
+  key: string;
+  to: string;
+  tint: ImageSlotTint;
+  image?: string;
+  title: { pre: string; em?: string; post?: string };
+  percent: number;
+  leftLabel: string;
+}
+
 /** Pick-up-where-you-left-off rail. Hidden when nothing is in progress. */
-export function ContinueWatching() {
+export function ContinueWatching({
+  items,
+  linkTo,
+}: {
+  items: ContinueView[];
+  linkTo: string;
+}) {
   const { t } = useTranslation();
-  const items = continueWatching
-    .map((c) => ({ film: getShort(c.id), pct: c.pct }))
-    .filter(
-      (
-        c,
-      ): c is { film: NonNullable<ReturnType<typeof getShort>>; pct: number } =>
-        Boolean(c.film),
-    );
   if (items.length === 0) return null;
 
   return (
@@ -43,45 +47,33 @@ export function ContinueWatching() {
           />
         }
         subtitle={t("cinema:shorts.shelf.continueWatching.sub")}
-        linkTo={routes.cinemaWatch}
+        linkTo={linkTo}
         linkLabel={t("cinema:shorts.shelf.continueWatching.cta")}
       />
       <div className={styles.rail}>
-        {items.map(({ film, pct }) => {
-          const left = Math.round(film.runtime * (1 - pct / 100));
-          return (
-            <Link
-              key={film.id}
-              to={routes.cinemaWatch}
-              className={styles.cwCard}
-            >
-              <div className={styles.cwPoster}>
-                <PosterSlot tint={film.tint} radius={12} />
-                <div className={styles.cwPlay}>
-                  <span>
-                    <FiPlay aria-hidden />
-                  </span>
-                </div>
-                <div className={styles.cwBar}>
-                  <i style={{ width: `${pct}%` }} />
-                </div>
+        {items.map((item) => (
+          <Link key={item.key} to={item.to} className={styles.cwCard}>
+            <div className={styles.cwPoster}>
+              <PosterSlot tint={item.tint} src={item.image} radius={12} />
+              <div className={styles.cwPlay}>
+                <span>
+                  <FiPlay aria-hidden />
+                </span>
               </div>
-              <div className={styles.cwTitle}>
-                <SplitTitle
-                  pre={film.titlePre}
-                  em={film.titleEm}
-                  post={film.titlePost}
-                />
+              <div className={styles.cwBar}>
+                <i style={{ width: `${item.percent}%` }} />
               </div>
-              <div className={styles.cwLeft}>
-                {t("cinema:shorts.shelf.continueWatching.minutesLeft", {
-                  minutes: left,
-                  maker: film.makerShort,
-                })}
-              </div>
-            </Link>
-          );
-        })}
+            </div>
+            <div className={styles.cwTitle}>
+              <SplitTitle
+                pre={item.title.pre}
+                em={item.title.em}
+                post={item.title.post}
+              />
+            </div>
+            <div className={styles.cwLeft}>{item.leftLabel}</div>
+          </Link>
+        ))}
       </div>
     </div>
   );
@@ -152,9 +144,45 @@ export function Programmes({ shelf }: { shelf: ShortsShelf }) {
   );
 }
 
-/** People-behind-the-films row. */
-export function MeetTheMakers() {
+export interface MakerView {
+  key: string;
+  to: string;
+  initials: string;
+  tint: AvatarTint;
+  avatarUrl?: string;
+  name: string;
+  role: string;
+  stat?: string;
+}
+
+/** One person-behind-the-films tile. */
+export function MakerTile({ maker }: { maker: MakerView }) {
+  return (
+    <Link to={maker.to} className={styles.makerCard}>
+      <Avatar
+        initials={maker.initials}
+        tint={maker.tint}
+        src={maker.avatarUrl}
+        size={60}
+        className={styles.mkAv}
+      />
+      <div className={styles.mkName}>{maker.name}</div>
+      <div className={styles.mkRole}>{maker.role}</div>
+      {maker.stat && <div className={styles.mkStat}>{maker.stat}</div>}
+    </Link>
+  );
+}
+
+/** People-behind-the-films row. Hidden when there are no makers. */
+export function MeetTheMakers({
+  makers,
+  linkTo,
+}: {
+  makers: MakerView[];
+  linkTo: string;
+}) {
   const { t } = useTranslation();
+  if (makers.length === 0) return null;
   return (
     <>
       <SectionHead
@@ -166,26 +194,13 @@ export function MeetTheMakers() {
           />
         }
         subtitle={t("cinema:shorts.shelf.meetMakers.sub")}
-        linkTo={routes.cinemaBrowse}
+        linkTo={linkTo}
         linkLabel={t("cinema:shorts.shelf.meetMakers.cta")}
       />
       <div className={styles.makersRow}>
-        {makers.map((m, i) => (
-          <FadeIn key={m.name} delay={Math.min(i, 7) * 50}>
-            <Link
-              to={`${routes.cinemaFilmmaker}/${m.name.toLowerCase().replace(/\s+/g, "-")}`}
-              className={styles.makerCard}
-            >
-              <Avatar
-                initials={m.initials}
-                tint={m.tint}
-                size={60}
-                className={styles.mkAv}
-              />
-              <div className={styles.mkName}>{m.name}</div>
-              <div className={styles.mkRole}>{m.role}</div>
-              <div className={styles.mkStat}>{m.stat}</div>
-            </Link>
+        {makers.map((maker, index) => (
+          <FadeIn key={maker.key} delay={Math.min(index, 7) * 50}>
+            <MakerTile maker={maker} />
           </FadeIn>
         ))}
       </div>

@@ -52,7 +52,12 @@ export const EDIT_SECTION_FIELDS = {
   ],
   audience: ["communitySlug", "guestCommunities", "visibility", "capacity"],
   care: ["themes", "contentNotes", "houseRules"],
-  rsvp: ["rsvpCutoff", "rsvpQuestions", "customRsvpQuestion"],
+  rsvp: [
+    "rsvpCutoff",
+    "rsvpQuestions",
+    "customRsvpQuestion",
+    "externalRsvpUrl",
+  ],
 } as const satisfies Record<EditSectionKey, readonly DraftField[]>;
 
 type FieldsOfSection<Key extends EditSectionKey> =

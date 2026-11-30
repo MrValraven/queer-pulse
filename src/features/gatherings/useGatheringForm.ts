@@ -49,6 +49,7 @@ import {
   type RsvpQuestionKey,
   type RsvpQuestions,
 } from "./gatheringExtras";
+import { isValidExternalRsvpLink } from "./externalRsvpLink";
 import { isPaidCostKind, isValidPaymentLink } from "./paymentDetails";
 import { scheduleInstants } from "./steps/schedulePair";
 import type { GuestCommunityDraftEntry } from "./api/eventCommunities.api";
@@ -103,6 +104,12 @@ export interface GatheringFormSeed {
    *  none, so a seed built before the fields existed still types. */
   paymentUrl?: string;
   paymentInstructions?: string;
+  /** Where guests RSVP on another site, `""` or absent for none, and
+   *  whether that switch opens on. Absent, the switch follows the link. A
+   *  duplicate opens it on with no link, since the old link is the old
+   *  event's page. */
+  externalRsvpUrl?: string;
+  isExternalRsvp?: boolean;
   /** The source's cutoff. `undefined` (the source carried no field) leaves
    *  the family default applying. `null` is "When it ends", copied as the
    *  host's own answer. */
@@ -172,6 +179,10 @@ export interface GatheringDraftSnapshot {
    *  existed; restores as none. */
   paymentUrl?: string;
   paymentInstructions?: string;
+  /** Where guests RSVP on another site, and whether that switch is on.
+   *  Absent in a draft saved before the fields existed; restores as off. */
+  externalRsvpUrl?: string;
+  isExternalRsvp?: boolean;
   accessibilityAnswers: AccessibilityAnswerMap;
   accessNotes: string;
   themes: GatheringThemeKey[];
@@ -1207,6 +1218,16 @@ function useGatheringAccessState() {
   // A free gathering sends no link, so its leftover text holds nothing.
   const paymentUrlValid =
     !isPaidCostKind(costKind) || isValidPaymentLink(paymentUrl);
+  // RSVPs on another site (Shotgun, Eventbrite). DISPLAY ONLY. Switching it
+  // off clears the link (`ExternalRsvpLinkField`), and while it is on the
+  // capacity and the waitlist fold away and stay off the wire.
+  const [externalRsvpUrl, setExternalRsvpUrl] = useState("");
+  const [isExternalRsvp, setIsExternalRsvp] = useState(false);
+  // Switched on, the Who chapter holds until the link is there and well
+  // formed, since an empty one would publish an event with no RSVP anywhere.
+  const externalRsvpUrlValid =
+    !isExternalRsvp ||
+    (externalRsvpUrl.trim() !== "" && isValidExternalRsvpLink(externalRsvpUrl));
   // The six canonical accessibility questions, three-valued, exactly as a
   // business listing answers them. A checkbox list used to stand here, which
   // could only ever say "yes" or say nothing: "there is a step at the door"
@@ -1236,6 +1257,10 @@ function useGatheringAccessState() {
     setCostKind(seed.costKind);
     setPaymentUrl(seed.paymentUrl ?? "");
     setPaymentInstructions(seed.paymentInstructions ?? "");
+    setExternalRsvpUrl(seed.externalRsvpUrl ?? "");
+    setIsExternalRsvp(
+      seed.isExternalRsvp ?? (seed.externalRsvpUrl ?? "").trim() !== "",
+    );
     setAccessibilityAnswers(
       normalizeAccessibilityAnswers(seed.accessibilityAnswers),
     );
@@ -1255,6 +1280,10 @@ function useGatheringAccessState() {
     setCostKind(isCostKind(snapshot.costKind) ? snapshot.costKind : "free");
     setPaymentUrl(snapshot.paymentUrl ?? "");
     setPaymentInstructions(snapshot.paymentInstructions ?? "");
+    setExternalRsvpUrl(snapshot.externalRsvpUrl ?? "");
+    setIsExternalRsvp(
+      snapshot.isExternalRsvp ?? (snapshot.externalRsvpUrl ?? "").trim() !== "",
+    );
     setAccessibilityAnswers(
       normalizeAccessibilityAnswers(snapshot.accessibilityAnswers),
     );
@@ -1267,6 +1296,8 @@ function useGatheringAccessState() {
     costKind !== "free" ||
     paymentUrl.trim().length > 0 ||
     paymentInstructions.trim().length > 0 ||
+    isExternalRsvp ||
+    externalRsvpUrl.trim().length > 0 ||
     answeredAccessibilityCount > 0;
 
   return {
@@ -1281,6 +1312,11 @@ function useGatheringAccessState() {
     paymentInstructions,
     setPaymentInstructions,
     paymentUrlValid,
+    externalRsvpUrl,
+    setExternalRsvpUrl,
+    isExternalRsvp,
+    setIsExternalRsvp,
+    externalRsvpUrlValid,
     accessibilityAnswers,
     setAccessibilityAnswer,
     answeredAccessibilityCount,
@@ -1336,6 +1372,8 @@ function pickDraftSnapshot(
     costKind: form.costKind,
     paymentUrl: form.paymentUrl,
     paymentInstructions: form.paymentInstructions,
+    externalRsvpUrl: form.externalRsvpUrl,
+    isExternalRsvp: form.isExternalRsvp,
     accessibilityAnswers: form.accessibilityAnswers,
     accessNotes: form.accessNotes,
     themes: form.themes,
@@ -1569,7 +1607,8 @@ export function useGatheringForm(initial: GatheringFormInitial = {}) {
     // `isVenueListingRefused`.
     ...whereState,
     // `lang`, `cost`, `costKind`, `paymentUrl`, `paymentInstructions`,
-    // `accessNotes` and their setters, plus `paymentUrlValid`,
+    // `externalRsvpUrl`, `isExternalRsvp`, `accessNotes` and their setters,
+    // plus `paymentUrlValid`, `externalRsvpUrlValid`,
     // `accessibilityAnswers`, `setAccessibilityAnswer` and
     // `answeredAccessibilityCount`.
     ...accessState,

@@ -65,6 +65,8 @@ interface ManageGatheringTabsProps {
    *  starting state). */
   allowWaitlist?: boolean;
   showAttendeeCount?: boolean;
+  /** Guests RSVP on another site; see `SettingsTab`. */
+  isExternalRsvp?: boolean;
   /** The host's own RSVP question, which labels each attendee's answer in the
    *  Attendees tab. Absent in demo, where a generic label stands in. */
   customRsvpQuestion?: string | null;
@@ -114,6 +116,7 @@ export function ManageGatheringTabs({
   cohosts,
   allowWaitlist,
   showAttendeeCount,
+  isExternalRsvp,
   customRsvpQuestion,
   hostSlug,
   isQuizFormat,
@@ -224,6 +227,7 @@ export function ManageGatheringTabs({
             cohosts={cohosts}
             allowWaitlist={allowWaitlist}
             showAttendeeCount={showAttendeeCount}
+            isExternalRsvp={isExternalRsvp}
             onUpdateSettings={onUpdateSettings}
           />
         )}

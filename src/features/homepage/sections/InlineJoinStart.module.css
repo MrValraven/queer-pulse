@@ -1,0 +1,76 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  width: 100%;
+  max-width: 520px;
+  text-align: left;
+}
+/* The outro centres its heading and body, so the label and next-step line
+   follow. The hero keeps the left alignment above. */
+.formCentered {
+  text-align: center;
+}
+.label {
+  font-size: var(--text-13);
+  /* Explicit, so Hero.module.css can align the ghost button to the field row
+     (one label line plus the gap above the field). */
+  line-height: 1.4;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.78;
+}
+.row {
+  display: flex;
+  gap: var(--gap-xs);
+  align-items: stretch;
+}
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: var(--text-16);
+  color: var(--ink);
+  background: var(--paper);
+  /* 0.6 of the line colour clears WCAG 1.4.11 (3:1) against the hero ground in
+     both themes: about 3.9:1 on light cream, about 6.7:1 on dark. The old 0.16
+     read 1.4:1. */
+  border: 1.5px solid rgba(var(--line-rgb), 0.6);
+  border-radius: var(--radius-pill);
+  padding: 13px 22px;
+  outline: none;
+  transition:
+    border-color 0.22s,
+    box-shadow 0.22s,
+    background 0.22s;
+}
+.input::placeholder {
+  color: var(--ink-40);
+}
+.input:focus-visible {
+  border-color: var(--line-strong);
+  background: var(--paper);
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.submit {
+  flex: 0 0 auto;
+}
+.nextStep {
+  margin: 0;
+  font-size: var(--text-13);
+  color: inherit;
+  opacity: 0.72;
+  text-wrap: balance;
+}
+
+/* Phones: the field and the button stack, each full width. */
+@media (--sm) {
+  .row {
+    flex-direction: column;
+  }
+  .submit {
+    width: 100%;
+  }
+}

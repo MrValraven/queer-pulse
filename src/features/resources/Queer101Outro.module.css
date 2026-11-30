@@ -1,0 +1,6 @@
+/* The join button carries a next-step line, so its wrapper is taller than the
+   explore button. Keep the explore button at its own height instead of
+   stretching to match. */
+.explore {
+  align-self: flex-start;
+}

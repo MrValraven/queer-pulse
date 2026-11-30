@@ -5,6 +5,8 @@ export interface CollectionCurator {
   initials: string;
   name: string;
   role: string;
+  /** undefined: look the curator up by name (demo); null: plain name, no link. */
+  href?: string | null;
 }
 
 export interface CollectionStat {
@@ -33,13 +35,17 @@ export interface CollectionFilm {
   why: ReactNode;
   who: string;
   tags: string[];
-  /** Access price label, e.g. "Free", "Sustainer", "Rent · €3". */
-  price: string;
+  /** Access price label, e.g. "Free", "Sustainer", "Rent · €3". Live omits it. */
+  price?: string;
   free?: boolean;
   /** Primary vs ghost watch button. */
   primary?: boolean;
   /** Optional secondary action (usually a rent option). */
   secondary?: string;
+  /** Primary button target; defaults to the demo film route. */
+  watchTo?: string;
+  /** When set, a ghost film-page button to this path replaces `secondary`. */
+  filmTo?: string;
 }
 
 export interface RelatedCollection {

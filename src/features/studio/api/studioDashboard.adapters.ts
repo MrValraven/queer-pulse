@@ -226,7 +226,7 @@ export function toNextReleaseView(
     title: dto.title,
     publishAt,
     reminders: toCountView(dto.reminders),
-    href: studioReleasePath(dto.releaseId),
+    href: studioReleasePath(dto.releaseId, dto.title),
   };
 }
 
@@ -275,7 +275,7 @@ export function toPlacementView(dto: StudioPlacementDTO): StudioPlacementView {
     tracks: shownTracks.map((track) => ({
       id: track.id,
       title: track.title,
-      href: studioTrackPath(track.id),
+      href: studioTrackPath(track.id, track.title),
     })),
     hiddenTrackCount: Math.max(
       0,

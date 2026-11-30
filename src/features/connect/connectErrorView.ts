@@ -58,6 +58,8 @@ const MESSAGE = {
   alreadyConnected: "You are already connected",
   youBlocked: "Unblock this member before sending a request",
   needsIntro: "This member requires an introduction from a mutual connection",
+  /** A request addressed to the requester's own profile (400). */
+  selfRequest: "You cannot connect to yourself",
 } as const;
 
 /**
@@ -124,6 +126,10 @@ export function describeConnectError(error: unknown): ConnectErrorView {
 
   if (error.status === 429) {
     return { mode: "inline", messageKey: "connect:form.rateLimitError" };
+  }
+
+  if (error.status === 400 && error.message === MESSAGE.selfRequest) {
+    return { mode: "inline", messageKey: "connect:form.selfRequestError" };
   }
 
   if (error.status === 404) {

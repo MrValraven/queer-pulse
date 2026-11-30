@@ -100,6 +100,24 @@ export function resolveProfileBase(
 }
 
 /**
+ * The avatar a profile save leaves on the signed-in session, in the form
+ * `/auth/me` uses: the PATCH response's fetchable URL in live mode, the draft's
+ * own value in demo mode (a locally fetchable object URL there, see
+ * `mergeSavedProfile`), and `null` after a removal. `undefined` when the save
+ * did not send a photo (the same check `draftToUpdateDto` makes), so the
+ * session keeps its photo and framing.
+ */
+export function savedOwnAvatarUrl(
+  draft: ProfileDraft,
+  committedPhoto: string | undefined,
+  savedProfile: ProfileDTO | undefined,
+): string | null | undefined {
+  const isPhotoSent = (draft.photo ?? "") !== (committedPhoto ?? "");
+  if (!isPhotoSent) return undefined;
+  return savedProfile?.avatarUrl ?? (draft.photo || null);
+}
+
+/**
  * Fold a just-saved draft (and the PATCH response) onto the committed profile.
  * Pure, so the save flow in `useProfileDraftState` stays readable.
  */

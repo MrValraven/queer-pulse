@@ -107,7 +107,6 @@ export const magazine: Catalog = {
   "signInWall.description":
     "Os ensaios, reportagens, entrevistas e críticas da comunidade estão reservados a quem faz parte dela, para quem escreve saber quem está a ler. Inicia sessão para continuares onde ficaste.",
   "signInWall.signInCta": "Iniciar sessão para ler",
-  "signInWall.requestInviteCta": "Pedir um convite",
 
   // ── ArticlePage ──────────────────────────────────────────────────────────
   "article.notFoundMetaTitle": "Artigo não encontrado: Revista QueerPulse",

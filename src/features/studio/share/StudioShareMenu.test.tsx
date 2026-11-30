@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../../test/TestProviders";
 import type { ShareMenuProps } from "../../messages/share/shareMenu.types";
 import { StudioHeroShare } from "../StudioHeroShare";
+import { studioPlaylistPath } from "../studioPaths";
 
 const mocks = vi.hoisted(() => ({
   rules: { canSendToOthers: true, ownPersonaName: null as string | null },
@@ -18,7 +19,12 @@ vi.mock("../../messages/share/ShareMenu", () => ({
   },
 }));
 
-const TARGET = { kind: "playlist" as const, id: "pl1", startAtSeconds: null };
+const TARGET = {
+  kind: "playlist" as const,
+  id: "pl1",
+  startAtSeconds: null,
+  name: "Kitchen tapes",
+};
 
 beforeEach(() => {
   mocks.rules = { canSendToOthers: true, ownPersonaName: null };
@@ -42,7 +48,7 @@ describe("StudioHeroShare", () => {
   it("shares the canonical Studio path as a studio kind", () => {
     renderMenu();
     expect(mocks.lastProps?.content).toEqual({
-      path: "/studio/collection?id=pl1",
+      path: studioPlaylistPath("pl1", "Kitchen tapes"),
       title: "Kitchen tapes",
       kind: "studio",
       text: "Kitchen tapes",

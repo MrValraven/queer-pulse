@@ -57,7 +57,8 @@ export function VouchProvider({ children }: { children: ReactNode }) {
   );
   const [openSlug, setOpenSlug] = useState<string | null>(null);
 
-  const { refresh } = useAuth();
+  const { refresh, user } = useAuth();
+  const ownSlug = user?.profile.slug;
 
   // The vouch / unvouch optimistic lifecycle (optimistic setVouched → API →
   // rollback on error → invalidate + refresh on settle) lives in React Query.
@@ -73,7 +74,15 @@ export function VouchProvider({ children }: { children: ReactNode }) {
   // per-call options here.
   const { removeVouch } = useVouchMutations({ setVouched, refresh });
 
-  const openVouch = useCallback((slug: string) => setOpenSlug(slug), []);
+  // Vouching for yourself is refused at the shared entry point, so no surface
+  // can open the vouch modal aimed at your own profile.
+  const openVouch = useCallback(
+    (slug: string) => {
+      if (slug === ownSlug) return;
+      setOpenSlug(slug);
+    },
+    [ownSlug],
+  );
   const close = useCallback(() => setOpenSlug(null), []);
   const handleLoadFailure = useCallback(() => {
     vouchMemberModal.retryAfterFailure();

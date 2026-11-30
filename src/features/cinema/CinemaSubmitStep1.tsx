@@ -12,7 +12,7 @@ import { FbHead, FieldLabel, RadioGrid } from "./CinemaSubmitParts";
 import { ContentNotesBuilder, PosterUpload } from "./CinemaSubmitWidgets";
 import styles from "./CinemaSubmitPage.module.css";
 
-/** Step 1 — basic information, shown on the film's public page. Split into
+/** Step 1: basic information, shown on the film's public page. Split into
  * two sub-components (per the repo's <200-line-per-component convention):
  * the identifying-details fields, then the longer creative-copy fields. */
 export function CinemaSubmitStep1({ form }: { form: SubmitForm }) {
@@ -124,7 +124,7 @@ function Step1FilmDetails({ form }: { form: SubmitForm }) {
  * screener link. */
 function Step1CreativeFields({ form }: { form: SubmitForm }) {
   const { t } = useTranslation();
-  const { draft, set, toggle } = form;
+  const { draft, set, toggle, setNote, addNote, removeNote } = form;
   const identities = new Set(draft.identities);
   return (
     <>
@@ -187,7 +187,12 @@ function Step1CreativeFields({ form }: { form: SubmitForm }) {
           </FieldLabel>
         }
       >
-        <ContentNotesBuilder form={form} />
+        <ContentNotesBuilder
+          notes={draft.notes}
+          onChange={setNote}
+          onAdd={addNote}
+          onRemove={removeNote}
+        />
       </FormField>
 
       <FormField

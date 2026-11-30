@@ -1,18 +1,16 @@
 import { useState } from "react";
-import { Button } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { GatheringDetail } from "./data";
 import { useAttendees } from "./api/useAttendees";
 import type { GatheringRsvpState } from "./useGatheringRsvp";
 import { GatheringRsvpDetailsModal } from "./GatheringRsvpDetailsModal";
+import { ExternalRsvpButton } from "./ExternalRsvpButton";
+import { externalRsvpLinkHost } from "./externalRsvpLink";
+import { GatheringRsvpOpenPanel } from "./GatheringRsvpOpenPanel";
 import { GatheringHostingPanel } from "./GatheringHostingPanel";
-import {
-  RsvpClosedPanel,
-  RsvpClosesNote,
-  RsvpConfirmedPanel,
-} from "./GatheringRsvpPanels";
-import { rsvpClosedText, rsvpClosesText } from "./rsvpCutoff";
+import { RsvpClosedPanel, RsvpConfirmedPanel } from "./GatheringRsvpPanels";
+import { rsvpClosedText } from "./rsvpCutoff";
 import styles from "./GatheringPage.module.css";
 
 /** The contact affordance returned by `useMemberContact` (connect vs. message). */
@@ -22,8 +20,8 @@ type ContactAction = (
 ) => void;
 
 /**
- * The in-event RSVP control — RSVP is an action *inside* the gathering, not a
- * standalone page. It reflects the viewer's own `myRsvpStatus` from the event
+ * The in-event RSVP control: RSVP is an action *inside* the event page, with
+ * no page of its own. It reflects the viewer's own `myRsvpStatus` from the event
  * DTO so a reload still shows "you're going".
  *
  * States:
@@ -31,7 +29,7 @@ type ContactAction = (
  *   Both are server-enforced (each answers an RSVP with a 400), so a live
  *   button here would be a button that lies (PRD-181, PRD-183).
  * - No active RSVP → the flavored RSVP CTA (`gathering.ctaKey`, e.g. "Reserve
- *   a seat"), or "Join the waitlist" when full, plus "Maybe" — the API and My
+ *   a seat"), or "Join the waitlist" when full, plus "Maybe". The API and My
  *   Events both supported "maybe" while this surface offered only a seat, so a
  *   member browsing could not mark interest without committing one (PRD-188).
  * - Going / waitlisted / maybe → a plum-panel confirmed state with the live
@@ -43,6 +41,13 @@ type ContactAction = (
  *   still on. The host is going by definition and the server refuses their
  *   maybe or cancel, so RSVP, Maybe and the cutoff note have nothing to offer
  *   them. A cancelled or finished gathering keeps the closed panel above.
+ *
+ * With an external RSVP link (`externalRsvpUrl`, guests RSVP on Shotgun or
+ * similar) the open state leads with the link and a ghost "Mark me going".
+ * Past the cutoff the closed panel says only marking yourself going here
+ * closed, and carries the link as its first action. A going member finds a
+ * "Find your RSVP on {host}" note in the plum panel; a maybe gets the link and
+ * "Mark me going" there. A cancelled or finished event shows no link.
  *
  * The RSVP state machine itself lives in `useGatheringRsvp`, shared with the
  * page hero so the two affordances can never disagree.
@@ -58,11 +63,14 @@ export function GatheringRsvpControl({
   connected: boolean;
   isViewerHost: boolean;
   contact: ContactAction;
-  /** Shared with the hero's RSVP button — see `GatheringDetailBody`. */
+  /** Shared with the hero's RSVP button. See `GatheringDetailBody`. */
   rsvp: GatheringRsvpState;
 }) {
   const { t } = useTranslation();
   const fmt = useFormat();
+  // Set when guests RSVP on another site. Display only: QueerPulse never
+  // learns who RSVP'd there.
+  const externalRsvpUrl = gathering.externalRsvpUrl || null;
   const [isDetailsOpen, setDetailsOpen] = useState(false);
 
   // The host's "Show attendee count" toggle (ENG-140). With it off, the server
@@ -106,6 +114,7 @@ export function GatheringRsvpControl({
         capacity={gathering.capacity}
         goingCount={goingCount}
         isCountVisible={isCountVisible}
+        externalRsvpUrl={externalRsvpUrl}
       />
     );
   }
@@ -120,6 +129,7 @@ export function GatheringRsvpControl({
           isCountVisible={isCountVisible}
           isPending={rsvp.isPending}
           canSwitchToGoing={!rsvp.isRsvpClosed}
+          externalRsvpUrl={externalRsvpUrl}
           messageLabel={messageLabel}
           onGoing={rsvp.goOrWaitlist}
           onCancel={rsvp.cancelRsvp}
@@ -146,7 +156,10 @@ export function GatheringRsvpControl({
   }
 
   // Past the host's cutoff, with no standing to keep: the same closed panel a
-  // cancelled or finished gathering shows, saying when RSVPs closed.
+  // cancelled or finished gathering shows, saying when RSVPs closed. With an
+  // external RSVP link only marking yourself going here closed: the panel
+  // says so in a short title, gives the hero banner's words as its note and
+  // carries the link.
   if (rsvp.isRsvpClosed) {
     return (
       <RsvpClosedPanel
@@ -157,6 +170,26 @@ export function GatheringRsvpControl({
             ? rsvpClosedText(rsvp.rsvpClosesAt, fmt, t, gathering.timezone)
             : undefined
         }
+        titleOverride={
+          externalRsvpUrl
+            ? t("gatherings:rsvpControl.markGoingClosedTitle")
+            : undefined
+        }
+        noteOverride={
+          externalRsvpUrl
+            ? t("gatherings:gathering.rsvpClosedBannerExternal", {
+                host: externalRsvpLinkHost(externalRsvpUrl) ?? externalRsvpUrl,
+              })
+            : undefined
+        }
+        leadingAction={
+          externalRsvpUrl ? (
+            <ExternalRsvpButton
+              url={externalRsvpUrl}
+              className={styles.fullBtn}
+            />
+          ) : undefined
+        }
         messageLabel={messageLabel}
         onMessageHost={messageHost}
       />
@@ -164,44 +197,12 @@ export function GatheringRsvpControl({
   }
 
   return (
-    <div className={styles.rsvpPanel}>
-      {rsvp.rsvpClosesAt && (
-        <RsvpClosesNote
-          text={rsvpClosesText(rsvp.rsvpClosesAt, fmt, t, gathering.timezone)}
-        />
-      )}
-      <Button
-        className={styles.fullBtn}
-        disabled={rsvp.isPending}
-        onClick={rsvp.goOrWaitlist}
-      >
-        {rsvp.isPending
-          ? t("gatherings:rsvpControl.pendingCta")
-          : gathering.isFull
-            ? t("gatherings:rsvpControl.waitlistCta")
-            : t(gathering.ctaKey)}
-      </Button>
-      {/* "Maybe" is not offered on a full gathering: there is no seat to be
-          undecided about, and the honest next step there is the waitlist. */}
-      {!gathering.isFull && (
-        <Button
-          variant="ghost"
-          className={styles.fullBtn}
-          disabled={rsvp.isPending}
-          onClick={rsvp.markMaybe}
-        >
-          {t("gatherings:rsvpControl.maybeCta")}
-        </Button>
-      )}
-      {messageHost && (
-        <Button
-          variant="ghost"
-          className={styles.fullBtn}
-          onClick={messageHost}
-        >
-          {messageLabel}
-        </Button>
-      )}
-    </div>
+    <GatheringRsvpOpenPanel
+      gathering={gathering}
+      rsvp={rsvp}
+      externalRsvpUrl={externalRsvpUrl}
+      messageLabel={messageLabel}
+      onMessageHost={messageHost}
+    />
   );
 }

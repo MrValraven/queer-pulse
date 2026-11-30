@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../test/TestProviders";
 import { AgeAttestation } from "./AgeAttestation";
 import { RequestInviteForm } from "./RequestInviteForm";
+import type { RequestInviteDraft } from "./useRequestInviteDraft";
 
 /**
  * 18+ age attestation (audit item #14).
@@ -107,12 +108,33 @@ async function readTheGuidelines() {
   );
 }
 
+/** Every answer before the guidelines step, so the form opens on step 3 with
+ *  only the agreement and the 18+ box left. */
+const STEP_THREE_DRAFT: RequestInviteDraft = {
+  path: "guest",
+  step: 3,
+  first: "Alex",
+  city: "",
+  email: "alex@example.com",
+  heardFrom: "A friend",
+  socialProfile: "",
+  mutual: "",
+  why: "I want to find community.",
+};
+
 /** `first` is an owned-by-parent prop, so a tiny stateful harness stands in for
  *  RequestInvitePage. */
 function RequestInviteHarness() {
-  const [first, setFirst] = useState("");
+  const [first, setFirst] = useState(STEP_THREE_DRAFT.first);
   return (
-    <RequestInviteForm first={first} setFirst={setFirst} onSent={() => {}} />
+    <RequestInviteForm
+      first={first}
+      setFirst={setFirst}
+      path="guest"
+      initialDraft={STEP_THREE_DRAFT}
+      onBackToChooser={() => {}}
+      onSent={() => {}}
+    />
   );
 }
 
@@ -124,6 +146,7 @@ describe("RequestInviteForm age gate", () => {
   });
   afterEach(() => {
     window.IntersectionObserver = RealIntersectionObserver;
+    window.sessionStorage.clear();
   });
 
   it("keeps submit gated until the 18+ box is ticked, even with every other field filled", async () => {
@@ -140,18 +163,11 @@ describe("RequestInviteForm age gate", () => {
     // submit can answer with errors, and aria-disabled reflects the gate.
     expect(submit).toHaveAttribute("aria-disabled", "true");
 
-    const first = container.querySelector<HTMLInputElement>("#ri-first")!;
-    const email = container.querySelector<HTMLInputElement>("#ri-email")!;
-    const why = container.querySelector<HTMLTextAreaElement>("#ri-why")!;
-    const heardFrom =
-      container.querySelector<HTMLInputElement>("#ri-heard-from")!;
+    // The name, email, "heard from" and "why" answers arrive through the
+    // step 3 draft, so the form opens on the guidelines step.
     const agree = container.querySelector<HTMLInputElement>("#ri-agree")!;
     const age = container.querySelector<HTMLInputElement>("#ri-age")!;
 
-    fireEvent.change(first, { target: { value: "Alex" } });
-    fireEvent.change(email, { target: { value: "alex@example.com" } });
-    fireEvent.change(why, { target: { value: "I want to find community." } });
-    fireEvent.change(heardFrom, { target: { value: "A friend" } });
     // Consent is not clickable: reading the guidelines to the end is what
     // ticks it. (A direct click is `preventDefault`ed in the browser; jsdom
     // leaves the DOM property toggled because the controlled value never

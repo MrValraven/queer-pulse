@@ -33,7 +33,7 @@ export function MagazineSignInWall({ className }: MagazineSignInWallProps) {
       description={t("magazine:signInWall.description")}
       action={{ label: t("magazine:signInWall.signInCta"), to: signInHref }}
       secondaryAction={{
-        label: t("magazine:signInWall.requestInviteCta"),
+        label: t("common:joinCta.label"),
         to: routes.requestInvite,
       }}
     />

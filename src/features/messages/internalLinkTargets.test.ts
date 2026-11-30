@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  internalGatheringParam,
   internalPlaceSlug,
   isOwnStudioUrl,
   studioKindInQuoteSnippet,
@@ -100,6 +101,88 @@ describe("internalPlaceSlug", () => {
   });
 });
 
+describe("internalGatheringParam", () => {
+  it("reads the raw param from a queerpulse.com event link", () => {
+    expect(
+      internalGatheringParam(
+        "https://queerpulse.com/gatherings/supper-club-12-ab1c2",
+      ),
+    ).toBe("supper-club-12-ab1c2");
+  });
+
+  it("reads the param from www.queerpulse.com and the serving host", () => {
+    expect(
+      internalGatheringParam(
+        "https://www.queerpulse.com/gatherings/pride-brunch",
+      ),
+    ).toBe("pride-brunch");
+    expect(
+      internalGatheringParam(
+        `${window.location.origin}/gatherings/pride-brunch`,
+      ),
+    ).toBe("pride-brunch");
+  });
+
+  it("tolerates a trailing slash, query string and hash", () => {
+    expect(
+      internalGatheringParam("https://queerpulse.com/gatherings/pride-brunch/"),
+    ).toBe("pride-brunch");
+    expect(
+      internalGatheringParam(
+        "https://queerpulse.com/gatherings/pride-brunch?ref=share#guests",
+      ),
+    ).toBe("pride-brunch");
+  });
+
+  it("decodes a percent-encoded param", () => {
+    expect(
+      internalGatheringParam(
+        "https://queerpulse.com/gatherings/caf%C3%A9-noite",
+      ),
+    ).toBe("café-noite");
+  });
+
+  it("returns null for a link to a different site", () => {
+    expect(
+      internalGatheringParam("https://example.com/gatherings/pride-brunch"),
+    ).toBeNull();
+  });
+
+  it("returns null for the bare events list", () => {
+    expect(
+      internalGatheringParam("https://queerpulse.com/gatherings"),
+    ).toBeNull();
+    expect(
+      internalGatheringParam("https://queerpulse.com/gatherings/"),
+    ).toBeNull();
+  });
+
+  it("returns null for a deeper event route", () => {
+    for (const path of ["recap", "manage", "quizshow/screen"]) {
+      expect(
+        internalGatheringParam(
+          `https://queerpulse.com/gatherings/pride-brunch/${path}`,
+        ),
+      ).toBeNull();
+    }
+  });
+
+  it("returns null for an encoded slash, another page and a malformed URL", () => {
+    expect(
+      internalGatheringParam("https://queerpulse.com/gatherings/a%2Fb"),
+    ).toBeNull();
+    expect(
+      internalGatheringParam("https://queerpulse.com/communities"),
+    ).toBeNull();
+    expect(
+      internalGatheringParam(
+        "https://queerpulse.com/local/directory/luz-bakery",
+      ),
+    ).toBeNull();
+    expect(internalGatheringParam("not a url")).toBeNull();
+  });
+});
+
 describe("isOwnStudioUrl", () => {
   it("is true for every Studio path on this deployment", () => {
     for (const url of [
@@ -148,6 +231,17 @@ describe("studioKindInQuoteSnippet", () => {
       ),
     ).toBe("playlist");
     expect(studioKindInQuoteSnippet("olha /studio/album?id=9a8b")).toBe(
+      "release",
+    );
+  });
+
+  it("names the kind when the server cut a readable link short", () => {
+    expect(
+      studioKindInQuoteSnippet(
+        "listen https://queerpulse.com/studio/playlist/late-ni",
+      ),
+    ).toBe("playlist");
+    expect(studioKindInQuoteSnippet("x /studio/album/dyke-bar-sta")).toBe(
       "release",
     );
   });

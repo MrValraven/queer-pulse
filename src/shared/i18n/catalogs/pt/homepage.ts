@@ -24,11 +24,12 @@ export const homepage: Catalog = {
   "hero.title": "Uma rede queer, <em>com raízes em Lisboa.</em>",
   "hero.sub":
     "Um lugar para descobrires o que se passa na comunidade queer de Lisboa e encontrares as pessoas, comunidades, eventos e oportunidades que dão forma à vida queer na cidade.",
-  "hero.requestInviteCta": "Pedir um convite",
   "hero.memberFeedCta": "Ir para o teu feed",
   "hero.exploreMembersCta": "Explorar pessoas",
   "hero.note":
     "Todas as semanas entram pessoas novas, sempre com um voto de confiança.",
+  "hero.noteWithCount":
+    "Este mês entraram {count} pessoas, cada uma com um voto de confiança.",
 
   // ── Manifesto ("about") ──────────────────────────────────────────────────
   "manifesto.label": "O nosso manifesto",
@@ -131,7 +132,6 @@ export const homepage: Catalog = {
 
   "painPoints.modal.soonNote":
     "Esta ainda está a ser construída. Os membros são os primeiros a recebê-la, e são eles a dizer o que deve fazer.",
-  "painPoints.modal.requestInviteCta": "Pedir um convite",
   "painPoints.modal.signInCta": "Já sou membro",
   "painPoints.soon": "Em breve",
   "painPoints.us": "QueerPulse",
@@ -463,7 +463,6 @@ export const homepage: Catalog = {
     "Os votos de confiança mantêm o espaço seguro",
   "membersExplainer.pillars.safe.body":
     "Manter o diretório só para a comunidade é como quem cá está consegue ser plenamente quem é.",
-  "membersExplainer.requestInviteCta": "Pedir um convite",
   "membersExplainer.signInCta": "Já faço parte",
   "discovery.featuredMembersAria": "Pessoas em destaque",
   "discovery.featureMemberAria": "Mostrar {name}",
@@ -604,7 +603,6 @@ export const homepage: Catalog = {
     "Um quadro aberto é copiado para sites de anúncios e vasculhado por quem faz burlas com depósitos, por isso os quartos e os perfis de colegas de casa pedem-te que sejas membro primeiro. O nosso guia claro para detetar uma burla e conhecer os teus direitos enquanto inquilino em Portugal está atrás da mesma porta.",
   "housingExplainer.note":
     "As cooperativas de habitação, onde pessoas da comunidade organizam casa em conjunto, estão atrás da mesma porta.",
-  "housingExplainer.requestInviteCta": "Pedir um convite",
   "housingExplainer.signInCta": "Já faço parte",
   "housing.tabRoom": "O quarto",
   "housing.tabLandlord": "O senhorio",
@@ -743,7 +741,6 @@ export const homepage: Catalog = {
     "Define um perfil alternativo como só para a comunidade e quem estiver de fora encontra um aviso onde estaria a página. Isso aguenta-se porque toda a gente no diretório entrou com voto de confiança.",
   "personasExplainer.note":
     "As recomendações e quem te segue ficam num único perfil alternativo, por isso o que um lado de ti constrói fica com esse lado.",
-  "personasExplainer.requestInviteCta": "Pedir um convite",
   "personasExplainer.signInCta": "Já faço parte",
   "subprofiles.proofEverywhereNote":
     "Um único perfil tende a tornar-se na versão de ti mais fácil de explicar. O resto fica de fora.",
@@ -846,6 +843,5 @@ export const homepage: Catalog = {
   "outro.sub":
     "A QueerPulse é uma comunidade onde cada pessoa entra pela mão de outra, construída sobre confiança, curiosidade e a crença de que ligações genuínas podem mudar vidas e cidades.",
   "outro.memberSub": "Ainda bem que voltaste. O teu feed está à tua espera.",
-  "outro.cta": "Pedir um convite",
   "outro.memberCta": "Ir para o teu feed",
 };

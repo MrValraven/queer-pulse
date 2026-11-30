@@ -37,7 +37,7 @@ export const auth: Catalog = {
     "A QueerPulse é para maiores de 18 anos. Volta ao teu link de convite e confirma que tens 18 anos ou mais para entrares.",
   "signIn.notice.inviteInvalid.title": "Esse convite não é válido",
   "signIn.notice.inviteInvalid.body":
-    "Este link de convite expirou ou já foi usado. Pede um novo a quem te convidou, ou pede um convite diretamente.",
+    "Este link de convite expirou ou já foi usado. Pede um novo a quem te convidou, ou pede para entrar diretamente.",
   "signIn.notice.inviteEmailMismatch.title":
     "Este convite era para outro email",
   "signIn.notice.inviteEmailMismatch.body":
@@ -369,7 +369,7 @@ export const auth: Catalog = {
   "inviteCode.alreadyMemberLink": "Já fazes parte? Entrar",
 
   // ── Pedir um convite ──
-  "requestInvite.eyebrow": "Pedir um convite",
+  "requestInvite.eyebrow": "Pedir para entrar",
   "requestInvite.title": "Pede para <em>entrar.</em>",
   "requestInvite.sub":
     "O QueerPulse cresce através de confiança. A forma mais certa de entrar é receberes um voto de confiança de uma pessoa que já cá está, por isso se conheces alguém aqui, pede-lhe. Se não conheces, conta-nos um pouco sobre ti e tratamos do resto.",
@@ -396,18 +396,40 @@ export const auth: Catalog = {
   "requestInvite.field.social.placeholder": "@oteunome ou um link",
   "requestInvite.field.social.helper":
     "Instagram, TikTok, Bluesky ou onde quer que andes online, para ficarmos com uma ideia de quem és. Só a nossa equipa de revisão o vê e ajuda-nos a manter toda a gente segura, e se preferires saltar este passo não faz mal nenhum, ficamos a conhecer-te pelo resto das tuas respostas.",
-  "requestInvite.field.mutual.label":
-    "Email de um membro <optional>(opcional)</optional>",
   "requestInvite.field.mutual.helper":
     "O email de um membro que te possa dar um voto de confiança. É como o encontramos, e a forma mais rápida de entrar.",
   "requestInvite.field.mutual.placeholder": "membro@exemplo.com",
-  "requestInvite.field.mutual.error":
-    "Introduz um email válido, ou deixa em branco.",
   "requestInvite.field.why.label": "Porquê o QueerPulse",
   "requestInvite.field.why.placeholder":
     "O que procuras, e o que te traz aqui. Umas frases sinceras já chegam.",
   "requestInvite.field.why.error":
     "Conta-nos um pouco sobre o que te traz aqui.",
+  "requestInvite.chooser.question": "Conheces alguém no QueerPulse?",
+  "requestInvite.chooser.questionWithName":
+    "Olá {name}, conheces alguém no QueerPulse?",
+  "requestInvite.chooser.yes": "Sim, conheço um membro",
+  "requestInvite.chooser.notYet": "Ainda não",
+  "requestInvite.memberPath.title": "O caminho mais rápido",
+  "requestInvite.memberPath.body":
+    "Pede-lhe que te envie um convite a partir do QueerPulse. Dispensa a nossa análise, por isso podes entrar assim que o abrires.",
+  "requestInvite.memberPath.haveCode": "Tenho um código de convite",
+  "requestInvite.memberPath.askUs": "Ou pede-nos e diz-nos quem é",
+  "requestInvite.memberPath.pausedTitle": "Conheces alguém cá",
+  "requestInvite.memberPath.pausedBody":
+    "Os convites de membros estão em pausa por agora. Podes na mesma pedir-nos e dizer-nos quem é, e a nossa equipa vai ler o teu pedido.",
+  "requestInvite.memberPath.askUsPrimary": "Pedir-nos e dizer quem é",
+  "requestInvite.memberPath.back": "Voltar",
+  "requestInvite.steps.progress": "Passo {current} de {total}",
+  "requestInvite.steps.about": "Sobre ti",
+  "requestInvite.steps.found": "Como nos encontraste",
+  "requestInvite.steps.guidelines": "Diretrizes",
+  "requestInvite.steps.next": "Seguinte",
+  "requestInvite.steps.back": "Voltar",
+  "requestInvite.field.mutualRequired.label": "O email do membro que conheces",
+  "requestInvite.field.mutualRequired.errorMissing":
+    "Indica o email do membro que conheces, para o podermos encontrar.",
+  "requestInvite.field.mutualRequired.errorInvalid":
+    "Esse email não parece estar certo. Importas-te de verificar?",
   "requestInvite.agree":
     "Li as <guidelines>diretrizes da comunidade</guidelines> e estou aqui de boa-fé.",
   "requestInvite.readHint":

@@ -16,6 +16,7 @@ import { formatNotification } from "./formatNotification";
 import { lifecycleSourceHref } from "./notificationKindHrefs";
 import { notificationDtoToView } from "./notifications.adapters";
 import type { NotificationDTO } from "./notifications.api";
+import { studioTrackPath } from "../../studio/studioPaths";
 
 const resolvedCatalogs: Record<Language, Catalog> = {
   en: catalogs.en.notifications,
@@ -121,7 +122,7 @@ describe("Studio claim notice links", () => {
   it("opens the track page for owners and the claims list for the claimant", () => {
     expect(
       lifecycleSourceHref("studio_copyright_claim_accepted", ownerPayload),
-    ).toEqual({ href: "/studio/track?id=track-1" });
+    ).toEqual({ href: studioTrackPath("track-1", "Vela acesa") });
     expect(
       lifecycleSourceHref("studio_copyright_claim_countered", {
         claimId: "claim-1",
@@ -134,7 +135,7 @@ describe("Studio claim notice links", () => {
         recipientRole: "owner",
         outcome: "upheld",
       }),
-    ).toEqual({ href: "/studio/track?id=track-1" });
+    ).toEqual({ href: studioTrackPath("track-1", "Vela acesa") });
     expect(
       lifecycleSourceHref("studio_copyright_claim_decided", {
         claimId: "claim-1",
@@ -158,7 +159,7 @@ describe("Studio claim notice links", () => {
       (key) => key,
       createFormatters("en"),
     );
-    expect(view.sourceHref).toBe("/studio/track?id=track-1");
+    expect(view.sourceHref).toBe(studioTrackPath("track-1", "Vela acesa"));
     expect(view.actor).toBeUndefined();
     expect(view.hasOwnBundleCount).toBe(false);
   });

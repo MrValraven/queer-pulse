@@ -148,7 +148,7 @@ describe("StudioPlayerProvider", () => {
     expect(player.queue.source).toEqual({
       kind: "release",
       label: "Release r1",
-      href: studioReleasePath("r1"),
+      href: studioReleasePath("r1", "Release r1"),
     });
     expect(engine.unlock).toHaveBeenCalled();
     expect(engine.load).toHaveBeenLastCalledWith(

@@ -89,7 +89,8 @@ export interface MegaMenu {
  * decision, the part that makes the signal visible.
  *
  * Studio stops being marked for a member with a Studio access grant (Studio
- * v1, 2026-10-08).
+ * v1, 2026-10-08). Cinema stops being marked for a member with a Cinema grant
+ * (Cinema v1, 2026-11-30).
  */
 const BEING_BUILT_LIVE_PREFIXES: string[] = [routes.cinema, routes.studio];
 
@@ -101,12 +102,14 @@ export function isBeingBuiltLink(
   href: string,
   demoMode: boolean,
   hasStudioAccess = false,
+  hasCinemaAccess = false,
 ): boolean {
   if (demoMode) return false;
   const path = linkToPath(href).split(/[?#]/)[0] || "/";
   if (!path.startsWith("/")) return false; // external / mailto / tel
   return BEING_BUILT_LIVE_PREFIXES.some((prefix) => {
     if (prefix === routes.studio && hasStudioAccess) return false;
+    if (prefix === routes.cinema && hasCinemaAccess) return false;
     return path === prefix || path.startsWith(`${prefix}/`);
   });
 }
@@ -128,8 +131,10 @@ function markBeingBuilt(
   link: MegaLink,
   demoMode: boolean,
   hasStudioAccess = false,
+  hasCinemaAccess = false,
 ): MegaLink {
-  if (!isBeingBuiltLink(link.href, demoMode, hasStudioAccess)) return link;
+  if (!isBeingBuiltLink(link.href, demoMode, hasStudioAccess, hasCinemaAccess))
+    return link;
   return { ...link, featured: false, isBeingBuilt: true };
 }
 
@@ -157,6 +162,7 @@ export function filterMenus(
   isVisible: (href: string) => boolean,
   demoMode: boolean,
   hasStudioAccess = false,
+  hasCinemaAccess = false,
 ): MegaMenu[] {
   return menus
     .map((menu) => {
@@ -165,10 +171,17 @@ export function filterMenus(
           ...column,
           links: column.links
             .filter((link) => isVisible(link.href))
-            .map((link) => markBeingBuilt(link, demoMode, hasStudioAccess)),
+            .map((link) =>
+              markBeingBuilt(link, demoMode, hasStudioAccess, hasCinemaAccess),
+            ),
           cta:
             column.cta && isVisible(column.cta.href)
-              ? markBeingBuilt(column.cta, demoMode, hasStudioAccess)
+              ? markBeingBuilt(
+                  column.cta,
+                  demoMode,
+                  hasStudioAccess,
+                  hasCinemaAccess,
+                )
               : undefined,
         }))
         .filter((column) => column.links.length > 0 || column.cta);

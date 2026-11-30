@@ -5,6 +5,7 @@ import { FadeIn, IconButton } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { linkToPath, routes } from "../../app/routeMap";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
+import { cinemaAccessKeys } from "../cinema/api/cinemaAccess.keys";
 import { studioKeys } from "../studio/api/studioQueryKeys";
 import { communityBadgeRowVerbKey } from "./communityBadgeNotifications";
 import { NotificationItemActions } from "./NotificationItemActions";
@@ -80,11 +81,13 @@ export function NotificationItem({
   const queryClient = useQueryClient();
   const isContentRow = leadShape === "rect";
 
-  // The Studio page the grant opens must read the access again, so a stale
-  // "not on the list yet" answer never greets a member who was just let in.
-  function refreshStudioAccess() {
+  // The Studio or Cinema page a grant opens must read the access again, so a
+  // stale "not on the list yet" answer never greets a member who was just let in.
+  function refreshGrantedAccess() {
     if (notification.shouldRefreshStudioAccess)
       void queryClient.invalidateQueries({ queryKey: studioKeys.meAll });
+    if (notification.shouldRefreshCinemaAccess)
+      void queryClient.invalidateQueries({ queryKey: cinemaAccessKeys.meAll });
   }
 
   // Where the whole row navigates on click/keypress. A specific source
@@ -165,7 +168,7 @@ export function NotificationItem({
       // overlay link below instead; clicking or keyboard-activating anything
       // in the row bubbles here and marks it read.
       onClick={() => {
-        refreshStudioAccess();
+        refreshGrantedAccess();
         onMarkRead(notification.id);
       }}
     >
@@ -222,7 +225,7 @@ export function NotificationItem({
             notificationId={notification.id}
             actions={notification.actions}
             onResolve={onResolve}
-            onBeforeNavigate={refreshStudioAccess}
+            onBeforeNavigate={refreshGrantedAccess}
             onMarkRead={onMarkRead}
             senderName={notification.actor?.name}
           />

@@ -18,8 +18,9 @@ describe("CommunitiesLandingPage in Portuguese", () => {
       </TestProviders>,
     );
     expect(
-      (await screen.findAllByRole("link", { name: "Pedir um convite" })).length,
+      (await screen.findAllByRole("link", { name: "Pedir para entrar" }))
+        .length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByText("Request an invite")).toBeNull();
+    expect(screen.queryByText("Ask to join")).toBeNull();
   });
 });

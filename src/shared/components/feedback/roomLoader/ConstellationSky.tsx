@@ -1,14 +1,20 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useId, useMemo, type CSSProperties } from "react";
 import { useMediaQuery } from "../../../hooks";
 import { mediaMax } from "../../../theme/breakpoints";
 import {
-  CONSTELLATION_SWIRL_DEG,
-  CONSTELLATION_WAVE_AT_MS,
+  TREE_MOTION_VARIABLES,
+  TREE_RING_WIDTH,
+  TREE_ROOT_AT_MS,
+  TREE_SPARK_RADIUS,
 } from "./ConstellationLoader.data";
-import { buildConstellation } from "./ConstellationLoader.geometry";
+import {
+  buildVouchTree,
+  type VouchTree,
+  type VouchTreeNode,
+} from "./ConstellationLoader.geometry";
 import styles from "./ConstellationLoader.module.css";
 
-/** Below this width the orbit turns into a tall oval that fits a phone. */
+/** Below this width the tree stands tall so it fits a phone. */
 const NARROW_QUERY = mediaMax("md");
 
 const TONE_CLASS = {
@@ -19,118 +25,158 @@ const TONE_CLASS = {
   rose: styles.toneRose,
 } as const;
 
-/**
- * How many waves of hairlines have started: 0 until the loader is shown, then
- * one more at each CONSTELLATION_WAVE_AT_MS mark. The drawing keeps this clock
- * of its own so the finished web rests on screen before the exit.
- */
-function useWaveClock(isRunning: boolean) {
-  const [wave, setWave] = useState(0);
-  useEffect(() => {
-    if (!isRunning) return;
-    const timers = CONSTELLATION_WAVE_AT_MS.map((startMs, waveIndex) =>
-      window.setTimeout(() => setWave(waveIndex + 1), startMs),
-    );
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [isRunning]);
-  return wave;
-}
-
 interface ConstellationSkyProps {
+  /** The clock starts here: the tree grows and the camera settles. */
   hasEntered: boolean;
+  /** Every step is done: one branch lights up and the rest dims. */
+  isDone: boolean;
+  /** The lines retract and the unlit discs shrink away. */
+  isExiting: boolean;
 }
 
 /**
- * The drawing itself: the crowd flies in and settles round you, and each wave
- * draws one ring of hairlines outwards from the centre.
+ * The drawing itself: the vouch tree from the marketing film. You pop in at
+ * the centre and beat, the tree grows out of you generation by generation
+ * with a spark running down each line, the camera eases back, and once every
+ * step is done one friend's branch lights up.
  */
-export function ConstellationSky({ hasEntered }: ConstellationSkyProps) {
+export function ConstellationSky({
+  hasEntered,
+  isDone,
+  isExiting,
+}: ConstellationSkyProps) {
   const isNarrow = useMediaQuery(NARROW_QUERY);
-  const wave = useWaveClock(hasEntered);
-  const scene = useMemo(
-    () => buildConstellation(isNarrow ? "narrow" : "wide"),
+  const tree = useMemo(
+    () => buildVouchTree(isNarrow ? "narrow" : "wide"),
     [isNarrow],
   );
+  const idPrefix = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const discClipId = `${idPrefix}-disc`;
+  const glowId = `${idPrefix}-glow`;
+  const stateClasses = [
+    hasEntered ? styles.isGrowing : "",
+    isDone ? styles.isLit : "",
+    isExiting ? styles.isLeaving : "",
+  ].join(" ");
 
   return (
     <svg
-      className={`${styles.sky} ${isNarrow ? styles.skyNarrow : styles.skyWide}`}
-      viewBox={scene.viewBox}
+      className={`${styles.sky} ${isNarrow ? styles.skyNarrow : styles.skyWide} ${stateClasses}`}
+      viewBox={tree.viewBox}
+      style={TREE_MOTION_VARIABLES as CSSProperties}
       aria-hidden
       focusable="false"
     >
       <defs>
-        <radialGradient id="constellationYouGlow">
-          <stop offset="0%" className={styles.glowStopCore} />
-          <stop offset="100%" className={styles.glowStopEdge} />
+        <clipPath id={discClipId} clipPathUnits="objectBoundingBox">
+          <circle cx={0.5} cy={0.5} r={0.5} />
+        </clipPath>
+        <radialGradient id={glowId}>
+          <stop offset={0} className={styles.glowStopCore} />
+          <stop offset={tree.glowCoreStop} className={styles.glowStopCore} />
+          <stop offset={1} className={styles.glowStopEdge} />
         </radialGradient>
       </defs>
 
-      <g className={styles.lines}>
-        {scene.lines.map((line) => (
-          <path
-            key={line.key}
-            d={line.path}
-            pathLength={1}
-            className={`${styles.line} ${line.isToYou ? styles.lineToYou : TONE_CLASS[line.tone]} ${wave >= line.wave ? styles.isDrawn : ""}`}
-            style={{ "--line-delay": `${line.delayMs}ms` } as CSSProperties}
-          />
-        ))}
-      </g>
-
-      {scene.people.map((person) => (
-        <g
-          key={person.key}
-          className={`${styles.drift} ${hasEntered ? styles.isSettled : ""}`}
-          style={
-            {
-              "--drift-x": `${person.driftX.toFixed(0)}px`,
-              "--drift-y": `${person.driftY.toFixed(0)}px`,
-              "--drift-delay": `${person.driftDelayMs}ms`,
-              "--swirl": `${CONSTELLATION_SWIRL_DEG}deg`,
-            } as CSSProperties
-          }
-        >
-          <g className={styles.swirl}>
-            <g
-              className={`${styles.person} ${TONE_CLASS[person.tone]} ${wave >= person.wave ? styles.isLinked : ""}`}
+      <g className={styles.camera}>
+        <g>
+          {tree.nodes.map((node) => (
+            <path
+              key={`${node.key}-line`}
+              d={`M${node.parentX} ${node.parentY}L${node.x} ${node.y}`}
+              pathLength={1}
+              className={`${styles.line} ${node.isHighlighted ? styles.lineHighlight : ""}`}
               style={
-                { "--link-delay": `${person.linkDelayMs}ms` } as CSSProperties
+                { "--draw-delay": `${node.drawDelayMs}ms` } as CSSProperties
               }
-            >
-              {person.isRing ? null : (
-                <circle
-                  className={styles.aura}
-                  cx={person.x}
-                  cy={person.y}
-                  r={person.size * 2.6}
-                />
-              )}
-              <circle
-                className={styles.halo}
-                cx={person.x}
-                cy={person.y}
-                r={person.size + 3}
-              />
-              <circle
-                className={person.isRing ? styles.ringDot : styles.dot}
-                cx={person.x}
-                cy={person.y}
-                r={person.size}
-              />
-            </g>
-          </g>
+            />
+          ))}
         </g>
-      ))}
-
-      <g className={`${styles.you} ${hasEntered ? styles.isSettled : ""}`}>
-        <circle className={styles.youGlow} r={62} />
-        {hasEntered ? (
-          <circle key={`ripple-${wave}`} className={styles.ripple} r={12} />
-        ) : null}
-        <circle className={styles.youRing} r={18} />
-        <circle className={styles.youCore} r={10.5} />
+        <g>
+          {tree.nodes.map((node) => (
+            <TreeSpark key={`${node.key}-spark`} node={node} />
+          ))}
+        </g>
+        {tree.nodes.map((node) => (
+          <TreePerson key={node.key} node={node} discClipId={discClipId} />
+        ))}
+        <TreeRoot tree={tree} glowId={glowId} />
       </g>
     </svg>
+  );
+}
+
+/** The coral spark that runs from the parent to the child while the line draws. */
+function TreeSpark({ node }: { node: VouchTreeNode }) {
+  return (
+    <circle
+      className={styles.spark}
+      r={TREE_SPARK_RADIUS}
+      style={
+        {
+          "--draw-delay": `${node.drawDelayMs}ms`,
+          "--from-x": `${node.parentX}px`,
+          "--from-y": `${node.parentY}px`,
+          "--to-x": `${node.x}px`,
+          "--to-y": `${node.y}px`,
+        } as CSSProperties
+      }
+    />
+  );
+}
+
+/**
+ * One person: the film's illustrated face over a toned disc, cut out of the lines by a
+ * ring in the ground colour. The outer group places it, the middle one pops
+ * it in and out, and the inner one lifts or dims it for the highlight.
+ */
+function TreePerson({
+  node,
+  discClipId,
+}: {
+  node: VouchTreeNode;
+  discClipId: string;
+}) {
+  return (
+    <g transform={`translate(${node.x} ${node.y})`}>
+      <g
+        className={`${styles.node} ${node.isHighlighted ? styles.nodeHighlight : ""}`}
+        style={{ "--pop-delay": `${node.popDelayMs}ms` } as CSSProperties}
+      >
+        <g className={`${styles.lift} ${TONE_CLASS[node.tone]}`}>
+          <circle
+            className={styles.nodeRing}
+            r={node.radius + TREE_RING_WIDTH}
+          />
+          <g clipPath={`url(#${discClipId})`}>
+            <circle className={styles.nodeDisc} r={node.radius} />
+            <image
+              href={node.faceUrl}
+              x={-node.radius}
+              y={-node.radius}
+              width={node.radius * 2}
+              height={node.radius * 2}
+              preserveAspectRatio="xMidYMid slice"
+            />
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** You, at the origin: a coral disc in a soft ring and glow that beats. */
+function TreeRoot({ tree, glowId }: { tree: VouchTree; glowId: string }) {
+  return (
+    <g
+      className={`${styles.node} ${styles.root}`}
+      style={{ "--pop-delay": `${TREE_ROOT_AT_MS}ms` } as CSSProperties}
+    >
+      <g className={styles.rootBeat}>
+        <circle r={tree.glowRadius} fill={`url(#${glowId})`} />
+        <circle className={styles.rootHalo} r={tree.haloRadius} />
+        <circle className={styles.rootCore} r={tree.rootRadius} />
+      </g>
+    </g>
   );
 }

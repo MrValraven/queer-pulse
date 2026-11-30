@@ -14,8 +14,10 @@
    its own stacking context — so a thread's actions menu (z-index 30) only wins
    INSIDE its row and the next row paints over the open dropdown. Raise the
    whole wrapper while a menu is open; `[role="menu"]` only exists in the DOM
-   then, so closed rows are untouched. */
-.rowFade:has([role="menu"]) {
+   then, so closed rows are untouched. The reply composer's @mention list
+   (`[role="listbox"]`) needs the same lift. */
+.rowFade:has([role="menu"]),
+.rowFade:has([role="listbox"]) {
   position: relative;
   z-index: 3;
 }
@@ -26,75 +28,9 @@
   margin: 12px 0 4px;
 }
 
-/* ---- roster cards ---- */
-.rosterAv {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 10px;
-}
-.rosterName {
-  font-size: var(--text-13-5);
-  font-weight: 700;
-  color: var(--text-strong);
-  margin-bottom: 6px;
-}
-.nameRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-.rosterLink {
-  color: inherit;
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .rosterLink:hover {
-    text-decoration: underline;
-  }
-}
-.rosterBadgeRow {
-  /* The badge name line takes this gap back and re-adds it per piece, and
-     sits last, so the spare room a wrapped-away chip leaves falls at the end
-     of the centred row. */
-  --name-line-gap: 6px;
-  --name-line-order: 1;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--name-line-gap);
-  flex-wrap: wrap;
-  min-height: 18px;
-  margin-bottom: 6px;
-}
-.verified {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: var(--text-10-5);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--jade);
-}
-.verified svg {
-  width: 11px;
-  height: 11px;
-}
-.rosterMeta {
-  font-size: var(--text-12);
-  color: var(--ink-40);
-  margin-top: 4px;
-}
-.alsoIn {
-  font-size: var(--text-11);
-  font-weight: 600;
-  color: var(--jade);
-  margin-top: 5px;
-  line-height: 1.4;
-}
-
+/* ---- roster cards ----
+   The card itself lives in RosterMemberCard.module.css. This small pill is
+   RosterMessageButton's default look when a caller passes no className. */
 .msgBtn {
   display: inline-flex;
   align-items: center;
@@ -433,4 +369,109 @@
   font-size: var(--text-12-5);
   font-weight: 600;
   color: var(--ink-60);
+}
+
+/* ---- Discussion tab: toolbar ---- */
+/* Search and the All / Pinned / Newest chips share one row on desktop: the
+   search grows and the chips sit at its end. */
+.discussionToolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.discussionSearch {
+  flex: 1;
+  min-width: 0;
+}
+/* Doubled so it beats the chip row's own `flex-wrap: wrap` whichever module
+   the bundler emits first. */
+.discussionChips.discussionChips {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+/* ---- Discussion tab: start a new discussion ---- */
+/* The composer card at the top of the list. `CommunityPostComposer` hangs
+   every column from the top and wraps the row; this class owns the surface. */
+.discussionComposer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-18);
+  box-shadow: var(--shadow-e1);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.discussionComposerField {
+  font-family: var(--sans);
+  font-size: var(--text-16);
+  line-height: 1.5;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
+}
+.discussionComposerField:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-accent-strong);
+  border-radius: var(--radius-8);
+}
+/* The frozen notice takes the composer's place and keeps its spacing. */
+.discussionComposerSlot {
+  margin-bottom: 20px;
+}
+
+@media (--mobile) {
+  /* Phone: search full width, the chips below on one row that scrolls
+     sideways. The padding gives each chip's focus ring room inside the
+     scroller, and the matching negative margin keeps the chips aligned. */
+  .discussionToolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .discussionSearch {
+    flex: none;
+  }
+  .discussionChips.discussionChips {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px;
+    margin: -4px;
+  }
+  .discussionChips.discussionChips::-webkit-scrollbar {
+    display: none;
+  }
+  .discussionChips.discussionChips > * {
+    flex: 0 0 auto;
+  }
+  .discussionComposer {
+    margin-bottom: 16px;
+  }
+  .discussionComposerSlot {
+    margin-bottom: 16px;
+  }
+}
+
+/* The shared composer drops its attach + Post pair to a second line at
+   `--sm`; this card keeps them on the row until `--xs`. */
+@media (--sm) {
+  .discussionComposerActions.discussionComposerActions {
+    flex-basis: auto;
+  }
+}
+@media (--xs) {
+  .discussionComposer {
+    gap: 10px;
+    padding: 14px;
+  }
+  .discussionComposerActions.discussionComposerActions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
 }

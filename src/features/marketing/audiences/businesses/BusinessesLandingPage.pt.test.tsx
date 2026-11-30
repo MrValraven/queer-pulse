@@ -18,8 +18,8 @@ describe("BusinessesLandingPage in pt", () => {
       </TestProviders>,
     );
     expect(
-      (await screen.findAllByText("Pedir um convite")).length,
+      (await screen.findAllByText("Pedir para entrar")).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByText("Request an invite")).toBeNull();
+    expect(screen.queryByText("Ask to join")).toBeNull();
   });
 });

@@ -9,7 +9,7 @@ import {
   FiSearch,
   FiSun,
 } from "react-icons/fi";
-import { Button } from "../ui";
+import { JoinCta } from "../../../features/auth/JoinCta";
 import { canGoBack, currentHistoryIdx } from "./canGoBack";
 import { tabOf } from "./tabRoots";
 import { useScrolled } from "../../hooks/useScrolled";
@@ -379,9 +379,7 @@ export function Navbar({
                 <Link to={routes.signIn} className={styles.signIn}>
                   {t("nav:signIn")}
                 </Link>
-                <Button to={routes.requestInvite}>
-                  {t("nav:requestInvite")}
-                </Button>
+                <JoinCta />
               </>
             ))}
         </div>

@@ -23,8 +23,16 @@ export interface EventResult {
  * bare slug that backend-built links carry. `gatheringSlugFromParam` strips a
  * trailing segment only when it is that slug's real short id, so the backend
  * always gets the real slug.
+ *
+ * `options.enabled` (default `true`) lets a caller that calls this
+ * unconditionally for a stable hook order, like the chat link card, switch the
+ * query off outright. Demo mode otherwise runs it even with no `param`.
  */
-export function useEvent(param: string | undefined) {
+export function useEvent(
+  param: string | undefined,
+  options: { enabled?: boolean } = {},
+) {
+  const { enabled: isEnabledByCaller = true } = options;
   const { demoMode } = useDemoMode();
   const { t } = useTranslation();
   const { apiTarget } = useEventHostScope();
@@ -37,7 +45,7 @@ export function useEvent(param: string | undefined) {
     // produce `new Date(undefined)`, crashing the page on the first date
     // format. Staying disabled leaves `data` undefined so the caller's
     // `resolveGathering` fallback takes over.
-    enabled: demoMode || slug !== "",
+    enabled: isEnabledByCaller && (demoMode || slug !== ""),
     queryFn: async () => {
       if (demoMode) return { gathering: resolveGathering(param) };
       const dto = await getEvent(slug, undefined, apiTarget);

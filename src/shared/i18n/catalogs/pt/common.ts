@@ -11,10 +11,35 @@ export const common: Catalog = {
   // Brand
 
   // Primary CTAs (imperativo na segunda pessoa — evita marcação de género)
-  "cta.requestInvite": "Pedir um convite",
   "cta.backHome": "Voltar ao início",
   "cta.signIn": "Entrar",
   "cta.search": "Pesquisar",
+
+  // CTA partilhado "Pedir para entrar" (JoinCta): uma etiqueta por origem do pedido
+  "joinCta.label": "Pedir para entrar",
+  "joinCta.nextStep":
+    "Umas perguntas, lidas pela nossa equipa, resposta em poucos dias",
+  "joinCta.label.members": "Pedir para entrar e conhecer membros",
+  "joinCta.label.personas": "Pedir para entrar e explorar personas",
+  "joinCta.label.housing": "Pedir para entrar e ver o quadro de habitação",
+  "joinCta.label.network": "Pedir para entrar na rede",
+  "joinCta.label.employerReviews":
+    "Pedir para entrar e ler avaliações de empregadores",
+  "joinCta.label.events": "Pedir para entrar e ver todos os eventos",
+  "joinCta.label.communities":
+    "Pedir para entrar e encontrar as tuas comunidades",
+  "joinCta.label.care":
+    "Pedir para entrar e encontrar cuidados com preços ajustados",
+  "joinCta.label.peerSupport":
+    "Pedir para entrar e encontrar apoio entre pares",
+  "joinCta.label.forum": "Pedir para entrar e ler o fórum",
+  "joinCta.label.rsvp": "Pedir para entrar e confirmar presença",
+  "joinCta.label.fullProfile": "Pedir para entrar e ver o perfil completo",
+  "joinCta.label.seeEvent": "Pedir para entrar e ver este evento",
+  "joinCta.label.messageMember": "Pedir para entrar e escrever a {name}",
+  "joinCta.inlineStart.label": "Como te devemos chamar?",
+  "joinCta.inlineStart.placeholder": "O teu nome",
+  "joinCta.inlineStart.cta": "Começar o meu pedido",
 
   // Seletor de idioma
   "language.label": "Idioma",

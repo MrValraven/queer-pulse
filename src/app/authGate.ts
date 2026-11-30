@@ -12,15 +12,16 @@ import type { AuthUser } from "../features/auth/api/auth.api";
  * Auth gating policy for the walled-garden model.
  *
  * QueerPulse is invite-only, so the member surface (feed, messages, communities,
- * gatherings, economy, studio, the account area, admin/mod, …) is closed to
- * logged-out visitors. Marketing, the magazine, cinema browsing, resources,
- * safety/crisis pages, policies, and the auth flow stay public so the platform
- * can still attract members and support people in crisis who aren't signed in.
+ * gatherings, economy, studio, cinema, the account area, admin/mod, …) is
+ * closed to logged-out visitors. Marketing, the magazine, the Cinema teaser,
+ * resources, safety/crisis pages, policies, and the auth flow stay public so
+ * the platform can still attract members and support people in crisis who
+ * aren't signed in.
  *
- * "Public" is not the same as "launched": cinema, culture and studio are all
- * ungated here yet resolve to an honest not-launched page in live mode, decided
- * in each feature's `routes.tsx` (see `DEMO_ONLY_NAV_PATTERNS` below for the
- * matching nav rule).
+ * "Public" is not the same as "launched": the Cinema teaser at `/cinema`,
+ * culture and studio are all ungated here yet resolve to an honest
+ * not-launched page in live mode, decided in each feature's `routes.tsx` (see
+ * `DEMO_ONLY_NAV_PATTERNS` below for the matching nav rule).
  *
  * This is a denylist: anything not matched here is public by default, which keeps
  * legal/marketing pages from ever being locked by accident. To gate a new page,
@@ -180,13 +181,12 @@ const GATED_PATTERNS: string[] = [
   routes.visas,
   "/business-directory",
   "/spaces-map",
-  // Cinema: browsing films is public; watching + membership are gated.
-  // Inert while cinema is unlaunched: in live mode every `/cinema/*` route
-  // resolves to the not-launched page (see `cinemaRoutes`), so these two only
-  // start doing work again on the day cinema launches. Kept so that day does
-  // not ship an ungated player and membership page. CON-03.
-  "/cinema/watch",
-  "/cinema/membership",
+  // Cinema: every Cinema page is for granted members (design 4.1). Signed-out
+  // visitors keep only the teaser at `/cinema` (PUBLIC_EXCEPTIONS below).
+  // `/cinema/credits` is gated here because it needs a session; the rule that
+  // lets any signed-in member open it without a grant lives in `cinemaRoutes`.
+  "/cinema",
+  "/cinema/*",
   // Culture's commission-interest form (PRD-46). The Culture landing page is
   // public and unlaunched, but this one child route is a live member action:
   // `POST /commissions/interest` is `ActiveMemberGuard`ed, so a logged-out
@@ -202,6 +202,8 @@ const GATED_PATTERNS: string[] = [
  * own sign-in and error screens, which must stay reachable without a session.
  */
 const PUBLIC_EXCEPTIONS: string[] = [
+  // The Cinema teaser. Every other `/cinema/*` path is gated above.
+  "/cinema",
   "/studio/sign-in",
   "/studio/404",
   "/studio/500",
@@ -334,9 +336,9 @@ export function isQuizshowStaffPath(pathname: string): boolean {
  * advertising it as a destination too. CON-14.
  *
  * Cinema and Studio deliberately stay OUT of this list: both also resolve to a
- * not-launched page in live mode, but they keep their nav entries as an honest
- * "this is being built" signal, which is the pattern Studio has shipped since
- * its live-mode gate landed.
+ * not-launched page in live mode for members without a grant, but they keep
+ * their nav entries as an honest "this is being built" signal, which is the
+ * pattern Studio has shipped since its live-mode gate landed.
  *
  * Unlike COMING_SOON_PATTERNS this is keyed on demo mode rather than on
  * `import.meta.env.DEV`, so a deployed demo build keeps the full mock
@@ -500,6 +502,11 @@ const MOD_ACCESSIBLE_ADMIN_PATTERNS: string[] = [
   // CAPABILITY_ELEVATED_PATTERNS.
   routes.adminStudio,
   `${routes.adminStudio}/*`,
+  // The Cinema console. The Maintainer guard is `@Roles(Moderator, Admin)` plus
+  // `@StaffRoles('editorial')`, so moderators open it with admins and the
+  // `editorial` grant opens it through CAPABILITY_ELEVATED_PATTERNS.
+  routes.adminCinema,
+  `${routes.adminCinema}/*`,
   // Cultural Production. `AdminCulturalProductionController` is
   // `@Roles(Moderator, Admin)`, so moderators keep the ideas, tasks and guides
   // through this list. The `cultural_producer` and `music_manager_producer`
@@ -768,6 +775,15 @@ const CAPABILITY_ELEVATED_PATTERNS: {
     // those tabs for a grant-only viewer.
     patterns: [routes.adminStudio, `${routes.adminStudio}/*`],
     capabilities: ["music_manager_producer"],
+  },
+  {
+    // The Cinema console. `@Roles(Moderator, Admin)` plus
+    // `@StaffRoles('editorial')`: the account tier OR the `editorial` grant.
+    // Waiting and the drawer line are Moderator routes, so `CinemaAdminPage`
+    // hides Waiting for an editorial-only viewer; Delete is Admin only and the
+    // editor hides it.
+    patterns: [routes.adminCinema, `${routes.adminCinema}/*`],
+    capabilities: ["editorial"],
   },
   {
     // VJ. `AdminVjController`, the `/vj` socket and the VJ uploads are guarded

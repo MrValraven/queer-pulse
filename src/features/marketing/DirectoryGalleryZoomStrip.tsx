@@ -22,6 +22,14 @@ export interface DirectoryGalleryZoomStripProps {
   index: number;
   framing: ListingPhotoFraming;
   onFramingChange: (framing: ListingPhotoFraming) => void;
+  /** Replaces the gallery's per-photo slider label, for callers outside a gallery. */
+  ariaLabel?: string;
+  /** Replaces the gallery's spoken zoom value, for callers outside a gallery. */
+  valueText?: string;
+  /** Replaces the overlay pill along a photo's bottom edge, for a strip that
+   *  sits in a toolbar outside the photo. The icons and slider keep their own
+   *  classes, so the caller restyles them through this one. */
+  className?: string;
 }
 
 /**
@@ -36,6 +44,9 @@ export function DirectoryGalleryZoomStrip({
   index,
   framing,
   onFramingChange,
+  ariaLabel,
+  valueText,
+  className,
 }: DirectoryGalleryZoomStripProps) {
   const { t } = useTranslation();
   const { reducedMotion } = useMotionPrefs();
@@ -55,7 +66,7 @@ export function DirectoryGalleryZoomStrip({
       {isVisible && (
         <m.div
           key="zoom"
-          className={styles.zoomStrip}
+          className={className ?? styles.zoomStrip}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0, transition: stripTransition }}
           exit={{ opacity: 0, y: 6, transition: stripTransition }}
@@ -72,13 +83,18 @@ export function DirectoryGalleryZoomStrip({
             value={framing.zoom}
             onChange={handleZoomChange}
             disabled={isLocked}
-            aria-label={t("marketing:directory.detail.reposition.zoomAria", {
-              index: index + 1,
-            })}
-            aria-valuetext={t(
-              "marketing:directory.detail.reposition.zoomValue",
-              { zoom: framing.zoom.toFixed(1) },
-            )}
+            aria-label={
+              ariaLabel ??
+              t("marketing:directory.detail.reposition.zoomAria", {
+                index: index + 1,
+              })
+            }
+            aria-valuetext={
+              valueText ??
+              t("marketing:directory.detail.reposition.zoomValue", {
+                zoom: framing.zoom.toFixed(1),
+              })
+            }
           />
           <FiZoomIn className={styles.zoomIcon} aria-hidden="true" />
         </m.div>

@@ -9,6 +9,7 @@ import {
   toLikedEntryView,
   toLikedTracksPageView,
 } from "./studioLiked.adapters";
+import { studioTrackPath } from "../studioPaths";
 
 const publishedTrack = () => {
   const [track] = demoPublishedTracks().values();
@@ -50,7 +51,7 @@ describe("Liked songs adapters", () => {
     expect(view.savedTitle).toBe("The title as saved");
     expect(view.trackId).toBe(track.id);
     expect(view.savedId).toBe(`studio_track:${track.id}`);
-    expect(view.href).toBe(`/studio/track?id=${track.id}`);
+    expect(view.href).toBe(studioTrackPath(track.id, track.title));
     expect(view.track?.id).toBe(track.id);
     expect(view.unavailableReason).toBeNull();
   });
@@ -93,7 +94,7 @@ describe("Liked songs adapters", () => {
       id: `studio_track:${track.id}`,
       kind: "studio_track",
       title: "The title as saved",
-      href: `/studio/track?id=${track.id}`,
+      href: studioTrackPath(track.id, "The title as saved"),
       meta: track.release.artist.name,
       availability: "available",
     });
@@ -107,7 +108,7 @@ describe("Liked songs adapters", () => {
       id: "studio_track:track-gone",
       kind: "studio_track",
       title: "Old tape",
-      href: "/studio/track?id=track-gone",
+      href: studioTrackPath("track-gone", "Old tape"),
       availability: "unavailable",
       unavailableReason: "withdrawn",
     });

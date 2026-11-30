@@ -1,10 +1,10 @@
-import { FiArrowRight, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { ModalSheet } from "../../shared/components/ui/Modal";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 import { VOLUNTEER_PILLARS } from "./volunteerExplainer.data";
 import styles from "../homepage/sections/ExplainerModal.module.css";
 
@@ -61,10 +61,7 @@ export function VolunteerExplainerModal({ onClose }: { onClose: () => void }) {
         </ul>
 
         <div className={styles.actions}>
-          <Button size="lg" to={requestInvitePath("volunteer_explainer")}>
-            {t("marketing:volunteerExplainer.requestInviteCta")}{" "}
-            <FiArrowRight aria-hidden />
-          </Button>
+          <JoinCta source="volunteer_explainer" size="lg" hasArrow />
           <Button size="lg" variant="ghost-dark" to={routes.signIn}>
             {t("marketing:volunteerExplainer.signInCta")}
           </Button>

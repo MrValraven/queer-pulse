@@ -12,6 +12,7 @@ import { formatNotification } from "./formatNotification";
 import { lifecycleSourceHref } from "./notificationKindHrefs";
 import { notificationDtoToView } from "./notifications.adapters";
 import type { NotificationDTO } from "./notifications.api";
+import { studioPlaylistPath } from "../../studio/studioPaths";
 
 const catalogsByLanguage: Record<Language, Record<string, Catalog>> = {
   en: {},
@@ -132,10 +133,18 @@ describe("collaborative playlist notifications", () => {
     ).toBe("Someone declined your invite to edit your playlist.");
   });
 
+  it("opens a code-only playlist link when the payload has no name", () => {
+    expect(
+      lifecycleSourceHref("studio_playlist_editor_added", {
+        playlistId: "playlist-7",
+      }),
+    ).toEqual({ href: studioPlaylistPath("playlist-7", null) });
+  });
+
   it("opens the playlist, or the library for a row without one", () => {
     expect(
       lifecycleSourceHref("studio_playlist_editor_added", addedPayload),
-    ).toEqual({ href: "/studio/collection?id=playlist-7" });
+    ).toEqual({ href: studioPlaylistPath("playlist-7", "Tour diary") });
     expect(lifecycleSourceHref("studio_playlist_editor_invite", {})).toEqual({
       href: "/studio/library",
     });
@@ -145,6 +154,6 @@ describe("collaborative playlist notifications", () => {
         makeT("en"),
         createFormatters("en"),
       ).sourceHref,
-    ).toBe("/studio/collection?id=playlist-9");
+    ).toBe(studioPlaylistPath("playlist-9", "Pride warm-up"));
   });
 });

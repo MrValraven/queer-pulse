@@ -12,6 +12,10 @@ import {
   COST_KIND_LABEL_KEYS,
   rsvpCutoffToOptionValue,
 } from "../gatheringExtras";
+import {
+  EXTERNAL_RSVP_LINK_LABEL_KEY,
+  externalRsvpLinkHost,
+} from "../externalRsvpLink";
 import { paymentDetailsPayload, paymentLinkHost } from "../paymentDetails";
 import { ONLINE_HOOD_VALUE } from "../steps/dateNotes.data";
 import { RSVP_CUTOFF_OPTIONS } from "../steps/whoChapter.data";
@@ -127,6 +131,30 @@ function accessibilityText(
   });
 }
 
+/** "shotgun.live" for the starting event's RSVP link, or the raw link when it
+ *  does not parse. */
+function externalRsvpText(link: string): string {
+  return externalRsvpLinkHost(link) ?? link;
+}
+
+/** The capacity line, or the RSVP link line in its place while guests RSVP on
+ *  another site (that event has no capacity to show). */
+function capacityOrRsvpLinkRow(
+  template: EventBatchTemplateDTO,
+  t: TFunction,
+): [string, string] {
+  const externalRsvpUrl = template.externalRsvpUrl?.trim() ?? "";
+  if (externalRsvpUrl) {
+    return ["externalRsvp", externalRsvpText(externalRsvpUrl)];
+  }
+  return [
+    "capacity",
+    template.capacity !== null && template.capacity > 0
+      ? String(template.capacity)
+      : t(summaryKey("noLimit")),
+  ];
+}
+
 /** Every line of the summary, in reading order. */
 export function templateSummaryRows(
   template: EventBatchTemplateDTO,
@@ -145,12 +173,7 @@ export function templateSummaryRows(
     ["cost", costText(cost, t)],
     ["payment", paymentText(cost, t)],
     ["rsvpCutoff", rsvpCutoffText(template, t)],
-    [
-      "capacity",
-      template.capacity !== null && template.capacity > 0
-        ? String(template.capacity)
-        : t(summaryKey("noLimit")),
-    ],
+    capacityOrRsvpLinkRow(template, t),
     ["visibility", t(audienceScopeLabelKey(template.visibility))],
     ["community", template.community?.name ?? none],
     ["runBy", template.runByListing?.name ?? none],
@@ -160,7 +183,10 @@ export function templateSummaryRows(
   ];
   return values.map(([id, value]) => ({
     id,
-    labelKey: summaryKey(`row.${id}`),
+    labelKey:
+      id === "externalRsvp"
+        ? EXTERNAL_RSVP_LINK_LABEL_KEY
+        : summaryKey(`row.${id}`),
     value,
   }));
 }

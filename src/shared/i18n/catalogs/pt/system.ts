@@ -490,7 +490,6 @@ export const system: Catalog = {
   "status.outro.line1": "Uma rede queer.",
   "status.outro.line2": "<em>Enraizada em Lisboa.</em>",
   "status.outro.sub": "Com voto de confiança. Da comunidade. Feita para durar.",
-  "status.outro.cta": "Pedir um convite",
   "status.outro.memberSub":
     "Obrigade por fazeres parte. O registo de alterações mostra o que corrigimos e lançámos nos últimos tempos.",
   "status.outro.memberCta": "Ver o que mudou",

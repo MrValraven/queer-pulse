@@ -400,6 +400,12 @@ export const messages: Catalog = {
   "linkPreview.aria": "Pré-visualização do link: {title}",
   "linkPreview.ariaGeneric": "Pré-visualização do link de {site}",
   "linkPreview.placeAria": "Abrir {name} no QueerPulse",
+  "linkPreview.eventAria": "Abrir {title} no QueerPulse, {when}, {place}",
+  "linkPreview.eventAriaNoPlace": "Abrir {title} no QueerPulse, {when}",
+  "linkPreview.eventCancelled": "Cancelado",
+  "linkPreview.eventUnavailableTitle": "Um evento no QueerPulse",
+  "linkPreview.eventUnavailableBody":
+    "Não consegues abrir este evento. Pode ser privado ou pode ter sido removido.",
 
   // Faixa de mensagens fixadas (ConversationPinnedBanner) + indicadores na bolha
   "pinned.bannerLabel": "Mensagem fixada",

@@ -1,10 +1,10 @@
-import { FiArrowRight, FiHeart, FiUnlock, FiX } from "react-icons/fi";
+import { FiHeart, FiUnlock, FiX } from "react-icons/fi";
 import { Button } from "../../../shared/components/ui";
 import { ModalSheet } from "../../../shared/components/ui/Modal";
 import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { routes } from "../../../app/routeMap";
-import { requestInvitePath } from "../../auth/api/joinRequestSource";
+import { JoinCta } from "../../auth/JoinCta";
 import type { BuiltStep } from "../data/types";
 import styles from "./ExplainerModal.module.css";
 
@@ -89,10 +89,7 @@ export function BuiltStepExplainerModal({
         )}
 
         <div className={styles.actions}>
-          <Button size="lg" to={requestInvitePath("homepage_built")}>
-            {t("homepage:painPoints.modal.requestInviteCta")}{" "}
-            <FiArrowRight aria-hidden />
-          </Button>
+          <JoinCta source="homepage_built" size="lg" hasArrow />
           <Button size="lg" variant="ghost-dark" to={routes.signIn}>
             {t("homepage:painPoints.modal.signInCta")}
           </Button>

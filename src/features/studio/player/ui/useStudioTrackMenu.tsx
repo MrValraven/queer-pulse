@@ -42,7 +42,12 @@ export function useStudioTrackMenu(
         {isSendPickerOpen && (
           <StudioShareToChatModal
             key="send-in-message"
-            target={{ kind: "track", id: track.id, startAtSeconds: null }}
+            target={{
+              kind: "track",
+              id: track.id,
+              startAtSeconds: null,
+              name: track.title,
+            }}
             title={track.title}
             onClose={() => setIsSendPickerOpen(false)}
           />

@@ -1,7 +1,10 @@
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import { routes } from "../../app/routeMap";
 import { lazyNamed } from "../../app/routeHelpers";
+import { CinemaGateSkeleton } from "./CinemaGateSkeleton";
+import { CinemaUngrantedPage } from "./CinemaUngrantedPage";
 
+// The demo showcase pages, each reading its colocated `*.data` mock.
 const CinemaPage = lazyNamed(() => import("./CinemaPage"), "CinemaPage");
 const CinemaBrowsePage = lazyNamed(
   () => import("./CinemaBrowsePage"),
@@ -49,41 +52,91 @@ const CinemaRightsPage = lazyNamed(
   "CinemaRightsPage",
 );
 const FilmPage = lazyNamed(() => import("./FilmPage"), "FilmPage");
-const CinemaComingSoon = lazyNamed(
-  () => import("./CinemaComingSoon"),
-  "CinemaComingSoon",
+
+// The live pages, reading GET /cinema/* for a member with a Cinema grant.
+const LiveCinemaHomePage = lazyNamed(
+  () => import("./live/LiveCinemaHomePage"),
+  "LiveCinemaHomePage",
+);
+const LiveCinemaBrowsePage = lazyNamed(
+  () => import("./live/LiveCinemaBrowsePage"),
+  "LiveCinemaBrowsePage",
+);
+const LiveCinemaFilmPage = lazyNamed(
+  () => import("./live/LiveCinemaFilmPage"),
+  "LiveCinemaFilmPage",
+);
+const LiveCinemaWatchPage = lazyNamed(
+  () => import("./live/LiveCinemaWatchPage"),
+  "LiveCinemaWatchPage",
+);
+const LiveCinemaWatchRedirectPage = lazyNamed(
+  () => import("./live/LiveCinemaWatchRedirectPage"),
+  "LiveCinemaWatchRedirectPage",
+);
+const LiveCinemaCollectionsPage = lazyNamed(
+  () => import("./live/LiveCinemaCollectionsPage"),
+  "LiveCinemaCollectionsPage",
+);
+const LiveCinemaCollectionPage = lazyNamed(
+  () => import("./live/LiveCinemaCollectionPage"),
+  "LiveCinemaCollectionPage",
+);
+const LiveCinemaFilmmakerPage = lazyNamed(
+  () => import("./live/LiveCinemaFilmmakerPage"),
+  "LiveCinemaFilmmakerPage",
+);
+const LiveCinemaCuratorPage = lazyNamed(
+  () => import("./live/LiveCinemaCuratorPage"),
+  "LiveCinemaCuratorPage",
+);
+const LiveCinemaMadeHerePage = lazyNamed(
+  () => import("./live/LiveCinemaMadeHerePage"),
+  "LiveCinemaMadeHerePage",
+);
+const LiveCinemaOpenCallsPage = lazyNamed(
+  () => import("./live/LiveCinemaOpenCallsPage"),
+  "LiveCinemaOpenCallsPage",
+);
+const LiveCinemaSubmitPage = lazyNamed(
+  () => import("./live/LiveCinemaSubmitPage"),
+  "LiveCinemaSubmitPage",
+);
+const LiveCinemaMySubmissionsPage = lazyNamed(
+  () => import("./live/LiveCinemaMySubmissionsPage"),
+  "LiveCinemaMySubmissionsPage",
+);
+const LiveCinemaMyCreditsPage = lazyNamed(
+  () => import("./live/LiveCinemaMyCreditsPage"),
+  "LiveCinemaMyCreditsPage",
+);
+const LiveCinemaAboutPage = lazyNamed(
+  () => import("./live/LiveCinemaAboutPage"),
+  "LiveCinemaAboutPage",
+);
+const LiveCinemaMembershipPage = lazyNamed(
+  () => import("./live/LiveCinemaMembershipPage"),
+  "LiveCinemaMembershipPage",
+);
+const LiveCinemaRightsPage = lazyNamed(
+  () => import("./live/LiveCinemaRightsPage"),
+  "LiveCinemaRightsPage",
 );
 
-/** The cinema: browsing, collections, membership, watching, filmmaker/curator
- *  pages, submissions, shorts, open calls, rights, and a film's detail page.
- *
- *  Cinema is not launched: the backend ships
- *  `launchedFeatures.cinema = { launched: false }`, so every `/cinema/*` call
- *  404s, and the pages below are fabricated `*.data.ts` content: a EUR 7 and
- *  EUR 20 per month membership with no payment path behind it, a public ledger
- *  quoting money paid to filmmakers, and a 142-film catalogue that is empty.
- *  So in LIVE mode (`demoMode === false`) the entire `/cinema/*` surface
- *  resolves to a single honest not-launched page, the same treatment
- *  `studioRoutes` gives Studio. Demo mode keeps the full mock experience.
- *
- *  To launch: flip `launchedFeatures.cinema.launched` in the backend (which
- *  makes the MUX_* env vars mandatory at boot) and delete the `!demoMode`
- *  branch below. CON-03. */
-export function cinemaRoutes(demoMode: boolean) {
-  if (!demoMode) {
-    // `/film` is the one cinema page registered outside the `/cinema` prefix,
-    // so it needs its own entry or it would fall through to the 404 page.
-    return (
-      <>
-        <Route path="/cinema/*" element={<CinemaComingSoon />} />
-        <Route path={routes.film} element={<CinemaComingSoon />} />
-      </>
-    );
-  }
+interface CinemaRouteOptions {
+  demoMode: boolean;
+  hasCinemaAccess: boolean;
+  isCinemaAccessPending: boolean;
+}
+
+/** Every demo route from the showcase, plus the film page by slug, its watch
+ *  page, and the two member pages that have no demo counterpart (their hooks
+ *  carry demo branches). */
+function demoCinemaRoutes() {
   return (
     <>
       <Route path={routes.cinema} element={<CinemaPage />} />
-      <Route path="/cinema/browse" element={<CinemaBrowsePage />} />
+      <Route path={routes.cinemaBrowse} element={<CinemaBrowsePage />} />
       <Route
         path={routes.cinemaCollections}
         element={<CinemaCollectionsPage />}
@@ -111,6 +164,114 @@ export function cinemaRoutes(demoMode: boolean) {
       <Route path={routes.cinemaOpenCalls} element={<CinemaOpenCallsPage />} />
       <Route path={routes.cinemaRights} element={<CinemaRightsPage />} />
       <Route path={routes.film} element={<FilmPage />} />
+      <Route path={routes.cinemaFilm} element={<FilmPage />} />
+      <Route path={routes.cinemaFilmWatch} element={<WatchPage />} />
+      <Route
+        path={routes.cinemaSubmitMine}
+        element={<LiveCinemaMySubmissionsPage />}
+      />
+      <Route
+        path={routes.cinemaMyCredits}
+        element={<LiveCinemaMyCreditsPage />}
+      />
     </>
   );
+}
+
+/** Cinema for a member with a grant. `/film` was the one demo film page and
+ *  now lands on Browse. No `/cinema/*` catch-all: an unknown Cinema path
+ *  falls through to the app's NotFoundPage. */
+function grantedCinemaRoutes() {
+  return (
+    <>
+      <Route path={routes.cinema} element={<LiveCinemaHomePage />} />
+      <Route path={routes.cinemaBrowse} element={<LiveCinemaBrowsePage />} />
+      <Route path={routes.cinemaFilm} element={<LiveCinemaFilmPage />} />
+      <Route path={routes.cinemaFilmWatch} element={<LiveCinemaWatchPage />} />
+      <Route
+        path={routes.cinemaWatch}
+        element={<LiveCinemaWatchRedirectPage />}
+      />
+      <Route
+        path={routes.cinemaCollections}
+        element={<LiveCinemaCollectionsPage />}
+      />
+      <Route
+        path={routes.cinemaCollection}
+        element={<LiveCinemaCollectionPage />}
+      />
+      <Route
+        path={routes.cinemaFilmmakerProfile}
+        element={<LiveCinemaFilmmakerPage />}
+      />
+      <Route
+        path={routes.cinemaCuratorProfile}
+        element={<LiveCinemaCuratorPage />}
+      />
+      <Route path={routes.cinemaShorts} element={<LiveCinemaMadeHerePage />} />
+      <Route
+        path={routes.cinemaOpenCalls}
+        element={<LiveCinemaOpenCallsPage />}
+      />
+      <Route path={routes.cinemaSubmit} element={<LiveCinemaSubmitPage />} />
+      <Route
+        path={routes.cinemaSubmitMine}
+        element={<LiveCinemaMySubmissionsPage />}
+      />
+      <Route
+        path={routes.cinemaMyCredits}
+        element={<LiveCinemaMyCreditsPage />}
+      />
+      <Route path={routes.cinemaAbout} element={<LiveCinemaAboutPage />} />
+      <Route
+        path={routes.cinemaMembership}
+        element={<LiveCinemaMembershipPage />}
+      />
+      <Route path={routes.cinemaRights} element={<LiveCinemaRightsPage />} />
+      <Route
+        path={routes.film}
+        element={<Navigate to={routes.cinemaBrowse} replace />}
+      />
+    </>
+  );
+}
+
+/**
+ * QueerPulse Cinema. Demo renders the full showcase. Live mode shows Cinema
+ * to members with a Cinema access grant (GET /cinema/me) and the teaser to
+ * everyone else, signed-out visitors included; a failed read shows the
+ * access error with Retry instead (CinemaUngrantedPage). While the grant is
+ * still being read every Cinema path holds on the gate skeleton, so the
+ * teaser never flashes. My credits (`/cinema/credits`) answers every
+ * signed-in member, grant or not, so a credited filmmaker can always manage
+ * their credits. Copies `studioRoutes`.
+ */
+export function cinemaRoutes({
+  demoMode,
+  hasCinemaAccess,
+  isCinemaAccessPending,
+}: CinemaRouteOptions) {
+  if (demoMode) return demoCinemaRoutes();
+  if (isCinemaAccessPending) {
+    // `/film` sits outside the `/cinema` prefix, so it needs its own entry.
+    return (
+      <>
+        <Route path="/cinema/*" element={<CinemaGateSkeleton />} />
+        <Route path={routes.film} element={<CinemaGateSkeleton />} />
+      </>
+    );
+  }
+  if (!hasCinemaAccess) {
+    return (
+      <>
+        <Route
+          path={routes.cinemaMyCredits}
+          element={<LiveCinemaMyCreditsPage />}
+        />
+        <Route path="/cinema/*" element={<CinemaUngrantedPage />} />
+        <Route path={routes.film} element={<CinemaUngrantedPage />} />
+      </>
+    );
+  }
+  return grantedCinemaRoutes();
 }

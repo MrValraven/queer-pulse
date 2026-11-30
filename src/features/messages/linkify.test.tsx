@@ -141,27 +141,37 @@ describe("renderWithLinks with a placeLink", () => {
     );
   }
 
-  it("swaps a trailing place URL for the place-name link, joined by an en dash", () => {
+  function expectLineBreakBefore(link: HTMLElement, note: string) {
+    const body = screen.getByTestId("body");
+    const lineBreaks = body.querySelectorAll("br");
+    expect(lineBreaks).toHaveLength(1);
+    expect(lineBreaks[0]?.nextSibling).toBe(link);
+    expect(lineBreaks[0]?.previousSibling?.textContent).toBe(note);
+  }
+
+  it("swaps a trailing place URL for the place-name link on its own line", () => {
     renderInRouter(`bue slay este sitio\n${PLACE_URL}`);
     const link = screen.getByRole("link", { name: "Cafe do Tiago" });
     expect(link).toHaveAttribute("href", "/local/directory/cafe-do-tiago");
-    // One run, no raw URL, no stray newline from the note/URL line break, and
-    // exactly the en dash (never an em dash) between the note and the link.
+    // The raw URL and the note/URL newline are both gone; one <br /> puts the
+    // link below the note, with no separator glyph between them.
     expect(screen.getByTestId("body").textContent).toBe(
-      "bue slay este sitio – Cafe do Tiago",
+      "bue slay este sitioCafe do Tiago",
     );
+    expectLineBreakBefore(link, "bue slay este sitio");
     expect(screen.queryByText(PLACE_URL, { exact: false })).toBeNull();
   });
 
-  it("renders only the place-name link, with no dash, when the URL is the whole message", () => {
+  it("renders only the place-name link, with no line break, when the URL is the whole message", () => {
     renderInRouter(PLACE_URL);
     expect(
       screen.getByRole("link", { name: "Cafe do Tiago" }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("body").textContent).toBe("Cafe do Tiago");
+    expect(screen.getByTestId("body").querySelector("br")).toBeNull();
   });
 
-  it("swaps only the URL token in place, with no dash, when text follows it", () => {
+  it("swaps only the URL token in place, with no line break, when text follows it", () => {
     renderInRouter(`Check out ${PLACE_URL} it's great`);
     expect(
       screen.getByRole("link", { name: "Cafe do Tiago" }),
@@ -183,14 +193,22 @@ describe("renderWithLinks with a placeLink", () => {
     );
     expect(placeAnchor?.textContent).toBe("Cafe do Tiago");
     const text = screen.getByTestId("body").textContent ?? "";
-    expect(text).toContain(" – Cafe do Tiago");
+    expect(text).toContain("and alsoCafe do Tiago");
     expect(text).not.toContain(PLACE_URL);
+    expectLineBreakBefore(
+      screen.getByRole("link", { name: "Cafe do Tiago" }),
+      " and also",
+    );
   });
 
   it("drops a newline that separates the note from the URL", () => {
     renderInRouter(`hey check this place out\n\n${PLACE_URL}`);
     expect(screen.getByTestId("body").textContent).toBe(
-      "hey check this place out – Cafe do Tiago",
+      "hey check this place outCafe do Tiago",
+    );
+    expectLineBreakBefore(
+      screen.getByRole("link", { name: "Cafe do Tiago" }),
+      "hey check this place out",
     );
   });
 });

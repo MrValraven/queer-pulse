@@ -38,6 +38,7 @@ const template: EventBatchTemplateDTO = {
   costKind: null,
   paymentUrl: null,
   paymentInstructions: null,
+  externalRsvpUrl: null,
   accessibility: { answers: {}, note: "" },
   visibility: "members",
   community: null,

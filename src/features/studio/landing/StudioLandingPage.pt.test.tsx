@@ -27,7 +27,7 @@ describe("StudioLandingPage in Portuguese", () => {
     );
 
     expect(
-      (await screen.findAllByText("Pedir um convite")).length,
+      (await screen.findAllByText("Pedir para entrar")).length,
     ).toBeGreaterThan(0);
     expect(await screen.findByText("O plano")).toBeInTheDocument();
     expect(await screen.findByText("Mais tarde")).toBeInTheDocument();
@@ -40,6 +40,6 @@ describe("StudioLandingPage in Portuguese", () => {
     expect(
       await screen.findByRole("group", { name: "O que te traz ao Studio" }),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Request an invite")).toBeNull();
+    expect(screen.queryByText("Ask to join")).toBeNull();
   });
 });

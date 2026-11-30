@@ -36,7 +36,9 @@ export type { GatheringDetail } from "./OverviewDetailRows";
 export interface OverviewCounts {
   going: number;
   waitlist: number;
-  spotsLeft: number;
+  /** `null` for an event with no capacity or an RSVP link on another site:
+   *  the spots-left and waitlist chips are left out. */
+  spotsLeft: number | null;
 }
 
 /**
@@ -172,22 +174,27 @@ export function OverviewTab({
 
   // Keyed by a stable id: the labels are translated text, which reads "" for
   // every chip until the catalog loads.
+  const isUncapped = counts?.spotsLeft === null;
   const stats = [
     {
       id: "going",
       count: counts?.going ?? 14,
       label: t("gatherings:manage.overview.stat.going"),
     },
-    {
-      id: "waitlist",
-      count: counts?.waitlist ?? 3,
-      label: t("gatherings:manage.overview.stat.waitlist"),
-    },
-    {
-      id: "spotsLeft",
-      count: counts?.spotsLeft ?? 6,
-      label: t("gatherings:manage.overview.stat.spotsLeft"),
-    },
+    ...(isUncapped
+      ? []
+      : [
+          {
+            id: "waitlist",
+            count: counts?.waitlist ?? 3,
+            label: t("gatherings:manage.overview.stat.waitlist"),
+          },
+          {
+            id: "spotsLeft",
+            count: counts?.spotsLeft ?? 6,
+            label: t("gatherings:manage.overview.stat.spotsLeft"),
+          },
+        ]),
   ];
 
   return (

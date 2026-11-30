@@ -52,6 +52,7 @@ export const JOIN_REQUEST_SOURCES = [
   "for_practitioners",
   "studio_landing",
   "studio_artist",
+  "cinema_landing",
 ] as const;
 
 export type JoinRequestSource = (typeof JOIN_REQUEST_SOURCES)[number];

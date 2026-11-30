@@ -16,6 +16,7 @@ import {
   type StudioOfferView,
 } from "./api/studioPurchases.adapters";
 import type { StudioTrackOfferDTO } from "./api/studioPurchases.types";
+import { studioTrackPath } from "./studioPaths";
 
 const playback = vi.hoisted(() => ({ hideExplicit: false }));
 vi.mock("./api/useStudioPlaybackPreferences", async (importOriginal) => ({
@@ -178,7 +179,7 @@ describe("StudioAlbumTracklist", () => {
     await renderTracklist();
     expect(await screen.findByRole("link", { name: "Tide" })).toHaveAttribute(
       "href",
-      "/studio/track?id=t1",
+      studioTrackPath("t1", "Tide"),
     );
     expect(
       screen.getByRole("button", { name: /play pending/i }),

@@ -106,7 +106,7 @@ export const cinema: Catalog = {
   "live.title": "Ao vivo <em>esta semana</em>",
   "live.lead":
     "Estreias, Q&As, sessões em grupo. Organizadas por pessoas da comunidade e, à partida, abertas a toda a gente.",
-  "live.fullCalendarCta": "Calendário completo",
+  "live.fullCalendarCta": "Abrir calendário completo",
   "live.badge.premiere": "Estreia",
   "live.badge.watchParty": "Sessão em grupo",
   "live.badge.inTheRoom": "Na sala",
@@ -158,7 +158,7 @@ export const cinema: Catalog = {
   "browse.madeBy.trans": "Cineastas trans",
   "browse.madeBy.lesbian": "Cineastas lésbicas",
   "browse.madeBy.gay": "Cineastas gays",
-  "browse.madeBy.nonBinary": "Realização não binária",
+  "browse.madeBy.nonBinary": "Cineastas não binárias",
   "browse.madeBy.qpMembers": "Pessoas da QueerPulse",
   "browse.country.portugal": "Portugal",
   "browse.country.brazil": "Brasil",
@@ -254,9 +254,9 @@ export const cinema: Catalog = {
   "film.watchlist.addedToast": "Adicionado à tua lista para ver",
   "film.watchlist.removedToast": "Removido da tua lista para ver",
   "film.share.title": "Partilhar",
-  "film.share.ariaLabel": "Copiar link para este filme",
-  "film.share.copiedToast": "Link copiado",
-  "film.share.copyErrorToast": "Não foi possível copiar o link",
+  "film.share.ariaLabel": "Copiar ligação para este filme",
+  "film.share.copiedToast": "Ligação copiada",
+  "film.share.copyErrorToast": "Não foi possível copiar a ligação",
 
   "film.body.filmWords.title": "As <em>palavras</em> do próprio filme",
   "film.body.cast.title": "Elenco e <em>equipa</em>",
@@ -391,7 +391,7 @@ export const cinema: Catalog = {
   // transparência são conteúdo editorial/comunitário desta página e ficam
   // em inglês ─────────────────────────────────────────────────────────────
   "shorts.toast.savedToWatchlist": "Guardado na tua lista para ver",
-  "shorts.toast.linkCopiedShare": "Link copiado. Partilha “{label}”",
+  "shorts.toast.linkCopiedShare": "Ligação copiada. Partilha “{label}”",
   "shorts.outro.title": "Dá uma gorjeta a <em>quem fez o filme</em>.",
   "shorts.outro.sub":
     "100% vai para essa pessoa. Sem taxas. Sem mínimo. Vê primeiro, decide depois.",
@@ -827,7 +827,7 @@ export const cinema: Catalog = {
   "submit.blocker.title": "Adiciona primeiro o título do teu filme.",
   "submit.blocker.synopsis": "Uma sinopse curta, nas tuas próprias palavras.",
   "submit.blocker.screener":
-    "Cola um link de visionamento para podermos ver o filme.",
+    "Cola uma ligação de visionamento para podermos ver o filme.",
   "submit.blocker.rights": "Confirma que detens os direitos, por favor.",
   "submit.blocker.agree":
     "Aceita os termos da cooperativa para submeteres o filme.",
@@ -907,11 +907,11 @@ export const cinema: Catalog = {
   "submit.form.step1.poster.label": "Carregar cartaz / imagem principal",
   "submit.form.step1.poster.why":
     "De preferência na proporção 3:4. Mínimo de 1800px de altura. Aparece na página do teu filme e na grelha do catálogo.",
-  "submit.form.step1.screener.label": "Link de visionamento",
+  "submit.form.step1.screener.label": "Ligação de visionamento",
   "submit.form.step1.screener.why":
-    "Aceitamos links protegidos por palavra-passe do Vimeo, Frame.io ou WeTransfer. Vemos todos os filmes antes de os aceitar. Prazo de resposta: 10 a 14 dias.",
+    "Aceitamos ligações protegidas por palavra-passe do Vimeo, Frame.io ou WeTransfer. Vemos todos os filmes antes de os aceitar. Prazo de resposta: 10 a 14 dias.",
   "submit.form.step1.screener.placeholder":
-    "https://vimeo.com/… ou cola um link do WeTransfer",
+    "https://vimeo.com/… ou cola uma ligação do WeTransfer",
 
   "submit.form.step2.heading": "Materiais de <em>acessibilidade</em>",
   "submit.form.step2.sub":
@@ -1094,7 +1094,7 @@ export const cinema: Catalog = {
   "submit.review.field.origin": "Origem",
   "submit.review.field.contentNotes": "Notas de conteúdo",
   "submit.review.field.poster": "Cartaz",
-  "submit.review.field.screener": "Link de visionamento",
+  "submit.review.field.screener": "Ligação de visionamento",
   "submit.review.field.captions": "Legendas",
   "submit.review.field.rightsConfirmed": "Direitos confirmados",
   "submit.review.field.revenueModel": "Modelo de receita",
@@ -1143,37 +1143,19 @@ export const cinema: Catalog = {
   "watch.below.splitLegend.hosting": "Alojamento",
 
   // ── Live mode (catálogo real + leitor) ─────────────────────────────────────
-  "live.catalog.title": "O programa, a passar agora",
-  "live.catalog.lead":
-    "Todos os filmes abaixo podem ser vistos já por quem tem sessão iniciada.",
-  "live.viewCount": "{count} visualizações",
   "live.finished": "Visto",
   "live.resumeAt": "{percent}% visto",
-  "live.signIn.title": "Inicia sessão para ver",
-  "live.signIn.description":
-    "O Cinema está aberto a quem tem sessão iniciada. Inicia sessão para ver o programa.",
-  "live.signIn.cta": "Iniciar sessão",
-  "live.empty.title": "O programa está calmo neste momento",
-  "live.empty.description":
-    "Ainda não há filmes a passar. Volta em breve. Há títulos novos todas as semanas.",
-  "live.error.title": "O programa não carregou",
-  "live.error.description":
-    "Não conseguimos carregar o catálogo. Tenta novamente daqui a pouco.",
-  "live.error.retry": "Tentar novamente",
-  "live.pick.title": "Escolhe um filme para ver",
-  "live.pick.description": "Escolhe um título do programa para começar a ver.",
-  "live.pick.cta": "Explorar o programa",
+  "live.error.retry": "Recarregar esta página",
   "live.notFound.title": "Este filme não está disponível",
   "live.notFound.description":
-    "Pode ter sido retirado do programa ou a ligação está desatualizada.",
+    "Este filme não está disponível para ver neste momento.",
   "live.notFound.cta": "Explorar o programa",
   "live.playCta": "Reproduzir filme",
-  "live.resumeCta": "Continuar a ver",
-  "live.playbackError": "Não foi possível iniciar este filme. Tenta novamente.",
+  "live.resumeCta": "Retomar o filme",
   "live.unsupported.title":
     "Este navegador ainda não consegue reproduzir os nossos filmes",
   "live.unsupported.description":
-    "Por agora, o nosso formato de streaming precisa do Safari num Mac, iPhone ou iPad. Abre esta página aí e o filme começa. Estamos a preparar o suporte para Chrome e Firefox.",
+    "Este navegador não consegue reproduzir a transmissão do filme. Atualiza o navegador para a versão mais recente, ou abre esta página noutro navegador atualizado, e o filme começa.",
   "live.unsupported.cta": "Explorar o programa",
 
   // ── Página "ainda não lançado" em modo live (CinemaComingSoon, CON-03) ─────
@@ -1188,7 +1170,7 @@ export const cinema: Catalog = {
   "comingSoon.hero.lede":
     "Estamos a construir um cinema para os filmes queer feitos perto de nós: curtas, documentários e primeiras longas, escolhidos por quem os adora e pensado para pôr quem realiza em primeiro lugar.",
   "comingSoon.hero.status":
-    "Ainda não abriu. Nenhum filme está disponível e nada está à venda.",
+    "Aberto a membros convidados. Pede acesso e avisamos-te quando o teu lugar estiver pronto.",
   "comingSoon.preview.eyebrow": "Uma primeira espreitadela",
   "comingSoon.preview.title": "Como <em>vai ser</em>",
   "comingSoon.preview.reelLabel": "Bobina {number}",
@@ -1198,7 +1180,6 @@ export const cinema: Catalog = {
   "comingSoon.preview.plate.local.take": "Take",
   "comingSoon.preview.plate.local.note": "Filmado aqui ao lado",
   "comingSoon.preview.plate.open.captions": "CC",
-  "comingSoon.preview.plate.open.audioDescription": "AD",
   "comingSoon.preview.plate.open.subtitle": "[risos baixinhos na sala ao lado]",
   "comingSoon.preview.seasons.title": "Temporadas com um olhar próprio",
   "comingSoon.preview.seasons.body":
@@ -1208,7 +1189,7 @@ export const cinema: Catalog = {
     "Curtas, documentários, filmes musicais e primeiras longas de quem realiza nas nossas comunidades. O plano é que quem realiza mantenha os direitos dos seus filmes e os possa mostrar noutros sítios também.",
   "comingSoon.preview.open.title": "Aberto a quem vê",
   "comingSoon.preview.open.body":
-    "Legendas e audiodescrição fazem parte do plano desde o início, para que mais gente possa ver cada filme do programa.",
+    "As legendas fazem parte do plano desde o início, para que mais gente possa ver cada filme do programa.",
   "comingSoon.why.eyebrow": "Porque importa",
   "comingSoon.why.quote":
     "As nossas histórias chegam de outra forma quando <em>somos nós a contá-las</em>.",
@@ -1218,11 +1199,637 @@ export const cinema: Catalog = {
     "A maioria dos filmes pequenos passa num festival ou dois e depois desaparece. Raramente encontram uma casa onde continuem a ser vistos, ou onde alguma coisa volte para quem os fez.",
   "comingSoon.why.p3":
     "Ver trabalho local, partilhá-lo e falar sobre ele é o que permite a quem realiza fazer o próximo filme. É para isso que este cinema existe.",
-  "comingSoon.closing.title": "As portas abrem <em>quando estiver pronto</em>.",
-  "comingSoon.closing.body":
-    "Vamos anunciar a abertura aqui mesmo. Até lá, a revista é o melhor sítio para acompanhar o que andamos a fazer.",
+  "comingSoon.closing.title": "Pede <em>o teu lugar</em>.",
   "comingSoon.description":
-    "O nosso cinema para filmes queer feitos perto de nós ainda está a ser construído. Ainda não há filmes disponíveis nem nada à venda. Anunciamos aqui quando as portas abrirem.",
+    "O nosso cinema para filmes queer feitos perto de nós está aberto aos membros que a nossa equipa convida, em pequenos grupos. Pede um lugar e avisamos-te na app quando for teu.",
   "comingSoon.magazineCta": "Ler a revista",
   "comingSoon.backHome": "Voltar ao início",
+  // Cinema v1: access
+  "access.teaser.body":
+    "O Cinema está a abrir aos membros que a nossa equipa convida, em pequenos grupos. Pede um lugar e avisamos-te na app quando for teu.",
+  "access.teaser.checking": "A verificar o teu lugar na lista",
+  "access.teaser.memberNote":
+    "A nossa equipa lê todos os pedidos e abre o Cinema aos membros em pequenos grupos.",
+  "access.teaser.requestCta": "Pedir acesso ao Cinema",
+  "access.teaser.requestFailed": "O teu pedido não chegou à nossa equipa",
+  "access.teaser.onListTitle": "Estás na lista do Cinema",
+  "access.teaser.onListBody":
+    "Enviamos-te uma notificação assim que o Cinema abrir para ti.",
+  "access.teaser.cancelCta": "Cancelar o meu pedido",
+  "access.teaser.cancelFailed": "O teu pedido continua na lista",
+  "access.teaser.requestSent": "Pedido enviado. Estás na lista do Cinema.",
+  "access.teaser.requestCancelled":
+    "Pedido cancelado. Saíste da lista do Cinema.",
+  "access.error.metaTitle": "Acesso ao Cinema",
+  "access.error.heading":
+    "Não conseguimos verificar o teu <em>acesso ao Cinema</em>",
+  "access.error.retryCta": "Verificar o acesso ao Cinema outra vez",
+  "access.error.homeCta": "Voltar ao início",
+  "access.gate.loadingLabel": "A verificar o teu acesso ao Cinema",
+  // Cinema v1: player
+  "player.regionLabel": "{title}, leitor do filme",
+  "player.gate.heading": "Antes de <em>carregares em reproduzir</em>",
+  "player.gate.sub_one": "{count} aviso de conteúdo para este filme",
+  "player.gate.sub_other": "{count} avisos de conteúdo para este filme",
+  "player.gate.photosensitivity":
+    "Este filme tem luzes ou padrões intermitentes que podem afetar pessoas com epilepsia fotossensível.",
+  "player.gate.range": "de {start} a {end}",
+  "player.gate.at": "a partir de {start}",
+  "player.gate.startCta": "Começar o filme",
+  "player.gate.startPreviewCta": "Começar a pré-visualização",
+  "player.gate.leaveCta": "Voltar à página do filme",
+  "player.captions.button": "Legendas",
+  "player.captions.off": "Sem legendas",
+  "player.captions.closedCaptions": "{label} (legendas para surdos)",
+  "player.resuming": "A retomar o filme",
+  "player.failure.unsupported":
+    "Este navegador não consegue reproduzir os filmes do Cinema. O Safari, ou uma versão recente do Chrome, Edge ou Firefox, consegue.",
+  "player.failure.network": "O filme deixou de carregar porque a ligação caiu.",
+  "player.failure.media":
+    "Este navegador não conseguiu descodificar o vídeo do filme.",
+  "player.failure.expired":
+    "A ligação de reprodução do filme expirou e não chegou uma nova.",
+  "player.failure.retryCta": "Reproduzir o filme outra vez",
+  // Cinema v1: errors
+  "errors.accessRequired":
+    "O Cinema está aberto aos membros que a nossa equipa convidou. Pede acesso na página do Cinema.",
+  "errors.accessRequestExists": "Já estás na lista do Cinema.",
+  "errors.accessAlreadyGranted": "Já tens acesso ao Cinema.",
+  "errors.accessRequestNotFound":
+    "Este pedido já não existe. Alguém da nossa equipa já deu o acesso ou dispensou o pedido.",
+  "errors.memberNotFound": "Esta conta de membro já não existe.",
+  "errors.titleNotFound":
+    "Este filme já não existe ou os membros não o podem ver neste momento.",
+  "errors.titleNoPlayableAsset":
+    "Este filme ainda não tem um vídeo pronto a reproduzir.",
+  "errors.progressBeyondDuration": "Essa posição fica depois do fim do filme.",
+  "errors.muxUnavailable":
+    "A Mux, o nosso serviço de vídeo, não respondeu. Tenta outra vez daqui a um minuto.",
+  "errors.uploadAlreadyProcessing":
+    "A Mux ainda está a processar o último vídeo. Espera que termine primeiro.",
+  "errors.publishNotReady":
+    "O vídeo tem de acabar de ser processado antes de o filme poder ser publicado.",
+  "errors.publishMissingFormat":
+    "Escolhe um formato antes de publicar o filme.",
+  "errors.titleRemoved":
+    "Este filme foi retirado. Repõe-o antes de o publicar.",
+  "errors.titleAlreadyRemoved": "Este filme já foi retirado.",
+  "errors.titleNotRemoved":
+    "Este filme está disponível, por isso não há nada para repor.",
+  "errors.restoreFilmmakerWithdrawn":
+    "A pessoa realizadora retirou a autorização para este filme, por isso ele continua retirado.",
+  "errors.slugTaken": "Este endereço já está a ser usado. Escolhe outro.",
+  "errors.creditNotFound":
+    "Este crédito já não existe. Alguém pode tê-lo removido.",
+  "errors.notCreditOwner":
+    "Só as pessoas donas da persona creditada podem alterar este crédito.",
+  "errors.creditLimit": "Um filme tem no máximo 50 créditos.",
+  "errors.creditOrderMismatch":
+    "Os créditos mudaram enquanto os reordenavas. Recarrega e tenta outra vez.",
+  "errors.personaNotLinkable":
+    "Esta persona é privada, não está publicada ou está oculta, por isso não pode ser associada.",
+  "errors.curatorPersonaKind":
+    "Só personas de curadoria podem fazer curadoria.",
+  "errors.whyCuratorNotCurating":
+    "A nota tem de vir de uma das pessoas curadoras desta coleção.",
+  "errors.contentNoteLimit": "Um filme tem no máximo 20 avisos de conteúdo.",
+  "errors.captionTrackNotFound":
+    "Esta faixa de legendas já não existe. Alguém pode tê-la removido.",
+  "errors.captionTrackExists":
+    "Este filme já tem uma faixa de legendas para essa língua e esse tipo de legendas.",
+  "errors.captionTrackLimit": "Um filme tem no máximo 20 faixas de legendas.",
+  "errors.captionsNotWebvtt":
+    "Este ficheiro não começa por WEBVTT, por isso não é um ficheiro de legendas WebVTT.",
+  "errors.captionsUploadNotMaintainer":
+    "Só a equipa do Cinema pode carregar ficheiros de legendas.",
+  "errors.uploadWrongKind":
+    "Este ficheiro foi carregado para outra coisa. Carrega-o outra vez aqui.",
+  "errors.collectionNotFound":
+    "Esta coleção já não existe ou não está publicada.",
+  "errors.collectionPublishEmpty":
+    "Junta pelo menos um filme publicado antes de publicar a coleção.",
+  "errors.collectionNotDraft": "Despublica a coleção antes de a apagar.",
+  "errors.collectionOrderMismatch":
+    "As coleções mudaram enquanto as reordenavas. Recarrega e tenta outra vez.",
+  "errors.programmeWeekNotFound": "Esta semana não tem escolhas para apagar.",
+  "errors.programmeWeekNotMonday":
+    "Uma semana de programação começa a uma segunda-feira.",
+  "errors.programmeTitleNotVisible":
+    "Os membros ainda não podem ver este filme, por isso não pode ser uma escolha. Publica-o primeiro.",
+  "errors.filmmakerNotFound":
+    "A página desta pessoa realizadora não está disponível. A persona pode ser privada ou não estar publicada.",
+  "errors.curatorNotFound":
+    "A página desta pessoa curadora não está disponível. A persona pode ser privada ou não estar publicada.",
+  "errors.openCallNotFound":
+    "Esta convocatória já não existe ou não está publicada.",
+  "errors.openCallClosed":
+    "Esta convocatória fechou antes de o teu filme chegar.",
+  "errors.openCallDeadlinePast":
+    "Muda o prazo para uma data futura antes de publicar a convocatória.",
+  "errors.openCallNotDraft": "Despublica a convocatória antes de a apagar.",
+  "errors.submissionNotFound": "Esta candidatura já não existe.",
+  "errors.submissionLimit":
+    "Tens 5 candidaturas à espera da nossa equipa. Envia outra quando uma delas for decidida.",
+  "errors.termsVersionOutdated":
+    "O acordo de exibição mudou. Lê a nova versão e confirma outra vez.",
+  "errors.rightsNotConfirmed":
+    "Confirma que tens os direitos antes de enviar o teu filme.",
+  "errors.notPersonaOwner":
+    "Só podes enviar candidaturas com uma persona que é tua, sozinha ou em conjunto.",
+  "errors.submissionNotOpen":
+    "A nossa equipa já decidiu sobre esta candidatura.",
+  "errors.submissionNotWithdrawable":
+    "Esta candidatura já foi recusada ou retirada.",
+  "errors.takedownReportMismatch":
+    "Esta denúncia é sobre outra coisa, por isso não pode retirar este filme.",
+  "errors.takedownReportNotOpen":
+    "A nossa equipa já tratou desta denúncia, por isso ela não pode retirar o filme.",
+  "errors.captionsFileMissing":
+    "O ficheiro de legendas ainda não acabou de carregar. Carrega-o outra vez.",
+  "errors.storageUnavailable":
+    "O nosso armazenamento de ficheiros não respondeu ao verificar o ficheiro. Tenta outra vez daqui a uns minutos.",
+  // Cinema v1: member pages (PLAN 3)
+  // shell
+  "live.shell.nav.home": "Início",
+  "live.shell.nav.access": "Acesso",
+  "live.shell.footer.tagline":
+    "Cinema queer feito perto de casa, para pessoas convidadas da QueerPulse.",
+  "live.shell.footer.mySubmissions": "As tuas submissões",
+  "live.shell.footer.myCredits": "Os teus créditos",
+  "live.shell.footer.aboutCinema": "Sobre o Cinema",
+  "live.shell.footer.copyright": "© {year} QueerPulse",
+  // vocabularies
+  "live.format.narrative": "Ficção",
+  "live.format.animation": "Animação",
+  "live.format.essay": "Filme-ensaio",
+  "live.format.hybrid": "Híbrido",
+  "live.madeBy.bi": "Cineastas bi",
+  "live.madeBy.queer": "Cineastas queer",
+  "live.madeBy.intersex": "Cineastas intersexo",
+  "live.madeBy.asexual": "Cineastas assexuais",
+  "live.role.director": "Realização",
+  "live.role.coDirector": "Corealização",
+  "live.role.writer": "Argumento",
+  "live.role.producer": "Produção",
+  "live.role.cinematographer": "Direção de fotografia",
+  "live.role.editor": "Montagem",
+  "live.role.composer": "Música",
+  "live.role.cast": "Elenco",
+  "live.role.other": "Equipa técnica",
+  "live.openCalls.type.commission": "Encomenda",
+  "live.openCalls.type.residency": "Residência",
+  "live.openCalls.type.mentorship": "Mentoria",
+  "live.openCalls.type.programme": "Programa",
+  "live.submissions.status.received": "Recebida",
+  "live.submissions.status.inReview": "A nossa equipa está a vê-lo",
+  "live.submissions.status.accepted": "Aceite",
+  "live.submissions.status.declined": "Recusada",
+  "live.submissions.status.withdrawn": "Retirada",
+  // common
+  "live.common.durationHours": "{hours} h {minutes} min",
+  "live.common.durationMinutes": "{minutes} min",
+  "live.common.filmCount_one": "{count} filme",
+  "live.common.filmCount_other": "{count} filmes",
+  "live.common.minutesLeft_one": "Falta {count} min",
+  "live.common.minutesLeft_other": "Faltam {count} min",
+  "live.error.staleTitle": "Não conseguimos atualizar esta página",
+  // hub
+  "live.hub.metaTitle": "QueerPulse Cinema",
+  "live.hub.metaDescription":
+    "O programa desta semana, filmes novos, coleções e curtas feitas perto de casa.",
+  "live.hub.mastTagline":
+    "Filmes queer escolhidos com cuidado, grátis para as pessoas convidadas.",
+  "live.hub.issueLabel": "Esta semana no Cinema",
+  "live.hub.weekOf": "Semana de {date}",
+  "live.hub.coverKicker": "O filme de capa desta semana",
+  "live.hub.programmedBy": "Programação de {name}",
+  "live.hub.filmPageCta": "Abrir página do filme",
+  "live.hub.noProgramme.title": "O programa desta semana está a ser preparado",
+  "live.hub.noProgramme.body":
+    "A nossa equipa está a escolher os filmes. Entretanto, explora o catálogo completo.",
+  "live.hub.programme.title": "O <em>programa</em> desta semana",
+  "live.hub.programme.lead":
+    "Escolhido pela nossa equipa e pela curadoria, com uma nota sobre o porquê de cada filme.",
+  "live.hub.programme.cta": "Explorar todos os filmes",
+  "live.hub.arrivals.title": "Acabados de <em>chegar</em>",
+  "live.hub.arrivals.lead": "Os filmes mais recentes no Cinema.",
+  "live.hub.arrivals.cta": "Explorar todos os filmes",
+  "live.hub.collections.title": "Coleções",
+  "live.hub.collections.lead":
+    "Filmes reunidos pela curadoria, pela ordem que escolheu.",
+  "live.hub.collections.cta": "Todas as coleções",
+  "live.hub.madeHere.title": "Feito <em>aqui</em>",
+  "live.hub.madeHere.lead": "Curtas de pessoas das nossas comunidades.",
+  "live.hub.madeHere.cta": "Explorar Feito aqui",
+  "live.hub.openCalls.body_one":
+    "{count} convocatória está aberta a submissões neste momento.",
+  "live.hub.openCalls.body_other":
+    "{count} convocatórias estão abertas a submissões neste momento.",
+  "live.hub.outro.title": "Encontra o teu próximo <em>filme</em>",
+  "live.hub.outro.sub":
+    "Todos os filmes aqui são grátis para as pessoas convidadas.",
+  "live.hub.outro.cta": "Explorar todos os filmes",
+  "live.hub.empty.title": "Ainda não há filmes no Cinema",
+  "live.hub.empty.body":
+    "A nossa equipa está a preparar os primeiros filmes. Volta em breve.",
+  "live.hub.errorTitle": "O programa desta semana não carregou",
+  // browse
+  "live.browse.metaTitle": "Explorar filmes",
+  "live.browse.metaDescription":
+    "Todos os filmes do QueerPulse Cinema, com filtros por formato, quem o fez, país, legendas e ambiente.",
+  "live.browse.title": "Explora <em>todos os filmes</em>",
+  "live.browse.lead":
+    "Filtra por formato, quem o fez, país, legendas e ambiente.",
+  "live.browse.facetOption": "{label} · {count}",
+  "live.browse.groupCaptions": "Legendas",
+  "live.browse.searchLabel": "Pesquisar filmes",
+  "live.browse.searchPlaceholder": "Pesquisa por título ou nome",
+  "live.browse.filtersButton": "Filtros",
+  "live.browse.filtersActiveAria_one": "{count} filtro aplicado",
+  "live.browse.filtersActiveAria_other": "{count} filtros aplicados",
+  "live.browse.filtersDone": "Concluído",
+  "live.browse.kindChip.film": "Só longas-metragens",
+  "live.browse.kindChip.short": "Só curtas-metragens",
+  "live.browse.loadMore": "Carregar mais filmes",
+  "live.browse.loadingMore": "A carregar mais filmes",
+  "live.browse.emptyCatalogue.title": "Ainda não há filmes no Cinema",
+  "live.browse.emptyCatalogue.body":
+    "A nossa equipa está a preparar os primeiros filmes.",
+  "live.browse.errorTitle": "Os filmes não carregaram",
+  // film
+  "live.film.crumbBackToBrowse": "Voltar a explorar",
+  "live.film.metaDescription": "Vê {title} no QueerPulse Cinema.",
+  "live.film.synopsisTitle": "O <em>filme</em>",
+  "live.film.watchCta": "Ver filme · {duration}",
+  "live.film.reportCta": "Denunciar filme",
+  "live.film.photosensitivity":
+    "Este filme tem luzes ou padrões intermitentes que podem afetar pessoas com epilepsia fotossensível.",
+  "live.film.factNotListed": "Não indicado",
+  "live.film.factNoCaptions": "Ainda sem legendas",
+  "live.film.factCountry": "País",
+  "live.film.noteRange": "de {start} a {end}",
+  "live.film.noteFrom": "A partir de {start}",
+  "live.film.notesTitle": "Notas de <em>conteúdo</em>",
+  "live.film.noNotes": "Este filme não tem notas de conteúdo.",
+  "live.film.collectionsTitle": "Nestas coleções",
+  "live.film.filmmakerTitle": "Feito por",
+  "live.film.filmmakerCta": "Ver a página de cineasta",
+  "live.film.memberTag": "Pessoa da QueerPulse",
+  "live.film.relation.sharedMood": "Também {mood}",
+  "live.film.errorTitle": "Este filme não carregou",
+  // credit owner
+  "live.credit.setTagsCta": "Definir as tuas etiquetas de identidade",
+  "live.credit.removeMyCreditCta": "Remover o meu crédito",
+  "live.credit.tagsTitle": "As tuas etiquetas de identidade para {film}",
+  "live.credit.tagsSub":
+    "Opcionais, e só tu as podes definir. Nunca aparecem junto ao teu nome. Contam para o filtro Feito por em Explorar, para que quem procura filmes de cineastas trans encontre este.",
+  "live.credit.saveTagsCta": "Guardar etiquetas de identidade",
+  "live.credit.clearTagsCta": "Limpar etiquetas de identidade",
+  "live.credit.tagsSavedToast": "Etiquetas de identidade guardadas",
+  "live.credit.removeTitle": "Remover o teu crédito de {film}?",
+  "live.credit.removeBody":
+    "A tua persona sai dos créditos deste filme. O filme continua no Cinema, e a nossa equipa só volta a pôr um nome se lhe pedires.",
+  "live.credit.removeCta": "Remover o meu crédito",
+  "live.credit.removedToast": "O teu crédito foi removido",
+  // watch
+  "live.watch.metaTitle": "A ver {title}",
+  "live.watch.retryCta": "Começar o filme outra vez",
+  "live.watch.errorTitle": "O filme não conseguiu começar",
+  "live.watch.backToBrowse": "Explorar filmes",
+  // people
+  "live.people.kindFilmmaker": "Cineasta",
+  "live.people.kindCurator": "Curadoria",
+  "live.people.personaPageCta": "Abrir a página da persona",
+  "live.people.weekOf": "Semana de {date}",
+  "live.filmmaker.metaTitle": "{name} no QueerPulse Cinema",
+  "live.filmmaker.notFound.description":
+    "Esta página de cineasta não está disponível. Explora o Cinema para encontrar filmes de cineastas queer.",
+  "live.filmmaker.aside.filmsTitle": "Filmes no Cinema",
+  "live.filmmaker.aside.browseCta": "Explorar todos os filmes",
+  "live.filmmaker.aside.submitTitle": "Fizeste um filme?",
+  "live.filmmaker.aside.submitBody": "Envia-o à nossa equipa para o Cinema.",
+  "live.filmmaker.aside.submitCta": "Submeter um filme",
+  "live.filmmaker.outro.title": "Faz o <em>próximo</em>",
+  "live.filmmaker.outro.sub":
+    "A nossa equipa vê todos os filmes enviados para o Cinema.",
+  "live.filmmaker.outro.cta": "Submeter um filme",
+  "live.filmmaker.errorTitle": "Esta página de cineasta não carregou",
+  "live.curator.metaTitle": "{name}, curadoria",
+  "live.curator.notFound.description":
+    "Esta página de curadoria não está disponível. Explora as coleções para encontrar o seu trabalho.",
+  "live.curator.outroSub":
+    "Cada coleção é o argumento de quem a montou, pela ordem que escolheu.",
+  "live.curator.aside.title": "Mais desta curadoria",
+  "live.curator.aside.personaCta": "Abrir a página da persona",
+  "live.curator.aside.collectionsCta": "Todas as coleções",
+  "live.curator.errorTitle": "Esta página de curadoria não carregou",
+  // collections
+  "live.collections.metaTitle": "Coleções",
+  "live.collections.metaDescription":
+    "Filmes reunidos pela curadoria, pela ordem que escolheu.",
+  "live.collections.header.eyebrow": "Coleções com curadoria",
+  "live.collections.header.titlePre": "Filmes que ",
+  "live.collections.header.titleEm": "fazem sentido juntos",
+  "live.collections.header.sub":
+    "Cada coleção é montada pela curadoria, com uma nota sobre o porquê de cada filme.",
+  "live.collections.tag": "Coleção",
+  "live.collections.shelfTag": "Prateleira de curtas",
+  "live.collections.summary_one": "{count} coleção",
+  "live.collections.summary_other": "{count} coleções",
+  "live.collections.empty.title": "Ainda não há coleções",
+  "live.collections.empty.body": "A nossa equipa está a montar as primeiras.",
+  "live.collections.outro.title": "Ou explora <em>tudo</em>",
+  "live.collections.outro.sub": "Todos os filmes, com filtros.",
+  "live.collections.outro.cta": "Explorar todos os filmes",
+  "live.collections.errorTitle": "As coleções não carregaram",
+  "live.collection.filmPageCta": "Abrir página do filme",
+  "live.collection.role.lead": "Curadoria principal",
+  "live.collection.role.coCurator": "Cocuradoria",
+  "live.collection.stat.films": "Filmes",
+  "live.collection.stat.runtime": "Duração total",
+  "live.collection.details.curators": "Curadoria de",
+  "live.collection.details.films": "Filmes",
+  "live.collection.details.runtime": "Duração",
+  "live.collection.aside.curatorsTitle": "Curadoria de",
+  "live.collection.aside.allCollectionsCta": "Todas as coleções",
+  "live.collection.outro.title": "Continua a <em>ver</em>",
+  "live.collection.outro.sub":
+    "Todos os filmes aqui são grátis para as pessoas convidadas.",
+  "live.collection.outro.cta": "Explorar todos os filmes",
+  "live.collection.errorTitle": "Esta coleção não carregou",
+  // made here
+  "live.madeHere.metaTitle": "Feito aqui",
+  "live.madeHere.metaDescription": "Curtas de pessoas das nossas comunidades.",
+  "live.madeHere.headerSub":
+    "Curtas de pessoas das nossas <em>comunidades</em>.",
+  "live.madeHere.stat.shelves": "Prateleiras",
+  "live.madeHere.stat.makers": "Cineastas",
+  "live.madeHere.shelfCta": "Abrir a prateleira",
+  "live.madeHere.searchPlaceholder": "Pesquisa curtas por título ou nome",
+  "live.madeHere.captionsAny": "Qualquer língua de legendas",
+  "live.madeHere.catalogEmptyBody":
+    "Nenhuma curta corresponde a essa combinação. Alarga um filtro, ou envia-nos o teu próprio filme.",
+  "live.madeHere.catalogErrorTitle": "As curtas não carregaram",
+  "live.madeHere.outro.title": "Todas as <em>curtas</em>",
+  "live.madeHere.outro.sub": "Explora todas as curtas com filtros.",
+  "live.madeHere.outro.cta": "Explorar curtas",
+  "live.madeHere.errorTitle": "A página Feito aqui não carregou",
+  // open calls
+  "live.openCalls.metaTitle": "Convocatórias",
+  "live.openCalls.metaDescription":
+    "Convocatórias da nossa equipa para filmes, com propostas e prazos.",
+  "live.openCalls.heroSub":
+    "A nossa equipa abre convocatórias para filmes com um tema ou uma proposta. Candidata-te com uma submissão antes do prazo.",
+  "live.openCalls.openTitle": "Abertas <em>agora</em>",
+  "live.openCalls.closedTitle": "Convocatórias encerradas",
+  "live.openCalls.open": "Aberta",
+  "live.openCalls.closingSoon": "Fecha em breve",
+  "live.openCalls.closed": "Encerrada",
+  "live.openCalls.daysLeft_one": "Falta {count} dia",
+  "live.openCalls.daysLeft_other": "Faltam {count} dias",
+  "live.openCalls.closedOn": "Encerrou a {date}",
+  "live.openCalls.empty.title": "Não há convocatórias abertas neste momento",
+  "live.openCalls.empty.body":
+    "Podes enviar um filme à nossa equipa a qualquer momento.",
+  "live.openCalls.empty.cta": "Submeter um filme",
+  "live.openCalls.how.title": "Como funciona uma <em>convocatória</em>",
+  "live.openCalls.how.step1.title": "Lê a proposta",
+  "live.openCalls.how.step1.body":
+    "Cada convocatória diz o que procura e quando fecha.",
+  "live.openCalls.how.step2.title": "Envia o teu filme",
+  "live.openCalls.how.step2.body":
+    "Candidata-te com uma submissão e uma ligação de visionamento.",
+  "live.openCalls.how.step3.title": "Recebe a resposta no Cinema",
+  "live.openCalls.how.step3.body":
+    "A nossa equipa decide e lês a decisão nas tuas submissões.",
+  "live.openCalls.outro.title": "Tens um filme <em>pronto</em>?",
+  "live.openCalls.outro.sub":
+    "Envia-o à nossa equipa, com ou sem convocatória.",
+  "live.openCalls.outro.cta": "Submeter um filme",
+  "live.openCalls.errorTitle": "As convocatórias não carregaram",
+  // submit
+  "live.submit.metaTitle": "Submeter um filme",
+  "live.submit.metaDescription":
+    "Envia um filme à nossa equipa para o QueerPulse Cinema.",
+  "live.submit.headerSub":
+    "Fala-nos do teu filme. Se o aceitarmos, fica disponível grátis para as pessoas convidadas até o retirares.",
+  "live.submit.step.film.label": "O filme",
+  "live.submit.step.film.sub": "O que é",
+  "live.submit.step.captions.label": "Legendas",
+  "live.submit.step.captions.sub": "Quem o pode acompanhar",
+  "live.submit.step.rights.label": "Direitos",
+  "live.submit.step.rights.sub": "O que autorizas",
+  "live.submit.step.review.label": "Revisão",
+  "live.submit.step.review.sub": "Verificar e enviar",
+  "live.submit.nextCta.captions": "Continuar para as legendas",
+  "live.submit.format.narrative.sub": "Uma história contada com elenco",
+  "live.submit.format.documentary.sub": "Pessoas e lugares reais",
+  "live.submit.format.experimental.sub": "A forma em primeiro lugar",
+  "live.submit.format.animation.sub": "Desenhada, modelada ou em stop motion",
+  "live.submit.format.essay.sub": "Um filme que pensa em voz alta",
+  "live.submit.format.hybrid.sub": "Mais do que um destes",
+  "live.submit.country.other": "Outro lugar (diz-nos nas notas)",
+  "live.submit.language.other": "Outra língua (diz-nos nas notas)",
+  "live.submit.synopsisWhy": "Entre 80 e 200 palavras",
+  "live.submit.statementWhy": "Entre 60 e 120 palavras",
+  "live.submit.captions.have.label": "Tenho ficheiros de legendas",
+  "live.submit.captions.have.sub":
+    "A nossa equipa junta-as quando o filme entrar no Cinema",
+  "live.submit.captions.help.label": "Gostava de ajuda com as legendas",
+  "live.submit.captions.help.sub": "A nossa equipa fala contigo sobre isso",
+  "live.submit.captions.none.label": "Ainda sem legendas",
+  "live.submit.captions.none.sub": "Podes submeter na mesma",
+  "live.submit.captions.languagesLabel": "Línguas das legendas que tens",
+  "live.submit.field.directorName.label": "Nome de quem realizou",
+  "live.submit.field.directorName.placeholder":
+    "Como deve aparecer nos créditos",
+  "live.submit.field.persona.label": "Creditar uma das tuas personas",
+  "live.submit.field.persona.none": "Sem persona",
+  "live.submit.field.notesForTeam.label": "Notas para a nossa equipa",
+  "live.submit.field.notesForTeam.placeholder":
+    "Palavra-passe do visionamento, tudo o que devamos saber",
+  "live.submit.rights.heading": "Os teus <em>direitos</em>",
+  "live.submit.rights.body":
+    "Manténs todos os direitos sobre o teu filme. O Cinema transmite-o grátis para as pessoas convidadas da QueerPulse até o retirares, e podes retirá-lo a qualquer momento nas tuas submissões.",
+  "live.submit.rights.confirm":
+    "Tenho os direitos deste filme, incluindo a música, as imagens de arquivo e todas as pessoas que nele aparecem, e autorizo a transmissão gratuita para as pessoas convidadas da QueerPulse até o retirar.",
+  "live.submit.review.heading": "Verifica e <em>envia</em>",
+  "live.submit.review.sub": "É isto que a nossa equipa vai ver.",
+  "live.submit.review.termsTitle": "O acordo de exibição",
+  "live.submit.review.termsVersion": "Versão {version}, em vigor desde {date}",
+  "live.terms.translationNote":
+    "Tradução para referência. O texto em inglês é o acordo.",
+  "live.terms.cinemaScreening202611":
+    "Ao submeteres este filme, confirmas que tens os direitos para o partilhar, incluindo a música, as imagens e o consentimento das pessoas que nele aparecem.\n\nAutorizas a QueerPulse a transmitir o filme grátis para as pessoas convidadas para o QueerPulse Cinema, desde o dia em que a nossa equipa o aceita até o retirares.\n\nPodes retirá-lo a qualquer momento em As minhas submissões, e o filme sai de imediato.\n\nNão é feito nenhum pagamento pelo filme, e as pessoas não pagam nada para o ver.\n\nEste acordo cobre apenas a transmissão no QueerPulse Cinema.",
+  "live.submit.blocker.title": "Adiciona o título do filme.",
+  "live.submit.blocker.directorName": "Adiciona o nome de quem realizou.",
+  "live.submit.blocker.format": "Escolhe um formato.",
+  "live.submit.blocker.runtime": "Adiciona a duração em minutos, de 1 a 600.",
+  "live.submit.blocker.year":
+    "Usa um ano entre 1888 e o próximo ano, ou deixa em branco.",
+  "live.submit.blocker.synopsis":
+    "Adiciona uma sinopse com até 2000 caracteres.",
+  "live.submit.blocker.screener":
+    "Adiciona uma ligação de visionamento que comece por https://.",
+  "live.submit.blocker.noteTopic": "Dá um tema a cada nota de conteúdo.",
+  "live.submit.blocker.noteTimecode":
+    "Escreve os tempos assim: 12:04 ou 12:04-13:10.",
+  "live.submit.blocker.captionLanguages": "Escolhe até 10 línguas de legendas.",
+  "live.submit.blocker.rights":
+    "Confirma a declaração de direitos para continuar.",
+  "live.submit.call.applying": "Estás a candidatar-te a {title}",
+  "live.submit.call.removeCta": "Remover esta convocatória",
+  "live.submit.call.closed":
+    "Esta convocatória encerrou a {date}. O teu filme segue para a nossa equipa como submissão geral.",
+  "live.submit.call.notFound":
+    "Não encontrámos essa convocatória. O teu filme segue para a nossa equipa como submissão geral.",
+  "live.submit.error.termsChanged":
+    "O acordo de exibição mudou enquanto preenchias isto. Lê a nova versão abaixo e envia outra vez.",
+  "live.submit.cancelCta": "Cancelar submissão",
+  "live.submit.submitCta": "Submeter filme",
+  "live.submit.sendingLabel": "A enviar o teu filme",
+  "live.submit.done.title": "O teu filme está ",
+  "live.submit.done.em": "com a nossa equipa",
+  "live.submit.done.body":
+    "Enviamos-te uma notificação quando houver uma decisão.",
+  "live.submit.done.step1": "A nossa equipa vê a tua ligação de visionamento",
+  "live.submit.done.step2": "Recebes uma notificação com a decisão",
+  "live.submit.done.step3": "Lês as notas da nossa equipa nas tuas submissões",
+  "live.submit.done.mySubmissionsCta": "Ver as tuas submissões",
+  "live.submit.done.anotherCta": "Submeter outro filme",
+  "live.submit.aside.title": "O que acontece a seguir",
+  "live.submit.aside.point1": "A nossa equipa vê todos os filmes enviados.",
+  "live.submit.aside.point2":
+    "Nada entra no Cinema sem a tua confirmação de direitos.",
+  "live.submit.aside.point3": "Podes retirar o teu filme a qualquer momento.",
+  "live.submit.aside.openCallsCta": "Ver convocatórias",
+  // my submissions
+  "live.submissions.metaTitle": "As tuas submissões",
+  "live.submissions.title": "As tuas <em>submissões</em>",
+  "live.submissions.intro":
+    "Filmes que enviaste à nossa equipa, do mais recente para o mais antigo.",
+  "live.submissions.sentOn": "Enviada {date}",
+  "live.submissions.decidedOn": "Decidida {date}",
+  "live.submissions.callLabel": "Convocatória",
+  "live.submissions.personaLabel": "Créditos para",
+  "live.submissions.noteTitle": "Uma nota da nossa equipa",
+  "live.submissions.withdrawCta": "Retirar submissão",
+  "live.submissions.withdrawTitle": "Retirar {film}?",
+  "live.submissions.withdrawBody":
+    "A nossa equipa deixa de a analisar. Podes enviá-la outra vez mais tarde.",
+  "live.submissions.withdrawAcceptedBody":
+    "{film} sai do Cinema de imediato e as pessoas deixam de o poder ver.",
+  "live.submissions.withdrawConfirmCta": "Retirar submissão",
+  "live.submissions.withdrawnToast": "Submissão retirada",
+  "live.submissions.empty.title": "Ainda não enviaste nenhum filme",
+  "live.submissions.empty.body":
+    "Quando submeteres um, podes acompanhá-lo aqui.",
+  "live.submissions.empty.cta": "Submeter um filme",
+  "live.submissions.errorTitle": "As tuas submissões não carregaram",
+  // my credits
+  "live.credits.metaTitle": "Os teus créditos",
+  "live.credits.title": "Os teus <em>créditos</em>",
+  "live.credits.intro":
+    "Filmes que creditam uma das tuas personas. As etiquetas de identidade são tuas para definir, mudar ou limpar, e podes remover um crédito a qualquer momento.",
+  "live.credits.noTags": "Sem etiquetas de identidade",
+  "live.credits.filmHidden": "Não está visível no Cinema neste momento",
+  "live.credits.empty.title": "Ainda sem créditos",
+  "live.credits.empty.body":
+    "Quando um filme creditar uma das tuas personas, aparece aqui.",
+  "live.credits.errorTitle": "Os teus créditos não carregaram",
+  // about
+  "live.about.metaTitle": "Sobre o Cinema",
+  "live.about.hero.eyebrow": "Sobre o Cinema",
+  "live.about.hero.title": "Um espaço de exibição para <em>cinema queer</em>",
+  "live.about.hero.sub":
+    "O QueerPulse Cinema transmite filmes queer grátis para as pessoas convidadas. A nossa equipa e a nossa curadoria escolhem o que entra.",
+  "live.about.principles.title": "Como <em>funciona</em>",
+  "live.about.principle1.title": "Grátis para as <em>pessoas convidadas</em>",
+  "live.about.principle1.body":
+    "Quem tem acesso ao Cinema vê todos os filmes sem custos.",
+  "live.about.principle2.title": "Escolhidos com <em>cuidado</em>",
+  "live.about.principle2.body":
+    "A nossa equipa e a curadoria escolhem os filmes e dizem porque cada um está aqui.",
+  "live.about.principle3.title":
+    "Cada cineasta mantém os seus <em>direitos</em>",
+  "live.about.principle3.body":
+    "Quem fez o filme pode retirá-lo a qualquer momento, e ele sai de imediato.",
+  "live.about.principle4.title": "Legendas sempre que as <em>temos</em>",
+  "live.about.principle4.body":
+    "Todas as faixas de legendas de um filme estão no leitor. A página do filme indica-as.",
+  "live.about.principle5.title": "Notas de conteúdo <em>primeiro</em>",
+  "live.about.principle5.body":
+    "As notas sobre o que um filme mostra aparecem antes de carregares em reproduzir.",
+  "live.about.how.title": "Como os filmes <em>chegam</em>",
+  "live.about.how1.title": "Alguém submete um filme",
+  "live.about.how1.body":
+    "Envia os detalhes, uma ligação de visionamento e a confirmação de direitos.",
+  "live.about.how2.title": "A nossa equipa vê",
+  "live.about.how2.body": "Decidimos e respondemos com uma nota.",
+  "live.about.how3.title": "O filme entra no Cinema",
+  "live.about.how3.body":
+    "Com os créditos, as legendas e as notas de conteúdo.",
+  "live.about.outro.title": "Começa a <em>ver</em>",
+  "live.about.outro.sub": "Ou envia-nos um filme teu.",
+  "live.about.outro.browseCta": "Explorar todos os filmes",
+  "live.about.outro.submitCta": "Submeter um filme",
+  // membership
+  "live.membership.metaTitle": "Acesso ao Cinema",
+  "live.membership.hero.eyebrow": "Acesso",
+  "live.membership.hero.title": "Grátis para as <em>pessoas convidadas</em>",
+  "live.membership.hero.sub":
+    "O Cinema abre-se às pessoas que a nossa equipa convida. Tudo o que lá está é grátis.",
+  "live.membership.status.hasAccess": "Tens acesso ao Cinema",
+  "live.membership.status.hasAccessBody": "Podes ver todos os filmes.",
+  "live.membership.status.browseCta": "Explorar todos os filmes",
+  "live.membership.stepsTitle": "Como funciona o <em>acesso</em>",
+  "live.membership.step1": "Uma pessoa pede acesso na página do Cinema.",
+  "live.membership.step2": "A nossa equipa analisa o pedido.",
+  "live.membership.step3": "Chega uma notificação quando o acesso é concedido.",
+  "live.membership.step4": "O Cinema abre-se, com todos os filmes.",
+  // rights
+  "live.rights.metaTitle": "Direitos para cineastas",
+  "live.rights.hero.eyebrow": "Para cineastas",
+  "live.rights.hero.title": "O teu filme, <em>os teus direitos</em>",
+  "live.rights.hero.sub":
+    "Quando a nossa equipa aceita um filme, autorizas a transmissão gratuita para as pessoas convidadas da QueerPulse até o retirares. Nada mais.",
+  "live.rights.shortHeading": "A versão curta",
+  "live.rights.row.whoWatches.label": "Quem vê",
+  "live.rights.row.whoWatches.value":
+    "<em>Pessoas convidadas</em> da QueerPulse",
+  "live.rights.row.allow.label": "O que autorizas",
+  "live.rights.row.allow.value": "<em>Transmissão</em> gratuita no Cinema",
+  "live.rights.row.yourRights.label": "Os teus direitos",
+  "live.rights.row.yourRights.value":
+    "Continuam <em>teus</em>, mostra-o noutros sítios também",
+  "live.rights.row.ending.label": "Terminar",
+  "live.rights.row.ending.value":
+    "Retira-o <em>a qualquer momento</em>, sai de imediato",
+  "live.rights.row.weKeep.label": "O que guardamos",
+  "live.rights.row.weKeep.value":
+    "A tua confirmação e a <em>versão do acordo</em>",
+  "live.rights.nav.terms": "O acordo",
+  "live.rights.nav.faq": "Perguntas",
+  "live.rights.nav.contact": "Contacto",
+  "live.rights.termsTitle": "O <em>acordo</em> de exibição",
+  "live.rights.faqTitle": "Perguntas <em>frequentes</em>",
+  "live.rights.faq1.q": "Abdico de algum direito?",
+  "live.rights.faq1.a":
+    "Não. Autorizas a transmissão gratuita para as pessoas convidadas e ficas com tudo o resto.",
+  "live.rights.faq2.q": "Posso mostrar o meu filme noutros sítios?",
+  "live.rights.faq2.a": "Sim, onde quiseres, ao mesmo tempo.",
+  "live.rights.faq3.q": "Como retiro o meu filme?",
+  "live.rights.faq3.a":
+    "Retira-o nas tuas submissões. Sai do Cinema de imediato.",
+  "live.rights.faq4.q": "Quem pode ver o meu filme?",
+  "live.rights.faq4.a":
+    "Só as pessoas da QueerPulse a quem a nossa equipa deu acesso ao Cinema.",
+  "live.rights.faq5.q": "O que fica registado?",
+  "live.rights.faq5.a":
+    "A data em que confirmaste os direitos e a versão do acordo que viste.",
+  "live.rights.contact.title": "Perguntas sobre o teu filme?",
+  "live.rights.contact.body": "A nossa equipa lê todas as mensagens.",
+  "live.rights.contact.contactCta": "Contactar a nossa equipa",
+  "live.rights.contact.submitCta": "Submeter um filme",
+  "live.rights.errorTitle": "O acordo não carregou",
 };

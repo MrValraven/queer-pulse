@@ -10,6 +10,10 @@ import {
   RSVP_QUESTION_KEYS,
   rsvpCutoffToOptionValue,
 } from "./gatheringExtras";
+import {
+  completeExternalRsvpLink,
+  externalRsvpLinkHost,
+} from "./externalRsvpLink";
 import { gatheringWhen } from "./gatheringSchedule";
 import { paymentDetailsPayload } from "./paymentDetails";
 import { RSVP_QUESTION_CHIP_KEYS } from "./preview/gatheringPreview.data";
@@ -88,6 +92,30 @@ export function reviewSpotsText(form: GatheringForm, t: TFunction): string {
   return Number.isFinite(capacity) && capacity > 0
     ? t("gatherings:create.v2.summary.who.spots", { count: capacity })
     : t("gatherings:create.v2.summary.who.noCap");
+}
+
+/** Where guests RSVP on another site ("shotgun.live"), or the link as typed
+ *  when it has no readable host, or "" with the switch off or no link yet.
+ *  The recap's "RSVP link" row prints it. */
+export function reviewExternalRsvpHostText(
+  form: Pick<GatheringForm, "isExternalRsvp" | "externalRsvpUrl">,
+): string {
+  if (!form.isExternalRsvp) return "";
+  const completedLink = completeExternalRsvpLink(form.externalRsvpUrl);
+  if (!completedLink) return "";
+  return externalRsvpLinkHost(completedLink) ?? completedLink;
+}
+
+/** "RSVPs on shotgun.live" while guests RSVP on another site, or "" with the
+ *  switch off or no link yet. The collapsed Who chapter reads it. */
+export function reviewExternalRsvpText(
+  form: Pick<GatheringForm, "isExternalRsvp" | "externalRsvpUrl">,
+  t: TFunction,
+): string {
+  const host = reviewExternalRsvpHostText(form);
+  return host
+    ? t("gatherings:create.v2.summary.who.externalRsvp", { host })
+    : "";
 }
 
 export function reviewCohostsText(form: GatheringForm): string {

@@ -183,6 +183,7 @@ export function ManageGatheringDashboard({
               cohosts={gathering?.cohosts}
               allowWaitlist={gathering?.allowWaitlist}
               showAttendeeCount={gathering?.showAttendeeCount}
+              isExternalRsvp={Boolean(gathering?.externalRsvpUrl?.trim())}
               customRsvpQuestion={gathering?.customRsvpQuestion}
               hostSlug={gathering?.hostSlug}
               isQuizFormat={isQuizFormat}

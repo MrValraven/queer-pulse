@@ -9,6 +9,8 @@ export interface PoemReaderPagerProps {
   /** Where the open poem sits in `poems`; -1 renders nothing. */
   poemIndex: number;
   onGoTo: (index: number) => void;
+  /** Extra class on the root, for a reader that sets its own column. */
+  className?: string;
 }
 
 /**
@@ -21,6 +23,7 @@ export function PoemReaderPager({
   poems,
   poemIndex,
   onGoTo,
+  className,
 }: PoemReaderPagerProps) {
   const { t } = useTranslation();
   if (poemIndex < 0 || poems.length < 2) return null;
@@ -28,7 +31,7 @@ export function PoemReaderPager({
   const nextPoem = poems[poemIndex + 1];
 
   return (
-    <div className={styles.pager}>
+    <div className={cx(styles.pager, className)}>
       {previousPoem && (
         <button
           type="button"

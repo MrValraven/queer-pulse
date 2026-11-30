@@ -25,7 +25,7 @@ async function renderCountdown({
           title: "Maré alta",
           publishAt,
           reminders,
-          href: studioReleasePath("r1"),
+          href: studioReleasePath("r1", "Maré alta"),
         }}
       />
     </TestProviders>,
@@ -57,7 +57,7 @@ describe("StudioNextReleaseCountdown", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Open release page" }),
-    ).toHaveAttribute("href", studioReleasePath("r1"));
+    ).toHaveAttribute("href", studioReleasePath("r1", "Maré alta"));
   });
 
   it("reads whole days alone", async () => {

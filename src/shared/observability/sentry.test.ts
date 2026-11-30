@@ -547,3 +547,29 @@ describe("dropStudioPlayBreadcrumb on a toast dismiss button", () => {
     ).toBeNull();
   });
 });
+
+describe("dropStudioPlayBreadcrumb readable links", () => {
+  it("drops a navigation breadcrumb for a readable playlist, track or album link", () => {
+    expect(
+      dropStudioPlayBreadcrumb({
+        category: "navigation",
+        data: { from: "/studio", to: "/studio/playlist/late-night-052f33ca" },
+      }),
+    ).toBeNull();
+    expect(
+      dropStudioPlayBreadcrumb({
+        category: "navigation",
+        data: {
+          from: "/studio",
+          to: "/studio/track/silver-hour-7c2d90e1?t=42",
+        },
+      }),
+    ).toBeNull();
+    expect(
+      dropStudioPlayBreadcrumb({
+        category: "navigation",
+        message: "/studio/album/cidade-dos-santos-1a2b3c4d",
+      }),
+    ).toBeNull();
+  });
+});

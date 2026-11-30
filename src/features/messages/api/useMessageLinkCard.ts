@@ -1,11 +1,20 @@
+import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { ApiError } from "../../../shared/api/client";
 import type { LinkPreviewResponse } from "../../../shared/contracts/contracts";
+import { useEvent } from "../../gatherings/api/useEvent";
+import { gatheringDetails, type GatheringDetail } from "../../gatherings/data";
+import { gatheringSlugFromParam } from "../../gatherings/gatheringPaths";
 import { useDirectoryPlace } from "../../marketing/api/useDirectory";
 import type { DirectoryPlace } from "../../marketing/directoryPlaces";
 import {
   parseStudioLink,
   type StudioLinkTarget,
 } from "../../studio/share/studioLinkTarget";
-import { internalPlaceSlug, isOwnStudioUrl } from "../internalLinkTargets";
+import {
+  internalGatheringParam,
+  internalPlaceSlug,
+  isOwnStudioUrl,
+} from "../internalLinkTargets";
 import { hasPreviewContent, useLinkPreview } from "./useLinkPreview";
 
 export interface MessageLinkCardState {
@@ -20,14 +29,32 @@ export interface MessageLinkCardState {
   placeSlug: string | null;
   /** The resolved place, when `placeSlug` is set. */
   place: DirectoryPlace | undefined;
-  /** The ordinary OG unfurl, resolved for every non-place link, and, as a
-   *  fallback, for a place link whose slug didn't resolve to a real place. */
+  /** The raw `/gatherings/<param>` route param when `url` is a QueerPulse
+   *  event link, whether or not the reader can see that event; `null` for
+   *  every other link. Callers branch on this to render an event card. */
+  eventParam: string | null;
+  /** The event as the reader's own `useEvent` call returned it. Set only when
+   *  `eventParam` is set and the event resolved; `undefined` while loading and
+   *  whenever `isEventUnavailable` is true. A failed refetch for any reason
+   *  besides 403 or 404 keeps the cached event here. */
+  event: GatheringDetail | undefined;
+  /** True once an event link settled with nothing the reader may see: the
+   *  event API answered 403 or 404, or, in demo, the slug is not in the mock
+   *  registry (`resolveGathering` would fall back to a default event, which
+   *  must never show as the linked one). The caller renders the neutral card,
+   *  which names no details. Any other error (a 5xx, offline) with no cached
+   *  event leaves this false and `hasContent` false, so the link stays text. */
+  isEventUnavailable: boolean;
+  /** The ordinary OG unfurl, resolved for every non-place, non-event link,
+   *  and, as a fallback, for a place link whose slug didn't resolve to a real
+   *  place. */
   ogPreview: LinkPreviewResponse | undefined;
-  /** True while the card's content is still being determined: the place
-   *  fetch, or (once a place link is confirmed unresolved) the OG fallback
-   *  fetch, is in flight. */
+  /** True while the card's content is still being determined: the place or
+   *  event fetch, or (once a place link is confirmed unresolved) the OG
+   *  fallback fetch, is in flight. */
   isLoading: boolean;
-  /** True once the card has something worth rendering, of either kind. */
+  /** True once the card has something worth rendering, of any kind. An event
+   *  link counts once it settles as resolved or unavailable. */
   hasContent: boolean;
 }
 
@@ -49,6 +76,15 @@ export interface MessageLinkCardState {
  * this a single hook with a stable call order regardless of which kind of
  * link the message carries.
  *
+ * A QueerPulse event link (`internalGatheringParam(url)`) resolves through the
+ * reader's own `useEvent`, so the card shows exactly what the event page would
+ * show them, and skips both the place lookup and the OpenGraph fetch (the
+ * event routes are members-only and serve the same SPA shell). `useEvent` is
+ * called unconditionally, with `undefined` and `enabled: false` for any other
+ * link and for a demo slug the mock registry doesn't hold, for the same
+ * stable hook order with no query run. A reader who may not see the event
+ * (a 403 or 404) gets `isEventUnavailable` and never any event details.
+ *
  * An own-origin `/studio` URL (`isOwnStudioUrl`) branches off first: a
  * track, release or playlist link comes back as `studioTarget` for the
  * caller's Studio card, settled at once (`isLoading` false, `hasContent`
@@ -63,31 +99,69 @@ export function useMessageLinkCard(url: string | null): MessageLinkCardState {
   // secret).
   const isOwnStudio = url !== null && isOwnStudioUrl(url);
   const studioTarget = isOwnStudio && url ? parseStudioLink(url) : null;
-  const placeSlug = url && !isOwnStudio ? internalPlaceSlug(url) : null;
+  const eventParam = url && !isOwnStudio ? internalGatheringParam(url) : null;
+  const isEventLink = eventParam !== null;
+  const placeSlug =
+    url && !isOwnStudio && !isEventLink ? internalPlaceSlug(url) : null;
   const isPlaceLink = placeSlug !== null;
+  const { demoMode } = useDemoMode();
+  const isKnownDemoEvent =
+    isEventLink &&
+    Object.hasOwn(gatheringDetails, gatheringSlugFromParam(eventParam));
+  // In demo, an unknown slug never reaches `resolveGathering`, whose default
+  // event fallback would also log `warnIfUnresolvedGathering`'s warning.
+  const shouldQueryEvent = isEventLink && (!demoMode || isKnownDemoEvent);
+  const eventQuery = useEvent(
+    shouldQueryEvent ? (eventParam ?? undefined) : undefined,
+    { enabled: shouldQueryEvent },
+  );
+  const isEventSettled = isEventLink && !eventQuery.isLoading;
+  const eventError = eventQuery.error;
+  // Only the API saying "not yours to see" (403) or "no such event" (404)
+  // names the neutral card's reason. Any other failure (a 5xx, a fetch paused
+  // offline) falls back on the cached event, or on no card at all.
+  const isEventForbiddenOrMissing =
+    eventError instanceof ApiError &&
+    (eventError.status === 403 || eventError.status === 404);
+  const isEventUnavailable =
+    isEventSettled &&
+    (demoMode ? !isKnownDemoEvent : isEventForbiddenOrMissing);
+  const event =
+    isEventSettled && !isEventUnavailable
+      ? eventQuery.data?.gathering
+      : undefined;
+  const isEventCardSettled = event !== undefined || isEventUnavailable;
   const placeQuery = useDirectoryPlace(placeSlug ?? undefined);
   const isPlaceSettled = !isPlaceLink || !placeQuery.isLoading;
   const isPlaceResolved = isPlaceLink && isPlaceSettled && !!placeQuery.place;
   const needsOgFallback =
-    !isOwnStudio && (!isPlaceLink || (isPlaceSettled && !isPlaceResolved));
+    !isOwnStudio &&
+    !isEventLink &&
+    (!isPlaceLink || (isPlaceSettled && !isPlaceResolved));
   const ogPreviewQuery = useLinkPreview(needsOgFallback ? url : null);
   const isOgResolved = hasPreviewContent(ogPreviewQuery.data);
 
   const isLoading = isOwnStudio
     ? false
-    : isPlaceLink
-      ? placeQuery.isLoading || (needsOgFallback && ogPreviewQuery.isLoading)
-      : ogPreviewQuery.isLoading;
+    : isEventLink
+      ? eventQuery.isLoading
+      : isPlaceLink
+        ? placeQuery.isLoading || (needsOgFallback && ogPreviewQuery.isLoading)
+        : ogPreviewQuery.isLoading;
 
   return {
     studioTarget,
     placeSlug: isPlaceResolved ? placeSlug : null,
     place: placeQuery.place,
+    eventParam,
+    event,
+    isEventUnavailable,
     ogPreview: needsOgFallback ? ogPreviewQuery.data : undefined,
     isLoading,
     hasContent:
       studioTarget !== null ||
       isPlaceResolved ||
+      isEventCardSettled ||
       (needsOgFallback && isOgResolved),
   };
 }

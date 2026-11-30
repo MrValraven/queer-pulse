@@ -235,6 +235,7 @@ export const STUDIO_ERROR_MESSAGE_KEY: Record<StudioErrorCode, string> = {
     "studio:errors.reason.studio_access_already_granted",
   studio_access_request_not_found:
     "studio:errors.reason.studio_access_request_not_found",
+  studio_link_ambiguous: "studio:errors.linkAmbiguous",
   ...STUDIO_SAFETY_ERROR_MESSAGE_KEY,
 };
 

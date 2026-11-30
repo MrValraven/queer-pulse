@@ -115,14 +115,28 @@
 }
 
 /* ---- Directory card preview ---------------------------------------------- */
+/* On a phone, starting a photo reposition swaps in the split card, so the
+   wrapper eases to the wider split width while that card fades in. Reduced
+   motion (the OS setting or the in-app toggle) drops the ease globally. The
+   preview keeps start alignment, so a phone layout that centres the form
+   never centres the card's text. */
 .previewWrap {
   margin-top: 16px;
   max-width: 320px;
+  text-align: start;
+  transition: max-width var(--dur-base) var(--ease-out);
 }
 /* The split card (desktop) previews at the directory's minimum split card
    width, `.mGridSplit`'s 420px, so its portrait column keeps the same share. */
 .previewWrapSplit {
   max-width: 420px;
+}
+/* While the photo is being repositioned, the card lets its overflow show so
+   the focus ring on the edit frame draws unclipped; the frame carries the
+   card's left radius itself. Two classes deep so it beats `.mCardSplit`'s
+   `overflow: hidden` whatever order the two modules load in. */
+.previewWrap .previewCardEditing {
+  overflow: visible;
 }
 .previewCaption {
   font-size: var(--text-11);

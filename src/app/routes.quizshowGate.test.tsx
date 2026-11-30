@@ -158,6 +158,7 @@ function authValue(
     signOut: () => {},
     refresh: () => Promise.resolve(),
     markOnboarded: () => {},
+    adoptOwnAvatar: () => {},
   };
 }
 

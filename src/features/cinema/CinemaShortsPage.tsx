@@ -24,7 +24,10 @@ import {
   WatchParties,
 } from "./CinemaShortsCommunity";
 import {
+  buildDemoContinueViews,
+  DEMO_MAKER_VIEWS,
   getShort,
+  headerStats,
   seededSeen,
   shortFilms,
   type ShortsShelf,
@@ -88,9 +91,11 @@ function DemoCinemaShortsPage() {
     [savedFilmIds, toggleSave, showToast, t],
   );
 
+  const continueViews = useMemo(() => buildDemoContinueViews(t), [t]);
+
   return (
     <CinemaShell>
-      <CinemaShortsHeader />
+      <CinemaShortsHeader stats={headerStats} />
 
       <section className={styles.body}>
         <div className="wrap">
@@ -98,10 +103,13 @@ function DemoCinemaShortsPage() {
           <AccessNote />
           <Spotlight shelf={shelf} />
 
-          <ContinueWatching />
+          <ContinueWatching items={continueViews} linkTo={routes.cinemaWatch} />
           <Programmes shelf={shelf} />
           <CuratedShelves shelf={shelf} />
-          <MeetTheMakers />
+          <MeetTheMakers
+            makers={DEMO_MAKER_VIEWS}
+            linkTo={routes.cinemaBrowse}
+          />
           <CuratedTail shelf={shelf} />
 
           <WatchParties notify={shelf.notify} />

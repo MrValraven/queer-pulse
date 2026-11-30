@@ -76,6 +76,18 @@
   position: relative;
   box-shadow: var(--shadow-e4);
 }
+.photoInitials {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: var(--text-64);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(var(--cream-rgb), 0.92);
+}
 .statStrip {
   display: grid;
   grid-template-columns: 1fr 1fr;

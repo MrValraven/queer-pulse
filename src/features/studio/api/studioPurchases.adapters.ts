@@ -291,9 +291,11 @@ export function purchaseFormatLabelKey(
 function itemHrefOf(dto: StudioPurchaseItemDTO): string | null {
   if (!dto.isAvailable) return null;
   if (dto.kind === "release" && dto.releaseId) {
-    return studioReleasePath(dto.releaseId);
+    return studioReleasePath(dto.releaseId, dto.title);
   }
-  if (dto.kind === "track" && dto.trackId) return studioTrackPath(dto.trackId);
+  if (dto.kind === "track" && dto.trackId) {
+    return studioTrackPath(dto.trackId, dto.title);
+  }
   return null;
 }
 

@@ -109,7 +109,11 @@ export type ReportSubjectType =
   // addressed by the gift's uuid. Only the recipient may file it. It goes to
   // platform moderation alone and stays out of the community reports queue.
   // Mirrors the backend `ReportSubjectType.CommunityGift`.
-  | "community_gift";
+  | "community_gift"
+  // Cinema v1 (2026-11-30): ONE film or short in the Cinema catalogue,
+  // addressed by the title's uuid. Upholding a report takes the film down
+  // with `report_upheld`. Mirrors the backend `ReportSubjectType.CinemaTitle`.
+  | "cinema_title";
 
 export type ReasonCode =
   | "outing"
@@ -610,6 +614,22 @@ export const SUBJECT_REASONS: Record<ReportSubjectType, ReasonCode[]> = {
     "discrimination",
     "outing",
     "doxxing",
+    "spam",
+    "other",
+  ],
+  // A Cinema film or short. Mirrors the backend's
+  // `SUBJECT_REASONS[ReportSubjectType.CinemaTitle]` in contract 4.10 order.
+  // `copyright` is filed as a report: `copyrightClaimRouteFor` answers null
+  // for every subject outside Studio.
+  cinema_title: [
+    "outing",
+    "doxxing",
+    "harassment",
+    "hate_speech",
+    "impersonation",
+    "copyright",
+    "discrimination",
+    "untagged_explicit",
     "spam",
     "other",
   ],

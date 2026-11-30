@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the status page. Request-invite is guest-only, so
@@ -35,14 +35,13 @@ export function StatusOutro() {
           : t("system:status.outro.sub")
       }
     >
-      <Button
-        size="lg"
-        to={loggedIn ? routes.changelog : requestInvitePath("status")}
-      >
-        {loggedIn
-          ? t("system:status.outro.memberCta")
-          : t("system:status.outro.cta")}
-      </Button>
+      {loggedIn ? (
+        <Button to={routes.changelog} size="lg">
+          {t("system:status.outro.memberCta")}
+        </Button>
+      ) : (
+        <JoinCta source="status" size="lg" hasNextStepLine />
+      )}
     </Outro>
   );
 }

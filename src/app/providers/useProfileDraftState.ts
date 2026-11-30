@@ -6,10 +6,12 @@ import {
   type ProfileLists,
 } from "../../features/members/api/useUpdateProfileLists";
 import type { ProfileDTO } from "../../features/members/api/members.api";
+import { clearOwnPhotoFramingStore } from "../../features/members/ownPhotoFramingStore";
 import { reasonFor } from "../../shared/api/errorMessage";
 import { useLeaveConfirm } from "../../shared/components/feedback/useLeaveConfirm";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { mergeSavedProfile } from "./profileSeed";
+import { useAuth } from "./authContext";
+import { mergeSavedProfile, savedOwnAvatarUrl } from "./profileSeed";
 import {
   toDraft,
   draftToUpdateDto,
@@ -38,6 +40,43 @@ type DraftStateInput = {
 };
 
 /**
+ * After a profile save that sent a photo, moves the signed-in session to the
+ * saved photo with no crop and no framing, and empties this tab's own-framing
+ * store, in live and demo alike. The new photo needs no crop: avatar crops are
+ * baked into the pixels at upload, and `draft.avatarCrop` still holds the
+ * previous photo's crop since the avatar editor only sets `draft.photo`. The
+ * server reset the framing in that same save. A save that lands on the photo
+ * the session already holds (the current photo picked again) keeps both, so
+ * its saved framing survives, and so does a save with no signed-in user.
+ * Answers the photo the session moved to, or `undefined` when it stayed put.
+ */
+function useAdoptSavedOwnAvatar(): (
+  draft: ProfileDraft,
+  committedPhoto: string | undefined,
+  savedProfile: ProfileDTO | undefined,
+) => string | null | undefined {
+  const { user, adoptOwnAvatar } = useAuth();
+  const isSignedIn = user !== null;
+  const sessionAvatarUrl = user?.profile.avatarUrl ?? null;
+  return useCallback(
+    (draft, committedPhoto, savedProfile) => {
+      const avatarUrl = savedOwnAvatarUrl(draft, committedPhoto, savedProfile);
+      if (
+        !isSignedIn ||
+        avatarUrl === undefined ||
+        avatarUrl === sessionAvatarUrl
+      ) {
+        return undefined;
+      }
+      adoptOwnAvatar({ avatarUrl, avatarCrop: null, photoFraming: null });
+      clearOwnPhotoFramingStore();
+      return avatarUrl;
+    },
+    [isSignedIn, sessionAvatarUrl, adoptOwnAvatar],
+  );
+}
+
+/**
  * The signed-in member's committed profile plus the whole edit session around
  * it: draft, dirty tracking, validation, persistence and the "saved" flash.
  *
@@ -52,6 +91,10 @@ export function useProfileDraftState({
 }: DraftStateInput): { profile: Member; edit: ProfileEditValue } {
   const { t } = useTranslation();
   const { requestLeave } = useLeaveConfirm();
+  const { user } = useAuth();
+  // The session photo the current `seed` was built from (`seed.photo` falls
+  // back to the base member's photo when the session has none).
+  const seedSessionPhoto = user?.profile.avatarUrl ?? null;
   const [profile, setProfile] = useState<Member>(seed);
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<ProfileDraft>(() => toDraft(seed));
@@ -60,9 +103,16 @@ export function useProfileDraftState({
   const [saveError, setSaveError] = useState<string | null>(null);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSeed = useRef(seed);
+  // The photo a save just moved the auth session to, or `undefined` when no
+  // such move is pending. The seed that move produces carries nothing newer
+  // than the merged profile, and its base can still be the pre-save fetch (or
+  // the static demo persona), so the first seed built from that session photo
+  // is consumed without a re-seed. Any other seed re-seeds as usual.
+  const skipSeedForPhotoRef = useRef<string | null | undefined>(undefined);
   const { mutateAsync: persistProfile, isPending: isSaving } =
     useUpdateProfile();
   const { mutateAsync: persistLists } = useUpdateProfileLists();
+  const adoptSavedOwnAvatar = useAdoptSavedOwnAvatar();
 
   // The auth user resolves after mount (async /auth/me, or a later sign-in) and
   // the own-profile fetch lands later still. Re-seed whenever that merged seed
@@ -76,11 +126,15 @@ export function useProfileDraftState({
     // when editing ends and picks the pending seed up then.
     if (isEditing) return;
     lastSeed.current = seed;
+    // An unarmed ref holds `undefined`, which never equals a session photo.
+    if (skipSeedForPhotoRef.current === seedSessionPhoto) {
+      skipSeedForPhotoRef.current = undefined;
+      return;
+    }
     // Re-seeds from the async /auth/me + own-profile fetch when it resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProfile(seed);
     setDraft(toDraft(seed));
-  }, [seed, isEditing]);
+  }, [seed, isEditing, seedSessionPhoto]);
 
   useEffect(
     () => () => {
@@ -159,6 +213,12 @@ export function useProfileDraftState({
       return false;
     }
     setProfile((prev) => mergeSavedProfile(prev, draft, savedProfile));
+    const movedToPhoto = adoptSavedOwnAvatar(
+      draft,
+      profile.photo,
+      savedProfile,
+    );
+    if (movedToPhoto !== undefined) skipSeedForPhotoRef.current = movedToPhoto;
     setIsEditing(false);
     setJustSaved(true);
     setSavedVersion((n) => n + 1);
@@ -172,6 +232,7 @@ export function useProfileDraftState({
     changedLists,
     persistProfile,
     persistLists,
+    adoptSavedOwnAvatar,
     t,
   ]);
 

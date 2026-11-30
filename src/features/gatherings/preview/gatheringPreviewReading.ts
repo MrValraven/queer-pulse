@@ -166,8 +166,11 @@ export function previewPlace(form: GatheringForm, t: TFunction): string | null {
   return venueText || hoodText || null;
 }
 
-/** "14 spots", "14 spots · no waitlist", or null without a capacity. */
+/** "14 spots", "14 spots · no waitlist", or null without a capacity. An event
+ *  whose guests RSVP on another site has no capacity, whatever the hidden
+ *  stepper still holds. */
 export function previewSpots(form: GatheringForm, t: TFunction): string | null {
+  if (form.isExternalRsvp) return null;
   const capacity = Number.parseInt(form.cap, 10);
   if (!Number.isFinite(capacity) || capacity < 1) return null;
   return form.allowWaitlist

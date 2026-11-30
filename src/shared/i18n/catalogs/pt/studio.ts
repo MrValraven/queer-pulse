@@ -208,7 +208,6 @@ export const studio: Catalog = {
   "landing.hero.status":
     "Grátis para quem faz parte da QueerPulse. A nossa equipa abre o acesso por fases.",
   "landing.hero.seeInside": "Ver por dentro",
-  "landing.cta.requestInvite": "Pedir um convite",
   "landing.cta.memberNote":
     "A nossa equipa abre o Studio por fases, primeiro para quem faz música. Pede agora e recebes uma notificação quando abrir para ti.",
   "landing.gallery.eyebrow": "Como funciona",
@@ -337,7 +336,6 @@ export const studio: Catalog = {
   "landing.nextEvent.eyebrow": "A seguir em palco",
   "landing.nextEvent.with": "Com {artist}",
   "landing.nextEvent.online": "Online",
-  "landing.nextEvent.visitorCta": "Pedir convite para ver este evento",
   "landing.nextEvent.memberCta": "Abrir o evento",
   "landing.listen.eyebrow": "Ouve primeiro",
   "landing.listen.title": "Faixas de <em>artistas do Studio</em>",
@@ -476,10 +474,10 @@ export const studio: Catalog = {
     "Música, mixes de DJ, podcasts, spoken word e performance gravada, em ficheiros MP3, M4A, WAV ou AIFF.",
   "landing.faq.getIn.question": "Como entro?",
   "landing.faq.getIn.answer":
-    "Pede um convite para a QueerPulse. Quando fizeres parte, a nossa equipa abre o Studio por fases, primeiro para quem faz música, e recebes uma notificação quando abrir para ti.",
+    "Pede para entrar na QueerPulse. Quando fizeres parte, a nossa equipa abre o Studio por fases, primeiro para quem faz música, e recebes uma notificação quando abrir para ti.",
   "landing.next.eyebrow": "O que acontece a seguir",
   "landing.next.title": "Três passos <em>até ao Studio</em>",
-  "landing.next.invite.title": "Pede um convite",
+  "landing.next.invite.title": "Pedir para entrar",
   "landing.next.invite.body":
     "Conta-nos um pouco sobre ti. Demora poucos minutos.",
   "landing.next.review.title": "A nossa equipa lê o pedido",
@@ -1863,6 +1861,9 @@ export const studio: Catalog = {
   "states.notFoundTitle": "Não encontramos isso no Studio",
   "states.notFoundBody":
     "Pode ter sido removido, ou o link pode estar desatualizado",
+  "states.linkAmbiguousTitle": "Este link corresponde a mais do que um item",
+  "states.linkAmbiguousBody":
+    "Há duas coisas no Studio com o mesmo código curto. Pede a quem to enviou um link novo, ou procura-o no Studio pelo nome.",
   "states.backHomeCta": "Voltar ao início do Studio",
 
   // ── Liked songs (StudioLikeButton, StudioLikedPage) ─────────────────────
@@ -4505,6 +4506,8 @@ export const studio: Catalog = {
   "artist.tabs.performance": "Performance",
   // ── Playlists colaborativas (2026-10-14) ────────────────────────────────────
   "errors.playlistNotFound": "Esta playlist já não está disponível",
+  "errors.linkAmbiguous":
+    "Este link corresponde a mais do que um item no Studio. Pede um link novo.",
   "errors.playlistOwnerOnly": "Só quem criou a playlist pode fazer isso",
   "errors.playlistEditorSourceMismatch":
     "Esta playlist mudou. Recarrega a página e tenta outra vez",

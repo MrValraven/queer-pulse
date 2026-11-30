@@ -208,7 +208,6 @@ export const studio: Catalog = {
     "Hear the artists you'll see on Friday, picked by people who go to the same nights you do.",
   "landing.hero.status": "Free for members. Our team opens access in waves.",
   "landing.hero.seeInside": "See inside",
-  "landing.cta.requestInvite": "Request an invite",
   "landing.cta.memberNote":
     "Our team opens Studio to members in waves, artists first. Ask now and you get a notification when it opens for you.",
   "landing.gallery.eyebrow": "How it works",
@@ -335,7 +334,6 @@ export const studio: Catalog = {
   "landing.nextEvent.eyebrow": "Next on stage",
   "landing.nextEvent.with": "With {artist}",
   "landing.nextEvent.online": "Online",
-  "landing.nextEvent.visitorCta": "Request an invite to see this event",
   "landing.nextEvent.memberCta": "Open the event",
   "landing.listen.eyebrow": "Hear it first",
   "landing.listen.title": "Tracks from <em>Studio artists</em>",
@@ -464,10 +462,10 @@ export const studio: Catalog = {
     "Music, DJ mixes, podcasts, spoken word and recorded performance, as MP3, M4A, WAV or AIFF files.",
   "landing.faq.getIn.question": "How do I get in?",
   "landing.faq.getIn.answer":
-    "Ask for an invite to QueerPulse. Once you're a member, our team opens Studio in waves, artists first, and you get a notification when it opens for you.",
+    "Ask to join QueerPulse. Once you're a member, our team opens Studio in waves, artists first, and you get a notification when it opens for you.",
   "landing.next.eyebrow": "What happens next",
   "landing.next.title": "Three steps <em>to Studio</em>",
-  "landing.next.invite.title": "Request an invite",
+  "landing.next.invite.title": "Ask to join",
   "landing.next.invite.body":
     "Tell us a little about yourself. It takes a few minutes.",
   "landing.next.review.title": "Our team reads it",
@@ -1836,6 +1834,9 @@ export const studio: Catalog = {
   "states.notFoundTitle": "We can't find that in Studio",
   "states.notFoundBody":
     "It may have been removed, or the link may be out of date",
+  "states.linkAmbiguousTitle": "This link matches more than one item",
+  "states.linkAmbiguousBody":
+    "Two things in Studio share this link's short code. Ask whoever sent it for a fresh link, or search Studio for it by name.",
   "states.backHomeCta": "Back to Studio home",
 
   // ── Liked songs (StudioLikeButton, StudioLikedPage) ─────────────────────
@@ -4401,6 +4402,8 @@ export const studio: Catalog = {
   "artist.tabs.performance": "Performance",
   // ── Studio collaborative playlists (2026-10-14) ─────────────────────────────
   "errors.playlistNotFound": "This playlist isn't available anymore",
+  "errors.linkAmbiguous":
+    "This link matches more than one item in Studio. Ask for a fresh link.",
   "errors.playlistOwnerOnly": "Only the playlist's owner can do that",
   "errors.playlistEditorSourceMismatch":
     "This playlist changed. Reload the page and try again",

@@ -634,7 +634,6 @@ export const community: Catalog = {
   "family.outro.title": "A tua família <em>é real.</em>",
   "family.outro.sub":
     "Seja qual for o caminho que escolheres, seja qual for a forma que tomar. A comunidade está aqui.",
-  "family.outro.cta": "Junta-te à QueerPulse",
   "family.outro.memberSub":
     "Tens uma dúvida sobre adoção, dadores ou coparentalidade? Pergunta no fórum e ouve quem já passou por isso.",
   "family.outro.memberCta": "Perguntar no fórum",
@@ -713,7 +712,6 @@ export const community: Catalog = {
   "readingGroups.outro.title": "Os livros constroem <em>comunidade.</em>",
   "readingGroups.outro.sub":
     "Os clubes de leitura da QueerPulse são um lugar para ler em conjunto, falar sobre os livros que ficam contigo e conhecer pessoas com quem talvez nunca te tivesses cruzado.",
-  "readingGroups.outro.cta": "Junta-te à rede",
   "readingGroups.outro.memberSub":
     "Os livros são uma porta de entrada. Encontra comunidades à volta de cinema, música, desporto e tudo o resto que as pessoas aqui adoram.",
   "readingGroups.outro.memberCta": "Explorar comunidades",

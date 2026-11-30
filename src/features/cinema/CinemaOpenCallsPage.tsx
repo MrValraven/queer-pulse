@@ -6,7 +6,10 @@ import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import { CinemaShell } from "./CinemaShell";
-import { CinemaOpenCallsHero } from "./CinemaOpenCallsHero";
+import {
+  CinemaOpenCallsHero,
+  OpenCallsSeasonSidebar,
+} from "./CinemaOpenCallsHero";
 import { CinemaOpenCallsBody } from "./CinemaOpenCallsBody";
 import { CinemaOpenCallsHowItWorks } from "./CinemaOpenCallsHowItWorks";
 
@@ -21,7 +24,7 @@ function DemoCinemaOpenCallsPage() {
   const fmt = useFormat();
   return (
     <CinemaShell>
-      <CinemaOpenCallsHero />
+      <CinemaOpenCallsHero count={4} sidebar={<OpenCallsSeasonSidebar />} />
       <CinemaOpenCallsBody />
       <CinemaOpenCallsHowItWorks />
 

@@ -71,6 +71,30 @@
   position: relative;
   box-shadow: var(--shadow-e4);
 }
+.posterInitials {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: var(--text-64);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  background: rgba(var(--plum-rgb), 0.1);
+  color: var(--text-strong);
+}
+.posterInitials.coral {
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--accent-text);
+}
+.posterInitials.jade {
+  background: rgba(var(--jade-rgb), 0.15);
+  color: var(--jade-text);
+}
+:global([data-theme="dark"]) .posterInitials {
+  background: rgba(var(--cream-rgb), 0.12);
+}
 .playFab {
   position: absolute;
   inset: 0;
@@ -452,10 +476,12 @@
 .fact .v .ok {
   color: var(--jade);
   display: inline-flex;
+  font-size: var(--text-14);
 }
 .fact .v .ok svg {
-  width: 14px;
-  height: 14px;
+  width: 1em;
+  height: 1em;
+  stroke-width: 3;
 }
 
 .body {

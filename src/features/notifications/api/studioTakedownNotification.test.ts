@@ -16,6 +16,7 @@ import { formatNotification } from "./formatNotification";
 import { lifecycleSourceHref } from "./notificationKindHrefs";
 import { notificationDtoToView } from "./notifications.adapters";
 import type { NotificationDTO } from "./notifications.api";
+import { studioReleasePath } from "../../studio/studioPaths";
 
 const resolvedCatalogs: Record<Language, Catalog> = {
   en: catalogs.en.notifications,
@@ -97,7 +98,7 @@ describe("formatNotification: Studio takedown notices", () => {
 describe("Studio takedown notice rows", () => {
   it("open the release, where the reason and the reply are", () => {
     expect(lifecycleSourceHref("studio_release_taken_down", payload)).toEqual({
-      href: "/studio/album?id=release-1",
+      href: studioReleasePath("release-1", "Bairro antigo"),
     });
     expect(lifecycleSourceHref("studio_release_dispute_decided", {})).toEqual({
       href: "/studio",
@@ -110,7 +111,9 @@ describe("Studio takedown notice rows", () => {
       (key) => key,
       createFormatters("en"),
     );
-    expect(view.sourceHref).toBe("/studio/album?id=release-1");
+    expect(view.sourceHref).toBe(
+      studioReleasePath("release-1", "Bairro antigo"),
+    );
     expect(view.actor).toBeUndefined();
     expect(view.hasOwnBundleCount).toBe(false);
   });

@@ -61,8 +61,7 @@ export const PAGE_STATE_COPY: Record<PersonaPageState, PageStateCopy> = {
     descriptionKey: "subprofiles:pageState.membersOnly.description",
     actionLabelKey: "subprofiles:pageState.membersOnly.action",
     actionTo: routes.signIn,
-    secondaryActionLabelKey:
-      "subprofiles:pageState.membersOnly.secondaryAction",
+    secondaryActionLabelKey: "common:joinCta.label",
     secondaryActionTo: routes.requestInvite,
   },
   removed: {

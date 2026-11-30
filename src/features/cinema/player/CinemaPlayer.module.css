@@ -1,0 +1,241 @@
+/* The Cinema player: a 16:9 stage on the locked-dark plum ground, with the
+   content-note gate and the failure panel stacked in the same grid cell as
+   the video, so a tall gate on a phone grows the stage instead of clipping. */
+.player {
+  position: relative;
+  background: var(--plum-deep);
+  color: rgba(var(--cream-rgb), 0.92);
+  border-radius: var(--radius-card);
+  overflow: clip;
+}
+
+.stage {
+  display: grid;
+  aspect-ratio: 16 / 9;
+  background: var(--plum-deep);
+}
+
+.media,
+.layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--plum-deep);
+}
+
+.media:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -2);
+  box-shadow: var(--ring-cream-inset);
+}
+
+.layer {
+  z-index: 1;
+}
+
+/* ── Content-note gate ── */
+.gate {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 28px;
+  background: var(--plum);
+  color: rgba(var(--cream-rgb), 1);
+}
+
+.gateInner {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gateHeading {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: var(--text-heading);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-heading);
+  color: rgba(var(--cream-rgb), 1);
+  text-wrap: balance;
+}
+
+.gateHeading em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.gateSub {
+  margin: 0;
+  font-size: var(--text-14);
+  color: rgba(var(--cream-rgb), 0.66);
+}
+
+.gateNotes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gateNote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  background: rgba(var(--cream-rgb), 0.06);
+  border-radius: var(--radius-10);
+  font-size: var(--text-13);
+  color: rgba(var(--cream-rgb), 0.72);
+}
+
+.gateTopic {
+  font-weight: 700;
+  color: rgba(var(--cream-rgb), 1);
+}
+
+.gateRange {
+  font-family: var(--serif);
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  color: rgba(var(--cream-rgb), 0.6);
+}
+
+.gateDetail {
+  grid-column: 1 / -1;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.gateWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--icon-gap-inline);
+  padding: 10px 14px;
+  background: rgba(var(--accent-rgb), 0.16);
+  border-radius: var(--radius-10);
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: rgba(var(--cream-rgb), 1);
+}
+
+.gateWarningIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.gateActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ── Failure panel ── */
+.failure {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px;
+  text-align: center;
+  background: var(--plum);
+  color: rgba(var(--cream-rgb), 1);
+}
+
+.failureIcon {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+
+.failureMessage {
+  margin: 0;
+  max-width: 460px;
+  font-size: var(--text-15);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ── Toolbar under the stage: the resuming line and the caption menu ── */
+.toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+}
+
+.status {
+  min-width: 0;
+}
+
+.statusLine {
+  margin: 10px 0;
+  font-size: var(--text-13);
+  font-style: italic;
+  color: rgba(var(--cream-rgb), 0.72);
+}
+
+/* ── Caption menu ── */
+.captions {
+  position: relative;
+  margin: 8px 0 8px auto;
+}
+
+.captionsMenu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: var(--z-raised);
+  min-width: 200px;
+}
+
+.captionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--plum);
+  border-radius: var(--radius-badge);
+  box-shadow: var(--shadow-e3);
+}
+
+.captionsItem {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.captionsItem:focus-visible,
+.captionsButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.captionsCheck {
+  flex: none;
+}
+
+.captionsCheckSpacer {
+  flex: none;
+  width: 1em;
+}

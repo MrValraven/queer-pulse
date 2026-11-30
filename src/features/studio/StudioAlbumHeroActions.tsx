@@ -71,6 +71,7 @@ export function StudioAlbumHeroActions({
     kind: "release",
     id: release.id,
     startAtSeconds: null,
+    name: release.title,
   } as const;
   // A preview link never goes to a story, whatever the release's status.
   const story = useStudioStoryShare(

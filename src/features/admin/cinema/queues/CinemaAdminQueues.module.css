@@ -1,0 +1,262 @@
+/* ── Cinema staff console: Open calls and Submissions tabs ─────────────── */
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.loadingBlock {
+  height: 10rem;
+  border-radius: var(--radius-14);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Flat on the page, split by hairlines. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: var(--admin-row-pad-flat);
+  border-top: 1px solid rgba(var(--line-rgb), 0.09);
+}
+
+.rowMain {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-family: var(--serif);
+  font-size: var(--text-17);
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  font-size: var(--text-12);
+  color: var(--ink-60);
+  overflow-wrap: anywhere;
+}
+
+.rowChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rowFailure {
+  flex: 1 1 100%;
+}
+
+.hint {
+  font-size: var(--text-12);
+  color: var(--ink-60);
+}
+
+.error {
+  margin: 6px 0 0;
+  font-size: var(--text-13);
+  color: var(--accent-text);
+}
+
+/* ── Forms in dialogs ──────────────────────────────────────────────────── */
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldLabel {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.fieldHint {
+  margin: 6px 0 0;
+  font-size: var(--text-12);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.textInput,
+.textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(var(--line-rgb), 0.16);
+  border-radius: var(--radius-14);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-14);
+}
+
+.textarea {
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.textInput:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--focus-field-border);
+  outline: none;
+  box-shadow: var(--focus-field-glow);
+}
+
+.detailList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.detailError {
+  grid-column: 1 / -1;
+}
+
+.detailAdd {
+  margin-top: 8px;
+}
+
+.acceptedPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Submission sheet ──────────────────────────────────────────────────── */
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.sheetFooter {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.factsHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.factsHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.poster {
+  flex: none;
+  width: 6rem;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-10);
+}
+
+.factsMeta {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--ink-60);
+  overflow-wrap: anywhere;
+}
+
+.factHeading {
+  margin: 0 0 6px;
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+/* The filmmaker's own words: line breaks stay as typed. */
+.factText {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.factList {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.screener {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.decision {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid rgba(var(--line-rgb), 0.09);
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

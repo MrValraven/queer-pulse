@@ -48,26 +48,41 @@ function FilmEntry({ film }: { film: CollectionFilm }) {
         </div>
       </div>
       <div className={styles.entrySide}>
-        <div className={`${styles.price} ${film.free ? styles.priceFree : ""}`}>
-          {film.price}
-        </div>
+        {film.price && (
+          <div
+            className={`${styles.price} ${film.free ? styles.priceFree : ""}`}
+          >
+            {film.price}
+          </div>
+        )}
         <Button
-          to={routes.film}
+          to={film.watchTo ?? routes.film}
           size="md"
           variant={film.primary ? "primary" : "ghost"}
           className={styles.entryBtn}
         >
           {watchLabel}
         </Button>
-        {film.secondary && (
+        {film.filmTo ? (
           <Button
-            to={routes.film}
+            to={film.filmTo}
             size="md"
             variant="ghost"
             className={styles.entryBtn}
           >
-            {film.secondary}
+            {t("cinema:live.collection.filmPageCta")}
           </Button>
+        ) : (
+          film.secondary && (
+            <Button
+              to={routes.film}
+              size="md"
+              variant="ghost"
+              className={styles.entryBtn}
+            >
+              {film.secondary}
+            </Button>
+          )
         )}
       </div>
     </div>

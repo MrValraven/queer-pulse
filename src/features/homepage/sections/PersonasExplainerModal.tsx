@@ -1,10 +1,10 @@
-import { FiArrowRight, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
 import { Button } from "../../../shared/components/ui";
 import { ModalSheet } from "../../../shared/components/ui/Modal";
 import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { routes } from "../../../app/routeMap";
-import { requestInvitePath } from "../../auth/api/joinRequestSource";
+import { JoinCta } from "../../auth/JoinCta";
 import { PERSONA_PILLARS } from "./personasExplainer.data";
 import styles from "./ExplainerModal.module.css";
 
@@ -60,10 +60,7 @@ export function PersonasExplainerModal({ onClose }: { onClose: () => void }) {
         <p className={styles.note}>{t("homepage:personasExplainer.note")}</p>
 
         <div className={styles.actions}>
-          <Button size="lg" to={requestInvitePath("personas_explainer")}>
-            {t("homepage:personasExplainer.requestInviteCta")}{" "}
-            <FiArrowRight aria-hidden />
-          </Button>
+          <JoinCta source="personas_explainer" size="lg" hasArrow />
           <Button size="lg" variant="ghost-dark" to={routes.signIn}>
             {t("homepage:personasExplainer.signInCta")}
           </Button>

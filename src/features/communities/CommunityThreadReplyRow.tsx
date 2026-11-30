@@ -6,11 +6,12 @@ import { CommunityMemberFlair } from "./badges/CommunityMemberFlair";
 import { AV_CLASS } from "./communityAvatar";
 import type { Reply } from "./communityDetails";
 import { CommunityInlineTextEditor } from "./CommunityInlineTextEditor";
+import { useCommunityTime } from "./communityTime";
 import styles from "./CommunityDetailPage.module.css";
 
 /** One reply under a thread: avatar (ringed in the worn badge's tint), name,
- *  the worn badge and gift mark, the actions menu, then the text or its
- *  tombstone or inline editor. */
+ *  the worn badge and gift mark, when it was written, the actions menu, then
+ *  the text or its tombstone or inline editor. */
 export function CommunityThreadReplyRow({
   reply,
   communitySlug,
@@ -42,6 +43,9 @@ export function CommunityThreadReplyRow({
   onReport: () => void;
 }) {
   const { t } = useTranslation();
+  const communityTime = useCommunityTime();
+  // Demo replies carry no timestamp, so their head simply ends at the name.
+  const postedAgo = communityTime.plain(reply);
   const owned = demoMode && reply.name === "You";
   const canEdit = demoMode ? owned && !reply.deleted : !!reply.canEdit;
   const canDelete = demoMode ? owned && !reply.deleted : !!reply.canDelete;
@@ -78,6 +82,7 @@ export function CommunityThreadReplyRow({
         <div className={styles.rHead}>
           <span className={styles.rName}>{reply.name}</span>
           <CommunityMemberFlair communitySlug={communitySlug} member={author} />
+          {postedAgo && <span className={styles.rTime}>{postedAgo}</span>}
           <span className={styles.rMenu}>
             <PostActionsMenu
               canEdit={canEdit}

@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../test/TestProviders";
 import { useStudioPlayer } from "./player/studioPlayerContext";
 import { StudioScenePage } from "./StudioScenePage";
+import { studioReleasePath } from "./studioPaths";
 
 const pageControl = vi.hoisted(() => ({
   isSceneEmpty: false,
@@ -65,7 +66,7 @@ describe("StudioScenePage (demo)", () => {
       within(releases).getByRole("link", { name: "Cidade dos santos" }),
     ).toHaveAttribute(
       "href",
-      "/studio/album?id=demo-release-cidade-dos-santos",
+      studioReleasePath("demo-release-cidade-dos-santos", "Cidade dos santos"),
     );
     const artists = screen.getByRole("region", {
       name: /artists in this scene/i,

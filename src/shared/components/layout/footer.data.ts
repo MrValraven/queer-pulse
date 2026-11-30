@@ -112,7 +112,7 @@ export const COLUMNS: FooterColumn[] = [
         labelKey: "shared:megaNav.work.col.career.mentorship",
         href: routes.mentorship,
       },
-      { labelKey: "common:cta.requestInvite", href: routes.requestInvite },
+      { labelKey: "common:joinCta.label", href: routes.requestInvite },
     ],
   },
 ];

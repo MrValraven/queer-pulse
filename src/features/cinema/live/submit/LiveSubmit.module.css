@@ -1,0 +1,120 @@
+/* Live submit wizard pieces that the shared submit module does not carry:
+   the open-call banner, the alert line, the terms record and the nav row.
+   Spacing reads the gap and card tokens. */
+
+/* ── Open call banner ── */
+.callBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+  margin-bottom: var(--gap-grid);
+  padding: var(--gap-sm) var(--gap-grid);
+  border: 1px solid rgba(var(--jade-rgb), 0.22);
+  border-radius: var(--radius-14);
+  background: rgba(var(--jade-rgb), 0.06);
+  color: var(--text-strong);
+  font-size: var(--text-14);
+  line-height: var(--lh-body);
+}
+.callNotice {
+  margin-bottom: var(--gap-grid);
+  padding: var(--gap-sm) var(--gap-grid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--paper);
+  color: var(--ink-60);
+  font-size: var(--text-14);
+  line-height: var(--lh-body);
+}
+
+/* ── Step bodies ── */
+.stepIntro {
+  margin-bottom: var(--gap-grid);
+  color: var(--ink-60);
+  font-size: var(--text-14);
+  line-height: var(--lh-body);
+}
+.reviewTerms {
+  margin-top: var(--gap-lg);
+  padding-top: var(--gap-grid);
+  border-top: 1px solid var(--line);
+}
+.reviewTermsTitle {
+  margin-bottom: var(--gap-xs);
+  font-family: var(--serif);
+  font-size: var(--text-20);
+  color: var(--text-strong);
+}
+.termsState {
+  color: var(--ink-60);
+  font-size: var(--text-14);
+}
+
+/* ── Terms record ── */
+.termsMeta {
+  margin-bottom: var(--gap-sm);
+  color: var(--ink-60);
+  font-size: var(--text-13);
+}
+.termsMetaOnDark {
+  color: rgba(var(--cream-rgb), 0.72);
+}
+.termsNoteOnDark {
+  color: rgba(var(--cream-rgb), 0.72);
+}
+.termsText {
+  white-space: pre-wrap;
+  padding: var(--gap-sm) var(--gap-grid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: var(--text-13-5);
+  line-height: var(--lh-body);
+}
+.termsNote {
+  margin: var(--gap-grid) 0 var(--gap-xs);
+  color: var(--ink-60);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--text-13);
+}
+
+/* ── Alert line and nav ── */
+.alertLine {
+  margin-top: var(--gap-grid);
+  padding: var(--gap-sm) var(--gap-grid);
+  border: 1px solid rgba(var(--danger-rgb), 0.28);
+  border-radius: var(--radius-14);
+  background: rgba(var(--danger-rgb), 0.05);
+  color: var(--danger);
+  font-size: var(--text-14);
+  line-height: var(--lh-body);
+}
+.alertLink {
+  display: inline-block;
+  margin-left: var(--gap-xs);
+  color: var(--text-strong);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.formNav {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+  margin-top: var(--gap-grid);
+  padding-top: var(--gap-grid);
+  border-top: 1px solid var(--line);
+}
+
+/* ── Aside and done ── */
+.asideLink {
+  width: 100%;
+  margin-top: var(--gap-sm);
+}
+.fullRow {
+  grid-column: 1 / -1;
+}

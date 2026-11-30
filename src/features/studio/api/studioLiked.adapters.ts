@@ -42,7 +42,7 @@ export function toLikedEntryView(
     savedId: studioSavedId.track(dto.trackId),
     title: entry.track?.title ?? dto.savedTitle,
     savedTitle: dto.savedTitle,
-    href: studioTrackPath(dto.trackId),
+    href: studioTrackPath(dto.trackId, entry.track?.title ?? dto.savedTitle),
   };
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "motion/react";
 import { Collapse, ConfirmDialog } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
@@ -12,7 +12,11 @@ import { useStudioPlaylist } from "./api/useStudioPlaylist";
 import { useDeleteStudioPlaylist } from "./api/useStudioPlaylistMutations";
 import { StudioStickyHeader } from "./kit/StudioStickyHeader";
 import { studioErrorMessageKeyOf } from "./studioErrors.data";
-import { StudioLoadError, StudioNotFound } from "./StudioLoadStates";
+import {
+  StudioLinkAmbiguous,
+  StudioLoadError,
+  StudioNotFound,
+} from "./StudioLoadStates";
 import { studioLibraryPath } from "./studioPaths";
 import {
   StudioPlaylistDialog,
@@ -28,6 +32,10 @@ import { StudioPlaylistLeaveConfirm } from "./StudioPlaylistLeaveConfirm";
 import type { StudioPlaylistOwnerAction } from "./StudioPlaylistOwnerMenu";
 import { StudioShell } from "./StudioShell";
 import { StudioHeroSkeleton, StudioTracklistSkeleton } from "./StudioSkeletons";
+import {
+  useStudioCanonicalLink,
+  useStudioRouteLinkParam,
+} from "./useStudioCanonicalLink";
 import { useStudioDocumentTitle } from "./useStudioDocumentTitle";
 
 /** After Accept, focus leaves the folding banner for the hero's "Playlist
@@ -216,17 +224,25 @@ function StudioPlaylistBody({ playlist }: { playlist: StudioPlaylistView }) {
   );
 }
 
-/** The playlist page at /studio/collection?id= (Studio v2). A playlist the
- *  viewer may not see reads as the Studio not-found state, which never says
- *  whether it exists. An invitee sees the playlist read only, under the
- *  invite banner. */
+/** The playlist page at the readable /studio/playlist/:linkParam
+ *  (`late-night-feelings-052f33ca`), and at the old /studio/collection?id=,
+ *  which is replaced by the readable link once the playlist loads (Studio
+ *  v2). A playlist the viewer may not see reads as the Studio not-found
+ *  state, which never says whether it exists. An invitee sees the playlist
+ *  read only, under the invite banner. */
 export function StudioCollectionPage() {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const { playlist, loadState } = useStudioPlaylist(searchParams.get("id"));
+  const requestedLinkParam = useStudioRouteLinkParam();
+  const { playlist, loadState } = useStudioPlaylist(requestedLinkParam);
   useStudioDocumentTitle(playlist?.name);
+  useStudioCanonicalLink(
+    "playlist",
+    playlist ? { id: playlist.id, name: playlist.name } : null,
+    requestedLinkParam,
+  );
   let body: ReactNode;
-  if (loadState.isNotFound) body = <StudioNotFound />;
+  if (loadState.isLinkAmbiguous) body = <StudioLinkAmbiguous />;
+  else if (loadState.isNotFound) body = <StudioNotFound />;
   else if (loadState.isError)
     body = (
       <StudioLoadError

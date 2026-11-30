@@ -102,6 +102,7 @@ function buildAuth(user: AuthUser | null): AuthContextValue {
     signOut: vi.fn(),
     refresh: vi.fn(() => Promise.resolve()),
     markOnboarded: vi.fn(),
+    adoptOwnAvatar: vi.fn(),
   };
 }
 

@@ -212,7 +212,7 @@ export function demoCreateTrack(
     durationLabel: null,
     isExplicit: false,
     hasAudio: false,
-    href: studioTrackPath(id),
+    href: studioTrackPath(id, title),
     savedId: studioSavedId.track(id),
     publishedAt: null,
     isDraft: isDraftEpisode,

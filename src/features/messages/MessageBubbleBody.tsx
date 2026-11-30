@@ -5,16 +5,12 @@ import { PinIcon, StarIcon } from "./messageIcons";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { MentionText } from "../../shared/mentions/MentionText";
 import { isEmojiOnly } from "./messageRuns";
-import { firstLinkUrl, renderWithLinks } from "./linkify";
-import { resolveChatPlaceLink } from "./chatPlaceLink";
-import { internalPlaceSlug, isOwnStudioUrl } from "./internalLinkTargets";
-import { useMessageLinkCard } from "./api/useMessageLinkCard";
+import { renderWithLinks } from "./linkify";
+import { useTextBubbleLinkCard } from "./useTextBubbleLinkCard";
 import { MessageLinkCard } from "./MessageLinkCard";
 import { PlaceShareBubble } from "./PlaceShareBubble";
-import {
-  findStudioLink,
-  textWithoutStudioLink,
-} from "../studio/share/studioLinkTarget";
+import { EventShareBubble } from "./EventShareBubble";
+import { textWithoutStudioLink } from "../studio/share/studioLinkTarget";
 import { StudioShareBubble } from "./StudioShareBubble";
 import { AttachmentCaption } from "./AttachmentCaption";
 import { MessageMeta, type MetaStatus } from "./MessageSendStatus";
@@ -408,7 +404,9 @@ function ImageOrGifBubble({
  *  below, which renders the card on its own with no coloured surface around
  *  it, and a Studio track, release or playlist link hands off the same way
  *  to `StudioShareBubble`, the Studio card with the note as its caption and
- *  the URL hidden), the body text, and, on a run's last bubble, the meta
+ *  the URL hidden; a settled QueerPulse event link hands off to
+ *  `EventShareBubble`, the event card or its neutral twin with the note as
+ *  its caption), the body text, and, on a run's last bubble, the meta
  *  floated into its bottom-right (or, for a card-only bubble, tucked below
  *  the card instead; see the `shouldRenderText` gate below).
  *
@@ -419,9 +417,10 @@ function ImageOrGifBubble({
  *  the branch that actually mounts the two nodes it reads. It also owns the
  *  card resolution: `useMessageLinkCard` needs the message text to find a
  *  link in, so the hook call lives here rather than upstream in
- *  `MessageBubble`. Every hook below runs unconditionally, ahead of the
- *  `StudioShareBubble` and `PlaceShareBubble` early returns, so hook order
- *  never depends on what the link resolves to. */
+ *  `MessageBubble` (through `useTextBubbleLinkCard`, which also makes the
+ *  hand-off decision). Every hook below runs unconditionally, ahead of the
+ *  `StudioShareBubble`, `PlaceShareBubble` and `EventShareBubble` early
+ *  returns, so hook order never depends on what the link resolves to. */
 function TextBubble({
   message,
   index,
@@ -469,44 +468,20 @@ function TextBubble({
     (inboundSafetySignals.includes("banking") ||
       inboundSafetySignals.includes("externalPayment") ||
       inboundSafetySignals.includes("offPlatform"));
-  // A Studio link wins the card slot even when another link comes first: it
-  // is the one link this bubble turns into a player (Studio rich cards).
-  const studioMatch = findStudioLink(message.text);
-  const previewUrl = studioMatch?.url ?? firstLinkUrl(message.text);
-  // SEC-23: a stranger's external link gets no card. Unfurling it on this
-  // reader's render would tell the linked host when the thread was opened;
-  // the link stays in the text. Own place and Studio cards are never unfurled.
-  const isStrangerExternalLink =
-    isPendingConnection &&
-    !isSent &&
-    !!previewUrl &&
-    !isOwnStudioUrl(previewUrl) &&
-    internalPlaceSlug(previewUrl) === null;
-  const cardUrl = isStrangerExternalLink ? null : previewUrl;
-  const linkCard = useMessageLinkCard(cardUrl);
-  // The place-name link `renderWithLinks` swaps `previewUrl` for, once the
-  // card resolved as a real directory place (never for the ordinary OG
-  // unfurl case); see `resolveChatPlaceLink`'s own doc.
-  const placeLink = resolveChatPlaceLink(cardUrl, linkCard);
-  // "Link-only": the whole message, trimmed, IS the matched link — nothing
-  // else to read. Compared against the raw (un-normalized) text too, since
-  // `firstLinkUrl` upgrades a bare `www.` host to an `https://` href and a
-  // literal `===` against that normalized form would miss the common
-  // "www.example.com" case.
-  const trimmedText = message.text.trim();
-  const isLinkOnlyMessage =
-    !!previewUrl &&
-    (trimmedText === previewUrl || `https://${trimmedText}` === previewUrl);
-  // Only drop the text once the card has genuinely resolved to something:
-  // never mid-flight (the link would vanish with nothing to replace it yet)
-  // and never for an empty/failed unfurl (the link stays the only content).
-  // A Studio target counts only when `findStudioLink` matched too: a bare
-  // `www.` Studio link reaches the hook through `firstLinkUrl` and stays text.
-  const isPreviewResolved =
-    !linkCard.isLoading &&
-    linkCard.hasContent &&
-    (studioMatch !== null || linkCard.studioTarget === null);
-  const shouldRenderText = !(isLinkOnlyMessage && isPreviewResolved);
+  // Which card this bubble shows, and whether its text stays (the Studio,
+  // place and event hand-offs below all read it); see the hook's own doc.
+  const {
+    studioMatch,
+    cardUrl,
+    linkCard,
+    placeLink,
+    eventLink,
+    shouldRenderText,
+  } = useTextBubbleLinkCard({
+    text: message.text,
+    isSent,
+    isPendingConnection,
+  });
   // Below this point `placeLink` only ever renders inside `PlaceShareBubble`
   // (a resolved place link never reaches the `.bubble` JSX further down), so
   // the align signal only needs `message.text`: an edit is the only thing
@@ -549,6 +524,25 @@ function TextBubble({
         replyQuoteNode={replyQuoteNode}
         linkCard={linkCard}
         placeLink={placeLink}
+        shouldRenderText={shouldRenderText}
+        showInboundSafetyCaution={showInboundSafetyCaution}
+      />
+    );
+  }
+  // A settled QueerPulse event link (the event card, or the neutral card for
+  // one the reader can't open) renders card-first the same way. Until it
+  // settles, the bubble below shows the card's skeleton with the text kept.
+  if (eventLink) {
+    return (
+      <EventShareBubble
+        message={message}
+        isSent={isSent}
+        metaStatus={metaStatus}
+        contentLabelId={contentLabelId}
+        forwardedNode={forwardedNode}
+        replyQuoteNode={replyQuoteNode}
+        linkCard={linkCard}
+        eventLink={eventLink}
         shouldRenderText={shouldRenderText}
         showInboundSafetyCaution={showInboundSafetyCaution}
       />

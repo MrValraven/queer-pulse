@@ -5,7 +5,13 @@ import { StudioErrorBoundary } from "./StudioErrorBoundary";
 import { STUDIO_DEFERRED_PATHS } from "./studioGate.data";
 import { StudioFirstRunRedirect } from "./StudioFirstRunRedirect";
 import { StudioGateSkeleton } from "./StudioGateSkeleton";
-import { STUDIO_PREVIEW_ROUTE, studioPaymentsPath } from "./studioPaths";
+import {
+  STUDIO_PLAYLIST_ROUTE,
+  STUDIO_PREVIEW_ROUTE,
+  STUDIO_RELEASE_ROUTE,
+  STUDIO_TRACK_ROUTE,
+  studioPaymentsPath,
+} from "./studioPaths";
 import { StudioUngrantedPage } from "./StudioUngrantedPage";
 
 const StudioPage = lazyNamed(() => import("./StudioPage"), "StudioPage");
@@ -208,6 +214,7 @@ function demoStudioRoutes() {
     <Route element={<StudioErrorBoundary />}>
       <Route path={routes.studio} element={<StudioPage />} />
       <Route path={routes.studioAlbum} element={<StudioAlbumPage />} />
+      <Route path={STUDIO_RELEASE_ROUTE} element={<StudioAlbumPage />} />
       <Route path={routes.studioArtist} element={<StudioArtistPage />} />
       <Route path={routes.studioDashboard} element={<StudioDashboardPage />} />
       <Route path={routes.studioUpload} element={<StudioUploadPage />} />
@@ -217,11 +224,13 @@ function demoStudioRoutes() {
         element={<Navigate to={studioPaymentsPath()} replace />}
       />
       <Route path={routes.studioTrack} element={<StudioTrackPage />} />
+      <Route path={STUDIO_TRACK_ROUTE} element={<StudioTrackPage />} />
       <Route path={routes.studioLive} element={<StudioLivePage />} />
       <Route
         path={routes.studioCollection}
         element={<StudioCollectionPage />}
       />
+      <Route path={STUDIO_PLAYLIST_ROUTE} element={<StudioCollectionPage />} />
       <Route path={routes.studioSet} element={<StudioSetPage />} />
       <Route path={routes.studioSearch} element={<StudioSearchPage />} />
       <Route path={routes.studioBrowse} element={<StudioBrowsePage />} />
@@ -295,8 +304,10 @@ function grantedStudioRoutes() {
     <Route element={<StudioErrorBoundary />}>
       <Route path={routes.studio} element={<StudioPage />} />
       <Route path={routes.studioAlbum} element={<StudioAlbumPage />} />
+      <Route path={STUDIO_RELEASE_ROUTE} element={<StudioAlbumPage />} />
       <Route path={routes.studioArtist} element={<StudioArtistPage />} />
       <Route path={routes.studioTrack} element={<StudioTrackPage />} />
+      <Route path={STUDIO_TRACK_ROUTE} element={<StudioTrackPage />} />
       <Route path={routes.studioSearch} element={<StudioSearchPage />} />
       <Route path={routes.studioUpload} element={<StudioUploadPage />} />
       <Route path={routes.studioBrowse} element={<StudioBrowsePage />} />
@@ -306,6 +317,7 @@ function grantedStudioRoutes() {
         path={routes.studioCollection}
         element={<StudioCollectionPage />}
       />
+      <Route path={STUDIO_PLAYLIST_ROUTE} element={<StudioCollectionPage />} />
       <Route path={routes.studioLibrary} element={<StudioLibraryPage />} />
       <Route path={routes.studioLiked} element={<StudioLikedPage />} />
       <Route path={routes.studioListening} element={<StudioListeningPage />} />

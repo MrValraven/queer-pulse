@@ -109,7 +109,6 @@ export const magazine: Catalog = {
   "signInWall.description":
     "Essays, features, interviews and reviews from the community live behind the member wall, so writers know who is reading them. Sign in to pick up where you left off.",
   "signInWall.signInCta": "Sign in to read",
-  "signInWall.requestInviteCta": "Request an invite",
 
   // ── ArticlePage ──────────────────────────────────────────────────────────
   "article.notFoundMetaTitle": "Article not found: QueerPulse Magazine",

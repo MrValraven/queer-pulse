@@ -806,7 +806,6 @@ export const members: Catalog = {
     "Posts, replies, and DMs are <em>members-only.</em>",
   "publicProfile.locked.postsBody":
     "QueerPulse keeps day-to-day community life behind a sign-in to protect members. Become one and {first}'s feed unlocks immediately, including the ability to message {first}.",
-  "publicProfile.requestInviteArrow": "Request an invite",
   "publicProfile.locked.connectionsHeading": "Connections",
   "publicProfile.locked.connectionsTitle":
     "Who {first} knows, <em>privately.</em>",
@@ -814,7 +813,7 @@ export const members: Catalog = {
     "To protect members' networks, we don't show connection lists publicly. Sign in to see your mutuals with {first}.",
   "publicProfile.bottomCta.title": "Want the <em>full picture?</em>",
   "publicProfile.bottomCta.body":
-    "QueerPulse grows by vouching. {firstName} can vouch for you if you've met in person. Or request an invite from us directly.",
+    "QueerPulse grows by vouching. {firstName} can vouch for you if you've met in person. Or ask to join directly with our team.",
 
   // ── Public profile sections (PublicProfileSections) ─────────────────────────
   "publicProfile.preview.ownerLabel":
@@ -830,7 +829,6 @@ export const members: Catalog = {
   "publicProfile.head.location": "<b>{hood}</b>, Lisbon",
   "publicProfile.head.memberSince": "Member since <b>{since}</b>",
   "publicProfile.head.vouchedFor": "<b>Vouched-for</b> by {count} members",
-  "publicProfile.head.requestInviteCta": "Request an invite to connect",
   "publicProfile.head.ctaNote":
     "{firstName}'s full profile, posts, and direct-message access open up once you're a member.",
 
@@ -1669,6 +1667,43 @@ export const members: Catalog = {
   "directory.preview.caption": "How your card reads in the directory",
   "directory.preview.borrowedNote":
     "Nothing here yet, so your card borrows the opening of your bio. Write a short bio and it'll use that instead.",
+  "directory.preview.reposition.open": "Reposition photo",
+  "directory.preview.reposition.toolbarAria": "Photo position",
+  "directory.preview.reposition.hint":
+    "Drag your photo to move it, and zoom with the slider. Directory and feed cards show it this way on larger screens.",
+  "directory.preview.reposition.save": "Save position",
+  "directory.preview.reposition.saving": "Saving position",
+  "directory.preview.reposition.cancel": "Cancel",
+  "directory.preview.reposition.saved": "Photo position saved",
+  "directory.preview.reposition.frameAria": "Your photo on the directory card",
+  "directory.preview.reposition.frameHint":
+    "Drag to move the photo. Arrow keys move it too, plus or minus zooms, and Escape cancels.",
+  "directory.preview.reposition.zoomAria": "Zoom your photo",
+  "directory.preview.reposition.zoomValue": "{zoom}x",
+  "directory.preview.reposition.unsavedPhotoNote":
+    "Save your new photo first, then you can reposition it.",
+  "directory.preview.reposition.error.noPhoto":
+    "Your profile has no photo right now, so there is nothing to reposition.",
+  "directory.preview.reposition.error.photoChanged":
+    "Your photo changed in another tab. Save or close your profile edit, reload, then reposition it.",
+  "directory.preview.reposition.error.notFound":
+    "We could not find your profile, so the position was not saved. Reload the page and try again.",
+  "directory.preview.reposition.error.invalid":
+    "That position was out of range. Reload the page and try again.",
+  "directory.preview.reposition.error.signedOut":
+    "Your session ended. Sign in again, then save the position.",
+  "directory.preview.reposition.error.rateLimited":
+    "Too many saves in a short time. Wait a minute, then save again.",
+  "directory.preview.reposition.error.offline":
+    "You're offline. Your change is still here, so save again once you're connected.",
+  "directory.preview.reposition.error.unreachable":
+    "QueerPulse could not be reached. Your change is still here, try saving again.",
+  "directory.preview.reposition.error.server":
+    "Our server had a problem saving the position. Your change is still here, try again.",
+  "directory.preview.reposition.error.notYours":
+    "This photo belongs to another account, so its position can't be saved here.",
+  "directory.preview.reposition.error.refused":
+    "The server refused this save (error {status}). Your change is still here.",
 
   // ── Command palette (CommandPalette) ────────────────────────────────────────
   "commandPalette.ariaLabel": "Search QueerPulse",

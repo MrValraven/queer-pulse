@@ -30,6 +30,7 @@ import {
   DEMO_VISITOR_PREVIEW_TOKEN,
 } from "./studioDemoArtistTools";
 import { demoStudioArtistStats } from "./studioDemoStats";
+import { studioLinkCode } from "../studioLinkParam";
 
 beforeEach(() => resetDemoCreditLedger());
 
@@ -68,6 +69,24 @@ describe("demo studio fixture", () => {
 
   it("answers an unknown id with a 404, as live does", () => {
     expect(() => demoStudioRelease("missing")).toThrow(ApiError);
+  });
+
+  it("reads a release by its readable link param", () => {
+    const linkParam = `cidade-dos-santos-${studioLinkCode("demo-release-cidade-dos-santos")}`;
+    expect(demoStudioRelease(linkParam).id).toBe(
+      "demo-release-cidade-dos-santos",
+    );
+  });
+
+  it("answers a link param whose code fits no track with a 404", () => {
+    let caughtError: unknown = null;
+    try {
+      demoStudioTrack("nothing-00000000");
+    } catch (error) {
+      caughtError = error;
+    }
+    expect(caughtError).toBeInstanceOf(ApiError);
+    expect((caughtError as ApiError).status).toBe(404);
   });
 
   it("searches titles and artist names with accents folded", () => {

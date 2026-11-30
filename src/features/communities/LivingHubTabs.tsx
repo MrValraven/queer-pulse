@@ -20,6 +20,7 @@ import { CommunityGivingTab } from "./giving/CommunityGivingTab";
 import { useGivingTab } from "./giving/useGivingTab";
 import { isCommunityStaff } from "./communityStaff";
 import { useActiveTabInView } from "./useActiveTabInView";
+import { useTabStripEdgeFade } from "./useTabStripEdgeFade";
 import { isBookClub } from "./communityKind";
 import { useCommunityCopy } from "./useCommunityCopy";
 import {
@@ -219,6 +220,7 @@ export function LivingHubTabs({
   // On a phone the strip scrolls sideways; keep the active tab on screen.
   const tabStripRef = useRef<HTMLDivElement>(null);
   useActiveTabInView(tabStripRef, active);
+  useTabStripEdgeFade(tabStripRef);
 
   const count: Partial<Record<Tab, number>> = {
     pulse: living.pinned.length + living.pulse.length,
@@ -234,7 +236,7 @@ export function LivingHubTabs({
 
   return (
     <div>
-      {/* This wrapper does real layout work: on a phone it turns the
+      {/* This wrapper does real layout work: at every width it turns the
           underline tabs into one horizontal scroll strip, so they keep to a
           single row. */}
       <div id="community-tabs" ref={tabStripRef} className={styles.tabScroller}>

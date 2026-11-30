@@ -20,7 +20,7 @@ import styles from "./CinemaBrowsePage.module.css";
  * is named by pointing at it (`aria-labelledby`) rather than repeating the
  * string — hence the render-prop child, which hands down the label's `id`.
  */
-function FilterGroup({
+export function FilterGroup({
   label,
   children,
 }: {

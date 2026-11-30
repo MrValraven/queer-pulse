@@ -153,6 +153,8 @@ export const shared: Catalog = {
   "feedback.roomLoader.ariaLabel": "Getting your feed ready",
   "feedback.roomLoader.title": "Finding your <em>people</em>",
   "feedback.roomLoader.caption": "Saying hi to everyone…",
+  "feedback.roomLoader.credit":
+    "Illustrations: Micah by Micah Lanier, CC BY 4.0",
   "feedback.roomLoader.ready": "Your feed is ready",
   "feedback.roomLoader.steps.signingIn": "Signing you in",
   "feedback.roomLoader.steps.catchingUp": "Catching up on new events",
@@ -778,6 +780,9 @@ export const shared: Catalog = {
   "mediaRef.card-crest": "Members card",
   "mediaRef.card-background": "Members card",
   "mediaRef.cinema-cover": "Cinema title",
+  "mediaRef.cinema-collection-cover": "Cinema collection",
+  "mediaRef.cinema-submission-poster": "Cinema submission poster",
+  "mediaRef.cinema-caption": "Cinema caption file",
   "mediaRef.studio-cover": "Studio release cover",
   "mediaRef.persona-post": "Persona update",
   "mediaRef.quizshow-question": "Live game question",
@@ -1019,4 +1024,6 @@ export const shared: Catalog = {
   "storyShare.downloaded": "Story image downloaded",
   "storyShare.shareFailed":
     "Sharing did not work. You can still download the image.",
+  // Cinema v1: console
+  "adminNav.items.cinema": "Cinema",
 };

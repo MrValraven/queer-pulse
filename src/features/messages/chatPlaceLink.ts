@@ -1,4 +1,5 @@
-import { businessPath } from "../../app/routeMap";
+import { businessPath, routes } from "../../app/routeMap";
+import { gatheringPath } from "../gatherings/gatheringPaths";
 import type { MessageLinkCardState } from "./api/useMessageLinkCard";
 import type { ChatPlaceLinkInfo } from "./linkify";
 
@@ -23,5 +24,44 @@ export function resolveChatPlaceLink(
     url: previewUrl,
     name: linkCard.place.name,
     to: businessPath(linkCard.place.slug),
+  };
+}
+
+/** The in-app route for a raw `/gatherings/<param>` route param, the way
+ *  `gatheringPath` builds one. Used where only the param is known (an event
+ *  the reader can't open), so a tap stays inside the app. */
+export function eventParamPath(eventParam: string): string {
+  return `${routes.gatherings}/${encodeURIComponent(eventParam)}`;
+}
+
+/**
+ * The event twin of `resolveChatPlaceLink`: once an event link settles, its
+ * URL in the caption becomes an in-app link named after the event. A resolved
+ * event lends its title and canonical path. One the reader can't open lends
+ * only `unavailableName` (the neutral card's own title) and the path built
+ * from the param, so the caption names no detail the card itself withholds.
+ * `undefined` while the event is still loading, and for every other link.
+ */
+export function resolveChatEventLink(
+  previewUrl: string | null,
+  linkCard: Pick<
+    MessageLinkCardState,
+    "eventParam" | "event" | "isEventUnavailable"
+  >,
+  unavailableName: string,
+): ChatPlaceLinkInfo | undefined {
+  if (!previewUrl || linkCard.eventParam === null) return undefined;
+  if (linkCard.event) {
+    return {
+      url: previewUrl,
+      name: linkCard.event.title,
+      to: gatheringPath(linkCard.event.slug),
+    };
+  }
+  if (!linkCard.isEventUnavailable) return undefined;
+  return {
+    url: previewUrl,
+    name: unavailableName,
+    to: eventParamPath(linkCard.eventParam),
   };
 }

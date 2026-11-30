@@ -8,7 +8,6 @@ export const nav: Catalog = {
   search: "Search (⌘K)",
   searchShort: "Search",
   signIn: "Sign in",
-  requestInvite: "Request an invite",
   signOut: "Sign out",
   openMenu: "Open menu",
   closeMenu: "Close menu",

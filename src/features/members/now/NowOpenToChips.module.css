@@ -68,7 +68,7 @@
   font-style: italic;
 }
 @media (hover: hover) {
-  .chipAction:hover {
+  .chipAction:not(:disabled):hover {
     /* A dedicated step, not --now-edge: the resting border now sits at
        --now-edge too (the 1.4.11 fix), so reusing it here would make hover a
        no-op. Must stay above --now-edge's 0.38 so hovering still reads as a
@@ -77,6 +77,11 @@
     border-color: rgba(var(--cream-rgb), 0.55);
     background: var(--now-fill-strong);
   }
+}
+/* The owner's "Preview as visitor": the visitor's chip, shown at rest and
+   inert, so it keeps its shape and never reads as clickable. */
+.chipAction:disabled {
+  cursor: default;
 }
 .chipAction:focus-visible {
   outline: var(--focus-ring);

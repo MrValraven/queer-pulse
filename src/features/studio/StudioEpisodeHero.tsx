@@ -160,7 +160,12 @@ function EpisodeHeroActions({
   const foldedShare = useStudioFoldedShareItems(
     isPlayable && isShareFolded
       ? {
-          target: { kind: "track", id: track.id, startAtSeconds: null },
+          target: {
+            kind: "track",
+            id: track.id,
+            startAtSeconds: null,
+            name: track.title,
+          },
           title: track.title,
           ...foldedStoryShareProps(story),
         }
@@ -266,7 +271,12 @@ function EpisodeHeroActions({
           <div className={css.actionPair}>
             {(!isPlayable || !isShareFolded) && (
               <StudioHeroShare
-                target={{ kind: "track", id: track.id, startAtSeconds: null }}
+                target={{
+                  kind: "track",
+                  id: track.id,
+                  startAtSeconds: null,
+                  name: track.title,
+                }}
                 title={track.title}
                 isIconOnly={isCompact}
                 {...heroStoryShareProps(story)}

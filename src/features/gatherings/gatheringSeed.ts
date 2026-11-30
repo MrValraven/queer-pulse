@@ -144,6 +144,11 @@ export function gatheringToFormSeed(
     // The payload drops both again if the copy turns free.
     paymentUrl: gathering.paymentUrl ?? "",
     paymentInstructions: gathering.paymentInstructions ?? "",
+    // RSVPs on another site: a copy most likely takes RSVPs the same way, so
+    // the switch opens on. The link is the old event's own page, so it stays
+    // behind and the Who chapter asks for the new one.
+    externalRsvpUrl: "",
+    isExternalRsvp: Boolean(gathering.externalRsvpUrl?.trim()),
     // Passed through as it stands. `undefined` (a demo record without the
     // field) leaves the family default to the wizard; `null` (a live gathering
     // whose RSVPs stay open until it ends) is copied as that answer.

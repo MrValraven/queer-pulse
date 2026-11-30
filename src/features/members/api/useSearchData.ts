@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useAuth } from "../../../app/providers/authContext";
 import { useStudioAccess } from "../../studio/api/useStudioAccess";
+import { useCinemaAccess } from "../../cinema/api/useCinemaAccess";
 import { isComingSoonLink, isDemoOnlyNavLink } from "../../../app/authGate";
 import { useDebouncedValue } from "../../../shared/hooks";
 import { isBeingBuiltLink } from "../../../shared/components/layout/navMenus";
@@ -72,10 +73,11 @@ const isPageLaunched = (
   href: string,
   demoMode: boolean,
   hasStudioAccess: boolean,
+  hasCinemaAccess: boolean,
 ) =>
   !isComingSoonLink(href) &&
   (demoMode || !isDemoOnlyNavLink(href)) &&
-  !isBeingBuiltLink(href, demoMode, hasStudioAccess);
+  !isBeingBuiltLink(href, demoMode, hasStudioAccess, hasCinemaAccess);
 
 /**
  * A topic's post-count subline in the member's language (PRD-327), shared by
@@ -100,13 +102,17 @@ export function useDescribeTopicPosts() {
  * `PAGE_SEARCH_ENTRIES`; resolving them here, before any filtering, lets a
  * member find "Eventos" by typing in Portuguese.
  */
-function useLocalizedStaticRows(demoMode: boolean, hasStudioAccess: boolean) {
+function useLocalizedStaticRows(
+  demoMode: boolean,
+  hasStudioAccess: boolean,
+  hasCinemaAccess: boolean,
+) {
   const { t } = useTranslation();
   const describeTopicPosts = useDescribeTopicPosts();
   const pageItems = useMemo<SearchItem[]>(
     () =>
       PAGE_SEARCH_ENTRIES.filter((entry) =>
-        isPageLaunched(entry.href, demoMode, hasStudioAccess),
+        isPageLaunched(entry.href, demoMode, hasStudioAccess, hasCinemaAccess),
       ).map((entry) => ({
         t: "page",
         name: t(entry.nameKey),
@@ -115,7 +121,7 @@ function useLocalizedStaticRows(demoMode: boolean, hasStudioAccess: boolean) {
         icon: entry.icon,
         kw: entry.kw,
       })),
-    [t, demoMode, hasStudioAccess],
+    [t, demoMode, hasStudioAccess, hasCinemaAccess],
   );
   // The demo corpus: translated pages and topics ahead of the mock content,
   // the order the static list always had.
@@ -144,6 +150,7 @@ export function useSearchData(
 ): SearchDataResult {
   const { demoMode } = useDemoMode();
   const { hasAccess: hasStudioAccess } = useStudioAccess();
+  const { hasAccess: hasCinemaAccess } = useCinemaAccess();
   const { loggedIn, checking } = useAuth();
   const needle = query.trim().toLowerCase();
   const debounced = useDebouncedValue(needle, 200);
@@ -151,6 +158,7 @@ export function useSearchData(
   const { pageItems, describeTopicPosts, demoData } = useLocalizedStaticRows(
     demoMode,
     hasStudioAccess,
+    hasCinemaAccess,
   );
 
   const searchQuery = useQuery({

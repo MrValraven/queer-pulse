@@ -12,6 +12,7 @@ import {
   shuffledQueue,
   toQueueItems,
 } from "./studioQueue";
+import { studioTrackPath } from "../studioPaths";
 
 const release = {
   id: "r1",
@@ -53,7 +54,7 @@ describe("playlist queues", () => {
     expect(queue[0]).toMatchObject({
       releaseId: "r1",
       artistName: "Mariana Sol",
-      trackHref: "/studio/track?id=t1",
+      trackHref: studioTrackPath("t1", "t1"),
     });
   });
 
@@ -91,7 +92,7 @@ describe("radio queues", () => {
   it("builds a queue item and its links from the radio item alone", () => {
     expect(radioItem("a")).toMatchObject({
       trackId: "a",
-      trackHref: "/studio/track?id=a",
+      trackHref: studioTrackPath("a", "Track a"),
       releaseTitle: "Warehouse",
       artistHref: "/studio/artist?id=p9",
       durationSeconds: 180,

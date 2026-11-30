@@ -69,6 +69,48 @@ export function internalPlaceSlug(href: string): string | null {
   }
 }
 
+// One trailing slash so a bare "/gatherings" (the events list) never
+// matches: `startsWith` needs the extra character a real event path has.
+const GATHERING_PREFIX = `${routes.gatherings}/`;
+
+/**
+ * The raw `:slug` route param of the event `href` points at, or `null` when it
+ * is not a link to exactly one event page on this deployment.
+ *
+ * The param is returned as it sits in the URL (`<slug>-<shortId>` from our own
+ * share links, or a bare backend slug): `useEvent` strips the short id itself
+ * through `gatheringSlugFromParam`, so a caller never needs to.
+ *
+ * Mirrors `internalPlaceSlug`: the href must resolve to THIS deployment
+ * (`isExternalHref` false), the pathname is `${routes.gatherings}/<one
+ * segment>` with an optional trailing slash, and the bare events list and every
+ * deeper route (`/recap`, `/manage`, an invite link) return `null`. Query
+ * string and hash are ignored.
+ */
+export function internalGatheringParam(href: string): string | null {
+  if (isExternalHref(href)) return null;
+
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+
+  const pathname = url.pathname.replace(/\/+$/, "");
+  if (!pathname.startsWith(GATHERING_PREFIX)) return null;
+
+  const remainder = pathname.slice(GATHERING_PREFIX.length);
+  if (remainder === "" || remainder.includes("/")) return null;
+
+  try {
+    const param = decodeURIComponent(remainder);
+    return param === "" || param.includes("/") ? null : param;
+  } catch {
+    return null;
+  }
+}
+
 const STUDIO_PATH = /^\/studio(?:\/|$)/i;
 
 function decodedOrSelf(pathname: string): string {
@@ -102,14 +144,16 @@ const STUDIO_KIND_BY_SEGMENT: Readonly<Record<string, StudioShareKind>> = {
   track: "track",
   album: "release",
   collection: "playlist",
+  playlist: "playlist",
 };
 
 // Where a link candidate may start (the grammar's `http://`, `https://` or
 // `/studio/`), and the head a cut Studio link keeps, whatever is left of its
-// id after the cut.
+// id or readable param after the cut: the query shape names its kind in the
+// first group, the readable shape in the second.
 const LINK_CANDIDATE_START = /https?:\/\/|\/studio\//gi;
 const CUT_STUDIO_LINK_HEAD =
-  /^(?:https?:\/\/[^\s/]+)?\/studio\/(track|album|collection)\?id=/i;
+  /^(?:https?:\/\/[^\s/]+)?\/studio\/(?:(track|album|collection)\?id=|(track|album|playlist)\/)/i;
 // A cut milestone link: an artist link that reached `milestone=`, so its
 // persona id is whole and only the milestone id may be cut.
 const CUT_MILESTONE_LINK_HEAD =
@@ -163,5 +207,6 @@ export function studioKindInQuoteSnippet(
   const cutUrl = resolvedOwnOriginUrl(cutLink);
   if (!cutUrl || cutUrl.username !== "" || cutUrl.password !== "") return null;
   if (!head) return "milestone";
-  return STUDIO_KIND_BY_SEGMENT[(head[1] ?? "").toLowerCase()] ?? null;
+  const segment = head[1] ?? head[2] ?? "";
+  return STUDIO_KIND_BY_SEGMENT[segment.toLowerCase()] ?? null;
 }

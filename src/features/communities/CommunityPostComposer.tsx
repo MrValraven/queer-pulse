@@ -49,6 +49,8 @@ export function CommunityPostComposer({
   submitVariant = "primary",
   submitIcon,
   submitStyle,
+  isSubmitDisabled = false,
+  actionsClassName,
   attach,
   announcement,
   isFocusRequested,
@@ -71,6 +73,11 @@ export function CommunityPostComposer({
   submitVariant?: ButtonVariant;
   submitIcon?: ReactNode;
   submitStyle?: CSSProperties;
+  /** Dims the submit button and blocks it, e.g. while the field is empty. */
+  isSubmitDisabled?: boolean;
+  /** Extra class on the attach + submit pair, for a caller that sets its own
+   *  wrap point on narrow screens. */
+  actionsClassName?: string;
   attach: PostImageAttach;
   /** Lets the viewer send this as an announcement. Omit to hide the switch. */
   announcement?: ComposerAnnouncementToggle;
@@ -166,7 +173,9 @@ export function CommunityPostComposer({
       {/* Attach + send travel together so a phone can drop the pair onto its
           own line, which leaves the field (and with it the announcement
           switch) the full width of the card. */}
-      <div className={styles.actions}>
+      <div
+        className={[styles.actions, actionsClassName].filter(Boolean).join(" ")}
+      >
         <label className="visuallyHidden" htmlFor={imageInputId} aria-hidden>
           {t("communities:common.attachImageAria")}
         </label>
@@ -192,6 +201,7 @@ export function CommunityPostComposer({
         <Button
           variant={submitVariant}
           onClick={onSubmit}
+          disabled={isSubmitDisabled}
           style={{ whiteSpace: "nowrap", ...submitStyle }}
         >
           {submitIcon}

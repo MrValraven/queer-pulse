@@ -1,0 +1,30 @@
+/* The content band under the watch shell's fixed nav. The top padding clears
+   the nav (and the notch on a phone) before the player or a notice starts. */
+.body {
+  padding-block: calc(var(--section-y-56) + var(--gap-lg) + env(safe-area-inset-top))
+    var(--section-y-64);
+  padding-inline: var(--wrap-px);
+}
+
+/* The back link keeps its arrow on the same line as its label. */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+
+/* WatchPage.module.css hides the nav links on phones, which left the live
+   watch page with no way back. Here the back link stays (a 44px tap target)
+   and only "Cinema home" goes; the brand still leads to browse. `.nav
+   .navLinks` out-specifies the shared rule without touching the demo page. */
+@media (--lg) {
+  .nav .navLinks {
+    display: flex;
+  }
+  .homeLink {
+    display: none;
+  }
+  .backLink {
+    min-height: var(--tap-min);
+  }
+}

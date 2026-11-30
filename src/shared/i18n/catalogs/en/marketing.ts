@@ -298,7 +298,6 @@ export const marketing: Catalog = {
   "about.outro.title": "Come see for <em>yourself.</em>",
   "about.outro.sub":
     "The best way to understand QueerPulse is to be part of it.",
-  "about.outro.cta": "Request an invite",
   "about.outro.memberTitle": "Glad you're <em>here.</em>",
   "about.outro.memberSub":
     "See what members are sharing, planning and talking about right now.",
@@ -785,7 +784,7 @@ export const marketing: Catalog = {
   "help.category.technical.head": "<em>Technical</em>",
   "help.qa.invite.q": "How do I get invited?",
   "help.qa.invite.a":
-    "Someone already on QueerPulse <strong>vouches</strong> for you and sends an invite, or you can <strong>request an invite</strong> and we'll match you with someone in the community.",
+    "Someone already on QueerPulse <strong>vouches</strong> for you and sends an invite, or you can <strong>ask to join</strong> and we'll match you with someone in the community.",
   "help.qa.afterAccept.q": "What happens after I accept an invite?",
   "help.qa.afterAccept.a":
     "You'll set up your profile, and your account is active immediately: no waiting period.",
@@ -982,7 +981,7 @@ export const marketing: Catalog = {
     "Join the conversation, come to events, and become a face people are glad to see.",
   "communitiesAbout.outro.title": "Your people are already here.",
   "communitiesAbout.outro.sub":
-    "Request an invite and we'll point you to the communities that feel like home.",
+    "Ask to join and we'll point you to the communities that feel like home.",
   "communitiesAbout.outro.subSignedIn":
     "Browse them and join the ones that feel like home.",
   "communitiesAbout.outro.viewCommunitiesCta": "View communities",
@@ -3455,7 +3454,30 @@ export const marketing: Catalog = {
     "{count} infrastructure changes",
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-11-30.headline":
-    "Book clubs get their own home, and Studio menus gather sharing under one Share option.",
+    "Book clubs get their own home, and events can take RSVPs on another site.",
+  "changelog.entries.ask-to-join.title": "Asking to join is clearer",
+  "changelog.entries.ask-to-join.body":
+    "Every invite button now says what it opens, and asking starts with whether you know a member.",
+  "changelog.entries.cinema-for-invited-members.title":
+    "Cinema opens for invited members",
+  "changelog.entries.cinema-for-invited-members.body":
+    "Watch queer films free with Cinema access, request access from the Cinema page, and send your film to our team through Submit.",
+  "changelog.entries.member-photo-reposition.title":
+    "Reposition your photo on member cards",
+  "changelog.entries.member-photo-reposition.body":
+    "Drag and zoom your photo on the directory card preview, and members see it framed that way.",
+  "changelog.entries.poem-reader-contents.title":
+    "Poems open beside the poet's whole collection",
+  "changelog.entries.poem-reader-contents.body":
+    "The reader lists every poem beside the one you're reading, with text size and copy buttons in a quiet top bar.",
+  "changelog.entries.studio-readable-links.title":
+    "Studio links read as what they open",
+  "changelog.entries.studio-readable-links.body":
+    "Playlist, album and track links now carry the name and a short code, and every older link still opens.",
+  "changelog.entries.external-rsvp-links.title":
+    "Events can take RSVPs on another site",
+  "changelog.entries.external-rsvp-links.body":
+    "Hosts add a Shotgun or Eventbrite link, and guests can still mark themselves going here.",
   "changelog.releases.2026-11-29.headline":
     "Instagram stories for events and Studio music, and installing the app shows its progress.",
   "changelog.releases.2026-11-24.headline":
@@ -3842,6 +3864,34 @@ export const marketing: Catalog = {
     "Start a community from your phone in three steps",
   "changelog.entries.quick-start-community.body":
     "Name it, say who it's for and open it, then a checklist on its page lists what to add next.",
+  "changelog.entries.own-profile-preview-inert.title":
+    "Previewing your profile as a visitor can't reach yourself",
+  "changelog.entries.own-profile-preview-inert.body":
+    "The Open to chips and board replies stay inert in the preview, so no request can go to your own account.",
+  "changelog.entries.studio-persona-owner-names.title":
+    "Studio artists named after their craft show who they are",
+  "changelog.entries.studio-persona-owner-names.body":
+    "A persona still called Poet or Musician now reads as its linked owner's name beside the craft.",
+  "changelog.entries.chat-event-link-cards.title":
+    "Event links in chat show the event",
+  "changelog.entries.chat-event-link-cards.body":
+    "A shared event shows its cover, date and place, and an event you can't open tells you so.",
+  "changelog.entries.chat-back-keeps-conversation.title":
+    "Going back on a phone returns you to your chat",
+  "changelog.entries.chat-back-keeps-conversation.body":
+    "Open an event from a conversation, go back, and you land in that same conversation.",
+  "changelog.entries.sign-in-loader-vouch-tree.title":
+    "Signing in now grows your vouch tree",
+  "changelog.entries.sign-in-loader-vouch-tree.body":
+    "Faces branch out from you as in our launch film, and one friend's branch lights up once your feed is ready.",
+  "changelog.entries.community-discussion-tidier.title":
+    "Community discussions are easier to read and reply to",
+  "changelog.entries.community-discussion-tidier.body":
+    "Start a discussion from the top of the tab, see when each reply was posted, and reply comfortably on a phone.",
+  "changelog.entries.members-tab-cards-fit-any-screen.title":
+    "Member cards on a community's Members tab line up on any screen",
+  "changelog.entries.members-tab-cards-fit-any-screen.body":
+    "Every card's buttons sit along the bottom, badges share one row, and phones get a tidy list.",
   "changelog.entries.studio-share-submenu.title":
     "Studio menus gather every way to share under Share",
   "changelog.entries.studio-share-submenu.body":
@@ -3862,8 +3912,7 @@ export const marketing: Catalog = {
     "Share events to your Instagram story",
   "changelog.entries.instagram-story-events.body":
     "Public events, and any event you host, make a story image from the cover photo with the link copied.",
-  "changelog.entries.admin-members-sort.title":
-    "Sort the admin member list",
+  "changelog.entries.admin-members-sort.title": "Sort the admin member list",
   "changelog.entries.admin-members-sort.body":
     "Order members by name either way, or by who joined most recently or longest ago.",
   "changelog.entries.notifications-celebrate-good-news.title":
@@ -10734,7 +10783,6 @@ export const marketing: Catalog = {
     "Profiles of the people doing the work",
   "volunteerExplainer.pillars.changemakers.body":
     "Read how change makers in Lisbon got started, and nominate someone whose work belongs there.",
-  "volunteerExplainer.requestInviteCta": "Request an invite",
   "volunteerExplainer.signInCta": "I'm already a member",
 
   // ── Partner Detail — page chrome. About/joint-work/timeline/how-we-work
@@ -11912,7 +11960,6 @@ export const marketing: Catalog = {
   "arriving.firstStep.allCta": "See every event",
   "arriving.firstStep.locked":
     "The event calendar lives inside QueerPulse. Members can see what's on this week and say they're coming.",
-  "arriving.firstStep.lockedCta": "Request an invite",
 
   // ── Communities. Real communities from the same source the discover grid
   //    reads, each linking to its own page.
@@ -11926,12 +11973,10 @@ export const marketing: Catalog = {
     "Nothing is open for new arrivals right now. The full list is still worth a browse.",
   "arriving.commQuick.locked":
     "Communities live inside QueerPulse, so members can talk to each other without an audience.",
-  "arriving.commQuick.lockedCta": "Request an invite",
 
   "arriving.outro.title": "Ready to meet <em>the community?</em>",
   "arriving.outro.sub":
-    "Request an invite to QueerPulse and get access to the full network, members, events, board, and everything else on this page.",
-  "arriving.outro.cta": "Request an invite",
+    "Ask to join QueerPulse and get access to the full network, members, events, board, and everything else on this page.",
   "arriving.outro.memberSub":
     "Find an event near you and meet people in person while you settle into Lisbon.",
   "arriving.outro.memberCta": "Browse events",

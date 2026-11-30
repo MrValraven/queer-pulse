@@ -4,16 +4,37 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { SubmitForm } from "./useSubmitForm";
 import styles from "./CinemaSubmitPage.module.css";
 
+export interface ContentNoteFields {
+  topic: string;
+  detail: string;
+  timecode: string;
+}
+
+interface ContentNotesBuilderProps {
+  notes: ContentNoteFields[];
+  onChange: (index: number, patch: Partial<ContentNoteFields>) => void;
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+  /** The add button is hidden once this many notes exist. */
+  maxNotes?: number;
+}
+
 /** Editable list of content notes (topic · detail · timecode). */
-export function ContentNotesBuilder({ form }: { form: SubmitForm }) {
+export function ContentNotesBuilder({
+  notes,
+  onChange,
+  onAdd,
+  onRemove,
+  maxNotes,
+}: ContentNotesBuilderProps) {
   const { t } = useTranslation();
-  const { draft, setNote, addNote, removeNote } = form;
+  const isAtMaxNotes = maxNotes !== undefined && notes.length >= maxNotes;
   return (
     <div className={styles.cnBuilder}>
       <div className={styles.cnbHead}>
         {t("cinema:submit.widgets.contentNotes.head")}
       </div>
-      {draft.notes.map((note, noteIndex) => (
+      {notes.map((note, noteIndex) => (
         <div key={noteIndex} className={styles.cnEntry}>
           <input
             className={styles.cnInput}
@@ -21,7 +42,7 @@ export function ContentNotesBuilder({ form }: { form: SubmitForm }) {
               "cinema:submit.widgets.contentNotes.topicPlaceholder",
             )}
             value={note.topic}
-            onChange={(e) => setNote(noteIndex, { topic: e.target.value })}
+            onChange={(e) => onChange(noteIndex, { topic: e.target.value })}
             aria-label={t("cinema:submit.widgets.contentNotes.topicAriaLabel", {
               index: noteIndex + 1,
             })}
@@ -32,7 +53,7 @@ export function ContentNotesBuilder({ form }: { form: SubmitForm }) {
               "cinema:submit.widgets.contentNotes.detailPlaceholder",
             )}
             value={note.detail}
-            onChange={(e) => setNote(noteIndex, { detail: e.target.value })}
+            onChange={(e) => onChange(noteIndex, { detail: e.target.value })}
             aria-label={t(
               "cinema:submit.widgets.contentNotes.detailAriaLabel",
               { index: noteIndex + 1 },
@@ -44,7 +65,7 @@ export function ContentNotesBuilder({ form }: { form: SubmitForm }) {
               "cinema:submit.widgets.contentNotes.timecodePlaceholder",
             )}
             value={note.timecode}
-            onChange={(e) => setNote(noteIndex, { timecode: e.target.value })}
+            onChange={(e) => onChange(noteIndex, { timecode: e.target.value })}
             aria-label={t(
               "cinema:submit.widgets.contentNotes.timecodeAriaLabel",
               { index: noteIndex + 1 },
@@ -53,8 +74,8 @@ export function ContentNotesBuilder({ form }: { form: SubmitForm }) {
           <button
             type="button"
             className={styles.cnRemove}
-            onClick={() => removeNote(noteIndex)}
-            disabled={draft.notes.length === 1}
+            onClick={() => onRemove(noteIndex)}
+            disabled={notes.length === 1}
             aria-label={t(
               "cinema:submit.widgets.contentNotes.removeAriaLabel",
               { index: noteIndex + 1 },
@@ -64,15 +85,17 @@ export function ContentNotesBuilder({ form }: { form: SubmitForm }) {
           </button>
         </div>
       ))}
-      <button type="button" className={styles.cnAdd} onClick={addNote}>
-        <FiPlus size={16} aria-hidden />
-        {t("cinema:submit.widgets.contentNotes.addCta")}
-      </button>
+      {!isAtMaxNotes && (
+        <button type="button" className={styles.cnAdd} onClick={onAdd}>
+          <FiPlus size={16} aria-hidden />
+          {t("cinema:submit.widgets.contentNotes.addCta")}
+        </button>
+      )}
     </div>
   );
 }
 
-/** Click-to-"upload" poster dropzone. Simulated — stores a filename only. */
+/** Click-to-"upload" poster dropzone. Simulated, stores a filename only. */
 export function PosterUpload({ form }: { form: SubmitForm }) {
   const { t } = useTranslation();
   const { draft, set } = form;

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
-import { Button } from "../../shared/components/ui";
+import { Button, Collapse } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
@@ -8,7 +8,11 @@ import type { FaqItem as FaqItemT, RightsSection } from "./cinemaRights.data";
 import { contact } from "./cinemaRights.data";
 import styles from "./CinemaRightsPage.module.css";
 
-export function FaqItem({ item }: { item: FaqItemT }) {
+interface FaqItemProps {
+  item: FaqItemT;
+}
+
+export function FaqItem({ item }: FaqItemProps) {
   const [open, setOpen] = useState(false);
   return (
     <div className={`${styles.faqItem} ${open ? styles.faqItemOpen : ""}`}>
@@ -23,7 +27,9 @@ export function FaqItem({ item }: { item: FaqItemT }) {
           <FiChevronDown aria-hidden />
         </span>
       </button>
-      {open && <div className={styles.faqA}>{item.a}</div>}
+      <Collapse isOpen={open}>
+        <div className={styles.faqA}>{item.a}</div>
+      </Collapse>
     </div>
   );
 }

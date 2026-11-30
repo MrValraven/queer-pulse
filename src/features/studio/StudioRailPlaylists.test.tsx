@@ -4,6 +4,7 @@ import { TestProviders } from "../../test/TestProviders";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { resetDemoPlaylists } from "./api/studioDemoPlaylists";
 import { resetStudioLibrarySeedForTests } from "./api/useStudioLibrarySaves";
+import { buildStudioLinkParam } from "./studioLinkParam";
 import { StudioRailPlaylists } from "./StudioRailPlaylists";
 
 beforeEach(() => {
@@ -85,5 +86,48 @@ describe("rail playlists (demo)", () => {
     expect(
       screen.getByRole("link", { name: /Liked songs/ }),
     ).not.toHaveAttribute("aria-current");
+  });
+
+  it("marks the open playlist on its readable link", async () => {
+    const linkParam = buildStudioLinkParam(
+      "demo-playlist-kitchen-tapes",
+      "Kitchen tapes",
+    );
+    await renderRail(`/studio/playlist/${linkParam}`);
+    expect(await findRowLink("Kitchen tapes")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(await findRowLink("For the group chat")).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("marks the open playlist on a readable link with an old name", async () => {
+    const currentParam = buildStudioLinkParam(
+      "demo-playlist-kitchen-tapes",
+      "Kitchen tapes",
+    );
+    const code = currentParam.slice(currentParam.lastIndexOf("-") + 1);
+    await renderRail(`/studio/playlist/old-name-${code}`);
+    expect(await findRowLink("Kitchen tapes")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("marks the open album on its readable link", async () => {
+    const linkParam = buildStudioLinkParam(
+      "demo-release-cidade-dos-santos",
+      "Cidade dos santos",
+    );
+    await renderRail(`/studio/album/${linkParam}`);
+    expect(await findRowLink("Cidade dos santos")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(await findRowLink("Kitchen tapes")).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 });

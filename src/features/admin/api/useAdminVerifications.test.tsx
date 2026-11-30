@@ -108,6 +108,7 @@ const LIVE_AUTH: AuthContextValue = {
   signOut: () => {},
   refresh: () => Promise.resolve(),
   markOnboarded: () => {},
+  adoptOwnAvatar: () => {},
 };
 
 async function loadLive() {

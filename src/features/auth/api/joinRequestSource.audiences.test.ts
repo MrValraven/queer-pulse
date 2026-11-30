@@ -11,7 +11,7 @@ const AUDIENCE_SOURCES = [
 
 describe("audience join-request sources", () => {
   it("appends the four audience sources", () => {
-    expect(JOIN_REQUEST_SOURCES.slice(-6, -2)).toEqual(AUDIENCE_SOURCES);
+    expect(JOIN_REQUEST_SOURCES.slice(-7, -3)).toEqual(AUDIENCE_SOURCES);
     expect(sourceLabelKey("for_performers")).toBe(
       "admin:members.verify.source.for_performers",
     );
@@ -32,8 +32,9 @@ describe("audience join-request sources", () => {
 const STUDIO_SOURCES = ["studio_landing", "studio_artist"];
 
 describe("Studio landing join-request sources", () => {
-  it("appends the two Studio sources last", () => {
-    expect(JOIN_REQUEST_SOURCES.slice(-2)).toEqual(STUDIO_SOURCES);
+  it("appends the two Studio sources before the Cinema source", () => {
+    expect(JOIN_REQUEST_SOURCES.slice(-3, -1)).toEqual(STUDIO_SOURCES);
+    expect(JOIN_REQUEST_SOURCES.at(-1)).toBe("cinema_landing");
     expect(sourceLabelKey("studio_artist")).toBe(
       "admin:members.verify.source.studio_artist",
     );

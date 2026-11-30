@@ -5,10 +5,30 @@ export const common: Catalog = {
   // Brand
 
   // Primary CTAs
-  "cta.requestInvite": "Request an invite",
   "cta.backHome": "Back to home",
   "cta.signIn": "Sign in",
   "cta.search": "Search",
+
+  // Shared "Ask to join" CTA (JoinCta): one label per join-request source
+  "joinCta.label": "Ask to join",
+  "joinCta.nextStep": "A few questions, read by our team, answer in a few days",
+  "joinCta.label.members": "Ask to join and meet members",
+  "joinCta.label.personas": "Ask to join and browse personas",
+  "joinCta.label.housing": "Ask to join and see the housing board",
+  "joinCta.label.network": "Ask to join the network",
+  "joinCta.label.employerReviews": "Ask to join and read employer reviews",
+  "joinCta.label.events": "Ask to join and see every event",
+  "joinCta.label.communities": "Ask to join and find your communities",
+  "joinCta.label.care": "Ask to join and find sliding-scale care",
+  "joinCta.label.peerSupport": "Ask to join and find peer support",
+  "joinCta.label.forum": "Ask to join and read the forum",
+  "joinCta.label.rsvp": "Ask to join and RSVP",
+  "joinCta.label.fullProfile": "Ask to join and see the full profile",
+  "joinCta.label.seeEvent": "Ask to join and see this event",
+  "joinCta.label.messageMember": "Ask to join and message {name}",
+  "joinCta.inlineStart.label": "What should we call you?",
+  "joinCta.inlineStart.placeholder": "Your name",
+  "joinCta.inlineStart.cta": "Start my request",
 
   // Language switcher
   "language.label": "Language",

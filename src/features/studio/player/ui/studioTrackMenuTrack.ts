@@ -59,7 +59,7 @@ export function studioTrackMenuTrackOfQueueItem(
     artistId: item.artistId,
     artistHref: item.artistHref,
     artistName: item.artistName,
-    releaseHref: studioReleasePath(item.releaseId),
+    releaseHref: studioReleasePath(item.releaseId, item.releaseTitle),
   };
 }
 
@@ -71,7 +71,7 @@ export function fallbackStudioTrackMenuTrack(
   return {
     id: trackId,
     title: "",
-    href: studioTrackPath(trackId),
+    href: studioTrackPath(trackId, null),
     hasAudio: true,
     isExplicit: false,
   };

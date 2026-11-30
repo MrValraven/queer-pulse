@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { Avatar, type AvatarTint } from "../../shared/components/ui";
+import type { PhotoFraming } from "../../shared/contracts/contracts";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { ActivityBandPill } from "./ActivityBandPill";
@@ -37,6 +39,12 @@ export interface MemberCardBodyProps {
    *  and the compact avatar-in-a-row card otherwise. Resolve it once with
    *  `useIsMemberCardSplit` and give the wrapper `.mCardSplit` to match. */
   isSplit?: boolean;
+  /** The member's saved focal point and zoom for the tall portrait. Only the
+   *  split card renders it; the round avatar ignores it. */
+  photoFraming?: PhotoFraming | null;
+  /** Replaces the split card's portrait, so the framing editor can take the
+   *  photo cell over in place. */
+  portraitSlot?: ReactNode;
 }
 
 /** The name row (name, staff badge, "You" pill) over the pronouns line. */
@@ -149,6 +157,8 @@ export function MemberCardBody({
   mutualsCount,
   activityBand,
   isSplit = false,
+  photoFraming,
+  portraitSlot,
 }: MemberCardBodyProps) {
   const details = (
     <MemberCardDetails
@@ -166,13 +176,16 @@ export function MemberCardBody({
     return (
       <>
         <div className={styles.mPortraitCell}>
-          <MemberPortrait
-            className={styles.mPortraitFill}
-            initials={initials}
-            tint={tint}
-            src={photo}
-            alt=""
-          />
+          {portraitSlot ?? (
+            <MemberPortrait
+              className={styles.mPortraitFill}
+              initials={initials}
+              tint={tint}
+              src={photo}
+              alt=""
+              framing={photoFraming}
+            />
+          )}
         </div>
         <div className={styles.mSplitBody}>
           {identity}

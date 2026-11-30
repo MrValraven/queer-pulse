@@ -58,7 +58,9 @@ export function AttendeesTab({
   };
   const goingCount = data?.goingCount ?? data?.going.length ?? 0;
   const waitlistCount = data?.waitlistCount ?? data?.waitlist.length ?? 0;
-  const capacity = data?.capacity ?? 20;
+  // No capacity (an uncapped event, or guests RSVP on another site): there is
+  // no seat bar to draw, so none is made up.
+  const capacity = data?.capacity;
   // The bar counts seats (LOC-07). "Ten going" on a twenty-seat gathering can
   // mean thirty people once the declared plus-ones are counted, so the bar
   // measures what capacity actually measures.
@@ -120,11 +122,13 @@ export function AttendeesTab({
         </Button>
       </div>
 
-      <ManageAttendeesCapacity
-        seatsTaken={seatsTaken}
-        capacity={capacity}
-        goingCount={goingCount}
-      />
+      {capacity !== undefined && (
+        <ManageAttendeesCapacity
+          seatsTaken={seatsTaken}
+          capacity={capacity}
+          goingCount={goingCount}
+        />
+      )}
       {search.hasFailed && (
         <ManageAttendeesSearchFailure onRetry={search.retry} />
       )}

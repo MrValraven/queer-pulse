@@ -5,7 +5,7 @@ import { Button, Eyebrow } from "../../shared/components/ui";
 import { ModalSheet } from "../../shared/components/ui/Modal";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 import { COMMUNITY_STEPS } from "./communitiesAbout.data";
 import styles from "./HowCommunitiesWorkModal.module.css";
 
@@ -75,9 +75,7 @@ export function HowCommunitiesWorkModal({ onClose }: { onClose: () => void }) {
             <FiArrowRight aria-hidden />
           </Button>
         ) : (
-          <Button size="lg" to={requestInvitePath("communities_about")}>
-            {t("nav:requestInvite")} <FiArrowRight aria-hidden />
-          </Button>
+          <JoinCta source="communities_about" size="lg" hasArrow />
         )}
       </div>
     </ModalSheet>

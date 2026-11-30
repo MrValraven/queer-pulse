@@ -4,37 +4,60 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { SplitTitle } from "./CinemaAtoms";
 import { routes } from "../../app/routeMap";
+import { cinemaCollectionPath } from "./cinemaPaths";
 import {
-  collectionsHeader,
   proposeContent,
   type Collection,
+  type CollectionsHeaderContent,
 } from "./cinemaCollections.data";
 import styles from "./CinemaCollectionsPage.module.css";
 
-const collectionPath = (slug: string) => `${routes.cinemaCollections}/${slug}`;
+const collectionLinkOf = (c: Collection) =>
+  c.href ?? cinemaCollectionPath(c.slug);
 
-/** Four-poster mosaic over the plum panel, shared by featured + grid cards. */
+/**
+ * Poster mosaic over the plum panel, shared by featured + grid cards. Four
+ * posters keep the 2x2 grid; one poster (or none) fills the whole panel with a
+ * single slot.
+ */
 function Mosaic({ posters, tint }: { posters: string[]; tint?: boolean }) {
   const { t } = useTranslation();
+  const isSinglePanel = posters.length <= 1;
   return (
     <>
-      {posters.map((src, i) => (
-        <ImageSlot
-          key={i}
-          src={src}
-          width="100%"
-          height="100%"
-          radius={0}
-          placeholder={t("cinema:slot.poster")}
-        />
-      ))}
+      {isSinglePanel ? (
+        <div className={styles.mosaicSingle}>
+          <ImageSlot
+            src={posters[0]}
+            width="100%"
+            height="100%"
+            radius={0}
+            placeholder={t("cinema:slot.poster")}
+          />
+        </div>
+      ) : (
+        posters.map((src, i) => (
+          <ImageSlot
+            key={i}
+            src={src}
+            width="100%"
+            height="100%"
+            radius={0}
+            placeholder={t("cinema:slot.poster")}
+          />
+        ))
+      )}
       <div className={tint ? styles.thumbOverlay : styles.overlay} />
     </>
   );
 }
 
-export function CollectionsHeader() {
-  const { eyebrow, titlePre, titleEm, sub, quote } = collectionsHeader;
+export function CollectionsHeader({
+  content,
+}: {
+  content: CollectionsHeaderContent;
+}) {
+  const { eyebrow, titlePre, titleEm, sub, quote } = content;
   return (
     <section className={styles.header}>
       <div className={`wrap ${styles.headerInner}`}>
@@ -46,14 +69,16 @@ export function CollectionsHeader() {
           </h1>
           <p className={styles.sub}>{sub}</p>
         </div>
-        <div className={styles.quote}>
-          <div className={styles.quoteText}>
-            {quote.pre}
-            <em>{quote.em}</em>
-            {quote.post}
+        {quote && (
+          <div className={styles.quote}>
+            <div className={styles.quoteText}>
+              {quote.pre}
+              <em>{quote.em}</em>
+              {quote.post}
+            </div>
+            <div className={styles.quoteAttr}>{quote.attr}</div>
           </div>
-          <div className={styles.quoteAttr}>{quote.attr}</div>
-        </div>
+        )}
       </div>
     </section>
   );
@@ -61,7 +86,7 @@ export function CollectionsHeader() {
 
 export function FeaturedCollection({ c }: { c: Collection }) {
   return (
-    <Link to={collectionPath(c.slug)} className={styles.feat}>
+    <Link to={collectionLinkOf(c)} className={styles.feat}>
       <div className={styles.featVisual}>
         <div className={styles.mosaic}>
           <Mosaic posters={c.posters} />
@@ -97,7 +122,7 @@ export function FeaturedCollection({ c }: { c: Collection }) {
 export function CollectionCard({ c }: { c: Collection }) {
   const { t } = useTranslation();
   return (
-    <Link to={collectionPath(c.slug)} className={styles.card}>
+    <Link to={collectionLinkOf(c)} className={styles.card}>
       <div className={styles.thumb}>
         <Mosaic posters={c.posters} tint />
         <div className={styles.cardNum}>{c.num}</div>

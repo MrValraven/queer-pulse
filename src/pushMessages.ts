@@ -219,6 +219,34 @@ const en: Record<string, string> = {
   "push:studioPlaylistEditorAdded.title": "You can edit a playlist",
   "push:studioPlaylistEditorAdded.body":
     "{name} added you as an editor of {playlist} ({persona})",
+  // Cinema. MUST stay word for word the English fallbacks the backend sender
+  // sets (push-notification.listener.ts), because iOS renders the fallback
+  // directly. The credit body has one line per role.
+  "push:cinemaAccessGranted.title": "You have Cinema access",
+  "push:cinemaAccessGranted.body":
+    "Cinema is open for you. Tap to start watching.",
+  "push:cinemaSubmissionDecided.accepted.title": "Your submission was accepted",
+  "push:cinemaSubmissionDecided.declined.title":
+    "A decision on your submission",
+  "push:cinemaSubmissionDecided.body":
+    "{film}: tap to read the note from our team",
+  "push:cinemaCredited.title": "You have a new film credit",
+  "push:cinemaCredited.body.director":
+    "{persona} is credited as director on {film}",
+  "push:cinemaCredited.body.co_director":
+    "{persona} is credited as co-director on {film}",
+  "push:cinemaCredited.body.writer":
+    "{persona} is credited as writer on {film}",
+  "push:cinemaCredited.body.producer":
+    "{persona} is credited as producer on {film}",
+  "push:cinemaCredited.body.cinematographer":
+    "{persona} is credited as cinematographer on {film}",
+  "push:cinemaCredited.body.editor":
+    "{persona} is credited as editor on {film}",
+  "push:cinemaCredited.body.composer":
+    "{persona} is credited as composer on {film}",
+  "push:cinemaCredited.body.cast": "{persona} is in the cast of {film}",
+  "push:cinemaCredited.body.other": "{persona} is credited on {film}",
   // Pulse Live: one push when an organiser opens the lobby. MUST stay word for word the backend's rich-push-copy.ts, in both languages.
   "push:quizshow.starting.title": "Pulse Live is starting",
   "push:quizshow.starting.body":
@@ -511,6 +539,33 @@ const pt: Record<string, string> = {
   "push:studioPlaylistEditorAdded.title": "Podes editar uma playlist",
   "push:studioPlaylistEditorAdded.body":
     "{name} deu-te acesso para editar {playlist} ({persona})",
+  // Cinema: word for word the Portuguese copy in the backend's
+  // rich-push-copy.ts.
+  "push:cinemaAccessGranted.title": "Tens acesso ao Cinema",
+  "push:cinemaAccessGranted.body":
+    "O Cinema está aberto para ti. Toca para começar a ver.",
+  "push:cinemaSubmissionDecided.accepted.title": "A tua submissão foi aceite",
+  "push:cinemaSubmissionDecided.declined.title":
+    "Uma decisão sobre a tua submissão",
+  "push:cinemaSubmissionDecided.body":
+    "{film}: toca para ler a nota da nossa equipa",
+  "push:cinemaCredited.title": "Tens um novo crédito num filme",
+  "push:cinemaCredited.body.director":
+    "{persona} tem crédito de realização em {film}",
+  "push:cinemaCredited.body.co_director":
+    "{persona} tem crédito de correalização em {film}",
+  "push:cinemaCredited.body.writer":
+    "{persona} tem crédito de argumento em {film}",
+  "push:cinemaCredited.body.producer":
+    "{persona} tem crédito de produção em {film}",
+  "push:cinemaCredited.body.cinematographer":
+    "{persona} tem crédito de direção de fotografia em {film}",
+  "push:cinemaCredited.body.editor":
+    "{persona} tem crédito de montagem em {film}",
+  "push:cinemaCredited.body.composer":
+    "{persona} tem crédito de música em {film}",
+  "push:cinemaCredited.body.cast": "{persona} faz parte do elenco de {film}",
+  "push:cinemaCredited.body.other": "{persona} tem crédito em {film}",
   "push:quizshow.starting.title": "O Pulse Live está a começar",
   "push:quizshow.starting.body":
     "O jogo ao vivo de {event} está a começar, entra com o código {code}",

@@ -1,0 +1,44 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+}
+.button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease);
+}
+.button[aria-disabled="true"] {
+  color: var(--ink-40);
+  cursor: default;
+}
+@media (hover: hover) {
+  .button:not([aria-disabled="true"]):hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+.button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.small {
+  font-size: var(--text-13);
+}
+.large {
+  font-size: var(--text-20);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

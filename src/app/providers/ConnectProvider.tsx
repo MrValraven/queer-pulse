@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useAuth } from "./authContext";
 import { ConnectContext } from "./useConnect";
 import { lazyModal } from "./lazyModal";
 import { ModalLoadBoundary } from "./ModalLoadBoundary";
@@ -24,9 +25,18 @@ export function ConnectProvider({ children }: { children: ReactNode }) {
     reason?: string;
   }>({ open: false });
 
-  const openConnect = useCallback((slug: string, reason?: string) => {
-    setState({ open: true, slug, reason });
-  }, []);
+  const { user } = useAuth();
+  const ownSlug = user?.profile.slug;
+
+  // A request addressed to yourself is refused here, the one entry point every
+  // opener shares, so no surface can show a Connect modal aimed at you.
+  const openConnect = useCallback(
+    (slug: string, reason?: string) => {
+      if (slug === ownSlug) return;
+      setState({ open: true, slug, reason });
+    },
+    [ownSlug],
+  );
   const close = useCallback(() => {
     setState({ open: false });
   }, []);

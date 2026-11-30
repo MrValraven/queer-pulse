@@ -465,6 +465,10 @@ export interface EventDetailDTO extends EventCardDTO {
   paymentUrl?: string | null;
   /** The host's own words on how to pay, up to 500 characters. */
   paymentInstructions?: string | null;
+  /** An `https:` page on another site where guests RSVP (Shotgun,
+   *  Eventbrite), or `null` for none. While it is set the server stores the
+   *  capacity as `null`. DISPLAY ONLY. Detail only. */
+  externalRsvpUrl?: string | null;
   /** Pulse Live. `null` while the feature is off; absent from an older server. Detail only. */
   quizshow?: QuizshowEventDetail | null;
 }
@@ -646,6 +650,10 @@ export interface CreateEventDto {
   /** The host's own payment instructions, up to 500 characters. Same
    *  absent/`null` rule as `paymentUrl`. */
   paymentInstructions?: string | null;
+  /** Where guests RSVP on another site, DISPLAY ONLY. An `https:` URL up to
+   *  500 characters. On PATCH, absent leaves it alone and `null` clears it.
+   *  While the stored link is set, the server stores the capacity as `null`. */
+  externalRsvpUrl?: string | null;
   rsvpCutoff?: RsvpCutoff | null;
   /** Any subset; a missing key is `false` on create and unchanged on PATCH. */
   rsvpQuestions?: Partial<RsvpQuestions>;

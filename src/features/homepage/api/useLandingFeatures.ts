@@ -48,6 +48,9 @@ export interface LandingFeaturesResult {
   /** Curated published stories: what a signed-out visitor's live homepage
    *  shows in the stories row (see `useHomepageStories`). */
   stories: LandingStoryFeatureDTO[];
+  /** People who joined in the last 30 days, or `null` when the backend does
+   *  not send it (an older deploy). Gate display with `shouldShowJoinedCount`. */
+  joinedThisMonth: number | null;
   isLoading: boolean;
   /** True when the request failed. Each `Live*` section renders nothing on an
    *  empty slice, so without this an outage and "nothing curated yet" would be
@@ -131,6 +134,7 @@ function demoLandingFeatures(): LandingFeaturesResponseDTO {
     // read their own fixtures, so the demo feed carries neither slice.
     gatherings: [],
     stories: [],
+    joinedThisMonth: 23,
   };
 }
 
@@ -160,6 +164,7 @@ export function useLandingFeaturesPublic(): LandingFeaturesResult {
     changemakers: query.data?.changemakers ?? [],
     gatherings: query.data?.gatherings ?? [],
     stories: query.data?.stories ?? [],
+    joinedThisMonth: query.data?.joinedThisMonth ?? null,
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: () => void query.refetch(),

@@ -1,0 +1,18 @@
+/* Small layout helpers shared by the live Cinema people pages and the hub
+   skeleton. Spacing comes from the token scale. */
+.stack {
+  display: grid;
+  gap: var(--gap-sm);
+}
+.stackTight {
+  display: grid;
+  gap: var(--gap-xs);
+}
+.asideBody {
+  margin-bottom: var(--gap-sm);
+}
+.skeletonPoster {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-badge);
+}

@@ -43,8 +43,8 @@ function renderLine(ui: React.ReactNode): HTMLElement {
 
 describe("Translation", () => {
   it("renders a plain string with no tags", () => {
-    renderWithI18n(<Translation i18nKey="common:cta.requestInvite" />);
-    expect(screen.getByText("Request an invite")).toBeInTheDocument();
+    renderWithI18n(<Translation i18nKey="common:joinCta.label" />);
+    expect(screen.getByText("Ask to join")).toBeInTheDocument();
   });
 
   it("maps a tag run onto the supplied component", () => {

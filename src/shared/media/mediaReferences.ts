@@ -6,7 +6,12 @@ import {
   personaUpdatesPath,
   communityHref,
 } from "../../app/routeMap";
+import {
+  cinemaCollectionPath,
+  cinemaFilmPath,
+} from "../../features/cinema/cinemaPaths";
 import { quizshowGamePath } from "../../features/quizshow/quizshowPaths";
+import { studioReleasePath } from "../../features/studio/studioPaths";
 import {
   gatheringPath,
   manageGatheringPath,
@@ -35,6 +40,9 @@ export type MediaReferenceType =
   | "card-crest" // CommunityCard.crestMediaKey
   | "card-background" // CommunityCard.backgroundMediaKey
   | "cinema-cover" // CinemaTitle.coverImageUrl
+  | "cinema-collection-cover" // CinemaCollection.coverImageUrl
+  | "cinema-submission-poster" // CinemaSubmission.posterKey
+  | "cinema-caption" // CinemaCaptionTrack.vttKey (entityId is the title id, label is the track label)
   | "landlord" // Landlord.photo
   | "company-work" // Company.work[].imageUrl
   | "housing" // HousingListing.gallery[]
@@ -93,8 +101,15 @@ export function mediaReferenceLabelKey(type: MediaReferenceType): string {
  *   page as its photos.
  * - `persona-avatar` / `persona-cover` / `persona-item` → the standalone
  *   persona route via `personaPath(slug)` (`/p/:handle`).
- * - `cinema-cover` → the live catalogue deep-links a title by id, not slug
- *   (`WatchPage.tsx` reads `?title=<id>`), so this uses `entityId`.
+ * - `cinema-cover` → the film page, `cinemaFilmPath(slug)`
+ *   (`/cinema/films/:slug`). The backend sends the title's slug.
+ * - `cinema-collection-cover` → the collection page,
+ *   `cinemaCollectionPath(slug)`. The backend sends the collection's slug.
+ * - `cinema-submission-poster` → "My submissions", `routes.cinemaSubmitMine`:
+ *   a poster belongs to the uploader's own submission, which has no page of
+ *   its own.
+ * - `cinema-caption` → label only: the backend sends the title id as
+ *   `entityId` and no slug, and only a Maintainer uploads caption files.
  * - `landlord` → `/work/landlord/:slug`; `company-work` →
  *   `${routes.company}/:slug` (both real routes in
  *   `src/features/economy/routes.tsx`) — despite the plan's draft assuming
@@ -159,13 +174,17 @@ export function mediaReferenceHref(reference: MediaReference): string | null {
     case "card-background":
       return slug ? communityHref({ kind: communityKind, slug }) : null;
     case "cinema-cover":
-      return entityId ? `${routes.cinemaWatch}?title=${entityId}` : null;
+      return slug ? cinemaFilmPath(slug) : null;
+    case "cinema-collection-cover":
+      return slug ? cinemaCollectionPath(slug) : null;
+    case "cinema-submission-poster":
+      return routes.cinemaSubmitMine;
+    case "cinema-caption":
+      return null;
     // A Studio release cover. Opens only for a viewer with a Studio grant
     // (anyone else meets the Studio teaser), which is still the right page.
     case "studio-cover":
-      return entityId
-        ? `${routes.studioAlbum}?id=${encodeURIComponent(entityId)}`
-        : null;
+      return entityId ? studioReleasePath(entityId, null) : null;
     // A persona post's photo. The backend sends no slug for this type, so
     // it renders as a label; a slug, if one ever arrives, opens the persona
     // page's Updates block.

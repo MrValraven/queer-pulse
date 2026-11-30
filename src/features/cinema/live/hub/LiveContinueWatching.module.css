@@ -1,0 +1,114 @@
+/* Continue watching on the plum hub: cream tokens throughout (var(--ink) and
+   var(--text-strong) are cream-page ink and vanish on plum). */
+.rail {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap-grid);
+}
+@media (max-width: 1100px) {
+  .rail {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (--lg) {
+  .rail {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (--xs) {
+  .rail {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: var(--radius-12);
+  touch-action: manipulation;
+}
+.card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.poster {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-12);
+  overflow: hidden;
+  background: rgba(var(--cream-rgb), 0.06);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  position: relative;
+  transition:
+    transform var(--dur-slow) var(--ease),
+    box-shadow var(--dur-slow) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .poster {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+.play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-raised);
+}
+.play span {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(var(--cream-rgb), 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px -8px rgba(var(--plum-rgb), 0.5);
+  transition: transform var(--dur-base) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .play span {
+    transform: scale(1.1);
+  }
+}
+.play svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  fill: var(--plum);
+  stroke: var(--plum);
+}
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(var(--plum-rgb), 0.6);
+  z-index: var(--z-raised);
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-16);
+  color: rgba(var(--cream-rgb), 1);
+  line-height: 1.16;
+}
+.title em {
+  font-style: italic;
+}
+.left {
+  font-size: var(--text-12);
+  color: rgba(var(--cream-rgb), 0.66);
+  font-family: var(--serif);
+  font-style: italic;
+}

@@ -142,7 +142,7 @@ describe("StudioLandingNextEvent", () => {
     mocks.landing = landingOf({ nextEvent: nextEventOf() });
     renderProof();
     const link = await screen.findByRole("link", {
-      name: "Request an invite to see this event",
+      name: "Ask to join and see this event",
     });
     expect(link).toHaveAttribute(
       "href",

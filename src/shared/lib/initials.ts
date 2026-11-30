@@ -15,9 +15,13 @@
  * skipping anything in between ("Maria João Silva" → "MS"). The right choice for
  * personal names, where the surname is the last word. Empty or whitespace-only
  * names yield `fallback` (default "").
+ *
+ * A persona titled "Owner Name | Poet" (`personaTitleName`) takes its initials
+ * from the owner part before the bar ("Tiago Costa | Poet" → "TC").
  */
 export function initialsFromName(fullName: string, fallback = ""): string {
-  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  const [ownerPart = ""] = fullName.split(" | ");
+  const words = ownerPart.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return fallback;
   const firstInitial = words[0]?.[0] ?? "";
   const lastInitial =

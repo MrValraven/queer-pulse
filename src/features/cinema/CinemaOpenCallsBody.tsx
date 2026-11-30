@@ -15,7 +15,13 @@ import {
 } from "./openCalls.data";
 import styles from "./CinemaOpenCalls.module.css";
 
-function CommissionCard({ call }: { call: Commission }) {
+const KICKER_CLASS_BY_STATUS: Record<Commission["status"], string> = {
+  closing: styles.kickerUrgent ?? "",
+  open: styles.kickerOpen ?? "",
+  closed: styles.kickerClosed ?? "",
+};
+
+export function CommissionCard({ call }: { call: Commission }) {
   const { showToast } = useToast();
   const { t } = useTranslation();
   return (
@@ -24,13 +30,7 @@ function CommissionCard({ call }: { call: Commission }) {
         <div className={styles.kicker}>
           <span className={styles.kickerType}>{call.type}</span>
           <span className={styles.kickerDot} aria-hidden />
-          <span
-            className={
-              call.status === "closing"
-                ? styles.kickerUrgent
-                : styles.kickerOpen
-            }
-          >
+          <span className={KICKER_CLASS_BY_STATUS[call.status]}>
             {call.statusLabel}
           </span>
         </div>
@@ -43,19 +43,21 @@ function CommissionCard({ call }: { call: Commission }) {
         <div className={styles.details}>
           {call.details.map((d) => (
             <div key={d.k} className={styles.det}>
-              <div className="k">{d.k}</div>
-              <div className="v">{d.v}</div>
+              <div className={styles.k}>{d.k}</div>
+              <div className={styles.v}>{d.v}</div>
             </div>
           ))}
         </div>
       </div>
       <div className={styles.cardSide}>
-        <div>
-          <div className={styles.amount}>
-            {call.amount}
-            <span className={styles.amountLabel}>{call.amountLabel}</span>
+        {call.amount ? (
+          <div>
+            <div className={styles.amount}>
+              {call.amount}
+              <span className={styles.amountLabel}>{call.amountLabel}</span>
+            </div>
           </div>
-        </div>
+        ) : null}
         <div className={styles.deadline}>
           <div className={styles.dlLabel}>
             {t("cinema:openCalls.card.deadlineLabel")}
@@ -63,17 +65,27 @@ function CommissionCard({ call }: { call: Commission }) {
           <div className={styles.dlDate}>{call.deadline}</div>
           <div className={styles.dlRemain}>{call.remaining}</div>
         </div>
-        <div className={styles.applied}>{call.applied}</div>
+        {call.applied ? (
+          <div className={styles.applied}>{call.applied}</div>
+        ) : null}
         <div className={styles.sideActions}>
-          <Button to={routes.cinemaSubmit}>
-            {t("cinema:openCalls.card.applyNowCta")}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => showToast(t("cinema:openCalls.card.downloadToast"))}
-          >
-            {t("cinema:openCalls.card.downloadBriefCta")}
-          </Button>
+          {call.applyTo === null ? (
+            <span className={styles.applied}>{call.closedLabel}</span>
+          ) : (
+            <Button to={call.applyTo ?? routes.cinemaSubmit}>
+              {t("cinema:openCalls.card.applyNowCta")}
+            </Button>
+          )}
+          {call.isBriefDownloadShown !== false ? (
+            <Button
+              variant="ghost"
+              onClick={() =>
+                showToast(t("cinema:openCalls.card.downloadToast"))
+              }
+            >
+              {t("cinema:openCalls.card.downloadBriefCta")}
+            </Button>
+          ) : null}
         </div>
       </div>
     </article>
@@ -94,7 +106,7 @@ function SmallCallCard({ call }: { call: SmallCall }) {
       <div className={styles.scMeta}>
         {call.meta.map((m) => (
           <div key={m.k} className={styles.scM}>
-            <span className="v">{m.v}</span>
+            <span className={styles.v}>{m.v}</span>
             {m.k}
           </div>
         ))}

@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { FiChevronRight } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useStudioTrack } from "./api/useStudioTrack";
 import { StudioDetailLoading } from "./StudioDetailLoading";
-import { StudioLoadError, StudioNotFound } from "./StudioLoadStates";
+import {
+  StudioLinkAmbiguous,
+  StudioLoadError,
+  StudioNotFound,
+} from "./StudioLoadStates";
 import { StudioMorphLink } from "./StudioMorphLink";
 import { StudioEpisodeHero } from "./StudioEpisodeHero";
 import { StudioShell } from "./StudioShell";
@@ -23,15 +26,28 @@ import { StudioTrackStickyHeader } from "./StudioTrackStickyHeader";
 import { StudioTrackSources } from "./StudioTrackSources";
 import { StudioTrackWithheldView } from "./StudioTrackWithheldView";
 import { StudioWithheldBanner } from "./StudioWithheldBanner";
+import {
+  useStudioCanonicalLink,
+  useStudioRouteLinkParam,
+} from "./useStudioCanonicalLink";
 import { useStudioDocumentTitle } from "./useStudioDocumentTitle";
 import { useStudioShowcase } from "./useStudioShowcase";
 import episodeCss from "./StudioEpisode.module.css";
 import trackStyles from "./track.module.css";
 
+/** A track at the readable /studio/track/:linkParam
+ *  (`silver-hour-7c2d90e1`), and at the old /studio/track?id=, which is
+ *  replaced by the readable link once the track loads. The `t` and `line`
+ *  query params ride along. */
 export function StudioTrackPage() {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const { track, loadState } = useStudioTrack(searchParams.get("id"));
+  const requestedLinkParam = useStudioRouteLinkParam();
+  const { track, loadState } = useStudioTrack(requestedLinkParam);
+  useStudioCanonicalLink(
+    "track",
+    track ? { id: track.id, name: track.title } : null,
+    requestedLinkParam,
+  );
   const isShowcase = useStudioShowcase();
   // The hero's foot, held in state so the sticky header arms once it mounts.
   const [heroSentinel, setHeroSentinel] = useState<HTMLDivElement | null>(null);
@@ -48,6 +64,12 @@ export function StudioTrackPage() {
     return (
       <StudioShell>
         <StudioWithdrawnView />
+      </StudioShell>
+    );
+  if (loadState.isLinkAmbiguous)
+    return (
+      <StudioShell>
+        <StudioLinkAmbiguous />
       </StudioShell>
     );
   if (loadState.isNotFound)

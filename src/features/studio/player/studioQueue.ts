@@ -179,7 +179,7 @@ export function queueItemFromRadioItem(
     trackId: item.trackId,
     title: item.title,
     durationSeconds: item.durationSeconds,
-    trackHref: studioTrackPath(item.trackId),
+    trackHref: studioTrackPath(item.trackId, item.title),
     releaseId: item.releaseId,
     releaseTitle: item.releaseTitle,
     coverUrl: item.coverUrl,

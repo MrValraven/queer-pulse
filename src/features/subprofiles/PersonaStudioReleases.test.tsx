@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../test/TestProviders";
+import { studioPlaylistPath, studioReleasePath } from "../studio/studioPaths";
 import { SubprofileSections } from "./SubprofileSections";
 import type { PublicSubprofileView } from "./api/subprofiles.adapters";
 
@@ -89,7 +90,10 @@ describe("Studio releases on a persona page (demo)", () => {
     const section = await screen.findByRole("region", { name: /discography/i });
     expect(
       within(section).getByRole("link", { name: /pedro on the 25/i }),
-    ).toHaveAttribute("href", "/studio/album?id=demo-release-home-4");
+    ).toHaveAttribute(
+      "href",
+      studioReleasePath("demo-release-home-4", "Pedro on the 25"),
+    );
   });
 
   it("files a DJ's releases under Mixes", async () => {
@@ -196,7 +200,10 @@ describe("Studio releases on a persona page (demo)", () => {
       within(list).getByRole("link", { name: /trans composers vol\. iv/i }),
     ).toHaveAttribute(
       "href",
-      "/studio/collection?id=demo-playlist-trans-composers",
+      studioPlaylistPath(
+        "demo-playlist-trans-composers",
+        "Trans composers vol. iv",
+      ),
     );
   });
 

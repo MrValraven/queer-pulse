@@ -134,7 +134,9 @@ export function setMonitoringConsent(granted: boolean): void {
  * API entries cover stream, release, playlist, radio, format, episode,
  * preview and press kit reads (a radio read names the genre or mood a member listens to); the page
  * entries cover the routes a member opens to play a track, an album, a
- * playlist, a scene or a private preview, and the press kit pages (who opens
+ * playlist (the old `?id=` routes and the readable `/studio/track/<name>-<code>`,
+ * `/studio/album/...` and `/studio/playlist/...` links), a scene or a private
+ * preview, and the press kit pages (who opens
  * a preview link or a press kit is never recorded). The saved entry covers
  * a Studio like or save (`PUT`/`DELETE /me/saved/studio_track:<id>`), which
  * names the track a member liked, and the items entry covers adding a Studio
@@ -163,6 +165,10 @@ const PRIVATE_BREADCRUMB_PATHS = [
   "/studio/track?id=",
   "/studio/album?id=",
   "/studio/collection?id=",
+  // The readable page links: the item's name and code in the path.
+  "/studio/track/",
+  "/studio/album/",
+  "/studio/playlist/",
   "/studio/scene",
   "/studio/preview/",
   "/studio/press?id=",
@@ -226,6 +232,16 @@ const PRIVATE_BREADCRUMB_PATHS = [
   "vj-clips/",
   "vj-thumbnails/",
   "vj-previews/",
+  // Cinema: a film, filmmaker, curator, collection or open call slug or
+  // handle, a browse URL with its madeBy, country and search filters, the
+  // playback and signed stream hosts, and a member's saved films all say
+  // what a member watches or looks for (API and page URLs alike).
+  "/cinema/",
+  "/cinema?",
+  "stream.mux.com",
+  "image.mux.com",
+  "/me/saved/film:",
+  "/items/film:",
 ];
 
 /**
@@ -251,6 +267,7 @@ const PRIVATE_BREADCRUMB_PATHS = [
  * the buttons and labels there carry lead names ("Open <name>").
  * The same two kinds are dropped on every Cultural Production page: buttons and inputs there carry idea, task and guide text.
  * The same two kinds are dropped on every VJ page: buttons and inputs there carry clip titles, pack names and overlay text.
+ * Every `ui.*` breadcrumb is dropped on Cinema pages too: film titles, filters and search text sit in those buttons and inputs.
  * A missing hint, a missing event or a target that is no Element (a text
  * node, the window, the document) leaves the breadcrumb to the rules above.
  * Every breadcrumb that is kept loses the text of its search parameters
@@ -279,6 +296,9 @@ export function dropStudioPlayBreadcrumb(
       isOnCulturalProductionPage() ||
       isOnVjPage())
   ) {
+    return null;
+  }
+  if (breadcrumb.category?.startsWith("ui.") && isOnCinemaPage()) {
     return null;
   }
   const candidates = [
@@ -369,6 +389,15 @@ function isOnVjPage(): boolean {
   const pathname =
     typeof window === "undefined" ? "" : (window.location?.pathname ?? "");
   return pathname === "/admin/vj" || pathname.startsWith("/admin/vj/");
+}
+
+/** True while the page's path is Cinema or under it (outside a browser,
+ *  false). The literal mirrors `routes.cinema`; routeMap is not imported here
+ *  to avoid an import cycle. */
+function isOnCinemaPage(): boolean {
+  const pathname =
+    typeof window === "undefined" ? "" : (window.location?.pathname ?? "");
+  return pathname === "/cinema" || pathname.startsWith("/cinema/");
 }
 
 /** True while the page's query has `tab=giving`, a community's Support tab

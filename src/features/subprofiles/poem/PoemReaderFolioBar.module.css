@@ -1,0 +1,132 @@
+/* The slim bar over the reading pane. Its rule fades in once the poem has
+   scrolled, so the resting title page reads without a line across it. */
+.bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid transparent;
+  background: var(--reader-ground);
+  transition: border-color var(--dur-base) var(--ease);
+}
+.barScrolled {
+  border-bottom-color: var(--line);
+}
+.leading {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+/* The title the bar takes over once the h2 scrolls away. */
+.barTitle {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--serif);
+  font-size: var(--text-body-lg);
+  font-weight: 400;
+  color: var(--ink);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease);
+}
+.barTitleShown {
+  opacity: 1;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-18);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease);
+}
+.iconButton:last-child {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+/* "All poems": shown only below the width where the contents rail fits. */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease);
+}
+.toggle svg {
+  flex: none;
+  font-size: var(--text-18);
+}
+.toggleOpen {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.toggleLabel {
+  display: none;
+}
+@media (hover: hover) {
+  .iconButton:hover,
+  .toggle:hover {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+}
+.iconButton:focus-visible,
+.toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+@media (min-width: 600px) {
+  .toggleLabel {
+    display: inline;
+  }
+}
+@media (min-width: 900px) {
+  .toggle {
+    display: none;
+  }
+}
+@media (max-width: 899.98px) {
+  .bar {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+    padding-inline: max(0.6rem, env(safe-area-inset-left))
+      max(0.6rem, env(safe-area-inset-right));
+  }
+}
+@media (max-width: 599.98px) {
+  .toggle {
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .barTitle,
+  .iconButton,
+  .toggle {
+    transition: none;
+  }
+}

@@ -1,0 +1,65 @@
+/* Spacing and skeleton rules for the live Made here page. The card, grid,
+   header and section-head looks come from CinemaShortsPage.module.css. */
+
+.catalogue {
+  margin-top: var(--gap-lg);
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  margin-bottom: var(--gap-lg);
+}
+
+.controlRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+}
+
+.searchField {
+  flex: 1 1 var(--menu-min-md);
+}
+
+.loadMore {
+  margin-bottom: var(--gap-lg);
+}
+
+.empty {
+  margin-bottom: var(--gap-lg);
+}
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+}
+
+.skeletonPoster {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-12);
+}
+
+.skeletonLineShort {
+  width: 45%;
+  height: var(--gap-xs);
+}
+
+.skeletonLineTitle {
+  width: 80%;
+  height: var(--gap-sm);
+}
+
+.skeletonLineMaker {
+  width: 60%;
+  height: var(--gap-xs);
+}
+
+.skeletonHead {
+  width: 40%;
+  height: var(--gap-lg);
+  margin: var(--gap-lg) 0 var(--gap-grid);
+}

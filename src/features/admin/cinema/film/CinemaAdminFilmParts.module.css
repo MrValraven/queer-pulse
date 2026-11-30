@@ -1,0 +1,323 @@
+/* ── Film editor B: credits, content notes, captions, video ────────────── */
+
+/* ── Lists and rows ────────────────────────────────────────────────────── */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Flat on the section's AdminPanel, split by hairlines. */
+.row,
+.noteRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 14px;
+  padding: var(--admin-row-pad-flat);
+  border-top: 1px solid rgba(var(--line-rgb), 0.09);
+}
+
+.rowMain,
+.noteFields {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rowEyebrow {
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.rowName {
+  font-family: var(--serif);
+  font-size: var(--text-17);
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  font-size: var(--text-12);
+  color: var(--ink-60);
+  overflow-wrap: anywhere;
+}
+
+.rowWarning {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+
+.tagLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.footerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Content note start and end sit side by side, stacked on a phone. */
+.timeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .timeGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Dialogs and fields ────────────────────────────────────────────────── */
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldLabel {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.fieldHint {
+  margin: 6px 0 0;
+  font-size: var(--text-12);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.textInput,
+.textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(var(--line-rgb), 0.16);
+  border-radius: var(--radius-14);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-14);
+}
+
+.textarea {
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.textInput:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--focus-field-border);
+  outline: none;
+  box-shadow: var(--focus-field-glow);
+}
+
+.textInput[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--accent-text);
+}
+
+.fileField {
+  font-family: var(--sans);
+  font-size: var(--text-14);
+  color: var(--ink);
+}
+
+.fileField:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+/* A real file input behind a visible Button. */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checkLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.checkLine input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+
+.error {
+  margin: 8px 0 0;
+  font-size: var(--text-13);
+  color: var(--accent-text);
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.chosen {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--ink);
+}
+
+/* ── Persona picker ────────────────────────────────────────────────────── */
+.picker {
+  display: flex;
+  flex-direction: column;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+.result[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.resultText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.resultName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.resultMeta {
+  font-size: var(--text-12);
+  font-weight: 400;
+  color: var(--ink-60);
+  overflow-wrap: anywhere;
+}
+
+/* ── Captions ──────────────────────────────────────────────────────────── */
+.spin {
+  margin-right: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: captionSpin var(--dur-reveal) linear infinite;
+  }
+}
+
+@keyframes captionSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Video ─────────────────────────────────────────────────────────────── */
+.ingestLine {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.progressTrack {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--line-rgb), 0.12);
+}
+
+/* Scaled from the left by the percent sent, so only transform animates. */
+.progressFill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(var(--upload-progress, 0));
+  transform-origin: left center;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
+  }
+}
+
+.progressRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

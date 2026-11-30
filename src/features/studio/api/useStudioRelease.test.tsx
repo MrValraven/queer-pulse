@@ -6,6 +6,8 @@ import { ApiError } from "../../../shared/api/client";
 import { studioKeys } from "./studioQueryKeys";
 import { useStudioRelease } from "./useStudioRelease";
 
+const RELEASE_ID = "3b7e9d21-5c4a-4f6e-9b8d-1a2c3e4f5a6b";
+
 const getStudioRelease = vi.fn();
 
 vi.mock("../../../app/providers/DemoModeProvider", () => ({
@@ -41,7 +43,9 @@ describe("useStudioRelease", () => {
       }),
     );
     const { queryClient, meKey, wrapper } = setup();
-    const { result } = renderHook(() => useStudioRelease("r1"), { wrapper });
+    const { result } = renderHook(() => useStudioRelease(RELEASE_ID), {
+      wrapper,
+    });
     await waitFor(() => expect(result.current.loadState.isError).toBe(true));
     expect(queryClient.getQueryState(meKey)?.isInvalidated).toBe(true);
   });
@@ -51,7 +55,9 @@ describe("useStudioRelease", () => {
       new ApiError(404, "Not found", { statusCode: 404 }),
     );
     const { queryClient, meKey, wrapper } = setup();
-    const { result } = renderHook(() => useStudioRelease("r1"), { wrapper });
+    const { result } = renderHook(() => useStudioRelease(RELEASE_ID), {
+      wrapper,
+    });
     await waitFor(() => expect(result.current.loadState.isNotFound).toBe(true));
     expect(queryClient.getQueryState(meKey)?.isInvalidated).toBe(false);
   });

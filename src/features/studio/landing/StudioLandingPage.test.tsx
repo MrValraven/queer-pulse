@@ -58,7 +58,7 @@ describe("StudioLandingPage", () => {
     ).toHaveLength(1);
 
     const inviteLinks = await within(main).findAllByRole("link", {
-      name: "Request an invite",
+      name: "Ask to join",
     });
     expect(inviteLinks).toHaveLength(2);
     for (const inviteLink of inviteLinks) {
@@ -155,7 +155,7 @@ describe("StudioLandingPage", () => {
       }),
     ).toHaveLength(3);
     expect(
-      within(main).queryAllByRole("link", { name: "Request an invite" }),
+      within(main).queryAllByRole("link", { name: "Ask to join" }),
     ).toHaveLength(0);
     expect(
       within(main).queryAllByRole("link", { name: "Apply as an artist" }),

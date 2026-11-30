@@ -1,15 +1,255 @@
-/* Message and gift buttons share one centred, wrapping row under the card's
-   details. The row owns the top spacing the lone message button used to carry
-   itself. */
-.actions {
+/* The staff roster's own grid and member card. The public members tab keeps
+   .memberGrid and .mCard in CommunityDetailPage.module.css; this file owns
+   the roster look so the two can change apart. */
+
+/* The frame is the size container, so the cards answer to the width of the
+   column the tab sits in, whatever the viewport is doing. */
+.gridFrame {
+  container-type: inline-size;
+  container-name: roster;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+}
+
+/* Cards in a row stretch to the tallest one, and the action block takes the
+   spare room above it (margin-top: auto), so every row of buttons lines up
+   along the card bottoms. */
+.card {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  padding: 20px 16px 16px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-16);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.avatar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+/* Everything between the avatar and the actions: name, chip row, title,
+   meta and the "also in" line. */
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The name owns its line and wraps onto a second one at most, so a long name
+   never shares space with a chip or pushes the card wider. */
+.name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  width: 100%;
+  margin-bottom: 6px;
+  font-size: var(--text-13-5);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.nameLink {
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .nameLink:hover {
+    text-decoration: underline;
+  }
+}
+
+/* One wrapping row under the name for every chip: staff badge first, then
+   the role pill, the worn flair and Verified. The flair's name line takes
+   this gap back and re-adds it per piece, and sits last, so the spare room a
+   wrapped-away chip leaves falls at the end of the row. */
+.chips {
+  --name-line-gap: 6px;
+  --name-line-order: 1;
+
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: var(--name-line-gap);
+  max-width: 100%;
+  min-height: 18px;
+  margin-bottom: 6px;
+}
+/* Each chip keeps its full width and the row wraps it onto a new line. The
+   shared flair line would otherwise shrink to fill the leftover room and cut
+   the badge name down to a few letters. */
+.chips > * {
+  flex: none;
+  max-width: 100%;
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-10-5);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--jade);
+}
+.verified svg {
+  width: 11px;
+  height: 11px;
+}
+
+.title {
+  font-size: var(--text-12);
+  line-height: 1.35;
+  color: var(--ink-40);
+}
+
+.meta {
+  margin-top: 4px;
+  font-size: var(--text-12);
+  color: var(--ink-40);
+}
+
+.alsoIn {
+  margin-top: 5px;
+  font-size: var(--text-11);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--jade);
+}
+
+/* The action block sits on the card bottom and spans its width. Each action
+   takes a full line here, so the default card stacks them. */
+.actions {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
 }
-.actions > span,
-.actions > button {
-  margin-top: 0;
+
+/* Both actions share one shape: a 36px pill with a 13px label and a 14px
+   icon, centred. The outlined one is Message or Connect; the gift is the
+   shared Button in its quiet variant, which brings the ink wash, its hover
+   and a 36px height of its own. The doubled class outranks the Button
+   module's single-class size rules whatever order the two sheets load in. */
+.actions .action {
+  flex: 1 1 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-13);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+  cursor: pointer;
+}
+.action svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.actions .actionOutlined {
+  border-color: rgba(var(--line-rgb), 0.14);
+  color: var(--ink-60);
+  transition:
+    color 0.18s var(--ease),
+    border-color 0.18s var(--ease);
+}
+
+@media (hover: hover) {
+  .actions .actionOutlined:hover {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+
+/* A narrow column turns the grid into a one-column list: each card is a row
+   with the avatar on the left and a left-aligned text column beside it, the
+   actions under the text. The actions sit side by side while both labels
+   fit and wrap onto their own lines when they do not, so a long label never
+   pushes the card past a 320px screen. */
+@container roster (max-width: 520px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: start;
+    align-items: start;
+    column-gap: 14px;
+    padding: 14px;
+    text-align: start;
+  }
+
+  .avatar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-bottom: 0;
+  }
+
+  .body {
+    grid-column: 2;
+    align-items: flex-start;
+  }
+
+  .chips {
+    justify-content: flex-start;
+  }
+
+  .actions {
+    grid-column: 2;
+    margin-top: 0;
+    padding-top: 12px;
+  }
+
+  .actions .action {
+    flex: 1 1 0;
+    min-width: fit-content;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .actionOutlined {
+    transition: none;
+  }
 }

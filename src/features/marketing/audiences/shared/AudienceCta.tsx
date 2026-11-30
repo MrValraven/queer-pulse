@@ -3,7 +3,7 @@ import { FiArrowDown, FiArrowRight } from "react-icons/fi";
 import { useMotionPrefs } from "../../../../app/providers/motionPrefs";
 import { Button } from "../../../../shared/components/ui/Button";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../../../auth/api/joinRequestSource";
+import { JoinCta } from "../../../auth/JoinCta";
 import {
   AUDIENCE_SOURCES,
   AUDIENCE_WALKTHROUGH_HEADING_ID,
@@ -33,16 +33,13 @@ function useWalkthroughJump() {
 
 /** A guest's invite request, tagged with the page it came from. */
 function InviteButton({ audience }: { audience: AudienceId }) {
-  const { t } = useTranslation();
   return (
-    <Button
-      variant="primary"
+    <JoinCta
+      source={AUDIENCE_SOURCES[audience]}
       size="lg"
-      to={requestInvitePath(AUDIENCE_SOURCES[audience])}
-    >
-      {t("audiences:cta.requestInvite")}
-      <FiArrowRight aria-hidden />
-    </Button>
+      hasArrow
+      hasNextStepLine
+    />
   );
 }
 
@@ -68,7 +65,7 @@ function MemberActionButtons({
 }
 
 /**
- * The page's call to action. A guest gets "Request an invite"; a signed-in
+ * The page's call to action. A guest gets "Ask to join"; a signed-in
  * member gets the audience's direct actions; while the live session is still
  * being checked, the row waits empty, so each viewer sees only their own.
  * The hero placement adds "See how it works", which every viewer gets. The

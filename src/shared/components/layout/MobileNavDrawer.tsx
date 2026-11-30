@@ -6,6 +6,7 @@ import {
 import { FiX } from "react-icons/fi";
 import { m, useDragControls, type PanInfo } from "motion/react";
 import { Button, useScrimDismiss } from "../ui";
+import { JoinCta } from "../../../features/auth/JoinCta";
 import { useScrollLock } from "../../hooks";
 import { useAuth } from "../../../app/providers/authContext";
 import { useNavDrawer } from "../../../app/providers/navDrawerContext";
@@ -127,14 +128,11 @@ export function MobileNavDrawer() {
         </button>
         {!loggedIn && (
           <div className={styles.authActions}>
-            <Button
-              to={routes.requestInvite}
+            <JoinCta
               replace
               className={styles.authAction}
               onClick={closeSheetForNavigation}
-            >
-              {t("nav:requestInvite")}
-            </Button>
+            />
             <Button
               to={routes.signIn}
               variant="ghost"

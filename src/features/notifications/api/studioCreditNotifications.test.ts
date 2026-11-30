@@ -12,6 +12,7 @@ import { formatNotification } from "./formatNotification";
 import { lifecycleSourceHref } from "./notificationKindHrefs";
 import { notificationDtoToView } from "./notifications.adapters";
 import type { NotificationDTO } from "./notifications.api";
+import { studioTrackPath } from "../../studio/studioPaths";
 
 const catalogsByLanguage: Record<Language, Record<string, Catalog>> = {
   en: {},
@@ -192,7 +193,7 @@ describe("studio_credit_accepted", () => {
 
   it("opens the track, or the inbox when the row has no track id", () => {
     expect(lifecycleSourceHref("studio_credit_accepted", accepted)).toEqual({
-      href: "/studio/track?id=track-6",
+      href: studioTrackPath("track-6", "Carta para a santa"),
     });
     expect(
       lifecycleSourceHref("studio_credit_accepted", {

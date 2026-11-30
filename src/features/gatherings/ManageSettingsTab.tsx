@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FiTrash2 } from "react-icons/fi";
-import { Button } from "../../shared/components/ui";
+import { Button, Collapse } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { GoTogetherHostSettings } from "../goTogether/host/GoTogetherHostSettings";
 import type { EventHostDTO } from "./api/events.api";
@@ -25,6 +25,9 @@ interface SettingsTabProps {
    *  back to `GATHERING_SETTINGS.on`'s static starting state. */
   allowWaitlist?: boolean;
   showAttendeeCount?: boolean;
+  /** Guests RSVP on another site, so the event has no capacity and no
+   *  waitlist: the "Allow waitlist" toggle folds away. */
+  isExternalRsvp?: boolean;
   /** Persists a toggle change for real (`PATCH /events/:slug`) — a no-op in
    *  demo mode (still called, so this component doesn't need its own
    *  demoMode branch; `ManageGatheringPage` owns that check). */
@@ -39,6 +42,7 @@ export function SettingsTab({
   cohosts,
   allowWaitlist,
   showAttendeeCount,
+  isExternalRsvp = false,
   onUpdateSettings,
 }: SettingsTabProps) {
   const { t } = useTranslation();
@@ -70,22 +74,30 @@ export function SettingsTab({
       </div>
       <div className={styles.toggleList}>
         {GATHERING_SETTINGS.map((setting) => (
-          <div className={styles.tglRow} key={setting.id}>
-            <div>
-              <div className={styles.tglTitle}>{t(setting.titleKey)}</div>
-              <div className={styles.tglDesc}>{t(setting.descriptionKey)}</div>
+          <Collapse
+            key={setting.id}
+            className={styles.tglItem}
+            isOpen={!(setting.id === "allowWaitlist" && isExternalRsvp)}
+          >
+            <div className={styles.tglRow}>
+              <div>
+                <div className={styles.tglTitle}>{t(setting.titleKey)}</div>
+                <div className={styles.tglDesc}>
+                  {t(setting.descriptionKey)}
+                </div>
+              </div>
+              <label className={styles.tglSw}>
+                <input
+                  type="checkbox"
+                  aria-label={t(setting.titleKey)}
+                  checked={toggles[setting.id] ?? false}
+                  onChange={() => toggle(setting.id)}
+                />
+                <div className={styles.tglTrack} />
+                <div className={styles.tglThumb} />
+              </label>
             </div>
-            <label className={styles.tglSw}>
-              <input
-                type="checkbox"
-                aria-label={t(setting.titleKey)}
-                checked={toggles[setting.id] ?? false}
-                onChange={() => toggle(setting.id)}
-              />
-              <div className={styles.tglTrack} />
-              <div className={styles.tglThumb} />
-            </label>
-          </div>
+          </Collapse>
         ))}
       </div>
       <GoTogetherHostSettings slug={slug} />

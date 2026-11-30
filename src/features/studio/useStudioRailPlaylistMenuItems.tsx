@@ -28,12 +28,18 @@ export const railPlaylistTargetOf = (
   kind: "playlist",
   id: row.playlistId,
   startAtSeconds: null,
+  name: row.name,
 });
 
 /** The link a rail row shares: its playlist, or a liked release. */
 const railRowTargetOf = (row: StudioRailRowModel): StudioLinkTarget =>
   row.kind === "release"
-    ? { kind: "release", id: row.releaseId, startAtSeconds: null }
+    ? {
+        kind: "release",
+        id: row.releaseId,
+        startAtSeconds: null,
+        name: row.name,
+      }
     : railPlaylistTargetOf(row);
 
 /**

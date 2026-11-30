@@ -1,6 +1,8 @@
 import { PageShell } from "../../shared/components/layout";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { LiveCinemaMembershipPage } from "./live/LiveCinemaMembershipPage";
 import {
   CinemaMembershipTiers,
   CinemaMembershipPays,
@@ -8,14 +10,22 @@ import {
 } from "./CinemaMembershipPays";
 import styles from "./CinemaMembershipPage.module.css";
 
+/** Demo keeps the full mock page; live renders the live Membership page. */
 export function CinemaMembershipPage() {
+  const { demoMode } = useDemoMode();
+  if (!demoMode) return <LiveCinemaMembershipPage />;
+  return <DemoCinemaMembershipPage />;
+}
+
+export function DemoCinemaMembershipPage() {
   const { t } = useTranslation();
   return (
     <PageShell>
       <section className={styles.hero}>
         <div className="wrap">
           <div className={styles.eb}>
-            <span className="live" /> {t("cinema:membership.hero.eyebrow")}
+            <span className={styles.live} />{" "}
+            {t("cinema:membership.hero.eyebrow")}
           </div>
           <h1 className={styles.title}>
             <Translation

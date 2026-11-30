@@ -7,7 +7,7 @@ import { Button, Reveal, SkeletonLine } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useCommunities } from "../communities/api/useCommunities";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 import type { Community } from "../../shared/types/domain";
 import type { ArrivingTone } from "./arrivingPage.data";
 import { TONE_CLASS } from "./arrivingTone";
@@ -144,10 +144,12 @@ export function ArrivingCommunitiesSection() {
             <FiArrowRight aria-hidden />
           </Button>
         ) : (
-          <Button to={requestInvitePath("arriving")} variant="ghost">
-            {t("marketing:arriving.commQuick.lockedCta")}{" "}
-            <FiArrowRight aria-hidden />
-          </Button>
+          <JoinCta
+            source="arriving"
+            labelKey="common:joinCta.label.communities"
+            variant="ghost"
+            hasArrow
+          />
         )}
       </Reveal>
     </MarketingSection>

@@ -5,18 +5,31 @@ import styles from "./CinemaCollectionPage.module.css";
 import { routes } from "../../app/routeMap";
 
 /** Curator essay column + a "Collection details" sidebar card with actions. */
-export function CinemaCollectionEssay({ data }: { data: CollectionDetail }) {
+export function CinemaCollectionEssay({
+  data,
+  startWatchingTo = routes.cinemaWatch,
+  isSaveShown = true,
+}: {
+  data: CollectionDetail;
+  /** null hides the start button. */
+  startWatchingTo?: string | null;
+  isSaveShown?: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <section className={styles.essay}>
       <div className={`wrap ${styles.essayInner}`}>
         <div>
-          <p className={styles.intro}>{data.essayIntro}</p>
-          <div className={styles.body}>
-            {data.essayBody.map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
+          {data.essayIntro !== "" && (
+            <p className={styles.intro}>{data.essayIntro}</p>
+          )}
+          {data.essayBody.length > 0 && (
+            <div className={styles.body}>
+              {data.essayBody.map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          )}
         </div>
 
         <aside className={styles.detailsCard}>
@@ -29,14 +42,20 @@ export function CinemaCollectionEssay({ data }: { data: CollectionDetail }) {
               <span className={styles.detailsV}>{row.v}</span>
             </div>
           ))}
-          <p className={styles.detailsNote}>{data.detailsNote}</p>
+          {data.detailsNote !== "" && (
+            <p className={styles.detailsNote}>{data.detailsNote}</p>
+          )}
           <div className={styles.detailsActions}>
-            <Button to={routes.cinemaWatch} className={styles.wideBtn}>
-              {t("cinema:collection.details.startWatchingCta")}
-            </Button>
-            <Button variant="ghost" className={styles.wideBtn}>
-              {t("cinema:collection.details.saveCta")}
-            </Button>
+            {startWatchingTo !== null && (
+              <Button to={startWatchingTo} className={styles.wideBtn}>
+                {t("cinema:collection.details.startWatchingCta")}
+              </Button>
+            )}
+            {isSaveShown && (
+              <Button variant="ghost" className={styles.wideBtn}>
+                {t("cinema:collection.details.saveCta")}
+              </Button>
+            )}
           </div>
         </aside>
       </div>

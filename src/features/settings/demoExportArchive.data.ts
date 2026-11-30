@@ -28,6 +28,7 @@ export const CATEGORY_ARCHIVE_KEYS: Record<string, readonly string[]> = {
     "joinApplication",
     "staffRoles",
     "studioAccessRequest",
+    "cinemaAccessRequest",
   ],
   subprofiles: [
     "subprofiles",
@@ -35,6 +36,7 @@ export const CATEGORY_ARCHIVE_KEYS: Record<string, readonly string[]> = {
     "personaContent",
     "personaPosts",
     "studioSales",
+    "cinemaCredits",
   ],
   nowHistory: ["nowHistory"],
   messages: ["messages", "reportedConversations", "messageActivity"],
@@ -96,6 +98,7 @@ export const CATEGORY_ARCHIVE_KEYS: Record<string, readonly string[]> = {
     "watchHistory",
     "studioListening",
     "studioPurchases",
+    "cinemaSubmissions",
   ],
   saved: [
     "saved",
@@ -562,6 +565,10 @@ function demoContentFor(archiveKey: string): unknown {
       return null;
     // The demo member has Studio access, so no access request row exists.
     case "studioAccessRequest":
+      return null;
+    // The demo member has made no Cinema access request. `cinemaSubmissions`
+    // and `cinemaCredits` fall through to the empty list.
+    case "cinemaAccessRequest":
       return null;
     default:
       return [];

@@ -1,0 +1,28 @@
+/* The `{host}` link inside an external RSVP note (ExternalRsvpReminder.tsx).
+   It takes its colour from the note around it, cream on the plum panel and
+   ink on paper, and draws the global token-triple focus ring, restated here
+   so a later rule on the note cannot drop it. */
+.hostLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.hostLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+  border-radius: var(--radius-4);
+}
+.hostLinkIcon {
+  vertical-align: -0.125em;
+}
+
+/* "Already RSVP'd on shotgun.live?" between the link and "Mark me going" in
+   the open RSVP panel (GatheringRsvpOpenPanel.tsx). Spacing comes from the
+   panel's own gap. */
+.caption {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+}

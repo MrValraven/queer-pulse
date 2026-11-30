@@ -1,4 +1,8 @@
-import { isStudioNotFound, isStudioWithdrawn } from "./studio.api";
+import {
+  isStudioNotFound,
+  isStudioWithdrawn,
+  studioErrorCodeOf,
+} from "./studio.api";
 import { isStudioTrackWithheld } from "./studioSafety.api";
 import { studioReasonOf, type StudioFailureReason } from "../studioReason";
 
@@ -27,6 +31,10 @@ export interface StudioLoadState {
    *  track page shows its withheld view, which names nothing. Optional so
    *  states built by hand in older tests stay valid. */
   isTrackWithheld?: boolean;
+  /** A readable link whose code and name fit more than one item: the
+   *  server answered 404 `studio_link_ambiguous`. The page asks for the
+   *  full link. Optional so states built by hand stay valid. */
+  isLinkAmbiguous?: boolean;
   /** Why the last attempt failed, so the error panel names the cause
    *  ("You're offline", a rate limit, our server). Read it only while
    *  `isError` is true. Optional so states built by hand stay valid; a
@@ -50,18 +58,27 @@ export function studioLoadStateOf(
   const hasNothing = !hasData && hasFailed;
   const isWithdrawn = hasNothing && isStudioWithdrawn(query.error);
   const isTrackWithheld = hasNothing && isStudioTrackWithheld(query.error);
+  const isLinkAmbiguous =
+    hasNothing && studioErrorCodeOf(query.error) === "studio_link_ambiguous";
   const isNotFound =
     hasNothing &&
     !isWithdrawn &&
     !isTrackWithheld &&
+    !isLinkAmbiguous &&
     isStudioNotFound(query.error);
   return {
     isLoading: !hasData && !hasFailed,
-    isError: hasNothing && !isNotFound && !isWithdrawn && !isTrackWithheld,
+    isError:
+      hasNothing &&
+      !isNotFound &&
+      !isWithdrawn &&
+      !isTrackWithheld &&
+      !isLinkAmbiguous,
     isRetrying: hasNothing && query.isFetching,
     isNotFound,
     isWithdrawn,
     isTrackWithheld,
+    isLinkAmbiguous,
     reason: hasFailed ? studioReasonOf(query.error) : "unknown",
     retry: () => {
       void query.refetch();
@@ -77,6 +94,7 @@ export const STUDIO_NOT_FOUND_STATE: StudioLoadState = {
   isNotFound: true,
   isWithdrawn: false,
   isTrackWithheld: false,
+  isLinkAmbiguous: false,
   reason: "notFound",
   retry: () => {},
 };

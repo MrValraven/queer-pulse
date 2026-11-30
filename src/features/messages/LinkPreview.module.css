@@ -149,6 +149,70 @@
   animation: linkPreviewShimmer 1.4s ease-in-out infinite;
 }
 
+/* ── Event loading skeleton ── an own-origin event link resolves into the
+   event card (EventLinkCardBody.module.css), so its skeleton takes that
+   card's shape: the same width rule, radius, paper surface and hairline, a
+   16:9 band and a 150px text block. The skeleton renders inside the text
+   bubble and the card lands in the group, so the layout still changes when
+   it resolves. The text block is sized for a card with a two-line title (the
+   settled card measured 298px against a 258px skeleton at 375, and 307px
+   against 291px at 1440), so a one-line title overshoots a little and the
+   bubble gets shorter when the card lands. That is the safe direction in
+   WebKit, which has no overflow-anchor: a taller card would shift a chat the
+   reader scrolled up in. */
+.eventSkeleton {
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 100%);
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-18);
+}
+:global([data-theme="dark"]) .eventSkeleton {
+  border-color: rgba(var(--cream-rgb), 0.1);
+}
+.eventSkeletonMedia {
+  aspect-ratio: 16 / 9;
+}
+.eventSkeletonBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 150px;
+  padding: 12px 18px 16px;
+}
+.eventSkeletonLine {
+  height: 12px;
+  border-radius: var(--radius-7);
+}
+.eventSkeletonEyebrow {
+  width: 40%;
+  height: 10px;
+}
+.eventSkeletonTitle {
+  width: 80%;
+  height: 18px;
+}
+.eventSkeletonMeta {
+  width: 60%;
+}
+.eventSkeletonMetaShort {
+  width: 45%;
+}
+.eventSkeletonMedia,
+.eventSkeletonLine {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--line-rgb), 0.06) 25%,
+    rgba(var(--line-rgb), 0.12) 37%,
+    rgba(var(--line-rgb), 0.06) 63%
+  );
+  background-size: 400% 100%;
+  animation: linkPreviewShimmer 1.4s ease-in-out infinite;
+}
+
 @keyframes linkPreviewIn {
   from {
     opacity: 0;
@@ -174,7 +238,9 @@
     animation: linkPreviewFade var(--dur-fast) var(--ease) both;
     transition: none;
   }
-  .skeleton {
+  .skeleton,
+  .eventSkeletonMedia,
+  .eventSkeletonLine {
     animation: none;
   }
 }

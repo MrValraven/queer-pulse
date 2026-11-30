@@ -29,6 +29,9 @@ vi.mock("./api/useMessageLinkCard", () => ({
       studioTarget: null,
       placeSlug: null,
       place: undefined,
+      eventParam: null,
+      event: undefined,
+      isEventUnavailable: false,
       ogPreview: undefined,
       isLoading: false,
       hasContent: false,
@@ -103,5 +106,14 @@ describe("MessageBubbleBody: a stranger's link (SEC-23)", () => {
     renderBubble(`meet here ${placeUrl}`, false);
 
     expect(mockState.linkCardUrls).toContain(placeUrl);
+  });
+
+  it("keeps the card for a QueerPulse event link from a stranger", () => {
+    mockState.isPendingConnection = true;
+    const eventUrl = `${window.location.origin}${routes.gatherings}/supper-club-12`;
+
+    renderBubble(`come along ${eventUrl}`, false);
+
+    expect(mockState.linkCardUrls).toContain(eventUrl);
   });
 });

@@ -52,6 +52,11 @@ import {
   toTrackView,
   toWaveform,
 } from "./studio.adapters";
+import {
+  studioPlaylistPath,
+  studioReleasePath,
+  studioTrackPath,
+} from "../studioPaths";
 
 const artist = {
   id: "persona-1",
@@ -119,8 +124,8 @@ describe("formatTrackTime", () => {
 describe("toReleaseView", () => {
   it("links the release, its tracks and its artist by id", () => {
     const view = toReleaseView(releaseDto);
-    expect(view.href).toBe("/studio/album?id=release-1");
-    expect(view.tracks[0]?.href).toBe("/studio/track?id=track-1");
+    expect(view.href).toBe(studioReleasePath("release-1", "Salt water"));
+    expect(view.tracks[0]?.href).toBe(studioTrackPath("track-1", "Tide"));
     expect(view.artist.href).toBe("/studio/artist?id=persona-1");
     expect(view.artist.personaHref).toBe("/p/nightform");
     expect(view.releaseYear).toBe("2026");
@@ -266,7 +271,9 @@ describe("toTrackView and lyricStanzasOf", () => {
       "NIGHTFORM",
       "Ana",
     ]);
-    expect(view.release.href).toBe("/studio/album?id=release-1");
+    expect(view.release.href).toBe(
+      studioReleasePath("release-1", "Salt water"),
+    );
     expect(view.savedId).toBe("studio_track:track-1");
   });
 });
@@ -460,7 +467,7 @@ describe("playlists", () => {
     expect(view.entries[1]?.isAvailable).toBe(false);
     expect(view.entries[1]?.track).toBeNull();
     expect(view.playableTracks.map((track) => track.id)).toEqual(["track-7"]);
-    expect(view.href).toBe("/studio/collection?id=playlist-1");
+    expect(view.href).toBe(studioPlaylistPath("playlist-1", "Kitchen tapes"));
     expect(view.savedId).toBe("studio_playlist:playlist-1");
   });
 

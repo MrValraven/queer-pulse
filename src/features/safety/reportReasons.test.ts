@@ -172,6 +172,7 @@ describe("SUBJECT_REASONS", () => {
       "quizshow_answer",
       "quizshow_game",
       "community_gift",
+      "cinema_title",
     ];
     expect(Object.keys(SUBJECT_REASONS).sort()).toEqual(
       [...backendSubjectTypes].sort(),

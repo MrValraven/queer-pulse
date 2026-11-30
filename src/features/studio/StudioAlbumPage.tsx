@@ -1,5 +1,4 @@
 import { useId, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { Collapse, tabPanelProps } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { ReportListingModal } from "../economy/ReportListingModal";
@@ -12,7 +11,11 @@ import { StudioAlbumMain } from "./StudioAlbumMain";
 import { StudioAlbumMore } from "./StudioAlbumMore";
 import { StudioDetailLoading } from "./StudioDetailLoading";
 import { StudioReleaseStickyHeader } from "./StudioDetailSticky";
-import { StudioLoadError, StudioNotFound } from "./StudioLoadStates";
+import {
+  StudioLinkAmbiguous,
+  StudioLoadError,
+  StudioNotFound,
+} from "./StudioLoadStates";
 import { useLastPresent } from "./StudioOfferState";
 import { StudioReleaseBuyPanel } from "./StudioReleaseBuyPanel";
 import { StudioReleaseSupportCard } from "./StudioReleaseSupportCard";
@@ -25,16 +28,27 @@ import { StudioTablist } from "./StudioTablist";
 import { StudioUpcomingNote } from "./StudioUpcomingNote";
 import { TABS, type AlbumTabId } from "./studioAlbum.data";
 import { isSellableReleaseType } from "./studioPurchaseRules";
+import {
+  useStudioCanonicalLink,
+  useStudioRouteLinkParam,
+} from "./useStudioCanonicalLink";
 import { useStudioDocumentTitle } from "./useStudioDocumentTitle";
 import styles from "./studio.module.css";
 import kit from "./studioKit.module.css";
 
-/** A release (album, EP, single, mix, edit or lip-sync mix) at the route the
- *  Album page always had; a podcast show renders StudioShowPage. */
+/** A release (album, EP, single, mix, edit or lip-sync mix) at the readable
+ *  /studio/album/:linkParam (`dyke-bar-standards-1f9e04ab`), and at the old
+ *  /studio/album?id=, which is replaced by the readable link once the
+ *  release loads; a podcast show renders StudioShowPage. */
 export function StudioAlbumPage() {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const { release, loadState } = useStudioRelease(searchParams.get("id"));
+  const requestedLinkParam = useStudioRouteLinkParam();
+  const { release, loadState } = useStudioRelease(requestedLinkParam);
+  useStudioCanonicalLink(
+    "release",
+    release ? { id: release.id, name: release.title } : null,
+    requestedLinkParam,
+  );
   const tabsId = useId();
   // The chosen tab belongs to one release: another release opens on its first tab.
   const [tabChoice, setTabChoice] = useState<{
@@ -62,6 +76,12 @@ export function StudioAlbumPage() {
     return (
       <StudioShell>
         <StudioWithdrawnView />
+      </StudioShell>
+    );
+  if (loadState.isLinkAmbiguous)
+    return (
+      <StudioShell>
+        <StudioLinkAmbiguous />
       </StudioShell>
     );
   if (loadState.isNotFound)

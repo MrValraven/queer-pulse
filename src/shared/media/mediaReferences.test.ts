@@ -70,3 +70,49 @@ describe("mediaReferenceLabelKey", () => {
     );
   });
 });
+
+describe("mediaReferenceHref for Cinema references", () => {
+  it("links a film cover to the film page by slug", () => {
+    expect(
+      mediaReferenceHref({
+        type: "cinema-cover",
+        entityId: "t-1",
+        label: "The light",
+        slug: "the-light",
+      }),
+    ).toBe("/cinema/films/the-light");
+  });
+
+  it("links a collection cover to the collection page by slug", () => {
+    expect(
+      mediaReferenceHref({
+        type: "cinema-collection-cover",
+        entityId: "c-1",
+        label: "Night shifts",
+        slug: "night-shifts",
+      }),
+    ).toBe("/cinema/collections/night-shifts");
+  });
+
+  it("sends a submission poster to My submissions", () => {
+    expect(
+      mediaReferenceHref(referenceOf("cinema-submission-poster", "s-1")),
+    ).toBe("/cinema/submit/mine");
+  });
+
+  it("shows a caption file as a label with no link", () => {
+    expect(mediaReferenceHref(referenceOf("cinema-caption", "t-1"))).toBeNull();
+  });
+
+  it("labels the new types with their own catalog keys", () => {
+    expect(mediaReferenceLabelKey("cinema-collection-cover")).toBe(
+      "shared:mediaRef.cinema-collection-cover",
+    );
+    expect(mediaReferenceLabelKey("cinema-submission-poster")).toBe(
+      "shared:mediaRef.cinema-submission-poster",
+    );
+    expect(mediaReferenceLabelKey("cinema-caption")).toBe(
+      "shared:mediaRef.cinema-caption",
+    );
+  });
+});

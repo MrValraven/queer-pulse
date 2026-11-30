@@ -5,16 +5,29 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { useLocation } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
+import { routes } from "../../app/routeMap";
 import { TestProviders } from "../../test/TestProviders";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { resetDemoCreditLedger } from "./api/studioDemoCreditLedger";
 import { DEMO_DEFAULT_RELEASE_ID } from "./api/studioDemoMe.data";
 import { resetDemoPurchases } from "./api/studioDemoPurchaseStore";
 import { StudioAlbumPage } from "./StudioAlbumPage";
+import { STUDIO_RELEASE_ROUTE } from "./studioPaths";
 
 beforeEach(() => resetDemoCreditLedger());
+
+// The page replaces an old `?id=` link with its readable link, so it mounts
+// on both routes, as it does in the app.
+function StudioAlbumRoutes() {
+  return (
+    <Routes>
+      <Route path={routes.studioAlbum} element={<StudioAlbumPage />} />
+      <Route path={STUDIO_RELEASE_ROUTE} element={<StudioAlbumPage />} />
+    </Routes>
+  );
+}
 
 describe("StudioAlbumPage (demo fixture)", () => {
   it("formats the hero facts from data", async () => {
@@ -22,7 +35,7 @@ describe("StudioAlbumPage (demo fixture)", () => {
       <TestProviders
         initialEntries={["/studio/album?id=demo-release-cidade-dos-santos"]}
       >
-        <StudioAlbumPage />
+        <StudioAlbumRoutes />
       </TestProviders>,
     );
     await awaitCatalog("studio");
@@ -39,7 +52,7 @@ describe("StudioAlbumPage (demo fixture)", () => {
     // A release the demo member does not own (Mariana's are the demo owner's).
     render(
       <TestProviders initialEntries={["/studio/album?id=demo-release-home-4"]}>
-        <StudioAlbumPage />
+        <StudioAlbumRoutes />
       </TestProviders>,
     );
     await awaitCatalog("studio");
@@ -53,7 +66,7 @@ describe("StudioAlbumPage (demo fixture)", () => {
   it("hands focus back to the menu trigger when the report dialog closes", async () => {
     render(
       <TestProviders initialEntries={["/studio/album?id=demo-release-home-4"]}>
-        <StudioAlbumPage />
+        <StudioAlbumRoutes />
       </TestProviders>,
     );
     await awaitCatalog("studio");
@@ -76,7 +89,7 @@ describe("StudioAlbumPage (demo fixture)", () => {
       <TestProviders
         initialEntries={["/studio/album?id=demo-release-taken-down-bairro"]}
       >
-        <StudioAlbumPage />
+        <StudioAlbumRoutes />
       </TestProviders>,
     );
     await awaitCatalog("studio");
@@ -123,7 +136,7 @@ describe("StudioAlbumPage: a release our team took down", () => {
       <TestProviders
         initialEntries={["/studio/album?id=demo-release-withdrawn"]}
       >
-        <StudioAlbumPage />
+        <StudioAlbumRoutes />
         <LocationProbe />
       </TestProviders>,
     );
@@ -148,7 +161,7 @@ describe("StudioAlbumPage: a release our team took down", () => {
   it("keeps the not-found state for a release that does not exist", async () => {
     render(
       <TestProviders initialEntries={["/studio/album?id=demo-release-nope"]}>
-        <StudioAlbumPage />
+        <StudioAlbumRoutes />
       </TestProviders>,
     );
     await awaitCatalog("studio");
@@ -166,7 +179,7 @@ describe("StudioAlbumPage: a release our team took down", () => {
 async function renderAt(path: string) {
   const view = render(
     <TestProviders initialEntries={[path]}>
-      <StudioAlbumPage />
+      <StudioAlbumRoutes />
     </TestProviders>,
   );
   await awaitCatalog("studio");
@@ -231,5 +244,24 @@ describe("StudioAlbumPage: buying and the supporter wall (demo)", () => {
         name: /^Buy (album|EP|single|release)$/,
       }),
     ).toBeNull();
+  });
+});
+
+describe("StudioAlbumPage: the readable link", () => {
+  it("replaces an old link with the release's readable link", async () => {
+    render(
+      <TestProviders
+        initialEntries={["/studio/album?id=demo-release-cidade-dos-santos"]}
+      >
+        <StudioAlbumRoutes />
+        <LocationProbe />
+      </TestProviders>,
+    );
+    await awaitCatalog("studio");
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        "/studio/album/cidade-dos-santos-cda5f879",
+      ),
+    );
   });
 });

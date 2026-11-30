@@ -8,6 +8,7 @@ import {
 import type { GatheringForm } from "../useGatheringForm";
 import { guestCommunitiesFromDetail } from "./eventCommunities.adapters";
 import { OTHER_FORMAT_KEY } from "../gatheringCatalog";
+import { externalRsvpLinkPayload } from "../externalRsvpLink";
 import { paymentDetailsPayload } from "../paymentDetails";
 import {
   EXISTING_GATHERING_RSVP_QUESTIONS,
@@ -334,6 +335,8 @@ export function detailToGathering(
     paymentInstructions: dto.paymentInstructions?.trim()
       ? dto.paymentInstructions
       : null,
+    // RSVPs on another site, display only. Blank reads as none.
+    externalRsvpUrl: dto.externalRsvpUrl?.trim() || null,
     rsvpCutoff: isRsvpCutoff(dto.rsvpCutoff) ? dto.rsvpCutoff : null,
     rsvpClosesAt: closingInstant(dto),
     // A detail without the field predates it, and ruling R8 says such a
@@ -587,6 +590,9 @@ function combineEndDateTime(
 export function formToCreateEventDto(form: GatheringForm): CreateEventDto {
   const isOnline = form.hood === "Online";
   const capacity = Number.parseInt(form.cap, 10);
+  const externalRsvpUrl = form.isExternalRsvp
+    ? externalRsvpLinkPayload(form.externalRsvpUrl)
+    : null;
   // "Something else" stores the host's sentence in the same column a curated
   // key would occupy, so the two cases resolve to one string here.
   const submittedFormat =
@@ -669,6 +675,9 @@ export function formToCreateEventDto(form: GatheringForm): CreateEventDto {
       form.paymentUrl,
       form.paymentInstructions,
     ),
+    // RSVPs on another site, completed to `https://`. Sent only while the
+    // switch is on and a link is set; the server then stores no capacity.
+    ...(externalRsvpUrl ? { externalRsvpUrl } : {}),
     // ── Care and access (Create Gathering v2) ──────────────────────────────
     // The lists and the free text only when the host filled them in. The
     // cutoff, the questions and the waitlist go on every create, because each
@@ -693,7 +702,10 @@ export function formToCreateEventDto(form: GatheringForm): CreateEventDto {
     ...(form.coverImageUrl.trim()
       ? { coverImageUrl: form.coverImageUrl.trim() }
       : {}),
-    capacity: Number.isFinite(capacity) ? capacity : undefined,
+    // No limit while guests RSVP on another site: the hidden stepper's
+    // number stays off the wire.
+    capacity:
+      !externalRsvpUrl && Number.isFinite(capacity) ? capacity : undefined,
     // The family's own default, or the host's override. Sent on every create
     // so a care gathering is never published counting its room out loud
     // merely because the field's create-time default is `true` server-side.

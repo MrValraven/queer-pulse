@@ -40,6 +40,10 @@ import {
   paymentDetailsPayload,
   type PaymentDetailsPayload,
 } from "./paymentDetails";
+import {
+  externalRsvpLinkPayload,
+  isValidExternalRsvpLink,
+} from "./externalRsvpLink";
 import { diffGuestCommunities, guestsForLead } from "./guestCommunities";
 import { dateToDatetimeValue, daysUntil } from "./manageGatheringDates";
 import { MAX_CAPACITY, MIN_CAPACITY } from "./steps/whoChapter.data";
@@ -143,6 +147,11 @@ export interface GatheringState {
    *  existed still types, and absent reads as `""`. */
   paymentUrl?: string;
   paymentInstructions?: string;
+  /** Where guests RSVP on another site, as PERSISTED, `""` for none. Same
+   *  pre-edit-snapshot role `communitySlug` plays. While it is set the
+   *  gathering has no capacity and the details rows leave that row out.
+   *  Optional so a state built before the field existed still types. */
+  externalRsvpUrl?: string;
   /** When RSVPs close, or `null` when they stay open until it ends. */
   rsvpCutoff: RsvpCutoff | null;
   rsvpQuestions: RsvpQuestions;
@@ -261,6 +270,7 @@ export function demoInitialState(
     cost: "",
     paymentUrl: "",
     paymentInstructions: "",
+    externalRsvpUrl: "",
     rsvpCutoff: null,
     rsvpQuestions: EXISTING_GATHERING_RSVP_QUESTIONS,
     customRsvpQuestion: "",
@@ -304,6 +314,7 @@ export function liveInitialState(
   const timeValue = timeDisplay(gathering.date, endAt, fmt, t);
   const capacity = gathering.capacity ?? null;
   const location = gathering.venue || gathering.hood;
+  const externalRsvpUrl = gathering.externalRsvpUrl?.trim() ?? "";
   return {
     title: gathering.title,
     date: dateValue,
@@ -331,11 +342,9 @@ export function liveInitialState(
         labelKey: "gatherings:manage.details.venue",
         value: location,
       },
-      {
-        id: "capacity",
-        labelKey: "gatherings:manage.details.capacity",
-        value: capacityDisplay(capacity, t),
-      },
+      // No capacity row while guests RSVP on another site: the gathering
+      // holds no limit here, and "No limit" would read as an open door.
+      ...(externalRsvpUrl ? [] : [capacityDetailRow(capacity, t)]),
     ],
     venueListingId: gathering.venueListingId ?? null,
     venueListing: gathering.venueListing ?? null,
@@ -354,6 +363,7 @@ export function liveInitialState(
     cost: gathering.cost ?? "",
     paymentUrl: gathering.paymentUrl ?? "",
     paymentInstructions: gathering.paymentInstructions ?? "",
+    externalRsvpUrl,
     rsvpCutoff: gathering.rsvpCutoff ?? null,
     // A live detail always carries the map. Without it, the gathering keeps
     // asking what the RSVP form asked before the questions existed (R8).
@@ -414,6 +424,7 @@ export function editDraftCareFields(
   | "cost"
   | "paymentUrl"
   | "paymentInstructions"
+  | "externalRsvpUrl"
   | "capacity"
   | "rsvpCutoff"
   | "rsvpQuestions"
@@ -429,6 +440,7 @@ export function editDraftCareFields(
     cost: state.cost,
     paymentUrl: state.paymentUrl ?? "",
     paymentInstructions: state.paymentInstructions ?? "",
+    externalRsvpUrl: state.externalRsvpUrl ?? "",
     rsvpCutoff: state.rsvpCutoff,
     rsvpQuestions: { ...state.rsvpQuestions, access: true },
     customRsvpQuestion: state.customRsvpQuestion,
@@ -443,7 +455,14 @@ export interface ManageGatheringCounts {
   attendeeCount: number;
   /** Overview stat chips. `undefined` leaves `OverviewTab` on its own demo
    *  trio, which is exactly what demo mode wants. */
-  overviewCounts?: { going: number; waitlist: number; spotsLeft: number };
+  overviewCounts?: {
+    going: number;
+    waitlist: number;
+    /** `null` for an event with no capacity or an RSVP link on another site:
+     *  it has no spots to count, so the overview drops the spots-left and
+     *  waitlist chips. */
+    spotsLeft: number | null;
+  };
 }
 
 /** Real in live, static in demo, so the demo prototype reads exactly as it
@@ -453,24 +472,29 @@ export function manageGatheringCounts(
   gathering: GatheringDetail | null,
   attendees: AttendeesResult | undefined,
 ): ManageGatheringCounts {
+  const hasExternalRsvpLink =
+    !demoMode && Boolean(gathering?.externalRsvpUrl?.trim());
+  const goingCount =
+    attendees?.goingCount ?? gathering?.spots.values?.count ?? 0;
+  let overviewCounts: ManageGatheringCounts["overviewCounts"];
+  if (!demoMode && hasExternalRsvpLink) {
+    overviewCounts = { going: goingCount, waitlist: 0, spotsLeft: null };
+  } else if (!demoMode && attendees) {
+    overviewCounts = {
+      going: attendees.goingCount,
+      waitlist: attendees.waitlistCount,
+      // Counted in seats (LOC-07): a going member who declared two guests
+      // occupies three of them. No capacity means no spots left to count.
+      spotsLeft:
+        attendees.capacity === undefined
+          ? null
+          : Math.max(0, attendees.capacity - attendees.seatsTaken),
+    };
+  }
   return {
     daysToGo: demoMode || !gathering ? 12 : daysUntil(gathering.date),
-    attendeeCount: demoMode
-      ? ATTENDEE_COUNT
-      : (attendees?.goingCount ?? gathering?.spots.values?.count ?? 0),
-    ...(demoMode || !attendees
-      ? {}
-      : {
-          overviewCounts: {
-            going: attendees.goingCount,
-            waitlist: attendees.waitlistCount,
-            // Counted in seats (LOC-07): a going member who declared two
-            // guests occupies three of them.
-            spotsLeft: attendees.capacity
-              ? Math.max(0, attendees.capacity - attendees.seatsTaken)
-              : 0,
-          },
-        }),
+    attendeeCount: demoMode ? ATTENDEE_COUNT : goingCount,
+    ...(overviewCounts ? { overviewCounts } : {}),
   };
 }
 
@@ -617,6 +641,9 @@ export function editCapacityProblem(
   draft: GatheringDetailsDraft,
   openedWithCapacity?: string,
 ): EditCapacityProblem | null {
+  // The stepper folds away while guests RSVP on another site and the
+  // capacity goes out as no limit, so a number left in it holds nothing.
+  if (hasDraftExternalRsvpLink(draft)) return null;
   if (!draft.capacity.trim()) return null;
   const capacity = parsedCapacity(draft.capacity);
   if (capacity === null) return "outOfRange";
@@ -671,8 +698,40 @@ export function canSaveEditDraft(
     (draft.format !== OTHER_FORMAT_KEY || draft.otherText.trim().length > 0) &&
     editScheduleProblem(draft) === null &&
     editCapacityProblem(draft, openedWithCapacity) === null &&
-    !editPaymentLinkProblem(draft)
+    !editPaymentLinkProblem(draft) &&
+    !editExternalRsvpLinkProblem(draft)
   );
+}
+
+/** Whether the RSVP link would be refused: set, and not a full `https:` URL.
+ *  An empty link is no link, which always saves. */
+export function editExternalRsvpLinkProblem(
+  draft: GatheringDetailsDraft,
+): boolean {
+  return !isValidExternalRsvpLink(draft.externalRsvpUrl);
+}
+
+/** Whether the draft sends guests to another site to RSVP. */
+function hasDraftExternalRsvpLink(draft: GatheringDetailsDraft): boolean {
+  return externalRsvpLinkPayload(draft.externalRsvpUrl) !== null;
+}
+
+/**
+ * The RSVP link for the PATCH, only when its saved value changes, completed
+ * to `https://` and `null` when blank (the clear). A link that goes from none
+ * to set also sends `capacity: null`, the no limit the server stores with it.
+ */
+function externalRsvpPatch(
+  current: GatheringState,
+  draft: GatheringDetailsDraft,
+): Pick<UpdateEventDto, "externalRsvpUrl" | "capacity"> {
+  const nextLink = externalRsvpLinkPayload(draft.externalRsvpUrl);
+  const savedLink = externalRsvpLinkPayload(current.externalRsvpUrl ?? "");
+  if (nextLink === savedLink) return {};
+  return {
+    externalRsvpUrl: nextLink,
+    ...(nextLink !== null && savedLink === null ? { capacity: null } : {}),
+  };
 }
 
 /** Whether the payment link would be refused: a paid gathering whose link is
@@ -794,6 +853,18 @@ function capacityDisplay(capacity: number | null, t: TFunction): string {
     : t("gatherings:manage.details.capacityValue", { count: capacity });
 }
 
+/** The "capacity" details row for a capacity. */
+function capacityDetailRow(
+  capacity: number | null,
+  t: TFunction,
+): GatheringDetailRow {
+  return {
+    id: "capacity",
+    labelKey: "gatherings:manage.details.capacity",
+    value: capacityDisplay(capacity, t),
+  };
+}
+
 /**
  * Whether the draft moves the start or the end. Compared in the draft's own
  * minute-precision wire values (the ones `editDraftFromState` seeds it with), so an
@@ -821,9 +892,37 @@ export function applyEditDraft(
   const newStartAt = draftStartAt(draft);
   const newEndAt = draftEndAt(draft);
   const newDateDisplay = dateDisplay(newStartAt, newEndAt, fmt, t);
-  const newCapacity = draftCapacity(draft);
-  const isCapacityChanged = hasCapacityChanged(current, draft);
+  // While guests RSVP on another site the server stores no capacity.
+  const newExternalRsvpUrl = externalRsvpLinkPayload(draft.externalRsvpUrl);
+  const newCapacity = newExternalRsvpUrl ? null : draftCapacity(draft);
+  const isCapacityChanged = newCapacity !== current.capacity;
   const isScheduleChanged = hasScheduleChanged(current, draft);
+  const updatedDetails = current.details.map((detail) => {
+    if (detail.id === "date") return { ...detail, value: newDateDisplay };
+    if (detail.id === "venue") return { ...detail, value: draft.location };
+    // Rewritten only when the schedule moved, so an edit to anything else
+    // keeps the text it has. A live gathering whose schedule read no time
+    // when the page loaded has no such row to rewrite.
+    if (detail.id === "time" && isScheduleChanged) {
+      return { ...detail, value: timeDisplay(newStartAt, newEndAt, fmt, t) };
+    }
+    // Demo and live both carry this row. It is rewritten only when the
+    // number changed, so an untouched row keeps the text it arrived with.
+    if (detail.id === "capacity" && isCapacityChanged) {
+      return { ...detail, value: capacityDisplay(newCapacity, t) };
+    }
+    return detail;
+  });
+  const hasCapacityRow = updatedDetails.some(
+    (detail) => detail.id === "capacity",
+  );
+  // The capacity row leaves while the RSVP link is set, and comes back, last
+  // as it always sits, once the link is cleared.
+  const details = newExternalRsvpUrl
+    ? updatedDetails.filter((detail) => detail.id !== "capacity")
+    : hasCapacityRow
+      ? updatedDetails
+      : [...updatedDetails, capacityDetailRow(newCapacity, t)];
   return {
     ...current,
     title: draft.title,
@@ -860,28 +959,15 @@ export function applyEditDraft(
     // How guests pay, folded in as it goes on the wire.
     paymentUrl: draftPayment(draft).paymentUrl ?? "",
     paymentInstructions: draftPayment(draft).paymentInstructions ?? "",
+    // The RSVP link, folded in as it goes on the wire.
+    externalRsvpUrl: newExternalRsvpUrl ?? "",
     ...(hasLocationChanged(current, draft)
       ? { venueListingId: null, venueListing: null }
       : {}),
     // As it goes on the wire, so the next edit compares against what the
     // server holds. Unchanged, it is the value already here.
     capacity: newCapacity,
-    details: current.details.map((detail) => {
-      if (detail.id === "date") return { ...detail, value: newDateDisplay };
-      if (detail.id === "venue") return { ...detail, value: draft.location };
-      // Rewritten only when the schedule moved, so an edit to anything else
-      // keeps the text it has. A live gathering whose schedule read no time
-      // when the page loaded has no such row to rewrite.
-      if (detail.id === "time" && isScheduleChanged) {
-        return { ...detail, value: timeDisplay(newStartAt, newEndAt, fmt, t) };
-      }
-      // Demo and live both carry this row. It is rewritten only when the
-      // number changed, so an untouched row keeps the text it arrived with.
-      if (detail.id === "capacity" && isCapacityChanged) {
-        return { ...detail, value: capacityDisplay(newCapacity, t) };
-      }
-      return detail;
-    }),
+    details,
   };
 }
 
@@ -974,9 +1060,14 @@ export function buildEditPatch(
     // A cleared field sends `null`, which the server stores as no limit. A
     // higher number on a published gathering promotes people off the
     // waitlist; a lower one keeps everyone already going.
-    ...(hasCapacityChanged(current, draft)
+    // Left out while guests RSVP on another site: the hidden stepper's
+    // number means nothing there, and `externalRsvpPatch` sends the no
+    // limit when the link is new.
+    ...(!hasDraftExternalRsvpLink(draft) && hasCapacityChanged(current, draft)
       ? { capacity: draftCapacity(draft) }
       : {}),
+    // The RSVP link, only when it changed (see `externalRsvpPatch`).
+    ...externalRsvpPatch(current, draft),
     // Only include `communitySlug` when it actually changed from the PERSISTED
     // value (`current.communitySlug`, the pre-edit snapshot, read before
     // `applyEditDraft` folds the draft in). The backend re-runs community-membership

@@ -9,18 +9,27 @@ import {
 } from "./studioLoadState";
 import { studioTrackQueryOptions } from "./studioTrackQuery";
 import { useStudioAccess } from "./useStudioAccess";
+import { useStudioLinkResolvedId } from "./useStudioLinkResolvedId";
 
-export function useStudioTrack(trackId: string | null): {
+/** One track, by its id or by a readable link param; the detail query is
+ *  keyed by the id the param resolves to. */
+export function useStudioTrack(trackIdOrLinkParam: string | null): {
   track: StudioTrackView | null;
   loadState: StudioLoadState;
 } {
   const { demoMode } = useDemoMode();
   const { hasAccess } = useStudioAccess();
-  const resolvedId = trackId ?? (demoMode ? DEMO_DEFAULT_TRACK_ID : null);
+  const requestedParam =
+    trackIdOrLinkParam ?? (demoMode ? DEMO_DEFAULT_TRACK_ID : null);
+  const { resolvedId, linkLoadState } = useStudioLinkResolvedId(
+    "track",
+    requestedParam,
+  );
   const query = useQuery({
     ...studioTrackQueryOptions(demoMode, resolvedId ?? ""),
     enabled: resolvedId !== null && (demoMode || hasAccess),
   });
+  if (linkLoadState !== null) return { track: null, loadState: linkLoadState };
   if (resolvedId === null)
     return { track: null, loadState: STUDIO_NOT_FOUND_STATE };
   return {

@@ -1,17 +1,23 @@
 import { routes } from "../../../app/routeMap";
 import { isDemoModeRuntime } from "../../../shared/api/demoModeRuntime";
+import { buildStudioLinkParam, parseStudioLinkParam } from "../studioLinkParam";
 
 /**
  * The Studio link grammar (contract, "Link grammar"): an absolute URL on one
- * of this deployment's origins, or a root-relative path, whose path is
- * exactly a track, release or playlist page with an `id`. Every surface that
+ * of this deployment's origins, or a root-relative path, whose path is a
+ * track, release or playlist page in one of two shapes. The readable shape
+ * carries a link param in the path: `/studio/<track|album|playlist>/<param>`,
+ * where the param is `<name>-<code>`, a bare code or a full id
+ * (studioLinkParam.ts), read lowercased. The query shape carries the full id:
+ * `/studio/<track|album|collection>?id=<id>`. Every surface that
  * turns a link into a card (chat bubbles, the share picker, inbox rows, reply
  * quotes, posts) asks this module, so the rule lives in one place. An artist
  * page is a Studio link only with a `milestone`. Preview links, scenes and
  * shelves are never Studio links here.
  *
  * A lyric link (PRD-13) is a track link with `line`, the index of one timed
- * lyric line: `/studio/track?id=<id>&t=<s>&line=<n>`. The URL carries the
+ * lyric line: `/studio/track/<param>?t=<s>&line=<n>`, or
+ * `/studio/track?id=<id>&t=<s>&line=<n>`. The URL carries the
  * index only, never the words; each reader's card reads the line from its
  * own track read. The backend reader (`studio-share-link.ts`) reads the same
  * link as a track with `lineIndex` and builds the same canonical path.
@@ -27,8 +33,11 @@ export type StudioShareKind =
 
 export interface StudioLinkTarget {
   kind: StudioShareKind;
-  /** The track's id for a track or lyric link. */
+  /** The item's id (the track's for a track or lyric link): a full id, or a
+   *  readable link param. */
   id: string;
+  /** The item's display name, read only to build a readable link. */
+  name?: string | null;
   /** Track and lyric links only: whole seconds from `t`, 0 to 86400. */
   startAtSeconds: number | null;
   /** Lyric links only: the timed line's index, 0 to 499. */
@@ -47,6 +56,23 @@ const KIND_BY_PATH: Readonly<Record<string, StudioShareKind>> = {
   [routes.studioTrack]: "track",
   [routes.studioAlbum]: "release",
   [routes.studioCollection]: "playlist",
+};
+
+// The readable shape: the prefix is matched case-sensitively, like the
+// exact paths above; the param is lowercased and read by parseStudioLinkParam.
+const READABLE_PATH_PATTERN = /^\/studio\/(track|album|playlist)\/([^/]+)$/;
+const KIND_BY_READABLE_SEGMENT: Readonly<Record<string, StudioShareKind>> = {
+  track: "track",
+  album: "release",
+  playlist: "playlist",
+};
+const READABLE_PATH_BY_KIND: Readonly<
+  Record<Exclude<StudioShareKind, "milestone">, string>
+> = {
+  track: routes.studioTrack,
+  release: routes.studioAlbum,
+  playlist: routes.studioPlaylist,
+  lyric: routes.studioTrack,
 };
 
 const PATH_BY_KIND: Readonly<Record<StudioShareKind, string>> = {
@@ -181,13 +207,15 @@ export function studioMilestoneTarget(
   };
 }
 
-/** The lyric link for one timed line, starting where the line starts. */
+/** The lyric link for one timed line, starting where the line starts. With
+ *  the track's title the link is readable. */
 export function studioLyricTarget(
   trackId: string,
   lineIndex: number,
   lineStartMs: number,
+  trackTitle: string | null = null,
 ): StudioLinkTarget {
-  return {
+  const target: StudioLinkTarget = {
     kind: "lyric",
     id: trackId,
     startAtSeconds: Math.min(
@@ -196,6 +224,8 @@ export function studioLyricTarget(
     ),
     lineIndex,
   };
+  if (trackTitle !== null) target.name = trackTitle;
+  return target;
 }
 
 function isRootRelative(url: string): boolean {
@@ -230,13 +260,35 @@ export function parseStudioLink(url: string): StudioLinkTarget | null {
   if (parsed.pathname === routes.studioArtist) {
     return milestoneTargetOf(parsed.searchParams);
   }
+  const readableTarget = readableTargetOf(parsed);
+  if (readableTarget !== undefined) return readableTarget;
   const kind = KIND_BY_PATH[parsed.pathname];
   if (!kind) return null;
   const id = normalizedId(parsed.searchParams.get("id"));
   if (id === null) return null;
+  return itemTargetOf(kind, id, parsed.searchParams);
+}
+
+/** The readable shape's target, null for a readable path with an unusable
+ *  param, undefined for any other path. */
+function readableTargetOf(parsed: URL): StudioLinkTarget | null | undefined {
+  const readableMatch = READABLE_PATH_PATTERN.exec(parsed.pathname);
+  if (!readableMatch) return undefined;
+  const kind = KIND_BY_READABLE_SEGMENT[readableMatch[1] ?? ""];
+  const rawParam = readableMatch[2] ?? "";
+  if (!kind || parseStudioLinkParam(rawParam) === null) return null;
+  return itemTargetOf(kind, rawParam.toLowerCase(), parsed.searchParams);
+}
+
+/** A track, release or playlist target; a track reads `t` and `line`. */
+function itemTargetOf(
+  kind: StudioShareKind,
+  id: string,
+  searchParams: URLSearchParams,
+): StudioLinkTarget {
   if (kind !== "track") return { kind, id, startAtSeconds: null };
-  const startAtSeconds = startSecondsOf(parsed.searchParams.get("t"));
-  const lineIndex = lineIndexOf(parsed.searchParams.get("line"));
+  const startAtSeconds = startSecondsOf(searchParams.get("t"));
+  const lineIndex = lineIndexOf(searchParams.get("line"));
   return lineIndex === null
     ? { kind, id, startAtSeconds }
     : { kind: "lyric", id, startAtSeconds, lineIndex };
@@ -352,13 +404,48 @@ export function textWithoutStudioLink(
   return LEFTOVER_ONLY.test(note) ? "" : note;
 }
 
-/** The canonical root-relative form, built in the backend's order: `id`,
- *  then `t` when set, then `line` on a lyric link; a milestone link names the
- *  persona's `id`, then `milestone`. */
+/** The readable param for a target: its id when that is already a code
+ *  param (a pasted readable link), else one built from its name like the
+ *  path builders build it, for any id. Null without either. */
+function readableLinkParamOf(target: StudioLinkTarget): string | null {
+  const parsedParam = parseStudioLinkParam(target.id);
+  if (parsedParam?.kind === "code") {
+    return parsedParam.slug
+      ? `${parsedParam.slug}-${parsedParam.code}`
+      : parsedParam.code;
+  }
+  if (typeof target.name === "string") {
+    return buildStudioLinkParam(target.id, target.name);
+  }
+  return null;
+}
+
+/** The canonical root-relative form, built in the backend's order. An id
+ *  that is already a code param, or any id with a name, gives the readable
+ *  shape: the param in the path, then `?t=` when set, then `line` on a lyric
+ *  link. Any other target keeps the query shape: `id`, then `t`, then
+ *  `line`. A milestone link names the persona's `id`, then `milestone`. */
 export function studioLinkPath(target: StudioLinkTarget): string {
-  if (target.kind === "milestone") {
+  const kind = target.kind;
+  if (kind === "milestone") {
     return `${routes.studioArtist}?id=${encodeURIComponent(target.artistId ?? "")}&milestone=${encodeURIComponent(target.id)}`;
   }
+  const linkParam = readableLinkParamOf(target);
+  if (linkParam === null) return queryShapePath(target);
+  const path = `${READABLE_PATH_BY_KIND[kind]}/${encodeURIComponent(linkParam)}`;
+  if (!isTrackShareKind(kind)) return path;
+  const queryParts: string[] = [];
+  if (target.startAtSeconds !== null) {
+    queryParts.push(`t=${target.startAtSeconds}`);
+  }
+  if (kind === "lyric" && target.lineIndex !== undefined) {
+    queryParts.push(`line=${target.lineIndex}`);
+  }
+  return queryParts.length > 0 ? `${path}?${queryParts.join("&")}` : path;
+}
+
+/** The query shape, exactly as links were built before readable links. */
+function queryShapePath(target: StudioLinkTarget): string {
   const path = `${PATH_BY_KIND[target.kind]}?id=${encodeURIComponent(target.id)}`;
   if (!isTrackShareKind(target.kind)) return path;
   const timedPath =

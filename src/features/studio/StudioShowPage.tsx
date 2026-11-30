@@ -8,8 +8,9 @@ import { StudioReleaseSupportCard } from "./StudioReleaseSupportCard";
 import { StudioShowHero } from "./StudioShowHero";
 import css from "./StudioShow.module.css";
 
-/** A podcast show at /studio/album?id= (spec 5.2): the hero, About the
- *  show, the persona's support links on a live show, then the episodes. */
+/** A podcast show at the readable /studio/album/:linkParam, or the old
+ *  /studio/album?id= it replaces (spec 5.2): the hero, About the show, the
+ *  persona's support links on a live show, then the episodes. */
 export function StudioShowPage({
   release,
   onReport,

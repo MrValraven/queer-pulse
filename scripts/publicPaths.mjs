@@ -123,8 +123,10 @@ export const GATED_PATTERNS = [
   "/local/visas",
   "/business-directory",
   "/spaces-map",
-  "/cinema/watch",
-  "/cinema/membership",
+  // Cinema: every page is for granted members; the teaser at /cinema is the
+  // public exception below. Mirrors authGate.ts.
+  "/cinema",
+  "/cinema/*",
   // Culture's commission-interest form. The Culture landing page is public and
   // unlaunched; this one child route is a live member action behind
   // ActiveMemberGuard, so it is gated. Mirrors authGate.ts.
@@ -133,6 +135,7 @@ export const GATED_PATTERNS = [
 
 /** Public escape hatches that fall inside a gated prefix (the studio shopfront). */
 const PUBLIC_EXCEPTIONS = [
+  "/cinema",
   "/studio/sign-in",
   "/studio/404",
   "/studio/500",

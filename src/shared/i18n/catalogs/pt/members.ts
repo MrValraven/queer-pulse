@@ -793,7 +793,6 @@ export const members: Catalog = {
     "Publicações, respostas e mensagens diretas são <em>só para a comunidade.</em>",
   "publicProfile.locked.postsBody":
     "A QueerPulse só mostra o dia a dia da comunidade a quem tem sessão iniciada, para proteger as pessoas. Junta-te e o feed de {first} abre-se de imediato, e também passas a poder enviar mensagem a {first}.",
-  "publicProfile.requestInviteArrow": "Pedir um convite",
   "publicProfile.locked.connectionsHeading": "Conexões",
   "publicProfile.locked.connectionsTitle":
     "Quem {first} conhece, <em>em privado.</em>",
@@ -801,7 +800,7 @@ export const members: Catalog = {
     "Para proteger as redes das pessoas da comunidade, as listas de conexões ficam privadas. Entra para veres as conexões que tens em comum com {first}.",
   "publicProfile.bottomCta.title": "Queres <em>ver tudo?</em>",
   "publicProfile.bottomCta.body":
-    "A QueerPulse cresce através de votos de confiança. {firstName} pode dar-te um voto de confiança se já se conheceram pessoalmente. Ou pede-nos um convite diretamente.",
+    "A QueerPulse cresce através de votos de confiança. {firstName} pode dar-te um voto de confiança se já se conheceram pessoalmente. Ou pede para entrar diretamente com a nossa equipa.",
 
   // ── Secções de perfil público (PublicProfileSections) ──────────────────────
   "publicProfile.preview.ownerLabel":
@@ -818,7 +817,6 @@ export const members: Catalog = {
   "publicProfile.head.memberSince": "Nesta comunidade desde <b>{since}</b>",
   "publicProfile.head.vouchedFor":
     "<b>Com voto de confiança</b> de {count} pessoas",
-  "publicProfile.head.requestInviteCta": "Pedir um convite para criar conexão",
   "publicProfile.head.ctaNote":
     "O perfil completo de {firstName}, as publicações e as mensagens diretas ficam disponíveis assim que fizeres parte da comunidade.",
 
@@ -1657,6 +1655,43 @@ export const members: Catalog = {
   "directory.preview.caption": "Como o teu cartão aparece no diretório",
   "directory.preview.borrowedNote":
     "Ainda não há nada aqui, por isso o teu cartão usa o início da tua biografia. Escreve uma biografia curta e o cartão passa a usá-la.",
+  "directory.preview.reposition.open": "Reposicionar foto",
+  "directory.preview.reposition.toolbarAria": "Posição da foto",
+  "directory.preview.reposition.hint":
+    "Arrasta a foto para a mover e usa o controlo para aproximar. Os cartões do diretório e do feed mostram-na assim em ecrãs maiores.",
+  "directory.preview.reposition.save": "Guardar posição",
+  "directory.preview.reposition.saving": "A guardar posição",
+  "directory.preview.reposition.cancel": "Cancelar",
+  "directory.preview.reposition.saved": "Posição da foto guardada",
+  "directory.preview.reposition.frameAria": "A tua foto no cartão do diretório",
+  "directory.preview.reposition.frameHint":
+    "Arrasta para mover a foto. As setas também a movem, as teclas + e - aproximam ou afastam, e Escape cancela.",
+  "directory.preview.reposition.zoomAria": "Aproximar a tua foto",
+  "directory.preview.reposition.zoomValue": "{zoom}x",
+  "directory.preview.reposition.unsavedPhotoNote":
+    "Guarda primeiro a nova foto e depois podes reposicioná-la.",
+  "directory.preview.reposition.error.noPhoto":
+    "O teu perfil não tem foto neste momento, por isso não há nada para reposicionar.",
+  "directory.preview.reposition.error.photoChanged":
+    "A tua foto mudou noutro separador. Guarda ou fecha a edição do perfil, recarrega e volta a posicioná-la.",
+  "directory.preview.reposition.error.notFound":
+    "Não encontrámos o teu perfil, por isso a posição não foi guardada. Recarrega a página e tenta outra vez.",
+  "directory.preview.reposition.error.invalid":
+    "Essa posição estava fora dos limites. Recarrega a página e tenta outra vez.",
+  "directory.preview.reposition.error.signedOut":
+    "A tua sessão terminou. Inicia sessão outra vez e depois guarda a posição.",
+  "directory.preview.reposition.error.rateLimited":
+    "Demasiadas gravações em pouco tempo. Espera um minuto e guarda outra vez.",
+  "directory.preview.reposition.error.offline":
+    "Estás sem ligação. A tua alteração continua aqui, por isso guarda outra vez quando a ligação voltar.",
+  "directory.preview.reposition.error.unreachable":
+    "Não foi possível chegar ao QueerPulse. A tua alteração continua aqui, tenta guardar outra vez.",
+  "directory.preview.reposition.error.server":
+    "O nosso servidor teve um problema ao guardar a posição. A tua alteração continua aqui, tenta outra vez.",
+  "directory.preview.reposition.error.notYours":
+    "Esta foto pertence a outra conta, por isso não dá para guardar a posição aqui.",
+  "directory.preview.reposition.error.refused":
+    "O servidor recusou esta gravação (erro {status}). A tua alteração continua aqui.",
 
   // ── Paleta de comandos (CommandPalette) ─────────────────────────────────────
   "commandPalette.ariaLabel": "Pesquisar na QueerPulse",

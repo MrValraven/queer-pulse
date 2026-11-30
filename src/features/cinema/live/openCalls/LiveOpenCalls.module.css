@@ -1,0 +1,26 @@
+/* Live open calls: only what the shared CinemaOpenCalls module lacks. */
+.howStepsThree {
+  grid-template-columns: repeat(3, 1fr);
+}
+.skeletonList {
+  display: grid;
+  gap: var(--card-pad);
+}
+.skeletonHead {
+  width: 40%;
+  aspect-ratio: 14 / 1;
+  margin-bottom: var(--gap-lg);
+}
+.skeletonCard {
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  border-radius: var(--radius-card);
+}
+@media (max-width: 960px) {
+  .howStepsThree {
+    grid-template-columns: 1fr;
+  }
+  .skeletonCard {
+    aspect-ratio: 4 / 3;
+  }
+}

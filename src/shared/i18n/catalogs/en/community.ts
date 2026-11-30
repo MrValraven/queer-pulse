@@ -613,7 +613,6 @@ export const community: Catalog = {
   "family.outro.title": "Your family is <em>real.</em>",
   "family.outro.sub":
     "Whatever route you take, whatever shape it takes. The community is here.",
-  "family.outro.cta": "Join QueerPulse",
   "family.outro.memberSub":
     "Got a question about adoption, donors or co-parenting? Ask in the forum and hear from people who have been there.",
   "family.outro.memberCta": "Ask the forum",
@@ -691,7 +690,6 @@ export const community: Catalog = {
   "readingGroups.outro.title": "Books build <em>community.</em>",
   "readingGroups.outro.sub":
     "QueerPulse book clubs are a place to read together, talk about the books that stay with you, and meet people you might not have crossed paths with otherwise.",
-  "readingGroups.outro.cta": "Join the network",
   "readingGroups.outro.memberSub":
     "Books are one way in. Find communities around film, music, sport and everything else people here love.",
   "readingGroups.outro.memberCta": "Explore communities",

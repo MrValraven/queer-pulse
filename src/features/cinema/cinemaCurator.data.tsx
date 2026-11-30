@@ -47,18 +47,18 @@ export interface CuratorProfile {
   kicker: { label: string; jade?: boolean }[];
   namePre: string;
   nameEm: string;
-  pronouns: string;
-  identity: string[];
+  pronouns?: string;
+  identity?: string[];
   bio: ReactNode;
-  pull: ReactNode;
+  pull?: ReactNode;
   /** Aside "focus" line + hero chips source. */
   focus: string[];
-  stats: CuratorStat[];
+  stats?: CuratorStat[];
   programmes: CuratorProgramme[];
-  programmesTotal: number;
+  programmesTotal?: number;
   collections: CuratorCollection[];
-  notebook: CuratorNote[];
-  notebookTotal: number;
+  notebook?: CuratorNote[];
+  notebookTotal?: number;
   /** Outro CTA target. */
   leadCollectionTo: string;
   outroSub: string;

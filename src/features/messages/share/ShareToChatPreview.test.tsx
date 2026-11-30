@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../../test/TestProviders";
+import { gatheringDetails } from "../../gatherings/data";
+import { gatheringPath } from "../../gatherings/gatheringPaths";
 import { ShareToChatPreview } from "./ShareToChatPreview";
 
 vi.mock("../api/useLinkPreview", () => ({
@@ -33,5 +35,24 @@ describe("ShareToChatPreview with a Studio link", () => {
     );
     expect(screen.getByText("para a viagem")).toBeInTheDocument();
     expect(screen.queryByText(/queerpulse\.com/)).toBeNull();
+  });
+});
+
+describe("ShareToChatPreview with an event link", () => {
+  it("shows the same event card as the sent bubble, with the note under it", async () => {
+    const fixture = gatheringDetails["supper-club-12"];
+    if (!fixture) throw new Error("Missing demo gathering fixture");
+    const eventPath = gatheringPath(fixture.slug);
+    const eventUrl = `${window.location.origin}${eventPath}`;
+    const { container } = render(
+      <TestProviders>
+        <ShareToChatPreview recipients={[]} body={`come along\n${eventUrl}`} />
+      </TestProviders>,
+    );
+
+    expect(await screen.findByText(fixture.hood)).toBeInTheDocument();
+    expect(screen.getByText(/come along/)).toBeInTheDocument();
+    expect(container.querySelector(`a[href="${eventUrl}"]`)).toBeNull();
+    expect(container.querySelectorAll(`a[href="${eventPath}"]`).length).toBe(2);
   });
 });

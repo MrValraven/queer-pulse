@@ -46,9 +46,20 @@ export interface Collection {
   /** Chip vocabulary this collection matches, for the filter bar. */
   filters: string[];
   posters: string[];
+  /** Live collections link here; demo falls back to the slug path. */
+  href?: string;
 }
 
-export const collectionsHeader = {
+export interface CollectionsHeaderContent {
+  eyebrow: string;
+  titlePre: string;
+  titleEm: string;
+  sub: string;
+  /** The quote panel renders only when present. */
+  quote?: { pre: string; em: string; post: string; attr: string };
+}
+
+export const collectionsHeader: CollectionsHeaderContent = {
   eyebrow: "Curated collections",
   titlePre: "Not playlists. ",
   titleEm: "Arguments.",

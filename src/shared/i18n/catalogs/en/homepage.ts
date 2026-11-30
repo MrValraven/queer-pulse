@@ -18,10 +18,11 @@ export const homepage: Catalog = {
   "hero.title": "A queer network, <em>rooted in Lisbon.</em>",
   "hero.sub":
     "A place to discover what's happening across Lisbon's queer community and find the people, communities, events, and opportunities shaping queer life in the city.",
-  "hero.requestInviteCta": "Request an invite",
   "hero.memberFeedCta": "Go to your feed",
   "hero.exploreMembersCta": "Explore members",
   "hero.note": "New members join every week, always vouched in.",
+  "hero.noteWithCount":
+    "{count} people joined this month, each one vouched in.",
 
   // ── Manifesto ("about") ──────────────────────────────────────────────────
   "manifesto.label": "Our manifesto",
@@ -116,7 +117,6 @@ export const homepage: Catalog = {
 
   "painPoints.modal.soonNote":
     "This one is still being built. Members get it first, and get asked what it should do.",
-  "painPoints.modal.requestInviteCta": "Request an invite",
   "painPoints.modal.signInCta": "I'm already a member",
   "painPoints.soon": "Soon",
   "painPoints.us": "QueerPulse",
@@ -441,7 +441,6 @@ export const homepage: Catalog = {
   "membersExplainer.pillars.safe.title": "Vouching keeps it a safe space",
   "membersExplainer.pillars.safe.body":
     "Keeping the directory members-only is how people here get to be fully themselves.",
-  "membersExplainer.requestInviteCta": "Request an invite",
   "membersExplainer.signInCta": "I'm already a member",
   "discovery.featuredMembersAria": "Featured members",
   "discovery.featureMemberAria": "Show {name}",
@@ -583,7 +582,6 @@ export const homepage: Catalog = {
     "An open board gets copied onto listing sites and mined by people running deposit scams, so the rooms and the flatmate profiles ask you to be a member first. Our plain guide to spotting a scam and knowing your rights as a tenant in Portugal sits behind the same door.",
   "housingExplainer.note":
     "The housing co-ops, where members organise a home together, sit behind the same door.",
-  "housingExplainer.requestInviteCta": "Request an invite",
   "housingExplainer.signInCta": "I'm already a member",
   "housing.tabRoom": "The room",
   "housing.tabLandlord": "The landlord",
@@ -720,7 +718,6 @@ export const homepage: Catalog = {
     "Set a persona to members-only and anyone signed out meets a wall where the page would be. That holds up because everyone in the directory was vouched in.",
   "personasExplainer.note":
     "Recommendations and followers land on a single persona, so what one side of you builds up stays with that side.",
-  "personasExplainer.requestInviteCta": "Request an invite",
   "personasExplainer.signInCta": "I'm already a member",
   "subprofiles.proofEverywhereNote":
     "One profile tends to become the version of you that's easiest to explain. The rest gets left out.",
@@ -823,6 +820,5 @@ export const homepage: Catalog = {
   "outro.sub":
     "QueerPulse is a community where every member is brought in by another, built on trust, curiosity, and the belief that meaningful connections can change lives and cities.",
   "outro.memberSub": "Good to see you back. Your feed is waiting for you.",
-  "outro.cta": "Request an invite",
   "outro.memberCta": "Go to your feed",
 };

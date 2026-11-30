@@ -4,13 +4,17 @@ import { usePrefersReducedMotion } from "../../shared/hooks/usePrefersReducedMot
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import styles from "./CinemaRightsPage.module.css";
 
-export function RightsSideNav() {
-  const [active, setActive] = useState(navItems[0]?.id ?? "");
+interface RightsSideNavProps {
+  items?: { id: string; labelKey: string }[];
+}
+
+export function RightsSideNav({ items = navItems }: RightsSideNavProps) {
+  const [active, setActive] = useState(items[0]?.id ?? "");
   const prefersReduced = usePrefersReducedMotion();
   const { t } = useTranslation();
 
   useEffect(() => {
-    const els = navItems
+    const els = items
       .map((n) => document.getElementById(n.id))
       .filter((el): el is HTMLElement => el !== null);
     if (els.length === 0) return;
@@ -26,7 +30,7 @@ export function RightsSideNav() {
     );
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [items]);
 
   const go = (id: string) => {
     const el = document.getElementById(id);
@@ -43,7 +47,7 @@ export function RightsSideNav() {
       className={styles.sideNav}
       aria-label={t("cinema:rights.sideNav.ariaLabel")}
     >
-      {navItems.map((item) => {
+      {items.map((item) => {
         const isActive = active === item.id;
         return (
           <button

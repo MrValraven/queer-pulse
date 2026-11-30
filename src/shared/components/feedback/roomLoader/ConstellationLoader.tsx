@@ -6,10 +6,10 @@ import type { RoomLoaderDesignProps } from "./roomLoaderContract";
 import styles from "./ConstellationLoader.module.css";
 
 /**
- * "Finding your people": a crowd of dots flies in from every edge and settles
- * round a glowing you, three waves of hairlines link everyone to the centre
- * while the steps tick by, and on exit it bursts past the edges before the
- * ground fades onto the feed.
+ * "Finding your people": the vouch tree from the marketing film grows out of
+ * a beating you while the steps tick by, one friend's branch lights up once
+ * they are done, and on exit the lines retract and the unlit people shrink
+ * away before the ground fades onto the feed.
  */
 export function ConstellationLoader({
   step,
@@ -18,8 +18,8 @@ export function ConstellationLoader({
   isExiting,
 }: RoomLoaderDesignProps) {
   const { t } = useTranslation();
-  // Once in, stay in: `isShown` drops again during the exit, and the crowd
-  // should bloom outwards from where it settled.
+  // Once in, stay in: `isShown` drops again during the exit, and the tree
+  // should leave from where it settled.
   const hasEntered = isShown || isExiting;
   const isDone = step >= stepLabels.length;
   const activeIndex = Math.min(step, stepLabels.length - 1);
@@ -29,9 +29,11 @@ export function ConstellationLoader({
       className={`${styles.stage} ${hasEntered ? styles.entered : ""} ${isExiting ? styles.exiting : ""}`}
     >
       <div className={styles.bloom} aria-hidden>
-        <div className={styles.rotor}>
-          <ConstellationSky hasEntered={hasEntered} />
-        </div>
+        <ConstellationSky
+          hasEntered={hasEntered}
+          isDone={isDone}
+          isExiting={isExiting}
+        />
       </div>
 
       <div className={styles.copy}>
@@ -73,6 +75,8 @@ export function ConstellationLoader({
           {t("shared:feedback.roomLoader.caption")}
         </p>
       </div>
+
+      <p className={styles.credit}>{t("shared:feedback.roomLoader.credit")}</p>
     </div>
   );
 }

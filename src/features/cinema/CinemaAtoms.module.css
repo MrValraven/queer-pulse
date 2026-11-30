@@ -1,0 +1,26 @@
+/* The poster slot's empty frame: a tinted field with a film glyph and no text,
+   so a narrow thumbnail never wraps a caption mid-word. Cinema always renders
+   on its dark shell, so the glyph reads in cream. */
+.posterEmpty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.08);
+  color: rgba(var(--cream-rgb), 0.6);
+  font-size: var(--text-20);
+}
+.tintCoral {
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent);
+}
+.tintJade {
+  background: rgba(var(--jade-rgb), 0.16);
+  color: var(--jade);
+}
+.tintPlum {
+  background: rgba(var(--cream-rgb), 0.12);
+}

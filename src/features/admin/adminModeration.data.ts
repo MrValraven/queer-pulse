@@ -1339,6 +1339,8 @@ export const MOD_ACTIONS: ModAction[] = [
  * answer ages out with the session, so the generic tiles stay off it as well.
  * A `quizshow_game` is ended or deleted from its own panel (staff act on the
  * game itself, Task 7), so the generic tiles stay off it too.
+ * A `cinema_title` is taken down from the Cinema console
+ * (AdminCinemaTitleReportActions), so the generic tiles stay off it too.
  */
 const SUBJECT_TYPES_WITHOUT_CONTENT = new Set<ReportSubjectType>([
   "venue",
@@ -1349,6 +1351,7 @@ const SUBJECT_TYPES_WITHOUT_CONTENT = new Set<ReportSubjectType>([
   "persona_post",
   "quizshow_answer",
   "quizshow_game",
+  "cinema_title",
 ]);
 
 export function modActionsFor(subjectType: ReportSubjectType): ModAction[] {

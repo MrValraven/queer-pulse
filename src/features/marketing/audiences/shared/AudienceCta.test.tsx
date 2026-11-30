@@ -54,14 +54,16 @@ describe("AudienceCta", () => {
     localStorage.setItem(AUTH_STORAGE_KEY, "false");
     renderCta("hero");
     const inviteLink = await screen.findByRole("link", {
-      name: "Request an invite",
+      name: "Ask to join",
     });
     expect(inviteLink).toHaveAttribute(
       "href",
       "/auth/request-invite?from=for_communities",
     );
+    // JoinCta's label comes from the `common` namespace, which can load
+    // before `audiences`, so wait for this link's own copy.
     expect(
-      screen.getByRole("link", { name: "See how it works" }),
+      await screen.findByRole("link", { name: "See how it works" }),
     ).toHaveAttribute("href", "#how-it-works");
   });
 
@@ -71,9 +73,7 @@ describe("AudienceCta", () => {
       name: "Start a community",
     });
     expect(memberLink).toHaveAttribute("href", "/communities/start");
-    expect(
-      screen.queryByRole("link", { name: "Request an invite" }),
-    ).toBeNull();
+    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
   });
 
   it("while the session is checking, neither shows", async () => {
@@ -82,9 +82,7 @@ describe("AudienceCta", () => {
     expect(
       await screen.findByRole("link", { name: "See how it works" }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: "Request an invite" }),
-    ).toBeNull();
+    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
     expect(
       screen.queryByRole("link", { name: "Start a community" }),
     ).toBeNull();

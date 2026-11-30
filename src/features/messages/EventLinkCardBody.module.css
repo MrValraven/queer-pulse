@@ -1,0 +1,165 @@
+/* The event card a QueerPulse event link becomes in a chat message, and its
+   neutral twin for an event the reader can't open. Same card language as
+   the place card beside it (`PlaceLinkCardBody` on the directory `.card`):
+   a solid `--paper` surface, the standard hairline, `--radius-18`, the same
+   320px width, and the same lift on hover. Solid paper reads on the plum sent
+   bubble and the paper received one alike, and every ink here is a flipping
+   token, so dark mode needs only the border tweak the place card makes.
+   The card fills its group, which owns the width (the `.group` class in
+   PlaceShareBubble.module.css), so every event card in a thread reads at
+   one width;
+   `min-inline-size: 0` keeps the one-line date and place truncating inside
+   that width. */
+.card {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-18);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    transform 0.4s var(--ease),
+    box-shadow 0.4s var(--ease),
+    border-color 0.25s var(--ease);
+}
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: rgba(var(--line-rgb), 0.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  .card:hover {
+    transform: none;
+  }
+}
+/* The cream halo lands at once with the outline: the hover shadow's slow
+   transition stays out of the focus ring. */
+.card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+  transition:
+    transform 0.4s var(--ease),
+    border-color 0.25s var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:focus-visible {
+    transition: none;
+  }
+}
+:global([data-theme="dark"]) .card {
+  border-color: rgba(var(--cream-rgb), 0.1);
+}
+
+/* The 16:9 cover band, bled to the card's edges; the card's own overflow
+   clips its top corners. The cover fallback fills it on its own. */
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: rgba(var(--plum-rgb), 0.06);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 18px 16px;
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.eyebrow {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+/* Quiet on purpose: a hairline pill in the muted ink. The word carries the
+   meaning, so colour is never the only signal. */
+.cancelledTag {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border: 1px solid rgba(var(--line-rgb), 0.18);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--ink-60);
+}
+
+/* Two lines at most, like the place card's name; `title` keeps the rest one
+   hover away. */
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: var(--text-19);
+  line-height: 1.25;
+  color: var(--text-strong);
+}
+
+.meta {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body-sm);
+  line-height: var(--lh-body);
+  color: var(--ink-60);
+}
+
+/* ── The neutral card: an icon disc beside the title and the reason ── */
+.unavailable {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding: 16px 18px;
+}
+.unavailableMark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-avatar);
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent-text);
+  font-size: var(--text-19);
+}
+.unavailableText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+/* The reason is a sentence, so it wraps where the event's lines truncate. */
+.unavailableText .meta {
+  white-space: normal;
+}

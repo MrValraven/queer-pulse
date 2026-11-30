@@ -395,6 +395,11 @@
 .tabs {
   margin-bottom: 36px;
 }
+@media (--mobile) {
+  .tabs {
+    margin-bottom: 20px;
+  }
+}
 
 /* Owner/mod-only notice on a tab a founder has hidden from plain members
    (the "events"/"roster" feature toggles, or "show roster to members"). */
@@ -581,11 +586,37 @@
 }
 
 .thread {
+  /* One set of measurements the head, the OP text and the reply rail all read,
+     so the title column and the rail stay lined up at every width. */
+  --th-pad: 22px;
+  --th-vote-w: 32px;
+  --th-head-gap: 14px;
+  /* Where the title column starts, measured from the body's padding edge. */
+  --th-indent: calc(var(--th-vote-w) + var(--th-head-gap));
+  /* The rail sits on the vote pill's centre line; this is the run from the
+     rail to the reply avatars, which lands them on the title column. */
+  --th-rail-pad: calc(var(--th-indent) - var(--th-vote-w) / 2);
+
   background: var(--paper);
   border: 1px solid rgba(var(--line-rgb), 0.09);
   border-radius: var(--radius-18);
   margin-bottom: 14px;
   overflow: hidden;
+  box-shadow: var(--shadow-e1);
+  transition:
+    border-color var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease);
+}
+@media (hover: hover) {
+  .thread:hover {
+    border-color: rgba(var(--line-rgb), 0.16);
+  }
+}
+/* An open thread lifts off the list a little, so the expanded card reads as
+   the one being read. */
+.threadOpen {
+  border-color: rgba(var(--line-rgb), 0.13);
+  box-shadow: var(--shadow-e2);
 }
 /* Two things used to hide an open post-actions dropdown, and both are lifted
    only while a menu is actually mounted (`[role="menu"]` exists in the DOM
@@ -595,60 +626,99 @@
    2. each row being a <FadeIn>, whose `will-change: transform` makes it a
       stacking context — so the menu's z-index only wins inside its own row and
       the NEXT row paints over it.
-   Mirrors the forum's `.rowFade:has(.threadMenu [aria-expanded="true"])`. */
-.thread:has([role="menu"]) {
+   Mirrors the forum's `.rowFade:has(.threadMenu [aria-expanded="true"])`.
+   The reply composer's @mention suggestions (`[role="listbox"]`, mounted only
+   while they show) open below the field at the card's bottom edge and need
+   the same release. */
+.thread:has([role="menu"]),
+.thread:has([role="listbox"]) {
   overflow: visible;
 }
-.rowFade:has([role="menu"]) {
+.rowFade:has([role="menu"]),
+.rowFade:has([role="listbox"]) {
   position: relative;
   z-index: 3;
 }
 /* No longer a click target itself: only the title inside it toggles the
    thread, so the row is plain layout. */
 .thHead {
-  padding: 18px 22px 14px;
+  padding: 18px var(--th-pad) 14px;
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: var(--th-head-gap);
 }
+/* The vote control is one slim pill: the chevron on top and the count under
+   it, both inside the same hairline outline, filled with the accent once the
+   viewer has voted. `--vote-ink` colours the chevron and the count together. */
 .thVote {
+  --vote-ink: var(--ink-60);
+
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
   flex: none;
+  width: var(--th-vote-w);
+  padding: 2px 0 7px;
+  border: 1px solid rgba(var(--line-rgb), 0.1);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  transition:
+    background-color var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease);
 }
-/* The vote control is a shared <IconButton>; these overrides only give it the
-   compact square shape the thread rail wants. Focus ring, disabled treatment
-   and the react-icons sizing come from the primitive. */
-.vbtn {
-  /* 34 / 15, in em so the square scales with the react-icon it centres. */
-  width: 2.267em;
-  min-width: 2.267em;
-  height: 2.267em;
-  border-radius: var(--radius-8);
-  border: 1.5px solid rgba(var(--line-rgb), 0.14);
+@media (hover: hover) {
+  .thVote:hover:not(.thVoteOn) {
+    --vote-ink: var(--accent-ink);
+
+    border-color: rgba(var(--accent-rgb), 0.45);
+  }
+}
+.thVoteOn {
+  --vote-ink: rgba(var(--cream-rgb), 1);
+
+  background: var(--accent-fill-strong);
+  border-color: var(--accent-fill-strong);
+}
+/* The vote control is a shared <IconButton>; these overrides only shrink it
+   into the pill. Focus ring, disabled treatment and the react-icons sizing
+   come from the primitive. The pill's own outline is the visible shape, so
+   the button drops its hover wash, and an invisible ::after keeps the tap
+   target at 44px around the smaller box. Scoped under `.thVote` to outrank
+   the primitive's size floor regardless of stylesheet order. */
+.thVote .vbtn {
+  --button-icon-hover: transparent;
+
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+  border: none;
   background: transparent;
   font-size: var(--text-15);
 }
-@media (hover: hover) {
-  .vbtn:hover {
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
+.thVote .vbtn::after {
+  content: "";
+  position: absolute;
+  inset: -8px -6px;
 }
-.vbtnVoted {
-  background: var(--accent);
-  color: rgba(var(--cream-rgb), 1);
-  border-color: var(--accent);
+/* The primitive recolours its own text on hover, so the chevron takes the
+   pill's ink directly. */
+.thVote .vbtn svg {
+  color: var(--vote-ink);
+  transition: color var(--dur-base) var(--ease);
 }
 .vnum {
-  font-size: var(--text-12);
+  font-size: var(--text-11-5);
   font-weight: 700;
-  color: var(--ink-60);
+  line-height: 1;
+  color: var(--vote-ink);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-base) var(--ease);
 }
 .thMain {
   flex: 1;
+  min-width: 0;
 }
 .pinFlag {
   display: inline-flex;
@@ -673,6 +743,8 @@
   letter-spacing: -0.01em;
   margin-bottom: 6px;
   line-height: 1.25;
+  /* A pasted link or a long unbroken word wraps inside the card at 360px. */
+  overflow-wrap: anywhere;
 }
 /* The title doubles as the thread's disclosure control, so it is a real
    <Button> for the semantics and keyboard behaviour; this strips the pill
@@ -722,15 +794,35 @@
   font-weight: 600;
   color: var(--ink-60);
 }
-.thReplies {
+/* Reply count and actions menu as one unit at the row's end. When the meta
+   row wraps, the auto margin carries both down together. */
+.thEnd {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  white-space: nowrap;
+}
+.thReplies {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: var(--text-12);
   font-weight: 600;
-  white-space: nowrap;
 }
 .thBody {
   border-top: 1px solid rgba(var(--line-rgb), 0.07);
-  padding: 0 22px;
+  padding: 0 var(--th-pad) 16px;
+}
+/* Nothing to show (a one-line post nobody has answered, read by a visitor):
+   no stray divider under the head. */
+.thBody:empty {
+  display: none;
+}
+/* The OP's words, tombstone or editor, set on the title column. */
+.opBlock {
+  padding-left: var(--th-indent);
 }
 .postText {
   font-size: var(--text-14-5);
@@ -738,11 +830,26 @@
   line-height: 1.7;
   padding: 16px 0 12px;
 }
+/* The replies hang off one hairline that drops on the vote pill's centre
+   line, with the composer as the rail's last stop. */
+.replyRail {
+  position: relative;
+  margin-left: calc(var(--th-vote-w) / 2);
+  padding: 6px 0 0 var(--th-rail-pad);
+}
+.replyRail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: rgba(var(--line-rgb), 0.1);
+}
 .reply {
   display: flex;
   gap: 10px;
-  padding: 11px 0;
-  border-top: 1px solid rgba(var(--line-rgb), 0.06);
+  padding: 10px 0;
 }
 .rAv {
   /* 28 / 9, in em so the box scales with its glyph. */
@@ -780,35 +887,59 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* "· 2h" after the name. The dot is drawn here so it is never read out, and
+   the negative margin evens the space either side of it. */
+.rTime {
+  flex: none;
+  margin-left: -2px;
+  font-size: var(--text-12);
+  color: var(--ink-40);
+  white-space: nowrap;
+}
+.rTime::before {
+  content: "\00B7";
+  margin-right: 6px;
+}
 .rText {
   font-size: var(--text-13-5);
   color: var(--ink-60);
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 .loadMoreReplies {
   display: flex;
-  justify-content: center;
-  margin: 8px 0 4px;
+  justify-content: flex-start;
+  margin: 4px 0;
 }
 .loadMoreThreads {
   margin-top: 12px;
 }
+/* Avatar, field and button on one centred row at every width. */
 .replyBar {
   display: flex;
   gap: 10px;
-  align-items: flex-end;
-  padding: 12px 0 18px;
-  border-top: 1px solid rgba(var(--line-rgb), 0.07);
+  align-items: center;
+  padding: 10px 0 0;
+}
+.replyBar .rAv {
+  margin-top: 0;
+}
+/* MentionTextarea's own wrapper: the flex child that actually grows. */
+.replyField {
+  flex: 1;
+  min-width: 0;
 }
 .replyTa {
-  flex: 1;
+  display: block;
+  width: 100%;
   font-family: var(--sans);
+  /* 16px keeps iOS from zooming the page when the field takes focus. */
   font-size: var(--text-16);
-  padding: 9px 13px;
+  padding: 8px 16px;
   border: 1.5px solid rgba(var(--line-rgb), 0.12);
-  border-radius: var(--radius-10);
+  border-radius: var(--radius-22);
   resize: none;
-  min-height: 38px;
+  min-height: 44px;
   color: var(--ink);
   background: var(--cream);
   outline: none;
@@ -816,14 +947,71 @@
   transition: border-color 0.2s var(--ease);
   box-sizing: border-box;
 }
+.replyTa:focus {
+  border-color: rgba(var(--line-rgb), 0.3);
+}
+/* The field is one line tall at rest; on a narrow phone the placeholder
+   would wrap and be cut in half, so it ends in an ellipsis instead. */
+.replyTa::placeholder {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Same height as the field beside it, never narrower than its label, and
+   without the primary glow, which read as a floating chip next to a flat
+   field. The focus halo stays. */
+.replyBar .replyBtn {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 18px;
+}
+.replyBar .replyBtn:not(:focus-visible) {
+  box-shadow: none;
+}
+@media (--mobile) {
+  .thread {
+    --th-pad: 16px;
+    --th-vote-w: 28px;
+    --th-head-gap: 10px;
+    /* Shorter than the title column, so reply text keeps its width. */
+    --th-rail-pad: 12px;
+  }
+  .thHead {
+    padding: 16px var(--th-pad) 12px;
+  }
+  .thTitle {
+    font-size: var(--text-16);
+  }
+  .thMeta {
+    --name-line-gap: 8px;
+  }
+  .reply,
+  .replyBar {
+    gap: 8px;
+  }
+}
+@media (--xs) {
+  .thread {
+    --th-rail-pad: 10px;
+  }
+  /* At small-phone width the OP's words take the card's full width. */
+  .opBlock {
+    padding-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread,
+  .thVote,
+  .thVote .vbtn svg,
+  .vnum {
+    transition: none;
+  }
+}
 .npTa:focus-visible {
   outline: none;
   border-color: var(--line-strong);
   /* line-rgb flips light in dark mode so the focus ring stays visible. */
   box-shadow: 0 0 0 3px rgba(var(--line-rgb), 0.18);
-}
-.replyTa:focus {
-  border-color: rgba(var(--line-rgb), 0.3);
 }
 .newPost {
   background: rgba(var(--line-rgb), 0.05);
@@ -1031,8 +1219,8 @@
   margin-left: auto;
   flex: none;
 }
+/* Inside the `.thEnd` cluster, whose gap does the spacing. */
 .opMenu {
-  margin-left: 4px;
   display: inline-flex;
 }
 .editedMark {
@@ -1082,35 +1270,72 @@
 }
 
 /* ── The hub's tab strip ──────────────────────────────────────────────────────
-   Phone: the hub's six underline tabs used to wrap onto three stacked rows,
-   pushing the feed far down the page. One horizontal scroll strip instead, the
-   same chip-scroller pattern the forum sidebar uses. The tablist is addressed
-   through this wrapper (and by role, not by class) because the tab styling
-   lives in the shared Tabs module. */
+   The hub's underline tabs (seven of them for a moderator) used to wrap: on a
+   phone onto three stacked rows that pushed the feed far down, and at desktop
+   onto a second row that left "Mod tools" alone under the rest. One
+   horizontal scroll strip at every width, the same chip-scroller pattern the
+   forum sidebar uses. The tablist is addressed through this wrapper (and by
+   role, not by class) because the tab styling lives in the shared Tabs
+   module. */
 /* The volunteer detail page links back to `#community-tabs`; keep the strip
    clear of the fixed nav when the page scrolls to it. */
 .tabScroller {
   scroll-margin-block-start: calc(var(--nav-band) + var(--gap-sm));
 }
+.tabScroller > [role="tablist"] {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.tabScroller > [role="tablist"]::-webkit-scrollbar {
+  display: none;
+}
+.tabScroller > [role="tablist"] > [role="tab"] {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  /* A little under the 24px default gutter, so all seven tabs fit one row in
+     the hub's main column. */
+  padding-inline: 18px;
+}
 @media (--mobile) {
-  .tabScroller > [role="tablist"] {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-  }
-  .tabScroller > [role="tablist"]::-webkit-scrollbar {
-    display: none;
-  }
   .tabScroller > [role="tablist"] > [role="tab"] {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    scroll-snap-align: start;
-    /* Tighter than the 24px desktop gutter so four tabs are legible at once
-       and the fifth is visibly clipped, which is what says "this scrolls". */
+    /* Tighter still on a phone, so four tabs are legible at once and the
+       fifth is visibly clipped, which is what says "this scrolls". */
     padding-inline: 14px;
   }
+}
+/* When tabs sit past an edge (a moderator's hub has up to nine), that edge
+   fades out, so the strip says "more this way". `useTabStripEdgeFade` sets the
+   attributes from the live scroll position. */
+.tabScroller {
+  --tab-fade-start: 0px;
+  --tab-fade-end: 0px;
+}
+.tabScroller[data-more-start] {
+  --tab-fade-start: 40px;
+}
+.tabScroller[data-more-end] {
+  --tab-fade-end: 40px;
+}
+.tabScroller[data-more-start] > [role="tablist"],
+.tabScroller[data-more-end] > [role="tablist"] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--tab-fade-start),
+    black calc(100% - var(--tab-fade-end)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--tab-fade-start),
+    black calc(100% - var(--tab-fade-end)),
+    transparent
+  );
 }

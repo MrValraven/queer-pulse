@@ -19,6 +19,7 @@ import { canSendCommunityGifts } from "./badges/communityBadgeAccess";
 import { SendCommunityGiftDialog } from "./badges/SendCommunityGiftDialog";
 import detail from "./CommunityDetailPage.module.css";
 import styles from "./CommunityHubTabs.module.css";
+import cardStyles from "./RosterMemberCard.module.css";
 
 const ROLE_ORDER: Record<RosterMember["role"], number> = {
   owner: 0,
@@ -90,20 +91,24 @@ export function RosterTab({
         onChange={setQ}
       />
 
-      <div className={detail.memberGrid}>
-        {shown.map((m, index) => (
-          <RosterMemberCard
-            // An inactive member's stand-in has no slug, and two of them share
-            // the label as their name, so the index keeps their keys apart.
-            key={m.slug || `${m.name}-${index}`}
-            member={m}
-            communitySlug={slug}
-            isGiftable={
-              canGift && m.slug !== undefined && m.slug !== viewerSlug
-            }
-            onSendGift={setGiftRecipient}
-          />
-        ))}
+      {/* The frame is a size container: the cards answer to the column
+          width, and a narrow column turns the grid into a list. */}
+      <div className={cardStyles.gridFrame}>
+        <div className={cardStyles.grid}>
+          {shown.map((m, index) => (
+            <RosterMemberCard
+              // An inactive member's stand-in has no slug, and two of them share
+              // the label as their name, so the index keeps their keys apart.
+              key={m.slug || `${m.name}-${index}`}
+              member={m}
+              communitySlug={slug}
+              isGiftable={
+                canGift && m.slug !== undefined && m.slug !== viewerSlug
+              }
+              onSendGift={setGiftRecipient}
+            />
+          ))}
+        </div>
       </div>
       <p className={detail.showing}>
         {/* Search moves the shown figure; a join, leave or removal moves

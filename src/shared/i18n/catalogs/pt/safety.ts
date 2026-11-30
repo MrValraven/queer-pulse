@@ -1266,6 +1266,7 @@ export const safety: Catalog = {
   "myReports.subject.quizshow_answer": "Sobre uma resposta do Pulse Live",
   "myReports.subject.quizshow_game": "Sobre um jogo do Pulse Live",
   "myReports.subject.community_gift": "Sobre um presente de uma comunidade",
+  "myReports.subject.cinema_title": "Sobre um filme",
   "report.filing.detailsAdded":
     "Já tinhas uma denúncia aberta sobre isto, por isso juntámos os teus novos detalhes a essa denúncia. Quem a está a analisar vai vê-los.",
   "report.filing.alreadyOpen":

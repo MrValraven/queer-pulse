@@ -1,0 +1,139 @@
+/* The member's access request inside the teaser's plum marquee. Type is
+   written against the cream channels (--plum and --cream-rgb do not flip with
+   the theme), the secondary button is the shared ghost-dark. */
+.access {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+}
+
+.checking {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 0;
+  font-family: var(--sans);
+  font-size: var(--text-15);
+  color: rgba(var(--cream-rgb), 0.66);
+}
+
+.requestBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.memberNote {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 460px;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
+  border-radius: var(--radius-card);
+  background: rgba(var(--cream-rgb), 0.045);
+  font-family: var(--sans);
+  font-size: var(--text-15);
+  line-height: 1.5;
+  color: rgba(var(--cream-rgb), 0.86);
+  text-align: left;
+}
+.noteIcon {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  flex: none;
+  color: var(--accent);
+}
+
+.requestButton {
+  min-height: 48px;
+}
+
+/* The shared `.primary` hover rule sets `box-shadow: var(--button-glow)` at a
+   higher specificity than the global `:focus-visible` rule, which drops the
+   cream halo from the two-tone focus ring and leaves only the dark coral
+   outline on plum. Restate the ring here, halo first, keeping the button's own
+   glow behind it. */
+.access .requestButton:focus-visible,
+.access
+  .requestButton:focus-visible:hover:not(:disabled):not(
+    [aria-disabled="true"]
+  ) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream), var(--button-glow);
+}
+
+@media (--xs) {
+  .requestButton {
+    width: 100%;
+  }
+}
+
+.failure {
+  margin: 0;
+  padding-top: 2px;
+  font-family: var(--sans);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--accent);
+  text-align: center;
+}
+
+.onList {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
+  border-radius: var(--radius-card);
+  background: rgba(var(--cream-rgb), 0.045);
+  text-align: left;
+}
+.onListIcon {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+  color: var(--jade-light);
+}
+.onListCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.onListTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-20);
+  line-height: 1.25;
+  color: rgba(var(--cream-rgb), 0.96);
+}
+.onListBody {
+  margin: 0 0 6px;
+  font-family: var(--sans);
+  font-size: var(--text-15);
+  line-height: 1.5;
+  color: rgba(var(--cream-rgb), 0.66);
+}
+
+/* The on-list title takes focus after a request is sent, since the pressed
+   button folded away; the ring shows for keyboard users. */
+.onListTitle:focus {
+  outline: none;
+}
+.onListTitle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+  border-radius: var(--radius-4);
+}

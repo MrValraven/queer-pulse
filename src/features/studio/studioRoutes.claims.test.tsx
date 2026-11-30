@@ -19,6 +19,8 @@ function renderAt(path: string, options: Parameters<typeof studioRoutes>[0]) {
   );
 }
 
+const TRACK_ID = "7c2d90e1-0000-4000-8000-000000000001";
+
 const granted = {
   demoMode: false,
   hasStudioAccess: true,
@@ -27,7 +29,7 @@ const granted = {
 
 describe("studioRoutes, the claim pages", () => {
   it("opens the claim form for a granted member", () => {
-    renderAt("/studio/claims/new?track=t1", granted);
+    renderAt(`/studio/claims/new?track=${TRACK_ID}`, granted);
     expect(screen.getByText("StudioClaimNewPage")).toBeInTheDocument();
   });
 

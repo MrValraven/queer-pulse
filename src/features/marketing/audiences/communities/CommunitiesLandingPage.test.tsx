@@ -37,7 +37,7 @@ describe("CommunitiesLandingPage", () => {
     signOut();
     renderPage();
     const inviteLinks = await screen.findAllByRole("link", {
-      name: "Request an invite",
+      name: "Ask to join",
     });
     expect(inviteLinks).toHaveLength(2);
     for (const link of inviteLinks) {
@@ -67,15 +67,13 @@ describe("CommunitiesLandingPage", () => {
     for (const link of createLinks) {
       expect(link).toHaveAttribute("href", "/create-gathering");
     }
-    expect(
-      screen.queryByRole("link", { name: "Request an invite" }),
-    ).toBeNull();
+    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
   });
 
   it("noindex", async () => {
     signOut();
     renderPage();
-    await screen.findAllByRole("link", { name: "Request an invite" });
+    await screen.findAllByRole("link", { name: "Ask to join" });
     expect(
       document.querySelector(
         'meta[name="robots"][content="noindex, nofollow"]',
@@ -86,7 +84,7 @@ describe("CommunitiesLandingPage", () => {
   it("every showcase is inert and labelled", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Request an invite" });
+    await screen.findAllByRole("link", { name: "Ask to join" });
     const figures = container.querySelectorAll("figure[aria-label]");
     expect(figures.length).toBeGreaterThanOrEqual(4);
     for (const figure of figures) {
@@ -98,21 +96,21 @@ describe("CommunitiesLandingPage", () => {
   it("no duplicate ids", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Request an invite" });
+    await screen.findAllByRole("link", { name: "Ask to join" });
     expect(duplicateIds(container)).toEqual([]);
   });
 
   it("no em or en dashes in rendered text", async () => {
     signOut();
     renderPage();
-    await screen.findAllByRole("link", { name: "Request an invite" });
+    await screen.findAllByRole("link", { name: "Ask to join" });
     expect(document.body.textContent ?? "").not.toMatch(DASHES);
   });
 
   it("the walkthrough is the hero's jump target", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Request an invite" });
+    await screen.findAllByRole("link", { name: "Ask to join" });
     const walkthrough = container.querySelector("#how-it-works");
     const heading = document.getElementById("how-it-works-heading");
     expect(walkthrough).not.toBeNull();
@@ -123,7 +121,7 @@ describe("CommunitiesLandingPage", () => {
   it("guests reach the public code of conduct, and no gated route", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Request an invite" });
+    await screen.findAllByRole("link", { name: "Ask to join" });
     expect(
       screen.getByRole("link", { name: "Read the code of conduct" }),
     ).toHaveAttribute("href", "/about/governance/code-of-conduct");

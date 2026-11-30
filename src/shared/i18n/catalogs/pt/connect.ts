@@ -175,6 +175,8 @@ export const connect: Catalog = {
     "Não foi possível enviar. Verifica a ligação e tenta novamente.",
   "form.rateLimitError":
     "Estás a contactar muitas pessoas agora. Espera um minuto e tenta novamente.",
+  "form.selfRequestError":
+    "Não podes enviar um pedido de conexão ao teu próprio perfil.",
   "form.dailyLimitError":
     "Hoje já contactaste muitas pessoas novas. Podes enviar mais pedidos amanhã.",
   "form.pendingLimitError":

@@ -44,6 +44,7 @@ const template: EventBatchTemplateDTO = {
   costKind: "fixed",
   paymentUrl: null,
   paymentInstructions: "Pay at the door",
+  externalRsvpUrl: null,
   accessibility: { answers: { "step-free-entrance": "yes" }, note: "" },
   visibility: "members",
   community: { slug: "queer-runners", name: "Queer Runners" },
@@ -167,6 +168,38 @@ describe("templateSummaryRows", () => {
     expect(valueOf(rows, "community")).toBe(
       "gatherings:addMonth.template.summary.none",
     );
+  });
+
+  it("shows the RSVP link host in place of the capacity row when the starting event has a link", () => {
+    const rows = templateSummaryRows(
+      {
+        ...template,
+        capacity: null,
+        externalRsvpUrl: "https://www.shotgun.live/events/abc",
+      },
+      none,
+      echoTranslate(),
+    );
+    expect(rows.map((row) => row.id)).not.toContain("capacity");
+    expect(rows.find((row) => row.id === "externalRsvp")).toEqual({
+      id: "externalRsvp",
+      labelKey: "gatherings:create.v2.who.externalRsvpLinkLabel",
+      value: "shotgun.live",
+    });
+    expect(rows.map((row) => row.id).indexOf("externalRsvp")).toBe(
+      templateSummaryRows(template, none, echoTranslate())
+        .map((row) => row.id)
+        .indexOf("capacity"),
+    );
+  });
+
+  it("falls back to the raw link when its host cannot be read", () => {
+    const rows = templateSummaryRows(
+      { ...template, capacity: null, externalRsvpUrl: "not a link" },
+      none,
+      echoTranslate(),
+    );
+    expect(valueOf(rows, "externalRsvp")).toBe("not a link");
   });
 
   it("reads a legacy template with a written cost and no kind as its written price", () => {

@@ -361,6 +361,69 @@ describe("studioLinkPath and studioLinkUrl", () => {
   });
 });
 
+describe("readable links", () => {
+  const SILVER_HOUR_TRACK_ID = "0f8a3c2e-5b1d-4e6f-9a7b-1c2d3e4f5a6b";
+
+  it("builds a readable path from a target with a name", () => {
+    expect(
+      studioLinkPath({
+        kind: "track",
+        id: SILVER_HOUR_TRACK_ID,
+        startAtSeconds: 42,
+        name: "Silver Hour",
+      }),
+    ).toBe("/studio/track/silver-hour-0f8a3c2e?t=42");
+  });
+
+  it("builds a demo id's readable path like the path builders, outside demo runtime", () => {
+    expect(
+      studioLinkPath({
+        kind: "playlist",
+        id: "demo-playlist-dyke-bar-standards",
+        startAtSeconds: null,
+        name: "Dyke bar standards",
+      }),
+    ).toBe("/studio/playlist/dyke-bar-standards-7323c572");
+  });
+
+  it("keeps the query shape for a full id without a name", () => {
+    expect(
+      studioLinkPath({
+        kind: "track",
+        id: SILVER_HOUR_TRACK_ID,
+        startAtSeconds: 42,
+      }),
+    ).toBe(`/studio/track?id=${SILVER_HOUR_TRACK_ID}&t=42`);
+    expect(
+      studioLinkPath({
+        kind: "track",
+        id: SILVER_HOUR_TRACK_ID,
+        startAtSeconds: 42,
+        name: null,
+      }),
+    ).toBe(`/studio/track?id=${SILVER_HOUR_TRACK_ID}&t=42`);
+  });
+
+  it("round-trips a readable playlist link", () => {
+    const target = parseStudioLink("/studio/playlist/late-night-052f33ca");
+    expect(target).toEqual({
+      kind: "playlist",
+      id: "late-night-052f33ca",
+      startAtSeconds: null,
+    });
+    if (!target) return;
+    expect(parseStudioLink(studioLinkPath(target))).toEqual(target);
+  });
+
+  it("trims a closing bracket and full stop after a readable link", () => {
+    expect(
+      findStudioLink(
+        "hear this (https://queerpulse.com/studio/album/dyke-bar-standards-1f9e04ab).",
+      )?.url,
+    ).toBe("https://queerpulse.com/studio/album/dyke-bar-standards-1f9e04ab");
+  });
+});
+
 describe("milestone links", () => {
   it("reads an artist link with a milestone as a milestone", () => {
     expect(

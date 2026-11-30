@@ -13,7 +13,9 @@ export type SavedKind =
   | "listing"
   // Studio v1: ids `studio_release:<id>` and `studio_track:<id>`, opening
   // `/studio/album?id=` and `/studio/track?id=`. Studio v2 adds
-  // `studio_playlist:<id>`, opening `/studio/collection?id=`.
+  // `studio_playlist:<id>`, opening `/studio/collection?id=`. Saves now open
+  // the readable links (`/studio/album/<name>-<code>`, `/studio/track/...`
+  // and `/studio/playlist/...`), and the old links still open.
   | "studio_release"
   | "studio_track"
   | "studio_playlist";

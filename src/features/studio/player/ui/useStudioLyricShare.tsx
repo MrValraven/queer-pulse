@@ -100,7 +100,12 @@ export function useStudioLyricShare({
     const line = lines[lineIndex];
     if (!host || !activeSource || !line?.text) return;
     host.openLyricShare({
-      target: studioLyricTarget(activeSource.trackId, lineIndex, line.ms),
+      target: studioLyricTarget(
+        activeSource.trackId,
+        lineIndex,
+        line.ms,
+        activeSource.title,
+      ),
       title: activeSource.title,
       returnFocusElement: returnFocusElement ?? lineButtonOf(lineIndex),
     });

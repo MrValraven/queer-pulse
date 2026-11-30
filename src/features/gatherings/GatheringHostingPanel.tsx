@@ -4,6 +4,7 @@ import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { ExternalRsvpHostLink } from "./ExternalRsvpReminder";
 import { manageGatheringPath } from "./gatheringPaths";
 import styles from "./GatheringPage.module.css";
 
@@ -28,6 +29,7 @@ export function GatheringHostingPanel({
   capacity,
   goingCount,
   isCountVisible,
+  externalRsvpUrl,
 }: {
   gatheringSlug: string;
   /** The gathering's cap; `null` means no cap, so there are no spots to
@@ -37,6 +39,9 @@ export function GatheringHostingPanel({
   goingCount: number;
   /** False while the attendee count is withheld; the count line then goes. */
   isCountVisible: boolean;
+  /** Set when guests RSVP on another site: the panel then says so under the
+   *  count, which covers people who also marked themselves going here. */
+  externalRsvpUrl?: string | null;
 }) {
   const { t } = useTranslation();
   const fmt = useFormat();
@@ -74,6 +79,14 @@ export function GatheringHostingPanel({
                   />
                 ),
               }}
+            />
+          </p>
+        )}
+        {externalRsvpUrl && (
+          <p className={styles.rsvpConfirmNote}>
+            <Translation
+              i18nKey="gatherings:rsvpControl.hostingExternalNote"
+              slots={{ host: <ExternalRsvpHostLink url={externalRsvpUrl} /> }}
             />
           </p>
         )}

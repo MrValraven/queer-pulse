@@ -560,6 +560,19 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         icon: FiRadio,
       },
       {
+        // The Cinema console (/admin/cinema): films, collections, programme,
+        // open calls, submissions and the Waiting queue. The Maintainer guard
+        // (`@Roles(Moderator, Admin)` plus `@StaffRoles('editorial')`) admits
+        // moderators and admins with the `editorial` grant, so the item
+        // carries no `isAdminOnly` and moderators keep it through
+        // `MODERATOR_ADMITTED_CAPABILITY_PATHS`. No badge: the `AdminNavBadge`
+        // union is closed, and the console's tab counts carry the numbers.
+        labelKey: "shared:adminNav.items.cinema",
+        to: routes.adminCinema,
+        capabilities: ["editorial"],
+        icon: FiFilm,
+      },
+      {
         // Pulse Live quiz templates (/admin/quizshow/templates).
         // `AdminQuizshowTemplatesController` is `@Roles(Moderator, Admin)`
         // plus `@Feature('quizshow')`, so the item carries no `capabilities`
@@ -815,6 +828,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
  *     `HousingModerationGuard` (Moderator, Admin or `housing_moderator`).
  *   studio discovery: `@Roles(Moderator, Admin)` + `music_manager_producer` on curation, scenes and spotlight; the path is in `MOD_ACCESSIBLE_ADMIN_PATTERNS`.
  *   cultural production: @Roles(Moderator, Admin) + cultural_producer or music_manager_producer; the path is in MOD_ACCESSIBLE_ADMIN_PATTERNS.
+ *   cinema console: the Maintainer guard, `@Roles(Moderator, Admin)` + `@StaffRoles('editorial')`; the path is in MOD_ACCESSIBLE_ADMIN_PATTERNS.
  *
  * Held out for now. Each backend admits moderators, but authGate bounces a
  * moderator without the grant. Widening authGate is the user's decision:
@@ -835,6 +849,7 @@ const MODERATOR_ADMITTED_CAPABILITY_PATHS: ReadonlySet<string> = new Set([
   routes.adminHousingGroupListings,
   routes.adminHousingListings,
   routes.adminStudio,
+  routes.adminCinema,
   CULTURAL_PRODUCTION_NAV_TO,
 ]);
 

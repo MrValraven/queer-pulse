@@ -51,6 +51,24 @@ describe("studioLoadStateOf", () => {
     expect(state).toMatchObject({ isNotFound: true, isError: false });
   });
 
+  it("reports an ambiguous link apart from not found", () => {
+    const state = studioLoadStateOf(
+      {
+        ...base,
+        errorUpdateCount: 1,
+        error: new ApiError(404, "Not found", {
+          code: "studio_link_ambiguous",
+        }),
+      },
+      false,
+    );
+    expect(state).toMatchObject({
+      isLinkAmbiguous: true,
+      isNotFound: false,
+      isError: false,
+    });
+  });
+
   it("retries through refetch", () => {
     const refetch = vi.fn(() => Promise.resolve());
     studioLoadStateOf({ ...base, refetch }, false).retry();

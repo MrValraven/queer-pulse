@@ -1,13 +1,10 @@
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
-
 export type TabId = "adoption" | "ivf" | "coparenting" | "donors" | "legal";
 
 export const LEGAL = routes.legal;
 export const TRANS_HUB = routes.transHub;
 export const FORUM = routes.forum;
 export const MENTORSHIP = routes.mentorship;
-export const INVITE = requestInvitePath("family");
 
 export interface InfoCard {
   eyebrowKey: string;

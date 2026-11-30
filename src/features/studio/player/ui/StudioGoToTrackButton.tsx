@@ -1,14 +1,28 @@
 import { AnimatePresence, m } from "motion/react";
 import { FiArrowUpRight } from "react-icons/fi";
-import { useLocation } from "react-router-dom";
+import { useLocation, type Location } from "react-router-dom";
+import { routes } from "../../../../app/routeMap";
 import {
   Button,
   Tooltip,
   useChipMotion,
 } from "../../../../shared/components/ui";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
+import { isStudioLinkParamOf } from "../../studioLinkParam";
 import type { StudioQueueItem } from "../studioPlayerContext";
 import styles from "../../StudioPlayer.module.css";
+
+const READABLE_TRACK_PREFIX = `${routes.studioTrack}/`;
+
+/** The track the current page shows, by its readable param or its old
+ *  `?id=`; null off the track page. */
+function trackParamOf(location: Location): string | null {
+  if (location.pathname === routes.studioTrack)
+    return new URLSearchParams(location.search).get("id");
+  if (!location.pathname.startsWith(READABLE_TRACK_PREFIX)) return null;
+  // Readable params are `a-z0-9-` only, so the segment needs no decoding.
+  return location.pathname.slice(READABLE_TRACK_PREFIX.length);
+}
 
 /** The bar's way back to the playing track's page, for a member browsing
  *  elsewhere. A real link, so a middle or modified press opens a new tab.
@@ -18,8 +32,11 @@ export function StudioGoToTrackButton({ item }: { item: StudioQueueItem }) {
   const location = useLocation();
   const { transition } = useChipMotion();
   const isShown = !item.previewToken;
+  // By id, so a queue restored with an old `?id=` link still knows the
+  // track's readable page.
+  const trackParam = trackParamOf(location);
   const isOnTrackPage =
-    `${location.pathname}${location.search}` === item.trackHref;
+    trackParam !== null && isStudioLinkParamOf(trackParam, item.trackId);
   return (
     <AnimatePresence initial={false}>
       {isShown && (

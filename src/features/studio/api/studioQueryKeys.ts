@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { studioErrorCodeOf } from "./studio.api";
+import type { StudioLinkItemKind } from "../studioLinkParam";
 import type { StudioListeningRange } from "./studioListening.types";
 import type {
   StudioFormat,
@@ -31,6 +32,10 @@ export const studioKeys = {
     ["studio", "releaseTrackSources", demoMode, releaseId, trackIds] as const,
   track: (demoMode: boolean, trackId: string) =>
     ["studio", "track", demoMode, trackId] as const,
+  /** Which id a readable link param (`<name>-<code>`) names, asked once per
+   *  pasted param. The answer never changes, so it never goes stale. */
+  link: (demoMode: boolean, kind: StudioLinkItemKind, linkParam: string) =>
+    ["studio", "link", demoMode, kind, linkParam] as const,
   /** A track's stream analysis (peaks, loudness, peak) as the player last
    *  read it. Holds no URL. */
   streamAnalysis: (demoMode: boolean, trackId: string) =>

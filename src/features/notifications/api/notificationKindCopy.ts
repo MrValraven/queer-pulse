@@ -2,6 +2,10 @@ import type { Formatters } from "../../../shared/i18n/format";
 import type { TFunction, TranslateOptions } from "../../../shared/i18n/types";
 import { OPEN_CALLS_TOPIC_TAG } from "../../forum/funding/funding.data";
 import { formatLisbonDeadline } from "../../forum/funding/fundingDates";
+import {
+  CINEMA_CREDIT_ROLES,
+  type CinemaCreditRole,
+} from "../../cinema/api/cinema.types";
 import { STUDIO_CREDIT_ROLES } from "../../studio/api/studio.types";
 import { STUDIO_PURCHASE_DECLINE_REASONS } from "../../studio/api/studioPurchases.types";
 import type { NotifType } from "../notifications.types";
@@ -143,6 +147,13 @@ export type LifecycleNotificationKind =
   | "studio_access_granted"
   | "studio_landing_preview_requested"
   | "studio_landing_preview_live"
+  // Cinema. Our team opened Cinema for the member (empty payload), answered a
+  // submission (names the film and the decision), or a persona the member
+  // runs was credited on a film (names the persona, the role and the film).
+  // None bundles and none carries an actor.
+  | "cinema_access_granted"
+  | "cinema_submission_decided"
+  | "cinema_credited"
   // Meet the team: the payload names a persona and a listing only.
   | "listing_team_invite"
   | "listing_team_request"
@@ -258,6 +269,12 @@ export const LIFECYCLE_KIND_CATEGORY: Record<
   studio_access_granted: "platform",
   studio_landing_preview_requested: "community",
   studio_landing_preview_live: "community",
+  // Cinema: our team's word on the member's access and on a submission, the
+  // platform tab; a credit on a persona the member runs, the same tab as
+  // `studio_credit_requested`.
+  cinema_access_granted: "platform",
+  cinema_submission_decided: "platform",
+  cinema_credited: "community",
   // Meet the team: the payload names a persona and a listing only.
   listing_team_invite: "community",
   listing_team_request: "community",
@@ -290,6 +307,11 @@ const OUTCOME_FIELDS: Partial<
   forum_thread_reviewed: {
     field: "decision",
     values: ["approved", "rejected"],
+  },
+  // Cinema: our team's answer on a submission.
+  cinema_submission_decided: {
+    field: "decision",
+    values: ["accepted", "declined"],
   },
   // `hidden` (PRD-463) is the post-publication takedown on
   // /admin/housing-groups; un-hiding sends `live` again.
@@ -504,6 +526,11 @@ const TOKEN_FIELDS: Partial<Record<LifecycleNotificationKind, string[]>> = {
   // phrase. `studio_access_granted` has an empty payload and no tokens.
   studio_landing_preview_requested: ["personaName", "trackTitle"],
   studio_landing_preview_live: ["mainPersonaName", "trackTitle"],
+  // Cinema: a row missing a name reads the kind's fallback phrase.
+  // `cinema_access_granted` has an empty payload and no tokens, and the
+  // `role` of `cinema_credited` resolves in `applyLifecycleTokens`.
+  cinema_submission_decided: ["filmTitle"],
+  cinema_credited: ["personaName", "filmTitle"],
   // Meet the team: the payload names a persona and a listing only.
   listing_team_invite: ["listingName", "personaName"],
   listing_team_request: ["listingName", "personaName"],
@@ -523,6 +550,21 @@ const STUDIO_CREDIT_ROLE_CATALOG_KEY: Record<string, string> = {
   mastering: "mastering",
   remix: "remix",
   "cover-art": "coverArt",
+  other: "other",
+};
+
+/** Cinema credit role slug to its `notifications:cinemaCreditRole.*` key. A
+ *  total record, so a role added to the contract fails to compile until it is
+ *  named here. */
+const CINEMA_CREDIT_ROLE_CATALOG_KEY: Record<CinemaCreditRole, string> = {
+  director: "director",
+  co_director: "coDirector",
+  writer: "writer",
+  producer: "producer",
+  cinematographer: "cinematographer",
+  editor: "editor",
+  composer: "composer",
+  cast: "cast",
   other: "other",
 };
 
@@ -593,6 +635,18 @@ export function applyLifecycleTokens(
             `notifications:studioCreditRole.${STUDIO_CREDIT_ROLE_CATALOG_KEY[role]}`,
           )
         : t(`notifications:type.${type}.roleFallback`);
+  }
+  if (type === "cinema_credited") {
+    // The role arrives as a contract slug (`co_director`) and reads in the
+    // member's language through the notifications catalog; a slug this client
+    // cannot name reads as the neutral `other` role.
+    const role = payloadString(payload, "role");
+    tokens.role =
+      role && (CINEMA_CREDIT_ROLES as readonly string[]).includes(role)
+        ? t(
+            `notifications:cinemaCreditRole.${CINEMA_CREDIT_ROLE_CATALOG_KEY[role as CinemaCreditRole]}`,
+          )
+        : t("notifications:cinemaCreditRole.other");
   }
   if (type === "studio_purchase_declined") {
     // The decline reason arrives as a code and reads in the buyer's language

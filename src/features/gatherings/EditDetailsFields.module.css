@@ -37,6 +37,12 @@
 .fieldGrid.fieldGrid > * > :last-child {
   margin-bottom: 0;
 }
+/* A grid cell that wraps its field one level down (a Collapse around the
+   capacity stepper, the RSVP link field's own wrapper): the field's stacked
+   form margin sits inside the cell, so it goes too. */
+.fieldGrid.fieldGrid > .flushFirstChild > :first-child {
+  margin-top: 0;
+}
 
 .fullRow {
   grid-column: 1 / -1;

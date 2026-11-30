@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { FiMusic } from "react-icons/fi";
+import { FiLink, FiMusic } from "react-icons/fi";
 import { EmptyState, LoadErrorState } from "../../shared/components/ui";
 import { routes } from "../../app/routeMap";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -84,6 +84,25 @@ export function StudioNotFound() {
       title={t("studio:states.notFoundTitle")}
       description={t("studio:states.notFoundBody")}
       action={{ label: t("studio:states.backHomeCta"), to: routes.studio }}
+      headingLevel={2}
+    />
+  );
+}
+
+/** A readable link whose name and code fit more than one item the member
+ *  can see. The page asks for the full link and offers Studio home. */
+export function StudioLinkAmbiguous() {
+  const { t } = useTranslation();
+  return (
+    <EmptyState
+      icon={<FiLink />}
+      title={t("studio:states.linkAmbiguousTitle")}
+      description={t("studio:states.linkAmbiguousBody")}
+      action={{ label: t("studio:states.backHomeCta"), to: routes.studio }}
+      secondaryAction={{
+        label: t("studio:library.empty.searchCta"),
+        to: routes.studioSearch,
+      }}
       headingLevel={2}
     />
   );

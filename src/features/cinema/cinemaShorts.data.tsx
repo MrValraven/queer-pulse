@@ -1,4 +1,7 @@
 import type { ImageSlotTint } from "../../shared/components/ui/ImageSlot";
+import { routes } from "../../app/routeMap";
+import type { TFunction } from "../../shared/i18n/types";
+import type { ContinueView, MakerView } from "./CinemaShortsShelves";
 
 /** A member-made film in the "Made Here" community catalogue. */
 export interface ShortFilm {
@@ -589,6 +592,28 @@ export const continueWatching: { id: string; pct: number }[] = [
   { id: "last-tasca", pct: 68 },
 ];
 
+/** The demo continue-watching rail, as the view the shelf takes. */
+export function buildDemoContinueViews(t: TFunction): ContinueView[] {
+  return continueWatching.flatMap((entry) => {
+    const film = getShort(entry.id);
+    if (!film) return [];
+    const minutesLeft = Math.round(film.runtime * (1 - entry.pct / 100));
+    return [
+      {
+        key: film.id,
+        to: routes.cinemaWatch,
+        tint: film.tint,
+        title: { pre: film.titlePre, em: film.titleEm, post: film.titlePost },
+        percent: entry.pct,
+        leftLabel: t("cinema:shorts.shelf.continueWatching.minutesLeft", {
+          minutes: minutesLeft,
+          maker: film.makerShort,
+        }),
+      },
+    ];
+  });
+}
+
 export const programmes = [
   {
     id: "first-loves",
@@ -653,6 +678,17 @@ export const makers = [
     stat: "grant-funded first film",
   },
 ];
+
+/** The demo makers row, as the views the shelf takes. */
+export const DEMO_MAKER_VIEWS: MakerView[] = makers.map((maker) => ({
+  key: maker.name,
+  to: `${routes.cinemaFilmmaker}/${maker.name.toLowerCase().replace(/\s+/g, "-")}`,
+  initials: maker.initials,
+  tint: maker.tint,
+  name: maker.name,
+  role: maker.role,
+  stat: maker.stat,
+}));
 
 export interface WatchParty {
   d: string;

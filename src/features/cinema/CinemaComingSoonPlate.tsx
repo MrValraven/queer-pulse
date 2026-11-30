@@ -58,9 +58,6 @@ export function CinemaComingSoonPlate({
             <span className={styles.badge}>
               {t("cinema:comingSoon.preview.plate.open.captions")}
             </span>
-            <span className={styles.badge}>
-              {t("cinema:comingSoon.preview.plate.open.audioDescription")}
-            </span>
           </span>
           <span className={styles.subtitle}>
             {t("cinema:comingSoon.preview.plate.open.subtitle")}

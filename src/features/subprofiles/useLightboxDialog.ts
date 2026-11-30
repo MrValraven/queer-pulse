@@ -59,6 +59,16 @@ export function useLightboxDialog(
         onCloseRef.current();
         return;
       }
+      const isArrowKey =
+        event.key === "ArrowLeft" || event.key === "ArrowRight";
+      if (
+        isArrowKey &&
+        (event.altKey || event.shiftKey || event.metaKey || event.ctrlKey)
+      ) {
+        // Modified arrows belong to the browser and assistive tech (history,
+        // text selection), so they leave the dialog where it is.
+        return;
+      }
       if (event.key === "ArrowLeft") {
         onMoveRef.current(-1);
         return;

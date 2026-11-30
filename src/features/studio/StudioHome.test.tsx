@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../test/TestProviders";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { StudioRoom } from "./StudioRoom";
+import { studioReleasePath } from "./studioPaths";
 
 const pageControl = vi.hoisted(() => ({
   shouldFailAfterFirstPage: false,
@@ -102,7 +103,7 @@ describe("Studio home (demo fixture)", () => {
       .map((link) => link.getAttribute("href"));
     expect(new Set(hrefsBefore).size).toBe(hrefsBefore.length);
     expect(
-      hrefsBefore.every((href) => href?.startsWith("/studio/album?id=")),
+      hrefsBefore.every((href) => href?.startsWith("/studio/album/")),
     ).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: /show more/i }));
     await waitFor(() =>
@@ -224,7 +225,10 @@ describe("Studio home (demo fixture)", () => {
     ).toBeInTheDocument();
     expect(
       within(picks).getByRole("link", { name: "Bicha, with love" }),
-    ).toHaveAttribute("href", "/studio/album?id=demo-release-home-2");
+    ).toHaveAttribute(
+      "href",
+      studioReleasePath("demo-release-home-2", "Bicha, with love"),
+    );
     expect(
       await screen.findByRole("region", { name: "New this week" }),
     ).toBeInTheDocument();

@@ -21,18 +21,21 @@ vi.mock("../api/useStudioAccess", () => ({
   }),
 }));
 vi.mock("../api/studioTrackQuery", () => ({
+  fetchStudioTrackView: reads.track,
   studioTrackQueryOptions: (demoMode: boolean, id: string) => ({
     queryKey: ["studio", "track", demoMode, id],
     queryFn: reads.track,
   }),
 }));
 vi.mock("../api/useStudioRelease", () => ({
+  fetchStudioReleaseView: reads.release,
   studioReleaseQueryOptions: (demoMode: boolean, id: string) => ({
     queryKey: ["studio", "release", demoMode, id],
     queryFn: reads.release,
   }),
 }));
 vi.mock("../api/useStudioPlaylist", () => ({
+  fetchStudioPlaylistView: reads.playlist,
   studioPlaylistQueryOptions: (demoMode: boolean, id: string) => ({
     queryKey: ["studio", "playlist", demoMode, id],
     queryFn: reads.playlist,
@@ -64,7 +67,7 @@ describe("useStudioShareRules", () => {
       () =>
         useStudioShareRules({
           kind: "release",
-          id: "r1",
+          id: "3b7e9d21-5c4a-4f6e-9b8d-1a2c3e4f5a6b",
           startAtSeconds: null,
         }),
       { wrapper },

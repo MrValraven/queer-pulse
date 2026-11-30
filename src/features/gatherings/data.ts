@@ -297,6 +297,10 @@ export interface GatheringDetail {
   /** The host's own words on how to pay ("MB WAY to 912 345 678 with your
    *  name"), or null for none. Plain text, line breaks kept. */
   paymentInstructions?: string | null;
+  /** An `https:` page on another site where guests RSVP (Shotgun,
+   *  Eventbrite), or null for none. While it is set the event has no
+   *  capacity. DISPLAY ONLY: QueerPulse never learns who RSVP'd there. */
+  externalRsvpUrl?: string | null;
   /** When RSVPs close relative to the start, or null when they stay open. */
   rsvpCutoff?: RsvpCutoff | null;
   /** The instant RSVPs close, computed server-side from `rsvpCutoff`, or null
@@ -735,6 +739,10 @@ export const gatheringDetails: Record<string, GatheringDetail> = {
     hostSlug: "",
     spots: { key: "gatherings:spots.openToAll" },
     ctaKey: "gatherings:cta.rsvp",
+    // RSVPs on another site, so demo mode shows the external RSVP buttons.
+    // Open to all with no capacity, the shape such an event takes here.
+    externalRsvpUrl:
+      "https://shotgun.live/events/queer-and-of-colour-monthly-event",
     body: "A monthly event centring QTIBIPOC experiences: food, music, and conversation in a space made by and for queer and trans people of colour. Allies who are invited by a member are welcome. Come as you are; this is a place to exhale.",
     coverImageUrl:
       "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop",

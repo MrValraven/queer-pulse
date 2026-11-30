@@ -6,6 +6,7 @@ import {
   apiDelete,
 } from "../../../shared/api/client";
 import { validateProfile } from "../../../shared/api/validation";
+import type { PhotoFraming } from "../../../shared/contracts/contracts";
 import type { VouchRelationship } from "../vouchMember.data";
 import type { DirectoryFacetCounts } from "../memberDirectoryFilter.data";
 import type { CommunityType } from "../../homepage/data/types";
@@ -36,6 +37,9 @@ export interface MemberCardDTO {
   pronunciation?: string;
   tagline?: string;
   avatarUrl?: string | null;
+  /** Saved focal point and zoom for the tall portrait of `avatarUrl`. Present
+   *  only beside a photo the viewer may see, so a hidden photo carries none. */
+  photoFraming?: PhotoFraming | null;
   tags?: string[];
   vouchCount: number;
   /** The member's profile tier. Owner-only on a list card (backend

@@ -14,6 +14,7 @@ import {
   COLLECTION_FILTER_LABEL_KEYS,
   collectionFilters,
   collections,
+  collectionsHeader,
 } from "./cinemaCollections.data";
 import {
   CollectionCard,
@@ -49,7 +50,7 @@ function DemoCinemaCollectionsPage() {
 
   return (
     <CinemaShell>
-      <CollectionsHeader />
+      <CollectionsHeader content={collectionsHeader} />
 
       <section className={styles.body}>
         <div className="wrap">

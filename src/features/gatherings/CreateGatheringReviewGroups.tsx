@@ -12,6 +12,7 @@ import {
   reviewContentNotesText,
   reviewCostText,
   reviewCustomQuestionText,
+  reviewExternalRsvpHostText,
   reviewGuestCommunitiesText,
   reviewLanguageText,
   reviewPaymentText,
@@ -38,7 +39,7 @@ export interface ReviewGroupProps {
 }
 
 /**
- * Chapter 3 read back: spots, language, cost and, for a paid event, how
+ * Chapter 3 read back: spots (or where guests RSVP instead), language, cost and, for a paid event, how
  * guests pay, who can see it, the waitlist, when RSVPs close, the community
  * (only for a host who runs or moderates one, as the chapter itself shows the
  * field), the guest communities with when their invites go out, and the
@@ -64,10 +65,19 @@ export function WhoReviewGroup({ form, onEditChapter }: ReviewGroupProps) {
       onEditChapter={onEditChapter}
     >
       <ReviewRows>
-        <ReviewRow
-          label={t("gatherings:create.v2.review.row.spots")}
-          value={reviewSpotsText(form, t)}
-        />
+        {/* Guests RSVP on another site: the event has no spots here, so the
+            link's row stands where the spots would. */}
+        {form.isExternalRsvp ? (
+          <ReviewRow
+            label={t("gatherings:create.v2.who.externalRsvpLinkLabel")}
+            value={reviewExternalRsvpHostText(form)}
+          />
+        ) : (
+          <ReviewRow
+            label={t("gatherings:create.v2.review.row.spots")}
+            value={reviewSpotsText(form, t)}
+          />
+        )}
         <ReviewRow
           label={t("gatherings:create.v2.review.row.language")}
           value={reviewLanguageText(form, t)}
@@ -87,14 +97,16 @@ export function WhoReviewGroup({ form, onEditChapter }: ReviewGroupProps) {
           label={t("gatherings:create.v2.review.row.visibility")}
           value={reviewVisibilityText(form, t)}
         />
-        <ReviewRow
-          label={t("gatherings:create.v2.who.waitlistTitle")}
-          value={t(
-            form.allowWaitlist
-              ? "gatherings:create.v2.review.value.on"
-              : "gatherings:create.v2.review.value.off",
-          )}
-        />
+        {!form.isExternalRsvp && (
+          <ReviewRow
+            label={t("gatherings:create.v2.who.waitlistTitle")}
+            value={t(
+              form.allowWaitlist
+                ? "gatherings:create.v2.review.value.on"
+                : "gatherings:create.v2.review.value.off",
+            )}
+          />
+        )}
         <ReviewRow
           label={t("gatherings:create.v2.who.rsvpCutoffLabel")}
           value={reviewRsvpCutoffText(form, t)}

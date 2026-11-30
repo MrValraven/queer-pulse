@@ -6,6 +6,7 @@ import {
   ExpandableText,
   type AvatarTint,
 } from "../../shared/components/ui";
+import type { PhotoFraming } from "../../shared/contracts/contracts";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { memberPath } from "../forum/forumAuthor.helpers";
@@ -176,6 +177,9 @@ interface MemberPhotoProps {
   initials: string;
   tint: AvatarTint;
   src?: string;
+  /** The member's saved focal point and zoom. Only the tall portrait uses it;
+   *  the round avatar ignores it. */
+  framing?: PhotoFraming | null;
 }
 
 /** The desktop layout's full-height photo column, flush with the card's
@@ -187,6 +191,7 @@ export function MemberPortraitColumn({
   initials,
   tint,
   src,
+  framing,
 }: MemberPhotoProps) {
   return (
     <ProfileLink
@@ -200,6 +205,7 @@ export function MemberPortraitColumn({
         initials={initials}
         tint={tint}
         src={src}
+        framing={framing}
         alt=""
       />
     </ProfileLink>

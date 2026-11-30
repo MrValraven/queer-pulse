@@ -12,7 +12,7 @@ import { useEvents } from "../gatherings/api/useEvents";
 import { eventZoneFormat } from "../gatherings/eventTimezone";
 import type { CalendarEvent } from "../gatherings/data";
 import { pickNextGatherings } from "./pickNextGatherings";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 import { MarketingSection } from "./MarketingSection";
 import styles from "./ArrivingPage.module.css";
 
@@ -143,10 +143,7 @@ function GatheringsLocked() {
   return (
     <div className={styles.fgNotice}>
       <p>{t("marketing:arriving.firstStep.locked")}</p>
-      <Button to={requestInvitePath("arriving")} variant="ghost-dark">
-        {t("marketing:arriving.firstStep.lockedCta")}{" "}
-        <FiArrowRight aria-hidden />
-      </Button>
+      <JoinCta source="arriving" variant="ghost-dark" hasArrow />
     </div>
   );
 }

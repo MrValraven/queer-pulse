@@ -154,7 +154,6 @@ export const resources: Catalog = {
   "legal.outro.title": "Tens <em>direitos.</em>",
   "legal.outro.sub":
     "O conhecimento é a primeira linha de defesa. Partilha estes recursos com quem precisar deles.",
-  "legal.outro.requestInviteCta": "Pedir um convite",
   "legal.outro.memberSub":
     "Conhece os teus direitos no trabalho e vê o que a comunidade diz sobre os sítios onde trabalha.",
   "legal.outro.memberCta": "Ler avaliações de empresas",
@@ -396,7 +395,6 @@ export const resources: Catalog = {
   "queer101.outro.title": "Há lugar para ti <em>aqui.</em>",
   "queer101.outro.sub":
     "Onde quer que estejas no processo. Por mais tempo que demore. Esta comunidade não vai a lado nenhum.",
-  "queer101.outro.joinCta": "Junta-te à QueerPulse",
   "queer101.outro.exploreCta": "Explorar comunidades",
   "queer101.outro.memberSub":
     "Continua a aprender ao teu ritmo. Nas comunidades, as pessoas conversam sobre tudo isto em conjunto.",
@@ -633,8 +631,7 @@ export const resources: Catalog = {
 
   "wellbeing.outro.title": "Pertences <em>aqui.</em>",
   "wellbeing.outro.sub":
-    "Se ainda não fazes parte da comunidade, pede um convite. Se já fazes, tudo o que está acima está na área reservada, sem precisares de outro início de sessão.",
-  "wellbeing.outro.cta": "Pedir um convite",
+    "Se ainda não fazes parte da comunidade, pede para entrar. Se já fazes, tudo o que está acima está na área reservada, sem precisares de outro início de sessão.",
   "wellbeing.outro.memberSub":
     "Há profissionais com tarifas em escala variável. Encontra quem caiba no teu orçamento.",
   "wellbeing.outro.memberCta": "Encontrar cuidados acessíveis",
@@ -755,7 +752,6 @@ export const resources: Catalog = {
   "transHub.outro.title": "Vemos-te <em>aqui.</em>",
   "transHub.outro.sub":
     "Cada pessoa na QueerPulse entrou com o voto de confiança de alguém da comunidade. Se alguém em quem confias já cá está, pede-lhe que te dê um voto de confiança.",
-  "transHub.outro.cta": "Pedir um convite",
   "transHub.outro.memberSub":
     "Falar com quem já passou pelo mesmo ajuda. Vê como funciona o apoio entre pares e como o pedir.",
   "transHub.outro.memberCta": "Encontrar apoio entre pares",
@@ -1561,7 +1557,6 @@ export const resources: Catalog = {
   "microGrants.outro.title": "A comunidade <em>autofinancia-se.</em>",
   "microGrants.outro.sub":
     "Cada projeto daqui só foi possível porque pessoas da comunidade contribuíram com o que podiam. O fundo cresce com a rede.",
-  "microGrants.outro.joinCta": "Juntar-te à rede",
   "microGrants.outro.memberSub":
     "Também nos apoiamos trocando competências. Vê o que as pessoas estão a oferecer.",
   "microGrants.outro.memberCta": "Ver trocas de competências",

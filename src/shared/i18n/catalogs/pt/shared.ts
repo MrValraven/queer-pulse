@@ -143,6 +143,8 @@ export const shared: Catalog = {
   "feedback.roomLoader.ariaLabel": "A preparar o teu feed",
   "feedback.roomLoader.title": "A encontrar a tua <em>gente</em>",
   "feedback.roomLoader.caption": "A dizer olá a toda a gente…",
+  "feedback.roomLoader.credit":
+    "Ilustrações: Micah, de Micah Lanier, CC BY 4.0",
   "feedback.roomLoader.ready": "O teu feed está pronto",
   "feedback.roomLoader.steps.signingIn": "A iniciar sessão",
   "feedback.roomLoader.steps.catchingUp": "A ver os eventos novos",
@@ -734,6 +736,9 @@ export const shared: Catalog = {
   "mediaRef.card-crest": "Cartão de sócio",
   "mediaRef.card-background": "Cartão de sócio",
   "mediaRef.cinema-cover": "Título de cinema",
+  "mediaRef.cinema-collection-cover": "Coleção do Cinema",
+  "mediaRef.cinema-submission-poster": "Cartaz de uma submissão ao Cinema",
+  "mediaRef.cinema-caption": "Ficheiro de legendas do Cinema",
   "mediaRef.studio-cover": "Capa de lançamento do Studio",
   "mediaRef.persona-post": "Novidade de persona",
   "mediaRef.quizshow-question": "Pergunta do jogo ao vivo",
@@ -972,4 +977,6 @@ export const shared: Catalog = {
   "storyShare.downloaded": "Imagem para story descarregada",
   "storyShare.shareFailed":
     "Não deu para partilhar. Podes descarregar a imagem na mesma.",
+  // Cinema v1: console
+  "adminNav.items.cinema": "Cinema",
 };

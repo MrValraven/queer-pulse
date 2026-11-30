@@ -1,19 +1,54 @@
 import { render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { Route, Routes } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { routes } from "../../app/routeMap";
 import { TestProviders } from "../../test/TestProviders";
+import type { StudioLoadState } from "./api/studioLoadState";
 import { resetDemoCreditLedger } from "./api/studioDemoCreditLedger";
 import { resetDemoPurchases } from "./api/studioDemoPurchaseStore";
+import { STUDIO_TRACK_ROUTE } from "./studioPaths";
 import { StudioTrackPage } from "./StudioTrackPage";
+
+// Set by a test to stand in for the hook's load state; null keeps the real
+// hook's answer.
+const trackOverride = vi.hoisted(() => ({
+  loadState: null as StudioLoadState | null,
+}));
+vi.mock("./api/useStudioTrack", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./api/useStudioTrack")>();
+  return {
+    useStudioTrack: (trackIdOrLinkParam: string | null) => {
+      const actualResult = actual.useStudioTrack(trackIdOrLinkParam);
+      return trackOverride.loadState === null
+        ? actualResult
+        : { track: null, loadState: trackOverride.loadState };
+    },
+  };
+});
 
 const TRACK_URL = "/studio/track?id=demo-track-cidade-dos-santos-06";
 
-beforeEach(() => resetDemoCreditLedger());
+beforeEach(() => {
+  resetDemoCreditLedger();
+  trackOverride.loadState = null;
+});
+
+// The page replaces an old `?id=` link with its readable link, so it mounts
+// on both routes, as it does in the app.
+function StudioTrackRoutes() {
+  return (
+    <Routes>
+      <Route path={routes.studioTrack} element={<StudioTrackPage />} />
+      <Route path={STUDIO_TRACK_ROUTE} element={<StudioTrackPage />} />
+    </Routes>
+  );
+}
 
 describe("StudioTrackPage (demo fixture)", () => {
   it("shows credits and lyrics from data, with no fake language switch", async () => {
     render(
       <TestProviders initialEntries={[TRACK_URL]}>
-        <StudioTrackPage />
+        <StudioTrackRoutes />
       </TestProviders>,
     );
     expect(
@@ -32,7 +67,7 @@ describe("StudioTrackPage (demo fixture)", () => {
   it("names the artist in the More from heading", async () => {
     render(
       <TestProviders initialEntries={[TRACK_URL]}>
-        <StudioTrackPage />
+        <StudioTrackRoutes />
       </TestProviders>,
     );
     expect(
@@ -46,7 +81,7 @@ describe("StudioTrackPage (demo fixture)", () => {
   it("links the crumbs to the artist and the release", async () => {
     render(
       <TestProviders initialEntries={[TRACK_URL]}>
-        <StudioTrackPage />
+        <StudioTrackRoutes />
       </TestProviders>,
     );
     const crumbs = await screen.findByRole("navigation", {
@@ -57,10 +92,7 @@ describe("StudioTrackPage (demo fixture)", () => {
     ).toHaveAttribute("href", "/studio/artist?id=demo-persona-mariana-sol");
     expect(
       within(crumbs).getByRole("link", { name: "Cidade dos santos" }),
-    ).toHaveAttribute(
-      "href",
-      "/studio/album?id=demo-release-cidade-dos-santos",
-    );
+    ).toHaveAttribute("href", "/studio/album/cidade-dos-santos-cda5f879");
   });
 });
 
@@ -70,7 +102,7 @@ describe("StudioTrackPage: a track on a withdrawn release", () => {
       <TestProviders
         initialEntries={["/studio/track?id=demo-track-withdrawn-01"]}
       >
-        <StudioTrackPage />
+        <StudioTrackRoutes />
       </TestProviders>,
     );
     expect(
@@ -86,7 +118,7 @@ describe("StudioTrackPage: the Like heart", () => {
   it("offers Like on a track of a live release", async () => {
     render(
       <TestProviders initialEntries={[TRACK_URL]}>
-        <StudioTrackPage />
+        <StudioTrackRoutes />
       </TestProviders>,
     );
     expect(
@@ -99,7 +131,7 @@ describe("StudioTrackPage: the Like heart", () => {
       <TestProviders
         initialEntries={["/studio/track?id=demo-track-taken-down-bairro-01"]}
       >
-        <StudioTrackPage />
+        <StudioTrackRoutes />
       </TestProviders>,
     );
     expect(
@@ -117,7 +149,7 @@ describe("StudioTrackPage: the buy card (demo)", () => {
   function renderTrack(trackId: string) {
     render(
       <TestProviders initialEntries={[`/studio/track?id=${trackId}`]}>
-        <StudioTrackPage />
+        <StudioTrackRoutes />
       </TestProviders>,
     );
   }
@@ -158,5 +190,33 @@ describe("StudioTrackPage: the buy card (demo)", () => {
     renderTrack("demo-track-cidade-dos-santos-06");
     expect(await screen.findByText("Curator's note")).toBeInTheDocument();
     expect(screen.queryByText("Where €1 goes when you play this")).toBeNull();
+  });
+});
+
+describe("StudioTrackPage: a link that matches more than one track", () => {
+  it("shows the ambiguous link state", async () => {
+    trackOverride.loadState = {
+      isLoading: false,
+      isError: false,
+      isRetrying: false,
+      isNotFound: false,
+      isWithdrawn: false,
+      isLinkAmbiguous: true,
+      retry: vi.fn(),
+    };
+    render(
+      <TestProviders initialEntries={["/studio/track/silver-hour-7c2d90e1"]}>
+        <StudioTrackRoutes />
+      </TestProviders>,
+    );
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "This link matches more than one item",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Back to Studio home" }),
+    ).toHaveAttribute("href", "/studio");
   });
 });

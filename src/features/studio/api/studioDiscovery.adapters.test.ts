@@ -22,6 +22,7 @@ import {
   toPersonaCreditOwnerRows,
   toSceneView,
 } from "./studioDiscovery.adapters";
+import { studioReleasePath, studioTrackPath } from "../studioPaths";
 
 const nightform: StudioPersonaRefDTO = {
   id: "sp-nightform",
@@ -195,7 +196,9 @@ describe("curation", () => {
     });
     expect(view.featured?.note).toBe("Start with track six");
     expect(view.staffPicks[0]?.note).toBeNull();
-    expect(view.featured?.href).toBe("/studio/album?id=release-1");
+    expect(view.featured?.href).toBe(
+      studioReleasePath("release-1", "Cidade dos santos"),
+    );
   });
 
   it("reads a server without the spotlight fields as empty", () => {
@@ -223,7 +226,7 @@ describe("curation", () => {
     expect(view.artistOfTheMonth?.note).toBe("Start here");
     expect(view.artistOfTheMonth?.artist.name).toBe("Mariana Sol");
     expect(view.artistOfTheMonth?.latestRelease.href).toBe(
-      "/studio/album?id=release-1",
+      studioReleasePath("release-1", "Cidade dos santos"),
     );
     expect(view.newStars[0]?.note).toBeNull();
   });
@@ -317,8 +320,12 @@ describe("credits inbox", () => {
     });
     expect(view.requests.map((row) => row.id)).toEqual(["credit-5"]);
     expect(view.accepted.map((row) => row.id)).toEqual(["credit-7"]);
-    expect(view.accepted[0]?.track.href).toBe("/studio/track?id=track-1");
-    expect(view.accepted[0]?.release.href).toBe("/studio/album?id=release-4");
+    expect(view.accepted[0]?.track.href).toBe(
+      studioTrackPath("track-1", "Pedro on the 25"),
+    );
+    expect(view.accepted[0]?.release.href).toBe(
+      studioReleasePath("release-4", "Pedro on the 25"),
+    );
   });
 });
 

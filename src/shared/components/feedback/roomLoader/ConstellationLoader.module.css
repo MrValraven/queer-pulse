@@ -1,19 +1,26 @@
 /* "Finding your people": the post-sign-in loader.
  *
  * The ground is opaque from the very first paint, so the feed never shows
- * through before the loader covers it. The drawing runs on its own wave clock
- * from the moment the loader is shown (ConstellationLoader.data.ts):
- *   0ms     the constellation and the words fade up; you appear at the centre
- *           and send a ripple out; the crowd flies in from beyond every edge
- *           and spirals into orbit
- *   650ms   wave 1: hairlines sweep from you to the inner circle, who light up
- *   1200ms  wave 2: the middle orbit links in
- *   1750ms  wave 3: the outer orbit links in
- *   ~2450ms the whole web rests, complete, until the exit
- *   exit    the constellation bursts past the edges and fades while the ground
- *           is still opaque, then the ground fades onto the feed (700ms)
- * The step label, progress bars and caption follow the shell's own steps.
- * The whole drawing turns very slowly the entire time. */
+ * through before the loader covers it. The drawing is the vouch tree from the
+ * marketing film (pro.scene.js), and its clock starts the moment the loader is
+ * shown. Every time lives in ConstellationLoader.data.ts and reaches this file
+ * as custom properties on the svg, with a per-element delay on each disc and
+ * line:
+ *   0ms     you pop in at the centre, coral in a soft ring and glow; the
+ *           camera starts close and turned 3deg and eases back to rest over
+ *           2.6s
+ *   200ms   generation 1: four branches, 175ms apart. Each line draws from its
+ *           parent outwards with a coral spark running down it, and the
+ *           person at its end pops in with a small overshoot as it lands
+ *   600ms   your heartbeat starts: a quick swell that settles, once a second
+ *   750ms   generation 2 grows the same way, kid by kid
+ *   1300ms  generation 3, grandkid by grandkid; the last one lands near 2130ms
+ *   done    every step finished: one friend's branch lights up in coral and
+ *           lifts, and everyone else dims
+ *   exit    the lines retract into their parents and the unlit people shrink
+ *           away; you and the lit branch hold until the ground fades onto the
+ *           feed (700ms in all)
+ * The step label, progress bars and caption follow the shell's own steps. */
 
 .stage {
   position: absolute;
@@ -69,7 +76,7 @@
   );
 }
 
-/* ── the constellation ─────────────────────────────────────────────────── */
+/* ── the tree ──────────────────────────────────────────────────────────── */
 
 .bloom {
   position: relative;
@@ -80,7 +87,7 @@
 .entered .bloom {
   opacity: 1;
 }
-/* A soft warm halo the crowd gathers in. */
+/* A soft warm halo the tree grows in. */
 .bloom::before {
   content: "";
   position: absolute;
@@ -95,205 +102,178 @@
   );
   pointer-events: none;
 }
-/* The burst runs while the ground is still opaque, so the web never smears
-   over the feed. */
-.stage.exiting .bloom {
-  transform: scale(2.7);
-  opacity: 0;
-  transition:
-    transform 0.6s var(--ease-out),
-    opacity 0.35s var(--ease);
-}
-
-.rotor {
-  animation: constellationTurn 110s linear infinite;
-}
 
 .sky {
   display: block;
   height: auto;
   overflow: visible;
 }
+/* The wide tree is about 1.2 times as wide as it is tall, the narrow one
+   about 0.68; the height terms leave room for the title and steps. */
 .skyWide {
-  width: min(820px, 90vw, calc((100dvh - 300px) * 1.4));
+  width: min(780px, 90vw, calc((100dvh - 300px) * 1.2));
 }
 .skyNarrow {
-  width: min(calc(100vw - 32px), 380px, calc((100dvh - 330px) * 0.78));
+  width: min(calc(100vw - 32px), 380px, calc((100dvh - 330px) * 0.68));
 }
 
-/* Each tone carries its colour and how strongly its hairlines show. */
+/* Each tone carries its disc colour. */
 .toneCoral {
   --tone: var(--accent);
-  --line-mix: 42%;
 }
 .toneJade {
   --tone: var(--jade);
-  --line-mix: 46%;
 }
 .toneViolet {
   --tone: var(--desk-violet);
-  --line-mix: 42%;
 }
-/* Gold is the lightest tone on cream, so its hairlines carry more of it. */
 .toneGold {
   --tone: var(--amber);
-  --line-mix: 66%;
 }
 .toneRose {
   --tone: var(--rose);
-  --line-mix: 42%;
 }
-/* On the dark ground jade and rose lift to their lighter inks, and every
-   hairline carries more of its tone. */
+/* On the dark ground jade and rose lift to their lighter inks. */
 :global([data-theme="dark"]) .toneJade {
   --tone: var(--jade-ink);
 }
 :global([data-theme="dark"]) .toneRose {
   --tone: var(--rose-ink);
 }
-:global([data-theme="dark"]) .toneCoral,
-:global([data-theme="dark"]) .toneJade,
-:global([data-theme="dark"]) .toneViolet,
-:global([data-theme="dark"]) .toneRose {
-  --line-mix: 62%;
+
+/* The camera: starts close and slightly turned around you, and eases out
+   (cubic) to rest. You sit at the viewBox origin, so 0 0 is you. */
+.camera {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: scale(var(--tree-camera-scale)) rotate(var(--tree-camera-turn));
 }
-:global([data-theme="dark"]) .toneGold {
-  --line-mix: 70%;
+.isGrowing .camera {
+  transform: none;
+  transition: transform var(--tree-camera-ms) cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-/* Hairlines: drawn from the inner end outwards on their wave. */
+/* Lines: each draws from its parent to its child (pathLength 1), starting a
+   little before the child pops in. On the highlight the lit branch turns
+   coral and thickens while the rest fade back. */
 .line {
   fill: none;
-  stroke: color-mix(in srgb, var(--tone) var(--line-mix), transparent);
-  stroke-width: 1.2;
+  stroke: rgba(var(--line-rgb), 0.18);
+  stroke-width: 1.6;
+  stroke-linecap: round;
   stroke-dasharray: 1 2;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 0.3s var(--ease-out) var(--line-delay);
+  opacity: 0;
+  transition:
+    stroke-dashoffset var(--tree-draw-ms) var(--ease-in-out) var(--draw-delay),
+    opacity 0s linear var(--draw-delay),
+    stroke var(--tree-highlight-ms) var(--ease-in-out),
+    stroke-width var(--tree-highlight-ms) var(--ease-in-out);
 }
-.lineToYou {
-  --tone: var(--accent);
-  --line-mix: 60%;
-  stroke-width: 1.5;
-}
-:global([data-theme="dark"]) .lineToYou {
-  --line-mix: 70%;
-}
-.line.isDrawn {
+.isGrowing .line {
   stroke-dashoffset: 0;
-}
-
-/* Each dot flies in from far off screen and swings round into orbit. */
-.drift {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  transform: translate(var(--drift-x), var(--drift-y));
-  opacity: 0;
-  transition:
-    transform 1s var(--ease-out) var(--drift-delay),
-    opacity 0.5s var(--ease) var(--drift-delay);
-}
-.drift.isSettled {
-  transform: translate(0, 0);
   opacity: 1;
 }
-.swirl {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  transform: rotate(var(--swirl));
-  transition: transform 1.2s var(--ease-out) var(--drift-delay);
+.isLit .line {
+  stroke: rgba(var(--line-rgb), 0.09);
 }
-.isSettled .swirl {
-  transform: rotate(0deg);
+.isLit .lineHighlight {
+  stroke: rgba(var(--accent-rgb), 0.9);
+  stroke-width: 3.5;
+}
+.isLeaving .line {
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset var(--tree-exit-ms) var(--ease-in-out),
+    opacity var(--tree-exit-ms) var(--ease-in);
 }
 
-/* Dim until a hairline reaches them, then they light up with a halo. */
-.person {
+/* The spark rides each line from parent to child while it draws, and is
+   hidden before and after. */
+.spark {
+  fill: var(--accent);
+  opacity: 0;
+}
+.isGrowing .spark {
+  animation: treeSpark var(--tree-draw-ms) var(--ease-in-out) var(--draw-delay);
+}
+
+/* People pop in with a back overshoot. On exit everyone off the lit branch
+   shrinks and fades; you and the lit branch stay for the ground fade. */
+.node {
   transform-box: fill-box;
   transform-origin: center;
-  transform: scale(0.78);
-  opacity: 0.5;
+  transform: scale(0);
+  opacity: 0;
   transition:
-    transform 0.35s var(--ease) var(--link-delay),
-    opacity 0.3s var(--ease) var(--link-delay);
+    transform var(--tree-pop-ms) cubic-bezier(0.34, 1.56, 0.64, 1)
+      var(--pop-delay),
+    opacity 0.09s linear var(--pop-delay);
 }
-.person.isLinked {
+.isGrowing .node {
   transform: scale(1);
   opacity: 1;
 }
-.dot {
-  fill: var(--tone);
+.isLeaving .node:not(.nodeHighlight):not(.root) {
+  transform: scale(0.7);
+  opacity: 0;
+  transition:
+    transform var(--tree-exit-ms) var(--ease-in),
+    opacity var(--tree-exit-ms) var(--ease-in);
 }
-.aura {
-  fill: var(--tone);
-  opacity: 0.13;
+/* You and the lit branch hold a beat longer, then fade too, so nothing is
+   left over the feed while the ground fades. */
+.isLeaving .nodeHighlight,
+.isLeaving .root {
+  opacity: 0;
+  transition: opacity var(--tree-exit-ms) var(--ease-in) 0.2s;
 }
-.ringDot {
+
+/* The highlight: the lit branch lifts, everyone else dims. */
+.lift {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--tree-highlight-ms) var(--ease-in-out),
+    opacity var(--tree-highlight-ms) var(--ease-in-out);
+}
+.isLit .lift {
+  opacity: 0.3;
+}
+.isLit .nodeHighlight .lift {
+  opacity: 1;
+  transform: scale(1.1);
+}
+.nodeRing {
   fill: var(--cream);
-  stroke: var(--tone);
-  stroke-width: 1.4;
 }
-.halo {
-  fill: none;
-  stroke: var(--tone);
-  stroke-width: 1.2;
-  opacity: 0;
+.nodeDisc {
+  fill: var(--tone);
+}
+
+/* You, at the centre: a coral disc in a soft ring and glow, beating. */
+.rootBeat {
   transform-box: fill-box;
   transform-origin: center;
 }
-.isLinked .halo {
-  animation: constellationHalo 0.55s var(--ease-out) var(--link-delay) both;
+.isGrowing .rootBeat {
+  animation: treeBeat var(--tree-beat-ms) linear var(--tree-beat-start-ms)
+    infinite;
 }
-
-/* You, at the centre. */
-.you {
-  transform-box: view-box;
-  transform-origin: 0 0;
-  transform: scale(0.3);
-  opacity: 0;
-  transition:
-    transform 0.8s var(--ease),
-    opacity 0.45s var(--ease);
+.rootHalo {
+  fill: rgba(var(--accent-rgb), 0.18);
 }
-.you.isSettled {
-  transform: scale(1);
-  opacity: 1;
+.rootCore {
+  fill: var(--accent);
 }
 .glowStopCore {
   stop-color: var(--accent);
-  stop-opacity: 0.34;
+  stop-opacity: 0.45;
 }
 .glowStopEdge {
   stop-color: var(--accent);
   stop-opacity: 0;
-}
-.youGlow,
-.youRing,
-.ripple {
-  transform-box: view-box;
-  transform-origin: 0 0;
-}
-.youGlow {
-  fill: url(#constellationYouGlow);
-  animation: constellationBreathe 2.4s ease-in-out infinite;
-}
-.youRing {
-  fill: none;
-  stroke: rgba(var(--accent-rgb), 0.5);
-  stroke-width: 1.5;
-  animation: constellationBreathe 2.4s ease-in-out infinite;
-}
-.youCore {
-  fill: var(--accent);
-  stroke: var(--cream);
-  stroke-width: 2.5;
-}
-.ripple {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-  opacity: 0;
-  animation: constellationRipple 1.6s var(--ease-out) both;
 }
 
 /* ── the words ─────────────────────────────────────────────────────────── */
@@ -421,6 +401,24 @@
   transform: none;
 }
 
+/* The faces' licence asks for a credit; it sits small in the corner. */
+.credit {
+  position: absolute;
+  inset-block-end: max(var(--gap-sm), env(safe-area-inset-bottom));
+  inset-inline-end: max(var(--wrap-px), env(safe-area-inset-right));
+  margin: 0;
+  font-size: var(--text-11);
+  color: var(--ink-60);
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+.entered .credit {
+  opacity: 1;
+}
+.stage.exiting .credit {
+  opacity: 0;
+}
+
 @media (--md) {
   .stage {
     gap: var(--gap-sm);
@@ -435,7 +433,10 @@
     gap: var(--gap-lg);
   }
   .skyWide {
-    width: min(48vw, calc((100dvh - 48px) * 1.4));
+    width: min(48vw, calc((100dvh - 48px) * 1.2));
+  }
+  .skyNarrow {
+    width: min(40vw, calc((100dvh - 48px) * 0.68));
   }
   .copy {
     text-align: start;
@@ -448,98 +449,96 @@
   }
 }
 
-@keyframes constellationTurn {
+/* The spark's trip down its line, between the custom-property end points. */
+@keyframes treeSpark {
+  from {
+    opacity: 0.9;
+    transform: translate(var(--from-x), var(--from-y));
+  }
   to {
-    transform: rotate(360deg);
+    opacity: 0.9;
+    transform: translate(var(--to-x), var(--to-y));
   }
 }
-@keyframes constellationHalo {
+/* Your heartbeat: a 14% swell that decays fast, sampled from the film's
+   exponential hit. */
+@keyframes treeBeat {
   0% {
-    opacity: 0;
-    transform: scale(0.6);
+    transform: scale(1.14);
+  }
+  5% {
+    transform: scale(1.094);
+  }
+  10% {
+    transform: scale(1.063);
   }
   20% {
-    opacity: 0.7;
+    transform: scale(1.028);
   }
+  30% {
+    transform: scale(1.013);
+  }
+  45% {
+    transform: scale(1.004);
+  }
+  60%,
   100% {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
-@keyframes constellationBreathe {
-  0%,
-  100% {
-    opacity: 0.75;
-    transform: scale(0.94);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-@keyframes constellationRipple {
-  0% {
-    opacity: 0;
     transform: scale(1);
-  }
-  12% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(19);
   }
 }
 
 /* Reduced motion, from the system setting or the in-app toggle (both blocks
-   carry the same rules): nothing travels. Dots fade up where they live, each
-   wave of hairlines fades in on its wave, and the ground crossfades away. The
-   global reduced-motion rule flattens every transition, so these opacity fades
+   carry the same rules): nothing travels. No camera move, no spark, no
+   heartbeat and no overshoot; people and lines fade in generation by
+   generation, the highlight crossfades, and the exit is a plain fade. The
+   global reduced-motion rule flattens every transition, so these fades
    restate their own duration. */
 @media (prefers-reduced-motion: reduce) {
-  .rotor,
-  .youGlow,
-  .youRing {
+  .rootBeat,
+  .isGrowing .rootBeat {
     animation: none;
   }
-  .ripple,
-  .halo {
+  .spark {
     display: none;
   }
-  .drift,
-  .drift.isSettled,
-  .swirl,
-  .isSettled .swirl,
-  .person,
-  .you,
+  .camera,
+  .isGrowing .camera,
+  .node,
+  .isGrowing .node,
+  .isLeaving .node:not(.nodeHighlight):not(.root),
+  .isLit .nodeHighlight .lift,
   .copy,
   .label,
   .caption,
-  .stage.exiting .bloom,
   .stage.exiting .copy {
     transform: none;
   }
-  .drift {
-    transition: opacity 0.6s var(--ease) var(--drift-delay) !important;
+  .node {
+    transition: opacity 0.4s var(--ease) var(--pop-delay) !important;
   }
-  .person {
-    transition: opacity 0.3s var(--ease) var(--link-delay) !important;
+  .line,
+  .isGrowing .line,
+  .isLeaving .line {
+    stroke-dashoffset: 0;
   }
   .line {
-    stroke-dashoffset: 0;
-    opacity: 0;
-    transition: opacity 0.4s var(--ease) var(--line-delay) !important;
+    transition:
+      opacity 0.4s var(--ease) var(--draw-delay),
+      stroke var(--tree-highlight-ms) var(--ease-in-out),
+      stroke-width var(--tree-highlight-ms) var(--ease-in-out) !important;
   }
-  .line.isDrawn {
-    opacity: 1;
+  .lift {
+    transition: opacity var(--tree-highlight-ms) var(--ease-in-out) !important;
+  }
+  .isLeaving .node,
+  .isLeaving .line {
+    transition: opacity var(--tree-exit-ms) var(--ease) !important;
   }
   .stage.exiting,
-  .you,
   .copy,
   .label,
   .caption,
   .bloom,
-  .stage.exiting .bloom,
   .stage.exiting .copy {
     transition-property: opacity !important;
     transition-duration: 0.35s !important;
@@ -558,49 +557,53 @@
   }
 }
 
-:global(html[data-reduce-motion="true"]) .rotor,
-:global(html[data-reduce-motion="true"]) .youGlow,
-:global(html[data-reduce-motion="true"]) .youRing {
+:global(html[data-reduce-motion="true"]) .rootBeat,
+:global(html[data-reduce-motion="true"]) .isGrowing .rootBeat {
   animation: none;
 }
-:global(html[data-reduce-motion="true"]) .ripple,
-:global(html[data-reduce-motion="true"]) .halo {
+:global(html[data-reduce-motion="true"]) .spark {
   display: none;
 }
-:global(html[data-reduce-motion="true"]) .drift,
-:global(html[data-reduce-motion="true"]) .drift.isSettled,
-:global(html[data-reduce-motion="true"]) .swirl,
-:global(html[data-reduce-motion="true"]) .isSettled .swirl,
-:global(html[data-reduce-motion="true"]) .person,
-:global(html[data-reduce-motion="true"]) .you,
+:global(html[data-reduce-motion="true"]) .camera,
+:global(html[data-reduce-motion="true"]) .isGrowing .camera,
+:global(html[data-reduce-motion="true"]) .node,
+:global(html[data-reduce-motion="true"]) .isGrowing .node,
+:global(html[data-reduce-motion="true"])
+  .isLeaving
+  .node:not(.nodeHighlight):not(.root),
+:global(html[data-reduce-motion="true"]) .isLit .nodeHighlight .lift,
 :global(html[data-reduce-motion="true"]) .copy,
 :global(html[data-reduce-motion="true"]) .label,
 :global(html[data-reduce-motion="true"]) .caption,
-:global(html[data-reduce-motion="true"]) .stage.exiting .bloom,
 :global(html[data-reduce-motion="true"]) .stage.exiting .copy {
   transform: none;
 }
-:global(html[data-reduce-motion="true"]) .drift {
-  transition: opacity 0.6s var(--ease) var(--drift-delay) !important;
+:global(html[data-reduce-motion="true"]) .node {
+  transition: opacity 0.4s var(--ease) var(--pop-delay) !important;
 }
-:global(html[data-reduce-motion="true"]) .person {
-  transition: opacity 0.3s var(--ease) var(--link-delay) !important;
+:global(html[data-reduce-motion="true"]) .line,
+:global(html[data-reduce-motion="true"]) .isGrowing .line,
+:global(html[data-reduce-motion="true"]) .isLeaving .line {
+  stroke-dashoffset: 0;
 }
 :global(html[data-reduce-motion="true"]) .line {
-  stroke-dashoffset: 0;
-  opacity: 0;
-  transition: opacity 0.4s var(--ease) var(--line-delay) !important;
+  transition:
+    opacity 0.4s var(--ease) var(--draw-delay),
+    stroke var(--tree-highlight-ms) var(--ease-in-out),
+    stroke-width var(--tree-highlight-ms) var(--ease-in-out) !important;
 }
-:global(html[data-reduce-motion="true"]) .line.isDrawn {
-  opacity: 1;
+:global(html[data-reduce-motion="true"]) .lift {
+  transition: opacity var(--tree-highlight-ms) var(--ease-in-out) !important;
+}
+:global(html[data-reduce-motion="true"]) .isLeaving .node,
+:global(html[data-reduce-motion="true"]) .isLeaving .line {
+  transition: opacity var(--tree-exit-ms) var(--ease) !important;
 }
 :global(html[data-reduce-motion="true"]) .stage.exiting,
-:global(html[data-reduce-motion="true"]) .you,
 :global(html[data-reduce-motion="true"]) .copy,
 :global(html[data-reduce-motion="true"]) .label,
 :global(html[data-reduce-motion="true"]) .caption,
 :global(html[data-reduce-motion="true"]) .bloom,
-:global(html[data-reduce-motion="true"]) .stage.exiting .bloom,
 :global(html[data-reduce-motion="true"]) .stage.exiting .copy {
   transition-property: opacity !important;
   transition-duration: 0.35s !important;

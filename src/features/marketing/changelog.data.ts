@@ -63,6 +63,124 @@ export const CHANGELOG_DATA: ChangelogYear[] = [
     year: "2026",
     entries: [
       {
+        id: "ask-to-join",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("ask-to-join"),
+        tag: {
+          labelKey: "marketing:changelog.tag.requestInvite",
+          to: routes.requestInvite,
+        },
+      },
+      {
+        id: "cinema-for-invited-members",
+        category: "feature",
+        date: "30 Nov 2026",
+        ...entryKeys("cinema-for-invited-members"),
+        tag: {
+          labelKey: "marketing:changelog.tag.cinema",
+          to: routes.cinema,
+        },
+      },
+      {
+        id: "member-photo-reposition",
+        category: "feature",
+        date: "30 Nov 2026",
+        ...entryKeys("member-photo-reposition"),
+        tag: {
+          labelKey: "marketing:changelog.tag.profile",
+          to: routes.accountProfile,
+        },
+      },
+      {
+        id: "studio-readable-links",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("studio-readable-links"),
+        tag: { labelKey: "marketing:changelog.tag.studio", to: routes.studio },
+      },
+      {
+        id: "poem-reader-contents",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("poem-reader-contents"),
+        tag: {
+          labelKey: "marketing:changelog.tag.subprofiles",
+          to: routes.subprofiles,
+        },
+      },
+      {
+        id: "external-rsvp-links",
+        category: "feature",
+        date: "30 Nov 2026",
+        ...entryKeys("external-rsvp-links"),
+        tag: { labelKey: "marketing:changelog.tag.events", to: routes.events },
+      },
+      {
+        id: "own-profile-preview-inert",
+        category: "fix",
+        date: "30 Nov 2026",
+        ...entryKeys("own-profile-preview-inert"),
+        tag: {
+          labelKey: "marketing:changelog.tag.profile",
+          to: routes.accountProfile,
+        },
+      },
+      {
+        id: "studio-persona-owner-names",
+        category: "fix",
+        date: "30 Nov 2026",
+        ...entryKeys("studio-persona-owner-names"),
+        tag: { labelKey: "marketing:changelog.tag.studio", to: routes.studio },
+      },
+      {
+        id: "chat-event-link-cards",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("chat-event-link-cards"),
+        tag: {
+          labelKey: "marketing:changelog.tag.messages",
+          to: routes.messages,
+        },
+      },
+      {
+        id: "chat-back-keeps-conversation",
+        category: "fix",
+        date: "30 Nov 2026",
+        ...entryKeys("chat-back-keeps-conversation"),
+        tag: {
+          labelKey: "marketing:changelog.tag.messages",
+          to: routes.messages,
+        },
+      },
+      {
+        id: "sign-in-loader-vouch-tree",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("sign-in-loader-vouch-tree"),
+        tag: { labelKey: "marketing:changelog.tag.feed", to: routes.feed },
+      },
+      {
+        id: "community-discussion-tidier",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("community-discussion-tidier"),
+        tag: {
+          labelKey: "marketing:changelog.tag.communities",
+          to: routes.communities,
+        },
+      },
+      {
+        id: "members-tab-cards-fit-any-screen",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("members-tab-cards-fit-any-screen"),
+        tag: {
+          labelKey: "marketing:changelog.tag.communities",
+          to: routes.communities,
+        },
+      },
+      {
         id: "studio-share-submenu",
         category: "improvement",
         date: "30 Nov 2026",

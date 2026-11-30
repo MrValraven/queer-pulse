@@ -125,6 +125,15 @@ function useCrossMailboxDeepLink(
     !!conversationId &&
     allThreads.some((thread) => thread.id === conversationId);
 
+  // The entry's router state, kept current for the async clear below: the
+  // replace keeps it (the Messages history markers, a pending hand-off), so
+  // dropping `c` never drops them.
+  const location = useLocation();
+  const latestEntryStateRef = useRef<unknown>(location.state as unknown);
+  useEffect(() => {
+    latestEntryStateRef.current = location.state as unknown;
+  }, [location.state]);
+
   const clearDeepLinkParams = useCallback(() => {
     setSearchParams(
       (previous) => {
@@ -133,7 +142,7 @@ function useCrossMailboxDeepLink(
         next.delete("m");
         return next;
       },
-      { replace: true },
+      { replace: true, state: latestEntryStateRef.current },
     );
   }, [setSearchParams]);
 
@@ -305,7 +314,8 @@ export function useMessageDeepLinks({
     // highlight — e.g. a mention notification's href — once the thread is
     // open; omitted, this behaves exactly like the plain `c`-only tap it
     // always has. Only `c` and `m` are cleared, so `?as=` (the active
-    // mailbox) and every other view param stay.
+    // mailbox) and every other view param stay, and so does the entry's
+    // router state (the Messages history markers).
     const messageId = searchParams.get("m") ?? undefined;
     openThreadAtMessage(conversationId, messageId);
     setSearchParams(
@@ -315,7 +325,7 @@ export function useMessageDeepLinks({
         next.delete("m");
         return next;
       },
-      { replace: true },
+      { replace: true, state: location.state as unknown },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, allThreads, readableConversationId, setSearchParams]);

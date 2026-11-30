@@ -16,9 +16,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Faces sit in the upper part of most profile photos; a tall crop centred
-     vertically would cut foreheads. */
-  object-position: 50% 30%;
+  /* The fallbacks are the unframed placement: faces sit in the upper part of
+     most profile photos, and a tall crop centred vertically would cut
+     foreheads. A saved framing overrides all three custom properties.
+     The zoom scales around the focal point, so the point under the member's
+     chosen focus stays put as the photo grows. */
+  object-position: var(--frame-x, 50%) var(--frame-y, 30%);
+  transform-origin: var(--frame-x, 50%) var(--frame-y, 30%);
+  transform: scale(var(--frame-zoom, 1));
 }
 .initials {
   font-family: var(--serif);

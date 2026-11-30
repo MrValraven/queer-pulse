@@ -93,6 +93,15 @@ export const gatherings: Catalog = {
   "rsvpControl.hostingCount_one": "Just you so far.",
   "rsvpControl.hostingCount_other": "{count} going so far, you included.",
   "rsvpControl.hostingManageCta": "Manage event",
+  "rsvpControl.externalCta": "RSVP on {host}",
+  "rsvpControl.markGoingCta": "Mark me going",
+  "rsvpControl.markGoingCaption": "Already RSVP'd on {host}?",
+  "rsvpControl.markGoingClosedTitle": "Marking going here has closed",
+  "rsvpControl.externalReminder": "Find your RSVP on {host}",
+  "rsvpControl.externalMaybeNote":
+    "Decide when you're ready. Once you've RSVP'd on {host}, mark yourself going here.",
+  "rsvpControl.hostingExternalNote":
+    "Guests RSVP on {host}. This count covers people who also marked themselves going here.",
   "rsvpControl.goingTitle": "You're <em>going</em>",
   "rsvpControl.waitlistTitle": "You're on the <em>waitlist</em>",
   "rsvpControl.goingCount_one": "{count} member going so far",
@@ -798,6 +807,7 @@ export const gatherings: Catalog = {
   "create.v2.need.date": "a date and start time in the future",
   "create.v2.need.joinLink": "a join link starting with http:// or https://",
   "create.v2.need.paymentLink": "a payment link that starts with https://",
+  "create.v2.need.externalRsvpLink": "an RSVP link that starts with https://",
   "create.v2.need.recurrence": "a complete repeat schedule",
 
   // createGatheringChapters.ts: the one-line summary of a closed chapter
@@ -806,6 +816,7 @@ export const gatherings: Catalog = {
   "create.v2.summary.who.spots_one": "{count} spot",
   "create.v2.summary.who.spots_other": "{count} spots",
   "create.v2.summary.who.noCap": "No cap on spots",
+  "create.v2.summary.who.externalRsvp": "RSVPs on {host}",
   "create.v2.summary.who.cohosts_one": "+{count} co-host",
   "create.v2.summary.who.cohosts_other": "+{count} co-hosts",
   "create.v2.summary.access.answered":
@@ -861,6 +872,7 @@ export const gatherings: Catalog = {
   "create.v2.ready.item.date": "Date and start time in the future",
   "create.v2.ready.item.joinLink": "Join link starts with http:// or https://",
   "create.v2.ready.item.paymentLink": "Payment link starts with https://",
+  "create.v2.ready.item.externalRsvpLink": "RSVP link starts with https://",
   "create.v2.ready.item.recurrence": "Repeat schedule is complete",
   "create.v2.ready.item.hood": "Neighbourhood chosen",
   "create.v2.ready.item.accessibility": "Accessibility answered",
@@ -1068,6 +1080,21 @@ export const gatherings: Catalog = {
   "create.v2.who.paymentInstructionsLabel": "Payment instructions",
   "create.v2.who.paymentInstructionsPlaceholder":
     "MB WAY to 912 345 678 with your name, or cash at the door",
+  "create.v2.who.externalRsvpTitle": "RSVPs happen on another site",
+  "create.v2.who.externalRsvpDescription":
+    "Guests RSVP on your link, so spots and the waitlist come off this event. They can still mark themselves going here for the address and reminders.",
+  "create.v2.who.externalRsvpLinkLabel": "RSVP link",
+  "create.v2.who.externalRsvpLinkPlaceholder": "shotgun.live/events/your-event",
+  "create.v2.who.externalRsvpLinkEmpty":
+    "Add the link where guests RSVP, or switch this off",
+  "create.v2.who.externalRsvpLinkNotHttps":
+    "The RSVP link must start with https://",
+  "create.v2.who.externalRsvpLinkNoDomain":
+    "The RSVP link needs a full web address, like shotgun.live/events/your-event",
+  "create.v2.who.externalRsvpLinkTooLong":
+    "The RSVP link is longer than 500 characters",
+  "create.v2.who.externalRsvpLinkUnparseable":
+    "That RSVP link is not a web address we can open",
 
   // steps/AccessChapter.tsx: chapter 4
   "create.v2.access.questionsLabel": "Six questions",
@@ -2355,6 +2382,10 @@ export const gatherings: Catalog = {
   // GatheringHeroActions.tsx).
   "gathering.rsvpClosedBanner":
     "RSVPs for this event have closed. You can still message the host.",
+  // The same cutoff on an event whose guests RSVP on another site: only
+  // marking yourself going here closed, the link still works.
+  "gathering.rsvpClosedBannerExternal":
+    "Marking yourself going here has closed. You can still RSVP on {host}.",
   "gathering.reportCta": "Report this event",
   "gathering.reportAriaLabel": "Report the event {title}",
 

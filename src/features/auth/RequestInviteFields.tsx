@@ -1,61 +1,57 @@
 import { useEffect, useRef } from "react";
 import { FormField } from "../../shared/components/ui";
-import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import styles from "./auth.module.css";
 import { RequestInviteSocialField } from "./RequestInviteSocialField";
 
-export interface RequestInviteFieldsProps {
-  first: string;
-  setFirst: (v: string) => void;
-  city: string;
-  setCity: (v: string) => void;
-  email: string;
-  setEmail: (v: string) => void;
-  /** Malformed email. Mutually exclusive with `emailMissing`. */
-  emailError: boolean;
-  /** Required-but-empty email, only ever true after a submit attempt. */
-  emailMissing: boolean;
-  onEmailBlur: () => void;
-  /** Where the applicant heard about QueerPulse. Required free text, sent as
-   *  `heardFrom` so reviewers can see how people find the platform. */
-  heardFrom: string;
-  setHeardFrom: (v: string) => void;
-  socialProfile: string;
-  setSocialProfile: (v: string) => void;
-  /** Required-but-empty "heard from", only ever true after a submit attempt. */
-  heardFromMissing: boolean;
-  /** Required-but-empty name, only ever true after a submit attempt. */
-  firstMissing: boolean;
-  /** Required-but-empty "why", only ever true after a submit attempt. */
-  whyMissing: boolean;
-  why: string;
-  setWhy: (v: string) => void;
+export interface RequestInviteAboutFieldsProps {
+  /** Shows the member's email first, and only on the member path. */
+  isMemberPath: boolean;
   /**
-   * The email of a member already here who can vouch for them. Optional, but
-   * when given it must be a valid email — sent as its own structured
-   * `mutualMemberEmail` field so a reviewer can match it directly, distinct
-   * from the free-text `message`.
+   * The email of the member the applicant knows. Required on the member path,
+   * sent as its own structured `mutualMemberEmail` field so a reviewer can
+   * match it directly, apart from the free-text `message`.
    */
   mutual: string;
-  setMutual: (v: string) => void;
-  /** Non-empty but malformed email in the mutual field. */
-  mutualError: boolean;
+  setMutual: (value: string) => void;
+  /** Required-but-empty member email, only ever true after a Next attempt. */
+  mutualMissing: boolean;
+  /** Non-empty but malformed member email. */
+  mutualInvalid: boolean;
   onMutualBlur: () => void;
-  /** Focus the email field as the form mounts: set when the applicant comes
+  first: string;
+  setFirst: (value: string) => void;
+  /** Required-but-empty name, only ever true after a Next attempt. */
+  firstMissing: boolean;
+  city: string;
+  setCity: (value: string) => void;
+  email: string;
+  setEmail: (value: string) => void;
+  /** Malformed email. Mutually exclusive with `emailMissing`. */
+  emailError: boolean;
+  /** Required-but-empty email, only ever true after a Next attempt. */
+  emailMissing: boolean;
+  onEmailBlur: () => void;
+  /** Focus the email field as the step mounts: set when the applicant comes
    *  back from the code step to change the address (WCAG 2.4.3). */
   shouldFocusEmail?: boolean;
 }
 
 /**
- * The request-invite form's inputs. Extracted from RequestInviteForm, which owns
- * the submit state and the code step. Name and city are sent with the request;
- * the email is where the confirmation code goes, and the request is filed
- * under that address once the code checks out (SEC-10).
+ * Step 1, "About you". Name and city are sent with the request; the email is
+ * where the confirmation code goes, and the request is filed under that
+ * address once the code checks out (SEC-10).
  */
-export function RequestInviteFields({
+export function RequestInviteAboutFields({
+  isMemberPath,
+  mutual,
+  setMutual,
+  mutualMissing,
+  mutualInvalid,
+  onMutualBlur,
   first,
   setFirst,
+  firstMissing,
   city,
   setCity,
   email,
@@ -63,30 +59,44 @@ export function RequestInviteFields({
   emailError,
   emailMissing,
   onEmailBlur,
-  heardFrom,
-  setHeardFrom,
-  socialProfile,
-  setSocialProfile,
-  heardFromMissing,
-  firstMissing,
-  whyMissing,
-  why,
-  setWhy,
-  mutual,
-  setMutual,
-  mutualError,
-  onMutualBlur,
   shouldFocusEmail = false,
-}: RequestInviteFieldsProps) {
+}: RequestInviteAboutFieldsProps) {
   const { t } = useTranslation();
   const emailRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (shouldFocusEmail) emailRef.current?.focus();
-    // Mount only: the step swap mounts a fresh form, then the applicant steers.
+    // Mount only: the step swap mounts fresh fields, then the applicant steers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <>
+      {isMemberPath && (
+        <FormField
+          label={t("auth:requestInvite.field.mutualRequired.label")}
+          required
+          helper={t("auth:requestInvite.field.mutual.helper")}
+          error={
+            mutualMissing
+              ? t("auth:requestInvite.field.mutualRequired.errorMissing")
+              : mutualInvalid
+                ? t("auth:requestInvite.field.mutualRequired.errorInvalid")
+                : undefined
+          }
+        >
+          <input
+            id="ri-mutual"
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            placeholder={t("auth:requestInvite.field.mutual.placeholder")}
+            value={mutual}
+            onChange={(event) => setMutual(event.target.value)}
+            onBlur={onMutualBlur}
+            aria-invalid={mutualMissing || mutualInvalid}
+          />
+        </FormField>
+      )}
+
       <div className={styles.twoCol}>
         <FormField
           label={t("auth:requestInvite.field.name.label")}
@@ -101,7 +111,7 @@ export function RequestInviteFields({
             placeholder={t("auth:requestInvite.field.name.placeholder")}
             autoComplete="given-name"
             value={first}
-            onChange={(e) => setFirst(e.target.value)}
+            onChange={(event) => setFirst(event.target.value)}
           />
         </FormField>
         <FormField label={t("auth:requestInvite.field.city.label")}>
@@ -111,7 +121,7 @@ export function RequestInviteFields({
             placeholder={t("auth:requestInvite.field.city.placeholder")}
             autoComplete="address-level2"
             value={city}
-            onChange={(e) => setCity(e.target.value)}
+            onChange={(event) => setCity(event.target.value)}
           />
         </FormField>
       </div>
@@ -134,12 +144,44 @@ export function RequestInviteFields({
           placeholder={t("auth:requestInvite.field.email.placeholder")}
           autoComplete="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
           onBlur={onEmailBlur}
           aria-invalid={emailError || emailMissing}
         />
       </FormField>
+    </>
+  );
+}
 
+export interface RequestInviteFoundFieldsProps {
+  /** Where the applicant heard about QueerPulse. Required free text, sent as
+   *  `heardFrom` so reviewers can see how people find the platform. */
+  heardFrom: string;
+  setHeardFrom: (value: string) => void;
+  /** Required-but-empty "heard from", only ever true after a Next attempt. */
+  heardFromMissing: boolean;
+  socialProfile: string;
+  setSocialProfile: (value: string) => void;
+  why: string;
+  setWhy: (value: string) => void;
+  /** Required-but-empty "why", only ever true after a Next attempt. */
+  whyMissing: boolean;
+}
+
+/** Step 2, "How you found us": where they heard, a social profile, and why. */
+export function RequestInviteFoundFields({
+  heardFrom,
+  setHeardFrom,
+  heardFromMissing,
+  socialProfile,
+  setSocialProfile,
+  why,
+  setWhy,
+  whyMissing,
+}: RequestInviteFoundFieldsProps) {
+  const { t } = useTranslation();
+  return (
+    <>
       <FormField
         label={t("auth:requestInvite.field.heardFrom.label")}
         required
@@ -156,7 +198,7 @@ export function RequestInviteFields({
           autoComplete="off"
           placeholder={t("auth:requestInvite.field.heardFrom.placeholder")}
           value={heardFrom}
-          onChange={(e) => setHeardFrom(e.target.value)}
+          onChange={(event) => setHeardFrom(event.target.value)}
           aria-invalid={heardFromMissing}
         />
       </FormField>
@@ -164,33 +206,6 @@ export function RequestInviteFields({
         socialProfile={socialProfile}
         setSocialProfile={setSocialProfile}
       />
-
-      <FormField
-        label={
-          <Translation
-            i18nKey="auth:requestInvite.field.mutual.label"
-            components={{
-              optional: <span className={styles.optionalSuffix} />,
-            }}
-          />
-        }
-        helper={t("auth:requestInvite.field.mutual.helper")}
-        error={
-          mutualError ? t("auth:requestInvite.field.mutual.error") : undefined
-        }
-      >
-        <input
-          id="ri-mutual"
-          type="email"
-          inputMode="email"
-          autoComplete="off"
-          placeholder={t("auth:requestInvite.field.mutual.placeholder")}
-          value={mutual}
-          onChange={(e) => setMutual(e.target.value)}
-          onBlur={onMutualBlur}
-          aria-invalid={mutualError}
-        />
-      </FormField>
 
       <FormField
         label={t("auth:requestInvite.field.why.label")}
@@ -203,7 +218,7 @@ export function RequestInviteFields({
           maxLength={400}
           placeholder={t("auth:requestInvite.field.why.placeholder")}
           value={why}
-          onChange={(e) => setWhy(e.target.value)}
+          onChange={(event) => setWhy(event.target.value)}
         />
       </FormField>
     </>

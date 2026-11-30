@@ -10,6 +10,14 @@ const StudioAdminPage = lazyNamed(
   () => import("./StudioAdminPage"),
   "StudioAdminPage",
 );
+const CinemaAdminPage = lazyNamed(
+  () => import("./cinema/CinemaAdminPage"),
+  "CinemaAdminPage",
+);
+const CinemaAdminFilmEditorPage = lazyNamed(
+  () => import("./cinema/film/CinemaAdminFilmEditorPage"),
+  "CinemaAdminFilmEditorPage",
+);
 const AdminQuizshowTemplatesPage = lazyNamed(
   () => import("./quizshowTemplates/AdminQuizshowTemplatesPage"),
   "AdminQuizshowTemplatesPage",
@@ -367,6 +375,20 @@ function publicFaceRoutes() {
   );
 }
 
+/** The Cinema console and the film editor. Moderators, admins and the
+ *  `editorial` grant open both (the Maintainer guard). */
+function cinemaAdminRoutes() {
+  return (
+    <>
+      <Route path={routes.adminCinema} element={<CinemaAdminPage />} />
+      <Route
+        path={routes.adminCinemaFilm}
+        element={<CinemaAdminFilmEditorPage />}
+      />
+    </>
+  );
+}
+
 /** Pulse Live quiz templates (the list and the studio for one template), the
  *  win badge library, the events list and one event's badge setup. For
  *  moderators and admins with Pulse Live access; `AppRoutes` sends staff
@@ -664,6 +686,7 @@ export function adminRoutes() {
           so staff need somewhere to curate them. */}
       <Route path={routes.adminTopics} element={<TopicsAdminPage />} />
       <Route path={routes.adminStudio} element={<StudioAdminPage />} />
+      {cinemaAdminRoutes()}
       {quizshowTemplateRoutes()}
       {musicEventRoutes()}
       {leadRoutes()}

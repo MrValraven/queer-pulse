@@ -232,7 +232,7 @@
 }
 .field textarea {
   resize: none;
-  min-height: 82px;
+  min-height: 7.5rem;
   line-height: 1.6;
 }
 .field input:focus,
@@ -727,6 +727,9 @@
 
 @media (max-width: 500px) {
   .brand {
+    /* Scrolls with the page, so the card never slides over it when focus
+       moves to a first error. */
+    position: absolute;
     top: max(18px, env(safe-area-inset-top));
     left: 18px;
   }
@@ -749,6 +752,138 @@
 :global([data-theme="dark"]) .google {
   background: var(--paper);
   border-color: rgba(var(--cream-rgb), 0.15);
+}
+
+/* ── Request page: "do you know a member?" chooser and the member path ── */
+.choiceHeading {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-22);
+  line-height: 1.2;
+  color: var(--text-strong);
+  margin-bottom: 18px;
+}
+.choiceBody {
+  font-size: var(--text-14-5);
+  color: var(--ink-60);
+  line-height: 1.55;
+  margin-bottom: 22px;
+}
+.choiceRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.choiceRow > * {
+  justify-content: center;
+}
+.choiceStack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+/* A text-weight action under a primary button: reads as a link, acts as a
+   button. */
+.textAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  /* A 44px touch target (WCAG 2.5.5) around text-sized type. */
+  min-block-size: 2.75rem;
+  background: none;
+  border: none;
+  padding: 0.375rem 0.5rem;
+  font: inherit;
+  font-size: var(--text-14-5);
+  font-weight: 600;
+  color: var(--accent-ink);
+  cursor: pointer;
+  border-radius: var(--radius-3);
+}
+@media (hover: hover) {
+  .textAction:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.textAction:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+/* Screen and step headings take focus when they change, as a reading
+   position for assistive tech; they are not controls, so no ring. */
+.choiceHeading:focus,
+.stepHeading:focus {
+  outline: none;
+}
+
+/* ── Request page: the stepped form ── */
+/* With the intro folded away, the member path and the form steps would sit
+   right under the title; this restores the gap the intro used to give. */
+.screenAfterTitle {
+  margin-top: 24px;
+}
+.stepProgress {
+  margin-bottom: 20px;
+}
+.stepProgressLabel {
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-60);
+  margin-bottom: 8px;
+}
+.stepProgressTrack {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--line-rgb), 0.1);
+  overflow: hidden;
+}
+.stepProgressFill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width var(--dur-slow) var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stepProgressFill {
+    transition: none;
+  }
+}
+.stepHeading {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-22);
+  line-height: 1.2;
+  color: var(--text-strong);
+  margin-bottom: 18px;
+}
+.stepNav {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.stepNav > .authBtn {
+  margin-top: 0;
+}
+.stepBack {
+  flex: none;
+  width: auto;
+}
+/* On the member path Back sits in a column: compact like the form's Back,
+   so it does not outweigh the text action above it. */
+.choiceStack > .stepBack {
+  align-self: flex-start;
+  width: auto;
+}
+
+@media (max-width: 500px) {
+  .choiceRow {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Local copies of shared keyframes — see src/styles/tokens/effects.css.

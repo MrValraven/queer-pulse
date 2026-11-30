@@ -10,7 +10,7 @@ import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { CinemaShell } from "./CinemaShell";
-import { CinemaLiveCatalog } from "./CinemaLiveCatalog";
+import { CinemaComingSoon } from "./CinemaComingSoon";
 import { CinemaBrowseGridSkeleton } from "./CinemaBrowseSkeleton";
 import { CinemaBrowseSidebar, SortDropdown } from "./CinemaBrowseControls";
 import {
@@ -118,12 +118,12 @@ function FilmCard({
 
 /**
  * The browse/programme catalogue. Demo mode keeps the full mock experience
- * (rich filters, sort, curator notes) below; live mode renders the real
- * catalog from GET /cinema/titles via `CinemaLiveCatalog`.
+ * (rich filters, sort, curator notes) below; live mode shows the teaser until
+ * the live browse page replaces it.
  */
 export function CinemaBrowsePage() {
   const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaLiveCatalog />;
+  if (!demoMode) return <CinemaComingSoon />;
   return <DemoCinemaBrowsePage />;
 }
 

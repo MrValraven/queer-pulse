@@ -1,16 +1,11 @@
-import {
-  Avatar,
-  Button,
-  ExpandableText,
-  FadeIn,
-} from "../../shared/components/ui";
+import { Avatar, ExpandableText, FadeIn } from "../../shared/components/ui";
 import { MemberAmbassadorTag } from "../../shared/ambassadors/MemberAmbassadorTag";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { ResolvedMentionText } from "../../shared/mentions/ResolvedMentionText";
 import { useAuth } from "../../app/providers/authContext";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { leadingInitials } from "../../shared/lib/initials";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 import type { PublicProfileDTO } from "./api/publicProfile.api";
 import {
   PublicProfileActivity,
@@ -103,9 +98,7 @@ export function PublicProfilePublicView({
           <p>{t("members:publicBySlug.joinBody")}</p>
         </div>
         <div className={styles.bottomCtaActions}>
-          <Button variant="primary" to={requestInvitePath("public_profile")}>
-            {t("common:cta.requestInvite")}
-          </Button>
+          <JoinCta source="public_profile" />
         </div>
       </div>
     </>

@@ -27,6 +27,7 @@ import type {
   StudioTrackOfferDTO,
   StudioWallEntryDTO,
 } from "./studioPurchases.types";
+import { studioReleasePath } from "../studioPaths";
 
 function purchaseDto(
   overrides: Partial<StudioBuyerPurchaseDTO> = {},
@@ -168,7 +169,7 @@ it("names the format from the release type", () => {
 
 it("links a live item and artist, and leaves an unlinked artist and a gone item as text with their downloads", () => {
   const live = toBuyerPurchaseView(purchaseDto())!;
-  expect(live.item.href).toBe("/studio/album?id=rel-1");
+  expect(live.item.href).toBe(studioReleasePath("rel-1", "Mare Funda"));
   expect(live.artist.href).toBe("/studio/artist?id=sp-1");
   const unlinked = toBuyerPurchaseView(
     purchaseDto({

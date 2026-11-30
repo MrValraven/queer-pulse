@@ -35,12 +35,14 @@ export function StudioShareCardLayer({ children }: { children: ReactNode }) {
   );
 }
 
-type StudioShareNoticeStatus = "teaser" | "withdrawn" | "unavailable";
+type StudioShareNoticeStatus =
+  "teaser" | "withdrawn" | "unavailable" | "ambiguous";
 
 const NOTICE_KEY: Record<StudioShareNoticeStatus, string> = {
   teaser: "studio:share.card.teaser",
   withdrawn: "studio:share.card.withdrawn",
   unavailable: "studio:share.card.unavailable",
+  ambiguous: "studio:states.linkAmbiguousTitle",
 };
 
 function StudioShareCardNotice({

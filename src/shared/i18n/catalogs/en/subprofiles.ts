@@ -1308,7 +1308,6 @@ export const subprofiles: Catalog = {
   "pageState.membersOnly.description":
     "This persona is visible to signed-in members of the community.",
   "pageState.membersOnly.action": "Sign in",
-  "pageState.membersOnly.secondaryAction": "Request an invite",
   "pageState.removed.title": "This persona was taken down",
   "pageState.removed.description":
     "It no longer meets our community guidelines and isn't visible anymore.",
@@ -1643,13 +1642,18 @@ export const subprofiles: Catalog = {
   "event.row.openPrefix": "Open event",
   "poem.reader.withLabel": "With {names}",
   "poem.reader.sectionBreak": "Section break",
-  "poem.reader.copyLink": "Copy link",
   "poem.reader.copyLinkAria": "Copy link to the poem “{title}”",
   "poem.reader.copy": "Copy poem",
   "poem.reader.copied": "Poem copied",
   "poem.reader.previous": "Previous poem",
   "poem.reader.next": "Next poem",
   "poem.reader.position": "{index} of {total}",
+  "poem.reader.textSize": "Text size",
+  "poem.reader.textSmaller": "Make the text smaller",
+  "poem.reader.textLarger": "Make the text larger",
+  "poem.reader.poemsBy": "Poems by {name}",
+  "poem.reader.allPoems": "All poems",
+  "poem.reader.byName": "by {name}",
   // Event detail sheet (collective events/nights)
   "event.sheet.dialogLabel": "{title}, event details",
   "event.sheet.close": "Close",

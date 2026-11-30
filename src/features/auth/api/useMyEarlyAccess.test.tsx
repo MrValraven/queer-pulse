@@ -37,6 +37,7 @@ function authValue(user: AuthUser | null): AuthContextValue {
     signOut: () => {},
     refresh: () => Promise.resolve(),
     markOnboarded: () => {},
+    adoptOwnAvatar: () => {},
   };
 }
 

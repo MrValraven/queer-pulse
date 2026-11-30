@@ -1,7 +1,12 @@
 import type { SavedItem } from "../../app/providers/useSaved";
 import { ALBUM_COVER } from "./studioAlbum.data";
 import { TRACKS as HOME_CARDS } from "./studioPage.data";
-import type { StudioLibraryTab } from "./studioPaths";
+import {
+  studioPlaylistPath,
+  studioReleasePath,
+  studioTrackPath,
+  type StudioLibraryTab,
+} from "./studioPaths";
 
 // ── Studio v2 live library ─────────────────────────────────────────────────
 
@@ -25,7 +30,10 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_release:demo-release-cidade-dos-santos",
     kind: "studio_release",
     title: "Cidade dos santos",
-    href: "/studio/album?id=demo-release-cidade-dos-santos",
+    href: studioReleasePath(
+      "demo-release-cidade-dos-santos",
+      "Cidade dos santos",
+    ),
     meta: "Mariana Sol",
     availability: "available",
     coverUrl: ALBUM_COVER,
@@ -34,7 +42,7 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_release:demo-release-home-2",
     kind: "studio_release",
     title: "Bicha, with love",
-    href: "/studio/album?id=demo-release-home-2",
+    href: studioReleasePath("demo-release-home-2", "Bicha, with love"),
     meta: "LeChatDashinko",
     availability: "available",
     // demo-release-home-2 is built from the second home card.
@@ -44,7 +52,7 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_release:demo-release-withdrawn",
     kind: "studio_release",
     title: "Bairro antigo",
-    href: "/studio/album?id=demo-release-withdrawn",
+    href: studioReleasePath("demo-release-withdrawn", "Bairro antigo"),
     meta: "Mariana Sol",
     availability: "unavailable",
     unavailableReason: "withdrawn",
@@ -61,7 +69,10 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_track:demo-track-cidade-dos-santos-06",
     kind: "studio_track",
     title: "Carta para a santa",
-    href: "/studio/track?id=demo-track-cidade-dos-santos-06",
+    href: studioTrackPath(
+      "demo-track-cidade-dos-santos-06",
+      "Carta para a santa",
+    ),
     meta: "Mariana Sol · Cidade dos santos",
     availability: "available",
   },
@@ -69,7 +80,7 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_track:demo-track-home-4-01",
     kind: "studio_track",
     title: "Pedro on the 25",
-    href: "/studio/track?id=demo-track-home-4-01",
+    href: studioTrackPath("demo-track-home-4-01", "Pedro on the 25"),
     meta: "NIGHTFORM",
     availability: "available",
   },
@@ -77,7 +88,7 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_track:demo-track-home-1-01",
     kind: "studio_track",
     title: "The kitchen in April",
-    href: "/studio/track?id=demo-track-home-1-01",
+    href: studioTrackPath("demo-track-home-1-01", "The kitchen in April"),
     meta: "Rita Ferreira",
     availability: "available",
   },
@@ -85,7 +96,7 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_track:demo-track-cidade-dos-santos-01",
     kind: "studio_track",
     title: "Abertura: a luz",
-    href: "/studio/track?id=demo-track-cidade-dos-santos-01",
+    href: studioTrackPath("demo-track-cidade-dos-santos-01", "Abertura: a luz"),
     meta: "Mariana Sol · Cidade dos santos",
     availability: "available",
   },
@@ -93,7 +104,7 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_track:demo-track-home-2-01",
     kind: "studio_track",
     title: "Bicha, with love",
-    href: "/studio/track?id=demo-track-home-2-01",
+    href: studioTrackPath("demo-track-home-2-01", "Bicha, with love"),
     meta: "LeChatDashinko",
     availability: "available",
   },
@@ -101,7 +112,7 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_track:demo-track-mariana-2-01",
     kind: "studio_track",
     title: "Planície",
-    href: "/studio/track?id=demo-track-mariana-2-01",
+    href: studioTrackPath("demo-track-mariana-2-01", "Planície"),
     meta: "Mariana Sol · A Beja",
     availability: "available",
   },
@@ -109,7 +120,7 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_track:demo-track-withdrawn-01",
     kind: "studio_track",
     title: "Bairro antigo",
-    href: "/studio/track?id=demo-track-withdrawn-01",
+    href: studioTrackPath("demo-track-withdrawn-01", "Bairro antigo"),
     meta: "Mariana Sol",
     availability: "unavailable",
     unavailableReason: "withdrawn",
@@ -118,7 +129,10 @@ export const DEMO_LIBRARY_SAVES: SavedItem[] = [
     id: "studio_playlist:demo-playlist-dyke-bar-standards",
     kind: "studio_playlist",
     title: "Lisbon dyke-bar standards",
-    href: "/studio/collection?id=demo-playlist-dyke-bar-standards",
+    href: studioPlaylistPath(
+      "demo-playlist-dyke-bar-standards",
+      "Lisbon dyke-bar standards",
+    ),
     meta: "Sara Marques",
     availability: "available",
     // Its first track is from Cidade dos santos.

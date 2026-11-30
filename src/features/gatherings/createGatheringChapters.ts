@@ -12,8 +12,10 @@ import {
   PLEDGE_TEXT_KEYS,
   chapterHeadId,
 } from "./createGathering.data";
+import { EXTERNAL_RSVP_LINK_ANCHOR } from "./externalRsvpLink";
 import { COST_KIND_LABEL_KEYS } from "./gatheringExtras";
 import { findFamily, findFormat, OTHER_FORMAT_KEY } from "./gatheringCatalog";
+import { reviewExternalRsvpText } from "./reviewRecapReadings";
 import type { GatheringForm } from "./useGatheringForm";
 
 /**
@@ -25,7 +27,8 @@ import type { GatheringForm } from "./useGatheringForm";
  * same gate. Chapters 0 (What) and 1 (When and where) hold everything the
  * backend refuses to create a gathering without; chapters 2 to 4 ask nothing
  * required, though chapter 2 holds while its optional payment link is
- * malformed, and chapter 5 (the review) asks nothing of its own.
+ * malformed or its RSVP switch is on without a usable link, and chapter 5
+ * (the review) asks nothing of its own.
  */
 
 /** One unmet thing standing between a chapter and its Continue. */
@@ -114,6 +117,13 @@ export function chapterNeeds(
       anchor: GATE_ANCHOR.paymentLink,
     });
   }
+  if (chapterIndex === 2 && !form.externalRsvpUrlValid) {
+    needs.push({
+      key: "externalRsvpLink",
+      labelKey: "gatherings:create.v2.need.externalRsvpLink",
+      anchor: EXTERNAL_RSVP_LINK_ANCHOR,
+    });
+  }
   return needs;
 }
 
@@ -190,6 +200,18 @@ export function readinessItems(form: GatheringForm): ReadinessItem[] {
       isOptional: false,
       chapterIndex: 2,
       anchor: GATE_ANCHOR.paymentLink,
+    });
+  }
+  // Listed only while the RSVP switch is on and its link is missing or
+  // malformed: with the switch off there is nothing to ask.
+  if (!form.externalRsvpUrlValid) {
+    items.push({
+      key: "externalRsvpLink",
+      labelKey: "gatherings:create.v2.ready.item.externalRsvpLink",
+      isMet: false,
+      isOptional: false,
+      chapterIndex: 2,
+      anchor: EXTERNAL_RSVP_LINK_ANCHOR,
     });
   }
   items.push(
@@ -297,10 +319,14 @@ function whenWhereSummary(
 
 function whoSummary(form: GatheringForm, { t }: SummaryContext): string {
   const capacity = Number.parseInt(form.cap, 10);
+  // Switched on with no link yet, the RSVP line is "" and drops out below,
+  // so the summary never opens on a bare separator.
   const parts = [
-    Number.isFinite(capacity) && capacity > 0
-      ? t("gatherings:create.v2.summary.who.spots", { count: capacity })
-      : t("gatherings:create.v2.summary.who.noCap"),
+    form.isExternalRsvp
+      ? reviewExternalRsvpText(form, t)
+      : Number.isFinite(capacity) && capacity > 0
+        ? t("gatherings:create.v2.summary.who.spots", { count: capacity })
+        : t("gatherings:create.v2.summary.who.noCap"),
     form.costKind === "fixed" && form.cost.trim()
       ? form.cost.trim()
       : t(COST_KIND_LABEL_KEYS[form.costKind]),
@@ -313,7 +339,7 @@ function whoSummary(form: GatheringForm, { t }: SummaryContext): string {
       }),
     );
   }
-  return parts.join(SUMMARY_SEPARATOR);
+  return parts.filter(Boolean).join(SUMMARY_SEPARATOR);
 }
 
 function accessSummary(form: GatheringForm, { t }: SummaryContext): string {

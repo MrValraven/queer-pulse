@@ -61,6 +61,7 @@ export const REPORT_SUBJECT_LABEL_KEY: Record<ReportSubjectType, string> = {
   quizshow_answer: "safety:myReports.subject.quizshow_answer",
   quizshow_game: "safety:myReports.subject.quizshow_game",
   community_gift: "safety:myReports.subject.community_gift",
+  cinema_title: "safety:myReports.subject.cinema_title",
 };
 
 /** Demo-mode fallback for `useMyReports` — a few plausible entries so the page

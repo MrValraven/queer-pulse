@@ -9,6 +9,7 @@ import { sanitizeThemes } from "./gatheringExtras";
 import {
   canSaveEditDraft,
   editCapacityProblem,
+  editExternalRsvpLinkProblem,
   editPaymentLinkProblem,
   editScheduleProblem,
 } from "./manageGatheringState";
@@ -134,7 +135,7 @@ export type EditSaveProblem =
  * `null` when the draft saves. Mirrors every rule of `canSaveEditDraft`, in
  * its order: the title, the start, the location, the words "Something else"
  * needs, the schedule (whose message hangs off the end field), the
- * capacity and the payment link. A refusal none of them explains still reports a problem, with
+ * capacity, the payment link and the RSVP link. A refusal none of them explains still reports a problem, with
  * no target, so the footer never says a draft saves when it does not.
  */
 export function editSaveProblem(
@@ -162,6 +163,9 @@ export function editSaveProblem(
   }
   if (editPaymentLinkProblem(draft)) {
     return { sectionKey: "whenWhere", field: "paymentUrl" };
+  }
+  if (editExternalRsvpLinkProblem(draft)) {
+    return { sectionKey: "rsvp", field: "externalRsvpUrl" };
   }
   return { sectionKey: null, field: null };
 }

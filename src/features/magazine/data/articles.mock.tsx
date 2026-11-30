@@ -412,7 +412,7 @@ export const articles: Record<string, Article> = {
     outro: {
       titleKey: "magazine:story.outro.studio.title",
       subKey: "magazine:story.outro.studio.sub",
-      ctaLabelKey: "common:cta.requestInvite",
+      ctaLabelKey: "common:joinCta.label",
       ctaTo: routes.requestInvite,
     },
     body: [
@@ -496,7 +496,7 @@ export const articles: Record<string, Article> = {
     outro: {
       titleKey: "magazine:story.outro.tomas.title",
       subKey: "magazine:story.outro.tomas.sub",
-      ctaLabelKey: "common:cta.requestInvite",
+      ctaLabelKey: "common:joinCta.label",
       ctaTo: routes.requestInvite,
     },
     body: [
@@ -619,7 +619,7 @@ export const articles: Record<string, Article> = {
     outro: {
       titleKey: "magazine:story.outro.safety.title",
       subKey: "magazine:story.outro.safety.sub",
-      ctaLabelKey: "common:cta.requestInvite",
+      ctaLabelKey: "common:joinCta.label",
       ctaTo: routes.requestInvite,
     },
     body: [

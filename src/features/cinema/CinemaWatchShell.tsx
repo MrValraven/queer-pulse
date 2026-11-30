@@ -5,15 +5,33 @@ import { EmptyState } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import styles from "./WatchPage.module.css";
+import shellStyles from "./CinemaWatchShell.module.css";
 import { routes } from "../../app/routeMap";
+
+interface WatchShellProps {
+  children: ReactNode;
+  /** Where the back link leads: the film page when one is known, else browse. */
+  backTo?: string;
+  /** Catalog key for the back link's label. Defaults to the film label with
+   *  a `backTo`, and to the browse label without one. */
+  backLabelKey?: string;
+}
 
 /** Dark watch-page chrome (brand + back links) shared by the live player and
  *  its gating notices. */
-export function WatchShell({ children }: { children: ReactNode }) {
+export function WatchShell({
+  children,
+  backTo,
+  backLabelKey,
+}: WatchShellProps) {
   const { t } = useTranslation();
+  const resolvedBackTo = backTo ?? routes.cinemaBrowse;
+  const resolvedBackLabelKey =
+    backLabelKey ??
+    (backTo ? "cinema:watch.nav.backToFilm" : "cinema:live.watch.backToBrowse");
   return (
     <div className={styles.root}>
-      <nav className={styles.nav}>
+      <nav className={`${styles.nav} ${shellStyles.nav}`}>
         <Link to={routes.cinemaBrowse} className={styles.brand}>
           <span className={styles.pulseDot} aria-hidden />
           <span>
@@ -23,14 +41,16 @@ export function WatchShell({ children }: { children: ReactNode }) {
             />
           </span>
         </Link>
-        <div className={styles.navLinks}>
-          <Link to={routes.cinemaBrowse}>
-            <FiArrowLeft aria-hidden /> {t("cinema:watch.nav.backToFilm")}
+        <div className={`${styles.navLinks} ${shellStyles.navLinks}`}>
+          <Link to={resolvedBackTo} className={shellStyles.backLink}>
+            <FiArrowLeft aria-hidden /> {t(resolvedBackLabelKey)}
           </Link>
-          <Link to={routes.cinema}>{t("cinema:watch.nav.cinemaHome")}</Link>
+          <Link to={routes.cinema} className={shellStyles.homeLink}>
+            {t("cinema:watch.nav.cinemaHome")}
+          </Link>
         </div>
       </nav>
-      {children}
+      <div className={shellStyles.body}>{children}</div>
     </div>
   );
 }
@@ -41,17 +61,21 @@ export function WatchNotice({
   descKey,
   ctaKey,
   to,
+  backTo,
 }: {
   titleKey: string;
   descKey: string;
   ctaKey?: string;
   to?: string;
+  /** Where the nav's back link leads. Defaults to browse. */
+  backTo?: string;
 }) {
   const { t } = useTranslation();
   return (
-    <WatchShell>
+    <WatchShell backTo={backTo}>
       <EmptyState
         icon={<FiFilm />}
+        headingLevel={1}
         title={t(titleKey)}
         description={t(descKey)}
         action={ctaKey && to ? { label: t(ctaKey), to } : undefined}

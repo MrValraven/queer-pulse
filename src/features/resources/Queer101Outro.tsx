@@ -3,7 +3,8 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
+import styles from "./Queer101Outro.module.css";
 
 /**
  * The outro at the foot of the Queer 101 page. Request-invite is guest-only,
@@ -31,13 +32,10 @@ export function Queer101Outro() {
           : t("resources:queer101.outro.sub")
       }
     >
-      {!loggedIn && (
-        <Button to={requestInvitePath("queer_101")} variant="primary" size="lg">
-          {t("resources:queer101.outro.joinCta")}
-        </Button>
-      )}
+      {!loggedIn && <JoinCta source="queer_101" size="lg" hasNextStepLine />}
       <Button
         to={routes.communities}
+        className={styles.explore}
         variant={loggedIn ? "primary" : "ghost-dark"}
         size="lg"
       >

@@ -1,5 +1,5 @@
 /* Cinema film-submission wizard. Light content sections framed by the dark
-   CinemaShell nav/footer — the `.light` wrapper paints cream so no plum bleeds. */
+   CinemaShell nav/footer - the `.light` wrapper paints cream so no plum bleeds. */
 
 .light {
   background: var(--cream);
@@ -269,8 +269,9 @@
   }
 }
 .rOpt:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .rOptOn {
   border-color: var(--line-strong);
@@ -313,6 +314,7 @@
   line-height: 1.2;
 }
 .rSub {
+  display: block;
   font-size: var(--text-11-5);
   color: var(--ink-40);
   font-weight: 400;
@@ -482,8 +484,9 @@
   }
 }
 .revCard:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
 }
 .revCardOn {
   border-color: var(--line-strong);

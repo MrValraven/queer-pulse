@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { routes } from "../../app/routeMap";
 import { TestProviders } from "../../test/TestProviders";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { createStudioPlayerTestValue } from "../../test/studioPlayerTestValue";
@@ -17,6 +18,7 @@ import {
   type StudioPlayerValue,
 } from "./player/studioPlayerContext";
 import { StudioCollectionPage } from "./StudioCollectionPage";
+import { STUDIO_PLAYLIST_ROUTE } from "./studioPaths";
 
 const playback = vi.hoisted(() => ({ hideExplicit: false }));
 vi.mock("./api/useStudioPlaybackPreferences", async (importOriginal) => ({
@@ -61,7 +63,18 @@ async function renderPage(playlistId: string) {
   render(
     <TestProviders initialEntries={[`/studio/collection?id=${playlistId}`]}>
       <StudioPlayerContext.Provider value={player}>
-        <StudioCollectionPage />
+        {/* The page replaces an old `?id=` link with its readable link, so
+            it mounts on both routes, as it does in the app. */}
+        <Routes>
+          <Route
+            path={routes.studioCollection}
+            element={<StudioCollectionPage />}
+          />
+          <Route
+            path={STUDIO_PLAYLIST_ROUTE}
+            element={<StudioCollectionPage />}
+          />
+        </Routes>
       </StudioPlayerContext.Provider>
     </TestProviders>,
   );
@@ -229,6 +242,10 @@ describe("collaborative playlists (demo)", () => {
       <TestProviders initialEntries={[`/studio/collection?id=${playlistId}`]}>
         <Routes>
           <Route path="/studio/collection" element={<StudioCollectionPage />} />
+          <Route
+            path={STUDIO_PLAYLIST_ROUTE}
+            element={<StudioCollectionPage />}
+          />
           <Route path="/studio/library" element={<p>Library page</p>} />
         </Routes>
       </TestProviders>,

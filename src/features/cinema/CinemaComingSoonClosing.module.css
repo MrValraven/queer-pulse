@@ -117,16 +117,24 @@
   text-wrap: pretty;
 }
 
-.actions {
+/* The one primary ask: the member's request block or the invite link. */
+.primary {
   margin-top: 34px;
+  display: flex;
+  justify-content: center;
+}
+
+.actions {
+  margin-top: 14px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
 }
 
-/* Scoped under `.actions` so these win over the shared Button rules whatever
-   order the two stylesheets load in. */
+/* Scoped under `.primary` and `.actions` so these win over the shared Button
+   rules whatever order the two stylesheets load in. */
+.primary .action,
 .actions .action {
   min-height: 48px;
 }
@@ -137,8 +145,8 @@
    outline on plum. Restate the ring here, halo first, keeping the button's
    own glow behind it. The second selector outranks the shared hover rule, so a
    focused button that is also hovered keeps its halo. */
-.actions .primaryAction:focus-visible,
-.actions
+.primary .primaryAction:focus-visible,
+.primary
   .primaryAction:focus-visible:hover:not(:disabled):not(
     [aria-disabled="true"]
   ) {
@@ -148,6 +156,11 @@
 }
 
 @media (--xs) {
+  .primary .primaryWrapper {
+    width: 100%;
+  }
+
+  .primary .action,
   .actions .action {
     width: 100%;
   }

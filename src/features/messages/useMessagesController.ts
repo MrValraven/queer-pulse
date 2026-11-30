@@ -60,6 +60,7 @@ import { useMessageGroupActions } from "./useMessageGroupActions";
 import { useGroupOwnershipActions } from "./useGroupOwnershipActions";
 import { useMarkThreadUnread } from "./useMarkThreadUnread";
 import { useRequestedActiveThread } from "./useRequestedActiveThread";
+import { useRestoredThreadSelection } from "./useMobileThreadHistoryEntry";
 import {
   sessionSendsForThreadWindow,
   useThreadWindowSends,
@@ -107,7 +108,10 @@ export function useMessagesController() {
   // Messaging uses a 768px tablet cutover (list vs thread split), intentionally
   // off the shared ladder — the two-pane layout needs the extra width.
   const isMobile = useMediaQuery(mediaMax(768));
-  const [view, setView] = useState<"list" | "thread">("list");
+  // Back onto Messages (from a page a chat link opened) reopens the
+  // conversation the history entry remembers; see the hook's own doc.
+  const restoredSelection = useRestoredThreadSelection();
+  const [view, setView] = useState<"list" | "thread">(restoredSelection.view);
 
   // The realtime socket is opened app-wide by `AppChrome` now (so live DMs/
   // notifications stream in from anywhere, not only while this page is
@@ -195,7 +199,9 @@ export function useMessagesController() {
     Map<string, "left" | "removed" | "dissolved">
   >(new Map());
 
-  const [activeId, setActiveId] = useState<string>("");
+  const [activeId, setActiveId] = useState<string>(
+    restoredSelection.conversationId,
+  );
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   /** Per-thread optimistic messages, keyed by conversation id. Hydrated from the

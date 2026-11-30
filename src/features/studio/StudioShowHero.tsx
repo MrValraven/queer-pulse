@@ -70,6 +70,7 @@ export function StudioShowHero({
     kind: "release",
     id: release.id,
     startAtSeconds: null,
+    name: release.title,
   } as const;
   const isPublished = release.status === "published";
   const isUpcomingForViewer =

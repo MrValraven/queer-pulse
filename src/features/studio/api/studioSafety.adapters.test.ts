@@ -17,6 +17,7 @@ import type {
   StudioMyClaimDTO,
   StudioOwnerClaimDTO,
 } from "./studioSafety.types";
+import { studioReleasePath, studioTrackPath } from "../studioPaths";
 
 const artist = {
   id: "persona-1",
@@ -281,8 +282,12 @@ describe("toMyClaimView", () => {
 
   it("links the track, the release and the artist", () => {
     const view = toMyClaimView(mine);
-    expect(view.track.href).toBe("/studio/track?id=track-9");
-    expect(view.track.releaseHref).toBe("/studio/album?id=release-9");
+    expect(view.track.href).toBe(
+      studioTrackPath("track-9", "The kitchen in April"),
+    );
+    expect(view.track.releaseHref).toBe(
+      studioReleasePath("release-9", "The kitchen in April"),
+    );
     expect(view.track.artistName).toBe("NIGHTFORM");
     expect(view.canReply).toBe(true);
   });
@@ -329,7 +334,7 @@ describe("toAdminClaimView", () => {
     };
     const view = toAdminClaimView(dto);
     expect(view.claimant.displayName).toBe("Téo M.");
-    expect(view.track.href).toBe("/studio/track?id=track-2");
+    expect(view.track.href).toBe(studioTrackPath("track-2", "Pier"));
     expect(view.release.title).toBe("Salt water");
   });
 });

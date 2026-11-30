@@ -1,9 +1,8 @@
-import { FiArrowRight } from "react-icons/fi";
 import { Button, FadeIn } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 import { useProfileData } from "../../app/providers/useProfile";
 import {
   PublicList,
@@ -123,12 +122,7 @@ export function PublicProfileOwnPreviewDemo() {
             />
           }
           body={t("members:publicProfile.locked.postsBody", { first })}
-          action={
-            <Button variant="primary" to={requestInvitePath("public_profile")}>
-              {t("members:publicProfile.requestInviteArrow")}{" "}
-              <FiArrowRight aria-hidden />
-            </Button>
-          }
+          action={<JoinCta source="public_profile" hasArrow />}
         />
       </FadeIn>
 

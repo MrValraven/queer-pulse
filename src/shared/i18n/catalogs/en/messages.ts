@@ -404,6 +404,18 @@ export const messages: Catalog = {
   // MessageLinkCard's place branch (a shared directory link): the card body
   // reuses the directory grid's own copy; only this accessible name is new.
   "linkPreview.placeAria": "Open {name} on QueerPulse",
+  // MessageLinkCard's event branch (EventLinkCardBody): the card's accessible
+  // name ({place} is the public place, or "Cancelled"; the NoPlace form is
+  // for an event with no place to name), the quiet tag on a cancelled event,
+  // and the neutral card for an event link the reader can't open, which
+  // names no details. The backend answers a private event and a removed one
+  // alike, so that body covers both.
+  "linkPreview.eventAria": "Open {title} on QueerPulse, {when}, {place}",
+  "linkPreview.eventAriaNoPlace": "Open {title} on QueerPulse, {when}",
+  "linkPreview.eventCancelled": "Cancelled",
+  "linkPreview.eventUnavailableTitle": "An event on QueerPulse",
+  "linkPreview.eventUnavailableBody":
+    "You can't open this event. It may be private, or it may have been removed.",
 
   // Pinned-messages banner (ConversationPinnedBanner) + in-bubble indicators
   "pinned.bannerLabel": "Pinned message",

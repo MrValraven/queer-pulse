@@ -1691,7 +1691,6 @@ export const economy: Catalog = {
   "employerReviews.outro.title": "Your work <em>matters.</em>",
   "employerReviews.outro.sub":
     "You deserve to know what you're walking into. So does everyone else.",
-  "employerReviews.outro.cta": "Request an invite",
   "employerReviews.outro.memberSub":
     "Found a company that sounds right? See which roles are open on the job board.",
   "employerReviews.outro.memberCta": "Browse jobs",
@@ -1904,7 +1903,6 @@ export const economy: Catalog = {
   "barter.outro.title": "Skills are <em>the currency.</em>",
   "barter.outro.sub":
     "QueerPulse Barter is open to all members. The more you offer, the more you can ask for.",
-  "barter.outro.cta": "Join the network",
   "barter.outro.memberSub":
     "Want to go deeper with one person? Mentorship pairs you up one to one to share what you know.",
   "barter.outro.memberCta": "Find a mentor",
@@ -2656,7 +2654,6 @@ export const economy: Catalog = {
   "solidarity.outro.title": "Care is a <em>collective act.</em>",
   "solidarity.outro.sub":
     "QueerPulse connects the community to professionals who believe in access as much as you do.",
-  "solidarity.outro.cta": "Join the network",
   "solidarity.outro.memberSub":
     "Looking for more support? Wellbeing has therapists, peer support, crisis help and harm reduction in one place.",
   "solidarity.outro.memberCta": "Explore wellbeing",

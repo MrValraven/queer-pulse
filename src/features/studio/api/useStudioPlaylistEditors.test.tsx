@@ -28,6 +28,8 @@ import {
   useRespondStudioPlaylistInvite,
 } from "./useStudioPlaylistEditorMutations";
 
+const PLAYLIST_ID = "6a1f0c2e-4b3d-4e5f-8a6b-7c8d9e0f1a2b";
+
 vi.mock("../../../app/providers/DemoModeProvider", () => ({
   useDemoMode: () => ({ demoMode: false }),
 }));
@@ -62,7 +64,7 @@ function playlistDto(
   overrides: Partial<StudioPlaylistDTO> = {},
 ): StudioPlaylistDTO {
   return {
-    id: "playlist-1",
+    id: PLAYLIST_ID,
     name: "Night bus",
     credit: {
       persona: null,
@@ -138,7 +140,7 @@ describe("playlist freshness", () => {
   it("reads an open collaborative playlist again after 30 seconds", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     playlistsApi.getStudioPlaylist.mockResolvedValue(playlistDto());
-    const { result } = renderHook(() => useStudioPlaylist("playlist-1"), {
+    const { result } = renderHook(() => useStudioPlaylist(PLAYLIST_ID), {
       wrapper: wrapperFor(newClient()),
     });
     await waitFor(() =>
@@ -163,7 +165,7 @@ describe("playlist freshness", () => {
         code: "studio_playlist_not_found",
       }),
     );
-    const { result } = renderHook(() => useStudioPlaylist("playlist-1"), {
+    const { result } = renderHook(() => useStudioPlaylist(PLAYLIST_ID), {
       wrapper: wrapperFor(queryClient),
     });
     await waitFor(() =>
@@ -172,7 +174,7 @@ describe("playlist freshness", () => {
     expect(result.current.loadState.isNotFound).toBe(false);
     await act(async () => {
       await queryClient.refetchQueries({
-        queryKey: studioKeys.playlist(false, "playlist-1"),
+        queryKey: studioKeys.playlist(false, PLAYLIST_ID),
       });
     });
     await waitFor(() => expect(result.current.loadState.isNotFound).toBe(true));
@@ -206,19 +208,19 @@ describe("editor writes", () => {
     });
     await act(async () => {
       await result.current.mutateAsync({
-        playlistId: "playlist-1",
+        playlistId: PLAYLIST_ID,
         memberSlugs: ["sara-marques"],
       });
     });
     const cached = queryClient.getQueryData<StudioPlaylistEditorView[]>(
-      studioKeys.playlistEditors(false, "playlist-1"),
+      studioKeys.playlistEditors(false, PLAYLIST_ID),
     );
     expect(cached?.map((editor) => editor.person.slug)).toEqual([
       "sara-marques",
     ]);
     expect(cached?.[0]?.isPending).toBe(true);
     expect(invalidate).toHaveBeenCalledWith({
-      queryKey: studioKeys.playlist(false, "playlist-1"),
+      queryKey: studioKeys.playlist(false, PLAYLIST_ID),
     });
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: studioKeys.myPlaylists(false),
@@ -227,7 +229,7 @@ describe("editor writes", () => {
 
   it("drops a removed editor from the cached list only once the server agrees", async () => {
     const queryClient = newClient();
-    const editorsKey = studioKeys.playlistEditors(false, "playlist-1");
+    const editorsKey = studioKeys.playlistEditors(false, PLAYLIST_ID);
     queryClient.setQueryData(editorsKey, [
       toPlaylistEditorView({
         editorId: "editor-1",
@@ -246,7 +248,7 @@ describe("editor writes", () => {
     await act(async () => {
       await result.current
         .mutateAsync({
-          playlistId: "playlist-1",
+          playlistId: PLAYLIST_ID,
           editorId: "editor-1",
           memberSlug: "sara-marques",
         })
@@ -258,7 +260,7 @@ describe("editor writes", () => {
     editorsApi.removeStudioPlaylistEditor.mockResolvedValueOnce(undefined);
     await act(async () => {
       await result.current.mutateAsync({
-        playlistId: "playlist-1",
+        playlistId: PLAYLIST_ID,
         editorId: "editor-1",
         memberSlug: "sara-marques",
       });
@@ -267,14 +269,14 @@ describe("editor writes", () => {
       queryClient.getQueryData<StudioPlaylistEditorView[]>(editorsKey),
     ).toEqual([]);
     expect(editorsApi.removeStudioPlaylistEditor).toHaveBeenLastCalledWith(
-      "playlist-1",
+      PLAYLIST_ID,
       "editor-1",
     );
   });
 
   it("settles a remove of a row id the server does not know as a removal", async () => {
     const queryClient = newClient();
-    const editorsKey = studioKeys.playlistEditors(false, "playlist-1");
+    const editorsKey = studioKeys.playlistEditors(false, PLAYLIST_ID);
     queryClient.setQueryData(editorsKey, [
       toPlaylistEditorView({
         editorId: "editor-2",
@@ -295,7 +297,7 @@ describe("editor writes", () => {
     });
     await act(async () => {
       await result.current.mutateAsync({
-        playlistId: "playlist-1",
+        playlistId: PLAYLIST_ID,
         editorId: "editor-2",
         memberSlug: "",
       });
@@ -314,19 +316,17 @@ describe("editor writes", () => {
     });
     await act(async () => {
       await result.current.mutateAsync({
-        playlistId: "playlist-1",
+        playlistId: PLAYLIST_ID,
         response: "accept",
       });
     });
     const mine = queryClient.getQueryData<MinePages>(
       studioKeys.myPlaylists(false),
     );
-    expect(mine?.pages[0]?.items.map((card) => card.id)).toEqual([
-      "playlist-1",
-    ]);
+    expect(mine?.pages[0]?.items.map((card) => card.id)).toEqual([PLAYLIST_ID]);
     expect(
       queryClient.getQueryData<StudioPlaylistView>(
-        studioKeys.playlist(false, "playlist-1"),
+        studioKeys.playlist(false, PLAYLIST_ID),
       )?.role,
     ).toBe("editor");
   });
@@ -349,7 +349,7 @@ describe("editor writes", () => {
     });
     await act(async () => {
       await respond.result.current.mutateAsync({
-        playlistId: "playlist-1",
+        playlistId: PLAYLIST_ID,
         response: "decline",
       });
       await leave.result.current.mutateAsync({ playlistId: "playlist-2" });
@@ -374,11 +374,11 @@ describe("editor writes", () => {
     });
     await act(async () => {
       await result.current
-        .mutateAsync({ playlistId: "playlist-1", response: "accept" })
+        .mutateAsync({ playlistId: PLAYLIST_ID, response: "accept" })
         .catch(() => undefined);
     });
     expect(invalidate).toHaveBeenCalledWith({
-      queryKey: studioKeys.playlist(false, "playlist-1"),
+      queryKey: studioKeys.playlist(false, PLAYLIST_ID),
     });
   });
 });
@@ -402,7 +402,7 @@ describe("leaving a playlist", () => {
         wrapper: wrapperFor(queryClient),
       });
       await act(async () => {
-        await result.current.mutateAsync({ playlistId: "playlist-1" });
+        await result.current.mutateAsync({ playlistId: PLAYLIST_ID });
       });
       expect(
         queryClient.getQueryData<MinePages>(studioKeys.myPlaylists(false))
@@ -419,7 +419,7 @@ describe("leaving a playlist", () => {
       wrapper: wrapperFor(newClient()),
     });
     await expect(
-      result.current.mutateAsync({ playlistId: "playlist-1" }),
+      result.current.mutateAsync({ playlistId: PLAYLIST_ID }),
     ).rejects.toBeInstanceOf(ApiError);
   });
 });

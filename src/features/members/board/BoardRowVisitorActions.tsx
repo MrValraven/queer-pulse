@@ -4,6 +4,7 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { ApiError } from "../../../shared/api/client";
 import { useRespondToBoardItem } from "../api/useRespondToBoardItem";
+import { useIsOwnSlug } from "../../connect/useIsOwnSlug";
 import { boardRespondErrorCopy } from "../memberActionErrors";
 import type { BoardItem } from "../data/members";
 import styles from "./BoardSection.module.css";
@@ -25,6 +26,10 @@ import styles from "./BoardSection.module.css";
  * else — a dropped connection, a 403 — is a genuine failure and must not
  * collapse into that same message: only the 409 is a deliberate no-op the
  * member already lived through, so it is the only status this narrows on.
+ *
+ * On the member's own board (their "Preview as visitor") both buttons render
+ * disabled with no handlers, so the preview shows what a visitor sees while
+ * staying inert, and the note input never opens.
  */
 export function BoardRowVisitorActions({
   item,
@@ -41,6 +46,7 @@ export function BoardRowVisitorActions({
   const [respondingNote, setRespondingNote] = useState<string | null>(null);
   const [hasOffered, setHasOffered] = useState(false);
   const [hasSaidHello, setHasSaidHello] = useState(false);
+  const isOwnBoard = useIsOwnSlug(memberSlug);
 
   async function sendHelp() {
     try {
@@ -87,6 +93,19 @@ export function BoardRowVisitorActions({
       const cause = boardRespondErrorCopy(error);
       showToast(t(cause.key, cause.values), "error");
     }
+  }
+
+  if (isOwnBoard) {
+    return (
+      <div className={styles.actions}>
+        <Button variant="ghost" size="sm" disabled>
+          {t("members:content.board.respondCta")}
+        </Button>
+        <Button variant="ghost" size="sm" disabled>
+          {t("members:content.board.helloCta")}
+        </Button>
+      </div>
+    );
   }
 
   if (respondingNote !== null) {

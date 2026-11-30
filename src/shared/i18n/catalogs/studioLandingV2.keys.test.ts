@@ -35,7 +35,6 @@ const NEW_STUDIO_KEYS = [
   "landing.nextEvent.eyebrow",
   "landing.nextEvent.with",
   "landing.nextEvent.online",
-  "landing.nextEvent.visitorCta",
   "landing.nextEvent.memberCta",
   "landing.listen.eyebrow",
   "landing.listen.title",

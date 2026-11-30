@@ -5,6 +5,15 @@ import type {
   MemberRole,
   MemberStatus,
 } from "../../features/auth/api/auth.api";
+import type { PhotoFraming } from "../../shared/contracts/contracts";
+import type { CropRect } from "../../shared/components/ui/cropGeometry";
+
+/** The photo fields a profile save moves the cached user to. */
+export interface AdoptedOwnAvatar {
+  avatarUrl: string | null;
+  avatarCrop: CropRect | null;
+  photoFraming: PhotoFraming | null;
+}
 
 /**
  * A session-load failure, as a stable code + data rather than a pre-rendered
@@ -71,6 +80,13 @@ export interface AuthContextValue {
    * of the saved `/auth/onboarding` URL) because the client cache is still stale.
    */
   markOnboarded: (onboardedAt: string) => void;
+  /**
+   * Move the cached user to a just-saved avatar, its crop and its framing,
+   * with no network call. A profile save that changes the photo calls it with
+   * `photoFraming: null`, since the server resets the framing in that save.
+   * The photo the cached user already holds keeps the same user object.
+   */
+  adoptOwnAvatar: (avatar: AdoptedOwnAvatar) => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

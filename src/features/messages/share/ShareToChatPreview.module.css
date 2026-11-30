@@ -146,30 +146,25 @@
    caption directly under it, and the send time reads below that on the
    plain surface, not on a bubble fill, the same reasoning `MessageMeta`'s
    `floating={false}` case uses for a photo/place bubble in the real thread.
-   `display: table` is the same "caption reads at exactly the card's own
-   width" trick `.attachmentGroup` uses (see that class's own comment in
-   MessagesPage.module.css) so this miniature can't drift from the real
-   bubble's proportions. `max-width: min(320px, 100%)` repeats the card's own
-   cap (`PlaceLinkCardBody.module.css`'s `.wrap`) as an absolute ceiling on
-   the whole group: without it, a note longer than the card's own max-content
-   width pulls the anonymous table wrapper wider than the card to fit it,
-   instead of wrapping under it. Lifted over the `.surface::after` pattern
-   layer the same way `.bubble` is, or the tiles paint across the card.
-   `inline-size` gives the table a definite width too: the place and Studio
-   cards both size as `min(320px, 100%)`, and inside a shrink-to-fit table
-   that percentage had nothing to resolve against (a Studio card painted 2px
-   wide). */
+   The group is a column flex box with a definite width, the same shape as
+   `.group` in PlaceShareBubble.module.css, so this miniature can't drift from
+   the real bubble's proportions. A table sized the group from its content, so
+   a long one-line date or place on the event card could widen it past 320px.
+   Now `inline-size: 320px` is the width, `max-inline-size: 100%` holds it to
+   a narrow preview, and the card (sized `min(320px, 100%)`) fills the column
+   and truncates inside it. The caption, blockified as a flex item, wraps at
+   the same width. Lifted over the `.surface::after` pattern layer the same
+   way `.bubble` is, or the tiles paint across the card. */
 .placeGroup {
   position: relative;
   z-index: 1;
-  display: table;
+  display: flex;
+  flex-direction: column;
   align-self: flex-end;
-  inline-size: min(320px, 100%);
-  max-width: min(320px, 100%);
+  inline-size: 320px;
+  max-inline-size: 100%;
 }
 .placeCaption {
-  display: table-caption;
-  caption-side: bottom;
   margin-block-start: 2px;
   padding: 6px 10px;
   border-radius: var(--bubble-radius, var(--radius-18));

@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 
 /**
  * The outro at the foot of the barter page. Request-invite is guest-only, so
@@ -31,14 +31,13 @@ export function BarterOutro() {
           : t("economy:barter.outro.sub")
       }
     >
-      <Button
-        to={loggedIn ? routes.mentorship : requestInvitePath("barter")}
-        size="lg"
-      >
-        {loggedIn
-          ? t("economy:barter.outro.memberCta")
-          : t("economy:barter.outro.cta")}
-      </Button>
+      {loggedIn ? (
+        <Button to={routes.mentorship} size="lg">
+          {t("economy:barter.outro.memberCta")}
+        </Button>
+      ) : (
+        <JoinCta source="barter" size="lg" hasNextStepLine />
+      )}
     </Outro>
   );
 }

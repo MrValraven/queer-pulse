@@ -6,9 +6,12 @@ import {
   demoInitialState,
   editDraftCareFields,
   editDraftFormatFields,
+  editExternalRsvpLinkProblem,
   editScheduleProblem,
+  liveInitialState,
   type GatheringState,
 } from "./manageGatheringState";
+import type { GatheringDetail } from "./data";
 import { dateToDatetimeValue } from "./manageGatheringDates";
 import type { GatheringDetailsDraft } from "./editDetailsDraft";
 import { createFormatters } from "../../shared/i18n/format";
@@ -76,6 +79,7 @@ function draftOf(
     rsvpCutoff: null,
     rsvpQuestions: { dietary: false, pronouns: false, access: true },
     customRsvpQuestion: "",
+    externalRsvpUrl: "",
     ...overrides,
   };
 }
@@ -500,6 +504,7 @@ describe("editDraftCareFields", () => {
       capacity: "30",
       paymentUrl: "https://pay.example.test/supper",
       paymentInstructions: "Pay at the door or by card.",
+      externalRsvpUrl: "",
       rsvpCutoff: "day-before",
       rsvpQuestions: { dietary: true, pronouns: true, access: true },
       customRsvpQuestion: "What will you bring?",
@@ -602,5 +607,116 @@ describe("capacity", () => {
     const reopened = { ...draftOf(), ...editDraftCareFields(saved) };
     expect(reopened.capacity).toBe("40");
     expect("capacity" in buildEditPatch(saved, reopened)).toBe(false);
+  });
+});
+
+describe("external RSVP link", () => {
+  const SHOTGUN_LINK = "https://shotgun.live/e/abc";
+  const capacityRow = {
+    id: "capacity",
+    labelKey: "gatherings:manage.details.capacity",
+    value: "40 people",
+  };
+
+  it("sends the link and lifts the capacity when a link is added", () => {
+    const patch = buildEditPatch(
+      stateOf({ capacity: 40 }),
+      draftOf({ capacity: "40", externalRsvpUrl: SHOTGUN_LINK }),
+    );
+    expect(patch.externalRsvpUrl).toBe(SHOTGUN_LINK);
+    expect(patch.capacity).toBeNull();
+    expect("capacity" in patch).toBe(true);
+  });
+
+  it("completes a bare domain before it goes on the wire", () => {
+    const patch = buildEditPatch(
+      stateOf(),
+      draftOf({ externalRsvpUrl: "shotgun.live/e/abc" }),
+    );
+    expect(patch.externalRsvpUrl).toBe(SHOTGUN_LINK);
+  });
+
+  it("leaves an unchanged link off the patch", () => {
+    const patch = buildEditPatch(
+      stateOf({ externalRsvpUrl: SHOTGUN_LINK }),
+      draftOf({ externalRsvpUrl: SHOTGUN_LINK }),
+    );
+    expect("externalRsvpUrl" in patch).toBe(false);
+    expect("capacity" in patch).toBe(false);
+  });
+
+  it("sends null when the host clears the link", () => {
+    const patch = buildEditPatch(
+      stateOf({ externalRsvpUrl: SHOTGUN_LINK }),
+      draftOf({ externalRsvpUrl: "" }),
+    );
+    expect(patch.externalRsvpUrl).toBeNull();
+    expect("externalRsvpUrl" in patch).toBe(true);
+  });
+
+  it("holds the save on a malformed link and lets an empty one save", () => {
+    const malformed = draftOf({ externalRsvpUrl: "http://x.com" });
+    expect(editExternalRsvpLinkProblem(malformed)).toBe(true);
+    expect(canSaveEditDraft(malformed, "")).toBe(false);
+    expect(canSaveEditDraft(draftOf({ externalRsvpUrl: "" }), "")).toBe(true);
+  });
+
+  it("lets a capacity outside the range save while the link is set", () => {
+    expect(
+      canSaveEditDraft(
+        draftOf({ capacity: "500", externalRsvpUrl: SHOTGUN_LINK }),
+        "",
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves the capacity row out of a live state whose link is set", () => {
+    const gathering = {
+      slug: "queer-disco",
+      title: "Queer disco",
+      body: "Dancing until late.",
+      date: new Date(BASE_START),
+      hood: "Arroios",
+      venue: "Arroios",
+      capacity: null,
+      externalRsvpUrl: SHOTGUN_LINK,
+    } as unknown as GatheringDetail;
+    const state = liveInitialState(gathering, fmt, t);
+    expect(state.externalRsvpUrl).toBe(SHOTGUN_LINK);
+    expect(state.details.some((detail) => detail.id === "capacity")).toBe(
+      false,
+    );
+  });
+
+  it("drops the capacity row on save while the link is set, and brings it back once cleared", () => {
+    const withLink = applyEditDraft(
+      stateOf({ capacity: 40, details: [...stateOf().details, capacityRow] }),
+      draftOf({ capacity: "40", externalRsvpUrl: SHOTGUN_LINK }),
+      fmt,
+      t,
+    );
+    expect(withLink.capacity).toBeNull();
+    expect(withLink.externalRsvpUrl).toBe(SHOTGUN_LINK);
+    expect(withLink.details.some((detail) => detail.id === "capacity")).toBe(
+      false,
+    );
+
+    const cleared = applyEditDraft(
+      withLink,
+      draftOf({ capacity: "", externalRsvpUrl: "" }),
+      fmt,
+      t,
+    );
+    expect(cleared.externalRsvpUrl).toBe("");
+    expect(cleared.details.some((detail) => detail.id === "capacity")).toBe(
+      true,
+    );
+  });
+
+  it("reopens the edit draft on the saved link", () => {
+    const fields = editDraftCareFields(
+      stateOf({ externalRsvpUrl: SHOTGUN_LINK }),
+    );
+    expect(fields.externalRsvpUrl).toBe(SHOTGUN_LINK);
   });
 });

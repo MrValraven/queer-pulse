@@ -28,6 +28,11 @@ import {
   STUDIO_PLACEMENT_TRACKS_SHOWN,
   type StudioPlacementDTO,
 } from "./studioDashboard.types";
+import {
+  parseStudioLinkParam,
+  pickStudioLinkCandidate,
+  type StudioLinkCandidate,
+} from "../studioLinkParam";
 import { demoReleaseCard } from "./studioDemoCards";
 import { demoTrackWithSafety } from "./studioDemoSafety";
 import { DEMO_RELEASES, DEMO_WITHDRAWN_TRACK_IDS } from "./studioDemo.data";
@@ -59,6 +64,25 @@ export interface DemoPlaylist extends Omit<
 }
 
 const notFound = () => new ApiError(404, "Not found");
+const linkAmbiguous = () =>
+  new ApiError(404, "Not found", { code: "studio_link_ambiguous" });
+
+/** The id an id or a readable link param names, the way the server reads
+ *  its `:id` segment: a code param picks among `candidates` (read only for a
+ *  code), answering 404 when none fits and 404 `studio_link_ambiguous` when
+ *  more than one does. Anything else is read as an id. The demo readers of
+ *  releases and tracks (studioDemoApi) share it. */
+export function demoLinkedItemId(
+  idOrLinkParam: string,
+  candidates: () => readonly StudioLinkCandidate[],
+): string {
+  const parsedParam = parseStudioLinkParam(idOrLinkParam);
+  if (parsedParam?.kind !== "code") return idOrLinkParam;
+  const pick = pickStudioLinkCandidate(parsedParam, candidates());
+  if (pick.kind === "none") throw notFound();
+  if (pick.kind === "ambiguous") throw linkAmbiguous();
+  return pick.id;
+}
 export const refused = (
   status: 403 | 404 | 409 | 422,
   code: string,
@@ -392,7 +416,14 @@ export function demoMyPlaylistsPage(cursor: string | null) {
   );
 }
 
-export function demoStudioPlaylist(playlistId: string): StudioPlaylistDTO {
+export function demoStudioPlaylist(
+  playlistIdOrLinkParam: string,
+): StudioPlaylistDTO {
+  const playlistId = demoLinkedItemId(playlistIdOrLinkParam, () =>
+    [...store.values()]
+      .filter((visiblePlaylist) => isVisible(visiblePlaylist))
+      .map(({ id, name }) => ({ id, name })),
+  );
   const playlist = store.get(playlistId);
   if (!playlist || !isVisible(playlist)) throw notFound();
   return toDto(playlist);

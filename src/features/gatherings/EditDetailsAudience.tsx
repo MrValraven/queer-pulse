@@ -168,29 +168,38 @@ export function EditDetailsAudience({
             />
           </FormField>
         )}
-        <CapacityStepper
-          className={styles.capacityField}
-          stepperClassName={fieldStyles.capacityStepper}
-          inputId={
-            sections ? editFieldDomId(sections.editorId, "capacity") : undefined
-          }
-          label={t("gatherings:create.step3.capLabel")}
-          value={draft.capacity}
-          onChange={(value) => onChange({ capacity: value })}
-          hint={
-            capacityHintLines.length > 0
-              ? capacityHintLines.join(" ")
-              : undefined
-          }
-          error={
-            isCapacityOutOfRange
-              ? t("gatherings:manage.editModal.capacityRangeError", {
-                  min: MIN_CAPACITY,
-                  max: MAX_CAPACITY,
-                })
-              : undefined
-          }
-        />
+        {/* No capacity while guests RSVP on another site (the link lives
+            under "RSVPs"), so the stepper folds away while it is set. */}
+        <Collapse
+          className={fieldStyles.flushFirstChild}
+          isOpen={!draft.externalRsvpUrl.trim()}
+        >
+          <CapacityStepper
+            className={styles.capacityField}
+            stepperClassName={fieldStyles.capacityStepper}
+            inputId={
+              sections
+                ? editFieldDomId(sections.editorId, "capacity")
+                : undefined
+            }
+            label={t("gatherings:create.step3.capLabel")}
+            value={draft.capacity}
+            onChange={(value) => onChange({ capacity: value })}
+            hint={
+              capacityHintLines.length > 0
+                ? capacityHintLines.join(" ")
+                : undefined
+            }
+            error={
+              isCapacityOutOfRange
+                ? t("gatherings:manage.editModal.capacityRangeError", {
+                    min: MIN_CAPACITY,
+                    max: MAX_CAPACITY,
+                  })
+                : undefined
+            }
+          />
+        </Collapse>
         {/* Shown to an editor who can pick a lead, and to anyone while the
             gathering already holds guests, so a saved row can be removed. */}
         {!isHouseEvent && (

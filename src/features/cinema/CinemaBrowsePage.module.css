@@ -331,6 +331,40 @@
   font-style: normal;
   font-family: var(--sans);
 }
+/* Live browse: the search field gets a floor wide enough for its placeholder,
+   and the Filters button that opens the sheet is hidden until the sidebar is. */
+.searchField {
+  flex: 1 1 20rem;
+  max-width: 28rem;
+  min-width: 0;
+}
+.filtersToggle {
+  display: none;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+.filtersCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 var(--icon-gap-inline);
+  border-radius: var(--radius-pill);
+  background: rgba(var(--accent-rgb), 0.32);
+  color: var(--accent-soft);
+  font-size: var(--text-11);
+  font-weight: 700;
+  line-height: 1;
+}
+/* The filter groups inside the phone sheet sit on the theme paper, so their
+   labels read in the ink channel rather than the Cinema cream. */
+.sheetFilters .gLabel {
+  color: var(--ink-60);
+}
+.sheetFilters .group:last-child {
+  margin-bottom: 0;
+}
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: 1fr;
@@ -338,10 +372,42 @@
   .sidebar {
     position: static;
   }
+  .sidebarLive {
+    display: none;
+  }
+  .filtersToggle {
+    display: inline-flex;
+  }
 }
 @media (max-width: 720px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  /* Phones: filter chips, the active chips and their remove glyph all reach
+     the 44px tap floor. */
+  .group button {
+    min-height: var(--tap-min);
+  }
+  .afChip {
+    min-height: var(--tap-min);
+    padding-block: 0;
+  }
+  .afChip .x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+    margin-inline: calc(var(--gap-xs) * -1) calc(var(--icon-gap-inline) * -1);
+  }
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+  }
+  .searchField {
+    flex-basis: 100%;
+    max-width: none;
   }
 }
 @media (--xs) {

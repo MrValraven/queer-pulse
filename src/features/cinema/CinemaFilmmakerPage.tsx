@@ -14,7 +14,7 @@ import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import { FILMMAKERS } from "./cinemaFilmmaker.data";
-import { FilmmakerHero } from "./FilmmakerHero";
+import { FilmmakerDemoActions, FilmmakerHero } from "./FilmmakerHero";
 import { FilmmakerMain } from "./FilmmakerMain";
 import { FilmmakerAside } from "./FilmmakerAside";
 import styles from "./CinemaFilmmakerPage.module.css";
@@ -71,11 +71,16 @@ function DemoCinemaFilmmakerPage() {
 
       <FilmmakerHero
         filmmaker={filmmaker}
-        onTip={() =>
-          tipRef.current?.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-          })
+        actions={
+          <FilmmakerDemoActions
+            name={filmmaker.nameEm}
+            onTip={() =>
+              tipRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+              })
+            }
+          />
         }
       />
 

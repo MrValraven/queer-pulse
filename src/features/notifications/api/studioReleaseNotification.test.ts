@@ -16,6 +16,7 @@ import { formatNotification } from "./formatNotification";
 import { lifecycleSourceHref } from "./notificationKindHrefs";
 import { notificationDtoToView } from "./notifications.adapters";
 import type { NotificationDTO } from "./notifications.api";
+import { studioReleasePath } from "../../studio/studioPaths";
 
 const resolvedCatalogs: Record<Language, Catalog> = {
   en: catalogs.en.notifications,
@@ -109,11 +110,13 @@ describe("studio_release_published row", () => {
       (key) => key,
       createFormatters("en"),
     );
-    expect(view.sourceHref).toBe("/studio/album?id=release-1");
+    expect(view.sourceHref).toBe(
+      studioReleasePath("release-1", "Cidade dos santos"),
+    );
     expect(view.hasOwnBundleCount).toBe(true);
     expect(view.actions?.[0]).toMatchObject({
       label: "notifications:actions.listenNow",
-      href: "/studio/album?id=release-1",
+      href: studioReleasePath("release-1", "Cidade dos santos"),
     });
   });
 

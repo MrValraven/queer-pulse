@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  readOwnPhotoFramingOverride,
+  recordOwnPhotoFraming,
+} from "../../features/members/ownPhotoFramingStore";
+import {
   adoptConfirmedMember,
   wipeEveryScopeMessagingDrafts,
   wipeFixedKeyMemberStores,
@@ -91,6 +95,17 @@ describe("wipeEveryScopeMessagingDrafts", () => {
     for (const key of messagingKeys) {
       expect(window.localStorage.getItem(key)).toBeNull();
     }
+  });
+});
+
+describe("wipeMemberLocalData photo framings", () => {
+  it("forgets the photo framings saved this session", () => {
+    const photoUrl = "https://api.test/files/avatars/a/b.webp";
+    recordOwnPhotoFraming(photoUrl, { focusX: 0.4, focusY: 0.2, zoom: 1.5 });
+
+    wipeMemberLocalData(null);
+
+    expect(readOwnPhotoFramingOverride(photoUrl)).toBeUndefined();
   });
 });
 

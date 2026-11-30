@@ -1,0 +1,94 @@
+.controls {
+  margin-top: var(--gap-sm);
+}
+
+/* The entry button sits at the start, under the card's portrait. */
+.entry {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.note,
+.hint {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.note {
+  padding-top: var(--gap-xs);
+  text-align: end;
+}
+
+/* The scroll margin keeps the toolbar clear of the profile's sticky save bar
+   when edit mode scrolls it into view. That bar is one 44px button row
+   (--tap-min) inside 16px of padding each way and a 1px top rule; two
+   --gap-sm and a --gap-xs cover those 33px with a little to spare, and one
+   more --gap-sm leaves the breathing room above it. --bottom-inset adds the
+   phone tab bar the save bar sits on. On a narrow phone the bar can stack its
+   unsaved label above the buttons, which --gap-lg covers. */
+.toolbar {
+  --save-bar-clearance: calc(
+    var(--bottom-inset, 0px) + var(--tap-min) + 3 * var(--gap-sm) +
+      var(--gap-xs)
+  );
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  padding: var(--gap-sm);
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  scroll-margin-bottom: var(--save-bar-clearance);
+}
+@media (--sm) {
+  .toolbar {
+    scroll-margin-bottom: calc(var(--save-bar-clearance) + var(--gap-lg));
+  }
+}
+
+/* The zoom slider spans the toolbar between its two icons. It sits on the
+   toolbar's wash, which flips in dark mode, so the icons and the track take
+   flipping ink in place of the photo overlay's fixed dark channels. The thumb
+   keeps its deep coral and cream ring. */
+.zoomStrip {
+  display: flex;
+  align-items: center;
+  gap: var(--icon-gap-inline);
+  width: 100%;
+}
+.zoomStrip svg {
+  color: var(--ink-60);
+  opacity: 1;
+}
+.zoomStrip input::-webkit-slider-runnable-track {
+  background: var(--ink-40);
+}
+.zoomStrip input::-moz-range-track {
+  background: var(--ink-40);
+}
+/* A thumb needs the full 44px row to land on the slider. */
+@media (pointer: coarse) {
+  .zoomStrip input {
+    height: var(--tap-min);
+  }
+}
+
+/* Save stays on the right, with Cancel just before it. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-xs);
+}
+
+.error {
+  margin: 0;
+  padding-top: var(--gap-xs);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--danger-ink);
+}

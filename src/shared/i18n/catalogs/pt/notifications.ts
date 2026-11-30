@@ -1803,4 +1803,35 @@ export const notifications: Catalog = {
     "um clube de leitura de que fazes parte",
   "bookClub.type.community_ownership_offer_declined.communityNameFallback":
     "o teu clube de leitura",
+  // Cinema v1: notifications
+  "type.cinema_access_granted.text":
+    "O Cinema já está aberto para ti. Vem ver.",
+  "type.cinema_access_granted.meta": "Acesso ao Cinema",
+  "type.cinema_submission_decided.text":
+    "A nossa equipa já decidiu sobre a tua candidatura ao Cinema.",
+  "type.cinema_submission_decided.meta": "Candidatura ao Cinema",
+  "type.cinema_submission_decided.filmTitleFallback": "o teu filme",
+  "type.cinema_submission_decided.accepted.text":
+    "A nossa equipa aceitou {filmTitle} para o Cinema. A nota da equipa está à tua espera.",
+  "type.cinema_submission_decided.accepted.meta": "Candidatura ao Cinema",
+  "type.cinema_submission_decided.declined.text":
+    "A nossa equipa já decidiu sobre {filmTitle}. A nota da equipa está à tua espera.",
+  "type.cinema_submission_decided.declined.meta": "Candidatura ao Cinema",
+  "type.cinema_credited.text":
+    "{personaName} está nos créditos de {filmTitle}: {role}.",
+  "type.cinema_credited.meta": "Crédito no Cinema",
+  "type.cinema_credited.personaNameFallback": "A tua persona",
+  "type.cinema_credited.filmTitleFallback": "um filme",
+  "cinemaCreditRole.director": "Realização",
+  "cinemaCreditRole.coDirector": "Corealização",
+  "cinemaCreditRole.writer": "Argumento",
+  "cinemaCreditRole.producer": "Produção",
+  "cinemaCreditRole.cinematographer": "Direção de fotografia",
+  "cinemaCreditRole.editor": "Montagem",
+  "cinemaCreditRole.composer": "Música",
+  "cinemaCreditRole.cast": "Elenco",
+  "cinemaCreditRole.other": "Colaboração",
+  "actions.openCinema": "Abrir o Cinema",
+  "actions.readCinemaDecision": "Ler a decisão",
+  "actions.reviewCinemaCredit": "Ver o teu crédito",
 };

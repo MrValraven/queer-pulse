@@ -1,6 +1,7 @@
 const MAX_START_DIGITS = 7;
 
-/** "/studio/track?id=<id>" plus `t=<whole seconds>`, replacing an earlier
+/** A track link, the readable "/studio/track/<name>-<code>" or an old
+ *  "/studio/track?id=<id>", plus `t=<whole seconds>`, replacing an earlier
  *  `t`. The rest of the link stays exactly as written. */
 export function trackLinkAt(trackHref: string, seconds: number): string {
   const wholeSeconds = Number.isFinite(seconds)

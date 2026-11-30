@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { profileToMember } from "./members.adapters";
-import type { ProfileDTO } from "./members.api";
+import { cardDtoToMemberCard, profileToMember } from "./members.adapters";
+import type { MemberCardDTO, ProfileDTO } from "./members.api";
 
 // ENG-444 made the member's privacy toggles owner-only, so a visitor's
 // `GET /profiles/:slug` carries no `vouchersVisible` or `lookingForPublic`.
@@ -80,5 +80,37 @@ describe("profileToMember lookingForPublic", () => {
     const member = profileToMember(profileDto({ lookingFor: [] }));
     expect(member.lookingForPublic).toBe(false);
     expect(member.lookingFor).toEqual([]);
+  });
+});
+
+describe("cardDtoToMemberCard photo framing", () => {
+  const baseCardDto: MemberCardDTO = {
+    slug: "tiago",
+    firstName: "Tiago",
+    lastName: "Costa",
+    vouchCount: 3,
+  };
+
+  it("carries the photo framing onto the directory card", () => {
+    expect(
+      cardDtoToMemberCard({
+        ...baseCardDto,
+        photoFraming: { focusX: 0.2, focusY: 0.3, zoom: 1.4 },
+      }).photoFraming,
+    ).toEqual({ focusX: 0.2, focusY: 0.3, zoom: 1.4 });
+  });
+
+  it("drops the framing when the card has no avatar", () => {
+    expect(
+      cardDtoToMemberCard({
+        ...baseCardDto,
+        avatarUrl: null,
+        photoFraming: { focusX: 0.2, focusY: 0.3, zoom: 1.4 },
+      }).photoFraming,
+    ).toBeNull();
+  });
+
+  it("reads a card without framing as unframed", () => {
+    expect(cardDtoToMemberCard(baseCardDto).photoFraming).toBeNull();
   });
 });

@@ -103,6 +103,16 @@ describe("useLandingFeaturesPublic (demo mode)", () => {
     expect(result.current.gatherings).toEqual([]);
     expect(result.current.stories).toEqual([]);
   });
+
+  it("demo mode returns 23", async () => {
+    const { result } = renderHook(() => useLandingFeaturesPublic(), {
+      wrapper: TestProviders,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.joinedThisMonth).toBe(23);
+  });
 });
 
 describe("useLandingFeaturesPublic (live mode via MSW)", () => {
@@ -182,5 +192,46 @@ describe("useLandingFeaturesPublic (live mode via MSW)", () => {
     // their absence as empty.
     expect(result.current.gatherings).toEqual([]);
     expect(result.current.stories).toEqual([]);
+  });
+
+  it("maps a missing joinedThisMonth to null", async () => {
+    server.use(
+      http.get(`${API_V1}/landing/features`, () =>
+        HttpResponse.json({ members: [], communities: [], changemakers: [] }),
+      ),
+    );
+
+    const { useLandingFeaturesPublic: useLandingFeaturesPublicLive, wrapper } =
+      await loadLive();
+    const { result } = renderHook(() => useLandingFeaturesPublicLive(), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.joinedThisMonth).toBeNull();
+  });
+
+  it("passes through joinedThisMonth when the backend sends it", async () => {
+    server.use(
+      http.get(`${API_V1}/landing/features`, () =>
+        HttpResponse.json({
+          members: [],
+          communities: [],
+          changemakers: [],
+          joinedThisMonth: 14,
+        }),
+      ),
+    );
+
+    const { useLandingFeaturesPublic: useLandingFeaturesPublicLive, wrapper } =
+      await loadLive();
+    const { result } = renderHook(() => useLandingFeaturesPublicLive(), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.joinedThisMonth).toBe(14);
   });
 });

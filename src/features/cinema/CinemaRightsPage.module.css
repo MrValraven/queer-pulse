@@ -1,4 +1,4 @@
-/* ── Header — plum hero with short-version card ── */
+/* ── Header: plum hero with short-version card ── */
 .header {
   padding: var(--section-y-128) 0 var(--section-y-64);
   position: relative;
@@ -75,7 +75,9 @@
   margin-bottom: 14px;
 }
 .shortRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: var(--gap-sm);
   justify-content: space-between;
   align-items: baseline;
   padding: 11px 0;
@@ -86,10 +88,12 @@
   padding-bottom: 0;
 }
 .shortK {
+  white-space: nowrap;
   font-size: var(--text-13);
   color: rgba(var(--cream-rgb), 0.7);
 }
 .shortV {
+  text-align: right;
   font-family: var(--serif);
   font-size: var(--text-18);
   color: rgba(var(--cream-rgb), 1);
@@ -111,7 +115,7 @@
   align-items: start;
 }
 
-/* ── Sticky sidenav — dark translucent ── */
+/* ── Sticky sidenav - dark translucent ── */
 .sideNav {
   position: sticky;
   top: 96px;
@@ -153,7 +157,7 @@
   background: rgba(var(--accent-rgb), 0.12);
 }
 
-/* ── Contract summary — plum panel ── */
+/* ── Contract summary - plum panel ── */
 .contractCard {
   background: rgba(var(--cream-rgb), 0.05);
   border: 1px solid rgba(var(--cream-rgb), 0.14);

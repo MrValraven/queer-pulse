@@ -9,7 +9,7 @@ import { ResolvedMentionText } from "../../shared/mentions/ResolvedMentionText";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
+import { JoinCta } from "../auth/JoinCta";
 import { curatorSlugForName } from "../cinema/cinemaCurator.data";
 import { SocialLinksRow } from "./SocialLinksRow";
 import type { Member } from "./data/members";
@@ -112,9 +112,7 @@ export function PublicPreviewBar({
         <Button variant="ghost-dark" to={routes.signIn}>
           {t("common:cta.signIn")}
         </Button>
-        <Button variant="primary" to={requestInvitePath("public_profile")}>
-          {t("common:cta.requestInvite")}
-        </Button>
+        <JoinCta source="public_profile" />
       </div>
     </div>
   );
@@ -232,9 +230,11 @@ export function PublicProfileHead({
         </div>
 
         <div className={styles.ctaRow}>
-          <Button variant="primary" to={requestInvitePath("public_profile")}>
-            {t("members:publicProfile.head.requestInviteCta")}
-          </Button>
+          <JoinCta
+            source="public_profile"
+            labelKey="common:joinCta.label.messageMember"
+            labelValues={{ name: profile.first }}
+          />
           <div className={styles.ctaNote}>
             {t(contributions.ctaNoteKey, { firstName: profile.first })}
           </div>
@@ -334,9 +334,7 @@ export function BottomCta({ firstName }: { firstName: string }) {
         <p>{t("members:publicProfile.bottomCta.body", { firstName })}</p>
       </div>
       <div className={styles.bottomCtaActions}>
-        <Button variant="primary" to={requestInvitePath("public_profile")}>
-          {t("common:cta.requestInvite")}
-        </Button>
+        <JoinCta source="public_profile" />
       </div>
     </div>
   );
