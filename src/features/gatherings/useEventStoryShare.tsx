@@ -24,8 +24,9 @@ import { renderStoryImageBlob } from "./shareKit/storyImage";
  * Pass `prepare` to the Share menu's `onOpen` and `preview` to
  * `StoryShareDialog`.
  *
- * `menuItem` is null unless the event is public, published, upcoming and the
- * browser can draw the image (`isStoryShareable`). It is also null when the
+ * `menuItem` is null unless the event is published, upcoming and the browser
+ * can draw the image, and the viewer is a host or cohost (any visibility) or
+ * the event is public (`isStoryShareable`). It is also null when the
  * event's date cannot be formatted, so a malformed event keeps its page.
  */
 export function useEventStoryShare(

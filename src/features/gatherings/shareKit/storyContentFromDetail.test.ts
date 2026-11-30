@@ -175,6 +175,22 @@ describe("isStoryShareable", () => {
     [{ visibility: "public", isDraft: true }, true, false],
     [{ visibility: "public", cancelled: true }, true, false],
     [{ visibility: "public" }, false, false],
+    [{ visibility: "members", viewerIsOrganizer: true }, true, true],
+    [{ visibility: "invite_only", viewerIsOrganizer: true }, true, true],
+    [{ visibility: "community", viewerIsOrganizer: true }, true, true],
+    [{ visibility: "network", viewerIsOrganizer: true }, true, true],
+    [
+      { visibility: "invite_only", isDraft: true, viewerIsOrganizer: true },
+      true,
+      false,
+    ],
+    [
+      { visibility: "invite_only", cancelled: true, viewerIsOrganizer: true },
+      true,
+      false,
+    ],
+    [{ visibility: "invite_only", viewerIsOrganizer: true }, false, false],
+    [{ visibility: "invite_only", viewerIsOrganizer: false }, true, false],
   ] as const)(
     "%o with calendar %s gives %s",
     (fields, isCalendarAvailable, expected) => {

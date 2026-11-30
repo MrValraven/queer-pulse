@@ -3955,7 +3955,7 @@ export const marketing: Catalog = {
   "changelog.entries.instagram-story-events.title":
     "Partilha eventos na tua story do Instagram",
   "changelog.entries.instagram-story-events.body":
-    "Os eventos públicos criam uma imagem para story com a foto de capa e copiam o link para um sticker de link.",
+    "Os eventos públicos, e qualquer evento que organizes, criam uma imagem para story com a foto de capa e o link copiado.",
   "changelog.entries.admin-members-sort.title":
     "Ordena a lista de pessoas na administração",
   "changelog.entries.admin-members-sort.body":

@@ -79,6 +79,24 @@ describe("useEventStoryShare", () => {
     expect(result.current.menuItem).toBeNull();
   });
 
+  it("offers the item for an invite-only event to its host, and not to anyone else", async () => {
+    const inviteOnlyEvent: GatheringDetail = {
+      ...publicEvent,
+      visibility: "invite_only",
+    };
+    const hostView = await renderStoryHook(
+      { ...inviteOnlyEvent, viewerIsOrganizer: true },
+      true,
+    );
+    expect(hostView.result.current.menuItem?.key).toBe("instagramStory");
+
+    const memberView = await renderStoryHook(
+      { ...inviteOnlyEvent, viewerIsOrganizer: false },
+      true,
+    );
+    expect(memberView.result.current.menuItem).toBeNull();
+  });
+
   it("offers the item for a public upcoming event", async () => {
     const { result } = await renderStoryHook(publicEvent, true);
     expect(result.current.menuItem?.key).toBe("instagramStory");

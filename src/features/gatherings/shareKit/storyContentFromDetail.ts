@@ -90,15 +90,23 @@ export function buildStoryContentFromDetail(
 }
 
 /**
- * Whether the member may share this event to a story: it is open to the
- * public, published and still on, and the browser can draw the image.
+ * Whether the member may share this event to a story. The host and the
+ * cohosts can share it at any visibility, and every other member only when
+ * it is open to the public. Either way the event must be published and still
+ * on, and the browser must be able to draw the image. The image prints the
+ * same public place line for everyone, so a host's story never shows the
+ * street address of a private event.
  */
 export function isStoryShareable(
-  gathering: Pick<GatheringDetail, "visibility" | "isDraft" | "cancelled">,
+  gathering: Pick<
+    GatheringDetail,
+    "visibility" | "isDraft" | "cancelled" | "viewerIsOrganizer"
+  >,
   isCalendarAvailable: boolean,
 ): boolean {
   return (
-    (gathering.visibility ?? "public") === "public" &&
+    ((gathering.visibility ?? "public") === "public" ||
+      gathering.viewerIsOrganizer === true) &&
     !gathering.isDraft &&
     !gathering.cancelled &&
     isCalendarAvailable
