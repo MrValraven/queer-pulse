@@ -397,6 +397,7 @@ export function profileToMember(dto: ProfileDTO): Member {
       slug: ref.slug,
       name: ref.name,
       tagline: ref.tagline,
+      kind: ref.kind,
       type: ref.type,
       typeLabel: ref.typeLabel,
       countLabel: ref.countLabel,

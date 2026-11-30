@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { EmptyState, FadeIn } from "../../shared/components/ui";
 import { PageLoader } from "../../shared/components/feedback/PageLoader";
-import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useCommunity } from "../communities/api/useCommunity";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
+import {
+  useCommunity,
+  type CommunityResult,
+} from "../communities/api/useCommunity";
+import { CommunityKindProvider } from "../communities/CommunityKindProvider";
 import { AdminPageHeader, AdminTabs } from "./ui";
 import {
   RequestsTab,
@@ -35,24 +39,27 @@ function CommunityNameTitle({ name }: { name: string }) {
   );
 }
 
-/**
- * The mod panel for one community, under its page header. `title` is the
- * page's own name (the member route says "Mod tools", the admin route says
- * "Mod panel"): it heads the page while the community loads, then moves to
- * the eyebrow once the community's name takes the title.
- */
-export function ModPanel({
-  slug,
-  title,
-  communityName,
-}: {
+interface ModPanelProps {
   slug: string;
   title: string;
   /** Names the community in the title when the caller knows it better than
    *  the loaded record (the admin demo route keeps its fixture's name). */
   communityName?: string;
-}) {
-  const { t } = useTranslation();
+}
+
+/**
+ * The mod panel for one community, under its page header. `title` is the
+ * page's own name (the member route says "Mod tools", the admin route says
+ * "Mod panel"): it heads the page while the community loads, then moves to
+ * the eyebrow once the community's name takes the title.
+ *
+ * Both `/mod/:slug` and `/admin/communities/:slug/mod` serve every kind, so
+ * the panel provides the loaded row's kind to everything below it. The copy
+ * is read in `ModPanelBody`, under that provider; a hook here would read the
+ * route's outer kind. While the row loads, or when it carries no kind, the
+ * kind is `community`.
+ */
+export function ModPanel(props: ModPanelProps) {
   // The real community: demo assembles it from the mock registries, live calls
   // GET /communities/:slug. This replaces a direct `LIVING[slug]` read, which
   // only ever resolved for the handful of mock flagships (so a real moderator's
@@ -61,7 +68,24 @@ export function ModPanel({
   // live PATCH targets a real request behind a real toast.
   // The reports tab does the same via `useCommunityReports(slug)`, so it no
   // longer reads `living.reports` (hard-coded to `[]` in live).
-  const { living, editable, myRole, notFound, isLoading } = useCommunity(slug);
+  const communityResult = useCommunity(props.slug);
+  return (
+    <CommunityKindProvider
+      kind={communityResult.community?.kind ?? "community"}
+    >
+      <ModPanelBody {...props} communityResult={communityResult} />
+    </CommunityKindProvider>
+  );
+}
+
+function ModPanelBody({
+  slug,
+  title,
+  communityName,
+  communityResult,
+}: ModPanelProps & { communityResult: CommunityResult }) {
+  const { t } = useCommunityCopy();
+  const { living, editable, myRole, notFound, isLoading } = communityResult;
   const [tab, setTab] = useState<ModPanelTabId>("requests");
   const name = communityName ?? editable?.name;
 

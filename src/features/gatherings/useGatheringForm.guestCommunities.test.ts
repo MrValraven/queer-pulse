@@ -57,6 +57,20 @@ describe("the wizard's guest communities", () => {
     );
   });
 
+  it("labels a guest book club in the recap", () => {
+    const { result } = renderHook(() => useGatheringForm());
+    act(() => result.current.setCommunitySlug("queer-runners"));
+    act(() =>
+      result.current.setGuestCommunities([
+        transHub,
+        { ...rainbowArts, name: "Sapphic Readers", kind: "book_club" },
+      ]),
+    );
+    expect(reviewGuestCommunitiesText(result.current, t)).toBe(
+      `gatherings:guestCommunities.reviewValue {"names":"Trans & Non-Binary Hub, communities:kind.bookClubOption {\\"name\\":\\"Sapphic Readers\\"}"}`,
+    );
+  });
+
   it("reads nothing on the review step without a lead", () => {
     const { result } = renderHook(() => useGatheringForm());
     expect(reviewGuestCommunitiesText(result.current, t)).toBe("");

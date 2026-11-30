@@ -4137,6 +4137,42 @@ export const studio: Catalog = {
   "share.lyric.withheldNote":
     "A letra está indisponível enquanto esta faixa estiver offline",
   "share.lyric.missingNote": "Esta linha já não está na letra",
+  // A imagem de story do Instagram para faixas, lançamentos, playlists e
+  // linhas de letra (share/story/). Partilhar e Descarregar copiam também o
+  // link, para um sticker de link. As linhas de tipo ficam sob o título.
+  "share.story.menuItem": "Story no Instagram",
+  "share.story.previewTitle": "A tua story do Instagram",
+  "share.story.previewSub":
+    "Partilha na tua story do Instagram. Copiamos o link para um sticker de link.",
+  "share.story.previewSubDownload":
+    "Descarrega-a e junta-a à tua story do Instagram no telemóvel. Copiamos o link para juntares um sticker de link.",
+  "share.story.previewAlt": "Imagem da story do Instagram para {title}",
+  "share.story.making": "A preparar a imagem da story",
+  "share.story.ready": "A imagem da tua story está pronta",
+  "share.story.linkCopiedShared":
+    "Link copiado. Cola-o num sticker de link na tua story",
+  "share.story.downloadedLinkCopied":
+    "Imagem da story descarregada e link copiado para um sticker de link",
+  "share.story.linkCopyFailed":
+    "O teu navegador bloqueou a cópia do link. Copia-o daqui: {url}",
+  "share.story.renderFailed":
+    "O teu navegador não conseguiu desenhar a imagem da story. Tenta outra vez daqui a pouco",
+  "share.story.kind.album": "Álbum · {year}",
+  "share.story.kind.ep": "EP · {year}",
+  "share.story.kind.single": "Single · {year}",
+  "share.story.kind.mix": "Mix · {year}",
+  "share.story.kind.podcast": "Podcast · {year}",
+  "share.story.kind.edit": "Edit de performance · {year}",
+  "share.story.kind.lip_sync": "Lip-sync mix · {year}",
+  "share.story.trackCount_one": "{count} faixa",
+  "share.story.trackCount_other": "{count} faixas",
+  "share.story.episodeCount_one": "{count} episódio",
+  "share.story.episodeCount_other": "{count} episódios",
+  "share.story.trackFrom": "Faixa de {release}",
+  "share.story.episodeFrom": "Episódio de {release}",
+  "share.story.episodeOn": "Episódio · {date}",
+  "share.story.playlist_one": "Playlist · {count} faixa",
+  "share.story.playlist_other": "Playlist · {count} faixas",
   // Chapters: listener lists, errors (contract A.7, D) and the editor
   "chapters.listHeading": "Alinhamento",
   "chapters.listHeadingFor": "Alinhamento de {title}",

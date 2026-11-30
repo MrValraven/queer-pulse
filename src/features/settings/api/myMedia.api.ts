@@ -80,3 +80,30 @@ export function documentExtensionOf(key: string): string | null {
   );
   return matchedExtension ? matchedExtension.toUpperCase() : null;
 }
+
+/** The kinds the backend serves by reference on its public photo route, so a
+ *  cover, mark or avatar may point at them. Mirrors the backend's
+ *  `MEMBER_PHOTO_KINDS`; `queerpulse-backend/src/storage` is the source of
+ *  truth. Chat, event and menu uploads stay private there, so they are left
+ *  out. */
+const PICKABLE_PHOTO_KINDS: ReadonlySet<MyMediaKind> = new Set<MyMediaKind>([
+  "avatar",
+  "work-image",
+  "story-cover",
+  "persona-cover",
+  "listing-photo",
+  "listing-cover",
+  "community-cover",
+  "community-avatar",
+  "event-cover",
+]);
+
+/** True when a past upload can be offered in the photo picker: its kind is a
+ *  public photo kind and its key is an image, so the tile renders and the save
+ *  that points at it is accepted. */
+export function isPickablePhoto(item: MyMediaItem): boolean {
+  return (
+    PICKABLE_PHOTO_KINDS.has(item.kind) &&
+    documentExtensionOf(item.key) === null
+  );
+}

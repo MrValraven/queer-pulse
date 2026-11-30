@@ -4,7 +4,6 @@ import {
   nominationCause,
   nominationErrorText,
   readingGroupJoinErrorText,
-  readingGroupProposalErrorText,
 } from "./communityFeatureErrors";
 
 const echo = (key: string) => `text:${key}`;
@@ -100,29 +99,6 @@ describe("readingGroupJoinErrorText", () => {
     );
     expect(
       readingGroupJoinErrorText(echo, new TypeError("Failed to fetch")),
-    ).toBe("text:shared:apiError.noConnection");
-  });
-});
-
-describe("readingGroupProposalErrorText", () => {
-  it("uses the shared lines only", () => {
-    expect(readingGroupProposalErrorText(echo, restricted())).toBe(
-      "text:shared:apiError.accountRestricted",
-    );
-    expect(
-      readingGroupProposalErrorText(
-        echo,
-        new ApiError(429, "Too Many Requests"),
-      ),
-    ).toBe("text:shared:apiError.reasonRateLimited");
-    expect(readingGroupProposalErrorText(echo, new ApiError(400, "bad"))).toBe(
-      "text:shared:apiError.reasonInvalid",
-    );
-    expect(readingGroupProposalErrorText(echo, new ApiError(503, "x"))).toBe(
-      "text:shared:apiError.serverFault",
-    );
-    expect(
-      readingGroupProposalErrorText(echo, new TypeError("Failed to fetch")),
     ).toBe("text:shared:apiError.noConnection");
   });
 });

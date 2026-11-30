@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, FormField, Modal } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useSetCardHolderStatus } from "./api/useCardHolders";
 import type { IssuerCardDTO } from "./api/cards.api";
 import { cardHolderStatusErrorCopy } from "./cardActionErrors";
@@ -32,7 +32,7 @@ export function CardHolderStatusModal({
   nextStatus: NextStatus;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const setStatus = useSetCardHolderStatus(slug);
   const [reason, setReason] = useState("");

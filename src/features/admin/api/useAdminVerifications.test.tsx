@@ -99,7 +99,6 @@ const LIVE_STAFF_USER: AuthUser = {
 const LIVE_AUTH: AuthContextValue = {
   loggedIn: true,
   checking: false,
-  preparing: false,
   user: LIVE_STAFF_USER,
   status: "active",
   role: "admin",
@@ -107,7 +106,6 @@ const LIVE_AUTH: AuthContextValue = {
   authError: null,
   signIn: () => {},
   signOut: () => {},
-  endPreparing: () => {},
   refresh: () => Promise.resolve(),
   markOnboarded: () => {},
 };

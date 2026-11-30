@@ -4,7 +4,7 @@ import {
   FilterChips,
   SearchInput,
 } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useRoster } from "../communities/api/useRoster";
 import { MembersTabRow } from "./MembersTabRow";
 import { memberKey, useMembersTabActions } from "./useMembersTabActions";
@@ -32,7 +32,7 @@ type RoleFilter = (typeof ROLE_FILTER_KEYS)[number][0];
  * confirm dialog, because there is nothing to undo it with afterwards.
  */
 export function MembersTab({ slug }: { slug: string }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   // Live: GET /communities/:slug/roster (real member slugs); demo: the mock
   // roster. The role/remove mutations already key off `slug`, so a live
   // promote/demote/remove targets a real member.

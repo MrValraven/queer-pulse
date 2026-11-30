@@ -1,6 +1,6 @@
 import { FiCheck, FiX } from "react-icons/fi";
 import { Avatar, Button } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { photoOf } from "../communities/communityPeople";
 import type { ModRequest } from "../communities/community.model";
@@ -29,7 +29,7 @@ export function RequestsTabRow({
   onApprove: () => void;
   onDecline: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   // A busy row keeps its buttons focusable (`aria-disabled`, which the shared
   // Button styles as disabled) and these guards stop them firing mid-write.

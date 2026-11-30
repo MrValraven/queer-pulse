@@ -16,40 +16,41 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { useMotionPrefs } from "../../../app/providers/motionPrefs";
-import { Button } from "../../../shared/components/ui/Button";
 import { useOutsideDismiss } from "../../../shared/hooks/useOutsideDismiss";
 import { STUDIO_EXIT, STUDIO_FADE, STUDIO_SPRING } from "../studioMotion";
+import type { StudioMenuChoose } from "./StudioMenuEntry";
+import { StudioMenuList } from "./StudioMenuList";
+import { runFadeOnFrameLoop } from "./studioMenuMotion";
 import {
   isSamePosition,
   measureViewportInsets,
   placeStudioMenu,
   pointRect,
+  unplacedMenuStyle,
   type StudioMenuPlacement,
   type StudioMenuPointSource,
   type StudioMenuPosition,
 } from "./studioMenuPlacement";
-import { useStudioMenuKeys } from "./useStudioMenuKeys";
+import { StudioSubmenuFlyout } from "./StudioSubmenu";
+import {
+  isStudioMenuSubmenu,
+  type StudioMenuItem,
+  type StudioMenuSubmenu,
+} from "./studioMenuTypes";
+import { ownMenuItems, useStudioMenuKeys } from "./useStudioMenuKeys";
+import {
+  submenuArrowKeys,
+  useStudioSubmenu,
+  useStudioSubmenuMode,
+} from "./useStudioSubmenu";
 import styles from "./StudioMenu.module.css";
 
-export type StudioMenuItem =
-  | {
-      id: string;
-      label: string;
-      icon?: ReactNode;
-      onSelect: () => void;
-      isDisabled?: boolean;
-      /** Shown under the label and read as the item's description. */
-      disabledReason?: string;
-      tone?: "default" | "danger";
-      /** A router path: the item renders as a link. */
-      href?: string;
-      /** With `href`: the link replaces the current history entry, for a
-       *  menu inside a surface that owns an entry of its own (Now playing). */
-      replace?: boolean;
-    }
-  | { id: string; type: "separator" };
-
-type StudioMenuAction = Exclude<StudioMenuItem, { type: "separator" }>;
+export type {
+  StudioMenuAction,
+  StudioMenuItem,
+  StudioMenuSeparator,
+  StudioMenuSubmenu,
+} from "./studioMenuTypes";
 
 /** Viewport coordinates, and how they were asked for (useStudioContextMenu
  *  sets `source`; a finger menu opens above and beside the finger). */
@@ -88,76 +89,9 @@ interface TriggerProps {
   "aria-controls"?: string;
 }
 
-const isSeparator = (
-  item: StudioMenuItem,
-): item is { id: string; type: "separator" } => "type" in item;
-
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === "function") ref(value);
   else if (ref) ref.current = value;
-}
-
-function StudioMenuEntry({
-  item,
-  onChoose,
-}: {
-  item: StudioMenuAction;
-  onChoose: (item: StudioMenuAction, isLink: boolean) => void;
-}) {
-  const reasonId = useId();
-  const reason = item.isDisabled ? item.disabledReason : undefined;
-  const className = [styles.item, item.tone === "danger" && styles.itemDanger]
-    .filter(Boolean)
-    .join(" ");
-  const content = (
-    <>
-      {item.icon && (
-        <span className={styles.icon} aria-hidden="true">
-          {item.icon}
-        </span>
-      )}
-      <span className={styles.text}>
-        <span className={styles.label}>{item.label}</span>
-        {/* The reason is the item's description (aria-describedby), kept
-            out of its name so the item is still called by its label. */}
-        {reason && (
-          <span id={reasonId} className={styles.reason} aria-hidden="true">
-            {reason}
-          </span>
-        )}
-      </span>
-    </>
-  );
-  const shared = {
-    role: "menuitem",
-    tabIndex: -1,
-    variant: "quiet",
-    className,
-    "aria-disabled": item.isDisabled || undefined,
-    "aria-describedby": reason ? reasonId : undefined,
-    "data-label": item.label,
-  } as const;
-  if (item.href && !item.isDisabled)
-    return (
-      <Button
-        {...shared}
-        to={item.href}
-        replace={item.replace}
-        onClick={() => onChoose(item, true)}
-      >
-        {content}
-      </Button>
-    );
-  return (
-    <Button
-      {...shared}
-      onClick={() => {
-        if (!item.isDisabled) onChoose(item, false);
-      }}
-    >
-      {content}
-    </Button>
-  );
 }
 
 interface PanelProps {
@@ -208,19 +142,71 @@ function isTriggerVisible(trigger: HTMLElement, panel: HTMLElement) {
   return trigger.contains(hitNode) || panel.contains(hitNode);
 }
 
+/** The list's natural height: its padding and the level still in place.
+ *  An outgoing level lifted out by popLayout overflows the list for a
+ *  moment, so the list's scroll height would count it. */
+function listContentHeight(list: HTMLElement): number {
+  const level = list.querySelector<HTMLElement>(
+    ":scope > [data-level-present]",
+  );
+  if (!level) return list.scrollHeight;
+  const style = getComputedStyle(list);
+  const padding =
+    (parseFloat(style.paddingTop) || 0) +
+    (parseFloat(style.paddingBottom) || 0);
+  return level.offsetHeight + padding;
+}
+
+/** A placement asked for by a list swap. */
+type SwapPlacement = { isAnimated: boolean };
+
+/** Glides the panel from its old box to the new list's over STUDIO_FADE.
+ *  A Web Animation leaves no inline style behind, so the panel's own style
+ *  (and motion's scale on the same node) stays untouched. */
+function animatePanelResize(
+  panel: HTMLElement,
+  from: { top: number; height: number },
+  to: { top: number; height: number },
+): Animation | null {
+  if (typeof panel.animate !== "function") return null;
+  if (from.top === to.top && from.height === to.height) return null;
+  return panel.animate(
+    [
+      { top: `${from.top}px`, height: `${from.height}px` },
+      { top: `${to.top}px`, height: `${to.height}px` },
+    ],
+    {
+      duration: STUDIO_FADE.duration * 1000,
+      easing: `cubic-bezier(${STUDIO_FADE.ease.join(", ")})`,
+    },
+  );
+}
+
 /** Places the panel against its trigger or point, then follows a resize and
  *  a change in its own size. A trigger menu follows a scroll until its
  *  trigger is covered or scrolled away, then closes; a context menu closes
- *  on a scroll that carries its row away. */
+ *  on a scroll that carries its row away. `replace` places it again at
+ *  once, for a drill-down list that just swapped in: from then on the
+ *  panel keeps its side and its width, and with `isAnimated` its height
+ *  and top glide to the new list's. */
 function useMenuPosition(
   panelRef: RefObject<HTMLDivElement | null>,
+  listRef: RefObject<HTMLDivElement | null>,
   triggerRef: RefObject<HTMLElement | null>,
   anchorPoint: StudioMenuAnchorPoint | null,
   placement: StudioMenuPlacement,
   onScrollAway: () => void,
   returnFocusRef?: RefObject<HTMLElement | null>,
-): StudioMenuPosition | null {
+): {
+  position: StudioMenuPosition | null;
+  replace: (isAnimated: boolean) => void;
+} {
   const [position, setPosition] = useState<StudioMenuPosition | null>(null);
+  const placeRef = useRef<((swap: SwapPlacement | null) => void) | null>(null);
+  const replace = useCallback(
+    (isAnimated: boolean) => placeRef.current?.({ isAnimated }),
+    [],
+  );
   const onScrollAwayRef = useRef(onScrollAway);
   useEffect(() => {
     onScrollAwayRef.current = onScrollAway;
@@ -237,39 +223,77 @@ function useMenuPosition(
     const isRtl = getComputedStyle(panel).direction === "rtl";
     let insets = measureViewportInsets();
     // The row a context menu belongs to: the caller's focus target, else
-    // what lies under the point (the panel is still hidden, so it is not
-    // hit).
+    // what lies under the point (the panel takes no pointer until it is
+    // placed, so it is not hit).
     const pointAnchor = point
       ? (returnFocusRef?.current ??
         document.elementFromPoint?.(point.x, point.y) ??
         null)
       : null;
-    const place = () => {
+    // What the last pass placed, and whether a swap has locked the side and
+    // the width (so a list swap never jumps across the trigger or narrows).
+    let placed: StudioMenuPosition | null = null;
+    let shownHeight = 0;
+    let isLocked = false;
+    let lockedWidth = 0;
+    let glide: Animation | null = null;
+    const place = (swap: SwapPlacement | null) => {
       const anchor = point
         ? pointRect(point)
         : triggerRef.current?.getBoundingClientRect();
       if (!anchor) return;
+      if (swap) isLocked = true;
+      if (isLocked && lockedWidth > 0)
+        panel.style.minInlineSize = `${lockedWidth}px`;
       // The natural height, whatever max-height the last pass set; offset
-      // sizes ignore the entrance scale.
+      // sizes ignore the entrance scale. The list scrolls inside the
+      // panel, so its scroll height is the content's.
       const borders = panel.offsetHeight - panel.clientHeight;
+      const list = listRef.current;
+      const contentHeight = list ? listContentHeight(list) : panel.scrollHeight;
+      const menuWidth = panel.offsetWidth;
+      lockedWidth = Math.max(lockedWidth, menuWidth);
       const next = placeStudioMenu({
         anchor,
-        menuWidth: panel.offsetWidth,
-        menuHeight: panel.scrollHeight + borders,
+        menuWidth,
+        menuHeight: contentHeight + borders,
         placement,
         pointSource: isPoint ? (pointSource ?? "mouse") : null,
         isRtl,
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
         insets,
+        lockedIsFlippedUp: isLocked ? (placed?.isFlippedUp ?? null) : null,
       });
+      const nextShownHeight = Math.min(contentHeight + borders, next.maxHeight);
+      if (swap?.isAnimated && placed && shownHeight > 0) {
+        // A second swap mid-glide starts from where the panel stands now.
+        const isGliding = glide?.playState === "running";
+        const from = isGliding
+          ? {
+              top: parseFloat(getComputedStyle(panel).top) || placed.top,
+              // Layout height, which the entrance scale leaves alone.
+              height: panel.offsetHeight,
+            }
+          : { top: placed.top, height: shownHeight };
+        glide?.cancel();
+        glide = animatePanelResize(panel, from, {
+          top: next.top,
+          height: nextShownHeight,
+        });
+      }
+      placed = next;
+      shownHeight = nextShownHeight;
       setPosition((previous) =>
         isSamePosition(previous, next) ? previous : next,
       );
     };
     const onResize = () => {
       insets = measureViewportInsets();
-      place();
+      // A new viewport may be narrower than the width the panel held.
+      lockedWidth = 0;
+      panel.style.minInlineSize = "";
+      place(null);
     };
     // Capture: the trigger may sit in a scrolling column. The panel's own
     // scroll (a long menu on a short screen) is neither.
@@ -279,23 +303,30 @@ function useMenuPosition(
         const trigger = triggerRef.current;
         if (trigger && !isTriggerVisible(trigger, panel))
           onScrollAwayRef.current();
-        else place();
+        else place(null);
       } else if (isScrollOfAnchor(event.target, pointAnchor))
         onScrollAwayRef.current();
     };
-    place();
+    place(null);
+    placeRef.current = place;
     const resizeObserver =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => place(null));
     resizeObserver?.observe(panel);
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, true);
     return () => {
+      placeRef.current = null;
+      glide?.cancel();
+      panel.style.minInlineSize = "";
       resizeObserver?.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll, true);
     };
   }, [
     panelRef,
+    listRef,
     triggerRef,
     returnFocusRef,
     pointX,
@@ -303,7 +334,7 @@ function useMenuPosition(
     pointSource,
     placement,
   ]);
-  return position;
+  return { position, replace };
 }
 
 function StudioMenuPanel({
@@ -323,8 +354,21 @@ function StudioMenuPanel({
   const { reducedMotion } = useMotionPrefs();
   const isPresent = useIsPresent();
   const [hasUsedKeys, setHasUsedKeys] = useState(false);
-  const position = useMenuPosition(
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const submenuMode = useStudioSubmenuMode(
+    anchorPoint ? (anchorPoint.source ?? "mouse") : null,
+  );
+  const submenu = useStudioSubmenu(submenuMode);
+  const openItem =
+    items.find(
+      (item): item is StudioMenuSubmenu =>
+        isStudioMenuSubmenu(item) && item.id === submenu.openId,
+    ) ?? null;
+  const drillItem = submenu.mode === "drill" ? openItem : null;
+  const flyoutItem = submenu.mode === "flyout" ? openItem : null;
+  const { position, replace } = useMenuPosition(
     panelRef,
+    listRef,
     triggerRef,
     anchorPoint,
     placement,
@@ -332,7 +376,11 @@ function StudioMenuPanel({
     returnFocusRef,
   );
   useStudioMenuKeys(panelRef, {
-    onEscape: () => onClose(true),
+    // A first Escape closes an open submenu onto its row, a second the menu.
+    onEscape: () => {
+      if (openItem) submenu.close(true);
+      else onClose(true);
+    },
     onTab: () => onClose(true),
     onFocusLeave: (next) => {
       if (next !== triggerRef.current) onClose(false);
@@ -340,9 +388,10 @@ function StudioMenuPanel({
   });
   // Focus goes back on close to the caller's target, else the trigger, else
   // whatever had focus when a context menu opened. Then the first (or, opened with
-  // ArrowUp, the last) item takes focus. It waits for the first placement:
-  // the panel is visibility hidden until then, and a hidden item takes no
-  // focus.
+  // ArrowUp, the last) item takes focus, from a press or a key alike, with
+  // or without reduced motion. It waits for the first placement, so the
+  // panel stands where it shows before focus lands in it (unplacedMenuStyle
+  // keeps it clipped away until then and leaves its items focusable).
   const isPlaced = position !== null;
   useEffect(() => {
     if (!isPresent || !isPlaced) return;
@@ -353,12 +402,12 @@ function StudioMenuPanel({
       (active instanceof HTMLElement && active !== document.body
         ? active
         : null);
-    const menuItems =
-      panelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+    const panel = panelRef.current;
+    const menuItems = panel ? ownMenuItems(panel) : [];
     const target =
       focusEdgeRef.current === "last"
-        ? menuItems?.[menuItems.length - 1]
-        : menuItems?.[0];
+        ? menuItems[menuItems.length - 1]
+        : menuItems[0];
     target?.focus({ preventScroll: true });
   }, [
     isPresent,
@@ -370,27 +419,39 @@ function StudioMenuPanel({
     focusEdgeRef,
   ]);
 
+  // Focus is back on the opener before the action runs, so a dialog the
+  // action opens hands focus back to it on close. Nothing waits between
+  // the two: a share sheet needs the press that chose it.
+  const onChoose: StudioMenuChoose = (chosen, isLink) => {
+    onClose(!isLink);
+    chosen.onSelect();
+  };
   const fade = reducedMotion ? { duration: 0.12 } : STUDIO_FADE;
   return (
     <m.div
       ref={panelRef}
       id={id}
       role="menu"
-      aria-label={label}
-      className={styles.menu}
+      aria-label={drillItem ? drillItem.label : label}
+      className={`${styles.surface} ${styles.menu}`}
       data-align={position?.isAlignedStart ? "start" : undefined}
       data-placement={position?.isFlippedUp ? "up" : undefined}
       data-opened-by={isPointerOpened && !hasUsedKeys ? "pointer" : undefined}
       // Any key inside the menu brings the focus ring back, so an arrow
       // press after a tap shows where focus is.
-      onKeyDown={() => setHasUsedKeys(true)}
+      onKeyDown={(event) => {
+        setHasUsedKeys(true);
+        if (!drillItem) return;
+        if (event.key !== submenuArrowKeys(event.currentTarget).back) return;
+        event.preventDefault();
+        submenu.close(true);
+      }}
       style={{
         top: position?.top ?? 0,
         left: position?.left ?? 0,
         maxHeight: position?.maxHeight,
         transformOrigin: position?.transformOrigin,
-        visibility: position ? undefined : "hidden",
-        pointerEvents: isPresent ? undefined : "none",
+        ...unplacedMenuStyle(isPlaced, isPresent),
       }}
       initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
       animate={{
@@ -403,23 +464,35 @@ function StudioMenuPanel({
         scale: reducedMotion ? 1 : 0.96,
         transition: reducedMotion ? fade : STUDIO_EXIT,
       }}
+      // The panel's fades end on their last value, with no frame back at
+      // the start one.
+      onUpdate={runFadeOnFrameLoop}
     >
-      {items.map((item) =>
-        isSeparator(item) ? (
-          <div key={item.id} role="separator" className={styles.separator} />
-        ) : (
-          <StudioMenuEntry
-            key={item.id}
-            item={item}
-            onChoose={(chosen, isLink) => {
-              // Focus is back on the opener before the action runs, so a
-              // dialog the action opens hands focus back to it on close.
-              onClose(!isLink);
-              chosen.onSelect();
-            }}
+      <StudioMenuList
+        listRef={listRef}
+        panelRef={panelRef}
+        menuId={id}
+        items={items}
+        submenu={submenu}
+        drillItem={drillItem}
+        onChoose={onChoose}
+        onSwap={() => replace(!reducedMotion)}
+      />
+      <AnimatePresence>
+        {flyoutItem && (
+          <StudioSubmenuFlyout
+            key={flyoutItem.id}
+            menuId={id}
+            item={flyoutItem}
+            submenu={submenu}
+            panelRef={panelRef}
+            listRef={listRef}
+            panelPosition={position}
+            onChoose={onChoose}
+            onTab={() => onClose(true)}
           />
-        ),
-      )}
+        )}
+      </AnimatePresence>
     </m.div>
   );
 }
@@ -497,7 +570,7 @@ export function StudioMenu({
   if (trigger) {
     const typedTrigger = trigger as ReactElement<TriggerProps>;
     const { onClick, onKeyDown } = typedTrigger.props;
-    // eslint-disable-next-line react-hooks/refs -- the handlers read the refs only when the trigger is pressed, never during render
+    // eslint-disable-next-line react-hooks/refs -- the handlers read the refs only once the trigger is pressed, after render
     triggerElement = cloneElement(typedTrigger, {
       ref: setTriggerNode,
       "aria-haspopup": "menu",

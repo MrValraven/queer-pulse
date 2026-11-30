@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { RadioCardGroup, SegmentedControl } from "../../shared/components/ui";
 import { ImageUploadField } from "../subprofiles/ImageUploadField";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import type { CardSkin, CardTextBackdrop } from "./api/cards.api";
 import { CardSkinPicker } from "./CardSkinPicker";
 import { CARD_BACKGROUND_PRESETS } from "./cardBackgrounds.data";
@@ -59,7 +59,7 @@ export function CardBackgroundPicker({
   textBackdrop,
   onTextBackdropChange,
 }: CardBackgroundPickerProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const skinLabelId = useId();
   const flagLabelId = useId();
   // Opens on whatever the saved programme actually uses.

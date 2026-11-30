@@ -143,6 +143,7 @@ function renderLiveFeedCard(
       return (
         <CommunityPostCard
           post={feedItemToPost(item, fmt, t)}
+          communityKind={item.communityKind}
           // SOC-04: ranking explanation + the counts that make the card
           // actable. SOC-18: the room this came from, so its menu can offer
           // "show me less of this" without ever touching membership.

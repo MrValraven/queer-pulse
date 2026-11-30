@@ -14,7 +14,7 @@ import {
   SkeletonLine,
 } from "../../../shared/components/ui";
 import { useFormat } from "../../../shared/i18n/format";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityMemberGiftDTO } from "./api/communityBadges.api";
 import { useRemoveCommunityGift } from "./api/useCommunityGiftMutations";
 import { useCommunityMemberGifts } from "./api/useCommunityGifts";
@@ -40,7 +40,7 @@ interface GiftMarkRowProps {
 }
 
 function GiftMarkRow({ gift, onRemove }: GiftMarkRowProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const nameId = useId();
   const entry = communityGiftOf(gift.giftKey);
@@ -91,7 +91,7 @@ export function CommunityMemberGiftsDialog({
   memberName,
   onClose,
 }: CommunityMemberGiftsDialogProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const giftsQuery = useCommunityMemberGifts(communitySlug, memberSlug);

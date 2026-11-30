@@ -312,6 +312,10 @@ export const marketing: Catalog = {
   "about.outro.sub":
     "A melhor forma de perceber a QueerPulse é fazer parte dela.",
   "about.outro.cta": "Pedir um convite",
+  "about.outro.memberTitle": "Ainda bem que <em>estás cá.</em>",
+  "about.outro.memberSub":
+    "Vê o que as pessoas da comunidade estão a partilhar, a planear e a conversar agora mesmo.",
+  "about.outro.memberCta": "Abrir o teu feed",
 
   // ── Ativismo ───────────────────────────────────────────────────────────
   "activism.backToVolunteer": "Voltar ao voluntariado",
@@ -923,6 +927,9 @@ export const marketing: Catalog = {
     "Conheces uma organização que <em>devia estar aqui?</em>",
   "partners.outro.sub":
     "Diz-nos. Estamos sempre à procura de novas parcerias alinhadas.",
+  "partners.outro.memberSub":
+    "Envia-nos o nome e o que fazem pelo formulário de contacto.",
+  "partners.outro.memberCta": "Sugerir uma organização",
 
   // ── Kit de Imprensa ────────────────────────────────────────────────────
   "pressKit.meta.title":
@@ -3540,8 +3547,10 @@ export const marketing: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} alterações de infraestrutura",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-11-30.headline":
+    "Os clubes de leitura ganham casa própria, e os menus do Studio juntam a partilha num só sítio.",
   "changelog.releases.2026-11-29.headline":
-    "Eventos e feed refeitos para telemóveis, comunidades numa só página e instalar mostra o progresso.",
+    "Stories do Instagram para eventos e música do Studio, e instalar a app mostra o progresso.",
   "changelog.releases.2026-11-24.headline":
     "O Pulse Live liga-se à TV, ganha lobbies de treino e crachás de vitória, e os anúncios carregam no lugar.",
   "changelog.releases.2026-11-23.headline":
@@ -3927,6 +3936,50 @@ export const marketing: Catalog = {
     "Cria uma comunidade no telemóvel em três passos",
   "changelog.entries.quick-start-community.body":
     "Dás-lhe um nome, dizes para quem é e abres, e uma lista na página mostra o que juntar a seguir.",
+  "changelog.entries.studio-share-submenu.title":
+    "Os menus do Studio juntam todas as formas de partilhar em Partilhar",
+  "changelog.entries.studio-share-submenu.body":
+    "No telemóvel abre no mesmo sítio com um botão para voltar, e no computador abre ao lado.",
+  "changelog.entries.dialog-close-easier-to-tap.title":
+    "Fechar uma janela ficou mais fácil de tocar",
+  "changelog.entries.dialog-close-easier-to-tap.body":
+    "O botão de fechar de cada janela e painel tem uma área de toque completa em qualquer ecrã.",
+  "changelog.entries.book-clubs-own-home.title":
+    "Os clubes de leitura têm casa própria",
+  "changelog.entries.book-clubs-own-home.body":
+    "Cria um clube de leitura num formulário curto e encontra-o em Clubes de leitura, à parte das tuas comunidades.",
+  "changelog.entries.instagram-story-studio.title":
+    "Partilha música do Studio na tua story do Instagram",
+  "changelog.entries.instagram-story-studio.body":
+    "Faixas, lançamentos, playlists e versos criam uma imagem para story, e no telemóvel a partilha abre logo.",
+  "changelog.entries.instagram-story-events.title":
+    "Partilha eventos na tua story do Instagram",
+  "changelog.entries.instagram-story-events.body":
+    "Os eventos públicos criam uma imagem para story com a foto de capa e copiam o link para um sticker de link.",
+  "changelog.entries.admin-members-sort.title":
+    "Ordena a lista de pessoas na administração",
+  "changelog.entries.admin-members-sort.body":
+    "Ordena por nome nos dois sentidos, ou por quem entrou há menos ou há mais tempo.",
+  "changelog.entries.notifications-celebrate-good-news.title":
+    "As notificações celebram as tuas boas notícias",
+  "changelog.entries.notifications-celebrate-good-news.body":
+    "Cada tipo tem o seu ícone e cor, e aprovações ou conquistas ganham uma estrela e umas faíscas.",
+  "changelog.entries.page-endings-for-members.title":
+    "As páginas públicas deixam de pedir aos membros para entrar",
+  "changelog.entries.page-endings-for-members.body":
+    "Com sessão iniciada, o fim de 14 páginas tem agora um botão para uma parte relacionada da QueerPulse.",
+  "changelog.entries.community-reply-threads.title":
+    "As respostas nas comunidades abrem em conversa",
+  "changelog.entries.community-reply-threads.body":
+    "As respostas mostram a foto de cada membro, podes editar ou eliminar as tuas e mais respostas carregam ali mesmo.",
+  "changelog.entries.sign-in-constellation-loader.title":
+    "Entrar junta agora a tua gente no ecrã",
+  "changelog.entries.sign-in-constellation-loader.body":
+    "Pontos coloridos juntam-se à tua volta e ligam-se enquanto o feed fica pronto, e depois abrem-se para ele.",
+  "changelog.entries.communities-header-spotlight.title":
+    "A página de comunidades abre com uma comunidade em destaque",
+  "changelog.entries.communities-header-spotlight.body":
+    "O topo mostra a comunidade em destaque ao lado do título, com foto, próximo evento e um caminho para entrares.",
   "changelog.entries.feed-newest-joined-week-first.title":
     "Quem chegou há menos tempo aparece primeiro no feed",
   "changelog.entries.feed-newest-joined-week-first.body":
@@ -7437,6 +7490,7 @@ export const marketing: Catalog = {
   "changelog.tag.createGathering": "Criar um evento",
   "changelog.tag.startCommunity": "Começar uma comunidade",
   "changelog.tag.communities": "Ver comunidades",
+  "changelog.tag.bookClubs": "Clubes de leitura",
   "changelog.tag.subprofiles": "Ver subperfis",
   "changelog.tag.personas": "Ver personas",
   "changelog.tag.gettingStarted": "Primeiros passos",
@@ -12036,6 +12090,9 @@ export const marketing: Catalog = {
   "arriving.outro.sub":
     "Pede um convite para a QueerPulse e ganha acesso à rede completa: pessoas, eventos, o quadro, e tudo o resto nesta página.",
   "arriving.outro.cta": "Pedir um convite",
+  "arriving.outro.memberSub":
+    "Encontra um evento perto de ti e conhece pessoas ao vivo enquanto te instalas em Lisboa.",
+  "arriving.outro.memberCta": "Explorar eventos",
 
   // ── Vistos & Residência — conteúdo jurídico/imigração. Traduzido com o
   //    cuidado extra do §6 do brief de i18n: termos oficiais portugueses

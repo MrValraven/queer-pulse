@@ -1,10 +1,11 @@
 import { useId } from "react";
 import { Link } from "react-router-dom";
 import { FiShield } from "react-icons/fi";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { Button, Collapse, SkeletonBlock } from "../../shared/components/ui";
 import { useOnlineStatus } from "../../shared/hooks";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { CommunityKindTag } from "./CommunityKindTag";
 import { todosErrorCopy } from "./todosErrorCopy";
 import type { CommunitiesHomeData, HomeTodo } from "./useCommunitiesHomeData";
 import styles from "./CommunitiesTodosRow.module.css";
@@ -13,8 +14,8 @@ import styles from "./CommunitiesTodosRow.module.css";
  *  into mod tools addresses one (`?tab=modtools&mod=<pane>`, see
  *  `modToolsNav.data.ts`). Both panes render for an owner, co-owner or
  *  moderator in live mode as well as demo. */
-const todoTarget = (slug: string, pane: "requests" | "reports") =>
-  `${communityPath(slug)}?tab=modtools&mod=${pane}`;
+const todoTarget = (todo: HomeTodo, pane: "requests" | "reports") =>
+  `${communityHref(todo)}?tab=modtools&mod=${pane}`;
 
 type TodosRowState = "hidden" | "loading" | "error" | "ready";
 
@@ -94,15 +95,16 @@ function TodoPills({ todos, labelId }: { todos: HomeTodo[]; labelId: string }) {
       {todos.map((todo) => (
         <li key={todo.slug} className={styles.pill}>
           <Link
-            to={communityPath(todo.slug)}
+            to={communityHref(todo)}
             className={styles.pillName}
             title={todo.name}
           >
             {todo.name}
           </Link>
+          <CommunityKindTag kind={todo.kind} />
           {todo.requests > 0 && (
             <Link
-              to={todoTarget(todo.slug, "requests")}
+              to={todoTarget(todo, "requests")}
               className={styles.pillCount}
               aria-label={t("communities:hub.todos.requestsIn", {
                 count: todo.requests,
@@ -114,7 +116,7 @@ function TodoPills({ todos, labelId }: { todos: HomeTodo[]; labelId: string }) {
           )}
           {todo.reports > 0 && (
             <Link
-              to={todoTarget(todo.slug, "reports")}
+              to={todoTarget(todo, "reports")}
               className={[styles.pillCount, styles.pillCountFlag].join(" ")}
               aria-label={t("communities:hub.todos.reportsIn", {
                 count: todo.reports,

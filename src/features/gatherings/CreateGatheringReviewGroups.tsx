@@ -20,6 +20,7 @@ import {
   reviewSpotsText,
   reviewVisibilityText,
 } from "./reviewRecapReadings";
+import { communityOptionLabel } from "../communities/communityKind";
 import { useEventHostScope } from "./eventHostScope";
 import { isPaidCostKind } from "./paymentDetails";
 import type { GatheringForm } from "./useGatheringForm";
@@ -48,11 +49,14 @@ export function WhoReviewGroup({ form, onEditChapter }: ReviewGroupProps) {
   const { t } = useTranslation();
   const { isHouseEvent } = useEventHostScope();
   const { options: myCommunityOptions } = useHostableCommunities();
-  const communityName = form.communitySlug
-    ? (myCommunityOptions.find(
+  const hostCommunity = form.communitySlug
+    ? myCommunityOptions.find(
         (community) => community.slug === form.communitySlug,
-      )?.name ?? form.communitySlug)
-    : "";
+      )
+    : undefined;
+  const communityName = hostCommunity
+    ? communityOptionLabel(hostCommunity.name, hostCommunity.kind, t)
+    : form.communitySlug;
   return (
     <ReviewGroup
       title={t("gatherings:create.v2.review.group.who")}

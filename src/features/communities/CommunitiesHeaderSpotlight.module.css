@@ -1,0 +1,336 @@
+/* The featured community in the `/communities` header
+   (CommunitiesHeaderSpotlight). The wrapper is the `communities-spotlight`
+   inline-size container, and the card takes one of three shapes:
+
+   - Thumbnail row (the default): a square cover beside the text, so a phone
+     reaches the directory without scrolling past a tall photo.
+   - Cover on top: inside the split header (the shared `filter-page-head`
+     container from FilterPage.module.css, split from 900px), where the right
+     column is narrower than 600px.
+   - Cover beside the text: from 600px of the card's own width, in the split
+     header's wide column or stacked under the text on a tablet.
+
+   The two cover shapes repeat their rules because each one sits under a
+   different container. Every surface reads theme tokens, so the card flips
+   with dark mode; the event flag sits on the photograph, so its plum and
+   cream stay fixed. */
+
+.spotlight {
+  container: communities-spotlight / inline-size;
+  min-width: 0;
+}
+
+.label {
+  margin: 0 0 10px;
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-areas:
+    "media top"
+    "media name"
+    "media description"
+    "next next"
+    "foot foot";
+  align-items: start;
+  column-gap: var(--gap-sm);
+  padding: var(--gap-sm);
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* The cover's box is sized by the layout alone (a square, an aspect box or
+   the stretched grid row), so the photo never moves anything as it loads. */
+.media {
+  grid-area: media;
+  position: relative;
+  width: 84px;
+  aspect-ratio: 1;
+  border-radius: var(--radius-14);
+  overflow: hidden;
+}
+
+/* In the thumbnail row the body's children sit straight on the card grid. */
+.body {
+  display: contents;
+}
+
+.top {
+  grid-area: top;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.category {
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-tag);
+}
+.social {
+  color: var(--jade);
+  background: rgba(var(--jade-rgb), 0.12);
+}
+.arts {
+  color: var(--accent-ink);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+.activism {
+  color: var(--text-strong);
+  background: rgba(var(--plum-rgb), 0.09);
+}
+.support {
+  color: var(--violet);
+  background: rgba(var(--violet-rgb), 0.1);
+}
+.sports {
+  color: var(--jade);
+  background: rgba(var(--jade-rgb), 0.1);
+}
+.professional {
+  color: var(--accent-ink);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.joined {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-11);
+  font-weight: 700;
+  color: var(--jade-ink);
+  background: rgba(var(--jade-rgb), 0.12);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+}
+.joined svg {
+  width: 11px;
+  height: 11px;
+}
+
+.name {
+  grid-area: name;
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: var(--text-20);
+  line-height: var(--lh-title);
+  color: var(--text-strong);
+}
+
+.description {
+  grid-area: description;
+  margin: 4px 0 0;
+  font-size: var(--text-13);
+  line-height: var(--lh-body);
+  color: var(--ink-60);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.nextFold {
+  grid-area: next;
+}
+.next {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: var(--text-13);
+  line-height: var(--lh-body);
+  color: var(--ink-60);
+}
+.next svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-block-start: 2px;
+  color: var(--accent-ink);
+}
+.next b {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+/* The separator is a styled pseudo-element, so the JSX carries no glyph. */
+.nextMeta::before {
+  content: "\00b7";
+  margin: 0 6px;
+}
+
+.foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(var(--line-rgb), 0.09);
+}
+.count {
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--ink-60);
+  white-space: nowrap;
+}
+
+/* The event flag needs a cover big enough to carry it; on the thumbnail the
+   next event line below says the same thing. */
+.flag {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 14px;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-12);
+  font-weight: 700;
+  color: rgba(var(--cream-rgb), 1);
+  background: rgba(var(--plum-rgb), 0.78);
+  backdrop-filter: var(--blur-md);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px 6px 10px;
+}
+.liveDot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--jade-soft);
+  flex: none;
+}
+.liveDot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: var(--jade-soft);
+  animation: qpPulse 1.8s var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .liveDot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Cover on top: the split header's right column, narrower than 600px. */
+@container filter-page-head (min-width: 900px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    column-gap: 0;
+    padding: 0;
+  }
+  .media {
+    grid-area: auto;
+    width: auto;
+    aspect-ratio: 2 / 1;
+    border-radius: 0;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: var(--card-pad);
+  }
+  .name {
+    margin: 0;
+    font-size: var(--text-heading);
+  }
+  .description {
+    margin: 0;
+    font-size: var(--text-body-sm);
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .next {
+    margin: 0;
+  }
+  .foot {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+  .flag {
+    display: inline-flex;
+  }
+}
+
+/* Cover beside the text, from 600px of the card's own width. */
+@container communities-spotlight (min-width: 600px) {
+  .card {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas: none;
+    align-items: stretch;
+    column-gap: 0;
+    padding: 0;
+  }
+  .media {
+    grid-area: auto;
+    width: auto;
+    aspect-ratio: auto;
+    min-height: 280px;
+    border-radius: 0;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: var(--card-pad);
+  }
+  .name {
+    margin: 0;
+    font-size: var(--text-heading);
+  }
+  .description {
+    margin: 0;
+    font-size: var(--text-body-sm);
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .next {
+    margin: 0;
+  }
+  .foot {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+  .flag {
+    display: inline-flex;
+  }
+}
+
+/* ── Local copy of a shared keyframe ──
+   CSS Modules scopes every animation name it sees here, so a keyframe used
+   from a module has to be declared in that module. Keep this in step with
+   src/styles/tokens/effects.css. */
+@keyframes qpPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}

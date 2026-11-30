@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FiX, FiUserPlus, FiShield } from "react-icons/fi";
 import { Avatar, Button } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { photoOf } from "../communities/communityPeople";
 import { RoleBadge } from "../communities/CommunityBadges";
@@ -78,7 +78,7 @@ export function MembersTabRow({
   onDemote: () => void;
   onRequestRemove: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
 
   return (

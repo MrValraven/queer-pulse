@@ -52,6 +52,10 @@ export interface AdminReadingGroupProposalDTO {
    * the outcome of their own decision.
    */
   createdCommunitySlug: string | null;
+  /** The kind of the community an approval created, so the row links to the
+   *  right prefix. Optional so an older backend still types; a missing value
+   *  reads as a community. */
+  createdCommunityKind?: "community" | "book_club";
 }
 
 export interface AdminReadingGroupProposalListDTO {

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockedFunction } from "vitest";
 import { TestProviders } from "../../test/TestProviders";
@@ -138,22 +138,48 @@ function invite(
   };
 }
 
-function gateTree(onClose: () => void = () => {}) {
+/** Prints the router location, so a test can read where the gate sent the
+ *  viewer. */
+function LocationProbe() {
+  const location = useLocation();
   return (
-    <TestProviders initialEntries={["/communities?gate=closed-one"]}>
+    <p data-testid="location">{`${location.pathname}${location.search}`}</p>
+  );
+}
+
+function gateTree(
+  onClose: () => void = () => {},
+  hostKind: "community" | "book_club" = "community",
+  hostPath = "/communities",
+) {
+  return (
+    <TestProviders initialEntries={[`${hostPath}?gate=closed-one`]}>
+      <LocationProbe />
       <Routes>
         <Route
-          path="/communities"
-          element={<CommunityGateModal slug="closed-one" onClose={onClose} />}
+          path={hostPath}
+          element={
+            <CommunityGateModal
+              slug="closed-one"
+              hostKind={hostKind}
+              onClose={onClose}
+            />
+          }
         />
         <Route path="/community/:slug" element={<p>Inside the community</p>} />
+        <Route path="/book-club/:slug" element={<p>Inside the book club</p>} />
+        <Route path="/book-clubs" element={<p>Book club directory</p>} />
       </Routes>
     </TestProviders>
   );
 }
 
-async function renderGate(onClose: () => void = () => {}) {
-  const view = render(gateTree(onClose));
+async function renderGate(
+  onClose: () => void = () => {},
+  hostKind: "community" | "book_club" = "community",
+  hostPath = "/communities",
+) {
+  const view = render(gateTree(onClose, hostKind, hostPath));
   await awaitCatalog("communities");
   return view;
 }
@@ -550,5 +576,69 @@ describe("CommunityGateModal withdraw, focus and way in", () => {
     expect(
       screen.getByRole("button", { name: /ask to join/i }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("CommunityGateModal hosts", () => {
+  beforeEach(() => {
+    demoModeState.isDemoMode = true;
+  });
+
+  it("moves a book club gate card to the book club directory", async () => {
+    gateCardMock.mockReturnValue({
+      ...LOADED,
+      card: { ...CARD, kind: "book_club" },
+    });
+    invitesMock.mockReturnValue(NO_INVITES);
+
+    await renderGate();
+
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/book-clubs?gate=closed-one",
+    );
+  });
+
+  it("keeps a community gate card on the hub", async () => {
+    gateCardMock.mockReturnValue({ ...LOADED, card: CARD });
+    invitesMock.mockReturnValue(NO_INVITES);
+
+    await renderGate();
+
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/communities?gate=closed-one",
+    );
+    expect(
+      screen.getByRole("button", { name: /ask to join/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("words a book club gate card as a book club", async () => {
+    gateCardMock.mockReturnValue({
+      ...LOADED,
+      card: { ...CARD, kind: "book_club" },
+    });
+    invitesMock.mockReturnValue(NO_INVITES);
+
+    await renderGate(() => {}, "book_club", "/book-clubs");
+
+    expect(screen.getByText(/this book club reviews who joins/i)).toBeVisible();
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/book-clubs?gate=closed-one",
+    );
+  });
+
+  it("opens the book club after a join", async () => {
+    gateCardMock.mockReturnValue({
+      ...LOADED,
+      card: { ...CARD, kind: "book_club", accessTier: "invite" },
+    });
+    invitesMock.mockReturnValue({ ...NO_INVITES, invites: [invite()] });
+
+    await renderGate(() => {}, "book_club", "/book-clubs");
+    fireEvent.click(screen.getByRole("button", { name: /accept invitation/i }));
+    fireEvent.click(screen.getByRole("button", { name: /grant membership/i }));
+    fireEvent.click(screen.getByRole("button", { name: /close wizard/i }));
+
+    expect(screen.getByText(/inside the book club/i)).toBeInTheDocument();
   });
 });

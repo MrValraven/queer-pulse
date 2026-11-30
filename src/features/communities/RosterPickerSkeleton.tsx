@@ -1,5 +1,5 @@
 import { SkeletonAvatar, SkeletonLine } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import styles from "./RosterPickerSkeleton.module.css";
 
 /** Row widths for the placeholder names, so the rows read as a list of
@@ -13,7 +13,7 @@ const NAME_WIDTHS = ["58%", "44%", "66%"];
  * reader hears the loading line from the visually hidden text.
  */
 export function RosterPickerSkeleton() {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <div
       className={styles.list}

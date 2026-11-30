@@ -385,3 +385,40 @@ describe("toDirectMessagePush: timestamp", () => {
     ).toBeUndefined();
   });
 });
+
+describe("toDirectMessagePush: l10n.communityKind", () => {
+  const base = { title: "Ownership offer", body: "Ana has offered you." };
+
+  it("keeps a valid community kind and drops a bad one", () => {
+    expect(
+      toDirectMessagePush({
+        ...base,
+        l10n: {
+          titleKey: "push:communityOwnershipOffered.title",
+          communityKind: "book_club",
+        },
+      })?.l10n,
+    ).toEqual({
+      titleKey: "push:communityOwnershipOffered.title",
+      communityKind: "book_club",
+    });
+    expect(
+      toDirectMessagePush({
+        ...base,
+        l10n: {
+          titleKey: "push:community.supportOffered.title",
+          communityKind: "community",
+        },
+      })?.l10n?.communityKind,
+    ).toBe("community");
+    expect(
+      toDirectMessagePush({
+        ...base,
+        l10n: {
+          titleKey: "push:communityOwnershipOffered.title",
+          communityKind: "club",
+        },
+      })?.l10n,
+    ).toEqual({ titleKey: "push:communityOwnershipOffered.title" });
+  });
+});

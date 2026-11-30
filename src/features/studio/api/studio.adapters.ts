@@ -1110,6 +1110,9 @@ export interface StudioPlaylistCardView {
   /** Owner only; null for everyone else. */
   visibility: StudioPlaylistVisibility | null;
   visibilityLabelKey: string | null;
+  /** Public to every viewer, whoever they are; false for connections-only,
+   *  private and a lapsed persona credit. */
+  isPublic: boolean;
   href: string;
   savedId: string;
   /** Collaborative playlists: the viewer's role, null for everyone else. */
@@ -1231,6 +1234,7 @@ export function toPlaylistCardView(
     visibilityLabelKey: visibility
       ? STUDIO_PLAYLIST_VISIBILITY_LABEL_KEY[visibility]
       : null,
+    isPublic: dto.isPublic ?? false,
     href: studioPlaylistPath(dto.id),
     savedId: studioSavedId.playlist(dto.id),
     role,

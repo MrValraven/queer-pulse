@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { AuthUser } from "../auth/api/auth.api";
 import {
   useEditCommunityReply,
@@ -28,7 +28,7 @@ export function useThreadReplyModerationState(
   setConfirmDelete: (target: DeleteTarget | null) => void,
   setReportTarget: (target: ReportTarget | null) => void,
 ) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const editReply = useEditCommunityReply(slug);
   const deleteReply = useDeleteCommunityReply(slug);

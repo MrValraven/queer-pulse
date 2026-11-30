@@ -411,6 +411,7 @@ export const forum: Catalog = {
 
   // ── Delete confirmation ───────────────────────────────────────────────────
   "deleteConfirm.title": "Delete this post?",
+  "deleteReply.title": "Delete this reply?",
   "deleteConfirm.body":
     "It’ll be hidden from the thread. You can restore it later. Nothing is lost.",
   "deleteConfirm.confirm": "Delete",

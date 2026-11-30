@@ -75,6 +75,20 @@ function wireableControl(
 }
 
 /**
+ * Native elements a `<label htmlFor>` may point at. Any other host element
+ * (a `<div>` wrapping chips, say) keeps its `id` and `aria-*` wiring while the
+ * label leaves off `htmlFor`, since browsers flag a `for` aimed at it.
+ */
+const LABELABLE_NATIVE_TAGS = new Set(
+  "input select textarea button meter output progress".split(" "),
+);
+
+function isLabelableControl(control: ReactElement<ControlProps>): boolean {
+  if (typeof control.type !== "string") return true;
+  return LABELABLE_NATIVE_TAGS.has(control.type);
+}
+
+/**
  * Label + control + helper/error scaffold. The control is passed as a child so
  * any native element works; styling is applied via the descendant selectors in
  * the CSS module, so callers don't add a className to the input itself.
@@ -129,7 +143,10 @@ export function FormField({
       })
     : children;
 
-  const labelFor = control ? (control.props.id ?? controlId) : undefined;
+  const labelFor =
+    control && isLabelableControl(control)
+      ? (control.props.id ?? controlId)
+      : undefined;
 
   return (
     <div

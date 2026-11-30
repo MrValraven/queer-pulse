@@ -1,19 +1,14 @@
-import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { useCommunity } from "./api/useCommunity";
 import { useCommunityPost } from "./api/useCommunityPost";
-import { useCommunityReplies } from "./api/useCommunityReplies";
 import { useRoster } from "./api/useRoster";
-import { replyDtoToPostReply } from "./api/communities.adapters";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import { usePulseTabActions } from "./usePulseTabActions";
-import type { Post } from "./community.model";
 
 /**
  * Everything the single-post permalink page needs: the community it belongs
- * to, the post itself with every reply loaded so far, the viewer's standing,
+ * to, the post itself, the viewer's standing,
  * and the same write handlers the Pulse timeline uses.
  *
  * A plain hook (returns no JSX), so the repo's 200-line-per-component limit
@@ -22,18 +17,20 @@ import type { Post } from "./community.model";
  *
  * Returns a discriminated status: `notFound` (the post is gone, or behind a
  * wall this viewer is not inside, which the backend answers identically),
- * `error` (retryable), `loading`, or `ready`.
+ * `gated` (the community itself refused this viewer with its coded 403),
+ * `error` (retryable), `loading`, or `ready`. `ready` carries the loaded
+ * row's `kind`, which the page compares with the route's kind.
  */
 export function useCommunityPostState() {
   const { slug, postId } = useParams();
   const { demoMode } = useDemoMode();
-  const { t } = useTranslation();
   const { isMember, roleIn } = useCommunityMembership();
 
   const {
     community,
     myRole,
     notFound: isCommunityNotFound,
+    gated: isCommunityGated,
     isLoading: isCommunityLoading,
     isError: isCommunityError,
     refetch: refetchCommunity,
@@ -45,32 +42,15 @@ export function useCommunityPostState() {
     roster: rosterResult.roster,
   });
 
+  // The thread inside the post pages through the replies past the embedded
+  // preview itself (`usePulseReplyThread`), so the permalink passes the post
+  // through as is.
   const post = postResult.post;
-  // The DTO embeds a bounded oldest-first PREVIEW of the replies. A permalink
-  // is where a member reads the whole conversation, so anything past that
-  // window is appended here through the same "load more" endpoint the
-  // Discussion view uses.
-  const repliesPaging = useCommunityReplies(
-    slug ?? "",
-    postId,
-    post?.replyCount ?? post?.replies.length ?? 0,
-    post?.replies.length ?? 0,
-  );
 
-  const postWithAllReplies = useMemo<Post | null>(() => {
-    if (!post) return null;
-    if (repliesPaging.extraReplies.length === 0) return post;
-    return {
-      ...post,
-      replies: [
-        ...post.replies,
-        ...repliesPaging.extraReplies.map((reply) =>
-          replyDtoToPostReply(reply, t),
-        ),
-      ],
-    };
-  }, [post, repliesPaging.extraReplies, t]);
-
+  // The same gate the detail page honours: the page sends the viewer to the
+  // directory's gate card for this slug. Checked first, because the post
+  // read behind a gate answers 404 as well.
+  if (isCommunityGated) return { status: "gated" as const, slug };
   if (isCommunityNotFound || postResult.notFound) {
     return { status: "notFound" as const, slug };
   }
@@ -87,7 +67,7 @@ export function useCommunityPostState() {
   if (isCommunityLoading || postResult.isLoading || !community) {
     return { status: "loading" as const, slug };
   }
-  if (!postWithAllReplies) {
+  if (!post) {
     // The community resolved but the post query has not produced a row and did
     // not 404 either. Treat it as still arriving rather than as missing.
     return { status: "loading" as const, slug };
@@ -103,11 +83,14 @@ export function useCommunityPostState() {
   return {
     status: "ready" as const,
     slug: slug ?? "",
+    // A row with no kind (an older backend) reads as a community.
+    kind: community.kind ?? "community",
+    // The route's own post id, so a kind redirect keeps the exact permalink.
+    postId: postId ?? "",
     community,
-    post: postWithAllReplies,
+    post,
     isJoined,
     canModerate: role === "owner" || role === "mod",
-    repliesPaging,
     actions,
   };
 }

@@ -8,7 +8,7 @@ import {
 } from "../../../shared/components/ui";
 import { LoadMoreFooter } from "../../../shared/components/ui/LoadMoreFooter";
 import { useFormat } from "../../../shared/i18n/format";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityShelfGiftDTO } from "./api/communityBadges.api";
 import { useSetCommunityGiftHidden } from "./api/useCommunityGiftMutations";
 import { useMyCommunityGifts } from "./api/useCommunityGifts";
@@ -36,7 +36,7 @@ const newestFirst = (
  * beside their name for 7 days unless they hide it here.
  */
 export function CommunityGiftShelf({ slug }: CommunityGiftShelfProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const shelf = useMyCommunityGifts(slug);

@@ -214,17 +214,10 @@
   margin: 0;
 }
 
-.featured {
-  margin-bottom: var(--gap-lg);
-  /* FeaturedCommunityCard stacks on this box's width, which the filters
-     sidebar narrows independently of the viewport. */
-  container: featured-community / inline-size;
-}
-
 /* A section heading inside the filter layout's results column ("Suggested
    for you", "More communities"). The shared SectionHead title is display
-   size, as large as the page h1; here it steps down to the featured card's
-   32px serif scale, 26px on a phone. */
+   size, as large as the page h1; here it steps down to a 32px serif scale,
+   26px on a phone. */
 .compactSectionHead h2 {
   font-size: var(--text-32);
 }
@@ -446,8 +439,8 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* "You're in" — the shoulder badge that stands in for the access tier on a
-   community you already belong to. Same jade pill as the featured card's. */
+/* "You're in": the shoulder badge that stands in for the access tier on a
+   community you already belong to. Same jade pill as the header spotlight's. */
 .inBadge {
   display: inline-flex;
   align-items: center;

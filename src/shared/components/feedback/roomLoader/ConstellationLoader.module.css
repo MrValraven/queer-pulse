@@ -1,0 +1,619 @@
+/* "Finding your people": the post-sign-in loader.
+ *
+ * The ground is opaque from the very first paint, so the feed never shows
+ * through before the loader covers it. The drawing runs on its own wave clock
+ * from the moment the loader is shown (ConstellationLoader.data.ts):
+ *   0ms     the constellation and the words fade up; you appear at the centre
+ *           and send a ripple out; the crowd flies in from beyond every edge
+ *           and spirals into orbit
+ *   650ms   wave 1: hairlines sweep from you to the inner circle, who light up
+ *   1200ms  wave 2: the middle orbit links in
+ *   1750ms  wave 3: the outer orbit links in
+ *   ~2450ms the whole web rests, complete, until the exit
+ *   exit    the constellation bursts past the edges and fades while the ground
+ *           is still opaque, then the ground fades onto the feed (700ms)
+ * The step label, progress bars and caption follow the shell's own steps.
+ * The whole drawing turns very slowly the entire time. */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-grid);
+  padding-block: max(var(--card-pad), env(safe-area-inset-top))
+    max(var(--card-pad), env(safe-area-inset-bottom));
+  padding-inline: max(var(--wrap-px), env(safe-area-inset-left))
+    max(var(--wrap-px), env(safe-area-inset-right));
+}
+.stage.exiting {
+  opacity: 0;
+  transition: opacity 0.38s var(--ease) 0.3s;
+}
+
+/* Warm ground: a coral glow high on the right, jade on the left beside the
+   constellation, kept clear of the words so the caption holds its contrast. */
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: var(--radius-avatar);
+  pointer-events: none;
+}
+.stage::before {
+  inset-block-start: -22%;
+  inset-inline-end: -18%;
+  width: min(760px, 120vw);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    rgba(var(--accent-rgb), 0.16),
+    transparent 64%
+  );
+}
+.stage::after {
+  inset-block-start: 18%;
+  inset-inline-start: -18%;
+  width: min(700px, 115vw);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    rgba(var(--jade-rgb), 0.14),
+    transparent 64%
+  );
+}
+
+/* ── the constellation ─────────────────────────────────────────────────── */
+
+.bloom {
+  position: relative;
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+.entered .bloom {
+  opacity: 1;
+}
+/* A soft warm halo the crowd gathers in. */
+.bloom::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  border-radius: var(--radius-avatar);
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--accent-rgb), 0.09),
+    rgba(var(--accent-rgb), 0.03) 60%,
+    transparent
+  );
+  pointer-events: none;
+}
+/* The burst runs while the ground is still opaque, so the web never smears
+   over the feed. */
+.stage.exiting .bloom {
+  transform: scale(2.7);
+  opacity: 0;
+  transition:
+    transform 0.6s var(--ease-out),
+    opacity 0.35s var(--ease);
+}
+
+.rotor {
+  animation: constellationTurn 110s linear infinite;
+}
+
+.sky {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.skyWide {
+  width: min(820px, 90vw, calc((100dvh - 300px) * 1.4));
+}
+.skyNarrow {
+  width: min(calc(100vw - 32px), 380px, calc((100dvh - 330px) * 0.78));
+}
+
+/* Each tone carries its colour and how strongly its hairlines show. */
+.toneCoral {
+  --tone: var(--accent);
+  --line-mix: 42%;
+}
+.toneJade {
+  --tone: var(--jade);
+  --line-mix: 46%;
+}
+.toneViolet {
+  --tone: var(--desk-violet);
+  --line-mix: 42%;
+}
+/* Gold is the lightest tone on cream, so its hairlines carry more of it. */
+.toneGold {
+  --tone: var(--amber);
+  --line-mix: 66%;
+}
+.toneRose {
+  --tone: var(--rose);
+  --line-mix: 42%;
+}
+/* On the dark ground jade and rose lift to their lighter inks, and every
+   hairline carries more of its tone. */
+:global([data-theme="dark"]) .toneJade {
+  --tone: var(--jade-ink);
+}
+:global([data-theme="dark"]) .toneRose {
+  --tone: var(--rose-ink);
+}
+:global([data-theme="dark"]) .toneCoral,
+:global([data-theme="dark"]) .toneJade,
+:global([data-theme="dark"]) .toneViolet,
+:global([data-theme="dark"]) .toneRose {
+  --line-mix: 62%;
+}
+:global([data-theme="dark"]) .toneGold {
+  --line-mix: 70%;
+}
+
+/* Hairlines: drawn from the inner end outwards on their wave. */
+.line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--tone) var(--line-mix), transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.3s var(--ease-out) var(--line-delay);
+}
+.lineToYou {
+  --tone: var(--accent);
+  --line-mix: 60%;
+  stroke-width: 1.5;
+}
+:global([data-theme="dark"]) .lineToYou {
+  --line-mix: 70%;
+}
+.line.isDrawn {
+  stroke-dashoffset: 0;
+}
+
+/* Each dot flies in from far off screen and swings round into orbit. */
+.drift {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: translate(var(--drift-x), var(--drift-y));
+  opacity: 0;
+  transition:
+    transform 1s var(--ease-out) var(--drift-delay),
+    opacity 0.5s var(--ease) var(--drift-delay);
+}
+.drift.isSettled {
+  transform: translate(0, 0);
+  opacity: 1;
+}
+.swirl {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: rotate(var(--swirl));
+  transition: transform 1.2s var(--ease-out) var(--drift-delay);
+}
+.isSettled .swirl {
+  transform: rotate(0deg);
+}
+
+/* Dim until a hairline reaches them, then they light up with a halo. */
+.person {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.78);
+  opacity: 0.5;
+  transition:
+    transform 0.35s var(--ease) var(--link-delay),
+    opacity 0.3s var(--ease) var(--link-delay);
+}
+.person.isLinked {
+  transform: scale(1);
+  opacity: 1;
+}
+.dot {
+  fill: var(--tone);
+}
+.aura {
+  fill: var(--tone);
+  opacity: 0.13;
+}
+.ringDot {
+  fill: var(--cream);
+  stroke: var(--tone);
+  stroke-width: 1.4;
+}
+.halo {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.isLinked .halo {
+  animation: constellationHalo 0.55s var(--ease-out) var(--link-delay) both;
+}
+
+/* You, at the centre. */
+.you {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: scale(0.3);
+  opacity: 0;
+  transition:
+    transform 0.8s var(--ease),
+    opacity 0.45s var(--ease);
+}
+.you.isSettled {
+  transform: scale(1);
+  opacity: 1;
+}
+.glowStopCore {
+  stop-color: var(--accent);
+  stop-opacity: 0.34;
+}
+.glowStopEdge {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+.youGlow,
+.youRing,
+.ripple {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.youGlow {
+  fill: url(#constellationYouGlow);
+  animation: constellationBreathe 2.4s ease-in-out infinite;
+}
+.youRing {
+  fill: none;
+  stroke: rgba(var(--accent-rgb), 0.5);
+  stroke-width: 1.5;
+  animation: constellationBreathe 2.4s ease-in-out infinite;
+}
+.youCore {
+  fill: var(--accent);
+  stroke: var(--cream);
+  stroke-width: 2.5;
+}
+.ripple {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  animation: constellationRipple 1.6s var(--ease-out) both;
+}
+
+/* ── the words ─────────────────────────────────────────────────────────── */
+
+.copy {
+  position: relative;
+  flex: none;
+  text-align: center;
+  max-width: var(--maxw-text);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s var(--ease) 0.2s,
+    transform 0.7s var(--ease) 0.2s;
+}
+.entered .copy {
+  opacity: 1;
+  transform: none;
+}
+.stage.exiting .copy {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.3s var(--ease-in),
+    transform 0.4s var(--ease-in);
+}
+
+.title {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: var(--text-display);
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+}
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-xs);
+  margin-block-start: var(--gap-sm);
+}
+.labels {
+  display: grid;
+}
+.label {
+  grid-area: 1 / 1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--icon-gap-inline);
+  font-size: var(--text-15);
+  font-weight: 500;
+  color: var(--ink-60);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.32s var(--ease),
+    transform 0.45s var(--ease);
+}
+.labelActive {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+.labelPast {
+  transform: translateY(-8px);
+}
+.labelCheck {
+  color: var(--jade-ink);
+  flex: none;
+}
+
+.pips {
+  display: flex;
+  gap: var(--icon-gap-inline);
+}
+.pip {
+  position: relative;
+  width: 22px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--line-rgb), 0.14);
+}
+.pip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.pipActive::after {
+  transform: scaleX(1);
+  transition: transform 0.75s linear;
+}
+.pipDone::after {
+  transform: scaleX(1);
+}
+
+.caption {
+  margin: 0;
+  margin-block-start: var(--gap-sm);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--text-14);
+  color: var(--ink-60);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.6s var(--ease);
+}
+.captionShown {
+  opacity: 1;
+  transform: none;
+}
+
+@media (--md) {
+  .stage {
+    gap: var(--gap-sm);
+  }
+}
+
+/* Landscape phones: the sky sits beside the words so neither shrinks to a
+   sliver. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .stage {
+    flex-direction: row;
+    gap: var(--gap-lg);
+  }
+  .skyWide {
+    width: min(48vw, calc((100dvh - 48px) * 1.4));
+  }
+  .copy {
+    text-align: start;
+  }
+  .status {
+    align-items: flex-start;
+  }
+  .label {
+    justify-self: start;
+  }
+}
+
+@keyframes constellationTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes constellationHalo {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes constellationBreathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes constellationRipple {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  12% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(19);
+  }
+}
+
+/* Reduced motion, from the system setting or the in-app toggle (both blocks
+   carry the same rules): nothing travels. Dots fade up where they live, each
+   wave of hairlines fades in on its wave, and the ground crossfades away. The
+   global reduced-motion rule flattens every transition, so these opacity fades
+   restate their own duration. */
+@media (prefers-reduced-motion: reduce) {
+  .rotor,
+  .youGlow,
+  .youRing {
+    animation: none;
+  }
+  .ripple,
+  .halo {
+    display: none;
+  }
+  .drift,
+  .drift.isSettled,
+  .swirl,
+  .isSettled .swirl,
+  .person,
+  .you,
+  .copy,
+  .label,
+  .caption,
+  .stage.exiting .bloom,
+  .stage.exiting .copy {
+    transform: none;
+  }
+  .drift {
+    transition: opacity 0.6s var(--ease) var(--drift-delay) !important;
+  }
+  .person {
+    transition: opacity 0.3s var(--ease) var(--link-delay) !important;
+  }
+  .line {
+    stroke-dashoffset: 0;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease) var(--line-delay) !important;
+  }
+  .line.isDrawn {
+    opacity: 1;
+  }
+  .stage.exiting,
+  .you,
+  .copy,
+  .label,
+  .caption,
+  .bloom,
+  .stage.exiting .bloom,
+  .stage.exiting .copy {
+    transition-property: opacity !important;
+    transition-duration: 0.35s !important;
+  }
+  .pip::after {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  .pipActive::after,
+  .pipDone::after {
+    opacity: 1;
+    transition: opacity 0.4s var(--ease) !important;
+  }
+  .pipActive::after {
+    opacity: 0.5;
+  }
+}
+
+:global(html[data-reduce-motion="true"]) .rotor,
+:global(html[data-reduce-motion="true"]) .youGlow,
+:global(html[data-reduce-motion="true"]) .youRing {
+  animation: none;
+}
+:global(html[data-reduce-motion="true"]) .ripple,
+:global(html[data-reduce-motion="true"]) .halo {
+  display: none;
+}
+:global(html[data-reduce-motion="true"]) .drift,
+:global(html[data-reduce-motion="true"]) .drift.isSettled,
+:global(html[data-reduce-motion="true"]) .swirl,
+:global(html[data-reduce-motion="true"]) .isSettled .swirl,
+:global(html[data-reduce-motion="true"]) .person,
+:global(html[data-reduce-motion="true"]) .you,
+:global(html[data-reduce-motion="true"]) .copy,
+:global(html[data-reduce-motion="true"]) .label,
+:global(html[data-reduce-motion="true"]) .caption,
+:global(html[data-reduce-motion="true"]) .stage.exiting .bloom,
+:global(html[data-reduce-motion="true"]) .stage.exiting .copy {
+  transform: none;
+}
+:global(html[data-reduce-motion="true"]) .drift {
+  transition: opacity 0.6s var(--ease) var(--drift-delay) !important;
+}
+:global(html[data-reduce-motion="true"]) .person {
+  transition: opacity 0.3s var(--ease) var(--link-delay) !important;
+}
+:global(html[data-reduce-motion="true"]) .line {
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease) var(--line-delay) !important;
+}
+:global(html[data-reduce-motion="true"]) .line.isDrawn {
+  opacity: 1;
+}
+:global(html[data-reduce-motion="true"]) .stage.exiting,
+:global(html[data-reduce-motion="true"]) .you,
+:global(html[data-reduce-motion="true"]) .copy,
+:global(html[data-reduce-motion="true"]) .label,
+:global(html[data-reduce-motion="true"]) .caption,
+:global(html[data-reduce-motion="true"]) .bloom,
+:global(html[data-reduce-motion="true"]) .stage.exiting .bloom,
+:global(html[data-reduce-motion="true"]) .stage.exiting .copy {
+  transition-property: opacity !important;
+  transition-duration: 0.35s !important;
+}
+:global(html[data-reduce-motion="true"]) .pip::after {
+  transform: scaleX(1);
+  opacity: 0;
+}
+:global(html[data-reduce-motion="true"]) .pipActive::after,
+:global(html[data-reduce-motion="true"]) .pipDone::after {
+  opacity: 1;
+  transition: opacity 0.4s var(--ease) !important;
+}
+:global(html[data-reduce-motion="true"]) .pipActive::after {
+  opacity: 0.5;
+}

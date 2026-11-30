@@ -206,13 +206,14 @@ export const STORAGE_INVENTORY: StorageEntry[] = [
       "qp-listing-draft-v2",
       "qp-listing-edit-draft.v1.*",
       "qp.community-draft.*",
+      "qp.book-club-draft.*",
     ],
     kind: "localStorage",
     category: "functional",
     purposeKey: `${NS}.drafts.purpose`,
     lifetimeKey: `${NS}.lifetime.untilPostedOrCleared`,
     sourceHint:
-      "app/providers/DraftsProvider.tsx, features/messages/drafts.ts, features/forum/forumDraftSnapshot.ts, features/economy/usePostJobForm.ts, features/magazine/useStoryDraft.ts, features/marketing/listBusiness/*",
+      "app/providers/DraftsProvider.tsx, features/messages/drafts.ts, features/forum/forumDraftSnapshot.ts, features/economy/usePostJobForm.ts, features/magazine/useStoryDraft.ts, features/marketing/listBusiness/*, features/community/startBookClub/bookClubDraftStorage.ts",
   },
   {
     id: "studioEpisodes",

@@ -1,5 +1,5 @@
 import { apiGet } from "../../../shared/api/client";
-import type { RosterRole } from "./communities.api";
+import type { CommunityKind, RosterRole } from "./communities.api";
 import type { CommunityNotificationLevel } from "./communityPreferences.api";
 
 /** A post's kind, mirroring the backend `PostKind` enum. */
@@ -26,6 +26,9 @@ export interface CommunityDigestEntryDTO {
   slug: string;
   name: string;
   avatarImageUrl: string | null;
+  /** Whether this entry is a community or a book club. Optional so an older
+   *  backend still types; a missing kind reads as a community. */
+  kind?: CommunityKind;
   /** The parent community's name when this entry is a space (subcommunity),
    *  else null. Optional so an older backend still types. */
   parentName?: string | null;

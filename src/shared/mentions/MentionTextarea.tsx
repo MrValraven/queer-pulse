@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { CommunityKindTag } from "../../features/communities/CommunityKindTag";
 import { IsInsideModalContext } from "../components/ui/modalBodyContext";
 import { useAutoGrowTextarea } from "../hooks/useAutoGrowTextarea";
 import { getCaretLineRect } from "./caretRect";
@@ -199,6 +200,9 @@ function MentionMenu({
               </span>
             )}
             <span className={styles.name}>{item.name}</span>
+            {item.kind === "community" && (
+              <CommunityKindTag kind={item.communityKind} />
+            )}
             {!isNameOnly && (
               <span className={styles.handle}>
                 {SIGIL_BY_KIND[item.kind]}

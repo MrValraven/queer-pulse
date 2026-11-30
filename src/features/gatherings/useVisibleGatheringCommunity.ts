@@ -1,5 +1,7 @@
+import type { CommunityKind } from "../communities/api/communities.api";
 import { useMyCommunities } from "../communities/api/useMyCommunities";
-import type { AccessTier } from "../communities/membership.types";
+import { readCommunityKind } from "../communities/communityKind";
+import type { AccessTier, Membership } from "../communities/membership.types";
 import type { GatheringGuestCommunity } from "./api/eventCommunities.api";
 import type { EventCommunityDTO } from "./api/events.api";
 import type { GatheringDetail } from "./data";
@@ -22,6 +24,21 @@ export function isCommunityNamedForViewer(
 ): boolean {
   if (community.accessTier !== "private") return true;
   return isOrganizer || Boolean(memberships[community.slug]);
+}
+
+/**
+ * The kind an event's hosting community links and labels under. The wire kind
+ * wins when the server sends it. Without one, the viewer's own membership in
+ * that community tells the kind. A community the viewer has not joined and
+ * the server did not label reads as a community, and the detail page's
+ * redirect corrects the link on arrival.
+ */
+export function resolveEventCommunityKind(
+  community: { slug: string; kind?: CommunityKind },
+  memberships: Record<string, Membership>,
+): CommunityKind {
+  if (community.kind) return readCommunityKind(community.kind);
+  return readCommunityKind(memberships[community.slug]?.kind);
 }
 
 /** The lead community, when this viewer may see it named; otherwise `null`. */

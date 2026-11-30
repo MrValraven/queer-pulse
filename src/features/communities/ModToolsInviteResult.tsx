@@ -1,4 +1,4 @@
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type {
   CommunityInviteSkipReason,
@@ -41,7 +41,7 @@ export function ModToolsInviteResult({
    *  reads in the same terms the sender chose people in. */
   nameForSlug: (slug: string) => string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
 
   return (

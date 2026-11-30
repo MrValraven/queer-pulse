@@ -7,7 +7,7 @@ import {
   LoadErrorState,
   SkeletonLine,
 } from "../../../shared/components/ui";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityGivingDTO } from "../api/communityGiving.api";
 import { useCommunityGiving } from "../api/useCommunityGiving";
 import { CommunityGivingEditor } from "./CommunityGivingEditor";
@@ -37,7 +37,7 @@ export function CommunityGivingTab({
   communityName: string;
   canEdit: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const headingId = useId();
   const { giving, isLoading, isError, refetch } = useCommunityGiving(slug);
   const [isEditing, setIsEditing] = useState(false);
@@ -172,7 +172,7 @@ function GivingTabBody({
   onAdd: () => void;
   addButtonRef: RefObject<HTMLButtonElement | null>;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   if (isLoading) {
     return (
       <div className={styles.loading} aria-busy="true">

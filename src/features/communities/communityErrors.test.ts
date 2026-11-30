@@ -29,6 +29,28 @@ describe("communityCause: coded refusals", () => {
       ),
     ).toEqual({ key: "communities:error.setupChecklistSpaces" });
   });
+
+  it("names the missing book", () => {
+    expect(
+      communityCause(
+        new ApiError(400, "x", { code: "book_club_now_reading_required" }),
+      ),
+    ).toEqual({ key: "communities:error.bookClubNowReadingRequired" });
+  });
+
+  it("names the no-spaces refusal", () => {
+    expect(
+      communityCause(new ApiError(400, "x", { code: "book_club_no_spaces" })),
+    ).toEqual({ key: "communities:error.bookClubNoSpaces" });
+  });
+
+  it("names the featured refusal", () => {
+    expect(
+      communityCause(
+        new ApiError(400, "x", { code: "book_club_cannot_be_featured" }),
+      ),
+    ).toEqual({ key: "communities:error.bookClubCannotBeFeatured" });
+  });
 });
 
 describe("communityCause: refusals worded only as a sentence", () => {

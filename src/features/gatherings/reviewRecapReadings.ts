@@ -1,5 +1,6 @@
 import type { Formatters } from "../../shared/i18n/format";
 import type { TFunction } from "../../shared/i18n/types";
+import { communityOptionLabel } from "../communities/communityKind";
 import { audienceScopeLabelKey } from "./audienceScope.data";
 import { langLabelKey } from "./createGathering.data";
 import type { ReadinessItem } from "./createGatheringChapters";
@@ -102,7 +103,7 @@ export function reviewGuestCommunitiesText(
   if (!form.communitySlug || form.guestCommunities.length === 0) return "";
   return t("gatherings:guestCommunities.reviewValue", {
     names: form.guestCommunities
-      .map((guest) => guest.name)
+      .map((guest) => communityOptionLabel(guest.name, guest.kind, t))
       .join(LIST_SEPARATOR),
   });
 }

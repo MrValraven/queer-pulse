@@ -224,6 +224,14 @@ export const safety: Catalog = {
   "report.community.success.body":
     "Quem modera vai rever {name} como um todo. A gravidade e o prazo de revisão são definidos a partir do motivo que escolheste, por isso isto já está na fila certa.",
   "report.community.success.doneCta": "Concluído",
+  // A mesma denúncia num clube de leitura, lida pela troca de texto dos clubes.
+  "bookClub.report.community.trigger": "Denunciar este clube de leitura",
+  "bookClub.report.community.triggerAria":
+    "Denunciar o clube de leitura {name}",
+  "bookClub.report.community.lead":
+    "Esta denúncia é sobre o clube de leitura em si. Usa-a quando o problema é o clube: aquilo em torno do qual se organiza, o que deixa passar ou o que faz quem o organiza.",
+  "bookClub.report.community.detailPlaceholder":
+    "Links, datas, publicações de quem, o que tiveres. Quem modera lê isto antes de abrir o clube de leitura.",
 
   // ── ConversationReportModal / MessageReportModal / ConnectionReportModal ─
   // Denunciar uma PESSOA, ou uma mensagem que enviou. Ver a nota em en/safety.

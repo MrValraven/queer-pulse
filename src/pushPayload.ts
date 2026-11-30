@@ -33,6 +33,10 @@ export interface DirectMessagePush {
     titleKey?: string;
     bodyKey?: string;
     params?: Record<string, string>;
+    // Set on a push about a community. A book club picks its own copy
+    // variant in pushMessages.ts; inlined because the service worker must
+    // not import from a feature slice.
+    communityKind?: PushCommunityKind;
   };
   // Optional epoch-ms event time (e.g. a message's `createdAt`, an event's
   // start time, a notification's `createdAt`), the moment it happened.
@@ -40,6 +44,15 @@ export interface DirectMessagePush {
   // shows the true moment the underlying event happened. Field shape MUST match the backend
   // `PushPayload` exactly (lockstep contract).
   timestamp?: number;
+}
+
+/** The community kind a push may carry. Mirrors `CommunityKind` in
+ *  `communities.api.ts`. */
+export type PushCommunityKind = "community" | "book_club";
+
+/** Whether a raw value is one of the two community kinds a push may carry. */
+function isPushCommunityKind(value: unknown): value is PushCommunityKind {
+  return value === "community" || value === "book_club";
 }
 
 /** True for a non-null, non-array plain object we can safely index into. */
@@ -148,12 +161,14 @@ function isL10nKey(value: unknown): value is string {
  * Validate the optional `l10n` block. Any structural problem (a key that
  * doesn't start with `"push:"`, a non-string param, too many params) drops
  * the WHOLE block (returns undefined), so a malformed hint never partially
- * renders; the caller falls back to the plain `title`/`body`.
+ * renders; the caller falls back to the plain `title`/`body`. An unknown
+ * `communityKind` is dropped on its own and the block survives, since the
+ * base copy still reads right.
  */
 function safeL10n(value: unknown): DirectMessagePush["l10n"] {
   if (!isRecord(value)) return undefined;
 
-  const { titleKey, bodyKey, params } = value;
+  const { titleKey, bodyKey, params, communityKind } = value;
   if (titleKey !== undefined && !isL10nKey(titleKey)) return undefined;
   if (bodyKey !== undefined && !isL10nKey(bodyKey)) return undefined;
 
@@ -181,6 +196,7 @@ function safeL10n(value: unknown): DirectMessagePush["l10n"] {
     ...(typeof titleKey === "string" ? { titleKey } : {}),
     ...(typeof bodyKey === "string" ? { bodyKey } : {}),
     ...(safeParams ? { params: safeParams } : {}),
+    ...(isPushCommunityKind(communityKind) ? { communityKind } : {}),
   };
 }
 

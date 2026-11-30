@@ -8,6 +8,7 @@ import {
 
 const baseInput: SetupChecklistInput = {
   slug: "club",
+  kind: "community",
   status: { isDismissed: false, staffCount: 1, postCount: 0 },
   role: "owner",
   isTopLevel: true,
@@ -245,5 +246,22 @@ describe("buildSetupChecklist", () => {
         memberCount: 1,
       }),
     ).toBeNull();
+  });
+
+  it("links a book club's checklist rows under /book-club", () => {
+    const view = requireView(
+      buildSetupChecklist({ ...baseInput, kind: "book_club" }),
+    );
+    const linkTargets = view.items.flatMap((item) =>
+      item.action.kind === "link" ? [item.action.to] : [],
+    );
+    expect(linkTargets).toHaveLength(3);
+    for (const linkTarget of linkTargets) {
+      expect(linkTarget.startsWith("/book-club/")).toBe(true);
+    }
+    expect(itemFor(view, "invite").action).toEqual({
+      kind: "link",
+      to: "/book-club/club?tab=modtools&mod=invites",
+    });
   });
 });

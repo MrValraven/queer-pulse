@@ -1,9 +1,11 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
+import { FiShare2 } from "react-icons/fi";
 import { useAuth } from "../../app/providers/authContext";
 import { lazyModal } from "../../app/providers/lazyModal";
 import { ModalLoadBoundary } from "../../app/providers/ModalLoadBoundary";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import type { StoryShareMenuItem } from "../../shared/storyShare/storyShare.types";
 import type {
   ShareContent,
   ShareMenuOption,
@@ -32,6 +34,23 @@ const shareToCommunityModal = lazyModal(() =>
 export interface StudioFoldedShare {
   target: StudioLinkTarget;
   title: string;
+  /** The hero's "Instagram story" item (`useStudioStoryShare`), right after
+   *  WhatsApp as in the hero's menu. The hero keeps its preview dialog, so
+   *  picking it here serves the image the hero already drew, or the preview
+   *  while it draws. Null or left out for none. */
+  story?: StoryShareMenuItem | null;
+  /** Runs each time the "..." menu opens: the hero passes its story's
+   *  `prepare`, so the image draws while the member reads the menu and the
+   *  next tap can open the share sheet. */
+  onOpen?: () => void;
+}
+
+/** The folded items, the pickers they open, and what the "..." menu runs
+ *  as it opens (the share's `onOpen`, or nothing without a share). */
+export interface StudioFoldedShareItems {
+  items: StudioMenuItem[];
+  dialog: ReactNode;
+  onOpen: () => void;
 }
 
 /** The picker a folded item opened, with the share it opened for. */
@@ -63,17 +82,20 @@ function studioMenuItemOf(option: ShareMenuOption): StudioMenuItem {
 }
 
 /**
- * A hero's Share once it folds into the hero's "..." menu: every item the
- * hero's ShareMenu offers (useShareMenuItems), in its order and under its
- * rules: Send in a message, Share to a community, WhatsApp, the device's
- * share sheet, Copy message and Copy link. `dialog` holds the two pickers,
+ * A hero's Share once it folds into the hero's "..." menu: one Share row
+ * whose submenu holds every item the hero's ShareMenu offers
+ * (useShareMenuItems), in its order and under its rules: Send in a
+ * message, Share to a community, WhatsApp, the hero's Instagram story item
+ * when it passes one, the device's share sheet, Copy message and Copy
+ * link. A submenu item runs in the press that chose it, so the story's
+ * share sheet still opens on one tap. `dialog` holds the two pickers,
  * which outlast the menu. A picker keeps the share it opened for, and
  * closes if the hero's Share leaves the menu again. Left without a share,
- * it offers nothing and reads nothing.
+ * it offers nothing and reads nothing. The menu calls `onOpen` as it opens.
  */
 export function useStudioFoldedShareItems(
   share: StudioFoldedShare | undefined,
-): { items: StudioMenuItem[]; dialog: ReactNode } {
+): StudioFoldedShareItems {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [picker, setPicker] = useState<FoldedPicker | null>(null);
@@ -105,9 +127,25 @@ export function useStudioFoldedShareItems(
         open: openPicker("community"),
         close,
       },
+      extraItems: share?.story ? [share.story] : undefined,
     },
   );
-  const items = share ? options.map(studioMenuItemOf) : [];
+  // One Share row that opens the share options as a submenu, so the "..."
+  // menu keeps its length on a phone.
+  const items: StudioMenuItem[] =
+    share && options.length > 0
+      ? [
+          {
+            id: "share",
+            type: "submenu",
+            label: t("studio:detail.shareCta"),
+            // FiShare2, so the row reads apart from the device share
+            // sheet's FiShare inside it.
+            icon: <FiShare2 />,
+            items: options.map(studioMenuItemOf),
+          },
+        ]
+      : [];
   const dialog = (
     <>
       <AnimatePresence>
@@ -149,16 +187,23 @@ export function useStudioFoldedShareItems(
       </ModalLoadBoundary>
     </>
   );
-  return { items, dialog };
+  return { items, dialog, onOpen: () => share?.onOpen?.() };
 }
 
-/** The folded Share items a track hero hands the track menu inside it: the
- *  menu shows them in place of its own Send in a message and Copy link
- *  (useStudioTrackMenuItems). Null everywhere else. */
-export const StudioFoldedShareItemsContext = createContext<
-  StudioMenuItem[] | null
->(null);
+/** The folded Share a track hero hands the track menu inside it: the menu
+ *  shows its items where its own Send in a message and Copy link sit
+ *  (useStudioTrackMenuItems) and runs its `onOpen` as it opens
+ *  (StudioTrackMenu). Null everywhere else. */
+export const StudioFoldedShareItemsContext = createContext<Pick<
+  StudioFoldedShareItems,
+  "items" | "onOpen"
+> | null>(null);
 
 export function useStudioFoldedShareItemsContext(): StudioMenuItem[] | null {
-  return useContext(StudioFoldedShareItemsContext);
+  return useContext(StudioFoldedShareItemsContext)?.items ?? null;
+}
+
+/** What the track menu runs as it opens inside a hero with a folded Share. */
+export function useStudioFoldedShareOpen(): (() => void) | undefined {
+  return useContext(StudioFoldedShareItemsContext)?.onOpen;
 }

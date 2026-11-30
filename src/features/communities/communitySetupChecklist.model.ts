@@ -1,5 +1,8 @@
-import { communityPath } from "../../app/routeMap";
-import type { CommunitySetupChecklistDTO } from "./api/communities.api";
+import { communityHref } from "../../app/routeMap";
+import type {
+  CommunityKind,
+  CommunitySetupChecklistDTO,
+} from "./api/communities.api";
 import type { EditableCommunityFields } from "./api/communities.adapters";
 import { composerFocusSearch } from "./composerFocusRequest";
 import type { EditCommunityFocusField } from "./editCommunityFocusField";
@@ -33,6 +36,8 @@ export interface SetupChecklistView {
 
 export interface SetupChecklistInput {
   slug: string;
+  /** The row's kind, so a book club's hub links stay under `/book-club/`. */
+  kind: CommunityKind;
   status: CommunitySetupChecklistDTO | null;
   role: CommunityRole | null;
   isTopLevel: boolean;
@@ -52,8 +57,12 @@ const DISCUSSION_FEATURE = "discussion";
 const HUB_TAB_ITEM_IDS: ReadonlySet<SetupChecklistItemId> =
   new Set<SetupChecklistItemId>(["coSteward", "invite", "firstPost"]);
 
-function hubLink(slug: string, search: string): SetupChecklistAction {
-  return { kind: "link", to: `${communityPath(slug)}${search}` };
+function hubLink(
+  slug: string,
+  kind: CommunityKind,
+  search: string,
+): SetupChecklistAction {
+  return { kind: "link", to: `${communityHref({ kind, slug })}${search}` };
 }
 
 /**
@@ -87,9 +96,9 @@ export function buildSetupChecklist(
     avatar: { kind: "edit", field: "avatar" },
     welcome: { kind: "edit", field: "welcome" },
     tags: { kind: "edit", field: "tags" },
-    coSteward: hubLink(input.slug, SETUP_CHECKLIST_MEMBERS_SEARCH),
-    invite: hubLink(input.slug, SETUP_CHECKLIST_INVITES_SEARCH),
-    firstPost: hubLink(input.slug, composerFocusSearch()),
+    coSteward: hubLink(input.slug, input.kind, SETUP_CHECKLIST_MEMBERS_SEARCH),
+    invite: hubLink(input.slug, input.kind, SETUP_CHECKLIST_INVITES_SEARCH),
+    firstPost: hubLink(input.slug, input.kind, composerFocusSearch()),
   };
   const hasDiscussion = editable.features.includes(DISCUSSION_FEATURE);
   const isListed = (itemId: SetupChecklistItemId) =>

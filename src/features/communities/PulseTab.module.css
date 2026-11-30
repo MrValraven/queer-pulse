@@ -189,31 +189,34 @@
   z-index: 3;
 }
 
+/* The thread under a post: a small forum of its own. It lines up with the
+   post body, and a thin rule down its left edge ties every reply to the post
+   above. The fold (`Collapse`) clips while it moves, so the rule's padding
+   also keeps the composer's focus ring inside the clip. */
+.thread {
+  margin-top: 14px;
+  padding: 2px 0 4px 16px;
+  border-left: 2px solid rgba(var(--line-rgb), 0.1);
+}
 .reply {
   display: flex;
-  gap: 10px;
-  padding: 11px 0 0;
-  margin-top: 11px;
+  gap: 11px;
+  padding: 10px 0;
+}
+.reply + .reply {
   border-top: 1px solid rgba(var(--line-rgb), 0.06);
 }
+/* A live reply on its way to the server: present, but quiet until it lands. */
+.replySending {
+  opacity: 0.6;
+}
 /* The 2px top offset sits on the slot, outside the badge ring, so the ring
-   around .rAv stays a circle. */
+   around the avatar stays a circle. */
 .rAvSlot {
   display: flex;
   flex: none;
   margin-top: 2px;
   align-self: flex-start;
-}
-.rAv {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-9);
-  font-weight: 700;
-  flex: none;
 }
 .rBody {
   flex: 1;
@@ -226,6 +229,7 @@
   display: flex;
   align-items: center;
   gap: var(--name-line-gap);
+  min-height: 28px;
 }
 .rMenu {
   margin-left: auto;
@@ -249,29 +253,59 @@
   color: var(--ink-40);
   white-space: nowrap;
 }
+.rEdited {
+  font-style: italic;
+}
+.rSending {
+  flex: none;
+  font-size: var(--text-11-5);
+  font-style: italic;
+  color: var(--ink-40);
+  white-space: nowrap;
+}
 .rText {
   font-size: var(--text-13-5);
   color: var(--ink-60);
   line-height: 1.6;
   margin-top: 2px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rTombstone {
+  font-size: var(--text-13);
+  font-style: italic;
+  color: var(--ink-40);
+  margin-top: 2px;
+}
+.threadLoadMore {
+  display: flex;
+  padding: 4px 0 6px;
 }
 .replyBar {
   display: flex;
-  gap: 10px;
-  align-items: flex-end;
-  padding-top: 12px;
-  margin-top: 11px;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 12px 0 2px 2px;
   border-top: 1px solid rgba(var(--line-rgb), 0.07);
+}
+/* A thread with no replies yet is just the composer, so it needs no rule
+   above it. */
+.thread > .replyBar:first-child {
+  border-top: none;
 }
 .replyTa {
   flex: 1;
+  min-width: 0;
   font-family: var(--sans);
   font-size: var(--text-16);
-  padding: 9px 13px;
+  padding: 6px 12px;
   border: 1.5px solid rgba(var(--line-rgb), 0.12);
   border-radius: var(--radius-10);
   resize: none;
-  min-height: 38px;
+  min-height: 36px;
+  /* About six lines, then the box scrolls. */
+  max-height: calc(1.5em * 6 + 15px);
+  overflow-y: auto;
   color: var(--ink);
   background: var(--cream);
   outline: none;
@@ -281,6 +315,11 @@
 }
 .replyTa:focus {
   border-color: rgba(var(--line-rgb), 0.3);
+}
+.replySend {
+  flex: none;
+  font-size: var(--text-13);
+  margin-top: 1px;
 }
 
 .loadMore {

@@ -28,7 +28,6 @@ function authValue(user: AuthUser | null): AuthContextValue {
   return {
     loggedIn: user !== null,
     checking: false,
-    preparing: false,
     user,
     status: user?.status ?? null,
     role: user?.role ?? null,
@@ -36,7 +35,6 @@ function authValue(user: AuthUser | null): AuthContextValue {
     authError: null,
     signIn: () => {},
     signOut: () => {},
-    endPreparing: () => {},
     refresh: () => Promise.resolve(),
     markOnboarded: () => {},
   };

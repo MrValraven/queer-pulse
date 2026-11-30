@@ -1,32 +1,35 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { FiAlertTriangle } from "react-icons/fi";
 import { PageShell } from "../../shared/components/layout";
 import { PageMeta } from "../../shared/seo";
 import { EmptyState, SkeletonLine } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
-import { routes } from "../../app/routeMap";
+import { communityDirectoryPath } from "../../app/routeMap";
 import { CommunityDetailHero } from "./CommunityDetailHero";
 import { CommunityDetailBody } from "./CommunityDetailBody";
 import { CommunityDetailDialogs } from "./CommunityDetailDialogs";
 import { useCommunityDetailState } from "./useCommunityDetailState";
+import { useCommunityCopy } from "./useCommunityCopy";
+import { kindGatePath, kindRedirectPath } from "./communityKindRedirect";
 import styles from "./CommunityDetailPage.module.css";
 
 export function CommunityDetailPage() {
-  const { t } = useTranslation();
+  // `kind` is the route's: `/community/*` sets `community` and `/book-club/*`
+  // sets `book_club`, through the route element's `CommunityKindProvider`.
+  const { t, kind: routeKind } = useCommunityCopy();
+  const location = useLocation();
   const state = useCommunityDetailState();
 
   if (state.status === "notFound") {
-    return <Navigate to={routes.communities} replace />;
+    return <Navigate to={communityDirectoryPath(routeKind)} replace />;
   }
   // A community that is not `public` and has not let this viewer in. The hub
   // never mounts: they go to the discover grid with the gate card over it,
-  // which is a place they can act from rather than a page where every
-  // control is inert. The redirect also drops `?tab=` and `?mod=`, so a deep link into
-  // a closed community's mod tools cannot be followed.
+  // a place they can act from. The redirect also drops `?tab=` and `?mod=`,
+  // so a deep link into a closed community's mod tools cannot be followed.
+  // The route kind picks the directory, so a gated `/book-club/x` ends on the
+  // book club directory's gate (the gate modal moves a card of the other kind).
   if (state.status === "gated") {
-    return (
-      <Navigate to={`${routes.communities}?gate=${state.slug ?? ""}`} replace />
-    );
+    return <Navigate to={kindGatePath(routeKind, state.slug ?? "")} replace />;
   }
   if (state.status === "error") {
     return (
@@ -60,6 +63,17 @@ export function CommunityDetailPage() {
       </PageShell>
     );
   }
+
+  // A slug-only link can name the wrong prefix. The loaded row's kind decides,
+  // and the query and hash ride along so deep links still land.
+  const kindRedirect = kindRedirectPath({
+    routeKind,
+    loadedKind: state.kind,
+    slug: state.slug,
+    search: location.search,
+    hash: location.hash,
+  });
+  if (kindRedirect !== null) return <Navigate to={kindRedirect} replace />;
 
   // Only what this LAYOUT renders. Everything the five dialogs need stays on
   // `state` and is handed to `CommunityDetailDialogs` whole.

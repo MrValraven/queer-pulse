@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FiBookOpen } from "react-icons/fi";
 import {
   localizedResultToSearchItem,
   resultToSearchItem,
@@ -44,5 +45,32 @@ describe("localizedResultToSearchItem (PRD-327)", () => {
     expect(localizedResultToSearchItem(describeTopicPosts)(memberHit)).toEqual(
       resultToSearchItem(memberHit),
     );
+  });
+});
+
+describe("resultToSearchItem for community rows", () => {
+  it("links a book club search hit under /book-club", () => {
+    const item = resultToSearchItem({
+      type: "community",
+      slug: "sapphic-readers",
+      name: "Sapphic Readers",
+      sub: "Book club",
+      kind: "book_club",
+    });
+
+    expect(item.href).toBe("/book-club/sapphic-readers");
+    expect(item.icon).toBe(FiBookOpen);
+  });
+
+  it("links a community hit with no kind under /community", () => {
+    const item = resultToSearchItem({
+      type: "community",
+      slug: "coming-out",
+      name: "Coming Out",
+      sub: "Support",
+    });
+
+    expect(item.href).toBe("/community/coming-out");
+    expect(item.icon).toBeUndefined();
   });
 });

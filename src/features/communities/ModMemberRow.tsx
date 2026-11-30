@@ -7,7 +7,7 @@ import {
   FiGift,
 } from "react-icons/fi";
 import { Avatar } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import type { LivingCommunity } from "./community.model";
@@ -67,7 +67,7 @@ export function ModMemberRow({
   canSendGift: boolean;
   actions: ModMemberRowActions;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
 
   const isOwner = role === "owner";

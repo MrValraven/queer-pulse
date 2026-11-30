@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FiAlertTriangle, FiUsers } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import {
   Button,
   EmptyState,
@@ -16,6 +16,11 @@ import { useFormat } from "../../shared/i18n/format";
 import { useCommunityGateCard } from "./api/useCommunityGateCard";
 import { useMyCommunityInvites } from "./api/useCommunityInvites";
 import { shortTypeLabel } from "./api/communities.adapters";
+import type { CommunityKind } from "./api/communities.api";
+import { readCommunityKind } from "./communityKind";
+import { withKindCopy } from "./communityKindCopy";
+import { kindGatePath } from "./communityKindRedirect";
+import { CommunityKindProvider } from "./CommunityKindProvider";
 import { COMMUNITY_TAG_LABEL_KEY } from "./communityTags.data";
 import { CommunityJoinFlowModal } from "./CommunityJoinFlowModal";
 import { GateAction } from "./CommunityGateAction";
@@ -35,12 +40,18 @@ import styles from "./CommunityGateModal.module.css";
  * an outsider may not see it. The one thing the card knows about the viewer
  * is their own join request, so an applicant sees that they already asked and
  * can take the request back.
+ *
+ * `hostKind` is the directory that mounted the gate. A card of the other
+ * kind (a book club reached through `/community/x`) moves to its own
+ * directory's `?gate=` URL, so the gate is always framed as what it is.
  */
 export function CommunityGateModal({
   slug,
+  hostKind,
   onClose,
 }: {
   slug: string;
+  hostKind: CommunityKind;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -50,6 +61,17 @@ export function CommunityGateModal({
   const [isJoining, setIsJoining] = useState(false);
   const [hasJoined, setHasJoined] = useState(false);
   const navigate = useNavigate();
+
+  const cardKind = readCommunityKind(card?.kind);
+  const isOtherKindHost = card !== null && cardKind !== hostKind;
+
+  // The card loaded and belongs to the other directory, so the gate moves
+  // there. `replace` swaps out this `?gate=` entry, so Back skips it.
+  useEffect(() => {
+    if (isOtherKindHost) {
+      void navigate(kindGatePath(cardKind, slug), { replace: true });
+    }
+  }, [isOtherKindHost, cardKind, slug, navigate]);
 
   // Gone, or private with no invitation. It disappears silently rather than
   // announcing that something was there, which is the same posture a private
@@ -76,7 +98,11 @@ export function CommunityGateModal({
     (invite) => invite.community.slug === slug,
   );
 
-  if (notFound) return null;
+  if (notFound || isOtherKindHost) return null;
+
+  // The loading and error modals have no card yet, so the directory that
+  // mounted the gate picks their wording.
+  const hostT = withKindCopy(t, hostKind);
 
   // The error branch comes BEFORE the loading one, and the order is the whole
   // point: `useCommunityGateCard` returns `card: null` on failure, so a failed
@@ -84,12 +110,12 @@ export function CommunityGateModal({
   // forever, with the retry the viewer needs unreachable underneath it.
   if (isError) {
     return (
-      <Modal title={t("communities:gate.eyebrow")} onClose={onClose}>
+      <Modal title={hostT("communities:gate.eyebrow")} onClose={onClose}>
         <EmptyState
           icon={<FiAlertTriangle />}
-          title={t("communities:gate.error.title")}
-          description={t("communities:gate.error.description")}
-          action={{ label: t("common:error.retry"), onClick: refetch }}
+          title={hostT("communities:gate.error.title")}
+          description={hostT("communities:gate.error.description")}
+          action={{ label: hostT("common:error.retry"), onClick: refetch }}
           compact
         />
       </Modal>
@@ -100,7 +126,7 @@ export function CommunityGateModal({
   // everything below.
   if (isLoading || !card) {
     return (
-      <Modal title={t("communities:gate.eyebrow")} onClose={onClose}>
+      <Modal title={hostT("communities:gate.eyebrow")} onClose={onClose}>
         <div aria-busy="true">
           <SkeletonLine width="60%" height={24} />
           <SkeletonLine width="90%" height={14} style={{ marginTop: 14 }} />
@@ -113,10 +139,11 @@ export function CommunityGateModal({
   // A private community's count is withheld the same way the discover grid
   // withholds it (see `cardDtoToCommunity`), so the gate and the grid never
   // say two different things about the same community.
+  const cardT = withKindCopy(t, card.kind);
   const memberCountLabel =
     card.accessTier === "private"
-      ? t("communities:common.count.membersOnly")
-      : t("communities:common.count.members", { count: card.memberCount });
+      ? cardT("communities:common.count.membersOnly")
+      : cardT("communities:common.count.members", { count: card.memberCount });
 
   // A real join (the server answered `joined`, or demo admitted them) ends in
   // the community itself. Closing the welcome step takes the new member
@@ -127,23 +154,23 @@ export function CommunityGateModal({
   // as a member.
   const closeWizard = () => {
     setIsJoining(false);
-    if (hasJoined) void navigate(communityPath(card.slug), { replace: true });
+    if (hasJoined) void navigate(communityHref(card), { replace: true });
   };
 
   const placeLabel = card.isOnline
-    ? t("communities:gate.online")
+    ? cardT("communities:gate.online")
     : [card.area, card.city].filter(Boolean).join(", ");
 
   return (
-    <>
+    <CommunityKindProvider kind={card.kind}>
       <Modal
-        eyebrow={t("communities:gate.eyebrow")}
+        eyebrow={cardT("communities:gate.eyebrow")}
         title={card.name}
         sub={card.tagline}
         onClose={onClose}
         footer={
           <Button variant="ghost" onClick={onClose}>
-            {t("communities:gate.close")}
+            {cardT("communities:gate.close")}
           </Button>
         }
       >
@@ -179,7 +206,7 @@ export function CommunityGateModal({
         {card.languages.length > 0 && (
           <p className={styles.line}>
             <span className={styles.label}>
-              {t("communities:gate.languages")}
+              {cardT("communities:gate.languages")}
             </span>{" "}
             {card.languages.join(", ")}
           </p>
@@ -187,7 +214,9 @@ export function CommunityGateModal({
 
         {card.purpose.trim() && (
           <section className={styles.section}>
-            <h3 className={styles.heading}>{t("communities:gate.about")}</h3>
+            <h3 className={styles.heading}>
+              {cardT("communities:gate.about")}
+            </h3>
             <p className={styles.body}>{card.purpose}</p>
           </section>
         )}
@@ -197,7 +226,7 @@ export function CommunityGateModal({
             {card.tags.map((tagId) => (
               <Tag key={tagId}>
                 {COMMUNITY_TAG_LABEL_KEY[tagId]
-                  ? t(COMMUNITY_TAG_LABEL_KEY[tagId])
+                  ? cardT(COMMUNITY_TAG_LABEL_KEY[tagId])
                   : tagId}
               </Tag>
             ))}
@@ -207,7 +236,7 @@ export function CommunityGateModal({
         {card.nextGathering && (
           <section className={styles.section}>
             <h3 className={styles.heading}>
-              {t("communities:gate.nextGathering")}
+              {cardT("communities:gate.nextGathering")}
             </h3>
             <p className={styles.body}>
               {card.nextGathering.title}
@@ -244,6 +273,6 @@ export function CommunityGateModal({
           onClose={closeWizard}
         />
       )}
-    </>
+    </CommunityKindProvider>
   );
 }

@@ -4,7 +4,7 @@ import {
   StatGrid,
   StatTile,
 } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import { useCommunityInsights } from "./api/useCommunityInsights";
 import { ModToolsInsightsTrends } from "./ModToolsInsightsTrends";
@@ -46,7 +46,7 @@ function StatValue({
  * sparklines supplement them.
  */
 export function ModToolsInsights({ slug }: { slug: string }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { data, isLoading, isError, refetch } = useCommunityInsights(slug);
 
   return (

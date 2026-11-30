@@ -14,6 +14,14 @@ import { CommunitiesTodosRow } from "./CommunitiesTodosRow";
 import type { CommunitiesHomeData } from "./useCommunitiesHomeData";
 import styles from "./CommunitiesYourBand.module.css";
 
+/** Whether the to-dos row has something to say: a to-do waiting, or a
+ *  moderator's digest that failed (the row then names the cause). */
+function hasTodosToShow(homeData: CommunitiesHomeData): boolean {
+  const { live, demo } = homeData;
+  if (!live) return demo.todos.length > 0;
+  return live.todos.length > 0 || (live.isModeratorSomewhere && live.isError);
+}
+
 /**
  * The "Your communities" band between the `/communities` header and the
  * directory: a heading with the count and "Show only my communities", a
@@ -46,36 +54,45 @@ export function CommunitiesYourBand({
   const { t } = useTranslation();
   const headingId = useId();
   const { myCommunities } = homeData;
+  // The communities part (heading, strip) shows for a member of communities.
+  // A member of book clubs only has none to list, yet their moderator to-dos
+  // still belong here, so the band also opens for a to-do row alone.
+  const isCommunitiesPartShown = isResolving || isShown;
+  const isBandShown = isCommunitiesPartShown || hasTodosToShow(homeData);
 
   return (
-    <Collapse isOpen={isResolving || isShown}>
+    <Collapse isOpen={isBandShown}>
       <section
         className={styles.band}
-        aria-labelledby={isResolving ? undefined : headingId}
+        aria-labelledby={
+          isCommunitiesPartShown && !isResolving ? headingId : undefined
+        }
         aria-busy={isResolving ? true : undefined}
       >
-        <div className={styles.headRow}>
+        <Collapse isOpen={isCommunitiesPartShown}>
+          <div className={styles.headRow}>
+            {isResolving ? (
+              <SkeletonBlock className={styles.headingSkeleton} />
+            ) : (
+              <FadeIn as="h2" id={headingId} className={styles.heading}>
+                {t("communities:yourBand.heading", {
+                  count: myCommunities.length,
+                })}
+              </FadeIn>
+            )}
+            <Button variant="quiet" size="sm" onClick={onShowOnlyJoined}>
+              {t("communities:yourBand.showOnly")}
+            </Button>
+          </div>
+
           {isResolving ? (
-            <SkeletonBlock className={styles.headingSkeleton} />
+            <CommunitiesQuickLinksSkeleton />
           ) : (
-            <FadeIn as="h2" id={headingId} className={styles.heading}>
-              {t("communities:yourBand.heading", {
-                count: myCommunities.length,
-              })}
+            <FadeIn>
+              <CommunitiesQuickLinks communities={myCommunities} />
             </FadeIn>
           )}
-          <Button variant="quiet" size="sm" onClick={onShowOnlyJoined}>
-            {t("communities:yourBand.showOnly")}
-          </Button>
-        </div>
-
-        {isResolving ? (
-          <CommunitiesQuickLinksSkeleton />
-        ) : (
-          <FadeIn>
-            <CommunitiesQuickLinks communities={myCommunities} />
-          </FadeIn>
-        )}
+        </Collapse>
 
         {/* Moderation to-dos (PRD-144). Each count links into the
             mod-console pane that clears it, and a viewer who staffs nothing

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ConfirmDialog, Select } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { modConfirmCopy } from "./modToolsConfirm";
 import { REASON_LABEL_KEYS, type ReasonCode } from "../safety/reportReasons";
 import type { ModReport } from "./community.model";
@@ -60,7 +60,7 @@ export function ModToolsConfirmDialog({
     decision: { reasonCode: ReasonCode; note: string },
   ) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
 
   if (confirming.kind === "removeReport") {
     return (
@@ -121,7 +121,7 @@ function RemoveReportDialog({
     decision: { reasonCode: ReasonCode; note: string },
   ) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const [reasonCode, setReasonCode] = useState<ReasonCode>("other");
   const [note, setNote] = useState("");
 

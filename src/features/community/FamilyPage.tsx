@@ -1,16 +1,11 @@
 import { useId, useRef, useState } from "react";
 import { FiArrowRight, FiCompass } from "react-icons/fi";
 import { PageShell } from "../../shared/components/layout";
-import {
-  Button,
-  FadeIn,
-  Outro,
-  Tabs,
-  tabPanelProps,
-} from "../../shared/components/ui";
+import { FadeIn, Tabs, tabPanelProps } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { Translation } from "../../shared/i18n/Translation";
-import { INVITE, SITUATIONS, TABS, type TabId } from "./family.data";
+import { SITUATIONS, TABS, type TabId } from "./family.data";
+import { FamilyOutro } from "./FamilyOutro";
 import { FamilyTabContent } from "./FamilyTabContent";
 import { FamilyTalkSection } from "./FamilyTalkSection";
 import { ParentNetwork } from "./ParentNetwork";
@@ -149,19 +144,7 @@ export function FamilyPage() {
 
       <ParentNetwork />
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="community:family.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("community:family.outro.sub")}
-      >
-        <Button to={INVITE} variant="primary" size="lg">
-          {t("community:family.outro.cta")}
-        </Button>
-      </Outro>
+      <FamilyOutro />
     </PageShell>
   );
 }

@@ -272,6 +272,14 @@ export const routes = {
    *  Registered before `${barter}/:id` so "mine" can never be read as an id. */
   myBarter: "/work/barter/mine",
   businessDirectory: "/business-directory",
+  /** The book club directory (live list with paging and "Your book clubs"). */
+  bookClubs: "/book-clubs",
+  /** The short "Start a book club" form. */
+  startBookClub: "/book-clubs/new",
+  /** One book club's page, served by the shared community engine. */
+  bookClubDetail: "/book-club/:slug",
+  /** One post's permalink inside a book club. */
+  bookClubPost: "/book-club/:slug/post/:postId",
   calendar: "/calendar",
   /** Public per-token page a scanned card resolves to (`/cards/verify/:token`,
    *  declared in `cards/routes.tsx`); never gated, never in the sitemap. */
@@ -669,6 +677,44 @@ export const topicPath = (tag: string) =>
   `/topic/${tag.replace(/^#/, "").toLowerCase()}`;
 /** A community's detail page (`/community/:slug`). */
 export const communityPath = (slug: string) => `/community/${slug}`;
+/** A book club's detail page (`/book-club/:slug`). */
+export const bookClubPath = (slug: string) => `/book-club/${slug}`;
+/** One post's permalink inside a book club (`/book-club/:slug/post/:postId`). */
+export const bookClubPostPath = (slug: string, postId: string) =>
+  `${bookClubPath(slug)}/post/${postId}`;
+
+/** The community kind as `routeMap` reads it. Mirrors `CommunityKind` in
+ *  `communities.api.ts`; inlined because this shared module must not import
+ *  from a feature slice. A missing kind reads as a community. */
+type RouteCommunityKind = "community" | "book_club";
+
+/** The detail link for a community or a book club, picked by its kind. */
+export function communityHref(target: {
+  kind?: RouteCommunityKind | null;
+  slug: string;
+}): string {
+  return target.kind === "book_club"
+    ? bookClubPath(target.slug)
+    : communityPath(target.slug);
+}
+
+/** A post permalink under the prefix that matches the row's kind. */
+export function communityPostHref(target: {
+  kind?: RouteCommunityKind | null;
+  slug: string;
+  postId: string;
+}): string {
+  return target.kind === "book_club"
+    ? bookClubPostPath(target.slug, target.postId)
+    : `${communityPath(target.slug)}/post/${target.postId}`;
+}
+
+/** The directory each kind lives in: `/book-clubs` or `/communities`. */
+export function communityDirectoryPath(
+  kind?: RouteCommunityKind | null,
+): string {
+  return kind === "book_club" ? routes.bookClubs : routes.communities;
+}
 /** One collab invite's response page (`/collab-invites/:inviteId`). */
 export const collabInvitePath = (inviteId: string) =>
   `${routes.collabInvite}/${inviteId}`;

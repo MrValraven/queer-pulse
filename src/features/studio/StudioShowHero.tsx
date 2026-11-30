@@ -3,6 +3,7 @@ import { AnimatePresence, m } from "motion/react";
 import { useMotionPrefs } from "../../app/providers/motionPrefs";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { StoryShareDialog } from "../../shared/storyShare/StoryShareDialog";
 import { SubprofileFollow } from "../subprofiles/SubprofileFollow";
 import type { StudioReleaseView } from "./api/studio.adapters";
 import type { StudioEpisodeRowView } from "./api/studioEpisodes";
@@ -11,6 +12,11 @@ import { StudioPlayButton } from "./kit/StudioPlayButton";
 import { playEpisode } from "./player/studioEpisodePlay";
 import { useStudioPlayer } from "./player/studioPlayerContext";
 import { queueItemFromEpisode, showQueueSource } from "./player/studioQueue";
+import {
+  foldedStoryShareProps,
+  heroStoryShareProps,
+} from "./share/story/studioStoryShareProps";
+import { useStudioStoryShare } from "./share/story/useStudioStoryShare";
 import { StudioReleaseClaimPanels } from "./StudioClaimPanels";
 import { StudioReleaseLikeButton } from "./StudioCollectionLikeButton";
 import { StudioDetailHero } from "./StudioDetailHero";
@@ -29,8 +35,9 @@ import ss from "./studio.module.css";
 import { StudioReleaseCoverArt } from "./StudioReleaseCoverArt";
 
 /** The show's hero (spec 5.2): Play latest episode, Follow (the persona),
- *  the heart, Share, and Report for a listener on a live show. A scheduled
- *  show gives its visitors Notify me in place of Play and names no episode
+ *  the heart, Share (with its Instagram story item), and Report for a
+ *  listener on a live show. A scheduled show gives its visitors Notify me
+ *  where Play sits and names no episode
  *  count (its episodes go live at the drop). The heart likes the show into
  *  the library; it keeps one name ("Like {title}") and aria-pressed
  *  carries its state, as the track heart does. The overflow
@@ -74,6 +81,7 @@ export function StudioShowHero({
   const isPlaying = isLatestCurrent && player.status === "playing";
   const isPlayBlocked = latest === null || release.status === "taken_down";
   const isShareable = isPublished || release.isUpcoming;
+  const story = useStudioStoryShare({ kind: "release", release });
 
   return (
     <>
@@ -195,6 +203,7 @@ export function StudioShowHero({
                 target={shareTarget}
                 title={release.title}
                 isIconOnly={isCompact}
+                {...heroStoryShareProps(story)}
               />
             )}
             {isShareable && !release.isOwner && (
@@ -205,7 +214,11 @@ export function StudioShowHero({
                 artistHref={release.artist.href}
                 share={
                   isShareInMenu
-                    ? { target: shareTarget, title: release.title }
+                    ? {
+                        target: shareTarget,
+                        title: release.title,
+                        ...foldedStoryShareProps(story),
+                      }
                     : undefined
                 }
               />
@@ -213,6 +226,7 @@ export function StudioShowHero({
           </>
         }
       />
+      <StoryShareDialog preview={story.preview} />
       <StudioReleaseDisputePanel release={release} />
       {/* Studio safety: the owner's copyright claims, beside the dispute. */}
       <StudioReleaseClaimPanels release={release} />

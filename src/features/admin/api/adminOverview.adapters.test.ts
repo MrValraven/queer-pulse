@@ -421,6 +421,48 @@ describe("overviewToMetrics", () => {
   });
 });
 
+describe("overviewToMetrics community-health foot", () => {
+  it("adds the book club count to the health foot", () => {
+    const withBookClubsDto: AdminOverviewDTO = {
+      ...baseDto,
+      stats: {
+        ...baseDto.stats,
+        communityHealth: {
+          averageScore: 82,
+          needingSupportCount: 2,
+          bookClubCount: 4,
+        },
+      },
+    };
+    const [, , , communityHealthTile] = overviewToMetrics(
+      withBookClubsDto,
+      fmt,
+    );
+    expect(communityHealthTile?.footKey).toBe(
+      "admin:dashboard.metrics.footNeedsHandWithBookClubs",
+    );
+    expect(communityHealthTile?.footValues).toEqual({
+      count: 2,
+      bookClubs: 4,
+    });
+  });
+
+  it("keeps the old foot without a count", () => {
+    const withoutCountDto: AdminOverviewDTO = {
+      ...baseDto,
+      stats: {
+        ...baseDto.stats,
+        communityHealth: { averageScore: 82, needingSupportCount: 2 },
+      },
+    };
+    const [, , , communityHealthTile] = overviewToMetrics(withoutCountDto, fmt);
+    expect(communityHealthTile?.footKey).toBe(
+      "admin:dashboard.metrics.footNeedsHand",
+    );
+    expect(communityHealthTile?.footValues).toEqual({ count: 2 });
+  });
+});
+
 /* ── overviewToTriage ─────────────────────────────────────────────────────── */
 
 describe("overviewToTriage", () => {

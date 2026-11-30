@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bookClubPushKey,
   CATALOG,
   EVENT_REMINDER_ACTION_DETAILS_KEY,
   formatPushActions,
@@ -772,5 +773,149 @@ describe("Pulse Live push copy", () => {
       title: "O Pulse Live está a começar",
       body: "O jogo ao vivo de Pride Quiz está a começar, entra com o código QZ7KP4",
     });
+  });
+});
+
+describe("formatPushCopy: book club variants", () => {
+  const ownershipOfferSource = {
+    title: "Ownership offer",
+    body: "Ana has offered you ownership of Sapphic Readers.",
+  };
+  const ownershipOfferParams = {
+    name: "Ana",
+    communityName: "Sapphic Readers",
+  };
+
+  it("builds the book club key from a title or body key", () => {
+    expect(bookClubPushKey("push:community.supportOffered.title")).toBe(
+      "push:community.supportOffered.bookClub.title",
+    );
+    expect(bookClubPushKey("push:communityOwnershipOffered.body")).toBe(
+      "push:communityOwnershipOffered.bookClub.body",
+    );
+  });
+
+  it("picks the book club push variant", () => {
+    const copy = formatPushCopy(
+      {
+        ...ownershipOfferSource,
+        l10n: {
+          titleKey: "push:communityOwnershipOffered.title",
+          bodyKey: "push:communityOwnershipOffered.body",
+          communityKind: "book_club",
+          params: ownershipOfferParams,
+        },
+      },
+      "en",
+    );
+    expect(copy.title).toBe("Book club ownership offer");
+    expect(copy.body).toBe(
+      "Ana has offered you ownership of the book club Sapphic Readers.",
+    );
+  });
+
+  it("words the book club variant in Portuguese", () => {
+    const copy = formatPushCopy(
+      {
+        ...ownershipOfferSource,
+        l10n: {
+          bodyKey: "push:communityOwnershipOffered.body",
+          communityKind: "book_club",
+          params: ownershipOfferParams,
+        },
+      },
+      "pt",
+    );
+    expect(copy.body).toBe(
+      "Ana ofereceu-te a gestão do clube de leitura Sapphic Readers.",
+    );
+  });
+
+  it("keeps the community copy for a community push", () => {
+    expect(
+      formatPushCopy(
+        {
+          ...ownershipOfferSource,
+          l10n: {
+            titleKey: "push:communityOwnershipOffered.title",
+            communityKind: "community",
+            params: ownershipOfferParams,
+          },
+        },
+        "en",
+      ).title,
+    ).toBe("Ownership offer");
+  });
+
+  it("falls back to the base push key", () => {
+    expect(
+      formatPushCopy(
+        {
+          title: "x",
+          body: "y",
+          l10n: {
+            titleKey: "push:connection.request.title",
+            communityKind: "book_club",
+            params: { name: "Ana" },
+          },
+        },
+        "en",
+      ).title,
+    ).toBe("New connection request");
+  });
+
+  it("falls back to the plain text when neither key resolves", () => {
+    expect(
+      formatPushCopy(
+        {
+          title: "Plain title",
+          body: "Plain body",
+          l10n: {
+            titleKey: "push:noSuchKey.title",
+            communityKind: "book_club",
+          },
+        },
+        "en",
+      ).title,
+    ).toBe("Plain title");
+  });
+
+  it("has a book club variant for every community push key", () => {
+    const placeholderPattern = /\{[^}]+\}/g;
+    const placeholdersOf = (template: string): string[] =>
+      (template.match(placeholderPattern) ?? []).sort();
+    const isCommunityPushKey = (key: string): boolean =>
+      key.startsWith("push:community") ||
+      (["en", "pt"] as const).some((lang) =>
+        /communit|comunidade/i.test(
+          (CATALOG[lang][key] ?? "").replace(placeholderPattern, ""),
+        ),
+      );
+    const isBookClubVariantKey = (key: string): boolean =>
+      /\.bookClub\.(title|body)$/.test(key);
+    const baseKeys = Object.keys(CATALOG.en).filter(
+      (key) => !isBookClubVariantKey(key) && isCommunityPushKey(key),
+    );
+
+    expect(baseKeys.length).toBeGreaterThan(0);
+    for (const baseKey of baseKeys) {
+      const variantKey = bookClubPushKey(baseKey);
+      for (const lang of ["en", "pt"] as const) {
+        const baseTemplate = CATALOG[lang][baseKey];
+        const variantTemplate = CATALOG[lang][variantKey];
+        expect(
+          variantTemplate,
+          `${lang} is missing ${variantKey}`,
+        ).toBeDefined();
+        expect(
+          placeholdersOf(variantTemplate ?? ""),
+          `${lang} ${variantKey} placeholders`,
+        ).toEqual(placeholdersOf(baseTemplate ?? ""));
+        expect(
+          variantTemplate,
+          `${lang} ${variantKey} still names a community`,
+        ).not.toMatch(/communit|comunidade/i);
+      }
+    }
   });
 });

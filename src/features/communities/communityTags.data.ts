@@ -3,7 +3,7 @@
  * owners/mods pick from when editing a community, shown as pills on every
  * community card variant, and filterable on the Discover page.
  *
- * The 53 slugs below are the exact wire values a separate backend build keys
+ * The 52 slugs below are the exact wire values a separate backend build keys
  * off (`communities.tags`) — do not rename, add, or remove a slug here without
  * a matching backend change. `enLabel` exists only to seed the English i18n
  * catalog entries (`communities:tag.<slug>`) at build time; render code must
@@ -52,7 +52,6 @@ const FORMAT_VIBE_TAGS: CommunityTagOption[] = [
   tagOption("local-city-based", "Local/City-Based"),
   tagOption("peer-support", "Peer Support"),
   tagOption("discussion-group", "Discussion Group"),
-  tagOption("book-club", "Book Club"),
   tagOption("study-group", "Study Group"),
   tagOption("game-night", "Game Night"),
   tagOption("sober-substance-free", "Sober & Substance-Free"),
@@ -112,15 +111,12 @@ export const COMMUNITY_TAG_IDS: Set<string> = new Set(
   COMMUNITY_TAGS.map((tag) => tag.id),
 );
 
-/**
- * The curated tag that makes a community a reading group. A reading group is
- * an ordinary community, so it inherits a roster, join requests, posts,
- * moderation and a detail page the moment it exists. The reading-group
- * directory is a filter over the existing `GET /communities?tags=book-club`
- * endpoint, and a group created through the ordinary community flow shows up
- * there too. The tag also gates the optional "Now reading" field.
- */
-export const READING_GROUP_TAG = "book-club";
+/** Keeps only the curated ids this build knows, in their given order. A
+ *  creator draft saved on the server before `book-club` left the vocabulary
+ *  may still hold it, so unknown ids drop before a write. */
+export function knownCommunityTagIds(tagIds: readonly string[]): string[] {
+  return tagIds.filter((tagId) => COMMUNITY_TAG_IDS.has(tagId));
+}
 
 /** An owner/mod may pick at most this many tags when editing a community —
  *  keeps the pill row on every card variant readable rather than a wall of chips. */
@@ -132,7 +128,7 @@ export const CARD_TAG_DISPLAY_CAP = 3;
 
 /**
  * Small, hand-picked clusters of tags that commonly overlap in meaning — not
- * an exhaustive taxonomy of the 53-tag vocab, just the clearest pairs worth a
+ * an exhaustive taxonomy of the 52-tag vocab, just the clearest pairs worth a
  * soft nudge in the tag picker (`CommunityTagPicker.tsx`) when 2+ of a
  * cluster are selected together. Purely informational: it never blocks
  * toggling a tag or submitting the form.

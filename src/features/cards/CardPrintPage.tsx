@@ -3,8 +3,12 @@ import { FiPrinter } from "react-icons/fi";
 import { AppShell } from "../../shared/components/layout";
 import { Button, EmptyState, LoadErrorState } from "../../shared/components/ui";
 import { PageMeta } from "../../shared/seo";
-import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useCommunity } from "../communities/api/useCommunity";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
+import {
+  useCommunity,
+  type CommunityResult,
+} from "../communities/api/useCommunity";
+import { CommunityKindProvider } from "../communities/CommunityKindProvider";
 import { useCardHolders } from "./api/useCardHolders";
 import { useCardProgram } from "./api/useCardProgram";
 import { CardPrintSheet } from "./CardPrintSheet";
@@ -30,13 +34,34 @@ const PRINTING_ROLES: readonly string[] = ["owner", "mod"];
  * Opened cold (a bookmark, a reload) it falls back to every active holder,
  * which is the batch a community printing for an event actually wants, so a
  * lost state object degrades into something sensible rather than an error.
+ *
+ * The route serves every kind, so the page provides the loaded row's kind
+ * and reads its copy in `CardPrintBody`, under that provider. While the row
+ * loads, or when it carries no kind, the kind is `community`.
  */
 export function CardPrintPage() {
-  const { t } = useTranslation();
+  const { slug } = useParams<{ slug: string }>();
+  const communityResult = useCommunity(slug);
+  return (
+    <CommunityKindProvider
+      kind={communityResult.community?.kind ?? "community"}
+    >
+      <CardPrintBody slug={slug} communityResult={communityResult} />
+    </CommunityKindProvider>
+  );
+}
+
+function CardPrintBody({
+  slug,
+  communityResult,
+}: {
+  slug: string | undefined;
+  communityResult: CommunityResult;
+}) {
+  const { t } = useCommunityCopy();
   const navigate = useNavigate();
   const location = useLocation();
-  const { slug } = useParams<{ slug: string }>();
-  const { community, myRole } = useCommunity(slug);
+  const { community, myRole } = communityResult;
   const {
     program,
     isLoading: isProgramLoading,

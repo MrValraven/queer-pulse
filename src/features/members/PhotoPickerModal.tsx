@@ -22,6 +22,7 @@ import {
   useSaveMyMediaCrop,
 } from "../settings/api/useMyMedia";
 import {
+  isPickablePhoto,
   resolveMyMediaUrl,
   type MyMediaItem,
 } from "../settings/api/myMedia.api";
@@ -301,6 +302,8 @@ export function PhotoPickerModal({
   const fileRef = useRef<HTMLInputElement>(null);
   const uploadImage = useUploadImage(kind);
   const { items, isLoading, isError, refetch } = useMyMedia();
+  // Public photo kinds only: no documents, audio, chat, event or menu uploads.
+  const pickableItems = items.filter(isPickablePhoto);
   const deleteMedia = useDeleteMyMedia();
 
   const [uploading, setUploading] = useState(false);
@@ -417,7 +420,7 @@ export function PhotoPickerModal({
       />
 
       <PastUploadsSection
-        items={items}
+        items={pickableItems}
         isLoading={isLoading}
         isError={isError}
         isBusy={uploading || saveMediaCrop.isPending}

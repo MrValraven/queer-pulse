@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SegmentedControl } from "../../shared/components/ui";
 import { useTheme, type Theme } from "../../app/providers/themeContext";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import type {
   CardPhotoStyle,
   CardSkin,
@@ -56,7 +56,7 @@ export function CardDesignerPreview({
   holderPronouns: string | null;
   textBackdrop: CardTextBackdrop;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { theme } = useTheme();
   // Opens on whatever the owner is already looking at, so the preview matches
   // the surrounding modal until they deliberately check the other side.

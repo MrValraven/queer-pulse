@@ -7,7 +7,6 @@ import {
   FadeIn,
   LoadErrorState,
   LoadMoreFooter,
-  Outro,
   SkeletonLine,
 } from "../../shared/components/ui";
 import { useSimulatedLoad } from "../../shared/hooks";
@@ -16,8 +15,8 @@ import { Translation } from "../../shared/i18n/Translation";
 import { type Region } from "./partnerDetails";
 import type { Partner } from "./partnerDetails.types";
 import { usePartners } from "./api/usePartners";
+import { PartnersOutro } from "./PartnersOutro";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import { PageMeta, JsonLd, buildBreadcrumbSchema } from "../../shared/seo";
 import s from "./PartnersPage.module.css";
 
@@ -245,19 +244,7 @@ export function PartnersPage() {
         </div>
       </section>
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="marketing:partners.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("marketing:partners.outro.sub")}
-      >
-        <Button size="lg" to={requestInvitePath("partners")}>
-          {t("common:cta.requestInvite")}
-        </Button>
-      </Outro>
+      <PartnersOutro />
     </PageShell>
   );
 }

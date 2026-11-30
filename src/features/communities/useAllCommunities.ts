@@ -1,11 +1,12 @@
 import { useMemo } from "react";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { useCreatedCommunities } from "./startCommunity/createdCommunities.store";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityEdits } from "../../app/providers/useCommunityEdits";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { TFunction } from "../../shared/i18n/types";
 import { applyCommunityOverride } from "./api/communities.adapters";
+import { withKindCopy } from "./communityKindCopy";
 import { localizeDemoCommunity } from "./memberCountLabel";
 import { communities } from "../homepage/data/communities";
 import type { Community } from "../homepage/data/types";
@@ -23,7 +24,9 @@ export function createdToCommunity(
   const c = community;
   return {
     slug: c.slug,
-    href: communityPath(c.slug),
+    // A book club founded this session links under `/book-club/`.
+    kind: c.kind,
+    href: communityHref(c),
     type: c.type,
     typeLabel: typeLabelFor(c.type),
     name: c.name,
@@ -81,6 +84,9 @@ export function buildCreatedDetail(
   translate: TFunction,
 ): CommunityDetail {
   const c = community;
+  // The labels that name the audience ("open to all members") have a book
+  // club variant, so a book club's detail reads them through its own kind.
+  const kindTranslate = withKindCopy(translate, c.kind);
   // The founder is whoever actually created the community — captured at creation
   // time as the locked "owner" steward (derived from the signed-in member via
   // `ownerStewardFrom`), never a hardcoded persona.
@@ -112,12 +118,14 @@ export function buildCreatedDetail(
     whoFor: [c.whoFor],
     tags: [typeLabelFor(c.type), ...(c.tagline ? [c.tagline] : [])],
     organiser,
+    // A founded book club shows the book it named on the form.
+    nowReading: c.nowReading.trim() || undefined,
     nextEvent: {
       dd: "-",
       mm: translate("communities:detail.nextEvent.soonChip"),
       title: translate("communities:detail.nextEvent.firstTitle"),
       meta: translate("communities:detail.nextEvent.onceFewPeople"),
-      spots: translate("communities:detail.nextEvent.openToAllMembers"),
+      spots: kindTranslate("communities:detail.nextEvent.openToAllMembers"),
       tba: true,
     },
     topicThread: {

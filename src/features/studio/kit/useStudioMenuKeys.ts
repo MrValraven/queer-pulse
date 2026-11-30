@@ -16,6 +16,18 @@ function nextFocusIndex(
   return null;
 }
 
+/** The panel's own items, leaving out those of a submenu open inside it
+ *  and inert ones: a drill-down list fading out and the hidden width
+ *  sizer (StudioMenuList). */
+export function ownMenuItems(panel: HTMLElement): HTMLElement[] {
+  return Array.from(
+    panel.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+  ).filter(
+    (item) =>
+      item.closest('[role="menu"]') === panel && !item.closest("[inert]"),
+  );
+}
+
 const labelOf = (item: HTMLElement) =>
   (item.dataset.label ?? item.textContent ?? "").toLocaleLowerCase();
 
@@ -53,7 +65,8 @@ export interface StudioMenuKeyHandlers {
 /** The menu's keyboard: arrows, Home and End move between items (wrapping),
  *  letters jump by label, Escape and Tab close. Native listeners on the
  *  panel, so Escape stops here and never also closes a dialog around the
- *  menu. */
+ *  menu. A submenu inside the panel runs its own copy, and the panel's
+ *  copy leaves the submenu's keys alone. */
 export function useStudioMenuKeys(
   panelRef: RefObject<HTMLElement | null>,
   handlers: StudioMenuKeyHandlers,
@@ -68,9 +81,14 @@ export function useStudioMenuKeys(
     let typed = "";
     let typedAt = 0;
     const onKeyDown = (event: KeyboardEvent) => {
-      const items = Array.from(
-        panel.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-      );
+      // A submenu open inside the panel handles its own keys.
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest('[role="menu"]') !== panel
+      )
+        return;
+      const items = ownMenuItems(panel);
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();

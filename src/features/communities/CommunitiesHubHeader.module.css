@@ -1,6 +1,7 @@
 /* The `/communities` header's own pieces. The header itself (eyebrow, h1,
-   lead, hairline, the actions row) is the shared `FilterPageHeader`; these
-   style the waiting-on-you links in its note line and the primary action. */
+   lead, hairline, the actions row, the spotlight column) is the shared
+   `FilterPageHeader`; these style the waiting-on-you links in its note line
+   and the quiet "Start a community" action. */
 
 /* PRD-140. The only route to the invitations shelf, rendered only when
    something is waiting, so it reads as news. Side by side, wrapping on a

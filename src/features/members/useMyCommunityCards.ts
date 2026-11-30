@@ -39,7 +39,9 @@ export function useMyCommunityCards(
    * the proper fix is backend-side and out of scope for this repo.
    */
   const memberships = useMyCommunities({ enabled });
-  const { items } = useCommunities({}, { enabled });
+  // `kind: "any"` keeps book clubs in the join set, since a member can pin
+  // either kind on their profile.
+  const { items } = useCommunities({ kind: "any" }, { enabled });
 
   return useMemo(() => {
     const communityBySlug = new Map(
@@ -54,6 +56,7 @@ export function useMyCommunityCards(
       communityCards.push({
         slug,
         name: community.name,
+        kind: community.kind,
         tagline: community.description,
         type: community.type,
         typeLabel: community.typeLabel,

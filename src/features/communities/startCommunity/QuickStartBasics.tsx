@@ -1,5 +1,6 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { CATEGORY_OPTIONS } from "./startCommunity.data";
+import { StartBookClubNudge } from "./StartBookClubNudge";
 import type { CommunityForm } from "./useCommunityForm";
 import pageStyles from "./StartCommunityPage.module.css";
 import styles from "./QuickStartCommunity.module.css";
@@ -23,6 +24,9 @@ export function QuickStepName({ form }: { form: CommunityForm }) {
           value={draft.name}
           onChange={(event) => set({ name: event.target.value })}
         />
+        <span className={pageStyles.hint}>
+          <StartBookClubNudge />
+        </span>
       </div>
 
       <div className={pageStyles.field}>

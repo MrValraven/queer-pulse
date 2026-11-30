@@ -266,6 +266,10 @@ export const admin: Catalog = {
   "dashboard.metrics.footNeedsHand_one": "{count} comunidade precisa de ajuda",
   "dashboard.metrics.footNeedsHand_other":
     "{count} comunidades precisam de ajuda",
+  "dashboard.metrics.footNeedsHandWithBookClubs_one":
+    "{count} comunidade precisa de ajuda. Clubes de leitura: {bookClubs}",
+  "dashboard.metrics.footNeedsHandWithBookClubs_other":
+    "{count} comunidades precisam de ajuda. Clubes de leitura: {bookClubs}",
 
   "dashboard.triage.title": "Precisa de <em>uma pessoa</em>",
   "dashboard.triage.safetyEmergencies.title": "Emergências de segurança",
@@ -745,6 +749,11 @@ export const admin: Catalog = {
   "members.header.trustNetworkBadgeAria_other":
     "{count} casos de confiança para rever",
   "members.filterAriaLabel": "Filtrar pessoas",
+  "members.sort.label": "Ordenar",
+  "members.sort.name": "Nome de A a Z",
+  "members.sort.name_desc": "Nome de Z a A",
+  "members.sort.newest": "Entrada mais recente",
+  "members.sort.oldest": "Entrada mais antiga",
   "members.toolbarAriaLabel": "Procurar e filtrar pessoas",
   "members.searchPlaceholder": "Pesquisar por nome…",
   "members.searchAriaLabel": "Pesquisar pessoas por nome ou pronome",
@@ -2938,6 +2947,11 @@ export const admin: Catalog = {
   "communities.grid.emptyTitle": "<em>Ainda</em> não há espaços.",
   "communities.grid.emptyText":
     "Os espaços aqui nascem das pessoas. Quando o primeiro tomar forma, a sua saúde, as suas pessoas moderadoras e a sua fila vão aparecer aqui mesmo.",
+  "communities.grid.emptyFiltered": "Ainda não há nada deste tipo.",
+  "communities.kindFilter.label": "Mostrar",
+  "communities.kindFilter.all": "Tudo",
+  "communities.kindFilter.community": "Comunidades",
+  "communities.kindFilter.bookClub": "Clubes de leitura",
   // Classificação de atividade calculada pelo cálculo de saúde no servidor
   // (interface, não texto obtido pela API) — ver adminCommunities.adapters.ts.
   "communities.activityLabel.quiet": "Tranquila",
@@ -3051,6 +3065,8 @@ export const admin: Catalog = {
     "Isto é um espaço dentro de {name}, por isso não pode ter espaços próprios.",
   "communities.settings.featured.isSpace":
     "Isto é um espaço dentro de {name}, por isso não pode ficar em destaque no Descobrir.",
+  "communities.settings.featured.isBookClub":
+    "Os clubes de leitura não podem ser destacados na página das comunidades.",
   "communities.settings.saveErrorToast":
     "Não foi possível guardar. Tenta novamente.",
   "communities.settings.codeOfCare": "Código de cuidado",
@@ -11013,4 +11029,38 @@ export const admin: Catalog = {
     "Grupo de habitação editado",
   "platformLog.kind.mod.housing_group_create": "criou um grupo de habitação",
   "platformLog.kind.mod.housing_group_update": "editou um grupo de habitação",
+  // Book club variants (communityKindCopy.ts picks these on a book club)
+  "bookClub.modPanel.notFound.title": "Clube de leitura não encontrado",
+  "bookClub.modPanel.notFound.description":
+    "Não encontrámos esse clube de leitura. Pode ter sido arquivado.",
+  "bookClub.modPanel.requests.approvedAllToast":
+    "Todos os {count} pedidos foram aprovados. O clube de leitura cresce.",
+  "bookClub.modPanel.reports.emptyDesc":
+    "Nada foi sinalizado. O clube de leitura cuida de si próprio.",
+  "bookClub.modPanel.members.removedToast":
+    "Removemos {name} do clube de leitura.",
+  "bookClub.modPanel.settings.nameLabel": "Nome do clube de leitura",
+  "bookClub.modPanel.settings.descPlaceholder":
+    "Descreve brevemente do que se trata este clube de leitura…",
+  "bookClub.modPanel.settings.rulesLabel": "Regras do clube de leitura",
+  "bookClub.modPanel.settings.savedToast":
+    "Definições do clube de leitura guardadas.",
+  "bookClub.modPanel.settings.archive.title": "Arquivar clube de leitura",
+  "bookClub.modPanel.settings.archive.desc":
+    "Encerra o clube de leitura. As pessoas mantêm o histórico, mas ele sai da descoberta e ninguém pode publicar.",
+  "bookClub.modPanel.settings.archive.toast": "Clube de leitura arquivado.",
+  "bookClub.modPanel.settings.archive.confirm.title":
+    "Arquivar este clube de leitura?",
+  "bookClub.modPanel.settings.archive.confirm.body":
+    "Isto encerra o clube de leitura para todas as pessoas. Mantêm o histórico, mas ele desaparece da descoberta e ninguém pode publicar. Só tu, como pessoa fundadora, podes fazer isto.",
+  "bookClub.modPanel.settings.transfer.modal.emptyDesc":
+    "Precisas de pelo menos mais uma pessoa no clube de leitura antes de poderes oferecer a gestão.",
+  "bookClub.modPanel.members.removeErrorToast":
+    "{name} continua no clube de leitura. A remoção não foi concluída.",
+  "bookClub.modPanel.members.removeConfirm.body":
+    "{name} perde acesso às publicações e aos eventos deste clube de leitura de imediato. Pode voltar a pedir para entrar mais tarde, e analisas esse pedido como qualquer outro.",
+  "bookClub.modPanel.requests.approveAllConfirm.body_one":
+    "Entra no clube de leitura de imediato. Podes remover alguém mais tarde no separador Membros.",
+  "bookClub.modPanel.requests.approveAllConfirm.body_other":
+    "Os {count} entram no clube de leitura de imediato. Podes remover alguém mais tarde no separador Membros.",
 };

@@ -16,6 +16,7 @@ import {
   AdminMembersSearchControls,
   type StatusFilter,
 } from "./AdminMembersSearchControls";
+import type { MemberSort } from "./api/adminMembers.api";
 import { AdminEmailSuppressionModal } from "./AdminEmailSuppressionModal";
 import { AdminVouchGraphModal } from "./AdminVouchGraphModal";
 import { useTrustNetworkSummary } from "./api/useTrustNetwork";
@@ -36,6 +37,7 @@ export function AdminMembersPage() {
   const [tab, setTab] = useState<TabId>("all");
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<MemberSort>("name");
   // Only the selected member's id is held here. The drawer reads the member
   // object back out of the live roster below, so a verify/restrict that
   // refetches the list updates the open drawer, which never stays pinned to
@@ -51,7 +53,7 @@ export function AdminMembersPage() {
 
   // The search runs on the server across every page (see `useAdminMembers`),
   // so "Load more" stays available while a query is active.
-  const roster = useAdminMembers(filter, search);
+  const roster = useAdminMembers(filter, search, sort);
   const { members, total, isLoading } = roster;
   const flaggedQuery = useAdminFlagged();
   // DES-424: a count shows only once its read has answered. While loading or
@@ -61,7 +63,6 @@ export function AdminMembersPage() {
   const pendingQuery = useJoinRequests("pending");
   const pendingCount = pendingQuery.data?.length;
   const flaggedCount = flaggedQuery.data?.length;
-  const hasRosterTotal = roster.data !== undefined;
   // The page is admin-only, so the trust network summary is always enabled.
   const trustSummary = useTrustNetworkSummary({ isEnabled: true });
   const trustNetworkUrl = useTrustNetworkUrl();
@@ -123,22 +124,19 @@ export function AdminMembersPage() {
     >
       <FadeIn>
         <AdminMembersHeader
-          total={hasRosterTotal ? total : undefined}
+          total={roster.data !== undefined ? total : undefined}
           pendingCount={pendingCount}
           onOpenSuppression={() => setIsSuppressionOpen(true)}
           trustCaseCount={trustSummary.data?.openCaseCount}
           isTrustNetworkAvailable={Boolean(trustSummary.data?.entrySlug)}
           onOpenTrustNetwork={() => {
-            if (trustSummary.data?.entrySlug) {
-              trustNetworkUrl.open(trustSummary.data.entrySlug, {
-                mode: "safety",
-              });
-            }
+            const entrySlug = trustSummary.data?.entrySlug;
+            if (entrySlug) trustNetworkUrl.open(entrySlug, { mode: "safety" });
           }}
         />
       </FadeIn>
 
-      <FadeIn delay={80}>
+      <FadeIn delay={80} className={styles.controlsFade}>
         <div className={styles.controls}>
           <AdminTabs
             tabs={TABS}
@@ -151,6 +149,8 @@ export function AdminMembersPage() {
               onSearchChange={setSearch}
               filter={filter}
               onFilterChange={setFilter}
+              sort={sort}
+              onSortChange={setSort}
             />
           )}
         </div>

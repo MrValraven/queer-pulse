@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { Avatar } from "../../shared/components/ui";
 import { linkToPath } from "../../app/routeMap";
 import type { Notification } from "./data";
+import type { NotificationIconTone } from "./notifications.types";
+import { NotificationCelebrationBadge } from "./NotificationCelebrationBadge";
 import styles from "./NotificationsPage.module.css";
 
 /**
@@ -31,26 +33,81 @@ const SHAPE_CLASS_BY_SHAPE: Record<NotificationLeadShape, string | undefined> =
   };
 
 /**
+ * The CSS-module class that paints a toned icon tile: a soft wash of the
+ * area's colour and a glyph in its ink, both following the theme.
+ */
+const TONE_CLASS_BY_TONE: Record<NotificationIconTone, string | undefined> = {
+  coral: styles.toneCoral,
+  violet: styles.toneViolet,
+  rose: styles.toneRose,
+  jade: styles.toneJade,
+  amber: styles.toneAmber,
+  plum: styles.tonePlum,
+};
+
+/** Joins the class names that apply, skipping the falsy ones. */
+function joinClasses(...classNames: (string | false | undefined)[]): string {
+  return classNames.filter(Boolean).join(" ");
+}
+
+/**
  * The leading visual of a notification row: the actor's avatar (a link to
  * their profile when the row names a member), a bare avatar, or the kind's
  * icon tile. Every branch carries `.lead`, which is what the narrow-row grid
  * in NotificationsPage.module.css places in the first column.
+ *
+ * A good-news row (`isCelebration`) on the classic round shape sits in its
+ * own positioned frame, which also carries `.lead`, so the celebration star
+ * and sparkles have a corner to pin to. The portrait shape gets those marks
+ * from `NotificationItemLeadFrame`, which already is such a frame.
  */
 export function NotificationItemLead({
   notification,
   isCompact,
   shape = "round",
+  isUnread = false,
 }: {
   notification: Notification;
   isCompact: boolean;
   /** Defaults to the classic row's round avatar. */
   shape?: NotificationLeadShape;
+  /** An unread celebration row twinkles its sparkles once. */
+  isUnread?: boolean;
+}) {
+  const picture = (
+    <NotificationLeadPicture
+      notification={notification}
+      isCompact={isCompact}
+      shape={shape}
+    />
+  );
+  if (!notification.isCelebration || shape !== "round") return picture;
+
+  return (
+    <div className={joinClasses(styles.celebrationFrame, styles.lead)}>
+      {picture}
+      <NotificationCelebrationBadge
+        hasSparkles={!notification.avatar}
+        isUnread={isUnread}
+      />
+    </div>
+  );
+}
+
+/** The avatar, avatar link or icon tile itself, with no decoration. */
+function NotificationLeadPicture({
+  notification,
+  isCompact,
+  shape,
+}: {
+  notification: Notification;
+  isCompact: boolean;
+  shape: NotificationLeadShape;
 }) {
   const avatarSize =
     isCompact && shape === "round" ? 36 : AVATAR_SIZE_BY_SHAPE[shape];
   const shapeClass = SHAPE_CLASS_BY_SHAPE[shape];
-  const joinClasses = (...classNames: (string | undefined)[]) =>
-    classNames.filter(Boolean).join(" ");
+  const isCelebrationTile = Boolean(notification.isCelebration);
 
   // An actor with an empty href (a matched Go together chat's mention) has no
   // profile to open, so their avatar falls through to the bare branch below.
@@ -84,10 +141,29 @@ export function NotificationItemLead({
     );
   }
 
+  // The celebration tile paints its own coral-to-amber ground through
+  // `.celebrationTile`, and a toned tile its own wash through `.toned`, so
+  // the kind's inline tint is only the ground of an untoned tile.
+  const tone = notification.icon?.tone;
+  const toneClass =
+    !isCelebrationTile && tone
+      ? joinClasses(styles.toned, TONE_CLASS_BY_TONE[tone])
+      : undefined;
+  const hasInlineBackground = !isCelebrationTile && !toneClass;
   return (
     <span
-      className={joinClasses(styles.icon, styles.lead, shapeClass)}
-      style={{ background: notification.icon?.background }}
+      className={joinClasses(
+        styles.icon,
+        styles.lead,
+        shapeClass,
+        isCelebrationTile && styles.celebrationTile,
+        toneClass,
+      )}
+      style={
+        hasInlineBackground
+          ? { background: notification.icon?.background }
+          : undefined
+      }
     >
       {notification.icon && <notification.icon.Glyph />}
     </span>
@@ -96,7 +172,8 @@ export function NotificationItemLead({
 
 /**
  * The content row's larger picture with its unread dot on the top-right corner.
- * The dot stays mounted, so marking the row read fades it out.
+ * The dot stays mounted, so marking the row read fades it out. A good-news row
+ * also wears the celebration star on the bottom-right corner.
  */
 export function NotificationItemLeadFrame({
   notification,
@@ -114,10 +191,17 @@ export function NotificationItemLeadFrame({
         isCompact={false}
         shape={shape}
       />
+      {notification.isCelebration && (
+        <NotificationCelebrationBadge
+          hasSparkles={!notification.avatar}
+          isUnread={isUnread}
+        />
+      )}
       <span
-        className={[styles.leadDot, isUnread && styles.leadDotVisible]
-          .filter(Boolean)
-          .join(" ")}
+        className={joinClasses(
+          styles.leadDot,
+          isUnread && styles.leadDotVisible,
+        )}
         aria-hidden
       />
     </div>

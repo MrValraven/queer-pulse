@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight, FiPlus } from "react-icons/fi";
-import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import { ResourceHero } from "./ResourceHero";
 import {
   FAQ,
@@ -219,27 +217,5 @@ export function Queer101TalkOptions() {
         </div>
       </div>
     </div>
-  );
-}
-
-export function Queer101Outro() {
-  const { t } = useTranslation();
-  return (
-    <Outro
-      title={
-        <Translation
-          i18nKey="resources:queer101.outro.title"
-          components={{ em: <em /> }}
-        />
-      }
-      sub={t("resources:queer101.outro.sub")}
-    >
-      <Button to={requestInvitePath("queer_101")} variant="primary" size="lg">
-        {t("resources:queer101.outro.joinCta")}
-      </Button>
-      <Button to={routes.communities} variant="ghost-dark" size="lg">
-        {t("resources:queer101.outro.exploreCta")}
-      </Button>
-    </Outro>
   );
 }

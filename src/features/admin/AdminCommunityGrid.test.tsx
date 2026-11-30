@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../test/TestProviders";
+import { awaitCatalog } from "../../test/awaitCatalog";
 import { AdminCommunityGrid } from "./AdminCommunityGrid";
 import type { Community } from "./adminCommunities.data";
 
@@ -34,9 +36,13 @@ function renderGrid() {
   );
 }
 
-function makeCommunity(slug: string): Community {
+function makeCommunity(
+  slug: string,
+  kind: Community["kind"] = "community",
+): Community {
   return {
     slug,
+    kind,
     name: `Community ${slug}`,
     initials: slug.slice(0, 2).toUpperCase(),
     tone: "jade",
@@ -149,6 +155,27 @@ describe("AdminCommunityGrid", () => {
     expect(
       await screen.findByText(/report scan hit its limit/i),
     ).toBeInTheDocument();
+  });
+
+  it("filters the grid to book clubs", async () => {
+    communities = [makeCommunity("a"), makeCommunity("b", "book_club")];
+    const user = userEvent.setup();
+    renderGrid();
+    await awaitCatalog("admin", "communities");
+    await user.click(screen.getByRole("button", { name: "Book clubs" }));
+    expect(screen.getByText("Community b")).toBeInTheDocument();
+    expect(screen.queryByText("Community a")).not.toBeInTheDocument();
+    expect(screen.getByText("Book club")).toBeInTheDocument();
+  });
+
+  it("says so when a filter empties the grid", async () => {
+    communities = [makeCommunity("a"), makeCommunity("c")];
+    const user = userEvent.setup();
+    renderGrid();
+    await awaitCatalog("admin", "communities");
+    await user.click(screen.getByRole("button", { name: "Book clubs" }));
+    expect(screen.getByText("Nothing of this kind yet.")).toBeInTheDocument();
+    expect(screen.queryByText("Community a")).not.toBeInTheDocument();
   });
 
   it("says nothing about a scan limit when the list isn't truncated", async () => {

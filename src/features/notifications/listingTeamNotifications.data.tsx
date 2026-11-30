@@ -36,6 +36,7 @@ export function buildListingTeamNotifications(
   const icon = {
     Glyph: FiBriefcase,
     background: "rgba(var(--line-rgb), .07)",
+    tone: "jade" as const,
   };
   return [
     {
@@ -66,6 +67,7 @@ export function buildListingTeamNotifications(
       type: "community",
       unread: false,
       icon,
+      isCelebration: true,
       text: t("notifications:type.listing_team_accepted.text", {
         listingName: "Tinta Viva",
         personaName: "Agulha Lenta",
@@ -104,6 +106,7 @@ export function buildListingTeamNotifications(
       type: "community",
       unread: false,
       icon,
+      isCelebration: true,
       text: t("notifications:type.listing_team_member_accepted.text", {
         listingName: "Tinta Viva",
         memberName: "Rita Varela",

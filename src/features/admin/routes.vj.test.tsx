@@ -76,7 +76,6 @@ function authValue(user: AuthUser): AuthContextValue {
   return {
     loggedIn: true,
     checking: false,
-    preparing: false,
     user,
     status: user.status,
     role: user.role,
@@ -84,7 +83,6 @@ function authValue(user: AuthUser): AuthContextValue {
     authError: null,
     signIn: () => {},
     signOut: () => {},
-    endPreparing: () => {},
     refresh: () => Promise.resolve(),
     markOnboarded: () => {},
   };

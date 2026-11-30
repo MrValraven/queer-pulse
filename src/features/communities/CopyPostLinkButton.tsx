@@ -2,8 +2,8 @@ import { FiCheck, FiLink } from "react-icons/fi";
 import { useState } from "react";
 import { IconButton } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import { communityPostUrl } from "./communityPostPath";
+import { useCommunityCopy } from "./useCommunityCopy";
 
 /**
  * Copy a Pulse post's permalink to the clipboard, so a member can quote a post
@@ -27,14 +27,15 @@ export function CopyPostLinkButton({
   postId: string;
   className?: string;
 }) {
-  const { t } = useTranslation();
+  // The route's kind: a book club's permalink copies under `/book-club/`.
+  const { t, kind } = useCommunityCopy();
   const { showToast } = useToast();
   const [hasJustCopied, setHasJustCopied] = useState(false);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(
-        communityPostUrl(communitySlug, postId),
+        communityPostUrl(communitySlug, postId, kind),
       );
       setHasJustCopied(true);
       window.setTimeout(() => setHasJustCopied(false), 2000);

@@ -1,9 +1,5 @@
 import { PageShell } from "../../shared/components/layout";
-import { Button, Outro } from "../../shared/components/ui";
-import { Translation } from "../../shared/i18n/Translation";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import {
   StatusHero,
   ServicesGrid,
@@ -12,6 +8,7 @@ import {
   SubscribeStrip,
 } from "./StatusComponents";
 import { StatusLive } from "./StatusLive";
+import { StatusOutro } from "./StatusOutro";
 
 /**
  * `/system/status` — the one page that has to answer while the platform does
@@ -37,7 +34,6 @@ import { StatusLive } from "./StatusLive";
  * `StatusLive`.
  */
 export function StatusPage() {
-  const { t } = useTranslation();
   const { demoMode } = useDemoMode();
 
   return (
@@ -54,23 +50,7 @@ export function StatusPage() {
         <StatusLive />
       )}
 
-      <Outro
-        title={
-          <>
-            {t("system:status.outro.line1")}
-            <br />
-            <Translation
-              i18nKey="system:status.outro.line2"
-              components={{ em: <em /> }}
-            />
-          </>
-        }
-        sub={t("system:status.outro.sub")}
-      >
-        <Button size="lg" to={requestInvitePath("status")}>
-          {t("system:status.outro.cta")}
-        </Button>
-      </Outro>
+      <StatusOutro />
     </PageShell>
   );
 }

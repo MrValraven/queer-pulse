@@ -1,6 +1,9 @@
 import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
+import type { CommunityKind } from "../communities/api/communities.api";
+import { useMyCommunities } from "../communities/api/useMyCommunities";
+import { CommunityKindTag } from "../communities/CommunityKindTag";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { GatheringDetail } from "./data";
@@ -11,6 +14,7 @@ import {
   heroHostingKey,
 } from "./gatheringHostingCommunities";
 import {
+  resolveEventCommunityKind,
   useVisibleGatheringCommunity,
   useVisibleGuestCommunities,
 } from "./useVisibleGatheringCommunity";
@@ -33,16 +37,37 @@ export function GatheringHeroCommunity({
 }) {
   const lead = useVisibleGatheringCommunity(gathering);
   const guests = useVisibleGuestCommunities(gathering);
+  const memberships = useMyCommunities();
   const { named, moreCount } = heroHostingCommunities(lead, guests);
   if (named.length === 0) return null;
+  // The hero list types a named community by slug and name alone, so the
+  // wire kind is looked up again on the lead and the guests it came from.
+  const wireKindBySlug = new Map(
+    [...(lead ? [lead] : []), ...guests].map(
+      (community): [string, CommunityKind | undefined] => [
+        community.slug,
+        community.kind,
+      ],
+    ),
+  );
   const slots: Record<string, ReactNode> = {};
   named.forEach((community, index) => {
     const token = HERO_SLOT_TOKENS[index];
     if (!token) return;
+    const resolvedKind = resolveEventCommunityKind(
+      { slug: community.slug, kind: wireKindBySlug.get(community.slug) },
+      memberships,
+    );
     slots[token] = (
-      <Link className={styles.metaLink} to={communityPath(community.slug)}>
-        {community.name}
-      </Link>
+      <>
+        <Link
+          className={styles.metaLink}
+          to={communityHref({ kind: resolvedKind, slug: community.slug })}
+        >
+          {community.name}
+        </Link>{" "}
+        <CommunityKindTag kind={resolvedKind} />
+      </>
     );
   });
   return (

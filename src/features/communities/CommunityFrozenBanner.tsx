@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FiAlertTriangle } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import { useUnfreezeCommunity } from "./api/useCommunityMutations";
 import { useCommunityFreezeDetail } from "./api/useCommunityFreezeDetail";
@@ -32,7 +32,7 @@ export function CommunityFrozenBanner({
    *  wording, which needs no name. */
   parentName?: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const format = useFormat();
   const { showToast } = useToast();
   const unfreeze = useUnfreezeCommunity();

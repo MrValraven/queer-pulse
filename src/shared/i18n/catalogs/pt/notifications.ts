@@ -994,7 +994,7 @@ export const notifications: Catalog = {
     "Há uma decisão sobre a tua proposta de clube de leitura para {book}.",
   "type.reading_group_proposal_decided.meta": "Proposta de clube de leitura",
   "type.reading_group_proposal_decided.approved.text":
-    "O teu clube de leitura para {book} foi aprovado e a comunidade já está pronta.",
+    "O teu clube de leitura para {book} foi aprovado e já está pronto.",
   "type.reading_group_proposal_decided.approved.meta":
     "Proposta de clube de leitura",
   "type.reading_group_proposal_decided.declined.text":
@@ -1179,9 +1179,9 @@ export const notifications: Catalog = {
     "A tua inscrição em <strong>{title}</strong> foi confirmada. O evento é no dia {date}, em {venue}.",
   "list.2.meta": "Evento",
   "list.3.text":
-    "<strong>{name}</strong> convidou-te a juntares-te ao grupo de leitura <strong>{group}</strong>.",
-  "list.3.meta": "Grupo de leitura · Convite",
-  "list.3.joinedToast": "Juntaste-te ao grupo de leitura {group}",
+    "<strong>{name}</strong> convidou-te a juntares-te ao clube de leitura <strong>{group}</strong>.",
+  "list.3.meta": "Clube de leitura · Convite",
+  "list.3.joinedToast": "Juntaste-te ao clube de leitura {group}",
   "list.3.declinedToast": "Convite recusado",
   "list.4.text":
     "<strong>{name}</strong> mencionou-te no tópico do Fórum: “{quote}”",
@@ -1710,4 +1710,97 @@ export const notifications: Catalog = {
     "<profile>{name}</profile> recusou a tua oferta de {communityName}. Continuas a ser a pessoa responsável.",
   "type.community_ownership_offer_declined.nameFallback":
     "A pessoa a quem a ofereceste",
+  // Book club variants (communityKindCopy.ts picks these on a book club)
+  "bookClub.type.mention.community.text":
+    "O teu clube de leitura c/{entityRef} foi mencionado numa discussão.",
+  "bookClub.type.mention.community.textNamed":
+    "<profile>{name}</profile> mencionou o teu clube de leitura c/{entityRef}.",
+  "bookClub.type.mention.community.meta": "Menção de clube de leitura",
+  "bookClub.type.join_request_received.text":
+    "Alguém pediu para entrar no teu clube de leitura.",
+  "bookClub.type.join_request_received.textNamed":
+    "<profile>{name}</profile> pediu para entrar no teu clube de leitura.",
+  "bookClub.type.community_report_filed.meta":
+    "Denúncia no teu clube de leitura",
+  "bookClub.type.community_banned.permanent.meta":
+    "Remoção de um clube de leitura",
+  "bookClub.type.community_banned.permanent.rule.meta":
+    "Remoção de um clube de leitura",
+  "bookClub.type.community_banned.timed.meta": "Pausa num clube de leitura",
+  "bookClub.type.community_banned.timed.rule.meta":
+    "Pausa num clube de leitura",
+  "bookClub.type.card_expiring.text":
+    "O teu cartão de sócie caduca em breve. É o clube de leitura que emite o novo.",
+  "bookClub.type.card_expiring.text_one":
+    "O teu cartão de {communityName} caduca dentro de {daysRemaining} dia. É o clube de leitura que emite o novo.",
+  "bookClub.type.card_expiring.text_other":
+    "O teu cartão de {communityName} caduca dentro de {daysRemaining} dias. É o clube de leitura que emite o novo.",
+  "bookClub.type.community_invite_received.meta": "Convite de clube de leitura",
+  "bookClub.type.community_badge_earned.meta": "Crachá do clube de leitura",
+  "bookClub.type.community_badge_earned.communityFallback":
+    "o teu clube de leitura",
+  "bookClub.type.community_gift_received.meta": "Presente do clube de leitura",
+  "bookClub.type.community_gift_received.communityFallback":
+    "o teu clube de leitura",
+  "bookClub.type.community_new_post.text":
+    "Nova publicação no clube de leitura {communityName}.",
+  "bookClub.type.community_new_post.meta": "Publicação no clube de leitura",
+  "bookClub.type.community_new_post.communityNameFallback": "onde estás",
+  "bookClub.type.community_announcement.text":
+    "Novo aviso no clube de leitura {communityName}.",
+  "bookClub.type.community_announcement.communityNameFallback": "onde estás",
+  "bookClub.type.community_resource_added.text":
+    "Foi adicionado um recurso novo ao clube de leitura {communityName}: {title}.",
+  "bookClub.type.community_resource_added.communityNameFallback": "onde estás",
+  "bookClub.type.community_resource_added.untitled.text":
+    "Foi adicionado um recurso novo ao clube de leitura {communityName}.",
+  "bookClub.type.community_member_removed.meta":
+    "Remoção de um clube de leitura",
+  "bookClub.type.community_member_removed.communityNameFallback":
+    "um clube de leitura",
+  "bookClub.type.community_archived.text":
+    "O clube de leitura {communityName} foi arquivado.",
+  "bookClub.type.community_archived.meta": "Clube de leitura arquivado",
+  "bookClub.type.community_archived.communityNameFallback": "onde estás",
+  "bookClub.type.community_frozen.text":
+    "O clube de leitura {communityName} foi congelado.",
+  "bookClub.type.community_frozen.meta": "Clube de leitura congelado",
+  "bookClub.type.community_frozen.communityNameFallback": "que geres",
+  "bookClub.type.community_unfrozen.text":
+    "O clube de leitura {communityName} já não está congelado.",
+  "bookClub.type.community_unfrozen.meta": "Clube de leitura descongelado",
+  "bookClub.type.community_unfrozen.communityNameFallback": "que geres",
+  "bookClub.type.community_role_changed.text":
+    "O teu papel no clube de leitura {communityName} mudou.",
+  "bookClub.type.community_role_changed.meta": "Papel no clube de leitura",
+  "bookClub.type.community_role_changed.owner.text":
+    "Passaste a ser responsável pelo clube de leitura {communityName}.",
+  "bookClub.type.community_role_changed.owner.meta":
+    "Papel no clube de leitura",
+  "bookClub.type.community_role_changed.co_owner.text":
+    "Passaste a ser cotitular do clube de leitura {communityName}.",
+  "bookClub.type.community_role_changed.co_owner.meta":
+    "Papel no clube de leitura",
+  "bookClub.type.community_role_changed.mod.text":
+    "Passaste a fazer parte da moderação do clube de leitura {communityName}.",
+  "bookClub.type.community_role_changed.mod.meta": "Papel no clube de leitura",
+  "bookClub.type.community_role_changed.member.text":
+    "Já não tens um papel de gestão no clube de leitura {communityName}.",
+  "bookClub.type.community_role_changed.member.meta":
+    "Papel no clube de leitura",
+  "bookClub.type.community_role_changed.communityNameFallback": "onde estás",
+  "bookClub.type.community_ownership_transferred.text":
+    "A responsabilidade pelo clube de leitura {communityName} mudou de mãos.",
+  "bookClub.type.community_ownership_transferred.meta":
+    "Responsável pelo clube de leitura",
+  "bookClub.type.community_ownership_transferred.communityNameFallback":
+    "de que fazes parte",
+  "bookClub.type.community_ownership_transferred.you.text":
+    "A responsabilidade pelo clube de leitura {communityName} passou para ti.",
+  "bookClub.type.community_ownership_transferred.you.meta":
+    "Responsável pelo clube de leitura",
+  "bookClub.type.community_ownership_offered.communityNameFallback":
+    "um clube de leitura de que fazes parte",
+  "bookClub.type.community_ownership_offer_declined.communityNameFallback":
+    "o teu clube de leitura",
 };

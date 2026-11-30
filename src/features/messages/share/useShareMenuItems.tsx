@@ -13,13 +13,16 @@ export interface ShareMenuItemOptions {
    *  It follows `shouldOfferSendInMessage` too: the same persona-playlist
    *  rule keeps both out. */
   shareToCommunity?: ShareToCommunityController;
+  /** Items the surface adds of its own. They render right after WhatsApp and
+   *  before the device share sheet. Omit for none. */
+  extraItems?: readonly ShareMenuOption[];
 }
 
 /**
  * A `ShareMenu`'s items, in order: a message inside QueerPulse (signed-in
  * members only), a post in one of your communities (Studio links), WhatsApp,
- * the device's share sheet where it has one, the composed message, and the
- * bare link.
+ * the surface's own extra items (`extraItems`), the device's share sheet
+ * where it has one, the composed message, and the bare link.
  */
 export function useShareMenuItems(
   content: ShareContent,
@@ -29,7 +32,7 @@ export function useShareMenuItems(
   const { t } = useTranslation();
   const actions = useShareMenuActions(content);
   const shouldOfferSendInMessage = options.shouldOfferSendInMessage ?? true;
-  const { shareToCommunity } = options;
+  const { shareToCommunity, extraItems = [] } = options;
   // Read at render: a prerender has no navigator, and a desktop browser
   // without a share sheet simply never shows the item.
   const canUseNativeShare =
@@ -56,6 +59,7 @@ export function useShareMenuItems(
       label: t("messages:shareMenu.whatsApp"),
       href: actions.whatsAppHref,
     },
+    ...extraItems,
     canUseNativeShare && {
       key: "nativeShare",
       icon: <FiShare />,

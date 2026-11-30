@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useReact, useUnreact } from "./api/useCommunityMutations";
 import type { Thread as ThreadData } from "./communityDetails";
 import { communityErrorText } from "./communityErrors";
@@ -14,7 +14,7 @@ export function useThreadVoteState(
   data: ThreadData,
   demoMode: boolean,
 ) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const react = useReact(slug);
   const unreact = useUnreact(slug);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FiCheck } from "react-icons/fi";
 import { Button, ConfirmDialog, SearchInput } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useReviewJoinRequest } from "../communities/api/useCommunityMutations";
 import { useJoinRequests } from "../communities/api/useJoinRequests";
 import { RequestsTabRow } from "./RequestsTabRow";
@@ -33,7 +33,7 @@ import styles from "./ModPanel.module.css";
  * on.
  */
 export function RequestsTab({ slug }: { slug: string }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   // Live: GET /communities/:slug/join-requests (real ids); demo: the flagship's
   // mock queue. Either way the review PATCH below now carries a real id.

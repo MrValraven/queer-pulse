@@ -1,5 +1,5 @@
 import { FiAlertTriangle } from "react-icons/fi";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import styles from "./CommunityFrozenBanner.module.css";
 
 /**
@@ -14,7 +14,7 @@ import styles from "./CommunityFrozenBanner.module.css";
  * here would have meant guessing.
  */
 export function CommunityFrozenComposerNotice() {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <div className={styles.composerNotice} role="status">
       <span className={styles.icon} aria-hidden>

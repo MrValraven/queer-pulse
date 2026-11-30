@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useCommunities } from "../../features/communities/api/useCommunities";
+import type { CommunityKind } from "../../features/communities/api/communities.api";
 import { useTopics } from "../../features/topics/api/useTopics";
 import { useDirectoryPlacesQuery } from "../../features/marketing/api/useDirectory";
 import { useEventMentionOptionsQuery } from "../../features/gatherings/api/useEventMentionOptions";
@@ -15,6 +16,10 @@ export interface Suggestion {
   name: string;
   avatarUrl?: string;
   initials: string;
+  /** Only on a community suggestion: a book club shows a "Book club" tag in
+   *  the picker. The inserted `c/slug` link stays slug-only, and the detail
+   *  page redirects it to the right prefix. */
+  communityKind?: CommunityKind;
 }
 
 /**
@@ -40,7 +45,8 @@ export function useMentionSuggestions(): {
   // Same default-params key as `useMemberSuggestions`, so this shares its cache
   // entry and only reads the loading state.
   const memberList = useMembers();
-  const communityList = useCommunities();
+  // `kind: "any"` keeps book clubs mentionable alongside communities.
+  const communityList = useCommunities({ kind: "any" });
   const topicList = useTopics();
   const { places: directoryPlaces, isLoading: isDirectoryLoading } =
     useDirectoryPlacesQuery();
@@ -58,6 +64,7 @@ export function useMentionSuggestions(): {
           slug: community.slug as string,
           name: community.name,
           initials: initialsOf(community.name, ""),
+          communityKind: community.kind,
         })),
     [communityList.items],
   );

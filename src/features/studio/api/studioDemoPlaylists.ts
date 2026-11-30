@@ -280,6 +280,7 @@ function toDto(playlist: DemoPlaylist): StudioPlaylistDTO {
         ? "private"
         : playlist.visibility
       : null,
+    isPublic: playlist.visibility === "public" && !hasBrokenCredit(playlist),
     description: playlist.description,
     entries,
     creditSubprofileId: isOwner ? playlist.creditPersonaId : null,
@@ -305,6 +306,7 @@ function toCardDto(playlist: DemoPlaylist): StudioPlaylistCardDTO {
     updatedAt: dto.updatedAt,
     isOwner: dto.isOwner,
     visibility: dto.visibility,
+    isPublic: dto.isPublic,
     role: dto.role,
     editorCount: dto.editorCount,
   };

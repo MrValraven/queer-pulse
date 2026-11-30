@@ -11,7 +11,7 @@ import {
   Spinner,
 } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import { memberRefDisplayName } from "../../shared/api/refs";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
@@ -50,7 +50,7 @@ export function ArchiveConfirmModal({
   onClose: () => void;
   onArchived?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const archiveCommunity = useArchiveCommunity();
 
@@ -112,7 +112,7 @@ export function TransferOwnershipModal({
   slug: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const rosterRead = useRoster(slug);
@@ -257,7 +257,7 @@ function OfferCandidateList({
   selected: string;
   onSelect: (slug: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   if (candidates.length === 0) {
     return (

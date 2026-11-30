@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FiAlertTriangle, FiArrowRight, FiPlus } from "react-icons/fi";
 import { Button, EmptyState, SkeletonLine } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { routes } from "../../app/routeMap";
 import { createGatheringPath, gatheringPath } from "../gatherings/data";
 import { useCommunityUpcomingGatherings } from "./api/useCommunityUpcomingGatherings";
@@ -90,7 +91,7 @@ function HostGatheringCta({
    *  tab that already has gatherings gets the quiet one under the list. */
   isProminent: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <div className={isProminent ? styles.hostCtaLoud : styles.hostCtaQuiet}>
       {isProminent && (
@@ -132,7 +133,7 @@ export function EventsTab({
   isError?: boolean;
   onRetry?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const canHost = isStaff && communitySlug.length > 0;
   // PRD-145. A prospective member's gatherings are paged at 10 by their own
   // endpoint, and only this tab has anywhere to put a "show more" control.

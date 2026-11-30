@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { Button } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { JoinInvolvement } from "./api/communityJoin.api";
 import { INVOLVEMENT } from "./joinModal.data";
 import type { JoinModalCommunity } from "./JoinModal";
@@ -27,7 +27,7 @@ export function JoinStepIntro({
   isInvited?: boolean;
   onNext: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <div>
       <div className={styles.eye}>
@@ -108,7 +108,7 @@ export function JoinStepAbout({
   errorMessage: string | null;
   onSubmit: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <div>
       <div className={styles.eye}>{t("communities:join.about.eyebrow")}</div>
@@ -211,7 +211,7 @@ export function JoinStepDone({
   isHeldForReview?: boolean;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, copyKey } = useCommunityCopy();
   const { titleKey, bodyKey } = doneCopyKeys(isRequest, isHeldForReview);
   return (
     <div>
@@ -225,7 +225,7 @@ export function JoinStepDone({
       </h2>
       <p className={styles.desc}>
         <Translation
-          i18nKey={bodyKey}
+          i18nKey={copyKey(bodyKey)}
           components={{ strong: <strong /> }}
           values={{ name: community.name }}
         />

@@ -112,6 +112,10 @@ export function placeStudioMenu(input: {
   viewportWidth: number;
   viewportHeight: number;
   insets: StudioMenuViewportInsets;
+  /** The side an open menu already sits on (its last `isFlippedUp`), once
+   *  its list has swapped: it keeps that side and slides over the anchor
+   *  only as far as the new list needs. Null or left out picks a side. */
+  lockedIsFlippedUp?: boolean | null;
 }): StudioMenuPosition {
   const { anchor, menuWidth, menuHeight, pointSource, insets } = input;
   const isTouch = pointSource === "touch";
@@ -135,6 +139,36 @@ export function placeStudioMenu(input: {
   const bottomLimit = input.viewportHeight - insets.bottom - EDGE_GAP;
   const roomBelow = bottomLimit - (anchor.bottom + gap);
   const roomAbove = anchor.top - gap - topLimit;
+  const horizontal = {
+    left: Math.round(left),
+    isAlignedStart: isRightwards !== input.isRtl,
+    transformOrigin: (isUp: boolean) =>
+      `${isRightwards ? "left" : "right"} ${isUp ? "bottom" : "top"}`,
+  };
+  const locked = input.lockedIsFlippedUp ?? null;
+  // A locked side keeps the menu where it is; it flips only when that side
+  // has less than three rows of room left.
+  if (locked !== null && (locked ? roomAbove : roomBelow) >= MIN_MENU_HEIGHT) {
+    const lockedMaxHeight = Math.max(MIN_MENU_HEIGHT, bottomLimit - topLimit);
+    const lockedShown = Math.min(menuHeight, lockedMaxHeight);
+    const lockedTop = locked
+      ? Math.min(
+          bottomLimit - lockedShown,
+          Math.max(topLimit, anchor.top - gap - lockedShown),
+        )
+      : Math.max(
+          topLimit,
+          Math.min(anchor.bottom + gap, bottomLimit - lockedShown),
+        );
+    return {
+      top: Math.round(lockedTop),
+      left: horizontal.left,
+      maxHeight: Math.floor(lockedMaxHeight),
+      isAlignedStart: horizontal.isAlignedStart,
+      isFlippedUp: locked,
+      transformOrigin: horizontal.transformOrigin(locked),
+    };
+  }
   // A finger menu prefers the space above the finger; everything else
   // prefers below. Either flips when the other side has the room.
   const isFlippedUp = isTouch
@@ -150,11 +184,69 @@ export function placeStudioMenu(input: {
     : Math.min(anchor.bottom + gap, bottomLimit - shownHeight);
   return {
     top: Math.round(Math.max(topLimit, top)),
+    left: horizontal.left,
+    maxHeight: Math.floor(maxHeight),
+    isAlignedStart: horizontal.isAlignedStart,
+    isFlippedUp,
+    transformOrigin: horizontal.transformOrigin(isFlippedUp),
+  };
+}
+
+/** How far a submenu tucks over its parent's edge, so the pointer crosses
+ *  no gap on its way across. */
+const SUBMENU_OVERLAP = 4;
+
+/** A submenu flyout beside its parent panel: towards the inline end (RTL
+ *  mirrors it), on the other side when that one lacks the room, and with
+ *  its first row level with the row that opened it. Near the bottom edge
+ *  it shifts up only as far as it must, so its first rows stay by the
+ *  pointer (as macOS and Spotify do). */
+export function placeStudioSubmenu(input: {
+  /** The opening row's top and bottom, in viewport coordinates. */
+  row: { top: number; bottom: number };
+  /** The parent panel's outer left and right edges. */
+  parent: { left: number; right: number };
+  menuWidth: number;
+  menuHeight: number;
+  /** The submenu's border plus padding: its first row starts this far
+   *  inside its outer edge. */
+  rowInset: number;
+  isRtl: boolean;
+  viewportWidth: number;
+  viewportHeight: number;
+  insets: StudioMenuViewportInsets;
+}): StudioMenuPosition {
+  const { row, parent, menuWidth, menuHeight, rowInset, insets } = input;
+  const leftLimit = insets.left + EDGE_GAP;
+  const rightLimit = input.viewportWidth - insets.right - EDGE_GAP;
+  const roomRight = rightLimit - (parent.right - SUBMENU_OVERLAP);
+  const roomLeft = parent.left + SUBMENU_OVERLAP - leftLimit;
+  const prefersRight = !input.isRtl;
+  const fitsPreferred = menuWidth <= (prefersRight ? roomRight : roomLeft);
+  const fitsOther = menuWidth <= (prefersRight ? roomLeft : roomRight);
+  let isRightwards = roomRight >= roomLeft;
+  if (fitsPreferred) isRightwards = prefersRight;
+  else if (fitsOther) isRightwards = !prefersRight;
+  const left = clamp(
+    isRightwards
+      ? parent.right - SUBMENU_OVERLAP
+      : parent.left + SUBMENU_OVERLAP - menuWidth,
+    leftLimit,
+    rightLimit - menuWidth,
+  );
+
+  const topLimit = insets.top + EDGE_GAP;
+  const bottomLimit = input.viewportHeight - insets.bottom - EDGE_GAP;
+  const maxHeight = Math.max(MIN_MENU_HEIGHT, bottomLimit - topLimit);
+  const shownHeight = Math.min(menuHeight, maxHeight);
+  const downwardTop = row.top - rowInset;
+  return {
+    top: Math.round(clamp(downwardTop, topLimit, bottomLimit - shownHeight)),
     left: Math.round(left),
     maxHeight: Math.floor(maxHeight),
     isAlignedStart: isRightwards !== input.isRtl,
-    isFlippedUp,
-    transformOrigin: `${isRightwards ? "left" : "right"} ${isFlippedUp ? "bottom" : "top"}`,
+    isFlippedUp: false,
+    transformOrigin: `${isRightwards ? "left" : "right"} top`,
   };
 }
 
@@ -170,4 +262,23 @@ export function isSamePosition(
     previous.isFlippedUp === next.isFlippedUp &&
     previous.isAlignedStart === next.isAlignedStart
   );
+}
+
+/** How a menu or a flyout keeps out of sight and out of reach of the
+ *  pointer until its first placement, and of the pointer as it leaves.
+ *  It is clipped away: hiding it with `visibility` would keep its first
+ *  item from taking focus under reduced motion, where the global safety
+ *  net gives every element a 0.01ms transition over all properties.
+ *  `visibility` is one of them, so the panel still reads as hidden at the
+ *  moment focus moves in. A clip path going to none and `pointer-events`
+ *  switch at once, and neither stops an item from taking focus. A pointer
+ *  test (`elementFromPoint`) passes through it too. */
+export function unplacedMenuStyle(
+  isPlaced: boolean,
+  isPresent: boolean,
+): { clipPath?: string; pointerEvents?: "none" } {
+  return {
+    clipPath: isPlaced ? undefined : "inset(50%)",
+    pointerEvents: isPlaced && isPresent ? undefined : "none",
+  };
 }

@@ -13,7 +13,7 @@ import {
   FormField,
   RadioCardGroup,
 } from "../../../shared/components/ui";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityFlairDTO } from "./api/communityBadges.api";
 import {
   COMMUNITY_BADGE_ICON_LABEL_KEYS,
@@ -140,7 +140,7 @@ export function CommunityBadgeIconPicker({
   error = null,
   label,
 }: PickerProps<CommunityBadgeIconKey> & { label?: string }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const labelId = useId();
   const errorId = useId();
   const pickerLabel = label ?? t("communities:badges.form.icon");
@@ -190,7 +190,7 @@ export function CommunityBadgeTintPicker({
   label?: string;
   tints?: readonly CommunityFlairTint[];
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const labelId = useId();
   const errorId = useId();
   const pickerLabel = label ?? t("communities:badges.form.tint");
@@ -253,7 +253,7 @@ export function CommunityBadgeRuleField({
   thresholdError,
   isLowered,
 }: RuleFieldProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const labelId = useId();
   const ruleCopy = COMMUNITY_BADGE_RULE_COPY[ruleType];
   const range = COMMUNITY_BADGE_RULES[ruleType];
@@ -327,7 +327,7 @@ export function CommunityBadgeFormPreview({
 }: {
   flair: CommunityFlairDTO;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const labelId = useId();
   const previewName = t("communities:badges.form.previewName");
   const shownFlair: CommunityFlairDTO =

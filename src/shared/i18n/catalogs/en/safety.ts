@@ -232,6 +232,13 @@ export const safety: Catalog = {
   "report.community.success.body":
     "A moderator will review {name} as a whole. Severity and the review deadline are set from the reason you picked, so this is already in the right queue.",
   "report.community.success.doneCta": "Done",
+  // The same report on a book club, read through the book club copy swap.
+  "bookClub.report.community.trigger": "Report this book club",
+  "bookClub.report.community.triggerAria": "Report the book club {name}",
+  "bookClub.report.community.lead":
+    "This reports the book club itself. Use it when the problem is the club: what it is organised around, what it lets stand, or what its organisers do.",
+  "bookClub.report.community.detailPlaceholder":
+    "Links, dates, whose posts, whatever you have. A moderator reads this before they open the book club.",
 
   // ── ConversationReportModal / MessageReportModal / ConnectionReportModal ─
   // Reporting a PERSON, or one message they sent, from a DM or a connection.

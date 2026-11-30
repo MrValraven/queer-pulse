@@ -1,4 +1,4 @@
-import { communityPath } from "../../../app/routeMap";
+import { communityHref } from "../../../app/routeMap";
 import {
   authorDisplayName,
   isInactiveMemberRef,
@@ -33,10 +33,11 @@ import type {
 } from "../community.model";
 import { memberCountLabel } from "../memberCountLabel";
 import type { CommunityDraft } from "../startCommunity/startCommunity.data";
-import { READING_GROUP_TAG } from "../communityTags.data";
+import { knownCommunityTagIds } from "../communityTags.data";
 import type {
   AccessTier,
   CommunityCardDTO,
+  CommunityKind,
   CommunityDetailDTO,
   CommunityJoinRequestDTO,
   CommunityPostDTO,
@@ -147,7 +148,10 @@ export function cardDtoToCommunity(
 ): Community {
   return {
     slug: dto.slug,
-    href: communityPath(dto.slug),
+    // An older backend sends no kind, so the row reads as a community and
+    // links under `/community/`. A book club links under `/book-club/`.
+    kind: dto.kind ?? "community",
+    href: communityHref(dto),
     type: dto.type,
     typeLabel: shortTypeLabel(dto.type),
     name: dto.name,
@@ -562,8 +566,9 @@ export function draftToCreateDto(draft: CommunityDraft): CreateCommunityDto {
     // `tags` is optional on `CreateCommunityDto`, so leaving it out of this
     // payload type-checked while founding every community with no tags at
     // all: the backend stores `dto.tags ?? []`. Same field the edit modal
-    // already sends through `draftToUpdateDto`.
-    tags: draft.tags,
+    // already sends through `draftToUpdateDto`. A draft saved before the
+    // `book-club` tag was retired may still hold it, so unknown ids drop.
+    tags: knownCommunityTagIds(draft.tags),
   };
 }
 
@@ -799,8 +804,13 @@ export function pulseOpportunityToCard(
 }
 
 /** Edit-modal draft → the PATCH /communities/:slug payload. Editable fields
- *  only — no handle/slug (frozen), no stewards/invites. */
-export function draftToUpdateDto(draft: CommunityDraft): UpdateCommunityDto {
+ *  only: no handle/slug (frozen), no stewards/invites. `kind` is the edited
+ *  row's kind: only a book club names a book, and a missing kind reads as a
+ *  community. */
+export function draftToUpdateDto(
+  draft: CommunityDraft,
+  kind: CommunityKind = "community",
+): UpdateCommunityDto {
   return {
     name: draft.name.trim(),
     purpose: draft.purpose.trim(),
@@ -822,11 +832,8 @@ export function draftToUpdateDto(draft: CommunityDraft): UpdateCommunityDto {
     // write, so what is sent here is the member's words verbatim.
     welcomeMessage: draft.welcomeMessage.trim() || null,
     // "" clears the book, the same contract as the greeting above. The book
-    // belongs to the reading-group tag, so taking `book-club` off the draft
-    // clears it as well.
-    nowReading: draft.tags.includes(READING_GROUP_TAG)
-      ? draft.nowReading.trim() || null
-      : null,
-    tags: draft.tags,
+    // belongs to a book club, so a community update always clears it.
+    nowReading: kind === "book_club" ? draft.nowReading.trim() || null : null,
+    tags: knownCommunityTagIds(draft.tags),
   };
 }

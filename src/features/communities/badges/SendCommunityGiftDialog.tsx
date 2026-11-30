@@ -6,7 +6,7 @@ import { FadeIn } from "../../../shared/components/ui/FadeIn";
 import { FormField } from "../../../shared/components/ui/FormField";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useFormat } from "../../../shared/i18n/format";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import { communityBadgeKeys } from "./api/communityBadgeKeys";
 import { useCommunityGiftAllowance } from "./api/useCommunityGifts";
 import { useSendCommunityGift } from "./api/useCommunityGiftMutations";
@@ -49,7 +49,7 @@ function GiftDialogBody({
   recipient,
   onClose,
 }: SendCommunityGiftDialogProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const queryClient = useQueryClient();

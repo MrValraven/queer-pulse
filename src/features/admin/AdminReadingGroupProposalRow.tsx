@@ -3,7 +3,7 @@ import { FiExternalLink } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat, type Formatters } from "../../shared/i18n/format";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import {
   AdminChip,
   AdminRowActions,
@@ -126,7 +126,12 @@ export function AdminReadingGroupProposalRow({
         </div>
         {proposal.createdCommunitySlug && (
           <div className={styles.rowDates}>
-            <Link to={communityPath(proposal.createdCommunitySlug)}>
+            <Link
+              to={communityHref({
+                kind: proposal.createdCommunityKind,
+                slug: proposal.createdCommunitySlug,
+              })}
+            >
               {t("admin:adminReadingGroupProposals.row.openCommunity")}
               <FiExternalLink aria-hidden />
             </Link>

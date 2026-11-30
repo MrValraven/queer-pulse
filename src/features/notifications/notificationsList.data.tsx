@@ -2,17 +2,18 @@ import {
   FiAlertTriangle,
   FiArchive,
   FiAward,
+  FiCalendar,
   FiClipboard,
+  FiFeather,
+  FiFileText,
   FiFlag,
-  FiHome,
   FiMessageSquare,
   FiMic,
   FiMusic,
   FiRadio,
+  FiRepeat,
   FiShield,
   FiShoppingBag,
-  FiStar,
-  FiTag,
   FiUserX,
 } from "react-icons/fi";
 import { communityPath, routes } from "../../app/routeMap";
@@ -57,14 +58,14 @@ function agoIso(amount: number, unit: keyof typeof UNIT_MS): string {
 
 /**
  * Demo notification feed. Mirrors, per row, what the live `formatNotification`
- * adapter renders for the analogous backend `type` — but with richer flavour
+ * adapter renders for the analogous backend `type`, with richer flavour
  * detail a real payload doesn't (yet) carry names for. Proper nouns
  * (event/community/feature names, quoted post titles) are interpolation
- * values, never translated — see the i18n sweep scope rule.
+ * values and stay untranslated; see the i18n sweep scope rule.
  *
  * A function of `t` + `fmt` (Pattern B): several rows carry a `<strong>` run
  * around an interpolated name/title, and the relative "time ago" labels are
- * computed through `fmt.relativeTime`/`fmt.date` rather than hand-rolled.
+ * computed through `fmt.relativeTime`/`fmt.date`.
  *
  * Ids 4, 5, 6, 7, 18 live in `buildUnreadActivityNotifications`
  * (`notificationsListActivity.data.tsx`), split out to keep this function
@@ -82,7 +83,12 @@ function buildUnreadNotifications(
       id: 2,
       type: "events",
       unread: true,
-      icon: { Glyph: FiTag, background: "rgba(var(--accent-rgb), .1)" },
+      icon: {
+        Glyph: FiCalendar,
+        background: "rgba(var(--accent-rgb), .1)",
+        tone: "coral",
+      },
+      isCelebration: true,
       text: (
         <Translation
           i18nKey="notifications:list.2.text"
@@ -129,7 +135,7 @@ function buildUnreadNotifications(
         {
           label: t("notifications:actions.accept"),
           variant: "primary",
-          href: routes.readingGroups,
+          href: routes.bookClubs,
           resolve: {
             toast: t("notifications:list.3.joinedToast", {
               group: "Queer Classics",
@@ -138,18 +144,18 @@ function buildUnreadNotifications(
         },
         {
           // Decline resolves the invite in place (see `resolve`) and never
-          // navigates, but `NotifAction.href` is required — point it at the
-          // real related page rather than a "#" placeholder so no dead-link
-          // sentinel exists in the data even if `resolve` were ever dropped.
+          // navigates, but `NotifAction.href` is required, so it points at the
+          // real related page. No "#" dead-link sentinel exists in the data,
+          // even if `resolve` were ever dropped.
           label: t("notifications:actions.decline"),
           variant: "ghost",
-          href: routes.readingGroups,
+          href: routes.bookClubs,
           resolve: { toast: t("notifications:list.3.declinedToast") },
         },
       ],
     },
     {
-      // The demo counterpart of the live `subprofile_credit` row — the FIRST
+      // The demo counterpart of the live `subprofile_credit` row, the FIRST
       // notification kind with a real `.actions` CTA (see
       // `notifications.adapters.ts`). Mirrors the backend payload shape
       // (`subprofileName`/`itemTitle`/a deep link to the persona's page)
@@ -157,7 +163,12 @@ function buildUnreadNotifications(
       id: 13,
       type: "community",
       unread: true,
-      icon: { Glyph: FiAward, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiAward,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
+      isCelebration: true,
       text: (
         <Translation
           i18nKey="notifications:list.13.text"
@@ -188,10 +199,10 @@ function buildUnreadNotifications(
       // The demo counterpart of the live `moderation_queue_alert` row (TS-04).
       // Staff-only in live mode, and the ONE kind whose copy lives outside the
       // `notifications:` namespace. The whole vocabulary is the queue-health
-      // panel's, so this row reuses `admin:moderationHealth.*` verbatim rather
-      // than minting demo-only strings. Icon and destination mirror
+      // panel's, so this row reuses `admin:moderationHealth.*` verbatim and
+      // mints no demo-only strings. Icon and destination mirror
       // `notifications.adapters.ts`: amber triangle for `warning`, and the
-      // console's health tab rather than the queue it summarises.
+      // console's health tab, which sits above the queue it summarises.
       id: 14,
       type: "platform",
       unread: true,
@@ -232,7 +243,11 @@ function buildUnreadNotifications(
       id: 15,
       type: "platform",
       unread: true,
-      icon: { Glyph: FiUserX, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiUserX,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "plum",
+      },
       text: t("notifications:type.ban_evasion_escalation_raised.text", {
         communityName: "Trans Hub",
       }),
@@ -255,7 +270,11 @@ function buildUnreadNotifications(
       id: 16,
       type: "platform",
       unread: true,
-      icon: { Glyph: FiArchive, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiArchive,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "plum",
+      },
       text: t("notifications:type.ban_evasion_escalation_resolved.text", {
         communityName: "Trans Hub",
       }),
@@ -270,49 +289,60 @@ function buildUnreadNotifications(
         },
       ],
     },
-    {
-      // The demo counterpart of the live `persona_update` row (PRD-208), the
-      // notification that makes following a persona mean something: before it,
-      // a follow produced one notification to the persona's OWNER and the
-      // FOLLOWER never heard from that persona again.
-      //
-      // It reuses the live `notifications:type.persona_update.*` keys rather
-      // than minting demo-only strings, so the demo exercises the real CLDR
-      // plural. `newItemCount` is what the live payload carries and
-      // `formatNotification.ts` mirrors it onto `count`, so the count is
-      // passed under BOTH names here for the same reason.
-      //
-      // NAMES THE PERSONA, NEVER ITS OWNER. A persona is pseudonymous: the
-      // live payload deliberately carries no actor id, `persona_update` is
-      // absent from `ACTOR_PAYLOAD_KEY`, and the push handler skips the actor
-      // lookup. A demo row that showed a member name here would teach the
-      // wrong shape to anyone reading this file for the payload.
-      id: 17,
-      type: "community",
-      unread: true,
-      icon: { Glyph: FiStar, background: "rgba(var(--plum-rgb), .07)" },
-      text: t("notifications:type.persona_update.text", {
-        subprofileName: "Nightform",
-        newItemCount: 3,
-        count: 3,
-      }),
-      meta: t("notifications:type.persona_update.meta"),
-      time: fmt.relativeTime(-40, "minute"),
-      createdAtIso: agoIso(40, "minute"),
-      actions: [
-        {
-          label: t("notifications:actions.seeTheWork"),
-          variant: "ghost",
-          href: "/p/nightform",
-        },
-      ],
-    },
+    buildPersonaUpdateNotification(t, fmt),
     buildStudioReleaseNotification(t, fmt),
     buildStudioEpisodeNotification(t, fmt),
     buildPersonaPostNotification(t, fmt),
     ...buildStudioMemberNotifications(t, fmt),
     ...buildUnreadActivityNotifications(t, fmt),
   ];
+}
+
+function buildPersonaUpdateNotification(
+  t: TFunction,
+  fmt: Formatters,
+): DemoNotificationRow {
+  return {
+    // The demo counterpart of the live `persona_update` row (PRD-208), the
+    // notification that makes following a persona mean something: before it,
+    // a follow produced one notification to the persona's OWNER and the
+    // FOLLOWER never heard from that persona again.
+    //
+    // It reuses the live `notifications:type.persona_update.*` keys and
+    // mints no demo-only strings, so the demo exercises the real CLDR
+    // plural. `newItemCount` is what the live payload carries and
+    // `formatNotification.ts` mirrors it onto `count`, so the count is
+    // passed under BOTH names here for the same reason.
+    //
+    // NAMES THE PERSONA, NEVER ITS OWNER. A persona is pseudonymous: the
+    // live payload deliberately carries no actor id, `persona_update` is
+    // absent from `ACTOR_PAYLOAD_KEY`, and the push handler skips the actor
+    // lookup. A demo row that showed a member name here would teach the
+    // wrong shape to anyone reading this file for the payload.
+    id: 17,
+    type: "community",
+    unread: true,
+    icon: {
+      Glyph: FiFeather,
+      background: "rgba(var(--plum-rgb), .07)",
+      tone: "rose",
+    },
+    text: t("notifications:type.persona_update.text", {
+      subprofileName: "Nightform",
+      newItemCount: 3,
+      count: 3,
+    }),
+    meta: t("notifications:type.persona_update.meta"),
+    time: fmt.relativeTime(-40, "minute"),
+    createdAtIso: agoIso(40, "minute"),
+    actions: [
+      {
+        label: t("notifications:actions.seeTheWork"),
+        variant: "ghost",
+        href: "/p/nightform",
+      },
+    ],
+  };
 }
 
 function buildStudioReleaseNotification(
@@ -325,7 +355,11 @@ function buildStudioReleaseNotification(
     id: 19,
     type: "community",
     unread: true,
-    icon: { Glyph: FiMusic, background: "rgba(var(--plum-rgb), .07)" },
+    icon: {
+      Glyph: FiMusic,
+      background: "rgba(var(--plum-rgb), .07)",
+      tone: "rose",
+    },
     text: t("notifications:type.studio_release_published.text", {
       subprofileName: "Mariana Sol",
       releaseTitle: "Cidade dos santos",
@@ -355,7 +389,11 @@ function buildStudioEpisodeNotification(
     id: 25,
     type: "community",
     unread: true,
-    icon: { Glyph: FiMic, background: "rgba(var(--plum-rgb), .07)" },
+    icon: {
+      Glyph: FiMic,
+      background: "rgba(var(--plum-rgb), .07)",
+      tone: "rose",
+    },
     text: t("notifications:type.studio_episode_published.text", {
       subprofileName: "Late Bloomers",
       trackTitle: "Chosen family dinners",
@@ -384,7 +422,11 @@ function buildPersonaPostNotification(
     id: 24,
     type: "community",
     unread: true,
-    icon: { Glyph: FiMessageSquare, background: "rgba(var(--plum-rgb), .07)" },
+    icon: {
+      Glyph: FiMessageSquare,
+      background: "rgba(var(--plum-rgb), .07)",
+      tone: "rose",
+    },
     text: t("notifications:type.persona_post.text", {
       subprofileName: "NIGHTFORM",
       excerpt: "new single in nine days, Night bus, the long version",
@@ -426,7 +468,11 @@ function buildStudioLandingNotifications(
       id: 36,
       type: "community",
       unread: true,
-      icon: { Glyph: FiRadio, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiRadio,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
       text: t("notifications:type.studio_landing_preview_requested.text", {
         personaName: DEMO_ARTIST_MARIANA.name,
         trackTitle: "Planície",
@@ -447,7 +493,12 @@ function buildStudioLandingNotifications(
       id: 37,
       type: "platform",
       unread: false,
-      icon: { Glyph: FiMusic, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiMusic,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
+      isCelebration: true,
       text: t("notifications:type.studio_access_granted.text"),
       meta: t("notifications:type.studio_access_granted.meta"),
       time: fmt.relativeTime(-5, "day"),
@@ -475,7 +526,11 @@ function buildStudioPurchaseNotifications(
       id: 34,
       type: "community",
       unread: true,
-      icon: { Glyph: FiShoppingBag, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiShoppingBag,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
       text: t("notifications:type.studio_purchase_claimed.text", {
         artistName: "Mariana Sol",
         itemTitle: "Cidade dos santos",
@@ -496,7 +551,12 @@ function buildStudioPurchaseNotifications(
       id: 35,
       type: "community",
       unread: false,
-      icon: { Glyph: FiShoppingBag, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiShoppingBag,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
+      isCelebration: true,
       text: t("notifications:type.studio_purchase_confirmed.text", {
         artistName: "Coro de Outubro",
         itemTitle: "Salmos de rua",
@@ -526,7 +586,11 @@ function buildStudioCreditNotifications(
       id: 22,
       type: "community",
       unread: true,
-      icon: { Glyph: FiAward, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiAward,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
       text: t("notifications:type.studio_credit_requested.text", {
         requestingPersonaName: "LeChatDashinko",
         creditedPersonaName: "Mariana Sol",
@@ -549,7 +613,12 @@ function buildStudioCreditNotifications(
       id: 23,
       type: "community",
       unread: false,
-      icon: { Glyph: FiAward, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiAward,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
+      isCelebration: true,
       text: t("notifications:type.studio_credit_accepted.text", {
         creditedPersonaName: "NIGHTFORM",
         trackTitle: "Carta para a santa",
@@ -573,6 +642,8 @@ function studioPlaylistEditorRow(
     id: number;
     kind: string;
     isUnread: boolean;
+    /** The row is good news for the reader, so its lead celebrates. */
+    isCelebration?: boolean;
     memberSlug: string;
     initials: string;
     playlistId: string;
@@ -584,6 +655,7 @@ function studioPlaylistEditorRow(
     id: row.id,
     type: "community",
     unread: row.isUnread,
+    isCelebration: row.isCelebration,
     avatar: { initials: row.initials, tint: "plum" },
     actorSlug: row.memberSlug,
     actor: {
@@ -621,6 +693,7 @@ function buildUnreadStudioPlaylistEditorNotifications(
       id: 29,
       kind: "studio_playlist_editor_added",
       isUnread: true,
+      isCelebration: true,
       memberSlug: "rita",
       initials: "RV",
       playlistId: "demo-playlist-tour-diary",
@@ -640,6 +713,7 @@ function buildReadStudioPlaylistEditorNotifications(
       id: 27,
       kind: "studio_playlist_editor_invite_accepted",
       isUnread: false,
+      isCelebration: true,
       memberSlug: "jonas",
       initials: "JF",
       playlistId: "demo-playlist-for-the-group-chat",
@@ -672,7 +746,11 @@ function buildStudioOwnerNotifications(
       id: 30,
       type: "platform",
       unread: true,
-      icon: { Glyph: FiShield, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiShield,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "plum",
+      },
       text: t("notifications:type.studio_copyright_claim_accepted.text", {
         trackTitle: "Vela acesa",
       }),
@@ -685,7 +763,11 @@ function buildStudioOwnerNotifications(
       id: 31,
       type: "platform",
       unread: false,
-      icon: { Glyph: FiShield, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiShield,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "plum",
+      },
       text: t("notifications:type.studio_track_marked.explicit.text", {
         trackTitle: "A Beja",
       }),
@@ -701,6 +783,7 @@ function buildStudioOwnerNotifications(
       icon: {
         Glyph: FiMessageSquare,
         background: "rgba(var(--plum-rgb), .07)",
+        tone: "plum",
       },
       text: t("notifications:type.studio_release_dispute_decided.text", {
         releaseTitle: "Bairro antigo",
@@ -714,7 +797,11 @@ function buildStudioOwnerNotifications(
       id: 20,
       type: "platform",
       unread: false,
-      icon: { Glyph: FiFlag, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiFlag,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "plum",
+      },
       text: t("notifications:type.studio_release_taken_down.text", {
         releaseTitle: "Bairro antigo",
       }),
@@ -737,7 +824,11 @@ function buildReadNotifications(
       id: 8,
       type: "platform",
       unread: false,
-      icon: { Glyph: FiStar, background: "rgba(var(--accent-rgb), .09)" },
+      icon: {
+        Glyph: FiRepeat,
+        background: "rgba(var(--accent-rgb), .09)",
+        tone: "jade",
+      },
       text: (
         <Translation
           i18nKey="notifications:list.8.text"
@@ -760,7 +851,11 @@ function buildReadNotifications(
       id: 9,
       type: "events",
       unread: false,
-      icon: { Glyph: FiTag, background: "rgba(var(--accent-rgb), .1)" },
+      icon: {
+        Glyph: FiCalendar,
+        background: "rgba(var(--accent-rgb), .1)",
+        tone: "coral",
+      },
       text: (
         <Translation
           i18nKey="notifications:list.9.text"
@@ -786,7 +881,11 @@ function buildReadNotifications(
       id: 11,
       type: "community",
       unread: false,
-      icon: { Glyph: FiClipboard, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiClipboard,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "violet",
+      },
       text: t("notifications:list.11.text", {
         count: 12,
         postTitle: "Housing law update: what I found out",
@@ -806,7 +905,11 @@ function buildReadNotifications(
       id: 12,
       type: "platform",
       unread: false,
-      icon: { Glyph: FiHome, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiFileText,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "plum",
+      },
       text: (
         <Translation
           i18nKey="notifications:list.12.text"
@@ -855,8 +958,8 @@ export function buildNotifications(
   ].map((row) => ({ ...row, isHiddenFromBell: false }));
 }
 
-/** Ids of demo rows that start unread — used for the bell badge count without
- * needing `t`/`fmt` (the count only depends on the `unread` flag, not copy). */
+/** Ids of demo rows that start unread, used for the bell badge count without
+ * needing `t`/`fmt` (the count only depends on the `unread` flag). */
 export const DEMO_UNREAD_IDS = [
   2,
   3,

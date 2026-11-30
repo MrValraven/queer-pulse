@@ -1,7 +1,6 @@
 import { useId } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Tabs, tabPanelProps } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { LivingCommunity } from "./community.model";
 import type { CommunityRole } from "./membership.types";
 import type { PulsePaging } from "./api/useCommunityPosts";
@@ -29,6 +28,8 @@ import {
   useCommunityBanRatifications,
 } from "./api/useCommunityBanRatifications";
 import { MOD_NAV, isModSection, type ModSection } from "./modToolsNav.data";
+import { isBookClub } from "./communityKind";
+import { useCommunityCopy } from "./useCommunityCopy";
 import styles from "./ModToolsShell.module.css";
 
 type RosterPaging = Pick<
@@ -69,7 +70,7 @@ export function ModToolsTab({
    *  management list so a mod can reach members past the first page. */
   rosterPaging: RosterPaging;
 }) {
-  const { t } = useTranslation();
+  const { t, kind } = useCommunityCopy();
   const railId = useId();
   const actions = useModToolsActions(living);
   // Read here rather than inside the pane so the rail can badge an unanswered
@@ -90,8 +91,10 @@ export function ModToolsTab({
   // Every top-level community gets the Spaces pane: with spaces on it lists
   // and opens them, with spaces off it lets the owner ask for them. Spaces
   // nest one level only, so a space never gets the pane.
+  // A book club never hosts spaces (the backend refuses with
+  // `book_club_no_spaces`), so its rail leaves the pane out.
   const isSpace = living.parent !== null;
-  const canHostSpaces = !isSpace;
+  const canHostSpaces = !isSpace && !isBookClub(kind);
   // Membership cards, platform support offers and community badges are out of
   // v1 for a space (the backend refuses all three there), so a space's rail
   // leaves them out.

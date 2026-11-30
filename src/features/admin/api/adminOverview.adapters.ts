@@ -157,6 +157,7 @@ export function overviewToMetrics(
 ): StatCard[] {
   const medianResponseHours = dto.stats.medianResponseHours;
   const communityHealthAverageScore = dto.stats.communityHealth.averageScore;
+  const bookClubCount = dto.stats.communityHealth.bookClubCount;
   // The tile's UNIT is live too, alongside its number. A median of four
   // minutes is 0.067 hours, which the fixture's fixed one-decimal hours
   // rendering showed as "0.0h": a real, fast reading displayed as no time
@@ -194,7 +195,19 @@ export function overviewToMetrics(
       value: communityHealthAverageScore ?? 0,
       notMeasured: communityHealthAverageScore === null,
       trend: communityHealthTrend(communityHealthAverageScore),
-      footValues: { count: dto.stats.communityHealth.needingSupportCount },
+      ...(typeof bookClubCount === "number"
+        ? {
+            footKey: "admin:dashboard.metrics.footNeedsHandWithBookClubs",
+            footValues: {
+              count: dto.stats.communityHealth.needingSupportCount,
+              bookClubs: bookClubCount,
+            },
+          }
+        : {
+            footValues: {
+              count: dto.stats.communityHealth.needingSupportCount,
+            },
+          }),
     },
   ];
 }

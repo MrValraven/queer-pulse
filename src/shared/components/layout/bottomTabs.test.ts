@@ -60,4 +60,10 @@ describe("activeTabKey", () => {
   it("matches the public set's places tab", () => {
     expect(activeTabKey("/local/safe-spaces", PUBLIC_TABS)).toBe("places");
   });
+
+  it("lights the communities tab on the book club directory", () => {
+    expect(activeTabKey("/book-clubs", MEMBER_TABS)).toBe("communities");
+    expect(activeTabKey("/book-clubs/new", MEMBER_TABS)).toBe("communities");
+    expect(activeTabKey("/book-club/x", MEMBER_TABS)).toBeNull();
+  });
 });

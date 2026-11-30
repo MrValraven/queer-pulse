@@ -5,6 +5,7 @@ import {
   Select,
 } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { communityOptionLabel } from "../../communities/communityKind";
 import { AudienceScopeField } from "../AudienceScopeField";
 import { useEventHostScope } from "../eventHostScope";
 import { Field, FieldRow, SwitchRow } from "../CreateGatheringFields";
@@ -128,7 +129,11 @@ export function WhoChapter({ form }: { form: GatheringForm }) {
                 },
                 ...myCommunityOptions.map((community) => ({
                   value: community.slug,
-                  label: community.name,
+                  label: communityOptionLabel(
+                    community.name,
+                    community.kind,
+                    t,
+                  ),
                 })),
               ]}
               value={form.communitySlug}

@@ -16,7 +16,7 @@ function parseTagsParam(raw: string | null): string[] {
 /**
  * The Discover page's tags filter, synced with the URL's `?tags=` param (a
  * comma-separated list of curated tag ids) so a tag pill is a shareable,
- * bookmarkable link, e.g. `/communities?tags=book-club`. Seeds the filter
+ * bookmarkable link, e.g. `/communities?tags=game-night`. Seeds the filter
  * from the param once on mount, then keeps the URL in sync (via `replace`,
  * so toggling tags doesn't spam browser history) as it changes.
  *

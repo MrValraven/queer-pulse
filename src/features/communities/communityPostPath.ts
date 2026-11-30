@@ -1,4 +1,5 @@
-import { communityPath } from "../../app/routeMap";
+import { communityPath, communityPostHref } from "../../app/routeMap";
+import type { CommunityKind } from "./api/communities.api";
 
 /**
  * A single community post's permalink (`/community/:slug/post/:postId`).
@@ -18,6 +19,11 @@ export const communityPostPath = (slug: string, postId: string) =>
 
 /** The same permalink as an absolute URL, for the clipboard and the share
  *  sheet. `window.location.origin` keeps it correct on every deployment
- *  (localhost, preview, production) without a build-time base URL. */
-export const communityPostUrl = (slug: string, postId: string) =>
-  `${window.location.origin}${communityPostPath(slug, postId)}`;
+ *  (localhost, preview, production) without a build-time base URL. A book
+ *  club's post gets the `/book-club/` prefix; a missing kind keeps the
+ *  community prefix. */
+export const communityPostUrl = (
+  slug: string,
+  postId: string,
+  kind?: CommunityKind | null,
+) => `${window.location.origin}${communityPostHref({ kind, slug, postId })}`;

@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { FiArrowRight, FiRepeat } from "react-icons/fi";
 import { Link } from "react-router-dom";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import { PageShell } from "../../shared/components/layout";
 import {
-  Button,
   EmptyState,
   FadeIn,
   LoadMoreFooter,
-  Outro,
   Reveal,
   SkeletonAvatar,
   SkeletonLine,
@@ -22,6 +19,7 @@ import { PRINCIPLES, type Mode } from "./barter.data";
 import type { BarterView } from "./api/barter.adapters";
 import { useBarterListings } from "./api/useBarter";
 import { BarterCard } from "./BarterCard";
+import { BarterOutro } from "./BarterOutro";
 import { BarterControls } from "./BarterControls";
 import { BarterPostStrip } from "./BarterPostStrip";
 import styles from "./BarterPage.module.css";
@@ -211,19 +209,7 @@ export function BarterPage() {
         </div>
       </div>
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="economy:barter.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("economy:barter.outro.sub")}
-      >
-        <Button to={requestInvitePath("barter")} size="lg">
-          {t("economy:barter.outro.cta")}
-        </Button>
-      </Outro>
+      <BarterOutro />
     </PageShell>
   );
 }

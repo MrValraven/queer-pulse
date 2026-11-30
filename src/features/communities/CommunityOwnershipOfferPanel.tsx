@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, Collapse, LoadErrorState } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useFormat } from "../../shared/i18n/format";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { memberRefDisplayName } from "../../shared/api/refs";
 import type { RosterMember } from "./community.model";
 import {
@@ -38,7 +38,7 @@ export function CommunityOwnershipOfferPanel({
   isRosterError?: boolean;
   onRosterRetry?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const [isPickerOpen, setIsPickerOpen] = useState(false);

@@ -68,6 +68,7 @@ export function useCommunityGateCard(
       ...EMPTY,
       card: {
         slug,
+        kind: community.kind ?? "community",
         name: community.name,
         tagline: community.description,
         // Demo `purpose` is EMPTY whenever the registry's prose is JSX, and

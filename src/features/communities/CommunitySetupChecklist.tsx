@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { FiX } from "react-icons/fi";
 import { Button, Collapse } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDismissSetupChecklist } from "./api/useDismissSetupChecklist";
 import { communityErrorText } from "./communityErrors";
 import type { SetupChecklistView } from "./communitySetupChecklist.model";
@@ -45,7 +45,7 @@ export function CommunitySetupChecklist({
   onOpenEditAt,
   focusAfterDismissRef,
 }: CommunitySetupChecklistProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const dismissal = useDismissSetupChecklist();
   const [lastView, setLastView] = useState<SetupChecklistView | null>(view);
@@ -119,7 +119,7 @@ function CommunitySetupChecklistCard({
   isDismissing: boolean;
   dismissButtonRef: RefObject<HTMLButtonElement | null>;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const headingId = useId();
 
   return (

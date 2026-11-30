@@ -45,7 +45,7 @@ export const NOT_FOUND_LINKS: NotFoundLink[] = [
     tone: "cream",
     labelKey: "system:notFound.links.readingGroups.label",
     subKey: "system:notFound.links.readingGroups.sub",
-    to: routes.readingGroups,
+    to: routes.bookClubs,
   },
   {
     id: "forum",

@@ -24,12 +24,21 @@ interface FilterPageHeaderProps {
   /** Underline tabs sitting on the header's bottom hairline, which then
    *  acts as their track. The tab panels render below the header. */
   tabs?: ReactNode;
+  /** A panel beside the text (the `/communities` spotlight card). Passing
+   *  it, even as `null`, turns the header into a two-column grid on a wide
+   *  header with the text on the left and this panel on the right, stacked
+   *  under the text on a narrow one. `null` folds the panel away and gives
+   *  the text the full width again, animated both ways, so a caller passes
+   *  `null` while it has nothing to show. Left out entirely, the header
+   *  renders as the single text column every other page uses. */
+  aside?: ReactNode;
 }
 
 /** The filter page's header: eyebrow, h1, lead, then the optional note,
- *  actions row and tabs, fading in as one block. A page renders it first
- *  inside `FilterPageFrame`, and swaps in `FilterPageHeaderSkeleton` while
- *  the whole header waits on data. */
+ *  actions row and tabs, fading in as one block, with an optional `aside`
+ *  panel beside the text. A page renders it first inside `FilterPageFrame`,
+ *  and swaps in `FilterPageHeaderSkeleton` while the whole header waits on
+ *  data. */
 export function FilterPageHeader({
   eyebrow,
   title,
@@ -39,8 +48,11 @@ export function FilterPageHeader({
   isNoteLive = false,
   actions,
   tabs,
+  aside,
 }: FilterPageHeaderProps) {
   const hasTabs = tabs !== undefined && tabs !== null;
+  const isSplit = aside !== undefined;
+  const hasAside = isSplit && aside !== null && aside !== false;
   // A note can arrive after load (a count that waits on data), so it folds in
   // and out through Collapse. The last non-empty note stays rendered while
   // the fold closes, so the line does not empty out mid-animation.
@@ -51,13 +63,14 @@ export function FilterPageHeader({
   ) {
     setShownNote({ note, isNoteLive });
   }
-  return (
-    <FadeIn
-      as="header"
-      className={[styles.head, hasTabs && styles.headWithTabs]
-        .filter(Boolean)
-        .join(" ")}
-    >
+  // The aside follows the note's rule: the last panel stays rendered while
+  // its fold closes.
+  const [shownAside, setShownAside] = useState(aside);
+  if (hasAside && shownAside !== aside) {
+    setShownAside(aside);
+  }
+  const headerText = (
+    <>
       <div className={styles.eyebrow}>{eyebrow}</div>
       <h1 className={styles.h1}>{title}</h1>
       {isLeadLoading ? (
@@ -76,7 +89,37 @@ export function FilterPageHeader({
         </div>
       </Collapse>
       {actions && <div className={styles.headActions}>{actions}</div>}
-      {hasTabs && <div className={styles.headTabs}>{tabs}</div>}
+    </>
+  );
+  const tabsRow = hasTabs && <div className={styles.headTabs}>{tabs}</div>;
+  const headClassName = [styles.head, hasTabs && styles.headWithTabs];
+
+  if (!isSplit) {
+    return (
+      <FadeIn as="header" className={headClassName.filter(Boolean).join(" ")}>
+        {headerText}
+        {tabsRow}
+      </FadeIn>
+    );
+  }
+  return (
+    <FadeIn
+      as="header"
+      className={[...headClassName, styles.headSplit].filter(Boolean).join(" ")}
+    >
+      <div
+        className={[styles.headSplitGrid, hasAside && styles.headSplitGridOpen]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <div className={styles.headText}>{headerText}</div>
+        <div className={styles.headAside}>
+          <Collapse isOpen={hasAside}>
+            <div className={styles.headAsideInner}>{shownAside}</div>
+          </Collapse>
+        </div>
+      </div>
+      {tabsRow}
     </FadeIn>
   );
 }

@@ -33,7 +33,12 @@ export function buildQuizBadgeNotifications(
       id: DEMO_QUIZ_BADGE_NOTIFICATION_ID,
       type: "platform",
       unread: true,
-      icon: { Glyph: FiAward, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiAward,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "amber",
+      },
+      isCelebration: true,
       text,
       meta: t("notifications:type.badge_earned.meta"),
       time: fmt.relativeTime(-40, "minute"),

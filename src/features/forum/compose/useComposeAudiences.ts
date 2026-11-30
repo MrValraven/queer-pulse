@@ -41,6 +41,7 @@ export function useComposeAudiences(): ComposeAudience[] {
         return {
           slug: community.slug,
           name: community.name,
+          kind: community.kind,
           isPrivate:
             entry?.accessTier === "private" || entry?.privateBadge === true,
           ...(count === undefined ? {} : { memberCount: count }),

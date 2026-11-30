@@ -1,19 +1,20 @@
 import { Button, Select } from "../../shared/components/ui";
 import { FormField } from "../../shared/components/ui/FormField";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { CommunityType } from "../homepage/data/types";
 import type { AccessTier } from "./membership.types";
 import type { CommunityDraft } from "./startCommunity/startCommunity.data";
 import {
   ACCESS_OPTIONS,
   CATEGORY_OPTIONS,
-  FEATURE_OPTIONS,
   MAX_WELCOME_MESSAGE_LENGTH,
 } from "./startCommunity/startCommunity.data";
-import { MAX_COMMUNITY_TAGS, READING_GROUP_TAG } from "./communityTags.data";
+import { MAX_COMMUNITY_TAGS } from "./communityTags.data";
+import { isBookClub } from "./communityKind";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { CommunityTagPicker } from "./CommunityTagPicker";
 import { EditCommunityNowReadingField } from "./EditCommunityNowReadingField";
 import { EditCommunityRules } from "./EditCommunityRules";
+import { EditCommunityFeatureFields } from "./EditCommunityFeatureFields";
 import { EditCommunityImageFields } from "./EditCommunityImageFields";
 import { editCommunityFieldId } from "./editCommunityFocusField";
 import styles from "./EditCommunityModal.module.css";
@@ -25,6 +26,8 @@ interface EditCommunityFieldsProps {
   addRule: (text: string) => void;
   toggleRule: (rule: string) => void;
   error: string | null;
+  /** The cause line shown under the Now reading field of a book club. */
+  nowReadingError?: string | null;
   onSuggestTag: () => void;
   /** False for a community mod: the backend now 403s a non-owner changing
    *  `accessTier`/`rosterVisible`, so those controls render read-only and a
@@ -49,13 +52,15 @@ export function EditCommunityFields({
   addRule,
   toggleRule,
   error,
+  nowReadingError,
   onSuggestTag,
   canChangeAccess,
   onCoverPreviewChange,
   onAvatarPreviewChange,
   onUploaded,
 }: EditCommunityFieldsProps) {
-  const { t } = useTranslation();
+  const { t, kind } = useCommunityCopy();
+  const isBookClubKind = isBookClub(kind);
   return (
     <>
       <FormField label={t("communities:edit.field.name")} required>
@@ -77,7 +82,9 @@ export function EditCommunityFields({
       <EditCommunityNowReadingField
         value={draft.nowReading}
         onChange={(nowReading) => set({ nowReading })}
-        isVisible={draft.tags.includes(READING_GROUP_TAG)}
+        isVisible={isBookClubKind}
+        isRequired={isBookClubKind}
+        error={nowReadingError}
       />
 
       <EditCommunityImageFields
@@ -168,6 +175,7 @@ export function EditCommunityFields({
         <label className={styles.check}>
           <input
             type="checkbox"
+            name="rosterVisible"
             checked={draft.rosterVisible}
             disabled={!canChangeAccess}
             onChange={(event) => set({ rosterVisible: event.target.checked })}
@@ -184,24 +192,10 @@ export function EditCommunityFields({
         </label>
       </div>
 
-      <fieldset className={[styles.block, styles.fieldset].join(" ")}>
-        <legend className={styles.legend}>
-          {t("communities:edit.field.features")}
-        </legend>
-        <div className={styles.featureList}>
-          {FEATURE_OPTIONS.map((option) => (
-            <label key={option.id} className={styles.featureRow}>
-              <input
-                type="checkbox"
-                checked={draft.features.includes(option.id)}
-                disabled={option.locked}
-                onChange={() => toggleFeature(option.id, option.locked)}
-              />
-              <span className={styles.featureText}>{t(option.labelKey)}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <EditCommunityFeatureFields
+        selectedFeatureIds={draft.features}
+        toggleFeature={toggleFeature}
+      />
 
       <div className={[styles.block, styles.blockSpaced].join(" ")}>
         <span className={styles.blockLabel}>

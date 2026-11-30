@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { FiHeart, FiArrowRight } from "react-icons/fi";
-import { Link } from "react-router-dom";
-import { Button, EmptyState, FadeIn } from "../../shared/components/ui";
+import { EmptyState, FadeIn } from "../../shared/components/ui";
 import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { Translation } from "../../shared/i18n/Translation";
 import { useFormat } from "../../shared/i18n/format";
 import { useSimulatedLoad } from "../../shared/hooks";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import { useMemberContact } from "../connect/useMemberContact";
 import {
   PRACTITIONERS,
@@ -21,6 +18,7 @@ import {
   type Practitioner,
 } from "./solidarity.data";
 import { SolidaritySkeleton } from "./SolidaritySkeleton";
+import { SolidarityRegisterStrip } from "./SolidarityRegisterStrip";
 import styles from "./SolidarityPage.module.css";
 
 /**
@@ -232,28 +230,7 @@ export function SolidarityDirectory() {
             )}
           </div>
 
-          <div className={styles.regStrip}>
-            <div className={styles.rsText}>
-              <h3>
-                {t("economy:solidarityDirectory.register.titleLine1")}
-                <br />
-                <em>{t("economy:solidarityDirectory.register.titleEm")}</em>
-              </h3>
-              <p>{t("economy:solidarityDirectory.register.body")}</p>
-            </div>
-            <div className={styles.rsCta}>
-              <Button
-                to={requestInvitePath("solidarity_directory")}
-                variant="primary"
-                size="lg"
-              >
-                {t("economy:solidarityDirectory.register.cta")}
-              </Button>
-              <Link to={routes.contact} className={styles.rsCtaLink}>
-                {t("economy:solidarityDirectory.register.questionsLink")}
-              </Link>
-            </div>
-          </div>
+          <SolidarityRegisterStrip />
         </div>
       </div>
     </>

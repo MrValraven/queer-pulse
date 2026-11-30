@@ -8,7 +8,7 @@ import {
   type MemberSelectPerson,
 } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import {
   isDebounceSettling,
@@ -53,7 +53,7 @@ export function ModToolsInvitePicker({
     sentPeople: ReadonlyMap<string, MemberSelectPerson>,
   ) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");

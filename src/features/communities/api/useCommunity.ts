@@ -26,6 +26,7 @@ import { useAllCommunities, useCreatedDetail } from "../useAllCommunities";
 import type { CommunityDetail } from "../communityDetails";
 import { getCommunityDetail } from "../communityDetail.lookup";
 import { getLiving } from "../livingCommunities.data";
+import { withKindCopy } from "../communityKindCopy";
 import { localizeDemoCommunity } from "../memberCountLabel";
 import { DEMO_SPACE_DETAILS, findDemoSpace } from "../spaces.data";
 import type { Community } from "../../homepage/data/types";
@@ -281,8 +282,14 @@ export function useCommunity(slug: string | undefined): CommunityResult {
       try {
         const dto = await getCommunity(slug!);
         return {
-          community: detailDtoToCommunity(dto, t),
-          detail: detailDtoToDetail(dto, t),
+          community: detailDtoToCommunity(
+            dto,
+            withKindCopy(t, dto.kind ?? "community"),
+          ),
+          detail: detailDtoToDetail(
+            dto,
+            withKindCopy(t, dto.kind ?? "community"),
+          ),
           living: detailDtoToLiving(dto),
           myRole: dto.myRole,
           // An older backend sends no `isRosterMember`; `myRole` is the best

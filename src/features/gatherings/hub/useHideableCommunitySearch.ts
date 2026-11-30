@@ -2,6 +2,7 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../../app/providers/useCommunityMembership";
 import { useDebouncedValue } from "../../../shared/hooks/useDebouncedValue";
 import { foldForSearch } from "../../../shared/lib/foldForSearch";
+import type { CommunityKind } from "../../communities/api/communities.api";
 import { useCommunities } from "../../communities/api/useCommunities";
 import { DEMO_EVENT_COMMUNITIES } from "../hiddenEventCommunities.data";
 
@@ -13,6 +14,8 @@ const RESULT_LIMIT = 6;
 export interface HideableCommunity {
   slug: string;
   name: string;
+  /** Book clubs can be hidden too, so the row can label them. */
+  kind: CommunityKind;
   avatarImageUrl: string | null;
 }
 
@@ -48,8 +51,8 @@ export function useHideableCommunitySearch(
   );
   const directory = useCommunities(
     debouncedSearchTerm
-      ? { q: debouncedSearchTerm, sort: "name" }
-      : { sort: "name" },
+      ? { q: debouncedSearchTerm, sort: "name", kind: "any" }
+      : { sort: "name", kind: "any" },
     {
       enabled: !demoMode && trimmedSearchTerm !== "",
       shouldKeepPreviousResults: true,
@@ -74,6 +77,7 @@ export function useHideableCommunitySearch(
             .map(({ slug, name, avatarImageUrl }) => ({
               slug,
               name,
+              kind: "community" as const,
               avatarImageUrl,
             }));
     return { matches, isAwaiting: false, isError: false, refetch: noop };
@@ -96,6 +100,7 @@ export function useHideableCommunitySearch(
     matches.push({
       slug,
       name: community.name,
+      kind: community.kind ?? "community",
       avatarImageUrl: community.avatarImageUrl ?? null,
     });
   }

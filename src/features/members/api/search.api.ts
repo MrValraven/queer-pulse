@@ -1,4 +1,5 @@
 import { apiGet, type ResponseValidator } from "../../../shared/api/client";
+import type { CommunityKind } from "../../communities/api/communities.api";
 
 export type LiveResultType =
   | "member"
@@ -42,6 +43,9 @@ export interface SearchResultDTO {
   /** The topic's post count (topic rows only), so the subline can be phrased
    *  in the member's language. Older responses carry only the English `sub`. */
   postCount?: number;
+  /** A community row's kind (community rows only). An older backend omits it,
+   *  and a missing kind reads as a community. */
+  kind?: CommunityKind;
 }
 
 export interface SearchResponseDTO {

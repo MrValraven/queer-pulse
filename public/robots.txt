@@ -41,6 +41,8 @@ Disallow: /member-directory-filter
 Disallow: /subprofiles
 Disallow: /dating
 Disallow: /reading-groups
+Disallow: /book-clubs
+Disallow: /book-club
 Disallow: /family
 Disallow: /messages
 Disallow: /notifications
@@ -187,6 +189,8 @@ Disallow: /member-directory-filter
 Disallow: /subprofiles
 Disallow: /dating
 Disallow: /reading-groups
+Disallow: /book-clubs
+Disallow: /book-club
 Disallow: /family
 Disallow: /messages
 Disallow: /notifications

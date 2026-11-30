@@ -830,6 +830,9 @@ export interface StudioPlaylistCardDTO {
   isOwner: boolean;
   /** Owner only; null for everyone else. */
   visibility: StudioPlaylistVisibility | null;
+  /** True when the playlist is public and its persona credit still stands.
+   *  Reaches every viewer. Optional so an older backend reads as false. */
+  isPublic?: boolean;
   /** Collaborative playlists: the viewer's role, null for everyone else.
    *  Optional so an older backend reads as before (the owner flag alone). */
   role?: StudioPlaylistRole | null;

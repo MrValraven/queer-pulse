@@ -13,6 +13,7 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import { routes } from "../../app/routeMap";
@@ -212,7 +213,7 @@ export function ForumTab({
   loading?: boolean;
   paging: PulsePaging;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
   const { user } = useAuth();

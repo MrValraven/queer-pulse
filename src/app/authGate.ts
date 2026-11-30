@@ -65,6 +65,12 @@ const GATED_PATTERNS: string[] = [
   "/subprofiles",
   "/dating",
   "/reading-groups",
+  // Book clubs are their own type: the directory, the start form and a club's
+  // own pages (`/book-club/:slug`, `/book-club/:slug/post/:postId`). The old
+  // `/reading-groups` link stays gated above and redirects to the directory.
+  "/book-clubs",
+  "/book-clubs/*",
+  "/book-club/*",
   "/family",
   "/messages",
   // `/messages/join/:token` (PRD-358, the group invite-link landing page) is a

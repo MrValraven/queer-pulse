@@ -51,6 +51,9 @@ function useMyCommunitiesQuery(enabled: boolean) {
             // Spaces ride in this list too; `/communities` reads this to keep
             // them out of its top-level counts.
             parentSlug: r.parentSlug ?? null,
+            // Book clubs ride in this list too; an older backend omits the
+            // kind and the row reads as a community.
+            kind: r.kind ?? "community",
           },
         ]),
       );

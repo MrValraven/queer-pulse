@@ -6,6 +6,7 @@ import {
 } from "./api/useMyCommunities";
 import { getLiving } from "./livingCommunities.data";
 import type { Membership } from "./membership.types";
+import { isBookClubMembership } from "./membershipKind";
 
 /**
  * Whether one membership is a space (a subcommunity). Live mode reads the
@@ -23,15 +24,18 @@ export function isSpaceMembership(
 }
 
 /**
- * The viewer's top-level communities, keyed by slug, with their spaces left
- * out. `/communities` counts these: its Joined list (`filter=mine`) lists
+ * The viewer's top-level communities, keyed by slug, with their spaces and
+ * their book clubs left out. `/communities` counts these: its Joined list (`filter=mine`) lists
  * top-level communities only, so the band's "Your N communities", its quick
  * links and the Membership control's presence all read the same set the
  * Joined grid shows. `allMemberships` keeps the spaces for the readers that
- * want every roster the viewer sits on (the moderator check).
+ * want every roster the viewer sits on (the moderator check), and
+ * `bookClubMemberships` holds the book clubs, which have their own home at
+ * `/book-clubs`.
  */
 export function useTopLevelMemberships(): {
   memberships: Record<string, Membership>;
+  bookClubMemberships: Record<string, Membership>;
   allMemberships: Record<string, Membership>;
   isResolving: boolean;
 } {
@@ -43,10 +47,20 @@ export function useTopLevelMemberships(): {
       Object.fromEntries(
         Object.entries(allMemberships).filter(
           ([slug, membership]) =>
-            !isSpaceMembership(slug, membership, isDemoMode),
+            !isSpaceMembership(slug, membership, isDemoMode) &&
+            !isBookClubMembership(slug, membership, isDemoMode),
         ),
       ),
     [allMemberships, isDemoMode],
   );
-  return { memberships, allMemberships, isResolving };
+  const bookClubMemberships = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(allMemberships).filter(([slug, membership]) =>
+          isBookClubMembership(slug, membership, isDemoMode),
+        ),
+      ),
+    [allMemberships, isDemoMode],
+  );
+  return { memberships, bookClubMemberships, allMemberships, isResolving };
 }

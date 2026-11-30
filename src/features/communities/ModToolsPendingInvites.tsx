@@ -8,7 +8,7 @@ import {
   SkeletonLine,
 } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import { isInactiveMemberRef, memberRefToPerson } from "../../shared/api/refs";
 import { ModToolsPendingInviteRow } from "./ModToolsPendingInviteRow";
@@ -53,7 +53,7 @@ export function ModToolsPendingInvites({
    *  made at all rather than made and refused. */
   isStaff: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const { invites, isLoading, isError, refetch } = useCommunityPendingInvites(

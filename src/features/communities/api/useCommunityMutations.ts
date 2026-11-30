@@ -365,6 +365,8 @@ export function useCreateCommunity() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["communities"] });
       void queryClient.invalidateQueries({ queryKey: ["my-communities"] });
+      // A new book club shows on /book-clubs at once.
+      void queryClient.invalidateQueries({ queryKey: ["book-clubs"] });
     },
   });
 }
@@ -406,9 +408,9 @@ export function useUpdateCommunity(options?: {
       void queryClient.invalidateQueries({
         queryKey: ["community-preferences", slug],
       });
-      // The reading-group directory card shows the group's name and current
-      // book, and a tag edit can add or drop the group from that list.
-      void queryClient.invalidateQueries({ queryKey: ["reading-groups"] });
+      // The book club directory card shows the club's name and current book,
+      // and a format tag edit can move the club between the format chips.
+      void queryClient.invalidateQueries({ queryKey: ["book-clubs"] });
     },
   });
 }

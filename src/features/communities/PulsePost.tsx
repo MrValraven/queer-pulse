@@ -1,18 +1,11 @@
 import { useState } from "react";
-import { FiCornerUpLeft } from "react-icons/fi";
-import { Button } from "../../shared/components/ui";
-import { RollingNumber } from "../../shared/components/ui/RollingNumber";
-import { useFormat } from "../../shared/i18n/format";
-import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MarkdownLite } from "../../shared/markdown";
-import { ConfirmDeleteModal } from "../forum/ConfirmDeleteModal";
 import { splitStudioPostText } from "../studio/share/studioPostText";
 import { StudioPostCard } from "../studio/share/StudioPostCard";
 import type { Post, PostReply, Reaction, ReactionKey } from "./community.model";
 import type { Person } from "./communityDetails";
-import type { CommunityTakedownInput } from "./api/communities.api";
 import type { roleLookup } from "./communityPeople";
 import { ReactionBar } from "./CommunityBadges";
 import {
@@ -21,9 +14,13 @@ import {
 } from "./usePulsePostState";
 import { CommunityInlineTextEditor } from "./CommunityInlineTextEditor";
 import { CommunityHistoryModal } from "./CommunityHistoryModal";
-import { CommunityTakedownDialog } from "./CommunityTakedownDialog";
 import { PulsePostHeader, PulsePinnedFlag } from "./PulsePostHeader";
-import { PulsePostReplies, PulseReplyBar } from "./PulsePostReplies";
+import {
+  PulseDeleteDialog,
+  PulseReplyThread,
+  PulseReplyToggle,
+} from "./PulseReplyThread";
+import { usePulseReplyThread } from "./usePulseReplyState";
 import detail from "./CommunityDetailPage.module.css";
 import styles from "./PulseTab.module.css";
 
@@ -104,50 +101,6 @@ function PulsePostBody({
   );
 }
 
-/**
- * The confirmation in front of a Pulse post's delete: two different acts
- * behind one menu item (PRD-147).
- *
- * The AUTHOR clearing their own post gets the plain confirmation. Nothing is
- * logged and nobody is told, because the only person who could be told is the
- * one who did it. A MODERATOR taking somebody else's down gets the takedown
- * dialog, where the reason and the cited house rule the author will read are
- * collected, and every field there is optional: a takedown blocked on a form
- * is a takedown that does not happen when it needs to.
- */
-function PulsePostDeleteDialog({
-  slug,
-  isOwnPost,
-  isBusy,
-  onClose,
-  onConfirm,
-}: {
-  slug: string;
-  isOwnPost: boolean;
-  isBusy: boolean;
-  onClose: () => void;
-  onConfirm: (takedown?: CommunityTakedownInput) => void;
-}) {
-  if (isOwnPost) {
-    return (
-      <ConfirmDeleteModal
-        busy={isBusy}
-        onConfirm={() => onConfirm()}
-        onClose={onClose}
-      />
-    );
-  }
-  return (
-    <CommunityTakedownDialog
-      subject="post"
-      slug={slug}
-      isBusy={isBusy}
-      onClose={onClose}
-      onConfirm={onConfirm}
-    />
-  );
-}
-
 export function PulsePost({
   post,
   roleOf,
@@ -160,6 +113,7 @@ export function PulsePost({
   onTogglePin,
   onReportPost,
   onReportReply,
+  isThreadInitiallyOpen = false,
 }: {
   post: Post;
   roleOf: (author: Post["author"]) => ReturnType<ReturnType<typeof roleLookup>>;
@@ -192,9 +146,10 @@ export function PulsePost({
   onReportPost?: (post: Post) => void;
   /** Member-only report on a reply that isn't the viewer's own. */
   onReportReply?: (reply: PostReply) => void;
+  /** Start with the reply thread open. The feed keeps threads folded; a page
+   *  that exists to read one conversation can open it. */
+  isThreadInitiallyOpen?: boolean;
 }) {
-  const { t } = useTranslation();
-  const fmt = useFormat();
   const { demoMode } = useDemoMode();
   const editing = usePulsePostState(post);
   const permissions = usePulsePostPermissions({
@@ -204,6 +159,13 @@ export function PulsePost({
     canModerate,
     isDeleted: editing.isDeleted,
     demoMode,
+  });
+  const thread = usePulseReplyThread({
+    post,
+    viewer,
+    demoMode,
+    isThreadInitiallyOpen,
+    onReplyPost,
   });
   const [reactions, setReactions] = useState(post.reactions);
   const [syncedPostReactions, setSyncedPostReactions] = useState(
@@ -218,14 +180,6 @@ export function PulsePost({
     setSyncedPostReactions(post.reactions);
     setReactions(post.reactions);
   }
-  const [isReplyOpen, setIsReplyOpen] = useState(false);
-  const [replyDraft, setReplyDraft] = useState("");
-  const [added, setAdded] = useState<PostReply[]>([]);
-  const replies = [...post.replies, ...added];
-  // `replies` above is a bounded preview (+ locally-added optimistic replies).
-  // The TRUE total is `post.replyCount` (absent in demo, where the mock's
-  // `replies` array already IS the whole list).
-  const replyCount = (post.replyCount ?? post.replies.length) + added.length;
 
   const react = (key: ReactionKey) => {
     const before = reactions;
@@ -236,45 +190,6 @@ export function PulsePost({
     // rather than leaving a "reacted" state the server never recorded.
     onReactPost?.(post.id, key, willReact, () => setReactions(before));
   };
-
-  const sendReply = () => {
-    const text = replyDraft.trim();
-    if (!text) return;
-    const optimisticReply: PostReply = {
-      author: viewer ?? { initials: "?", name: "", tint: "plum" },
-      text,
-      createdAt: new Date().toISOString(),
-    };
-    setAdded((prev) => [...prev, optimisticReply]);
-    setReplyDraft("");
-    onReplyPost?.(
-      post.id,
-      text,
-      () => setAdded([]),
-      () => setAdded((prev) => prev.filter((item) => item !== optimisticReply)),
-    );
-  };
-
-  // One span, so the flex gap of the button or pill never splits the sentence
-  // around the rolling count.
-  const replyLabel = replyCount ? (
-    <span>
-      <Translation
-        i18nKey="communities:detail.pulse.replyLabel"
-        values={{ count: replyCount }}
-        slots={{
-          count: (
-            <RollingNumber
-              value={fmt.number(replyCount)}
-              numericValue={replyCount}
-            />
-          ),
-        }}
-      />
-    </span>
-  ) : (
-    t("communities:detail.pulse.replyAction")
-  );
 
   return (
     <article
@@ -310,43 +225,27 @@ export function PulsePost({
           onReact={react}
           readOnly={!isMember}
         />
-        {isMember ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            className={styles.replyBtn}
-            aria-expanded={isReplyOpen}
-            onClick={() => setIsReplyOpen((open) => !open)}
-          >
-            <FiCornerUpLeft aria-hidden /> {replyLabel}
-          </Button>
-        ) : (
-          replyCount > 0 && (
-            <span className={styles.replyCount}>
-              <FiCornerUpLeft aria-hidden /> {replyLabel}
-            </span>
-          )
-        )}
-      </div>
-      <PulsePostReplies
-        replies={replies}
-        communitySlug={post.communitySlug}
-        canReportReply={(reply) =>
-          isMember && !permissions.isOwnReply(reply) && !reply.deleted
-        }
-        onReportReply={(reply) => onReportReply?.(reply)}
-      />
-      {isReplyOpen && (
-        <PulseReplyBar
-          value={replyDraft}
-          onChange={setReplyDraft}
-          onSend={sendReply}
+        <PulseReplyToggle
+          replyCount={thread.replyCount}
+          isOpen={thread.isThreadOpen}
+          isMember={isMember}
+          onToggle={thread.toggleThread}
         />
-      )}
+      </div>
+      <PulseReplyThread
+        post={post}
+        thread={thread}
+        viewer={viewer}
+        isMember={isMember}
+        demoMode={demoMode}
+        isOwnLiveReply={permissions.isOwnReply}
+        onReportReply={onReportReply}
+      />
       {editing.isConfirmingDelete && (
-        <PulsePostDeleteDialog
+        <PulseDeleteDialog
+          subject="post"
           slug={post.communitySlug}
-          isOwnPost={permissions.isOwnPost}
+          isOwnContent={permissions.isOwnPost}
           isBusy={editing.isDeletePending}
           onClose={() => editing.setIsConfirmingDelete(false)}
           onConfirm={editing.runDelete}

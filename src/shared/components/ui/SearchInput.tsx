@@ -1,4 +1,4 @@
-import type { KeyboardEventHandler, Ref } from "react";
+import { useId, type KeyboardEventHandler, type Ref } from "react";
 import { FiSearch, FiX } from "react-icons/fi";
 import { useTranslation } from "../../i18n/useTranslation";
 import styles from "./SearchInput.module.css";
@@ -30,18 +30,22 @@ export function SearchInput({
   className,
 }: SearchInputProps) {
   const { t } = useTranslation();
+  const inputId = useId();
   return (
     <div className={[styles.wrap, className].filter(Boolean).join(" ")}>
       <span className={styles.icon} aria-hidden>
         <FiSearch />
       </span>
+      <label htmlFor={inputId} className="visuallyHidden">
+        {ariaLabel ?? t("common:cta.search")}
+      </label>
       <input
+        id={inputId}
         ref={inputRef}
         type="search"
         className={styles.input}
         value={value}
         placeholder={placeholder ?? t("shared:searchInput.placeholder")}
-        aria-label={ariaLabel ?? t("common:cta.search")}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
       />

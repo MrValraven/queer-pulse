@@ -1,0 +1,135 @@
+/* ==========================================================
+   Start a book club: one short column that fits a phone screen.
+   Inputs take their look from FormField. Tokens only.
+   ========================================================== */
+
+.page {
+  max-width: 560px;
+  padding-top: 12px;
+  padding-bottom: 32px;
+}
+
+/* ---- header ---- */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--ink-60);
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .back {
+    transition: color 0.2s var(--ease);
+  }
+}
+@media (hover: hover) {
+  .back:hover {
+    color: var(--text-strong);
+  }
+}
+.back:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-28);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  margin: 4px 0 6px;
+}
+.lead {
+  font-size: var(--text-15);
+  line-height: 1.55;
+  color: var(--ink);
+  margin: 0 0 20px;
+}
+
+/* ---- form ---- */
+.form {
+  display: flex;
+  flex-direction: column;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.groupLabel {
+  font-size: var(--text-11-5);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+/* ---- the saved-draft line ---- */
+.restored {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-14);
+}
+.restoredText {
+  font-size: var(--text-14);
+  color: var(--ink);
+  margin: 0;
+}
+.restoredButton {
+  min-height: var(--tap-min);
+}
+
+/* ---- the optional extras ---- */
+.more {
+  margin-bottom: 16px;
+}
+.moreToggle {
+  min-height: var(--tap-min);
+  gap: 8px;
+}
+.moreIcon {
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moreIcon {
+    transition: transform 0.28s var(--ease);
+  }
+}
+.moreIconOpen {
+  transform: rotate(180deg);
+}
+.morePanel {
+  padding-top: 16px;
+}
+/* The picker's small buttons are 33px; two classes outrank their own. */
+.morePanel .imageButton {
+  min-height: var(--tap-min);
+}
+
+/* ---- submit ---- */
+.submit {
+  width: 100%;
+  min-height: var(--tap-min);
+  justify-content: center;
+}
+
+/* ---- loading ---- */
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

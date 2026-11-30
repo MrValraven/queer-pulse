@@ -115,3 +115,7 @@
   justify-content: flex-end;
   gap: 8px;
 }
+.healthKindTag {
+  margin-left: 8px;
+  vertical-align: middle;
+}

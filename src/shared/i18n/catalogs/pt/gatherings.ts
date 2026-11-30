@@ -1118,7 +1118,6 @@ export const gatherings: Catalog = {
   "create.v2.success.opensInNewTab": "(abre num novo separador)",
   "create.v2.success.storyImage": "Imagem para story",
   "create.v2.success.storyImageBusy": "A criar a imagem",
-  "create.v2.success.storyDownloaded": "Imagem para story descarregada",
   "create.v2.success.storyFailed":
     "Não foi possível criar a imagem para story. Tenta outra vez.",
   "create.v2.success.addToCalendar": "Adicionar ao calendário",
@@ -1131,11 +1130,6 @@ export const gatherings: Catalog = {
   "create.v2.success.storyPreviewSub":
     "No tamanho certo para stories do Instagram e do WhatsApp.",
   "create.v2.success.storyPreviewAlt": "Imagem para story de {title}",
-  "create.v2.success.storyDownload": "Descarregar",
-  "create.v2.success.storyShare": "Partilhar",
-  "create.v2.success.storyShareFailed":
-    "Não deu para partilhar. Podes descarregar a imagem na mesma.",
-  "create.v2.success.storyClose": "Fechar",
   "create.v2.success.storySpots_one": "{count} lugar",
   "create.v2.success.storySpots_other": "{count} lugares",
   "create.v2.success.storyPlaceFallback": "Lisboa",
@@ -2581,6 +2575,27 @@ export const gatherings: Catalog = {
   "headerToolbar.share.message.when": "{date} · {time}",
   "headerToolbar.share.message.timeWithNote": "{time} {note}",
   "headerToolbar.share.message.venueAndHood": "{venue}, {neighbourhood}",
+  // A imagem de story do Instagram na página do evento
+  // (StoryImagePreviewModal). Partilhar e Descarregar copiam também o link
+  // do evento, para um sticker de link.
+  "headerToolbar.share.story.menuItem": "Story no Instagram",
+  "headerToolbar.share.story.previewTitle": "A tua story do Instagram",
+  "headerToolbar.share.story.previewSub":
+    "Partilha na tua story do Instagram. Copiamos o link do evento para um sticker de link.",
+  "headerToolbar.share.story.previewSubDownload":
+    "Descarrega-a e junta-a à tua story do Instagram no telemóvel. Copiamos o link do evento para juntares um sticker de link.",
+  "headerToolbar.share.story.previewAlt":
+    "Imagem da story do Instagram para {title}",
+  "headerToolbar.share.story.making": "A preparar a imagem da story",
+  "headerToolbar.share.story.ready": "A imagem da tua story está pronta",
+  "headerToolbar.share.story.linkCopiedShared":
+    "Link do evento copiado. Cola-o num sticker de link na tua story",
+  "headerToolbar.share.story.downloadedLinkCopied":
+    "Imagem da story descarregada e link do evento copiado para um sticker de link",
+  "headerToolbar.share.story.linkCopyFailed":
+    "O teu navegador bloqueou a cópia do link do evento. Copia-o daqui: {url}",
+  "headerToolbar.share.story.renderFailed":
+    "O teu navegador não conseguiu desenhar a imagem da story. Tenta outra vez daqui a pouco",
 
   // ── Painel "Cuidar de quem vem" (GatheringTakingCare.tsx) ─────────────────
   // Regras da casa, avisos de conteúdo e temas, como quem organiza os definiu.

@@ -34,6 +34,7 @@ export const ADMIN_READING_GROUP_PROPOSALS: AdminReadingGroupProposalDTO[] = [
     decidedAt: "2026-07-21T09:00:00.000Z",
     decisionNote: null,
     createdCommunitySlug: "stone-butch-blues-reading-group",
+    createdCommunityKind: "book_club",
   },
   {
     id: "rgp_4003",

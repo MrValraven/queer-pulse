@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Avatar, ImageSlot, Tag, TagRow } from "../../shared/components/ui";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { CommunityType } from "../homepage/data/types";
@@ -12,6 +12,9 @@ import {
   COMMUNITY_TAG_LABEL_KEY,
 } from "./communityTags.data";
 import { communityTypeLabelKey } from "./communityTypeLabel";
+import type { CommunityKind } from "./api/communities.api";
+import { isBookClub } from "./communityKind";
+import { CommunityKindTag } from "./CommunityKindTag";
 import styles from "./CommunitiesPage.module.css";
 
 /** The identity mark's rendered edge, in CSS pixels. Mirrors `.cardMarkImg`'s
@@ -58,8 +61,12 @@ export function CommunityCardShell({
   footAction,
   className,
   isPreview = false,
+  kind,
 }: {
   slug?: string;
+  /** The row's kind. A book club links under /book-club and wears a "Book
+   *  club" tag; a missing kind reads as a community. */
+  kind?: CommunityKind;
   name: string;
   type: CommunityType;
   typeLabel: string;
@@ -192,6 +199,11 @@ export function CommunityCardShell({
 
       <div className={styles.foot}>
         <span className={styles.metaStack}>
+          {isBookClub(kind) && (
+            <span>
+              <CommunityKindTag kind={kind} />
+            </span>
+          )}
           {countLabel && <span className={styles.meta}>{countLabel}</span>}
           {/* The demo registry carries no activity, the live card DTO does:
               so this line appears wherever a real number exists and is simply
@@ -223,7 +235,7 @@ export function CommunityCardShell({
   }
 
   return (
-    <Link to={communityPath(slug)} className={rootClassName}>
+    <Link to={communityHref({ kind, slug })} className={rootClassName}>
       {face}
     </Link>
   );

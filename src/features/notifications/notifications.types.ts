@@ -7,6 +7,17 @@ import type { TranslateOptions } from "../../shared/i18n/types";
 // unread badge and push notifications, never in the in-app notifications centre.
 export type NotifType = "events" | "community" | "platform";
 
+/**
+ * The colour family of a notification's icon tile, one per area of the app:
+ * coral for events, violet for people and communities, rose for culture and
+ * Studio, jade for housing and the directory, amber for recognition, and
+ * plum for account and staff mail. A toned tile draws its wash and glyph
+ * colour from CSS (both flip in dark mode), and `background` is only the
+ * fallback for a tile without a tone.
+ */
+export type NotificationIconTone =
+  "coral" | "violet" | "rose" | "jade" | "amber" | "plum";
+
 export interface NotifAction {
   label: string;
   variant: "primary" | "ghost";
@@ -73,7 +84,14 @@ export interface Notification {
   /** Either an avatar (initials + tint, optionally a real photo) or an emoji
    *  icon with a background. */
   avatar?: { initials: string; tint: AvatarTint; src?: string };
-  icon?: { Glyph: IconType; background: string };
+  icon?: { Glyph: IconType; background: string; tone?: NotificationIconTone };
+  /**
+   * The row is good news for the reader (approved, accepted, earned, live,
+   * joined). The lead then celebrates: an icon tile turns into the warm
+   * coral-to-amber tile, and any lead (tile or avatar) wears a small filled
+   * star on its corner. Absent on every other row.
+   */
+  isCelebration?: boolean;
   /** Member slug of the person named inside `text`, when `text` names one and
    *  that person has a real member account. `text` is a `ReactNode` blob (an
    *  interpolated `<Translation>` or plain string) with no separate name

@@ -1,6 +1,6 @@
 import { FiShield } from "react-icons/fi";
 import { Badge, FadeIn } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { TFunction } from "../../shared/i18n/types";
 import { memberRefDisplayName } from "../../shared/api/refs";
@@ -107,7 +107,7 @@ export function ModToolsGovernanceLogRow({
   /** Stagger for the entrance reveal, in ms. */
   delay?: number;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
 
   const formerMember = t("communities:detail.modtools.history.formerMember");

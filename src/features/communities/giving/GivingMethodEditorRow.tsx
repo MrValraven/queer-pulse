@@ -13,7 +13,7 @@ import {
   IconButton,
   SegmentedControl,
 } from "../../../shared/components/ui";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import {
   COMMUNITY_GIVING_KINDS,
   type CommunityGivingKind,
@@ -97,7 +97,7 @@ export function GivingMethodEditorRow({
   onMoveDown,
   onRemove,
 }: GivingMethodEditorRowProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const kindLabelId = useId();
   const kindName = (kind: CommunityGivingKind) =>
     t(`communities:detail.giving.kind.${kind}`);

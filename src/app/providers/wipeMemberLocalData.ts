@@ -17,6 +17,7 @@ import { clearStudioTrackReveals } from "../../features/forum/forumWarnings.help
 import { clearStoredStoryDraft } from "../../features/magazine/useStoryDraft";
 import { clearRecents } from "../../features/members/searchRecents";
 import { clearStoredIssuer } from "../../features/economy/tools/useIssuer";
+import { clearStoredBookClubDrafts } from "../../features/community/startBookClub/bookClubDraftStorage";
 
 /**
  * Fixed localStorage keys that hold one member's own text or numbers with no
@@ -120,6 +121,8 @@ export function wipeMemberLocalData(scopeId: string | null): void {
     // Every unpublished event draft and every unpublished month of events.
     clearStoredGatheringDrafts,
     clearStoredAddMonthDrafts,
+    // Every unsent "Start a book club" form, for every member on this device.
+    clearStoredBookClubDrafts,
     // Creator drafts live on the server. Their only client copies are the
     // react-query cache, the demo store and the old browser keys.
     removeCreatorDraftQueries: () =>

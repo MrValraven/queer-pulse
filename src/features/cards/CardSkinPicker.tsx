@@ -1,5 +1,5 @@
 import { RadioCardGroup } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import type { CardSkin } from "./api/cards.api";
 import { CARD_SKIN_OPTIONS } from "./cardDesigner.data";
 import styles from "./CardDesignerModal.module.css";
@@ -38,7 +38,7 @@ export function CardSkinPicker({
   /** id of the visible group label this picker sits under. */
   labelledBy: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
 
   return (
     <RadioCardGroup<CardSkin>

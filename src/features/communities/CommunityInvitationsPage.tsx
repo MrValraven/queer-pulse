@@ -18,8 +18,10 @@ import {
 import { CommunityInvitationRow } from "./CommunityInvitationRow";
 import { CommunityOwnershipOffersSection } from "./CommunityOwnershipOffersSection";
 import { useMyCommunityOwnershipOffers } from "./api/useCommunityOwnershipOffers";
+import { CommunityKindProvider } from "./CommunityKindProvider";
 import { DeclineInviteModal } from "./DeclineInviteModal";
 import { communityErrorText } from "./communityErrors";
+import { withKindCopy } from "./communityKindCopy";
 import styles from "./CommunityInvitations.module.css";
 
 /**
@@ -62,7 +64,14 @@ export function CommunityInvitationsPage() {
       {
         onSuccess: () =>
           showToast(t("communities:detail.invite.declinedToast"), "success"),
-        onError: (error) => showToast(communityErrorText(t, error), "error"),
+        onError: (error) =>
+          showToast(
+            communityErrorText(
+              withKindCopy(t, declining.community.kind ?? "community"),
+              error,
+            ),
+            "error",
+          ),
         onSettled: () => setDecliningId(null),
       },
     );
@@ -113,14 +122,18 @@ export function CommunityInvitationsPage() {
           ) : (
             <ul className={styles.list}>
               {invites.map((invite) => (
-                <CommunityInvitationRow
+                <CommunityKindProvider
                   key={invite.id}
-                  invite={invite}
-                  isDeclining={
-                    declineMutation.isPending && decliningId === invite.id
-                  }
-                  onDecline={() => setDecliningId(invite.id)}
-                />
+                  kind={invite.community.kind}
+                >
+                  <CommunityInvitationRow
+                    invite={invite}
+                    isDeclining={
+                      declineMutation.isPending && decliningId === invite.id
+                    }
+                    onDecline={() => setDecliningId(invite.id)}
+                  />
+                </CommunityKindProvider>
               ))}
             </ul>
           )}
@@ -128,12 +141,14 @@ export function CommunityInvitationsPage() {
       </div>
 
       {declining && (
-        <DeclineInviteModal
-          name={declining.community.name}
-          pending={declineMutation.isPending}
-          onConfirm={confirmDecline}
-          onClose={() => setDecliningId(null)}
-        />
+        <CommunityKindProvider kind={declining.community.kind}>
+          <DeclineInviteModal
+            name={declining.community.name}
+            pending={declineMutation.isPending}
+            onConfirm={confirmDecline}
+            onClose={() => setDecliningId(null)}
+          />
+        </CommunityKindProvider>
       )}
     </PageShell>
   );

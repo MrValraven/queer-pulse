@@ -2,17 +2,17 @@ import { type ReactNode } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { PageShell } from "../../shared/components/layout";
-import { Button, Outro, Reveal } from "../../shared/components/ui";
+import { Reveal } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import { PageMeta, JsonLd, buildBreadcrumbSchema } from "../../shared/seo";
 import { ResourceHero } from "./ResourceHero";
 import { CrisisStrip } from "./CrisisStrip";
 import { SuggestEditTrigger } from "./SuggestEditTrigger";
 import { LegalLawyersSection } from "./LegalLawyersSection";
 import { GuideRatingWidget } from "./GuideRatingWidget";
+import { LegalOutro } from "./LegalOutro";
 import { HEALTHCARE, HOUSING, WORKPLACE, type Right } from "./legal.data";
 import styles from "./resources.module.css";
 
@@ -158,19 +158,7 @@ export function LegalPage() {
 
       <SuggestEditTrigger subject={pageTitle} context="legal" />
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="resources:legal.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("resources:legal.outro.sub")}
-      >
-        <Button to={requestInvitePath("legal")} variant="primary" size="lg">
-          {t("resources:legal.outro.requestInviteCta")}
-        </Button>
-      </Outro>
+      <LegalOutro />
     </PageShell>
   );
 }

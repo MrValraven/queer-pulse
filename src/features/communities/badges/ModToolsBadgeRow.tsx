@@ -83,6 +83,7 @@ export function ModToolsBadgeRow({
           <input
             type="checkbox"
             role="switch"
+            name={`badge-enabled-${badge.id}`}
             className={styles.switch}
             checked={badge.isEnabled}
             disabled={!canManage}

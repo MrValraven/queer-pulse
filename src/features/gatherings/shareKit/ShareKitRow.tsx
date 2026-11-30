@@ -4,8 +4,8 @@ import { FiCalendar, FiImage, FiLink } from "react-icons/fi";
 import { AddToCalendarSheet } from "../../../shared/components/calendar/AddToCalendarSheet";
 import { Button } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { StoryImagePreviewModal } from "../../../shared/storyShare/StoryImagePreviewModal";
 import type { GatheringForm } from "../useGatheringForm";
-import { StoryImagePreviewModal } from "./StoryImagePreviewModal";
 import { useShareKitActions } from "./useShareKitActions";
 import styles from "./ShareKitRow.module.css";
 
@@ -80,8 +80,15 @@ export function ShareKitRow({
       {actions.storyPreviewBlob && (
         <StoryImagePreviewModal
           blob={actions.storyPreviewBlob}
-          slug={slug}
-          gatheringTitle={form.title}
+          fileNameStem={slug}
+          subjectTitle={form.title}
+          title={t("gatherings:create.v2.success.storyPreviewTitle")}
+          sub={t("gatherings:create.v2.success.storyPreviewSub")}
+          alt={t("gatherings:create.v2.success.storyPreviewAlt", {
+            title: form.title,
+          })}
+          making={t("gatherings:headerToolbar.share.story.making")}
+          ready={t("gatherings:headerToolbar.share.story.ready")}
           onClose={actions.closeStoryPreview}
         />
       )}

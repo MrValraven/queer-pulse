@@ -1,5 +1,5 @@
 import { Button, Modal } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { CommunityRemovalOutcomeDTO } from "./api/communities.api";
 import styles from "./ModToolsBanRatifications.module.css";
@@ -33,7 +33,7 @@ export function CommunityRemovalOutcomeDialog({
   onOpenRatifications: () => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const isPending = outcome.isPendingRatification;
 

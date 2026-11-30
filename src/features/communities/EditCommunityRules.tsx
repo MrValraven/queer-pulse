@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { FiGrid, FiX } from "react-icons/fi";
 import { Button, IconButton } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -32,6 +32,7 @@ export function EditCommunityRules({
   const { t } = useTranslation();
   const [draftRule, setDraftRule] = useState("");
   const [isPicking, setIsPicking] = useState(false);
+  const addFieldId = useId();
 
   const textToId = useMemo(
     () =>
@@ -77,13 +78,16 @@ export function EditCommunityRules({
         </ul>
       )}
       <div className={styles.ruleAdd}>
+        <label className="visuallyHidden" htmlFor={addFieldId}>
+          {t("communities:edit.rules.addPlaceholder")}
+        </label>
         <input
+          id={addFieldId}
           type="text"
           value={draftRule}
           onChange={(event) => setDraftRule(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder={t("communities:edit.rules.addPlaceholder")}
-          aria-label={t("communities:edit.rules.addPlaceholder")}
         />
         <Button
           variant="ghost"

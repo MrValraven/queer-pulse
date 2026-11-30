@@ -62,6 +62,7 @@ import {
   type LiftSuspensionInput,
   type MemberRestrictionDTO,
   type MemberRole,
+  type MemberSort,
   type RestrictedMemberDTO,
   type RestrictMemberInput,
   type VerifiedMemberDTO,
@@ -91,6 +92,31 @@ function matchesMemberSearch(member: AdminMember, search: string) {
   );
 }
 
+/** The demo roster's stand-in for the server's `sort`: names compare in the
+ *  active language, join dates compare as timestamps, and a row without a
+ *  join date goes last in either date order. */
+function compareMembersBySort(sort: MemberSort, language: string) {
+  return (firstMember: AdminMember, secondMember: AdminMember) => {
+    if (sort === "name" || sort === "name_desc") {
+      const nameOrder = firstMember.name.localeCompare(
+        secondMember.name,
+        language,
+      );
+      return sort === "name" ? nameOrder : -nameOrder;
+    }
+    const firstJoinedAt = Date.parse(firstMember.joinedAt ?? "");
+    const secondJoinedAt = Date.parse(secondMember.joinedAt ?? "");
+    const isFirstUndated = Number.isNaN(firstJoinedAt);
+    const isSecondUndated = Number.isNaN(secondJoinedAt);
+    if (isFirstUndated || isSecondUndated) {
+      return Number(isFirstUndated) - Number(isSecondUndated);
+    }
+    return sort === "newest"
+      ? secondJoinedAt - firstJoinedAt
+      : firstJoinedAt - secondJoinedAt;
+  };
+}
+
 /**
  * Admin member directory grid, paginated. Demo mode returns the whole
  * `MEMBERS` fixture as a single synthetic page whose `pageSize` is set to
@@ -114,6 +140,9 @@ function matchesMemberSearch(member: AdminMember, search: string) {
  * while a search is active, since the header counts the whole directory. It is
  * refreshed from the next unsearched answer.
  *
+ * `sort` is applied on the server too, so every loaded page follows one order.
+ * Demo mode orders the fixture rows with {@link compareMembersBySort}.
+ *
  * `language` sits in the query key (not just `fmt`/`t` in the closure)
  * because `cardDtoToMember` resolves catalog keys and locale-formats
  * dates/relative-times through them — a language switch must re-map the
@@ -122,6 +151,7 @@ function matchesMemberSearch(member: AdminMember, search: string) {
 export function useAdminMembers(
   filter: "all" | "verified" | "new",
   search = "",
+  sort: MemberSort = "name",
 ) {
   const { demoMode } = useDemoMode();
   const { t, language } = useTranslation();
@@ -134,7 +164,14 @@ export function useAdminMembers(
   const query = useInfiniteQuery<AdminMembersPageVM>({
     // `debouncedSearch` goes last: `staffRolesQueryMatchesMode` reads
     // `demoMode` from position 1 of this key.
-    queryKey: ["admin-members", demoMode, filter, language, debouncedSearch],
+    queryKey: [
+      "admin-members",
+      demoMode,
+      filter,
+      language,
+      sort,
+      debouncedSearch,
+    ],
     initialPageParam: 1,
     placeholderData: keepPreviousData,
     queryFn: async ({ pageParam }) => {
@@ -146,7 +183,7 @@ export function useAdminMembers(
               : filter === "new"
                 ? member.newThisWeek
                 : true) && matchesMemberSearch(member, debouncedSearch),
-        );
+        ).sort(compareMembersBySort(sort, language));
         // pageSize === ACTIVE_MEMBER_COUNT so getNextPageParam yields
         // undefined (no page 2 in demo) while the header still shows the
         // 8,412 vanity total.
@@ -161,6 +198,7 @@ export function useAdminMembers(
         page: pageParam as number,
         filter,
         q: debouncedSearch || undefined,
+        sort,
       });
       return {
         items: listDto.items.map((cardDto) => cardDtoToMember(cardDto, t, fmt)),

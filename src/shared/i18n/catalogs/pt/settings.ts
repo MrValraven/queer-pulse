@@ -295,6 +295,8 @@ export const settings: Catalog = {
   "notifications.perCommunity.intro":
     "Baixa o volume de uma comunidade movimentada sem sair dela. É a mesma definição que a página da própria comunidade oferece.",
   "notifications.perCommunity.rowDesc": "Quanto queres ouvir desta comunidade",
+  "bookClub.notifications.perCommunity.rowDesc":
+    "Quanto queres ouvir deste clube de leitura",
   "notifications.perCommunity.level.all": "Tudo",
   "notifications.perCommunity.level.announcements": "Só anúncios",
   "notifications.perCommunity.level.muted": "Desligado",

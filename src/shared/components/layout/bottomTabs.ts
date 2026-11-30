@@ -60,15 +60,17 @@ export const MEMBER_TABS: BottomTab[] = [
   },
   {
     // The members directory stays one tap away under More (Community menu).
-    // A community's own page lives at `/community/:slug`, a separate root, and
-    // stays off this tab's prefixes on purpose: navDirection compares tab
-    // roots, so a second root here would turn a hub-to-community tap into a
-    // tab switch and drop the push transition.
+    // A community's own page lives at `/community/:slug` and a book club's at
+    // `/book-club/:slug`, separate roots, and both stay off this tab's
+    // prefixes on purpose: navDirection compares tab roots, so a second root
+    // here would turn a hub-to-community tap into a tab switch and drop the
+    // push transition. The book club directory `/book-clubs` is a listing
+    // like the hub, so it lights this tab.
     key: "communities",
     labelKey: "nav:tab.communities",
     href: routes.communities,
     icon: FiUsers,
-    matchPrefixes: [routes.communities],
+    matchPrefixes: [routes.communities, routes.bookClubs],
   },
 ];
 

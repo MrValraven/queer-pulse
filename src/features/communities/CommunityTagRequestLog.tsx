@@ -6,7 +6,7 @@ import {
   LoadErrorState,
   SkeletonLine,
 } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { TFunction } from "../../shared/i18n/types";
 import { memberRefDisplayName } from "../../shared/api/refs";
@@ -48,7 +48,7 @@ function CommunityTagRequestRow({
 }: {
   request: CommunityTagRequestDTO;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const format = useFormat();
   const isResolved = request.status === "resolved";
   const name = requesterName(request, t);
@@ -143,7 +143,7 @@ export function CommunityTagRequestLog({
    *  that blocks the build at BUDGET=0. */
   viewerRole: CommunityRole | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const headingId = useId();
   const isStaff = isCommunityStaff(viewerRole);
   const { data, isPending, isError, refetch } = useCommunityTagRequests(

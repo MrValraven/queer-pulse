@@ -12,6 +12,7 @@ import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useDebouncedValue, useSimulatedLoad } from "../../shared/hooks";
 import { ReportReplyModal } from "../forum/ReportReplyModal";
@@ -180,7 +181,7 @@ function PulseSearchResults({
   search: ReturnType<typeof useCommunityPostSearch>;
   postProps: Parameters<typeof PulseFeedPost>[0]["postProps"];
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
 
   if (search.isLoading) return <PulseFeedSkeleton />;

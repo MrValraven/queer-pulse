@@ -2,11 +2,9 @@ import { useState } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { PageShell } from "../../shared/components/layout";
-import { Button, Outro } from "../../shared/components/ui";
-import { Translation } from "../../shared/i18n/Translation";
+import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useSimulatedLoad } from "../../shared/hooks";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import { HOW, RULES } from "./microGrants.data";
 import {
   MicroGrantsLiveApplyCard,
@@ -17,9 +15,8 @@ import {
 import { GrantApplicationModal } from "./GrantApplicationModal";
 import { PanelSignupModal } from "./PanelSignupModal";
 import { ContributeStrip, MicroGrantsHero } from "./MicroGrantsSections";
+import { MicroGrantsOutro } from "./MicroGrantsOutro";
 import styles from "./MicroGrantsPage.module.css";
-
-const INVITE = requestInvitePath("micro_grants");
 
 export function MicroGrantsPage() {
   const { t } = useTranslation();
@@ -89,19 +86,7 @@ export function MicroGrantsPage() {
         </div>
       </div>
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="resources:microGrants.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("resources:microGrants.outro.sub")}
-      >
-        <Button to={INVITE} variant="primary" size="lg">
-          {t("resources:microGrants.outro.joinCta")}
-        </Button>
-      </Outro>
+      <MicroGrantsOutro />
 
       {open && <GrantApplicationModal onClose={() => setOpen(false)} />}
       {panelOpen && <PanelSignupModal onClose={() => setPanelOpen(false)} />}

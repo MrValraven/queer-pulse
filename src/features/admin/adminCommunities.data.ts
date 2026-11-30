@@ -1,5 +1,6 @@
 import type { AvatarTone } from "./ui";
 import type { AdminSubcommunityDTO } from "./api/adminCommunities.api";
+import type { CommunityKind } from "../communities/api/communities.api";
 
 export type BadgeTone = "plum" | "coral" | "jade" | "violet" | "amber";
 export type Visibility = "private" | "public" | "network";
@@ -185,6 +186,9 @@ export interface Moderator {
 export interface Community {
   slug: string;
   name: string;
+  /** Community or book club. Optional so a fixture without it reads as a
+   *  community; the live adapter always sets it. */
+  kind?: CommunityKind;
   initials: string;
   tone: BadgeTone;
   tag: string;

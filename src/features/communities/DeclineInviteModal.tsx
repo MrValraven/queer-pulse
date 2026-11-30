@@ -1,5 +1,5 @@
 import { Button, Modal } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 
 /**
  * Confirm step for declining a standing community invitation (PRD-140).
@@ -20,7 +20,7 @@ export function DeclineInviteModal({
   onConfirm: () => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <Modal
       title={t("communities:detail.invite.declineConfirm.title", { name })}

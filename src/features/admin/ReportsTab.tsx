@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FiFlag, FiExternalLink } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useAuth } from "../../app/providers/authContext";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
@@ -42,7 +42,7 @@ import styles from "./ModPanel.module.css";
  * those actions come with the mandatory reason code and member-facing note.
  */
 export function ReportsTab({ slug }: { slug: string }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
   const { role } = useAuth();
@@ -159,7 +159,7 @@ function ReportCard({
   onRemove: () => void;
   onDismiss: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   // Live rows carry an ISO `createdAt`; demo mocks carry the legacy
   // pre-rendered `time` token. `ago` resolves whichever is present, so this
   // row no longer prints an empty age against a real report.

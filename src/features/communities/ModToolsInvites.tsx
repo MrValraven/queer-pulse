@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { MemberSelectPerson } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import {
   MAX_INVITES_PER_CALL,
@@ -43,7 +43,7 @@ export function ModToolsInvites({
    *  the server serves to owner, co-owner and moderator alone. */
   role: CommunityRole | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const isStaff = isCommunityStaff(role);
   // The last answer, with the people it named. The picker's rows change with

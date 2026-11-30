@@ -24,6 +24,7 @@ import type {
 import type { CropRect } from "../../../shared/components/ui/cropGeometry";
 import type { StudioHeroChoice } from "../../studio/studioHeroChoice";
 import type { ListingWorksAtDTO } from "../../marketing/listBusiness/api/listingTeam.types";
+import type { CommunityKind } from "../../communities/api/communities.api";
 
 // ── Wire DTOs (contract C3) ──────────────────────────────────────────────────
 // These types are IDENTICAL to the backend `subprofile-response.ts` views. Keep
@@ -58,6 +59,9 @@ export interface AffiliationDTO {
   role: string;
   name: string;
   imageUrl: string | null;
+  /** A community target's kind. Absent from an older backend, which reads as a
+   *  community. */
+  kind?: CommunityKind;
 }
 
 /** Owner-authored input for `PUT /subprofiles/:id/affiliations` (replace-all). */
@@ -79,6 +83,9 @@ export interface AffiliationOptionDTO {
   imageUrl: string | null;
   /** ISO start instant for events; `null` for communities. */
   startsAt: string | null;
+  /** Set on a community option: a community or a book club. Absent on events
+   *  and from an older backend; read it with `readCommunityKind`. */
+  kind?: CommunityKind;
 }
 
 /** One member's endorsement of a persona (returned by the endorsers list). */

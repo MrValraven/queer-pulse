@@ -1,4 +1,5 @@
 import type { TranslateOptions } from "../../../shared/i18n/types";
+import type { CommunityKind } from "../../communities/api/communities.api";
 import type {
   AskBeneficiary,
   AskPurpose,
@@ -243,6 +244,9 @@ export interface ComposeAudience {
   isPrivate: boolean;
   /** How many members can see a post here, when that number is known. */
   memberCount?: number;
+  /** A book club keeps its place among the audiences and shows a "Book club"
+   *  tag. Absent reads as a community. */
+  kind?: CommunityKind;
 }
 
 // ── Nudges ──────────────────────────────────────────────────────────────────

@@ -31,6 +31,7 @@ export function cardOfPlaylist(
     isOwner: playlist.isOwner,
     visibility: playlist.visibility,
     visibilityLabelKey: playlist.visibilityLabelKey,
+    isPublic: playlist.isPublic,
     href: playlist.href,
     savedId: playlist.savedId,
     role: playlist.role,

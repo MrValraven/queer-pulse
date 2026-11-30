@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { Post, PostReply } from "./community.model";
 import type { Person } from "./communityDetails";
@@ -78,7 +78,7 @@ export function usePulsePostPermissions({
  * A plain hook (no JSX), so the per-component line limit doesn't apply here.
  */
 export function usePulsePostState(post: Post) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
   const slug = post.communitySlug;

@@ -76,6 +76,15 @@
   font-weight: 600;
   color: rgba(var(--cream-rgb), 0.9);
 }
+/* The back link and the type pill share one wrapping row. The gap spaces them
+   when they sit side by side, and a pill that wraps onto its own line starts
+   flush with the link, with no leftover side margin. */
+.crumbRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+}
 .typeBadge {
   display: inline-flex;
   align-items: center;
@@ -90,7 +99,6 @@
   text-transform: uppercase;
   color: var(--jade-soft);
   margin-bottom: 16px;
-  margin-left: 14px;
 }
 .typeBadge .dot {
   width: 6px;
@@ -225,6 +233,21 @@
 .heroReading strong {
   font-weight: 600;
   color: rgba(var(--cream-rgb), 0.92);
+}
+/* A book club leads with its book: the line sits between the type badge and
+   the name, a step larger than the tagline, in the display serif. */
+.heroReadingLead {
+  margin: 0 0 var(--gap-sm);
+  max-width: 52ch;
+  font-family: var(--serif);
+  font-size: var(--text-18);
+  line-height: 1.4;
+  color: rgba(var(--cream-rgb), 0.72);
+}
+.heroReadingLead strong {
+  font-weight: 500;
+  font-style: italic;
+  color: rgba(var(--cream-rgb), 0.96);
 }
 .heroMeta {
   display: flex;

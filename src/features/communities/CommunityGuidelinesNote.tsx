@@ -1,5 +1,5 @@
 import { FiGrid } from "react-icons/fi";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { CommunityRulesList } from "./CommunityRulesList";
 import type { CommunityInheritedRules } from "./api/communities.api";
 import styles from "./CommunityGuidelinesNote.module.css";
@@ -43,7 +43,7 @@ export function CommunityGuidelinesNote({
   parentName: string | null;
   variant: CommunityGuidelinesVariant;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const headingId = `community-guidelines-${variant}`;
   const isSpace = inheritedRules !== null;
   const hasInheritedRules = isSpace && inheritedRules.rules.length > 0;

@@ -30,8 +30,6 @@ export interface AuthContextValue {
    * should stay parked. Always false in demo mode (the session is synchronous).
    */
   checking: boolean;
-  /** True while the post-login "preparing the room" loader should be shown. */
-  preparing: boolean;
   /** The signed-in user (live mode) or the mock user (demo mode); null when logged out. */
   user: AuthUser | null;
   status: MemberStatus | null;
@@ -63,8 +61,6 @@ export interface AuthContextValue {
    */
   signIn: (redirectTo?: string, options?: GoogleRedirectOptions) => void;
   signOut: () => void;
-  /** Called by the loader once its sequence completes, to dismiss it. */
-  endPreparing: () => void;
   /** Re-run POST /auth/refresh + GET /auth/me (e.g. after a promotion). */
   refresh: () => Promise<void>;
   /**

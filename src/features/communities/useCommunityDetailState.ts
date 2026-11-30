@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import { ApiError } from "../../shared/api/client";
 import type { Person } from "./communityDetails";
 import type { JoinCommunityPayload } from "./api/communityJoin.api";
@@ -16,6 +15,7 @@ import { useCommunityPulse } from "./api/useCommunityPulse";
 import { useCommunityUpcomingGatherings } from "./api/useCommunityUpcomingGatherings";
 import { useMyCommunityInvites } from "./api/useCommunityInvites";
 import { useCommunityDetailActions } from "./useCommunityDetailActions";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   buildSetupChecklist,
   type SetupChecklistView,
@@ -57,7 +57,7 @@ function useEditCommunityDialog() {
  * fully-resolved, non-optional community view-model + handlers.
  */
 export function useCommunityDetailState() {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { slug } = useParams();
   const { demoMode } = useDemoMode();
   const { isMember, hasRequested, roleIn } = useCommunityMembership();
@@ -93,7 +93,9 @@ export function useCommunityDetailState() {
   const roster = rosterResult.roster;
   const posts = useCommunityPosts(slug);
   const { threads, paging: discussionPaging } = useCommunityDiscussions(slug);
-  const related = useRelatedCommunities(slug, community?.type);
+  // A book club's related list is other book clubs. A missing kind (an older
+  // backend) reads as a community, which is the hook's default.
+  const related = useRelatedCommunities(slug, community?.type, community?.kind);
   // `GET /communities/:slug/pulse` is roster-member-only (403 otherwise), so
   // it's only enabled once the viewer's own membership is known: computed
   // the same way `joined` is below, just ahead of that later derivation
@@ -231,7 +233,7 @@ export function useCommunityDetailState() {
   // `CommunityDangerZone`'s modal state local and lets the owner-facing leave
   // dialog hand them the only real exit there is: offering the community to
   // someone who accepts.
-  const transferOwnershipHref = `${communityPath(slug)}?tab=modtools&mod=danger`;
+  const transferOwnershipHref = `${communityHref({ kind: community.kind, slug })}?tab=modtools&mod=danger`;
   // PRD-140. A standing invitation only ever reaches a non-member, and only in
   // live mode. It replaces the join CTA with accept/decline, and for a
   // `private` community it is the only reason this page rendered at all.
@@ -301,6 +303,7 @@ export function useCommunityDetailState() {
   // The setup checklist; `buildSetupChecklist` documents when it hides.
   const setupChecklist: SetupChecklistView | null = buildSetupChecklist({
     slug,
+    kind: community.kind ?? "community",
     status: setupChecklistStatus,
     role,
     isTopLevel: (living?.parent ?? null) === null,
@@ -339,6 +342,9 @@ export function useCommunityDetailState() {
   return {
     status: "ready" as const,
     slug,
+    // The loaded row's kind, which the page compares with the route's kind
+    // (`kindRedirectPath`). A missing kind reads as a community.
+    kind: community.kind ?? "community",
     community,
     cardStats,
     detail,

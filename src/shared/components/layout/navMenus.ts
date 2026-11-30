@@ -408,7 +408,7 @@ export const NAV_MENUS: MegaMenu[] = [
           },
           {
             labelKey: "shared:megaNav.culture.col.makers.readingGroups",
-            href: routes.readingGroups,
+            href: routes.bookClubs,
           },
         ],
       },

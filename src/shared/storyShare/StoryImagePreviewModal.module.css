@@ -1,0 +1,82 @@
+/* Story image preview, on the published screen and the event page. The 9:16 image gets whatever
+   height the dialog has left after its head and footer, so the three fit
+   together without scrolling. Figures come from Modal.module.css.
+
+   Desktop card: max-height min(86svh, 760px). Chrome around the image is
+   about 216px: head 112 (20 + 14 padding, title, and a sub that wraps to two
+   lines at the card's 520px), body padding 4 + 8, image margins 4 + 9,
+   footer 77 (16 + 16 padding, 1px rule, 44px buttons), 2px of card border.
+   The image takes that cap minus 224px (8px of slack), and 60svh keeps it
+   modest on tall screens.
+     1440x900: min(540, 760 - 224 = 536) = 536; dialog 752 of 760.
+     1280x720: min(432, 619 - 224 = 395) = 395; dialog 611 of 619.
+
+   Phone sheet: max-height 92svh. The footer is one row (Share and Download
+   share it, Close is left out while Share shows), so it is 77px with its
+   16px bottom padding. Chrome is about 239px at 375px wide (head 135 with
+   the sub on three lines, footer 77, body padding 12, image margins 13,
+   border 2) and about 242px at 320px wide (head about 138 with the title
+   wrapped and the sub on three lines). The image takes 92svh minus 234px
+   minus the footer's bottom padding (16px, or the home indicator inset when
+   that is larger), so 250px at rest with 11px of slack at 375px wide. A
+   120px floor keeps the image readable on the shortest screens.
+     375x667: min(333, 614 - 250 = 364) = 333; sheet 572 of 614.
+     320x568: min(284, 523 - 250 = 273) = 273; sheet 515 of 523.
+     667x375: 345 - 250 = 95, so the floor gives 120; the head fits on one
+              line, so the chrome is about 194 and the sheet 314 of 345. */
+.image,
+.skeletonFrame {
+  --story-image-height: max(120px, min(60svh, calc(min(86svh, 760px) - 224px)));
+  display: block;
+  margin: 4px auto var(--gap-xs);
+  height: var(--story-image-height);
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-badge);
+}
+
+.image {
+  width: auto;
+  aspect-ratio: auto 9 / 16;
+  object-fit: contain;
+  border: 1px solid rgba(var(--line-rgb), 0.12);
+  box-shadow: var(--shadow-e3);
+}
+
+/* The skeleton takes the image's exact box while the PNG draws, so nothing
+   moves when it swaps in. The frame rounds and clips the shimmer. */
+.skeletonFrame {
+  width: calc(var(--story-image-height) * 9 / 16);
+  overflow: hidden;
+}
+
+.skeletonFill {
+  width: 100%;
+  height: 100%;
+}
+
+/* Close sits on the start edge, Share and Download group on the end. */
+.closeButton {
+  margin-inline-end: auto;
+}
+
+/* Mirrors the Modal's cutover to a bottom sheet (Modal.module.css), so the
+   card keeps its desktop layout right up to the point it becomes a sheet. */
+@media (max-width: 719.98px) {
+  .image,
+  .skeletonFrame {
+    --story-image-height: max(
+      120px,
+      min(
+        50svh,
+        calc(92svh - 234px - max(16px, env(safe-area-inset-bottom)))
+      )
+    );
+  }
+
+  /* A zero basis splits the row evenly between Share and Download (or Close
+     and Download on a browser that cannot share files). */
+  .footerButton {
+    flex: 1 1 0;
+  }
+}

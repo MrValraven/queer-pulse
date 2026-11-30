@@ -1,5 +1,5 @@
 import { Button, Modal } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 
 /**
  * Confirm step for leaving a community — a destructive action, so it never
@@ -36,7 +36,7 @@ export function LeaveCommunityModal({
   onConfirm: () => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
 
   if (isOwner) {
     return (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FiFlag } from "react-icons/fi";
 import { useAuth } from "../../app/providers/authContext";
 import { IconButton, Tooltip } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { CommunityReportModal } from "./CommunityReportModal";
 
 /**
@@ -32,7 +32,7 @@ export function CommunityReportControl({
   slug: string;
   communityName: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { loggedIn } = useAuth();
   const [isReporting, setIsReporting] = useState(false);
 

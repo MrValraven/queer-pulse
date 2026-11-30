@@ -7,6 +7,7 @@
 import { leadingInitials } from "../../../shared/lib/initials";
 import type { CommunityType } from "../../homepage/data/types";
 import type { AccessTier } from "../membership.types";
+import type { CommunityKind } from "../api/communities.api";
 import type { TFunction } from "../../../shared/i18n/types";
 import { isSharedValueKey, RULE_PRESET_KEYS } from "./sharedValueLibrary.data";
 
@@ -59,8 +60,8 @@ export interface CommunityDraft {
    *  renders no welcome card. Plain text, capped at
    *  `MAX_WELCOME_MESSAGE_LENGTH` to match the backend's own validator. */
   welcomeMessage: string;
-  /** The book a reading group is on right now; "" means none. Edited from
-   *  `EditCommunityModal` while the community carries the `book-club` tag. */
+  /** The book a book club is reading right now; "" means none. Only a book
+   *  club names a book, so a community draft leaves it "". */
   nowReading: string;
   /** Chapter 6 — feeling */
   tint: TintKey;
@@ -85,6 +86,8 @@ export interface CommunityDraft {
 
 /** A community founded this session (demo only — see createdCommunities.store.ts). */
 export interface CreatedCommunity extends CommunityDraft {
+  /** A community from the wizard, or a book club from the book club form. */
+  kind: CommunityKind;
   type: CommunityType;
   accessTier: AccessTier;
   slug: string;

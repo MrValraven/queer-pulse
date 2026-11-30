@@ -1103,7 +1103,6 @@ export const gatherings: Catalog = {
   "create.v2.success.opensInNewTab": "(opens in a new tab)",
   "create.v2.success.storyImage": "Story image",
   "create.v2.success.storyImageBusy": "Making the image",
-  "create.v2.success.storyDownloaded": "Story image downloaded",
   "create.v2.success.storyFailed":
     "The story image could not be made. Try again.",
   "create.v2.success.addToCalendar": "Add to calendar",
@@ -1116,11 +1115,6 @@ export const gatherings: Catalog = {
   "create.v2.success.storyPreviewSub":
     "Sized for Instagram and WhatsApp stories.",
   "create.v2.success.storyPreviewAlt": "Story image for {title}",
-  "create.v2.success.storyDownload": "Download",
-  "create.v2.success.storyShare": "Share",
-  "create.v2.success.storyShareFailed":
-    "Sharing did not work. You can still download the image.",
-  "create.v2.success.storyClose": "Close",
   "create.v2.success.storySpots_one": "{count} spot",
   "create.v2.success.storySpots_other": "{count} spots",
   "create.v2.success.storyPlaceFallback": "Lisbon",
@@ -2564,6 +2558,25 @@ export const gatherings: Catalog = {
   "headerToolbar.share.message.when": "{date} · {time}",
   "headerToolbar.share.message.timeWithNote": "{time} {note}",
   "headerToolbar.share.message.venueAndHood": "{venue}, {neighbourhood}",
+  // The Instagram story image on the event page (StoryImagePreviewModal).
+  // Share and Download also copy the event link, for a link sticker.
+  "headerToolbar.share.story.menuItem": "Instagram story",
+  "headerToolbar.share.story.previewTitle": "Your Instagram story",
+  "headerToolbar.share.story.previewSub":
+    "Share it to your Instagram story. We copy the event link for a link sticker.",
+  "headerToolbar.share.story.previewSubDownload":
+    "Download it, then add it to your Instagram story from your phone. We copy the event link so you can add a link sticker.",
+  "headerToolbar.share.story.previewAlt": "Instagram story image for {title}",
+  "headerToolbar.share.story.making": "Making your story image",
+  "headerToolbar.share.story.ready": "Your story image is ready",
+  "headerToolbar.share.story.linkCopiedShared":
+    "Event link copied. Paste it into a link sticker on your story",
+  "headerToolbar.share.story.downloadedLinkCopied":
+    "Story image downloaded and event link copied for a link sticker",
+  "headerToolbar.share.story.linkCopyFailed":
+    "Your browser blocked copying the event link. Copy it from here: {url}",
+  "headerToolbar.share.story.renderFailed":
+    "Your browser could not draw the story image. Try again in a moment",
 
   // ── Taking care panel (GatheringTakingCare.tsx) ───────────────────────────
   // House rules, content notes and themes, as a host set them in chapter 5.

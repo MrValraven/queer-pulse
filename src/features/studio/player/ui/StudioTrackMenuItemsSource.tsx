@@ -1,6 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useStudioAccess } from "../../api/useStudioAccess";
 import type { StudioMenuItem } from "../../kit/StudioMenu";
+import {
+  isStudioMenuAction,
+  isStudioMenuSubmenu,
+} from "../../kit/studioMenuTypes";
 import { useIsOwnStudioPersona } from "../../useIsOwnStudioPersona";
 import { useStudioPlayer } from "../studioPlayerContext";
 import { StudioTrackMenuClock } from "./StudioTrackMenuClock";
@@ -8,22 +12,55 @@ import type { StudioTrackMenuTrack } from "./studioTrackMenuTrack";
 import { useStudioTrackMenuItems } from "./useStudioTrackMenuItems";
 
 /** What the menu shows, as text: when it changes the items are handed up
- *  again. The handlers always run the latest render's. */
+ *  again. The handlers always run the latest render's. A submenu's rows
+ *  count too. */
 function signatureOf(items: StudioMenuItem[]): string {
   return items
-    .map((item) =>
-      "type" in item
-        ? item.id
-        : [
-            item.id,
-            item.label,
-            item.isDisabled ? "disabled" : "",
-            item.disabledReason ?? "",
-            item.href ?? "",
-            item.tone ?? "",
-          ].join(":"),
-    )
+    .map((item) => {
+      if (isStudioMenuSubmenu(item))
+        return `${item.id}:${item.label}[${signatureOf(item.items)}]`;
+      if (!isStudioMenuAction(item)) return item.id;
+      return [
+        item.id,
+        item.label,
+        item.isDisabled ? "disabled" : "",
+        item.disabledReason ?? "",
+        item.href ?? "",
+        item.tone ?? "",
+      ].join(":");
+    })
     .join("|");
+}
+
+/** The items with every action, a submenu's too, running the latest
+ *  render's handler by its path of ids. The call stays synchronous, so a
+ *  share sheet still has the press that chose it. */
+function withLatestHandlers(
+  items: StudioMenuItem[],
+  runLatest: (path: string[]) => void,
+  parentPath: string[] = [],
+): StudioMenuItem[] {
+  return items.map((item) => {
+    const path = [...parentPath, item.id];
+    if (isStudioMenuSubmenu(item))
+      return {
+        ...item,
+        items: withLatestHandlers(item.items, runLatest, path),
+      };
+    if (!isStudioMenuAction(item)) return item;
+    return { ...item, onSelect: () => runLatest(path) };
+  });
+}
+
+/** The latest item at a path of ids, through submenus. */
+function itemAtPath(
+  items: StudioMenuItem[],
+  path: string[],
+): StudioMenuItem | undefined {
+  const [id, ...rest] = path;
+  const found = items.find((candidate) => candidate.id === id);
+  if (!found || rest.length === 0) return found;
+  return isStudioMenuSubmenu(found) ? itemAtPath(found.items, rest) : undefined;
 }
 
 /** Builds the track menu's items, mounted only while the menu is open, so a
@@ -67,17 +104,11 @@ export function StudioTrackMenuItemsSource({
   });
   const signature = signatureOf(items);
   useLayoutEffect(() => {
-    const runLatest = (itemId: string) => {
-      const latest = latestItemsRef.current.find(
-        (candidate) => candidate.id === itemId,
-      );
-      if (latest && !("type" in latest)) latest.onSelect();
+    const runLatest = (path: string[]) => {
+      const latest = itemAtPath(latestItemsRef.current, path);
+      if (latest && isStudioMenuAction(latest)) latest.onSelect();
     };
-    onItems(
-      latestItemsRef.current.map((item) =>
-        "type" in item ? item : { ...item, onSelect: () => runLatest(item.id) },
-      ),
-    );
+    onItems(withLatestHandlers(latestItemsRef.current, runLatest));
   }, [signature, onItems]);
   return isCurrent ? (
     <StudioTrackMenuClock onSeconds={setPlayheadSeconds} />

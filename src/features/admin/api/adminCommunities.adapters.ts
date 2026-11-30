@@ -230,6 +230,7 @@ export function cardDtoToCommunity(
   return {
     slug: cardDto.slug,
     name: cardDto.name,
+    kind: cardDto.kind ?? "community",
     initials: cardDto.initials,
     tone: cardDto.tone,
     tag: cardDto.tag,

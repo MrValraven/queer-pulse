@@ -1,5 +1,6 @@
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { communityErrorText } from "../communities/communityErrors";
 import { ModeratorsRow } from "./AdminCommunityModerators";
 import { AdminOverridesZone } from "./AdminCommunityOverrides";
 import { AdminChip, AdminPanel } from "./ui";
@@ -20,6 +21,7 @@ export function SettingsPane({ community }: { community: Community }) {
   // the "who can join" summary still depends on the backend-less `join` string,
   // so it stays gated on having that data.
   const hasJoinData = community.join !== "";
+  const isBookClubRow = community.kind === "book_club";
 
   const saveToggle = (
     patch:
@@ -36,8 +38,7 @@ export function SettingsPane({ community }: { community: Community }) {
       {
         onSuccess: () =>
           showToast(t(value ? onToastKey : offToastKey), "success"),
-        onError: () =>
-          showToast(t("admin:communities.settings.saveErrorToast"), "error"),
+        onError: (error) => showToast(communityErrorText(t, error), "error"),
       },
     );
   };
@@ -113,16 +114,20 @@ export function SettingsPane({ community }: { community: Community }) {
       <ToggleRow
         title={t("admin:communities.settings.featured.title")}
         sub={
-          community.parent
-            ? t("admin:communities.settings.featured.isSpace", {
-                name: community.parent.name,
-              })
-            : t("admin:communities.settings.featured.sub")
+          isBookClubRow
+            ? t("admin:communities.settings.featured.isBookClub")
+            : community.parent
+              ? t("admin:communities.settings.featured.isSpace", {
+                  name: community.parent.name,
+                })
+              : t("admin:communities.settings.featured.sub")
         }
         checked={community.isFeatured}
-        // A space never appears on Discover, so the backend refuses to
-        // feature one.
-        disabled={updateCommunity.isPending || community.parent != null}
+        // A space never appears on Discover, and a book club never appears
+        // on the communities hub, so the backend refuses to feature either.
+        disabled={
+          updateCommunity.isPending || community.parent != null || isBookClubRow
+        }
         onChange={(value) =>
           saveToggle(
             { isFeatured: value },

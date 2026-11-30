@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FiPlus } from "react-icons/fi";
 import { Button, ConfirmDialog } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { ShelfResource } from "./api/useCommunityResources";
 import {
@@ -46,7 +46,7 @@ export function CommunityResourcesEditor({
   /** The server's per-community cap, or null when it did not report one. */
   maxResources: number | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const format = useFormat();
   const { showToast } = useToast();
   const createResource = useCreateCommunityResource(slug);

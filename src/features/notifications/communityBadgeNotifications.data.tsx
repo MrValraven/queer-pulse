@@ -73,7 +73,12 @@ export function buildCommunityBadgeNotifications(
       id: DEMO_BADGE_EARNED_NOTIFICATION_ID,
       type: "community",
       unread: true,
-      icon: { Glyph: FiAward, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiAward,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "amber",
+      },
+      isCelebration: true,
       text: t("notifications:type.community_badge_earned.text", {
         badgeName,
         communityName: DEMO_COMMUNITY_NAME,
@@ -96,6 +101,7 @@ export function buildCommunityBadgeNotifications(
       id: DEMO_GIFT_NOTIFICATION_ID,
       type: "community",
       unread: false,
+      isCelebration: true,
       avatar: {
         initials: senderAvatar?.initials ?? "",
         tint: senderAvatar?.tint ?? "plum",

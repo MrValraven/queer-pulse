@@ -6,6 +6,7 @@ import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { TFunction } from "../../shared/i18n/types";
 import { useMyCommunityOptions } from "../communities/api/useMyCommunityOptions";
+import { communityOptionLabel } from "../communities/communityKind";
 import { StudioPostCard } from "../studio/share/StudioPostCard";
 import { parseStudioLink } from "../studio/share/studioLinkTarget";
 import { ModalShell, Sending, SuccessPanel } from "./ModalKit";
@@ -137,7 +138,7 @@ export function ShareToCommunityModal({
               placeholder={t("economy:shareToCommunity.communityPlaceholder")}
               options={communities.map((community) => ({
                 value: community.slug,
-                label: community.name,
+                label: communityOptionLabel(community.name, community.kind, t),
               }))}
               value={communitySlug}
               onChange={setCommunitySlug}

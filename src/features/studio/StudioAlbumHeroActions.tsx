@@ -6,8 +6,14 @@ import {
   Tooltip,
 } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { StoryShareDialog } from "../../shared/storyShare/StoryShareDialog";
 import type { StudioReleaseView } from "./api/studio.adapters";
 import { StudioPlayButton } from "./kit/StudioPlayButton";
+import {
+  foldedStoryShareProps,
+  heroStoryShareProps,
+} from "./share/story/studioStoryShareProps";
+import { useStudioStoryShare } from "./share/story/useStudioStoryShare";
 import { StudioAddToPlaylistButton } from "./StudioAddToPlaylistButton";
 import { StudioReleaseLikeButton } from "./StudioCollectionLikeButton";
 import { StudioHeroShare } from "./StudioHeroShare";
@@ -66,6 +72,10 @@ export function StudioAlbumHeroActions({
     id: release.id,
     startAtSeconds: null,
   } as const;
+  // A preview link never goes to a story, whatever the release's status.
+  const story = useStudioStoryShare(
+    isPreview ? null : { kind: "release", release },
+  );
 
   return (
     <>
@@ -141,6 +151,7 @@ export function StudioAlbumHeroActions({
           target={shareTarget}
           title={release.title}
           isIconOnly={isCompact}
+          {...heroStoryShareProps(story)}
         />
       )}
       {/* The server accepts a report on a published or scheduled release
@@ -161,12 +172,17 @@ export function StudioAlbumHeroActions({
             onReport={release.isOwner ? undefined : onReport}
             share={
               isShareFolded
-                ? { target: shareTarget, title: release.title }
+                ? {
+                    target: shareTarget,
+                    title: release.title,
+                    ...foldedStoryShareProps(story),
+                  }
                 : undefined
             }
           />
         </Tooltip>
       )}
+      <StoryShareDialog preview={story.preview} />
     </>
   );
 }

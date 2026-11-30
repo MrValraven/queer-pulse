@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { PageShell } from "../../shared/components/layout";
-import { Button, Outro, Reveal } from "../../shared/components/ui";
+import { Reveal } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import { PageMeta, JsonLd, buildBreadcrumbSchema } from "../../shared/seo";
 import { ResourceHero } from "./ResourceHero";
 import { TransHubCommunitySection } from "./TransHubCommunitySection";
+import { TransHubOutro } from "./TransHubOutro";
 import { HEALTHCARE, LEGAL, RESOURCES } from "./transHub.data";
 import styles from "./resources.module.css";
 
@@ -157,19 +157,7 @@ export function TransHubPage() {
 
       <TransHubCommunitySection />
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="resources:transHub.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("resources:transHub.outro.sub")}
-      >
-        <Button to={requestInvitePath("trans_hub")} variant="primary" size="lg">
-          {t("resources:transHub.outro.cta")}
-        </Button>
-      </Outro>
+      <TransHubOutro />
     </PageShell>
   );
 }

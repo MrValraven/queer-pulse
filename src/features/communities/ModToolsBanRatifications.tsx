@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FiAlertTriangle, FiCheckCircle } from "react-icons/fi";
 import { EmptyState, SkeletonLine } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   communityBanRatificationRefusalFor,
   type CommunityBanRatificationDTO,
@@ -43,7 +43,7 @@ interface DecidingTarget {
  * on a surface whose whole job is to make sure somebody does.
  */
 export function ModToolsBanRatifications({ slug }: { slug: string }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { data, isPending, isError, refetch } =
     useCommunityBanRatifications(slug);
@@ -83,7 +83,9 @@ export function ModToolsBanRatifications({ slug }: { slug: string }) {
           setDeciding(null);
           showToast(
             refusal
-              ? t(`communities:detail.modtools.ratifications.refusal.${refusal}`)
+              ? t(
+                  `communities:detail.modtools.ratifications.refusal.${refusal}`,
+                )
               : communityErrorText(t, error),
             "error",
           );

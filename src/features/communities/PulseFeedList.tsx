@@ -5,7 +5,7 @@ import {
   LoadErrorState,
   LoadMoreFooter,
 } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { Post, PulseMoment } from "./community.model";
 import type { PulsePaging } from "./api/useCommunityPosts";
 import { PulseFeedPost } from "./PulseFeedPost";
@@ -35,7 +35,7 @@ export function PulseFeedList({
   postProps: Parameters<typeof PulseFeedPost>[0]["postProps"];
   momentAgo: (moment: PulseMoment) => string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
 
   return (
     <>

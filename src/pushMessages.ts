@@ -266,11 +266,10 @@ const en: Record<string, string> = {
   "push:housing.decision.takenDown.title": "Your listing was removed",
   "push:housing.decision.takenDown.body":
     "{title} was removed from the housing board. Open it to see why.",
-  "push:readingGroupProposal.approved.title": "Your reading group is live",
+  "push:readingGroupProposal.approved.title": "Your book club is live",
   "push:readingGroupProposal.approved.body":
-    "{book} has its own space now, and you own it.",
-  "push:readingGroupProposal.declined.title":
-    "About your reading group proposal",
+    "{book} has its own book club now, and it's yours.",
+  "push:readingGroupProposal.declined.title": "About your book club proposal",
   "push:readingGroupProposal.declined.body":
     "We could not take {book} forward. Tap to read why.",
   "push:groupListing.live.title": "Your listing is live",
@@ -306,6 +305,11 @@ const en: Record<string, string> = {
   "push:community.supportOffered.title": "An offer of support",
   "push:community.supportOffered.body":
     "Someone from QueerPulse has offered {communityName} a hand. Tap to read it.",
+  // The same push about a book club (`l10n.communityKind` is `book_club`).
+  "push:community.supportOffered.bookClub.title":
+    "An offer of support for your book club",
+  "push:community.supportOffered.bookClub.body":
+    "Someone from QueerPulse has offered your book club {communityName} a hand. Tap to read it.",
   // ENG-228: the security sign-in push. The English fallback in
   // `PushNotificationListener.pushSecurityNewSignIn` must stay word-for-word.
   "push:security.newSignIn.body": "A new device signed in to your account.",
@@ -338,6 +342,13 @@ const en: Record<string, string> = {
   "push:communityOwnershipOfferDeclined.title": "Offer declined",
   "push:communityOwnershipOfferDeclined.body":
     "{name} declined your offer of {communityName}.",
+  // The same two pushes about a book club.
+  "push:communityOwnershipOffered.bookClub.title": "Book club ownership offer",
+  "push:communityOwnershipOffered.bookClub.body":
+    "{name} has offered you ownership of the book club {communityName}.",
+  "push:communityOwnershipOfferDeclined.bookClub.title": "Offer declined",
+  "push:communityOwnershipOfferDeclined.bookClub.body":
+    "{name} declined your offer of the book club {communityName}.",
   // QueerPulse Go together (design spec 2026-09-28). None of the three names
   // the gathering: `PushNotificationListener`'s English fallback titles and
   // bodies for all three must stay word-for-word identical to these, since
@@ -536,11 +547,11 @@ const pt: Record<string, string> = {
   "push:housing.decision.takenDown.body":
     "{title} foi retirado do quadro de alojamento. Abre para veres porquê.",
   "push:readingGroupProposal.approved.title":
-    "O teu grupo de leitura está criado",
+    "O teu clube de leitura está criado",
   "push:readingGroupProposal.approved.body":
-    "{book} já tem espaço próprio, e é teu.",
+    "{book} já tem o seu clube de leitura, e é teu.",
   "push:readingGroupProposal.declined.title":
-    "Sobre a tua proposta de grupo de leitura",
+    "Sobre a tua proposta de clube de leitura",
   "push:readingGroupProposal.declined.body":
     "Não conseguimos avançar com {book}. Toca para leres porquê.",
   "push:groupListing.live.title": "O teu anúncio está publicado",
@@ -572,6 +583,10 @@ const pt: Record<string, string> = {
   "push:community.supportOffered.title": "Uma oferta de apoio",
   "push:community.supportOffered.body":
     "Alguém da QueerPulse ofereceu ajuda a {communityName}. Toca para leres.",
+  "push:community.supportOffered.bookClub.title":
+    "Uma oferta de apoio para o teu clube de leitura",
+  "push:community.supportOffered.bookClub.body":
+    "Alguém da QueerPulse ofereceu ajuda ao teu clube de leitura {communityName}. Toca para leres.",
   "push:security.newSignIn.body":
     "Um novo dispositivo iniciou sessão na tua conta.",
   "push:groupAdded.title": "Adicionaram-te a um grupo",
@@ -589,6 +604,13 @@ const pt: Record<string, string> = {
   "push:communityOwnershipOfferDeclined.title": "Oferta recusada",
   "push:communityOwnershipOfferDeclined.body":
     "{name} recusou a tua oferta de {communityName}.",
+  "push:communityOwnershipOffered.bookClub.title":
+    "Oferta de gestão de um clube de leitura",
+  "push:communityOwnershipOffered.bookClub.body":
+    "{name} ofereceu-te a gestão do clube de leitura {communityName}.",
+  "push:communityOwnershipOfferDeclined.bookClub.title": "Oferta recusada",
+  "push:communityOwnershipOfferDeclined.bookClub.body":
+    "{name} recusou a tua oferta do clube de leitura {communityName}.",
   "push:goTogether.pairInvite.title": "Vamos juntes",
   "push:goTogether.pairInvite.body": "{name} quer ir contigo a um evento",
   "push:goTogether.groupReady.title": "Vamos juntes",
@@ -634,7 +656,37 @@ export interface PushCopySource {
     titleKey?: string;
     bodyKey?: string;
     params?: Record<string, string>;
+    communityKind?: "community" | "book_club";
   };
+}
+
+const TRAILING_COPY_FIELD = /\.(title|body)$/;
+
+/**
+ * The book club variant of a push key: the trailing `.title` / `.body`
+ * becomes `.bookClub.title` / `.bookClub.body`
+ * (`push:community.supportOffered.title` becomes
+ * `push:community.supportOffered.bookClub.title`). A key with neither ending
+ * comes back unchanged.
+ */
+export function bookClubPushKey(key: string): string {
+  return key.replace(TRAILING_COPY_FIELD, ".bookClub.$1");
+}
+
+/**
+ * The catalog template for `key`: a book club push reads its variant when
+ * the catalog has one, then the base key. `undefined` when neither resolves.
+ */
+function templateFor(
+  table: Readonly<Record<string, string>>,
+  key: string | undefined,
+  isBookClubPush: boolean,
+): string | undefined {
+  if (key === undefined) return undefined;
+  const variantTemplate = isBookClubPush
+    ? table[bookClubPushKey(key)]
+    : undefined;
+  return variantTemplate ?? table[key];
 }
 
 /**
@@ -649,6 +701,10 @@ export interface PushCopySource {
  * replaces the payload's params with `{ count, name }`, so a staff title
  * template carried through unchanged would read "Rui from {business}"; the
  * plain title is always the business name and is safe on its own.
+ *
+ * A push about a book club (`l10n.communityKind` is `book_club`) first tries
+ * each key's book club variant (`bookClubPushKey`), then the base key, then
+ * the plain text.
  */
 export function formatPushCopy(
   payload: PushCopySource,
@@ -658,9 +714,10 @@ export function formatPushCopy(
   const titleKey = payload.l10n?.titleKey;
   const bodyKey = payload.l10n?.bodyKey;
   const params = payload.l10n?.params;
+  const isBookClubPush = payload.l10n?.communityKind === "book_club";
 
-  const titleTemplate = titleKey !== undefined ? table[titleKey] : undefined;
-  const bodyTemplate = bodyKey !== undefined ? table[bodyKey] : undefined;
+  const titleTemplate = templateFor(table, titleKey, isBookClubPush);
+  const bodyTemplate = templateFor(table, bodyKey, isBookClubPush);
   const interpolatedTitle =
     titleTemplate !== undefined
       ? interpolate(titleTemplate, params)

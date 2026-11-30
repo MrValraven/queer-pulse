@@ -1,7 +1,7 @@
 import { FiAlertTriangle } from "react-icons/fi";
 import { CheckLine, FormField, Select } from "../../shared/components/ui";
 import { ImageUploadField } from "../subprofiles/ImageUploadField";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type {
   CardPhotoStyle,
@@ -94,7 +94,7 @@ export function CardDesignerFields({
   textBackdrop,
   onTextBackdropChange,
 }: CardDesignerFieldsProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const format = useFormat();
 
   // The consequence of the validity choice, as a date. "One year" tells an

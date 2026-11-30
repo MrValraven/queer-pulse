@@ -4042,6 +4042,42 @@ export const studio: Catalog = {
   "share.lyric.withheldNote":
     "The words are unavailable while this track is offline",
   "share.lyric.missingNote": "This line is no longer in the lyrics",
+  // The Instagram story image for tracks, releases, playlists and lyric
+  // lines (share/story/). Share and Download also copy the link, for a link
+  // sticker. The kind lines print under the title on the image.
+  "share.story.menuItem": "Instagram story",
+  "share.story.previewTitle": "Your Instagram story",
+  "share.story.previewSub":
+    "Share it to your Instagram story. We copy the link for a link sticker.",
+  "share.story.previewSubDownload":
+    "Download it, then add it to your Instagram story from your phone. We copy the link so you can add a link sticker.",
+  "share.story.previewAlt": "Instagram story image for {title}",
+  "share.story.making": "Making your story image",
+  "share.story.ready": "Your story image is ready",
+  "share.story.linkCopiedShared":
+    "Link copied. Paste it into a link sticker on your story",
+  "share.story.downloadedLinkCopied":
+    "Story image downloaded and link copied for a link sticker",
+  "share.story.linkCopyFailed":
+    "Your browser blocked copying the link. Copy it from here: {url}",
+  "share.story.renderFailed":
+    "Your browser could not draw the story image. Try again in a moment",
+  "share.story.kind.album": "Album · {year}",
+  "share.story.kind.ep": "EP · {year}",
+  "share.story.kind.single": "Single · {year}",
+  "share.story.kind.mix": "Mix · {year}",
+  "share.story.kind.podcast": "Podcast · {year}",
+  "share.story.kind.edit": "Performance edit · {year}",
+  "share.story.kind.lip_sync": "Lip-sync mix · {year}",
+  "share.story.trackCount_one": "{count} track",
+  "share.story.trackCount_other": "{count} tracks",
+  "share.story.episodeCount_one": "{count} episode",
+  "share.story.episodeCount_other": "{count} episodes",
+  "share.story.trackFrom": "Track from {release}",
+  "share.story.episodeFrom": "Episode from {release}",
+  "share.story.episodeOn": "Episode · {date}",
+  "share.story.playlist_one": "Playlist · {count} track",
+  "share.story.playlist_other": "Playlist · {count} tracks",
   // Chapters: listener lists, errors (contract A.7, D) and the editor
   "chapters.listHeading": "Tracklist",
   "chapters.listHeadingFor": "Tracklist for {title}",

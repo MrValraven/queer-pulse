@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPost } from "../../../shared/api/client";
+import type { CommunityKind } from "../../communities/api/communities.api";
 import type { AccessTier } from "../../communities/membership.types";
 import type {
   CohostInviteEventSummaryDTO,
@@ -47,6 +48,9 @@ export interface EventGuestCommunityDTO {
   /** Resolved avatar URL, null when the community has none. Absent from an
    *  older server; either way the row falls back to the community icon. */
   avatarImageUrl?: string | null;
+  /** Community or book club. Absent from a server that does not send it, so
+   *  `resolveEventCommunityKind` falls back to the viewer's memberships. */
+  kind?: CommunityKind;
 }
 
 /** An accepted guest on the gathering view model: the wire entry with the
@@ -93,6 +97,9 @@ export interface GuestCommunityDraftEntry {
   name: string;
   accessTier: AccessTier;
   status: GuestCommunityDraftStatus;
+  /** Community or book club. Set on a row picked in the wizard, so the recap
+   *  can label a book club; a saved row may leave it out. */
+  kind?: CommunityKind;
 }
 
 /** What one save sends: the communities to invite and the slugs to remove. */

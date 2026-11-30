@@ -5,6 +5,7 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { AddToCalendarSheet } from "../../shared/components/calendar/AddToCalendarSheet";
+import { StoryShareDialog } from "../../shared/storyShare/StoryShareDialog";
 import { ShareMenu } from "../messages/share/ShareMenu";
 import { GatheringBookmarkButton } from "./GatheringBookmarkButton";
 import { GatheringSharePlansButton } from "./GatheringSharePlansButton";
@@ -16,6 +17,7 @@ import {
 import { buildGatheringShareMessage } from "./gatheringShareMessage";
 import { gatheringPath } from "./gatheringPaths";
 import type { GatheringDetail } from "./data";
+import { useEventStoryShare } from "./useEventStoryShare";
 import {
   useVisibleGatheringCommunity,
   useVisibleGuestCommunities,
@@ -25,7 +27,11 @@ import styles from "./GatheringHeaderToolbar.module.css";
 /**
  * The quiet icon row at the top-right of the gathering header: Save, "Add to
  * calendar", "Share my plans", the Share menu, and then whatever host controls
- * the page hands in.
+ * the page hands in. On a public, upcoming event the Share menu also lists
+ * "Instagram story" (`useEventStoryShare`). Opening the menu starts drawing
+ * the image; on a phone the item then opens the share sheet straight away,
+ * and elsewhere it opens a preview. Either way the event link is copied for
+ * a link sticker.
  *
  * WHY ICONS. These used to be full-size buttons in the hero beside the RSVP,
  * and four buttons of equal weight made the one action that matters (taking a
@@ -61,6 +67,7 @@ export function GatheringHeaderToolbar({
   const guestCommunities = useVisibleGuestCommunities(gathering);
   const calendarLabel = t("shared:addToCalendar.title");
   const shareText = buildGatheringShareMessage(gathering, t, formatters);
+  const story = useEventStoryShare(gathering, isCalendarAvailable);
 
   return (
     <>
@@ -94,9 +101,12 @@ export function GatheringHeaderToolbar({
             kind: "gathering",
             text: shareText,
           }}
+          extraItems={story.menuItem ? [story.menuItem] : undefined}
+          onOpen={story.prepare}
         />
         {hostMenu}
       </div>
+      <StoryShareDialog preview={story.preview} />
       {isCalendarOpen && (
         <AddToCalendarSheet
           input={toCalendarInput(

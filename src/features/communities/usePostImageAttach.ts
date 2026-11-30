@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ApiError } from "../../shared/api/client";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useUploadImage } from "../members/api/useUploadImage";
 import { ImageProcessingError } from "../members/api/uploadProcessing";
 import { communityErrorText } from "./communityErrors";
@@ -30,7 +30,7 @@ export interface StagedPostImage {
  * in `useUploadImage`.
  */
 export function usePostImageAttach() {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const upload = useUploadImage("work-image");
   const [image, setImage] = useState<StagedPostImage | null>(null);
   const [uploading, setUploading] = useState(false);

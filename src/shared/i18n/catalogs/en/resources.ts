@@ -150,6 +150,9 @@ export const resources: Catalog = {
   "legal.outro.sub":
     "Knowledge is the first line of defence. Share these resources with anyone who needs them.",
   "legal.outro.requestInviteCta": "Request an invite",
+  "legal.outro.memberSub":
+    "Know your rights at work, then see what members say about the places they work.",
+  "legal.outro.memberCta": "Read employer reviews",
 
   // ── CommunityPrivacyPage ────────────────────────────────────────────────
   "communityPrivacy.meta.title":
@@ -389,6 +392,8 @@ export const resources: Catalog = {
     "Wherever you are in the process. However long it takes. This community isn't going anywhere.",
   "queer101.outro.joinCta": "Join QueerPulse",
   "queer101.outro.exploreCta": "Explore communities",
+  "queer101.outro.memberSub":
+    "Keep learning at your own pace. Communities are where people talk all of this through together.",
 
   // ── GlossaryPage ────────────────────────────────────────────────────────
   // Note: GlossaryPage has its OWN EN/PT term-language toggle (`GLOSSARY_COPY`,
@@ -622,6 +627,9 @@ export const resources: Catalog = {
   "wellbeing.outro.sub":
     "If you're not yet a member, request an invite. If you are, everything above is in the member area, with no separate login needed.",
   "wellbeing.outro.cta": "Request an invite",
+  "wellbeing.outro.memberSub":
+    "Some practitioners here offer sliding-scale fees. Find one that fits your budget.",
+  "wellbeing.outro.memberCta": "Find sliding-scale care",
   "wellbeing.subpageIndex.title": "More wellbeing support",
   "wellbeing.subpage.harmReduction.label": "Harm Reduction",
   "wellbeing.subpage.harmReduction.blurb":
@@ -745,6 +753,9 @@ export const resources: Catalog = {
   "transHub.outro.sub":
     "Everyone on QueerPulse was vouched for by a member. If someone you trust is already here, ask them to vouch for you.",
   "transHub.outro.cta": "Request an invite",
+  "transHub.outro.memberSub":
+    "Talking to someone who has been there helps. Learn how peer support works and how to ask for it.",
+  "transHub.outro.memberCta": "Find peer support",
 
   // ── TransHealthcarePage (+ TransHealthcareSections.tsx + transHealthcare.data.ts) ──
   // Fully swept (DES-150). Dense medical/legal procedural detail: every wait
@@ -1532,6 +1543,7 @@ export const resources: Catalog = {
     "The fund is sustained by members who contribute what they can. There is no minimum. Every amount makes the next round possible.",
   "microGrants.contribute.otherAmount": "Other",
   "microGrants.contribute.cta": "Contribute to the fund",
+  "microGrants.contribute.memberCta": "Ask how to contribute",
   "microGrants.contribute.note":
     "Contributions are voluntary. Members only. Not tax-deductible under current Portuguese law.",
 
@@ -1539,6 +1551,9 @@ export const resources: Catalog = {
   "microGrants.outro.sub":
     "Every project here was made possible by members contributing what they could spare. The fund grows with the network.",
   "microGrants.outro.joinCta": "Join the network",
+  "microGrants.outro.memberSub":
+    "Members also back each other by trading skills. See what people are offering.",
+  "microGrants.outro.memberCta": "Browse skill swaps",
 
   // ── Grant application wizard (GrantApplicationModal + step components) ──
   "microGrants.apply.category.creative.name": "Creative & art",

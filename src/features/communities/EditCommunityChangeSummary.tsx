@@ -1,5 +1,5 @@
 import { FiAlertCircle } from "react-icons/fi";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { TFunction } from "../../shared/i18n/types";
 import {
   hasSharedValueChange,
@@ -36,7 +36,7 @@ function valueText(value: string, t: TFunction): string {
 
 /** The added / removed / reordered lines under one list field. */
 function ListChangeLines({ change }: { change: CommunityFieldChange }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const listDiff = change.listDiff;
   if (!listDiff) return null;
 
@@ -86,7 +86,7 @@ export function EditCommunityChangeSummary({
 }: {
   changes: CommunityFieldChange[];
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   if (changes.length === 0) return null;
 
   return (

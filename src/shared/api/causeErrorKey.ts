@@ -67,6 +67,7 @@ export const SHARED_CAUSE_KEY = {
   uploadCheckUnavailable: "shared:apiError.uploadCheckUnavailable",
   uploadKeyNotConfirmable: "shared:apiError.uploadKeyNotConfirmable",
   uploadTooManyReferences: "shared:apiError.uploadTooManyReferences",
+  uploadNotPublicPhoto: "shared:apiError.uploadNotPublicPhoto",
 } as const;
 
 /**
@@ -106,6 +107,9 @@ export const UPLOAD_NOT_YOURS_CODE = "UPLOAD_NOT_YOURS";
  *  - `UPLOAD_KEY_NOT_CONFIRMABLE`: the key names no member upload (400).
  *  - `UPLOAD_TOO_MANY_REFERENCES`: a save referenced more photos than one
  *    request may verify (400).
+ *  - `UPLOAD_NOT_PUBLIC_PHOTO`: a cover or community mark was saved with an
+ *    upload of a private kind (a chat, event or menu upload) that the public
+ *    photo route never serves (400).
  */
 export const UPLOAD_CAUSE_KEY_BY_CODE: Readonly<Record<string, string>> = {
   UPLOAD_DAILY_QUOTA_REACHED: SHARED_CAUSE_KEY.uploadDailyQuotaReached,
@@ -115,6 +119,7 @@ export const UPLOAD_CAUSE_KEY_BY_CODE: Readonly<Record<string, string>> = {
   UPLOAD_CHECK_UNAVAILABLE: SHARED_CAUSE_KEY.uploadCheckUnavailable,
   UPLOAD_KEY_NOT_CONFIRMABLE: SHARED_CAUSE_KEY.uploadKeyNotConfirmable,
   UPLOAD_TOO_MANY_REFERENCES: SHARED_CAUSE_KEY.uploadTooManyReferences,
+  UPLOAD_NOT_PUBLIC_PHOTO: SHARED_CAUSE_KEY.uploadNotPublicPhoto,
 };
 
 /** The machine `code` on an `ApiError`'s parsed body, or null when it has none. */

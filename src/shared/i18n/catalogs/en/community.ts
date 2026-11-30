@@ -614,6 +614,9 @@ export const community: Catalog = {
   "family.outro.sub":
     "Whatever route you take, whatever shape it takes. The community is here.",
   "family.outro.cta": "Join QueerPulse",
+  "family.outro.memberSub":
+    "Got a question about adoption, donors or co-parenting? Ask in the forum and hear from people who have been there.",
+  "family.outro.memberCta": "Ask the forum",
 
   // ── Queer Parent Network section (ParentNetwork.tsx) ──────────────────────
   "parentNetwork.eyebrow": "Queer Parent Network · Already a parent?",
@@ -649,24 +652,24 @@ export const community: Catalog = {
   "parentNetwork.resource.healthcareGuides": "Healthcare & document guides",
 
   // ── Reading Groups page (ReadingGroupsPage.tsx + sub-components) ──────────
-  "readingGroups.hero.eye": "Community · Reading",
+  "readingGroups.hero.eye": "Book clubs",
   "readingGroups.hero.titleLine1": "Read together.",
   "readingGroups.hero.titleLine2": "<em>Trust faster.</em>",
   "readingGroups.hero.sub":
-    "Small groups, one book, one month. No homework anxiety, no gatekeeping. The best way to find your people in a new city is to argue about a book with them.",
+    "Book clubs that read one book together, at their own pace. No homework anxiety, no gatekeeping. The best way to find your people in a new city is to argue about a book with them.",
   "readingGroups.why.curated.title": "Queer-curated books",
   "readingGroups.why.curated.desc":
-    "Every group chooses its own reading. We do not tell you what matters.",
-  "readingGroups.why.small.title": "Small by design",
+    "Every book club chooses its own reading. We do not tell you what matters.",
+  "readingGroups.why.small.title": "Your size, your call",
   "readingGroups.why.small.desc":
-    "Groups cap at 6–8 people. Real conversations among a small group.",
+    "Each book club decides how many people it takes.",
   "readingGroups.why.mixed.title": "Mixed formats",
   "readingGroups.why.mixed.desc":
     "In-person in cafés and homes. Online for those outside Lisbon or with access needs.",
   "readingGroups.filterBar.genreLabel": "Genre",
   "readingGroups.filterBar.formatLabel": "Format",
-  "readingGroups.filterBar.count_one": "{count} group",
-  "readingGroups.filterBar.count_other": "{count} groups",
+  "readingGroups.filterBar.count_one": "{count} book club",
+  "readingGroups.filterBar.count_other": "{count} book clubs",
   "readingGroups.genre.all": "All",
   "readingGroups.genre.fiction": "Fiction",
   "readingGroups.genre.nonfiction": "Non-fiction",
@@ -678,17 +681,20 @@ export const community: Catalog = {
   "readingGroups.format.filter.online": "Online",
   "readingGroups.card.formatPrefix.irl": "In person · ",
   "readingGroups.card.formatPrefix.online": "Online · ",
-  "readingGroups.empty.title": "No groups match those filters",
+  "readingGroups.empty.title": "No book clubs match those filters",
   "readingGroups.empty.description":
-    "Nothing fits this genre and format combination yet. Try widening your filters, or start a group around the book you want to read.",
+    "Nothing fits this genre and format yet. Try other filters, or start a book club around the book you want to read.",
   "readingGroups.empty.clearFiltersCta": "Clear filters",
-  "readingGroups.liveEmpty.title": "No reading groups yet",
+  "readingGroups.liveEmpty.title": "No book clubs yet",
   "readingGroups.liveEmpty.description":
-    "No groups have been listed yet. Be the first: propose one below and gather your people around a book.",
+    "Be the first: start a book club and gather your people around a book.",
   "readingGroups.outro.title": "Books build <em>community.</em>",
   "readingGroups.outro.sub":
-    "QueerPulse reading groups are a place to read together, talk about the things that stay with you, and meet people you might not have crossed paths with otherwise.",
+    "QueerPulse book clubs are a place to read together, talk about the books that stay with you, and meet people you might not have crossed paths with otherwise.",
   "readingGroups.outro.cta": "Join the network",
+  "readingGroups.outro.memberSub":
+    "Books are one way in. Find communities around film, music, sport and everything else people here love.",
+  "readingGroups.outro.memberCta": "Explore communities",
   "readingGroups.joinedWaitlistToast":
     "You're #{position} on the waitlist for {name}",
 
@@ -706,68 +712,33 @@ export const community: Catalog = {
     "We'll let you know the moment a spot opens up. No need to keep checking back.",
   "readingGroups.waitlist.position": "You're #{position}",
 
-  "readingGroups.listGroup.heading": "Start your <em>own group.</em>",
-  "readingGroups.listGroup.lead":
-    "Name your group if you like, then pick its first book. Say how many people you want and we will list it here and match you with members who want to read the same thing.",
-  "readingGroups.listGroup.leadLive":
-    "Name your group if you like, then pick its first book and say how many people you want. Send it to us and we'll come back to you about starting the group and finding your readers.",
-  "readingGroups.listGroup.clubLabel": "Group name",
-  "readingGroups.listGroup.optional": "optional",
-  "readingGroups.listGroup.clubPlaceholder": "e.g. QPOC Fantasy Club",
-  "readingGroups.listGroup.bookLabel": "First book",
-  "readingGroups.listGroup.bookPlaceholder":
-    "e.g. Giovanni's Room by James Baldwin",
-  "readingGroups.listGroup.whyLabel": "Why this book?",
-  "readingGroups.listGroup.whyPlaceholder":
-    "One sentence: what made you choose it?",
-  "readingGroups.listGroup.formatLabel": "Format",
-  "readingGroups.listGroup.formatOption.inPerson": "In-person",
-  "readingGroups.listGroup.formatOption.online": "Online",
-  "readingGroups.listGroup.formatOption.either": "Either",
-  "readingGroups.listGroup.maxLabel": "Max people",
-  "readingGroups.listGroup.submitCta": "List my group",
-  "readingGroups.listGroup.submitPending": "Listing…",
-  "readingGroups.listGroup.submitProposeCta": "Send my proposal",
-  "readingGroups.listGroup.submitProposePending": "Sending…",
-  "readingGroups.listGroup.successToast":
-    "Group listed. We'll find your readers",
-  "readingGroups.listGroup.proposalToast":
-    "Proposal received. We'll be in touch",
-  "readingGroups.listGroup.proposalHeading": "Proposal <em>received.</em>",
-  "readingGroups.listGroup.proposalBody":
-    "We have your proposal for <strong>{name}</strong>. Nothing is listed in the directory yet: someone will read it and come back to you about starting the group.",
-  "readingGroups.listGroup.proposeAnotherCta": "Propose another group",
-  "readingGroups.listGroup.errorToast":
-    "Couldn't list your group. Please try again.",
-  "readingGroups.listGroup.successHeading": "Your group is <em>listed.</em>",
-  "readingGroups.listGroup.successBody":
-    "<strong>{name}</strong> is live at the top of the directory. We'll start matching you with members who want to read the same thing.",
-  "readingGroups.listGroup.newGroupDesc":
-    "A new reading group, just listed. Members will be matched soon.",
-  "readingGroups.listGroup.listAnotherCta": "List another group",
-  "readingGroups.listGroup.defaultName": "Your new group",
-  "readingGroups.listGroup.defaultAuthor": "You",
-  "readingGroups.listGroup.defaultWhereOnline": "Online",
-  "readingGroups.listGroup.defaultWhereIrl": "Lisbon (TBC)",
-  "readingGroups.listGroup.defaultFrequency": "Monthly",
-  "readingGroups.listGroup.defaultLang": "EN / PT",
-
-  // ── Live directory (a reading group IS a community tagged `book-club`) ────
+  // ── Live directory (book clubs, communities of kind book_club) ────
   "readingGroups.card.formatPrefix.either": "In person or online · ",
   "readingGroups.card.members_one": "{count} member",
   "readingGroups.card.members_other": "{count} members",
-  "readingGroups.card.openGroupCta": "Open the group",
+  "readingGroups.card.openGroupCta": "Open the book club",
   "readingGroups.card.requestPendingCta": "Sending…",
   "readingGroups.card.requestSentCta": "Request sent",
-  "readingGroups.card.joinedToast": "You're in. Say hello in the group",
+  "readingGroups.card.joinedToast": "You're in. Say hello in the book club",
   "readingGroups.card.requestedToast":
-    "Request sent. The person who runs the group decides who joins",
+    "Request sent. The person who runs the book club decides who joins",
   "readingGroups.card.joinErrorToast":
     "Couldn't send your request. Please try again.",
   "readingGroups.liveError.title": "The directory didn't load",
   "readingGroups.liveError.description":
-    "Something went wrong fetching the groups. This is usually momentary.",
+    "Something went wrong fetching the book clubs. This is usually momentary.",
   "readingGroups.liveError.retryCta": "Try again",
+  "readingGroups.seo.title": "Book clubs · QueerPulse",
+  "readingGroups.seo.description":
+    "Find a queer book club in Lisbon or online, or start your own.",
+  "readingGroups.yourBand.title": "Your book clubs",
+  "readingGroups.yourBand.nowReading": "Reading {book}",
+  "readingGroups.start.title": "Start a book club",
+  "readingGroups.start.body":
+    "Pick a book, say where you meet and open it today.",
+  "readingGroups.start.cta": "Start a book club",
+  "readingGroups.loadMore": "Show more book clubs",
+  "readingGroups.loadingMore": "Loading more book clubs…",
   // OPS-05, the admin console's "Offer support" modal. These two live in this
   // namespace rather than in `admin` for the same reason `changemakers.admin.*`
   // does: they are admin-facing copy about a community, and the `admin`

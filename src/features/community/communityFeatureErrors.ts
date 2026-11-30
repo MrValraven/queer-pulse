@@ -1,16 +1,13 @@
-import {
-  causeErrorKey,
-  type CauseErrorCopy,
-} from "../../shared/api/causeErrorKey";
+import { type CauseErrorCopy } from "../../shared/api/causeErrorKey";
 import type { TFunction } from "../../shared/i18n/types";
 import { causeErrorKeyWithSentences } from "../communities/causeBySentence";
 import { communityCause } from "../communities/communityErrors";
 
 /**
  * The cause lines for the community-programme writes: nominating a change
- * maker, requesting a place in a reading group, proposing a reading group.
+ * maker and requesting a place in a book club.
  *
- * A reading group IS a community, so its join request resolves through the
+ * A book club IS a community, so its join request resolves through the
  * communities table (ban, paused community, a join already pending, a
  * community that is gone, offline) with no second copy of those sentences.
  * The nomination route refuses a self-nomination and an unknown member as
@@ -46,15 +43,5 @@ export function readingGroupJoinErrorText(
   error: unknown,
 ): string {
   const cause = communityCause(error);
-  return t(cause.key, cause.values);
-}
-
-/** The ready-to-show text for a failed reading-group proposal (offline,
- *  signed out, restricted, too many attempts, a server fault). */
-export function readingGroupProposalErrorText(
-  t: TFunction,
-  error: unknown,
-): string {
-  const cause = causeErrorKey(error);
   return t(cause.key, cause.values);
 }

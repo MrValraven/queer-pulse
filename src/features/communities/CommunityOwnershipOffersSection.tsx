@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { ConfirmDialog, LoadErrorState } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { CommunityOwnershipOfferDTO } from "./api/communityOwnershipOffers.api";
 import {
   useMyCommunityOwnershipOffers,
@@ -49,7 +49,7 @@ interface PendingAnswer {
  * declined), and the list re-reads either way so a stale row leaves.
  */
 export function CommunityOwnershipOffersSection() {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { offers, isError, refetch } = useMyCommunityOwnershipOffers();
   const respond = useRespondToOwnershipOffer();

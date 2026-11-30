@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../../shared/api/client";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useFormat } from "../../../shared/i18n/format";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import { communityErrorText } from "../communityErrors";
 import { useWithdrawJoinRequest } from "./useCommunityJoin";
 
@@ -16,7 +16,7 @@ import { useWithdrawJoinRequest } from "./useCommunityJoin";
  * state renders and a second tap cannot fire a second request.
  */
 export function useWithdrawJoinRequestWithFeedback(slug: string) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const format = useFormat();
   const { showToast } = useToast();
   const queryClient = useQueryClient();

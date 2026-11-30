@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FiAlertTriangle } from "react-icons/fi";
 import { Button, LoadErrorState } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { RosterMember } from "./community.model";
 import type { PulsePaging } from "./api/useCommunityPosts";
 import type { CommunityRole } from "./membership.types";
@@ -46,7 +46,7 @@ export function CommunityDangerZone({
   /** Where the roster read stands, so the ownership picker waits on it. */
   rosterRead?: Pick<PulsePaging, "isLoading" | "isError" | "refetch">;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const [open, setOpen] = useState<OpenModal>(null);
   const isOwner = isOwnerRole(role);
   const isStaff = isStaffRole(role);

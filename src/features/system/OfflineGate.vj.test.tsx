@@ -93,7 +93,6 @@ function buildAuth(user: AuthUser | null): AuthContextValue {
   return {
     loggedIn: user !== null,
     checking: false,
-    preparing: false,
     user,
     status: user?.status ?? null,
     role: user?.role ?? null,
@@ -101,7 +100,6 @@ function buildAuth(user: AuthUser | null): AuthContextValue {
     authError: user === null ? { kind: "network" } : null,
     signIn: vi.fn(),
     signOut: vi.fn(),
-    endPreparing: vi.fn(),
     refresh: vi.fn(() => Promise.resolve()),
     markOnboarded: vi.fn(),
   };

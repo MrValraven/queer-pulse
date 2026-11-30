@@ -50,6 +50,7 @@ export function ProfileCommunityCard({
     <CommunityCardShell
       slug={community.slug}
       name={community.name}
+      kind={community.kind}
       type={community.type}
       typeLabel={community.typeLabel}
       description={community.tagline}

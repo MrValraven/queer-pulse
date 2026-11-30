@@ -2,7 +2,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { Button, Modal } from "../../../shared/components/ui";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useFormat } from "../../../shared/i18n/format";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityBadgeAdminDTO } from "./api/communityBadges.api";
 import {
   useCreateCommunityBadge,
@@ -63,7 +63,7 @@ export function CommunityBadgeFormDialog({
   mode: CommunityBadgeFormMode;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const formId = useId();

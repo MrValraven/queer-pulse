@@ -1,7 +1,7 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { Modal, Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { SuggestCommunityTagModal } from "./SuggestCommunityTagModal";
 import {
   editableToDraft,
@@ -11,6 +11,8 @@ import {
 import { useUpdateCommunity } from "./api/useCommunityMutations";
 import { communityErrorText } from "./communityErrors";
 import { useCommunityForm } from "./startCommunity/useCommunityForm";
+import { useNowReadingGuard } from "./useNowReadingGuard";
+import { withoutUnchangedImages } from "./editCommunityUpdatePayload";
 import { EditCommunityFields } from "./EditCommunityFields";
 import { EditCommunityChangeSummary } from "./EditCommunityChangeSummary";
 import { diffCommunityUpdates } from "./editCommunityChanges";
@@ -64,7 +66,7 @@ export function EditCommunityModal({
   onClose,
   onSaved,
 }: EditCommunityModalProps) {
-  const { t } = useTranslation();
+  const { t, kind } = useCommunityCopy();
   const { showToast } = useToast();
   useFocusEditFieldOnOpen(focusField);
   const initialDraft = useMemo(() => editableToDraft(editable), [editable]);
@@ -86,6 +88,7 @@ export function EditCommunityModal({
   // The cause line for a refused save, shown under the form. Null until one.
   const [error, setError] = useState<string | null>(null);
   const [suggestingTag, setSuggestingTag] = useState(false);
+  const nowReadingGuard = useNowReadingGuard(set);
   // A pick uploads to storage immediately (presigned PUT), so a cover chosen
   // here and then abandoned would sit in the member's photo library forever.
   // Track what this modal uploaded and drop whatever it doesn't commit.
@@ -111,16 +114,16 @@ export function EditCommunityModal({
   // through `draftToUpdateDto` also trims, which makes a typed-then-deleted
   // space the no-op it looks like.
   const initialDto = useMemo(
-    () => draftToUpdateDto(initialDraft),
-    [initialDraft],
+    () => draftToUpdateDto(initialDraft, kind),
+    [initialDraft, kind],
   );
   // Named field by field rather than as one boolean, because the same
   // comparison answers two questions: whether Save does anything, and what it
   // is about to do. `changes` being empty IS `isUnchanged`, so the summary and
   // the button can never disagree about whether this form has been touched.
   const changes = useMemo(
-    () => diffCommunityUpdates(initialDto, draftToUpdateDto(draft)),
-    [initialDto, draft],
+    () => diffCommunityUpdates(initialDto, draftToUpdateDto(draft, kind)),
+    [initialDto, draft, kind],
   );
   const isUnchanged = changes.length === 0;
 
@@ -128,22 +131,12 @@ export function EditCommunityModal({
     event.preventDefault();
     if (missingRequired || isUnchanged || updateCommunity.isPending) return;
     setError(null);
-    const dto = draftToUpdateDto(draft);
-    // Only send the cover when it actually changed. Re-sending an UNCHANGED
-    // cover would replay the original uploader's storage key — and the backend's
-    // StorageKeyOwnershipInterceptor 403s a PATCH that references someone else's
-    // key, so a mod (who didn't upload the owner's cover) saving any other edit
-    // would fail. A freshly picked cover is a new key the editor owns, so
-    // sending that is fine; clearing sends "".
-    if (draft.coverImageUrl === initialDraft.coverImageUrl) {
-      delete dto.coverImageUrl;
-    }
-    // The avatar carries the same ownership caveat as the cover above, for the
-    // same reason: an unchanged value is the ORIGINAL uploader's storage key,
-    // and replaying it is what turns a moderator's unrelated edit into a 403.
-    if (draft.avatarImageUrl === initialDraft.avatarImageUrl) {
-      delete dto.avatarImageUrl;
-    }
+    if (nowReadingGuard.isSaveHeldForBook(draft.nowReading)) return;
+    const dto = withoutUnchangedImages(
+      draftToUpdateDto(draft, kind),
+      draft,
+      initialDraft,
+    );
     updateCommunity.mutate(
       { slug, dto },
       {
@@ -160,7 +153,10 @@ export function EditCommunityModal({
           onSaved?.();
           onClose();
         },
-        onError: (saveError) => setError(communityErrorText(t, saveError)),
+        onError: (saveError) => {
+          if (nowReadingGuard.isRefusalForBook(saveError)) return;
+          setError(communityErrorText(t, saveError));
+        },
       },
     );
   };
@@ -233,11 +229,12 @@ export function EditCommunityModal({
           <form id={FORM_ID} onSubmit={onSubmit} className={styles.form}>
             <EditCommunityFields
               draft={draft}
-              set={set}
+              set={nowReadingGuard.setDraftFields}
               toggleFeature={toggleFeature}
               addRule={addRule}
               toggleRule={toggleRule}
               error={error}
+              nowReadingError={nowReadingGuard.nowReadingError}
               onSuggestTag={() => setSuggestingTag(true)}
               canChangeAccess={canChangeAccess}
               onCoverPreviewChange={setCoverPreviewUrl}

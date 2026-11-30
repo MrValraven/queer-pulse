@@ -4,7 +4,7 @@ import {
   INACTIVE_MEMBER_LABEL_KEY,
   isInactiveMemberRef,
 } from "../../shared/api/refs";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { CommunityBanRatificationDTO } from "./api/communityBanRatifications.api";
 import { CommunityRuleCitation } from "./CommunityRuleCitation";
@@ -60,7 +60,7 @@ export function ModToolsBanRatificationRow({
     decision: CommunityBanRatifyDecision,
   ) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
 
   const shortDate = (iso: string) =>

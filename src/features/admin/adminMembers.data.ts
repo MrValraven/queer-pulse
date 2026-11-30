@@ -55,6 +55,10 @@ export interface AdminMember {
   statusTone: "jade" | "amber" | "coral" | "violet" | "plum" | "ghost";
   /** used by the "New this week" filter */
   newThisWeek: boolean;
+  /** When the member joined, as an ISO timestamp. The demo roster sorts on it
+   *  for the "Newest" and "Longest-standing" orders; a row without one sorts
+   *  last. */
+  joinedAt?: string;
   meta: string;
   vouchCount: number;
   /** the small stacked vouch avatars to preview on the row */
@@ -173,6 +177,7 @@ export const MEMBERS: AdminMember[] = [
     role: "admin",
     statusTone: "jade",
     newThisWeek: false,
+    joinedAt: "2023-03-14T10:00:00.000Z",
     meta: "Joined Mar 2023 · Founder, Maré Records · Trans & Friends · Queer Creatives",
     vouchCount: 21,
     vouchedBy: [
@@ -193,6 +198,7 @@ export const MEMBERS: AdminMember[] = [
     role: "member",
     statusTone: "jade",
     newThisWeek: false,
+    joinedAt: "2025-06-09T10:00:00.000Z",
     meta: "Joined Jun 2025 · Illustrator · Queer Creatives",
     vouchCount: 10,
     vouchedBy: [
@@ -213,6 +219,7 @@ export const MEMBERS: AdminMember[] = [
     openReportsCount: 1,
     statusTone: "coral",
     newThisWeek: false,
+    joinedAt: "2024-09-21T10:00:00.000Z",
     meta: "Joined Sep 2024 · Community organiser · Lisbon Queers",
     vouchCount: 7,
     vouchedBy: [
@@ -232,6 +239,7 @@ export const MEMBERS: AdminMember[] = [
     role: "moderator",
     statusTone: "jade",
     newThisWeek: false,
+    joinedAt: "2024-01-17T10:00:00.000Z",
     meta: "Joined Jan 2024 · Nurse · mutual aid lead · Trans & Friends",
     vouchCount: 14,
     vouchedBy: [
@@ -251,6 +259,7 @@ export const MEMBERS: AdminMember[] = [
     role: "member",
     statusTone: "jade",
     newThisWeek: true,
+    joinedAt: "2025-11-24T10:00:00.000Z",
     meta: "Joined Nov 2025 · DJ · night-life · Queer Creatives",
     vouchCount: 4,
     vouchedBy: [

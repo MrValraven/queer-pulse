@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import { PageShell } from "../../shared/components/layout";
-import { Button, Outro, SubpageIndex } from "../../shared/components/ui";
+import { SubpageIndex } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import {
   PageMeta,
   JsonLd,
@@ -12,6 +11,7 @@ import {
 } from "../../shared/seo";
 import { ResourceHero } from "./ResourceHero";
 import { CrisisStrip } from "./CrisisStrip";
+import { WellbeingOutro } from "./WellbeingOutro";
 import {
   TherapistsSection,
   PeerSupportSection,
@@ -95,19 +95,7 @@ export function WellbeingPage() {
         items={subpages}
       />
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="resources:wellbeing.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("resources:wellbeing.outro.sub")}
-      >
-        <Button to={requestInvitePath("wellbeing")} variant="primary" size="lg">
-          {t("resources:wellbeing.outro.cta")}
-        </Button>
-      </Outro>
+      <WellbeingOutro />
     </PageShell>
   );
 }

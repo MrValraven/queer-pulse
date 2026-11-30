@@ -2,6 +2,7 @@ import { FiLock, FiUsers } from "react-icons/fi";
 import { Avatar } from "../../../shared/components/ui";
 import type { useRovingRadioGroup } from "../../../shared/hooks/useRovingRadioGroup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { CommunityKindTag } from "../../communities/CommunityKindTag";
 import type { ComposeAudience } from "./composeThread.types";
 import styles from "./ComposeAudienceList.module.css";
 
@@ -39,6 +40,7 @@ export function AudienceRow({
       <span className={styles.rowText}>
         <span className={styles.rowName}>
           {audience.name}
+          <CommunityKindTag kind={audience.kind} />
           {audience.isPrivate && (
             <span className={styles.privateTag}>
               <FiLock aria-hidden />

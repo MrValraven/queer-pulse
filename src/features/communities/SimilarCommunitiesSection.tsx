@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SectionHead, FadeIn } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import type { Community } from "../homepage/data/types";
@@ -27,7 +27,7 @@ export function SimilarCommunitiesSection({
 }: {
   currentSlug: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const { isMember } = useCommunityMembership();
   const { communities, isLoading } = useSimilarCommunities(currentSlug);

@@ -131,6 +131,12 @@ export interface AdminMemberDetailDTO {
   pendingInviteCount?: number;
 }
 
+/** The orders `GET /admin/members` accepts as `sort`. `name` (first name A to
+ *  Z) is the server's default, so it is never sent. The join-date orders put
+ *  the most recent (`newest`) or the earliest (`oldest`) member first. */
+export const MEMBER_SORTS = ["name", "name_desc", "newest", "oldest"] as const;
+export type MemberSort = (typeof MEMBER_SORTS)[number];
+
 /** Paginated member grid for the admin panel, optionally filtered and
  *  name-searched (`q`, matched server-side across every page). Admin-only —
  *  403s otherwise. */
@@ -138,6 +144,7 @@ export const getAdminMembers = (parameters: {
   page?: number;
   filter?: "all" | "verified" | "new";
   q?: string;
+  sort?: MemberSort;
 }) => {
   const searchParams = new URLSearchParams();
   if (parameters.page) searchParams.set("page", String(parameters.page));
@@ -145,6 +152,9 @@ export const getAdminMembers = (parameters: {
     searchParams.set("filter", parameters.filter);
   }
   if (parameters.q) searchParams.set("q", parameters.q);
+  if (parameters.sort && parameters.sort !== "name") {
+    searchParams.set("sort", parameters.sort);
+  }
   const querySuffix = searchParams.toString();
   return apiGet<AdminMemberListDTO>(
     `/admin/members${querySuffix ? `?${querySuffix}` : ""}`,

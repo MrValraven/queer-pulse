@@ -1,16 +1,20 @@
 import { useMemo } from "react";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { CommunityRole } from "../membership.types";
+import { membershipKind } from "../membershipKind";
 import { useAllCommunities } from "../useAllCommunities";
+import type { CommunityKind } from "./communities.api";
 import { useMyCommunities } from "./useMyCommunities";
 
 export interface MyCommunityOption {
   slug: string;
   name: string;
+  /** Book clubs stay in every picker, so a picker can label them. */
+  kind: CommunityKind;
 }
 
 /**
- * The viewer's own communities as a lean `{ slug, name }` list, for pickers
+ * The viewer's own communities as a lean `{ slug, name, kind }` list, for pickers
  * that let a member optionally attach something they're creating (a
  * gathering, a forum thread) to one of their communities.
  *
@@ -48,6 +52,7 @@ export function useMyCommunityOptions(
           return {
             slug,
             name: membership.name ?? directoryEntry?.name ?? slug,
+            kind: membershipKind(slug, membership, demoMode),
           };
         }),
     [memberships, communities, demoMode, roles],

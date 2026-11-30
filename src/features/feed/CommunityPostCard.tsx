@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FiHeart } from "react-icons/fi";
 import { Link } from "react-router-dom";
-import { communityPath } from "../../app/routeMap";
+import { communityHref, communityPostHref } from "../../app/routeMap";
 import { Translation } from "../../shared/i18n/Translation";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -10,7 +10,8 @@ import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { markdownLitePlainText } from "../../shared/markdown";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { photoOf } from "../communities/communityPeople";
-import { communityPostPath } from "../communities/communityPostPath";
+import type { CommunityKind } from "../communities/api/communities.api";
+import { CommunityKindTag } from "../communities/CommunityKindTag";
 import type { HubPost } from "../communities/HubPulseCard";
 import { LazyStudioShareCard } from "../studio/share/LazyStudioShareCard";
 import {
@@ -61,9 +62,14 @@ export function CommunityPostCard({
   signals,
   muteTarget,
   parentName = null,
+  communityKind,
 }: {
   post?: FeedPost;
   hub?: HubPost;
+  /** The kind of the community a live post sits in (`FeedItem.communityKind`,
+   *  null on a flat post). A `hub` item carries its own on
+   *  `HubPost.communityKind`. Absent reads as a community. */
+  communityKind?: CommunityKind | null;
   /** Ranking + interaction state from the live `/feed` item. Absent for the
    *  demo `hub` branch and for any tab the backend doesn't rank. */
   signals?: {
@@ -134,11 +140,16 @@ export function CommunityPostCard({
   // SOC-02: both branches open the POST itself, at its own permalink in the
   // community timeline. The live branch already carries the
   // permalink on `post.link`.
+  const cardCommunityKind = hub ? hub.communityKind : communityKind;
   const threadLink = hub
-    ? communityPostPath(hub.communitySlug, hub.post.id)
+    ? communityPostHref({
+        kind: cardCommunityKind,
+        slug: hub.communitySlug,
+        postId: hub.post.id,
+      })
     : (post.link ?? "/communities");
-  const communityHref = hub
-    ? communityPath(hub.communitySlug)
+  const communityLinkPath = hub
+    ? communityHref({ kind: cardCommunityKind, slug: hub.communitySlug })
     : communityPathFromPermalink(threadLink);
   const time = hub
     ? formatDemoPostAge(hub.post.time ?? "", fmt)
@@ -191,7 +202,8 @@ export function CommunityPostCard({
             communityName
           ) : (
             <PostCommunityMeta
-              href={communityHref}
+              href={communityLinkPath}
+              kind={cardCommunityKind}
               parentName={communityParentName}
               name={communityName}
               replyCount={hub ? replyCount : undefined}
@@ -267,11 +279,13 @@ function HubReactionCount({ count }: { count: number }) {
  */
 function PostCommunityMeta({
   href,
+  kind,
   parentName,
   name,
   replyCount,
 }: {
   href: string;
+  kind?: CommunityKind | null;
   parentName: string | null;
   name: string;
   replyCount?: number;
@@ -282,9 +296,12 @@ function PostCommunityMeta({
       i18nKey="feed:post.inCommunityLink"
       slots={{
         community: (
-          <Link className={styles.bylineLink} to={href}>
-            <SpaceLabel parentName={parentName} name={name} />
-          </Link>
+          <>
+            <Link className={styles.bylineLink} to={href}>
+              <SpaceLabel parentName={parentName} name={name} />
+            </Link>{" "}
+            <CommunityKindTag kind={kind} />
+          </>
         ),
       }}
     />
@@ -297,12 +314,13 @@ function PostCommunityMeta({
   );
 }
 
-/** The path prefix of a post permalink (`communityPostPath`). */
-const POST_PERMALINK_PATTERN = /^(\/community\/[^/?#]+)\/post\//;
+/** The path prefix of a post permalink (`communityPostHref`). */
+const POST_PERMALINK_PATTERN = /^(\/(?:community|book-club)\/[^/?#]+)\/post\//;
 
 /**
  * The community a live post's permalink sits in
- * (`/community/:slug/post/:id` gives `/community/:slug`). A link of any other
+ * (`/community/:slug/post/:id` gives `/community/:slug`, and
+ * `/book-club/:slug/post/:id` gives `/book-club/:slug`). A link of any other
  * shape is returned as it is, so the meta link still opens the post.
  */
 function communityPathFromPermalink(permalink: string): string {

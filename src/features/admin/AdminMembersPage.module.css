@@ -1,4 +1,12 @@
 /* ── Controls (tabs, then the "All members" toolbar) ─────── */
+/* Each FadeIn is its own stacking context, so the sort menu's z-index only
+   counts inside this wrapper and the roster's later FadeIn painted over the
+   open menu. Lifting the wrapper puts the whole controls row above it. */
+.controlsFade {
+  position: relative;
+  z-index: var(--z-raised);
+}
+
 .controls {
   display: flex;
   flex-direction: column;

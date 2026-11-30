@@ -6,7 +6,13 @@ import { useMotionPrefs } from "../../app/providers/motionPrefs";
 import { Button, IconButton } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { StoryShareDialog } from "../../shared/storyShare/StoryShareDialog";
 import type { StudioPlaylistView } from "./api/studio.adapters";
+import {
+  foldedStoryShareProps,
+  heroStoryShareProps,
+} from "./share/story/studioStoryShareProps";
+import { useStudioStoryShare } from "./share/story/useStudioStoryShare";
 import { useStudioPlayer } from "./player/studioPlayerContext";
 import { queueFromTracks, shuffledQueue } from "./player/studioQueue";
 import { StudioCollectionLikeButton } from "./StudioCollectionLikeButton";
@@ -96,6 +102,8 @@ export function StudioPlaylistHero({
     id: playlist.id,
     startAtSeconds: null,
   } as const;
+  // Public playlists only (`isPlaylistStoryShareable`), for every viewer.
+  const story = useStudioStoryShare({ kind: "playlist", playlist });
   const shuffleLabel = t("studio:playlist.page.shuffleCta");
   const shuffle = () => {
     if (!isEmpty) void player.playTracks(shuffledQueue(queue));
@@ -197,6 +205,7 @@ export function StudioPlaylistHero({
                   target={shareTarget}
                   title={playlist.name}
                   isIconOnly={isCompact}
+                  {...heroStoryShareProps(story)}
                 />
               </m.span>
             )}
@@ -209,13 +218,18 @@ export function StudioPlaylistHero({
                   onAction={onOwnerAction}
                   share={
                     isShareInMenu
-                      ? { target: shareTarget, title: playlist.name }
+                      ? {
+                          target: shareTarget,
+                          title: playlist.name,
+                          ...foldedStoryShareProps(story),
+                        }
                       : undefined
                   }
                 />
               </m.div>
             )}
           </AnimatePresence>
+          <StoryShareDialog preview={story.preview} />
         </>
       }
     >

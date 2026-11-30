@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FiEyeOff } from "react-icons/fi";
 import { FadeIn, Tabs } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { Community } from "../homepage/data/types";
 import type { CommunityDetail, Thread as ThreadData } from "./communityDetails";
 import type { LivingCommunity } from "./community.model";
@@ -21,6 +20,8 @@ import { CommunityGivingTab } from "./giving/CommunityGivingTab";
 import { useGivingTab } from "./giving/useGivingTab";
 import { isCommunityStaff } from "./communityStaff";
 import { useActiveTabInView } from "./useActiveTabInView";
+import { isBookClub } from "./communityKind";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   useVolunteeringTab,
   type VolunteeringTabState,
@@ -101,7 +102,7 @@ export function LivingHubTabs({
   communityPulse: CommunityPulseResult;
   givingMethodCount: number;
 }) {
-  const { t } = useTranslation();
+  const { t, kind } = useCommunityCopy();
   // The active tab lives in the URL (?tab=), so a tab is deep-linkable,
   // survives a refresh, and the back button restores it. Falls back to Pulse
   // for a missing or unknown value.
@@ -137,8 +138,10 @@ export function LivingHubTabs({
   // spaces, and keeps it while spaces it already hosts still exist after the
   // switch goes off (the backend keeps them), so members keep a route to
   // them. A space's own page never does: `living.parent` is non-null there,
-  // and spaces nest one level only (PRD community-subcommunities).
+  // and spaces nest one level only (PRD community-subcommunities). A book
+  // club never hosts spaces, so it never gets the tab.
   const showSpaces =
+    !isBookClub(kind) &&
     living.parent === null &&
     (living.allowsSubcommunities || living.subcommunityCount > 0);
   // Open volunteer opportunities: staff always see the tab, everyone else
@@ -311,7 +314,7 @@ function LivingHubTabContent({
   volunteering: VolunteeringTabState;
   canEditGiving: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <FadeIn key={active}>
       {isStaff && active === "events" && !eventsOn && (

@@ -1,7 +1,7 @@
 import { Button } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { memberRefDisplayName } from "../../shared/api/refs";
 import { cardDtoToCommunity } from "./api/communities.adapters";
 import type { MyCommunityInviteDTO } from "./api/communityInvites.api";
@@ -32,7 +32,7 @@ export function CommunityInvitationRow({
   isDeclining: boolean;
   onDecline: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const community = cardDtoToCommunity(invite.community, t);
   const inviterName = memberRefDisplayName(invite.invitedBy, t);
@@ -41,6 +41,7 @@ export function CommunityInvitationRow({
     <li className={styles.row}>
       <CommunityCardShell
         slug={community.slug}
+        kind={invite.community.kind}
         name={community.name}
         type={community.type}
         typeLabel={community.typeLabel}
@@ -77,7 +78,7 @@ export function CommunityInvitationRow({
             // Reads `invite.community.slug`, the DTO's required string.
             // `cardDtoToCommunity` returns the shared `Community` type, whose
             // `slug?` is optional for demo and edit-preview sources.
-            to={communityPath(invite.community.slug)}
+            to={communityHref(invite.community)}
             aria-label={t("communities:invites.acceptAriaLabel", {
               name: community.name,
             })}

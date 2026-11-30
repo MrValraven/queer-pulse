@@ -76,6 +76,29 @@ export function Tooltip({
   );
 }
 
+/**
+ * True when the control a touch landed on (inside `wrap`) opens a menu or
+ * popup (`aria-haspopup`, other than `"false"`). The popup names its own
+ * options, so a tap on such a trigger skips the tooltip reveal: otherwise the
+ * bubble would stay beside the opened menu. Hover and keyboard focus are
+ * unaffected. A touch on the wrapper itself falls back to the wrapped trigger.
+ */
+function isMenuTriggerTouch(
+  wrap: HTMLElement | null,
+  touchTarget: EventTarget,
+): boolean {
+  if (!wrap) return false;
+  const menuTriggerSelector = '[aria-haspopup]:not([aria-haspopup="false"])';
+  const closestTrigger =
+    touchTarget instanceof Element
+      ? touchTarget.closest(menuTriggerSelector)
+      : null;
+  if (closestTrigger && wrap.contains(closestTrigger)) return true;
+  return (
+    touchTarget === wrap && wrap.querySelector(menuTriggerSelector) !== null
+  );
+}
+
 /** Least room kept between a centred bubble and either viewport edge, in px. */
 const VIEWPORT_EDGE_GAP = 8;
 
@@ -128,7 +151,8 @@ function clampShiftToViewport(naturalLeft: number, bubbleWidth: number) {
  * - tap: touch/pen users get a touch-reachable equivalent: a tap on the
  *   trigger surfaces the bubble briefly, then it auto-dismisses. The tap still
  *   reaches the child's own handler; we only reveal and leave preventDefault
- *   alone.
+ *   alone. A trigger with `aria-haspopup` (a menu button) skips the tap reveal,
+ *   because the menu it opens names its own options.
  *
  * Visibility stays in CSS. Each reveal path also measures the bubble (always
  * rendered, only transparent) and writes `--tooltip-shift`, which the CSS
@@ -187,6 +211,8 @@ function AnchoredTooltip({
   const revealOnTouch = (pointerEvent: PointerEvent<HTMLSpanElement>) => {
     // Mouse already gets the hover reveal; only touch/pen need the tap path.
     if (pointerEvent.pointerType === "mouse") return;
+    // A menu trigger's popup names its options; no bubble beside it.
+    if (isMenuTriggerTouch(wrapRef.current, pointerEvent.target)) return;
     keepInViewport();
     setTouchOpen(true);
     if (dismissTimerRef.current !== null) {
@@ -378,6 +404,8 @@ function FloatingTooltip({
     // Mouse is already covered by pointer enter/leave; only touch/pen need the
     // tap path, and it auto-dismisses because there is no pointer-leave coming.
     if (pointerEvent.pointerType === "mouse") return;
+    // A menu trigger's popup names its options; no bubble beside it.
+    if (isMenuTriggerTouch(wrapRef.current, pointerEvent.target)) return;
     show();
     clearDismissTimer();
     dismissTimerRef.current = setTimeout(() => setAnchor(null), 2200);

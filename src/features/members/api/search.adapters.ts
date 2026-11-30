@@ -1,5 +1,6 @@
+import { FiBookOpen } from "react-icons/fi";
 import {
-  communityPath,
+  communityHref,
   businessPath,
   personaPath,
   routes,
@@ -15,7 +16,7 @@ const hrefFor = (result: SearchResultDTO): string => {
     case "member":
       return `/members/${result.slug}`;
     case "community":
-      return communityPath(result.slug);
+      return communityHref(result);
     case "event":
       return gatheringPath(result.slug);
     case "forum":
@@ -50,6 +51,12 @@ const toSearchItem = (result: SearchResultDTO, sub: string): SearchItem => ({
   sub,
   href: hrefFor(result),
   kw: `${result.name} ${sub} ${result.slug}`.toLowerCase(),
+  // A book club hit reads with the book icon, so it is told apart from a
+  // community at a glance. Every other row keeps its type icon.
+  icon:
+    result.type === "community" && result.kind === "book_club"
+      ? FiBookOpen
+      : undefined,
   slug: result.type === "member" ? result.slug : undefined,
   avatarUrl:
     result.type === "member" ? (result.avatarUrl ?? undefined) : undefined,

@@ -34,6 +34,7 @@ export const communities: Catalog = {
   "hubShell.titleEm": "coletivos",
   "hubShell.subtitle":
     "Conhece as comunidades que já estão a juntar pessoas por Lisboa fora. Encontra uma onde te apeteça entrar, ou começa a tua própria.",
+  "hubShell.spotlight.label": "Comunidade em destaque",
   "yourBand.heading_one": "A tua comunidade",
   "yourBand.heading_other": "As tuas {count} comunidades",
   "yourBand.showOnly": "Mostrar só as minhas",
@@ -273,6 +274,409 @@ export const communities: Catalog = {
     "Os espaços não têm lista de preparação, por isso não há nada para dispensar aqui.",
   "error.noProfile":
     "Não conseguimos saber qual é a tua entrada na lista porque o teu perfil ainda não carregou. Atualiza a página e tenta outra vez.",
+
+  // Book clubs as their own type (kind labels, reason codes, start form, nudge)
+  "kind.bookClub": "Clube de leitura",
+  "kind.community": "Comunidade",
+  "kind.bookClubOption": "{name} · Clube de leitura",
+  "error.bookClubNowReadingRequired":
+    "Adiciona o livro que o teu clube está a ler",
+  "error.bookClubNoSpaces": "Os clubes de leitura não podem ter espaços",
+  "error.communityKindInvalid": "Esse tipo de lista não existe",
+  "error.bookClubCannotBeFeatured":
+    "Os clubes de leitura não podem ser destacados na página das comunidades",
+  "start.bookClubNudge":
+    "Vais começar um clube de leitura? <link>Usa o formulário dos clubes de leitura</link>",
+  "bookClub.start.seo.title": "Começar um clube de leitura · QueerPulse",
+  "bookClub.start.seo.description":
+    "Dá nome ao teu clube de leitura, escolhe o primeiro livro e abre-o a quem quer ler contigo na QueerPulse.",
+  "bookClub.start.back": "Todos os clubes de leitura",
+  "bookClub.start.title": "Começar um clube de leitura",
+  "bookClub.start.lead":
+    "Abre assim que enviares isto. Podes mudar tudo mais tarde.",
+  "bookClub.start.field.name": "Nome do clube de leitura",
+  "bookClub.start.field.namePlaceholder": "ex.: Leitoras Sáficas de Domingo",
+  "bookClub.start.field.book": "Primeiro livro",
+  "bookClub.start.field.bookPlaceholder": "ex.: O Quarto de Giovanni",
+  "bookClub.start.field.bookHint":
+    "Quem faz parte vê isto como o livro que o clube está a ler agora.",
+  "bookClub.start.field.format": "Onde se encontram",
+  "bookClub.start.format.irl": "Presencial",
+  "bookClub.start.format.online": "Online",
+  "bookClub.start.format.either": "Ambos",
+  "bookClub.start.field.city": "Cidade",
+  "bookClub.start.field.access": "Quem pode entrar",
+  "bookClub.start.access.public": "Qualquer pessoa, de imediato",
+  "bookClub.start.access.request": "Quem pedir, depois de aceitares",
+  "bookClub.start.access.invite": "Só quem convidares",
+  "bookClub.start.access.private": "Só quem convidares, escondido do diretório",
+  "bookClub.start.more": "Adicionar uma capa ou um endereço",
+  "bookClub.start.field.cover": "Imagem de capa",
+  "bookClub.start.field.handle": "Endereço",
+  "bookClub.start.field.handleHint":
+    "Deixa vazio e criamos um a partir do nome.",
+  "bookClub.start.handleTaken":
+    "Esse endereço já está ocupado. Experimenta outro.",
+  "bookClub.start.missing.name": "Dá um nome ao teu clube de leitura",
+  "bookClub.start.submit": "Começar o clube de leitura",
+  "bookClub.start.submitting": "A começar o teu clube de leitura…",
+  "bookClub.start.createdToast":
+    "{name} está aberto. Diz olá a quem chegar primeiro.",
+  "bookClub.start.draftRestored": "Guardámos o que escreveste da última vez.",
+  "bookClub.start.clearDraft": "Limpar o formulário",
+  "bookClub.start.default.startingWith":
+    "Um clube de leitura, a começar por {book}.",
+  "bookClub.start.default.whoFor":
+    "Pessoas que querem ler em conjunto, a começar por {book}.",
+
+  // Book club variants (communityKindCopy.ts picks these on a book club)
+  "bookClub.seo.detail.imageAlt": "Imagem de capa do clube de leitura {name}",
+  "bookClub.common.someMember": "Alguém do clube de leitura",
+  "bookClub.error.membersOnly":
+    "Este clube de leitura só mostra o conteúdo a quem faz parte dele. Pede para entrar e tenta outra vez.",
+  "bookClub.error.frozen":
+    "Este clube de leitura está em pausa enquanto a moderação analisa denúncias recentes, por isso não aceita novas publicações, respostas nem pessoas. Reabre quando a análise terminar.",
+  "bookClub.error.banned":
+    "O teu acesso a este clube de leitura está bloqueado, por isso não podes fazer isso aqui.",
+  "bookClub.error.reapplyTooSoon":
+    "Este clube de leitura pediu-te que esperasses antes de voltares a candidatar-te. Tenta de novo quando a espera terminar.",
+  "bookClub.error.archived":
+    "Este clube de leitura está arquivado, por isso só pode ser lido e não pode ser alterado.",
+  "bookClub.error.frozenByModeration":
+    "A moderação congelou este clube de leitura, por isso só pode reabrir quando as denúncias em aberto estiverem resolvidas.",
+  "bookClub.error.notOnRoster":
+    "Só as pessoas da lista deste clube de leitura podem fazer isso. Junta-te primeiro e tenta outra vez.",
+  "bookClub.error.alreadyMember":
+    "Já fazes parte deste clube de leitura. Atualiza a página para o veres.",
+  "bookClub.error.ownerCannotLeave":
+    "A pessoa responsável não pode sair nem ser removida. Oferece primeiro a gestão a outra pessoa do clube de leitura.",
+  "bookClub.error.alreadyOwner":
+    "Essa pessoa já é responsável por este clube de leitura. Atualiza para veres quem é responsável agora.",
+  "bookClub.error.houseAccountOwner":
+    "A gestão não pode passar para a conta da própria QueerPulse. Escolhe uma pessoa do clube de leitura.",
+  "bookClub.error.cannotBeListed":
+    "Um clube de leitura só pode aparecer na lista pública quando o nível de acesso é público ou por pedido. Muda o nível de acesso ou deixa-o fora da lista.",
+  "bookClub.error.ownerOnly":
+    "Só a pessoa responsável por este clube de leitura pode fazer isso. Pede-lhe que o faça ou que te ofereça a gestão.",
+  "bookClub.error.needsStaffRole":
+    "Só a pessoa responsável e a moderação deste clube de leitura podem fazer isso, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
+  "bookClub.error.communityGone":
+    "Este clube de leitura já não está disponível. Pode ter sido arquivado ou removido.",
+  "bookClub.error.needsVouch":
+    "Este clube de leitura precisa de um voto de confiança de alguém que já faça parte dele antes de poder admitir esta pessoa.",
+  "bookClub.error.banRuleStale":
+    "Essa regra já não faz parte das regras deste clube de leitura. Escolhe uma da lista atual e tenta outra vez.",
+  "bookClub.error.ownerReviewOpen":
+    "Este clube de leitura já tem um pedido de verificação à equipa em aberto, por isso não precisas de enviar outro.",
+  "bookClub.detail.breadcrumb": "Todos os clubes de leitura",
+  "bookClub.detail.join.public": "Junta-te ao clube de leitura",
+  "bookClub.detail.founded": "Fundado em {date}",
+  "bookClub.detail.foundedRecently": "Fundado recentemente",
+  "bookClub.detail.foundedJustNow": "Fundado agora mesmo",
+  "bookClub.gate.request.line":
+    "Este clube de leitura analisa quem entra. Faz o teu pedido e a moderação lê-o.",
+  "bookClub.gate.approved.line":
+    "O teu pedido foi aprovado. Já fazes parte deste clube de leitura.",
+  "bookClub.gate.approved.action": "Abrir o clube de leitura",
+  "bookClub.gate.close": "Voltar aos clubes de leitura",
+  "bookClub.gate.error.description":
+    "Não conseguimos abrir este clube de leitura agora. Tenta outra vez daqui a um momento.",
+  "bookClub.detail.frozen.title": "Este clube de leitura está em pausa",
+  "bookClub.detail.frozen.body.manual":
+    "A moderação colocou este clube de leitura em pausa. Novas publicações e entradas ficam suspensas até a pausa ser levantada.",
+  "bookClub.detail.frozen.body.emergencyReport":
+    "Chegou uma denúncia grave e a moderação colocou o clube de leitura em pausa enquanto a analisa. Novas publicações e entradas ficam suspensas até a pausa ser levantada.",
+  "bookClub.detail.frozen.body.reportPileup":
+    "Chegaram várias denúncias em pouco tempo, por isso o clube de leitura entrou em pausa automaticamente. A moderação está a lê-las agora. Novas publicações e entradas ficam suspensas até a pausa ser levantada.",
+  "bookClub.detail.frozen.body.unknown":
+    "Este clube de leitura está em pausa. Novas publicações e entradas ficam suspensas até a moderação levantar a pausa.",
+  "bookClub.detail.frozen.composerNotice":
+    "Este clube de leitura está em pausa, por isso novas publicações estão suspensas. O aviso no topo da página tem os detalhes.",
+  "bookClub.detail.notifications.level.all.description":
+    "Todas as publicações, respostas e anúncios deste clube de leitura.",
+  "bookClub.detail.notifications.level.muted.description":
+    "Nada deste clube de leitura. Continuas a fazer parte dele e o mural está sempre aqui quando o abrires.",
+  "bookClub.detail.setupChecklist.lead":
+    "Só as pessoas responsáveis por este clube de leitura veem esta lista. Cada ponto fica marcado sozinho quando estiver feito.",
+  "bookClub.detail.setupChecklist.dismissedToast":
+    "Lista dispensada. Tudo o que tinha continua nas definições do clube de leitura e nas ferramentas de moderação.",
+  "bookClub.detail.setupChecklist.item.cover.body":
+    "Uma foto larga no topo da página do clube de leitura.",
+  "bookClub.detail.setupChecklist.item.avatar.title":
+    "Adicionar marca do clube de leitura",
+  "bookClub.detail.setupChecklist.item.avatar.body":
+    "Uma pequena marca quadrada ao lado do nome do clube de leitura.",
+  "bookClub.detail.setupChecklist.item.tags.body":
+    "As etiquetas ajudam as pessoas a encontrar o teu clube de leitura.",
+  "bookClub.detail.setupChecklist.item.coSteward.body":
+    "Partilha a gestão do clube de leitura com alguém de confiança.",
+  "bookClub.detail.save.savedToast": "Clube de leitura guardado no teu perfil.",
+  "bookClub.detail.save.removedToast":
+    "Clube de leitura removido dos guardados.",
+  "bookClub.detail.invite.banner":
+    "Tens um convite para este clube de leitura.",
+  "bookClub.detail.invite.declineConfirm.body":
+    "Ninguém fica a saber que recusaste. O clube de leitura pode voltar a convidar-te mais tarde.",
+  "bookClub.detail.leave.owner.body":
+    "Um clube de leitura precisa de alguém que responda por ele. Oferece primeiro a gestão de {name} a alguém que já faça parte dele e, quando aceitar, continuas a moderar, livre para saíres quando quiseres.",
+  "bookClub.detail.leave.confirm.body":
+    "Deixas de ver o pulso e os eventos deste clube de leitura. As tuas publicações e respostas ficam no clube de leitura exatamente onde estão, com o teu nome. Podes voltar sempre que quiseres. Só precisas de entrar de novo.",
+  "bookClub.detail.leave.confirm.confirmCta": "Sair do clube de leitura",
+  "bookClub.detail.sidebar.relatedCommunities":
+    "Clubes de leitura relacionados",
+  "bookClub.detail.similar.heading": "Clubes de leitura semelhantes",
+  "bookClub.detail.volunteering.post.lead":
+    "Ajudas a gerir este clube de leitura, por isso podes pedir uma mão às pessoas. Diz o que é preciso fazer, quanto tempo leva e de quantas pessoas precisas.",
+  "bookClub.detail.volunteering.error.description":
+    "Algo correu mal ao abrir o quadro de voluntariado deste clube de leitura. Tenta de novo daqui a pouco.",
+  "bookClub.detail.hiddenFromMembers":
+    "Oculto para as pessoas do clube de leitura. Só quem é responsável ou modera vê este separador.",
+  "bookClub.detail.members.showingCore":
+    "A mostrar o núcleo do clube de leitura",
+  "bookClub.detail.forum.newPostPlaceholder":
+    "Começa uma nova discussão neste clube de leitura…",
+  "bookClub.detail.forum.postedToast":
+    "Publicação adicionada ao fórum do clube de leitura.",
+  "bookClub.detail.discussion.searchPlaceholder":
+    "Pesquisa nas discussões deste clube de leitura…",
+  "bookClub.detail.events.nonMemberNote":
+    "Os eventos que este clube de leitura reserva a quem faz parte dele não aparecem aqui.",
+  "bookClub.detail.events.host.lead":
+    "Ajudas a gerir este clube de leitura, por isso podes pôr algo no calendário dele. Escolhe uma data, um sítio e um tamanho, e depois quem o pode ver.",
+  "bookClub.detail.modtools.insights.label": "Estatísticas do clube de leitura",
+  "bookClub.detail.modtools.guidelines.empty":
+    "{name} ainda não escreveu os seus valores partilhados. A pessoa responsável pode adicioná-los a partir de Editar clube de leitura.",
+  "bookClub.detail.modtools.joinRequests.banEvasion.checking":
+    "A verificar a lista de pessoas barradas deste clube de leitura.",
+  "bookClub.detail.modtools.joinRequests.banEvasion.matched.title":
+    "Esta pessoa corresponde a alguém com entrada barrada neste clube de leitura",
+  "bookClub.detail.modtools.joinRequests.banEvasion.matched.scope":
+    "Isto só abrange os bloqueios aplicados pelo vosso clube de leitura. Os bloqueios noutros sítios da QueerPulse não aparecem aqui, e só a equipa da plataforma os pode ver.",
+  "bookClub.detail.modtools.reports.empty.description":
+    "Não há nada denunciado. As pessoas aqui cuidam umas das outras.",
+  "bookClub.detail.modtools.members.coOwnerNote":
+    "Quem é cotitular partilha os teus poderes aqui: rever pedidos de entrada, moderar publicações, editar o clube de leitura e gerir as pessoas. Oferecer a gestão, arquivar o clube de leitura e mudar o papel de quem é cotitular continuam a ser só teus.",
+  "bookClub.detail.modtools.members.removeCta": "Remover do clube de leitura",
+  "bookClub.detail.modtools.toast.coOwnerRevoked":
+    "{name} deixou de ser cotitular e continua no clube de leitura.",
+  "bookClub.detail.modtools.toast.removed":
+    "Removeste {name} do clube de leitura.",
+  "bookClub.detail.modtools.confirm.removeMember.title":
+    "Remover {name} do clube de leitura?",
+  "bookClub.detail.modtools.confirm.grantCoOwner.body":
+    "Passa a poder fazer tudo o que tu fazes neste clube de leitura, à exceção de oferecer a gestão, arquivá-lo e mudar o papel de outra pessoa cotitular. Podes reverter quando quiseres.",
+  "bookClub.detail.modtools.confirm.revokeCoOwner.body":
+    "Mantém o lugar no clube de leitura e perde os poderes de cotitular. Podes voltar a dar-lhe esse papel mais tarde.",
+  "bookClub.detail.dangerZone.freeze.label": "Congelar o clube de leitura",
+  "bookClub.detail.dangerZone.freeze.confirm.body":
+    "As pessoas não vão poder publicar nem entrar enquanto o clube de leitura estiver congelado. Podes descongelar quando quiseres.",
+  "bookClub.detail.dangerZone.freeze.confirm.confirmCta":
+    "Congelar clube de leitura",
+  "bookClub.detail.dangerZone.archive.label": "Arquivar o clube de leitura",
+  "bookClub.detail.dangerZone.archive.text":
+    "Fecha o clube de leitura definitivamente. Fica visível em modo só de leitura; ninguém pode publicar, entrar ou geri-lo.",
+  "bookClub.detail.dangerZone.archive.confirm.body":
+    "Isto fecha o clube de leitura definitivamente. Fica só de leitura e não pode ser reaberto. Não é possível desfazer esta ação.",
+  "bookClub.detail.dangerZone.archive.confirm.confirmCta":
+    "Arquivar clube de leitura",
+  "bookClub.detail.dangerZone.transfer.confirm.empty":
+    "Ainda não há mais ninguém no clube de leitura a quem possas passar a gestão.",
+  "bookClub.detail.dangerZone.transfer.confirm.searchAria":
+    "Pesquisar pessoas deste clube de leitura",
+  "bookClub.detail.modtools.insights.trend.note":
+    "Totais semanais de todo o clube de leitura. A atividade de cada pessoa continua privada.",
+  "bookClub.detail.modtools.support.intro":
+    "Quando a equipa da plataforma acha que este clube de leitura pode precisar de uma ajuda, di-lo aqui. Aceitem o que vos servir e recusem o resto.",
+  "bookClub.detail.modtools.support.empty.description":
+    "Ninguém da equipa da plataforma ofereceu apoio a este clube de leitura. Se o fizerem, aparece aqui.",
+  "bookClub.detail.modtools.bans.label":
+    "Pessoas barradas deste clube de leitura",
+  "bookClub.detail.modtools.bans.intro":
+    "Todos os bloqueios em vigor, do mais recente para o mais antigo. Levantar um bloqueio reabre a porta deste clube de leitura.",
+  "bookClub.detail.modtools.bans.empty.description":
+    "Os bloqueios aplicados quando removes alguém do clube de leitura aparecem aqui.",
+  "bookClub.detail.modtools.ban.edit.noSecondSignatoryToast":
+    "Um bloqueio permanente precisa de uma segunda assinatura e este clube de leitura não tem mais ninguém que a possa dar. O bloqueio mantém a data de fim. Define um prazo mais longo.",
+  "bookClub.detail.modtools.ratifications.intro":
+    "Um bloqueio permanente precisa de duas pessoas. Quem o pediu não o pode assinar, por isso fica aqui à espera de outra pessoa responsável, cotitular ou moderadora. A pessoa já saiu do clube de leitura e já está barrada, e isso mantém-se decida-se o que se decidir aqui.",
+  "bookClub.detail.modtools.ratifications.serving":
+    "Neste momento: fora do clube de leitura e sem poder voltar até {date}.",
+  "bookClub.detail.modtools.ratifications.servingPermanent":
+    "Neste momento: fora do clube de leitura, com um bloqueio sem data de fim.",
+  "bookClub.detail.modtools.ratifications.confirm.ratifyBody":
+    "A tua é a segunda das duas assinaturas necessárias. O bloqueio perde a data de fim e {name} não pode voltar a este clube de leitura. Levantá-lo mais tarde é uma decisão à parte, que qualquer pessoa responsável, cotitular ou moderadora pode tomar.",
+  "bookClub.detail.modtools.ratifications.confirm.declineBody":
+    "{name} continua fora do clube de leitura e com o bloqueio ativo. O bloqueio mantém a data de fim que já tem, {days} dias a contar de quando foi aplicado, e termina sozinho nessa data. Escreve porquê, para quem pediu poder ler.",
+  "bookClub.detail.modtools.removalOutcome.noSecond.body":
+    "Um bloqueio permanente precisa de duas assinaturas e este clube de leitura não tem mais ninguém que possa dar a segunda. A remoção mantém-se e o bloqueio também, até à data abaixo. Para barrar alguém permanentemente, este clube de leitura precisa de outra pessoa responsável, cotitular ou moderadora.",
+  "bookClub.detail.modtools.rule.noneWritten":
+    "Este clube de leitura ainda não escreveu regras da casa, por isso não há nada para citar.",
+  "bookClub.detail.modtools.invites.intro":
+    "Escolhe pessoas com quem tens conexão e envia-lhes um convite para este clube de leitura, até {max} de cada vez. Um convite é uma mensagem que podem aceitar ou deixar ficar. Entrar continua a ser decisão delas.",
+  "bookClub.detail.modtools.invites.skip.alreadyMember":
+    "Já está neste clube de leitura.",
+  "bookClub.detail.modtools.invites.skip.banned":
+    "Tem um bloqueio ativo neste clube de leitura.",
+  "bookClub.detail.modtools.history.intro":
+    "Todas as ações de governação registadas neste clube de leitura, das mais recentes para as mais antigas. É o servidor que escreve estas entradas e ninguém as pode editar ou apagar, aqui ou noutro sítio qualquer.",
+  "bookClub.detail.modtools.history.staffOnly.title":
+    "Só a equipa deste clube de leitura lê isto",
+  "bookClub.detail.modtools.history.staffOnly.description":
+    "O histórico de governação é para quem é responsável, cotitular ou modera este clube de leitura.",
+  "bookClub.detail.modtools.history.error.description":
+    "Algo correu mal ao carregar o histórico. O que este clube de leitura tem registado continua desconhecido até isto carregar. Tenta novamente e avisa-nos se continuar a acontecer.",
+  "bookClub.detail.modtools.history.emptyFiltered.description":
+    "Este clube de leitura tem histórico de governação e nada corresponde à ação que escolheste. Limpa o filtro para ler o histórico todo.",
+  "bookClub.detail.modtools.history.summary.member_left":
+    "{name} saiu do clube de leitura",
+  "bookClub.detail.modtools.history.summary.member_banned":
+    "{name} ficou com a entrada vedada neste clube de leitura",
+  "bookClub.detail.modtools.history.summary.ownership_transferred":
+    "{name} passou a ser responsável pelo clube de leitura",
+  "bookClub.detail.modtools.history.summary.owner_auto_promoted":
+    "{name} passou a ser responsável pelo clube de leitura automaticamente",
+  "bookClub.detail.modtools.history.summary.frozen":
+    "O clube de leitura foi congelado",
+  "bookClub.detail.modtools.history.summary.archived":
+    "O clube de leitura foi arquivado",
+  "bookClub.detail.modtools.history.summary.unarchived":
+    "O clube de leitura foi recuperado do arquivo",
+  "bookClub.detail.modtools.history.summary.settings_changed":
+    "As definições do clube de leitura mudaram",
+  "bookClub.detail.modtools.history.summary.support_offered":
+    "A equipa da QueerPulse ofereceu apoio a este clube de leitura",
+  "bookClub.detail.modtools.history.platform.note":
+    "A equipa da QueerPulse fez isto do lado da plataforma, sobrepondo-se a quem é responsável e a quem modera este clube de leitura.",
+  "bookClub.detail.modtools.history.field.avatarImageUrl":
+    "Marca do clube de leitura",
+  "bookClub.detail.dangerZone.yourRole.owner": "Este clube de leitura é teu.",
+  "bookClub.detail.dangerZone.yourRole.coOwner":
+    "És cotitular deste clube de leitura. Oferecer a gestão e arquivar continuam a caber à pessoa responsável.",
+  "bookClub.detail.dangerZone.yourRole.mod":
+    "Moderas este clube de leitura. Oferecer a gestão e arquivar continuam a caber à pessoa responsável.",
+  "bookClub.detail.dangerZone.ownerReview.text":
+    "Se quem é responsável deixou de responder e o clube de leitura está à espera de decisões que só essa pessoa pode tomar, pede à equipa da plataforma que veja o caso.",
+  "bookClub.detail.dangerZone.ownerReview.confirm.title":
+    "Pedir à equipa da plataforma para verificar quem é responsável por este clube de leitura?",
+  "bookClub.detail.dangerZone.ownerReview.confirm.body":
+    "A equipa da plataforma vai ler isto e tentar contactar quem é responsável. Diz quando tentaste falar com essa pessoa e o que está pendente no clube de leitura.",
+  "bookClub.detail.dangerZone.ownerReview.open.ownerHeading":
+    "A moderação pediu à equipa da plataforma que verificasse quem é responsável por este clube de leitura",
+  "bookClub.detail.dangerZone.ownerReview.flagged.body":
+    "A equipa da plataforma tem este clube de leitura sinalizado para verificação de titularidade. Não há nenhum pedido da moderação por trás disto.",
+  "bookClub.detail.pulse.sharedToast": "Partilhado com o clube de leitura.",
+  "bookClub.detail.pulse.announcement.toggleHint":
+    "Fixa no topo do Pulso e notifica todo o clube de leitura.",
+  "bookClub.detail.pulse.announcement.sharedToast":
+    "Anunciado. Ficou fixado no topo e o clube de leitura foi notificado.",
+  "bookClub.detail.pulse.search.emptyDescription":
+    "Nada neste clube de leitura menciona “{term}”. Tenta uma palavra mais curta ou outra grafia.",
+  "bookClub.detail.pulse.search.errorDescription":
+    "Algo correu mal ao carregar as publicações deste clube de leitura. Tenta de novo daqui a pouco.",
+  "bookClub.detail.events.error.description":
+    "Algo correu mal ao carregar o calendário deste clube de leitura. Tenta de novo daqui a pouco.",
+  "bookClub.detail.pulse.empty.visitorDescription":
+    "Este clube de leitura ainda não publicou nada. Junta-te para fazer parte do que vem a seguir.",
+  "bookClub.post.notFound.description":
+    "Pode ter sido removida ou estar num clube de leitura de que não fazes parte.",
+  "bookClub.post.notFound.cta": "Ir para o clube de leitura",
+  "bookClub.detail.resources.editor.removeConfirmBody":
+    "Sai da prateleira para toda a gente neste clube de leitura. A página para onde aponta não é afetada e podes voltar a fixar este recurso mais tarde.",
+  "bookClub.detail.resources.form.subtitle":
+    "Toda a gente neste clube de leitura vê a prateleira, por isso põe só aquilo de que as pessoas vão mesmo precisar.",
+  "bookClub.detail.giving.empty.viewer":
+    "Este clube de leitura ainda não indicou formas de apoiar.",
+  "bookClub.detail.giving.editor.valuePlaceholder.link":
+    "https://ko-fi.com/oteuclubedeleitura",
+  "bookClub.badges.rule.tenure_days.name": "Tempo no clube de leitura",
+  "bookClub.badges.rule.tenure_days.earn_one":
+    "Fazer parte do clube de leitura há {count} dia",
+  "bookClub.badges.rule.tenure_days.earn_other":
+    "Fazer parte do clube de leitura há {count} dias",
+  "bookClub.badges.rule.tenure_days.thresholdLabel": "Dias no clube de leitura",
+  "bookClub.badges.sheet.empty":
+    "Este clube de leitura não tem crachás ativos neste momento.",
+  "bookClub.badges.shelf.empty":
+    "Ainda não há presentes. Quando a equipa deste clube de leitura te enviar um, aparece aqui.",
+  "bookClub.badges.manage.limitReached":
+    "Este clube de leitura tem {limit} crachás, o máximo possível. Apaga um para abrires espaço.",
+  "bookClub.badges.error.badge_limit_reached":
+    "Este clube de leitura já tem {limit} crachás, o máximo possível. Apaga um antes de criares outro.",
+  "bookClub.badges.error.badge_name_taken":
+    "Este clube de leitura já tem um crachá com esse nome. Escolhe outro.",
+  "bookClub.badges.error.badge_not_found":
+    "Este crachá foi apagado ou pertence a outro clube de leitura. Atualiza para veres os crachás atuais.",
+  "bookClub.badges.error.gift_sender_not_staff":
+    "Só a pessoa responsável, quem é cotitular e a moderação deste clube de leitura podem enviar presentes.",
+  "bookClub.badges.error.gift_recipient_not_member":
+    "Essa pessoa já não faz parte deste clube de leitura, por isso não pode receber um presente aqui.",
+  "bookClub.join.intro.invitedHint":
+    "Tens um convite para este clube de leitura, por isso entras logo. Lê as regras da casa pelo caminho.",
+  "bookClub.join.intro.inviteHint":
+    "Este clube de leitura só aceita entradas com convite, por isso o teu pedido segue para a moderação, tal como qualquer outro pedido de entrada.",
+  "bookClub.join.about.title": "Como queres que o clube de leitura te conheça?",
+  "bookClub.join.involvement.joinCta": "Entrar no clube de leitura",
+  "bookClub.join.rules.acknowledge.sub":
+    "Podes voltar a lê-las quando quiseres, no separador Sobre do clube de leitura.",
+  "bookClub.join.refusal.banned.title":
+    "Este clube de leitura está fechado para ti",
+  "bookClub.join.refusal.banned.body":
+    "Não podes entrar neste clube de leitura. Aqui não conseguimos dizer mais do que isto. Se achas que houve um engano, a equipa da QueerPulse pode analisar a situação contigo.",
+  "bookClub.join.refusal.reapply.body":
+    "Este clube de leitura pediu-te que esperasses antes de te candidatares de novo. Podes enviar um novo pedido a partir de {date}.",
+  "bookClub.join.refusal.reapply.bodyNoDate":
+    "Este clube de leitura pediu-te que esperasses antes de te candidatares de novo. Podes enviar um novo pedido quando terminar esse prazo.",
+  "bookClub.common.count.membersOnly": "Só para pessoas do clube de leitura",
+  "bookClub.detail.nextEvent.openToMembers":
+    "Aberto às pessoas do clube de leitura",
+  "bookClub.detail.nextEvent.openToAllMembers":
+    "Aberto a todas as pessoas do clube de leitura",
+  "bookClub.edit.cta": "Editar clube de leitura",
+  "bookClub.edit.eyebrow": "Definições do clube de leitura",
+  "bookClub.edit.title": "Editar o teu clube de leitura",
+  "bookClub.edit.field.avatar": "Marca do clube de leitura",
+  "bookClub.edit.field.avatarHint":
+    "Uma imagem pequena e quadrada mostrada ao lado do nome do teu clube de leitura. Pelo menos 200 × 200px.",
+  "bookClub.edit.field.coverHint":
+    "Uma foto larga mostrada no cartão do teu clube de leitura. Pelo menos 1200 × 600px.",
+  "bookClub.edit.field.tagsHint":
+    "Escolhe até {count}. Aparecem no cartão do teu clube de leitura e podem ser pesquisadas no diretório dos clubes de leitura.",
+  "bookClub.invites.openCta": "Abrir o clube de leitura",
+  "bookClub.edit.suggestTag.log.sub":
+    "O que este clube de leitura já pediu e em que ponto está cada sugestão.",
+  "bookClub.edit.suggestTag.notePlaceholder":
+    "Porque é que esta etiqueta ajudaria o teu clube de leitura?",
+  "bookClub.edit.changes.reconsent":
+    "Se alterares os valores partilhados, toda a gente no clube de leitura tem de voltar a aceitá-los antes de poder publicar.",
+  "bookClub.edit.preview.hint":
+    "É assim que o teu clube de leitura aparece no diretório dos clubes de leitura e nos perfis das pessoas. Atualiza-se enquanto escreves.",
+  "bookClub.edit.preview.namePlaceholder": "O teu clube de leitura",
+  "bookClub.values.picker.sub":
+    "Escolhe os que encaixam no teu clube de leitura. Podes na mesma escrever os teus.",
+  "bookClub.values.picker.full":
+    "São {max} valores, o máximo que um clube de leitura pode ter. Desmarca um para escolheres outro.",
+  "bookClub.ownershipOffer.title":
+    "Passar este clube de leitura a outra pessoa",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_OPEN":
+    "Este clube de leitura já tem uma oferta em aberto. Cancela-a para o ofereceres a outra pessoa.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_OWNER_CHANGED":
+    "Este clube de leitura mudou de mãos desde que a oferta foi feita, por isso agora só a podes recusar.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_RECIPIENT_NOT_MEMBER":
+    "Saíste deste clube de leitura, por isso agora só podes recusar a oferta.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_SELF":
+    "Já és a pessoa responsável por este clube de leitura.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_ALREADY_OWNER":
+    "Essa pessoa já é responsável por este clube de leitura.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_HOUSE_ACCOUNT":
+    "Não é possível oferecer um clube de leitura à conta da casa QueerPulse.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_MEMBER_NOT_FOUND":
+    "Essa pessoa não está na lista de membros deste clube de leitura.",
+  "bookClub.ownershipOffer.ownerError.OWNERSHIP_OFFER_OWNER_CHANGED":
+    "Já não és a pessoa responsável por este clube de leitura, por isso não o podes oferecer a ninguém.",
+  "bookClub.ownershipOffer.rosterLoading":
+    "A carregar as pessoas do clube de leitura",
+  "bookClub.ownershipOffer.rosterErrorBody":
+    "A lista de pessoas do clube de leitura não carregou, por isso ainda não há ninguém para escolher. Tenta outra vez para a carregar.",
 
   // ── Página de detalhe da comunidade (hero + sidebar) ──────────────────────
   "detail.breadcrumb": "Comunidades e coletivos",
@@ -1403,6 +1807,9 @@ export const communities: Catalog = {
   "detail.pulse.sharedToast": "Partilhado com a comunidade.",
   "detail.pulse.loadingMore": "A carregar…",
   "detail.pulse.loadMoreCta": "Carregar mais publicações",
+  "detail.pulse.hideReplies": "Ocultar respostas",
+  "detail.pulse.loadMoreReplies": "Carregar mais respostas",
+  "detail.pulse.replySending": "A enviar…",
 
   // ── Copiar a ligação de uma publicação (SOC-02) ───────────────────────────
   "detail.pulse.copyLink.ariaLabel": "Copiar a ligação desta publicação",
@@ -2361,9 +2768,8 @@ export const communities: Catalog = {
   "edit.field.tagline": "Frase de assinatura",
   "edit.field.nowReading": "A ler agora",
   "edit.field.nowReadingHint":
-    "O livro que o grupo está a ler agora. Muda-o quando passarem ao próximo.",
-  "edit.field.nowReadingPlaceholder":
-    "ex.: O Quarto de Giovanni, de James Baldwin",
+    "O livro que o clube está a ler agora. Muda-o quando passarem ao próximo.",
+  "edit.field.nowReadingPlaceholder": "ex.: O Quarto de Giovanni",
   // PRD-146. The community mark and the welcome note. Both were accepted by
   // create and update and rendered by the welcome card, and no surface had a
   // field for either, so neither could ever be set. `mark` rather than

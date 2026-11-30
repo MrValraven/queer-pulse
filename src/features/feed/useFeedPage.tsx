@@ -7,6 +7,7 @@ import { useMyCommunities } from "../communities/api/useMyCommunities";
 import { communities } from "../homepage/data/communities";
 import { getLiving } from "../communities/livingCommunities.data";
 import type { HubPost } from "../communities/HubPulseCard";
+import { membershipKind } from "../communities/membershipKind";
 import { useSocial } from "../../app/providers/useSocial";
 import {
   FEED_POST,
@@ -230,6 +231,7 @@ export function useFeedPage() {
   const communityPulse: HubPost[] = Object.keys(memberships)
     .map((slug) => ({
       slug,
+      kind: membershipKind(slug, memberships[slug]!, demoMode),
       living: demoMode ? getLiving(slug) : undefined,
       community: communities.find((x) => x.slug === slug),
     }))
@@ -239,6 +241,7 @@ export function useFeedPage() {
         post,
         communityName: x.community?.name ?? x.slug,
         communitySlug: x.slug,
+        communityKind: x.kind,
       })),
     )
     .slice(0, 5);

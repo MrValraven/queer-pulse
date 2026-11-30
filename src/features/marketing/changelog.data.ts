@@ -63,6 +63,99 @@ export const CHANGELOG_DATA: ChangelogYear[] = [
     year: "2026",
     entries: [
       {
+        id: "studio-share-submenu",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("studio-share-submenu"),
+        tag: { labelKey: "marketing:changelog.tag.studio", to: routes.studio },
+      },
+      {
+        id: "dialog-close-easier-to-tap",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("dialog-close-easier-to-tap"),
+      },
+      {
+        id: "book-clubs-own-home",
+        category: "feature",
+        date: "30 Nov 2026",
+        ...entryKeys("book-clubs-own-home"),
+        tag: {
+          labelKey: "marketing:changelog.tag.bookClubs",
+          to: routes.bookClubs,
+        },
+      },
+      {
+        id: "instagram-story-studio",
+        category: "feature",
+        date: "29 Nov 2026",
+        ...entryKeys("instagram-story-studio"),
+        tag: { labelKey: "marketing:changelog.tag.studio", to: routes.studio },
+      },
+      {
+        id: "instagram-story-events",
+        category: "feature",
+        date: "29 Nov 2026",
+        ...entryKeys("instagram-story-events"),
+        tag: {
+          labelKey: "marketing:changelog.tag.gatherings",
+          to: routes.events,
+        },
+      },
+      {
+        id: "admin-members-sort",
+        category: "improvement",
+        date: "29 Nov 2026",
+        ...entryKeys("admin-members-sort"),
+      },
+      {
+        id: "notifications-celebrate-good-news",
+        category: "improvement",
+        date: "29 Nov 2026",
+        ...entryKeys("notifications-celebrate-good-news"),
+        tag: {
+          labelKey: "marketing:changelog.tag.notifications",
+          to: routes.notifications,
+        },
+      },
+      {
+        id: "page-endings-for-members",
+        category: "fix",
+        date: "29 Nov 2026",
+        ...entryKeys("page-endings-for-members"),
+        tag: {
+          labelKey: "marketing:changelog.tag.readingGroups",
+          to: routes.readingGroups,
+        },
+      },
+      {
+        id: "community-reply-threads",
+        category: "improvement",
+        date: "29 Nov 2026",
+        ...entryKeys("community-reply-threads"),
+        tag: {
+          labelKey: "marketing:changelog.tag.communities",
+          to: routes.communities,
+        },
+      },
+      {
+        id: "sign-in-constellation-loader",
+        category: "improvement",
+        date: "29 Nov 2026",
+        ...entryKeys("sign-in-constellation-loader"),
+        tag: { labelKey: "marketing:changelog.tag.feed", to: routes.feed },
+      },
+      {
+        id: "communities-header-spotlight",
+        category: "improvement",
+        date: "29 Nov 2026",
+        ...entryKeys("communities-header-spotlight"),
+        tag: {
+          labelKey: "marketing:changelog.tag.communities",
+          to: routes.communities,
+        },
+      },
+      {
         id: "feed-newest-joined-week-first",
         category: "fix",
         date: "29 Nov 2026",

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Button, FormField, Modal, Select } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   COMMUNITY_RESOURCE_KINDS,
   type CommunityResourceKind,
@@ -52,7 +52,7 @@ export function CommunityResourceFormModal({
   onSave: (draft: CommunityResourceDraft) => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [url, setUrl] = useState(initial?.url ?? "");
   const [note, setNote] = useState(initial?.note ?? "");

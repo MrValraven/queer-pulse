@@ -4,6 +4,7 @@ import type {
   FeedItem as ContractFeedItem,
   Paginated,
 } from "../../../shared/contracts/contracts";
+import type { CommunityKind } from "../../communities/api/communities.api";
 import type { FeedTab } from "../feed.data";
 
 // ── Feed DTOs + raw calls ────────────────────────────────────────────────────
@@ -70,6 +71,11 @@ export interface FeedItem extends ContractFeedItem {
   /** Present on every tab, since muting is a reader's preference rather than
    *  a ranking concept. Null for a flat item with no room behind it. */
   source?: FeedItemSource | null;
+  /** `community_post` only: the kind of the community the post sits in, so
+   *  the card links under `/book-club` and shows the "Book club" tag. Null on
+   *  a flat post, and absent from an older server, which reads as a
+   *  community. */
+  communityKind?: CommunityKind | null;
   reason?: FeedReason;
   /** The community, person or topic `reason` names, ready to render. */
   reasonSubject?: string | null;

@@ -59,6 +59,14 @@ export interface ShareMenuProps {
   /** One line the "Send in a message" picker shows under the note, e.g. that
    *  the member's account will show who runs a persona. */
   identityNote?: string;
+  /** Items the surface adds of its own (the event page's "Instagram story").
+   *  They sit right after WhatsApp and before the device share sheet, and
+   *  picking one closes the menu like any other item. Omit for none. */
+  extraItems?: readonly ShareMenuOption[];
+  /** Runs each time the menu opens, before any item can be picked. The
+   *  story kit passes `prepare`, so the story image draws while the member
+   *  reads the menu. */
+  onOpen?: () => void;
 }
 
 /** One entry in the menu. */

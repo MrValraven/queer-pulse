@@ -1,30 +1,35 @@
 import { FiAward } from "react-icons/fi";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import type { TFunction, TranslateOptions } from "../../shared/i18n/types";
+import type { CommunityKind } from "../communities/api/communities.api";
+import { readCommunityKind } from "../communities/communityKind";
 import type { NotifAction, Notification } from "./notifications.types";
 
 /**
  * Where an earned-badge row opens: the community with its badge sheet open on
  * that badge. A payload with no badge id opens the sheet on the list. No slug
- * means no destination.
+ * means no destination. A book club opens under `/book-club/`.
  */
 export function communityBadgeEarnedHref(
   communitySlug: string | undefined,
   badgeId: string | undefined,
+  kind: CommunityKind = "community",
 ): string | undefined {
   if (!communitySlug) return undefined;
-  const sheetHref = `${communityPath(communitySlug)}?badges=open`;
+  const sheetHref = `${communityHref({ kind, slug: communitySlug })}?badges=open`;
   return badgeId
     ? `${sheetHref}&badge=${encodeURIComponent(badgeId)}`
     : sheetHref;
 }
 
-/** Where a gift row opens: the community with the sheet on the member's gifts. */
+/** Where a gift row opens: the community with the sheet on the member's gifts.
+ *  A book club opens under `/book-club/`. */
 export function communityGiftsHref(
   communitySlug: string | undefined,
+  kind: CommunityKind = "community",
 ): string | undefined {
   return communitySlug
-    ? `${communityPath(communitySlug)}?badges=gifts`
+    ? `${communityHref({ kind, slug: communitySlug })}?badges=gifts`
     : undefined;
 }
 
@@ -57,13 +62,14 @@ export function communityBadgeSourceHref(
     typeof payload?.communitySlug === "string"
       ? payload.communitySlug
       : undefined;
+  const communityKind = readCommunityKind(payload?.communityKind);
   if (type === "community_gift_received")
-    return communityGiftsHref(communitySlug);
+    return communityGiftsHref(communitySlug, communityKind);
   const badgeId =
     typeof payload?.badgeId === "string" && payload.badgeId
       ? payload.badgeId
       : undefined;
-  return communityBadgeEarnedHref(communitySlug, badgeId);
+  return communityBadgeEarnedHref(communitySlug, badgeId, communityKind);
 }
 
 /**
@@ -172,8 +178,9 @@ export function communityBadgeActionsOf(
     typeof payload?.communitySlug === "string" && payload.communitySlug
       ? payload.communitySlug
       : undefined;
+  const communityKind = readCommunityKind(payload?.communityKind);
   if (type === "community_gift_received") {
-    const giftsHref = communityGiftsHref(communitySlug);
+    const giftsHref = communityGiftsHref(communitySlug, communityKind);
     const giftId =
       typeof payload?.giftId === "string" && payload.giftId
         ? payload.giftId
@@ -190,7 +197,7 @@ export function communityBadgeActionsOf(
     typeof payload?.badgeId === "string" && payload.badgeId
       ? payload.badgeId
       : undefined;
-  const href = communityBadgeEarnedHref(communitySlug, badgeId);
+  const href = communityBadgeEarnedHref(communitySlug, badgeId, communityKind);
   if (!communitySlug || !badgeId || !href) return undefined;
   return communityBadgeEarnedActions(t, {
     communitySlug,
@@ -203,8 +210,8 @@ export function communityBadgeActionsOf(
 
 /**
  * Sets what a live community badge row adds to its view: its actions, only
- * when it has any, and the award glyph the demo row uses on an earned row.
- * Any other kind is left as it is.
+ * when it has any, and the award glyph the demo row uses on an earned row,
+ * which also celebrates. Any other kind is left as it is.
  */
 export function applyCommunityBadgeRow(
   view: Notification,
@@ -216,6 +223,12 @@ export function applyCommunityBadgeRow(
   const badgeActions = communityBadgeActionsOf(type, payload, t, tokens);
   if (badgeActions) view.actions = badgeActions;
   if (type === "community_badge_earned") {
-    view.icon = { Glyph: FiAward, background: "rgba(var(--plum-rgb), .07)" };
+    view.icon = {
+      Glyph: FiAward,
+      background: "rgba(var(--plum-rgb), .07)",
+      tone: "amber",
+    };
+    // An earned badge is good news, so its lead celebrates.
+    view.isCelebration = true;
   }
 }

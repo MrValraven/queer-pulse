@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { AssignableRole } from "./api/communities.api";
 import { communityErrorText } from "./communityErrors";
 import { useSetMemberRole } from "./api/useCommunityMutations";
@@ -45,7 +45,7 @@ export function useModMemberRoles(
   confirmGrantCoOwner: (memberSlug: string | undefined, name: string) => void;
   confirmRevokeCoOwner: (memberSlug: string | undefined, name: string) => void;
 } {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
   const setMemberRole = useSetMemberRole(slug);

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import type { CommunityKind } from "../api/communities.api";
 import {
   makeRef,
   slugify,
@@ -39,14 +40,18 @@ function getSnapshot(): CreatedCommunity[] {
   return created;
 }
 
-/** Persist a draft as a live community; returns the created record. */
+/** Persist a draft as a live community; returns the created record. `kind`
+ *  is `book_club` from the book club form's demo branch and `community` from
+ *  the wizard. */
 export function createCommunityRecord(
   draft: CommunityDraft,
   ownerSlug: string,
+  kind: CommunityKind = "community",
 ): CreatedCommunity {
   const type = draft.type || "social";
   const community: CreatedCommunity = {
     ...draft,
+    kind,
     type,
     accessTier: draft.accessTier || "public",
     handle: draft.handle.trim() || slugify(draft.name),
@@ -61,6 +66,21 @@ export function createCommunityRecord(
   return community;
 }
 
+/** The kind of a community founded this session, or null when no founded
+ *  community has that slug. Demo memberships carry no kind, so
+ *  `membershipKind` reads it here. */
+export function createdCommunityKind(slug: string): CommunityKind | null {
+  return created.find((community) => community.slug === slug)?.kind ?? null;
+}
+
+/** Tests only: empties the store and restarts the ref sequence, so each test
+ *  starts with no founded communities. */
+export function resetCreatedCommunities(): void {
+  created = [];
+  seq = 3;
+  for (const listener of listeners) listener();
+}
+
 const NONE: CreatedCommunity[] = [];
 
 /** Communities founded this session, newest first. Empty in live mode: these are
@@ -69,8 +89,8 @@ export function useCreatedCommunities() {
   const { demoMode } = useDemoMode();
   const list = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const createCommunity = useCallback(
-    (draft: CommunityDraft, ownerSlug: string) =>
-      createCommunityRecord(draft, ownerSlug),
+    (draft: CommunityDraft, ownerSlug: string, kind?: CommunityKind) =>
+      createCommunityRecord(draft, ownerSlug, kind),
     [],
   );
   const visible = demoMode ? list : NONE;

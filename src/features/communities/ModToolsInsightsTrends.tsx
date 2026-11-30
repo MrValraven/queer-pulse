@@ -1,5 +1,5 @@
 import { SkeletonLine } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { CommunityInsightsTrendDTO } from "./api/communityInsightsTrend.api";
 import { summarizeTrend, type TrendDirection } from "./insightsTrend";
@@ -23,7 +23,7 @@ function TrendCard({
   labelKey: string;
   tone: SparklineTone;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const summary = summarizeTrend(points);
   const halfLength = Math.floor(summary.values.length / 2);
@@ -63,7 +63,7 @@ export function ModToolsInsightsTrends({
   data: CommunityInsightsTrendDTO | null;
   isLoading: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
 
   if (isLoading) {
     return (

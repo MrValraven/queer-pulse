@@ -9,11 +9,6 @@ export function whatsAppShareUrl(title: string, url: string): string {
   return `${WHATSAPP_SHARE_BASE_URL}${encodeURIComponent(message)}`;
 }
 
-/** File name for the downloaded story image. */
-export function storyImageFileName(slug: string): string {
-  return `${slug}-story.png`;
-}
-
 /** File name for the downloaded calendar file. */
 export function calendarFileName(slug: string): string {
   return `${slug}.ics`;

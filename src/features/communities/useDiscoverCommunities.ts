@@ -108,13 +108,15 @@ export function useDiscoverCommunities(
   const isSimulatedLoading = useSimulatedLoad();
   const isLoading = demoMode ? isSimulatedLoading : isFetchingFirstPage;
 
-  // The featured card only makes sense against the platform's whole pool,
-  // so it shows on "all" and "not-joined" and drops out once the member
-  // narrows the list (search, category, either quick filter, tags). On
-  // "joined" it would promote either a community the viewer already belongs
-  // to (a duplicate card) or one they don't (a stranger in a list of your
-  // own), so the fetch is skipped outright there. On "not-joined" a featured
-  // community the viewer has joined steps aside too.
+  // The featured community shows in the page header's spotlight
+  // (CommunitiesHubHeader, its own always-on call on this same query key).
+  // Here it only decides the grid's dedupe: on the platform's whole pool
+  // ("all" and "not-joined", nothing narrowed) the grid leaves it out so it
+  // appears once on the page, and once the member narrows the list (search,
+  // category, either quick filter, tags) it comes back as an ordinary result.
+  // On "joined" the fetch is skipped outright and the grid lists every
+  // joined community as it is. On "not-joined" a featured community the
+  // viewer has joined is out of the pool already.
   const featured = useFeaturedCommunity({ enabled: !isJoinedOnly });
   const isFeaturedJoined = featured
     ? demoMode

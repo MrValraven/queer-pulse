@@ -14,8 +14,8 @@ import type { Notification } from "./notifications.types";
 export type DemoNotificationRow = Omit<Notification, "isHiddenFromBell">;
 
 /** Milliseconds in each unit the demo rows express their age in. Mirrors the
- * copy in `notificationsList.data.tsx` (kept local here rather than imported,
- * to avoid a circular import between the two demo-data modules). */
+ * copy in `notificationsList.data.tsx`. It is kept local here, which avoids a
+ * circular import between the two demo-data modules. */
 const UNIT_MS = {
   minute: 60_000,
   hour: 3_600_000,
@@ -44,8 +44,8 @@ export function buildUnreadActivityNotifications(
 
   return [
     {
-      // A forum @-mention (see list.4 copy / "Forum · Mention" meta), not a DM —
-      // it was mislabeled `messages` before that category was retired.
+      // A forum @-mention (see list.4 copy / "Forum · Mention" meta). It was
+      // mislabeled `messages`, as if a DM, before that category was retired.
       id: 4,
       type: "community",
       unread: true,
@@ -76,7 +76,11 @@ export function buildUnreadActivityNotifications(
       id: 5,
       type: "platform",
       unread: true,
-      icon: { Glyph: FiBookOpen, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiBookOpen,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
       text: (
         <Translation
           i18nKey="notifications:list.5.text"
@@ -102,7 +106,11 @@ export function buildUnreadActivityNotifications(
       id: 6,
       type: "events",
       unread: true,
-      icon: { Glyph: FiClock, background: "rgba(var(--jade-rgb), .1)" },
+      icon: {
+        Glyph: FiClock,
+        background: "rgba(var(--jade-rgb), .1)",
+        tone: "violet",
+      },
       text: (
         <Translation
           i18nKey="notifications:list.6.text"
@@ -122,7 +130,7 @@ export function buildUnreadActivityNotifications(
         {
           label: t("notifications:actions.seeDetails"),
           variant: "ghost",
-          href: routes.readingGroups,
+          href: routes.bookClubs,
         },
       ],
     },
@@ -131,6 +139,7 @@ export function buildUnreadActivityNotifications(
       type: "community",
       unread: true,
       avatar: { initials: "MC", tint: "coral" },
+      isCelebration: true,
       actorSlug: "mariana-costa",
       text: (
         <Translation
@@ -167,7 +176,11 @@ export function buildUnreadActivityNotifications(
       id: 18,
       type: "community",
       unread: true,
-      icon: { Glyph: FiRepeat, background: "rgba(var(--plum-rgb), .07)" },
+      icon: {
+        Glyph: FiRepeat,
+        background: "rgba(var(--plum-rgb), .07)",
+        tone: "rose",
+      },
       text: t("notifications:type.subprofile_creator_changed.text", {
         subprofileName: "Fio Solto",
         newCreatorName: "Beatriz Lopes",

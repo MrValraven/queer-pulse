@@ -98,6 +98,63 @@
   padding: 10px 0 12px;
 }
 
+/* A header with an `aside` panel (`FilterPageHeader`'s `aside`). The header
+   is the `filter-page-head` inline-size container, so the split follows the
+   header's own width: from 900px the text and the panel sit side by side,
+   and below it the panel stacks under the text. A panel inside can read the
+   same container to pick its own shape. Headers without an aside never get
+   these classes. */
+.headSplit {
+  container: filter-page-head / inline-size;
+}
+.headSplitGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.headText,
+.headAside {
+  min-width: 0;
+}
+/* Stacked, the gap above the panel lives inside its fold, so it folds away
+   with the panel. */
+.headAsideInner {
+  padding-top: 24px;
+}
+@container filter-page-head (min-width: 900px) {
+  /* The panel's column eases to nothing when its content folds away, so
+     the text widens smoothly back to the single-column header. */
+  .headSplitGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+    column-gap: 0;
+    align-items: center;
+    transition:
+      grid-template-columns var(--dur-slow) var(--ease),
+      column-gap var(--dur-slow) var(--ease);
+  }
+  .headSplitGridOpen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: calc(var(--gap-lg) * 1.5);
+  }
+  .headAsideInner {
+    padding-top: 0;
+  }
+  /* The h1 steps down while it shares the row, so a two-word title fits
+     its column on one or two balanced lines. */
+  .headSplit .h1 {
+    text-wrap: balance;
+    transition: font-size var(--dur-slow) var(--ease);
+  }
+  .headSplitGridOpen .h1 {
+    font-size: var(--text-title);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .headSplitGrid,
+  .headSplit .h1 {
+    transition: none;
+  }
+}
+
 .grid {
   display: grid;
   grid-template-columns: 280px 1fr;

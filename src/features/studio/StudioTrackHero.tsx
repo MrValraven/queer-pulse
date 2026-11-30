@@ -3,6 +3,7 @@ import { FiGift } from "react-icons/fi";
 import { Button, IconButton, Tooltip } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
+import { StoryShareDialog } from "../../shared/storyShare/StoryShareDialog";
 import type { StudioTrackView } from "./api/studio.adapters";
 import { StudioPlayButton } from "./kit/StudioPlayButton";
 import { StudioTrackMenu } from "./player/ui/StudioTrackMenu";
@@ -10,6 +11,11 @@ import { studioTrackMenuTrackOf } from "./player/ui/studioTrackMenuTrack";
 import { StudioAddToPlaylistButton } from "./StudioAddToPlaylistButton";
 import { StudioDetailHero } from "./StudioDetailHero";
 import { StudioHeroShare } from "./StudioHeroShare";
+import {
+  foldedStoryShareProps,
+  heroStoryShareProps,
+} from "./share/story/studioStoryShareProps";
+import { useStudioStoryShare } from "./share/story/useStudioStoryShare";
 import { StudioHiddenTrackNote } from "./StudioHiddenTrack";
 import { StudioLikeButton } from "./StudioLikeButton";
 import { StudioTrackByline } from "./StudioTrackByline";
@@ -54,11 +60,13 @@ export function StudioTrackHero({
   const isCompact = useIsHeroActionsCompact();
   const isShareFolded = useIsHeroShareFolded();
   const isPublished = track.release.publishedAt !== null;
+  const story = useStudioStoryShare({ kind: "track", track });
   const foldedShare = useStudioFoldedShareItems(
     isPublished && isShareFolded
       ? {
           target: { kind: "track", id: track.id, startAtSeconds: null },
           title: track.title,
+          ...foldedStoryShareProps(story),
         }
       : undefined,
   );
@@ -184,7 +192,7 @@ export function StudioTrackHero({
             </Tooltip>
           )}
           {!isAddGrouped && addButton}
-          {/* The menu wraps with the action before it, never alone. */}
+          {/* The menu always wraps together with the action before it. */}
           <div className={ss.heroActionGroup}>
             {isAddGrouped && addButton}
             {isTipShown &&
@@ -209,9 +217,10 @@ export function StudioTrackHero({
                 target={{ kind: "track", id: track.id, startAtSeconds: null }}
                 title={track.title}
                 isIconOnly={isCompact}
+                {...heroStoryShareProps(story)}
               />
             )}
-            <StudioFoldedShareItemsContext value={foldedShare.items}>
+            <StudioFoldedShareItemsContext value={foldedShare}>
               <Tooltip
                 label={t("studio:release.moreActions")}
                 placement="top"
@@ -225,6 +234,7 @@ export function StudioTrackHero({
             </StudioFoldedShareItemsContext>
           </div>
           {foldedShare.dialog}
+          <StoryShareDialog preview={story.preview} />
         </>
       }
     />

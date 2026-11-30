@@ -70,9 +70,9 @@ function whenLine(
  * or "Online". The street address stays out. The server discloses it to
  * confirmed attendees only, and a forwarded message reaches whoever it
  * reaches. The demo registry carries no `isOnline`, so its "Online" hood
- * stands in for the flag there.
+ * stands in for the flag there. The story image reads this line too.
  */
-function publicPlaceLine(
+export function publicPlaceLine(
   gathering: ShareMessageGathering,
   t: TFunction,
 ): string {

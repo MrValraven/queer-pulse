@@ -1,8 +1,8 @@
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { FiImage, FiX } from "react-icons/fi";
 import { Avatar, Button, IconButton, Toggle } from "../../shared/components/ui";
 import type { ButtonVariant } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { StudioComposerPreview } from "../studio/share/StudioComposerPreview";
 import { CommunityComposerBody } from "./CommunityComposerBody";
@@ -79,9 +79,10 @@ export function CommunityPostComposer({
   /** Called once the field has been scrolled into view and focused. */
   onFocusHandled?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const imageInputId = useId();
   useFocusWhenRequested(fieldRef, isFocusRequested === true, onFocusHandled);
   const {
     image,
@@ -166,8 +167,13 @@ export function CommunityPostComposer({
           own line, which leaves the field (and with it the announcement
           switch) the full width of the card. */}
       <div className={styles.actions}>
+        <label className="visuallyHidden" htmlFor={imageInputId} aria-hidden>
+          {t("communities:common.attachImageAria")}
+        </label>
         <input
           ref={inputRef}
+          id={imageInputId}
+          name="image"
           type="file"
           accept="image/*"
           className={styles.hiddenFileInput}

@@ -3,7 +3,7 @@ import { FiCreditCard } from "react-icons/fi";
 import { Button, EmptyState, SkeletonLine } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useAccountIdentity } from "../../shared/components/layout/useAccountIdentity";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   useCardProgram,
   useUpsertCardProgram,
@@ -39,7 +39,7 @@ export function ModToolsCardSection({
   communityName: string;
   role: CommunityRole | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { photo: viewerPhoto } = useAccountIdentity();
   const { showToast } = useToast();
   const isStaff = role === "owner" || role === "mod";

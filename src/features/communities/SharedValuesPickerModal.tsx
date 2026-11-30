@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { FiCheck } from "react-icons/fi";
 import { Button, Modal, SearchInput } from "../../shared/components/ui";
 import { useDebouncedValue } from "../../shared/hooks";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   COMFORTABLE_RULE_COUNT,
   MAX_COMMUNITY_RULES,
@@ -68,7 +68,7 @@ export function SharedValuesPickerModal({
   onClose,
   onApply,
 }: SharedValuesPickerModalProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const [query, setQuery] = useState("");
   const initialIds = useMemo(() => new Set(selectedIds), [selectedIds]);
   const [staged, setStaged] = useState<Set<string>>(() => new Set(selectedIds));

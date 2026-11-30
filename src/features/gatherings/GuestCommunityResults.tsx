@@ -2,6 +2,7 @@ import type { KeyboardEvent, Ref } from "react";
 import { FiUsers } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { communityOptionLabel } from "../communities/communityKind";
 import type { GuestCommunityCandidate } from "./useGuestCommunityCandidates";
 import styles from "./GuestCommunitiesPicker.module.css";
 
@@ -75,7 +76,9 @@ export function GuestCommunityResults({
               <FiUsers />
             </span>
             <span className={styles.optionText}>
-              <span className={styles.optionName}>{community.name}</span>
+              <span className={styles.optionName}>
+                {communityOptionLabel(community.name, community.kind, t)}
+              </span>
               {community.typeLabel && (
                 <span className={styles.optionMeta}>{community.typeLabel}</span>
               )}

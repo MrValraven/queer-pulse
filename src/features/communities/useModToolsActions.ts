@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { TFunction } from "../../shared/i18n/types";
 import type { LivingCommunity, ModReport, ModRequest } from "./community.model";
 import {
@@ -105,7 +105,7 @@ function removalMessage(
  * local behaviour.
  */
 export function useModToolsActions(living: LivingCommunity) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
   // Triage carries the kind of decline and the applicant-facing note now, so

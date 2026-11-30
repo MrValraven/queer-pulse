@@ -299,6 +299,10 @@ export const marketing: Catalog = {
   "about.outro.sub":
     "The best way to understand QueerPulse is to be part of it.",
   "about.outro.cta": "Request an invite",
+  "about.outro.memberTitle": "Glad you're <em>here.</em>",
+  "about.outro.memberSub":
+    "See what members are sharing, planning and talking about right now.",
+  "about.outro.memberCta": "Open your feed",
 
   // ── Activism ───────────────────────────────────────────────────────────
   "activism.backToVolunteer": "Back to Volunteering",
@@ -897,6 +901,9 @@ export const marketing: Catalog = {
   "partners.become.contactCta": "Ask us first",
   "partners.outro.title": "Know an org that <em>should be here?</em>",
   "partners.outro.sub": "Tell us. We're always looking for aligned partners.",
+  "partners.outro.memberSub":
+    "Send us their name and what they do through the contact form.",
+  "partners.outro.memberCta": "Suggest an org",
 
   // ── Press Kit ──────────────────────────────────────────────────────────
   "pressKit.meta.title": "QueerPulse press kit: logos, facts, boilerplate",
@@ -3447,8 +3454,10 @@ export const marketing: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} infrastructure changes",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-11-30.headline":
+    "Book clubs get their own home, and Studio menus gather sharing under one Share option.",
   "changelog.releases.2026-11-29.headline":
-    "Events and feed rebuilt for phones, communities on one page, and installs show progress.",
+    "Instagram stories for events and Studio music, and installing the app shows its progress.",
   "changelog.releases.2026-11-24.headline":
     "Pulse Live adds TV pairing, practice lobbies and winner badges; listings load in place.",
   "changelog.releases.2026-11-23.headline":
@@ -3833,6 +3842,50 @@ export const marketing: Catalog = {
     "Start a community from your phone in three steps",
   "changelog.entries.quick-start-community.body":
     "Name it, say who it's for and open it, then a checklist on its page lists what to add next.",
+  "changelog.entries.studio-share-submenu.title":
+    "Studio menus gather every way to share under Share",
+  "changelog.entries.studio-share-submenu.body":
+    "On phones it opens in place with a way back, and on computers it opens to the side.",
+  "changelog.entries.dialog-close-easier-to-tap.title":
+    "Closing a dialog is easier to tap",
+  "changelog.entries.dialog-close-easier-to-tap.body":
+    "The close button on every dialog and sheet has a full-size touch target on any screen.",
+  "changelog.entries.book-clubs-own-home.title":
+    "Book clubs have their own home",
+  "changelog.entries.book-clubs-own-home.body":
+    "Start a book club in one short form, find them at Book clubs, and keep them apart from your communities.",
+  "changelog.entries.instagram-story-studio.title":
+    "Share Studio music to your Instagram story",
+  "changelog.entries.instagram-story-studio.body":
+    "Tracks, releases, playlists and lyric lines make a story image, and phones go straight to the share sheet.",
+  "changelog.entries.instagram-story-events.title":
+    "Share events to your Instagram story",
+  "changelog.entries.instagram-story-events.body":
+    "Public events make a story image from their cover photo and copy the link for a link sticker.",
+  "changelog.entries.admin-members-sort.title":
+    "Sort the admin member list",
+  "changelog.entries.admin-members-sort.body":
+    "Order members by name either way, or by who joined most recently or longest ago.",
+  "changelog.entries.notifications-celebrate-good-news.title":
+    "Notifications celebrate your good news",
+  "changelog.entries.notifications-celebrate-good-news.body":
+    "Every kind gets its own icon and colour, and approvals or wins glow warm with a star and sparkles.",
+  "changelog.entries.page-endings-for-members.title":
+    "Public pages stop asking members to join",
+  "changelog.entries.page-endings-for-members.body":
+    "Signed-in members now get a button into a related part of QueerPulse at the end of 14 pages.",
+  "changelog.entries.community-reply-threads.title":
+    "Community replies open as threads",
+  "changelog.entries.community-reply-threads.body":
+    "Replies show each member's photo, you can edit or delete your own, and more replies load in place.",
+  "changelog.entries.sign-in-constellation-loader.title":
+    "Signing in now draws your people together",
+  "changelog.entries.sign-in-constellation-loader.body":
+    "Coloured dots gather round you and link up while your feed gets ready, then open onto it.",
+  "changelog.entries.communities-header-spotlight.title":
+    "Communities page opens on a featured community",
+  "changelog.entries.communities-header-spotlight.body":
+    "The header now shows the featured community beside the title, with its photo, next event and a way in.",
   "changelog.entries.feed-newest-joined-week-first.title":
     "Newest joiners come first in the feed",
   "changelog.entries.feed-newest-joined-week-first.body":
@@ -7327,6 +7380,7 @@ export const marketing: Catalog = {
   "changelog.tag.createGathering": "Create an event",
   "changelog.tag.startCommunity": "Start a community",
   "changelog.tag.communities": "Browse communities",
+  "changelog.tag.bookClubs": "Book clubs",
   "changelog.tag.subprofiles": "See subprofiles",
   "changelog.tag.personas": "See personas",
   "changelog.tag.gettingStarted": "Getting started",
@@ -11878,6 +11932,9 @@ export const marketing: Catalog = {
   "arriving.outro.sub":
     "Request an invite to QueerPulse and get access to the full network, members, events, board, and everything else on this page.",
   "arriving.outro.cta": "Request an invite",
+  "arriving.outro.memberSub":
+    "Find an event near you and meet people in person while you settle into Lisbon.",
+  "arriving.outro.memberCta": "Browse events",
 
   // ── Visas & Residency — page/section chrome + the visa/legal guidance
   //    itself (platform-authored, ships in the bundle, no `api/` fetch —

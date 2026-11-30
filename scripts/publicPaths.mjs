@@ -43,6 +43,10 @@ export const GATED_PATTERNS = [
   "/subprofiles",
   "/dating",
   "/reading-groups",
+  // Book clubs; mirrors authGate.ts.
+  "/book-clubs",
+  "/book-clubs/*",
+  "/book-club/*",
   "/family",
   "/messages",
   // `/messages/join/:token` is a child route; mirrors authGate.ts.

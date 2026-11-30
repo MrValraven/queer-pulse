@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FadeIn, SkeletonLine } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -7,6 +8,11 @@ import { adminCommunityDetail } from "../../app/routeMap";
 import { AdminPageHeader, AdminAvatar, AdminNotice } from "./ui";
 import { useAdminCommunities } from "./api/useAdminCommunities";
 import { AdminCommunitiesEmpty } from "./AdminCommunitiesEmpty";
+import {
+  AdminCommunityKindFilter,
+  type AdminKindFilter,
+} from "./AdminCommunityKindFilter";
+import { CommunityKindTag } from "../communities/CommunityKindTag";
 import { healthColor, type Community } from "./adminCommunities.data";
 import styles from "./AdminCommunitiesPage.module.css";
 
@@ -18,8 +24,15 @@ export function AdminCommunityGrid({
   const { data, isLoading, isError } = useAdminCommunities();
   const communityList = data?.communities;
   const { t, language } = useTranslation();
+  const [kindFilter, setKindFilter] = useState<AdminKindFilter>("all");
 
   const communityCount = communityList?.length ?? 0;
+  const visibleCommunityList =
+    kindFilter === "all"
+      ? communityList
+      : communityList?.filter(
+          (community) => (community.kind ?? "community") === kindFilter,
+        );
   const countKnown = !isLoading && !isError;
 
   const header = (
@@ -92,16 +105,28 @@ export function AdminCommunityGrid({
           </AdminNotice>
         </div>
       )}
-      <div className={styles.grid}>
-        {communityList.map((community, communityIndex) => (
-          <FadeIn key={community.slug} delay={Math.min(communityIndex, 8) * 60}>
-            <HealthCard
-              community={community}
-              onHealth={() => onHealth(community)}
-            />
-          </FadeIn>
-        ))}
-      </div>
+      <AdminCommunityKindFilter value={kindFilter} onChange={setKindFilter} />
+      {visibleCommunityList && visibleCommunityList.length === 0 ? (
+        <FadeIn>
+          <AdminNotice tone="info">
+            {t("admin:communities.grid.emptyFiltered")}
+          </AdminNotice>
+        </FadeIn>
+      ) : (
+        <div className={styles.grid}>
+          {visibleCommunityList?.map((community, communityIndex) => (
+            <FadeIn
+              key={community.slug}
+              delay={Math.min(communityIndex, 8) * 60}
+            >
+              <HealthCard
+                community={community}
+                onHealth={() => onHealth(community)}
+              />
+            </FadeIn>
+          ))}
+        </div>
+      )}
     </>
   );
 }
@@ -141,6 +166,10 @@ function HealthCard({
           <div className={styles.cardName}>{community.name}</div>
           <div className={styles.cardTag}>
             {community.tag}
+            <CommunityKindTag
+              kind={community.kind}
+              className={styles.cardKind}
+            />
             {community.support && (
               <span className={styles.cardTagWarn}>
                 {" "}

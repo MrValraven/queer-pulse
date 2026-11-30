@@ -9,7 +9,7 @@ import {
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useDebouncedValue } from "../../shared/hooks";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { RosterMember } from "./community.model";
 import { photoOf } from "./communityPeople";
@@ -60,7 +60,7 @@ type RosterStatus = "loading" | "error" | "settled";
 /** Sends the offer to the picked member, toasts the pending line once the
  *  server agrees, and closes; a refusal names its cause. */
 function useSendOwnershipOffer(slug: string, onClose: () => void) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const offerOwnership = useOfferCommunityOwnership(slug);
@@ -135,7 +135,7 @@ export function OfferOwnershipModal({
   onRosterRetry?: () => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const { offerOwnership, sendOffer } = useSendOwnershipOffer(slug, onClose);
   const [picked, setPicked] = useState<MemberSelectPerson | null>(null);

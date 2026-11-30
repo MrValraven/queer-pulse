@@ -11,6 +11,7 @@ import {
   initialsOf,
 } from "./startCommunity.data";
 import { useCommunities } from "../api/useCommunities";
+import { StartBookClubNudge } from "./StartBookClubNudge";
 import type { CommunityForm } from "./useCommunityForm";
 import styles from "./StartCommunityPage.module.css";
 
@@ -68,6 +69,9 @@ export function StepWhy({ form }: { form: CommunityForm }) {
           value={draft.name}
           onChange={(e) => set({ name: e.target.value })}
         />
+        <span className={styles.hint}>
+          <StartBookClubNudge />
+        </span>
         {similar.length > 0 && (
           <div className={styles.collision}>
             <div className={styles.colHead}>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { FiEyeOff } from "react-icons/fi";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import { memberRefDisplayName } from "../../shared/api/refs";
 import type { CommunityOwnerReviewRequestDTO } from "./api/communityOwnerReview.api";
@@ -25,7 +25,7 @@ export function CommunityOwnerReviewNotice({
   /** The withdraw control, when this viewer is allowed to withdraw. */
   action?: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   // A filer whose account has since closed reads as the inactive-member label.
   const filerName = memberRefDisplayName(request.requestedBy, t);
@@ -72,7 +72,7 @@ export function CommunityOwnerReviewNotice({
  * state from an open request, so it says a different thing.
  */
 export function CommunityOwnerReviewFlagNotice() {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <div className={styles.notice}>
       <div className={styles.noticeHead}>

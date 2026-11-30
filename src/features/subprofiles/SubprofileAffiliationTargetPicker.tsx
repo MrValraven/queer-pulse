@@ -4,6 +4,7 @@ import { FormField, Select } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { AffiliationOptionDTO } from "./api/subprofiles.api";
+import { communityOptionLabel } from "../communities/communityKind";
 import { affiliationOptionsForRow } from "./api/useAffiliationOptions";
 import type { AffiliationTargetType } from "./affiliations.data";
 import styles from "./SubprofileAffiliationsEditor.module.css";
@@ -104,8 +105,13 @@ export function SubprofileAffiliationTargetPicker({
 
   const currentYear = new Date().getFullYear();
   const selectOptions = eligibleOptions.map((option) => {
-    if (!option.startsAt)
-      return { value: option.targetSlug, label: option.name };
+    if (!option.startsAt) {
+      // A book club reads "{name} · Book club"; a community keeps its name.
+      return {
+        value: option.targetSlug,
+        label: communityOptionLabel(option.name, option.kind, t),
+      };
+    }
     const startDate = new Date(option.startsAt);
     const dateOptions =
       startDate.getFullYear() === currentYear

@@ -1,6 +1,6 @@
 import { FiAlertTriangle, FiPlus } from "react-icons/fi";
 import { Button, EmptyState } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   VolunteerCardSkeleton,
   VolunteerRoleCard,
@@ -33,7 +33,7 @@ function PostOpportunityCta({
    *  tab that already lists opportunities gets the quiet one under the grid. */
   isProminent: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <div
       className={isProminent ? hubStyles.hostCtaLoud : hubStyles.hostCtaQuiet}
@@ -74,7 +74,7 @@ export function VolunteeringTab({
   isStaff: boolean;
   volunteering: VolunteeringTabState;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { opportunities, total, isLoading, isError, isFetching, refetch } =
     volunteering;
   const shouldOfferPost = isStaff && slug.length > 0;

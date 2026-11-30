@@ -65,8 +65,8 @@ const ACTION_ICONS: Record<OwnerAction, ReactNode> = {
 /** The playlist menu. The owner gets Edit details, Change visibility,
  *  Manage editors and Delete playlist; an editor gets Edit details and Leave
  *  playlist, the last item set apart by a hairline in the danger ink. With
- *  `share` (the hero's Share folded here) every way to share comes before
- *  it, after a hairline. Arrow keys and type-ahead move through the items, Escape
+ *  `share` (the hero's Share folded here) a Share submenu holding every way
+ *  to share comes before it, after a hairline. Arrow keys and type-ahead move through the items, Escape
  *  and a press outside close it, and focus returns to the trigger before a
  *  dialog opens. */
 export function StudioPlaylistOwnerMenu({
@@ -117,6 +117,9 @@ export function StudioPlaylistOwnerMenu({
         }
         label={label}
         items={items}
+        onOpenChange={(isNowOpen) => {
+          if (isNowOpen) foldedShare.onOpen();
+        }}
       />
       {foldedShare.dialog}
     </div>

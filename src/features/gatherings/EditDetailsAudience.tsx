@@ -2,6 +2,7 @@ import { useContext, useId, useState } from "react";
 import { Collapse, FormField, Select } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useMyCommunityOptions } from "../communities/api/useMyCommunityOptions";
+import { communityOptionLabel } from "../communities/communityKind";
 import { AudienceScopeField } from "./AudienceScopeField";
 import type { GatheringDetailsDraft } from "./editDetailsDraft";
 import { editFieldDomId, isSameDraftValue } from "./editDetailsChanges";
@@ -86,15 +87,16 @@ export function EditDetailsAudience({
   const isSavedHostable =
     savedCommunitySlug === "" ||
     hostableOptions.some((community) => community.slug === savedCommunitySlug);
+  const savedCommunityOption = myCommunityOptions.find(
+    (community) => community.slug === savedCommunitySlug,
+  );
   const communityOptions = isSavedHostable
     ? hostableOptions
     : [
         {
           slug: savedCommunitySlug,
-          name:
-            myCommunityOptions.find(
-              (community) => community.slug === savedCommunitySlug,
-            )?.name ?? savedCommunitySlug,
+          name: savedCommunityOption?.name ?? savedCommunitySlug,
+          kind: savedCommunityOption?.kind ?? "community",
         },
         ...hostableOptions,
       ];
@@ -154,7 +156,11 @@ export function EditDetailsAudience({
                 },
                 ...communityOptions.map((community) => ({
                   value: community.slug,
-                  label: community.name,
+                  label: communityOptionLabel(
+                    community.name,
+                    community.kind,
+                    t,
+                  ),
                 })),
               ]}
               value={draft.communitySlug}

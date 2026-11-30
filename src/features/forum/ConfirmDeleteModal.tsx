@@ -4,8 +4,10 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 /** What is about to come down. `"post"` (the default, and what every existing
  *  call site means) is one post inside a thread: it is hidden and can be
  *  restored. `"thread"` is the whole forum thread (PRD-160), which is a
- *  different promise entirely and needs copy that says so. */
-export type ConfirmDeleteSubject = "post" | "thread";
+ *  different promise entirely and needs copy that says so. `"reply"` is a
+ *  reply under a post: the same promise as `"post"`, with a title that names
+ *  what the member is deleting. */
+export type ConfirmDeleteSubject = "post" | "reply" | "thread";
 
 /** Delete confirmation for a forum/community post, built on the shared
  *  `ConfirmDialog` (destructive tone). Kept as a named wrapper so its call
@@ -40,7 +42,9 @@ export function ConfirmDeleteModal({
       title={
         isThread
           ? t("forum:deleteThread.title")
-          : t("forum:deleteConfirm.title")
+          : subject === "reply"
+            ? t("forum:deleteReply.title")
+            : t("forum:deleteConfirm.title")
       }
       description={
         isThread ? t("forum:deleteThread.body") : t("forum:deleteConfirm.body")

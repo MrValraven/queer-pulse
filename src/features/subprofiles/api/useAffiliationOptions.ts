@@ -106,6 +106,7 @@ export function mergeSavedAffiliationOptions(
       name: affiliation.name,
       imageUrl: affiliation.imageUrl,
       startsAt: null,
+      ...(affiliation.kind ? { kind: affiliation.kind } : {}),
     });
   }
   if (savedOnly.length === 0) return [...options];
@@ -184,6 +185,7 @@ export function useAffiliationOptions(subprofileId: string) {
           // Live returns no image for communities; demo matches it.
           imageUrl: null,
           startsAt: null,
+          kind: community.kind,
         })),
     [demoDirectory, memberships],
   );

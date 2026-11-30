@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { communityPath } from "../../app/routeMap";
+import { bookClubPath } from "../../app/routeMap";
 import { useJoinCommunity } from "../communities/api/useCommunityMutations";
 import { readingGroupJoinErrorText } from "./communityFeatureErrors";
+import styles from "./ReadingGroupsPage.module.css";
 
 /**
  * "Request to join", for a LIVE reading group.
@@ -41,7 +42,12 @@ export function ReadingGroupJoinButton({
 
   if (isJoined) {
     return (
-      <Button variant="ghost" size="sm" to={communityPath(slug)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className={styles.cardAction}
+        to={bookClubPath(slug)}
+      >
         {t("community:readingGroups.card.openGroupCta")}
       </Button>
     );
@@ -49,7 +55,7 @@ export function ReadingGroupJoinButton({
 
   if (hasRequested) {
     return (
-      <Button variant="ghost" size="sm" disabled>
+      <Button variant="ghost" size="sm" className={styles.cardAction} disabled>
         {t("community:readingGroups.card.requestSentCta")}
       </Button>
     );
@@ -59,6 +65,7 @@ export function ReadingGroupJoinButton({
     <Button
       variant="ghost"
       size="sm"
+      className={styles.cardAction}
       disabled={isPending}
       onClick={() =>
         mutate(

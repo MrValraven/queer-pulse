@@ -47,9 +47,9 @@ const MENU_EXIT_MS = 90;
 /**
  * Every way to pass something on, behind one Share trigger: a message inside
  * QueerPulse, a post in one of your communities (Studio links), WhatsApp,
- * the device's share sheet, the composed message and the bare link
- * (`useShareMenuItems` lists them). The caller describes the
- * thing once in `content`.
+ * the surface's own `extraItems`, the device's share sheet, the composed
+ * message and the bare link (`useShareMenuItems` lists them). The caller
+ * describes the thing once in `content`.
  *
  * ```tsx
  * <ShareMenu
@@ -77,6 +77,8 @@ export function ShareMenu({
   renderTrigger,
   shouldOfferSendInMessage = true,
   identityNote,
+  extraItems,
+  onOpen,
 }: ShareMenuProps) {
   const { t } = useTranslation();
   const shareToChat = useShareToChat();
@@ -84,6 +86,7 @@ export function ShareMenu({
   const items = useShareMenuItems(content, shareToChat, {
     shouldOfferSendInMessage,
     shareToCommunity,
+    extraItems,
   });
   const [isOpen, setIsOpen] = useState(false);
   // Every close fades the menu out; reduced motion unmounts it on the spot.
@@ -156,6 +159,7 @@ export function ShareMenu({
       "aria-expanded": isOpen,
       "aria-controls": isOpen ? menuId : undefined,
       onClick: () => {
+        if (!isOpen) onOpen?.();
         if (!isOpen && shareToCommunity.canShare) {
           void loadShareToCommunityModal().catch(() => {});
         }

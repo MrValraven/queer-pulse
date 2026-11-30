@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { Tooltip } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { StoryShareDialog } from "../../shared/storyShare/StoryShareDialog";
 import { formatTrackTime, type StudioTrackView } from "./api/studio.adapters";
 import { useStudioHideExplicit } from "./api/useStudioPlaybackPreferences";
 import { StudioPlayButton } from "./kit/StudioPlayButton";
@@ -11,6 +12,11 @@ import { queueItemFromEpisode, showQueueSource } from "./player/studioQueue";
 import { parseStartSeconds } from "./player/studioTimestampLink";
 import { StudioTrackMenu } from "./player/ui/StudioTrackMenu";
 import { studioTrackMenuTrackOf } from "./player/ui/studioTrackMenuTrack";
+import {
+  foldedStoryShareProps,
+  heroStoryShareProps,
+} from "./share/story/studioStoryShareProps";
+import { useStudioStoryShare } from "./share/story/useStudioStoryShare";
 import { StudioAddToPlaylistButton } from "./StudioAddToPlaylistButton";
 import { StudioDetailHero } from "./StudioDetailHero";
 import { StudioHeroShare } from "./StudioHeroShare";
@@ -149,12 +155,14 @@ function EpisodeHeroActions({
   const isCurrent = player.isCurrentTrack(track.id);
   const isPlaying = isCurrent && player.status === "playing";
   const isPlayable = track.hasAudio && track.isDraft !== true;
+  const story = useStudioStoryShare({ kind: "track", track });
   // The menu shows only for a playable episode, so the fold needs one.
   const foldedShare = useStudioFoldedShareItems(
     isPlayable && isShareFolded
       ? {
           target: { kind: "track", id: track.id, startAtSeconds: null },
           title: track.title,
+          ...foldedStoryShareProps(story),
         }
       : undefined,
   );
@@ -261,10 +269,11 @@ function EpisodeHeroActions({
                 target={{ kind: "track", id: track.id, startAtSeconds: null }}
                 title={track.title}
                 isIconOnly={isCompact}
+                {...heroStoryShareProps(story)}
               />
             )}
             {isPlayable && (
-              <StudioFoldedShareItemsContext value={foldedShare.items}>
+              <StudioFoldedShareItemsContext value={foldedShare}>
                 <Tooltip
                   label={t("studio:release.moreActions")}
                   placement="top"
@@ -279,6 +288,7 @@ function EpisodeHeroActions({
             )}
             {foldedShare.dialog}
           </div>
+          <StoryShareDialog preview={story.preview} />
         </div>
       )}
     </>

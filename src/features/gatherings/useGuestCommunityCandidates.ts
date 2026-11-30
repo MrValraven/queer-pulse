@@ -2,6 +2,7 @@ import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
 import { foldForSearch } from "../../shared/lib/foldForSearch";
 import { useCommunities } from "../communities/api/useCommunities";
+import type { CommunityKind } from "../communities/api/communities.api";
 import { useMyCommunities } from "../communities/api/useMyCommunities";
 import type { AccessTier } from "../communities/membership.types";
 import {
@@ -15,6 +16,8 @@ export interface GuestCommunityCandidate {
   accessTier: AccessTier;
   /** The community's type, the option's quiet second line. */
   typeLabel: string;
+  /** A book club can be invited as a guest too, and its option says so. */
+  kind: CommunityKind;
 }
 
 export interface GuestCommunityCandidates {
@@ -58,8 +61,8 @@ export function useGuestCommunityCandidates({
   const isListWanted = hasOpenedList || trimmedSearchTerm !== "";
   const directory = useCommunities(
     debouncedSearchTerm
-      ? { q: debouncedSearchTerm, sort: "name" }
-      : { sort: "name" },
+      ? { q: debouncedSearchTerm, sort: "name", kind: "any" }
+      : { sort: "name", kind: "any" },
     { enabled: isListWanted, shouldKeepPreviousResults: true },
   );
   const isAnswerCurrent =
@@ -87,6 +90,7 @@ export function useGuestCommunityCandidates({
       name: community.name,
       accessTier,
       typeLabel: community.typeLabel,
+      kind: community.kind ?? "community",
     });
   }
   const matches = candidates.slice(0, GUEST_COMMUNITY_RESULT_LIMIT);

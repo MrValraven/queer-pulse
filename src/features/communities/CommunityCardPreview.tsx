@@ -1,5 +1,5 @@
 import { FiArrowRight } from "react-icons/fi";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { CommunityDraft } from "./startCommunity/startCommunity.data";
 import { shortTypeLabel } from "./api/communities.adapters";
@@ -51,7 +51,7 @@ export function CommunityCardPreview({
   memberCount,
   activeThisWeek,
 }: CommunityCardPreviewProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   // A pick made this session wins over the draft value it just replaced: the
   // draft now holds that pick's storage key, which is not fetchable, while the

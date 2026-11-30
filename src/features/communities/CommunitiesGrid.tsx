@@ -9,7 +9,6 @@ import {
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { CommunityJoinFlowModal } from "./CommunityJoinFlowModal";
 import { CommunityCard } from "./CommunityCard";
-import { FeaturedCommunityCard } from "./FeaturedCommunityCard";
 import { SuggestedCommunitiesSection } from "./SuggestedCommunitiesSection";
 import { CommunitiesDiscoverEmptyState } from "./CommunitiesDiscoverEmptyState";
 import type { DiscoverCommunities } from "./useDiscoverCommunities";
@@ -103,29 +102,24 @@ export function CommunitiesGrid({
 
   return (
     <>
-      {discover.isShowingFeatured && featured && (
-        <div className={styles.featured}>
-          <FeaturedCommunityCard
-            community={featured}
-            isJoined={isJoined(featured.slug, featured.myRole)}
-          />
-        </div>
-      )}
-
-      {/* "Suggested for you" sits between the featured hero and the browse
-          grid, the same slot the featured card occupies in the discovery
-          hierarchy. Hidden on Joined: every suggestion is by definition a
-          community the viewer has not joined, which is a stranger in a list
-          of your own. It also drops out the moment the member starts
-          narrowing the directory, same rule as the featured card: a
-          connection-ranked band is not an answer to a search they typed. The
+      {/* "Suggested for you" sits above the browse grid. The featured
+          community lives in the page header's spotlight, and while
+          `discover.isShowingFeatured` holds (the unfiltered All and Not
+          joined views) the grid's `gridItems` leaves it out, so it appears
+          once on the page; a search or filter brings it back into the
+          results like any other card. The band is hidden on Joined: every
+          suggestion is by definition a community the viewer has not joined,
+          which is a stranger in a list of your own. It also drops out the
+          moment the member starts narrowing the directory, because a
+          connection-ranked band is no answer to a search they typed. The
           section renders nothing when the list is empty, so most viewers see
           no change here at all. While the band is showing, the browse grid
           drops every suggested community (`useSuggestedBand` is the shared
-          list), so each community appears once on the page, and the grid
-          gets its own heading so it reads as the rest of the directory. The
-          section stays mounted even once the band empties, because its join
-          modal outlives the card that opened it. */}
+          list), and the band skips the featured community, so each community
+          appears once on the page, and the grid gets its own heading so it
+          reads as the rest of the directory. The section stays mounted even
+          once the band empties, because its join modal outlives the card
+          that opened it. */}
       {!isJoinedOnly && !discover.hasActiveRefinement && (
         <SuggestedCommunitiesSection excludeSlug={featured?.slug} />
       )}

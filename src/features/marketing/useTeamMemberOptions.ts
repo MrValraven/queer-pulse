@@ -3,6 +3,7 @@ import { type SelectOption } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useConnectionsList } from "../connect/api/useConnectionsList";
 import { useMyCommunityOptions } from "../communities/api/useMyCommunityOptions";
+import { communityOptionLabel } from "../communities/communityKind";
 
 /**
  * Options for the "team members" picker on the post-opportunity form: the
@@ -31,7 +32,7 @@ export function useTeamMemberOptions(): SelectOption[] {
       })),
       ...communities.map((community) => ({
         value: community.slug,
-        label: community.name,
+        label: communityOptionLabel(community.name, community.kind, t),
         group: t("marketing:postOpportunity.rich.teamGroupCommunities"),
       })),
     ],

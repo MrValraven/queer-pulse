@@ -1692,6 +1692,9 @@ export const economy: Catalog = {
   "employerReviews.outro.sub":
     "You deserve to know what you're walking into. So does everyone else.",
   "employerReviews.outro.cta": "Request an invite",
+  "employerReviews.outro.memberSub":
+    "Found a company that sounds right? See which roles are open on the job board.",
+  "employerReviews.outro.memberCta": "Browse jobs",
 
   "employerReviewCard.basedOn_one": "based on {count} review",
   "employerReviewCard.basedOn_other": "based on {count} reviews",
@@ -1902,6 +1905,9 @@ export const economy: Catalog = {
   "barter.outro.sub":
     "QueerPulse Barter is open to all members. The more you offer, the more you can ask for.",
   "barter.outro.cta": "Join the network",
+  "barter.outro.memberSub":
+    "Want to go deeper with one person? Mentorship pairs you up one to one to share what you know.",
+  "barter.outro.memberCta": "Find a mentor",
 
   // ── BarterDetailPage (+ ProposeCard / QuestionModal) ────────────────────
   "barterDetail.back": "Skill exchange",
@@ -2651,6 +2657,9 @@ export const economy: Catalog = {
   "solidarity.outro.sub":
     "QueerPulse connects the community to professionals who believe in access as much as you do.",
   "solidarity.outro.cta": "Join the network",
+  "solidarity.outro.memberSub":
+    "Looking for more support? Wellbeing has therapists, peer support, crisis help and harm reduction in one place.",
+  "solidarity.outro.memberCta": "Explore wellbeing",
 
   "solidarity.filter.all": "All",
   "solidarity.filter.therapy": "Therapy",
@@ -2681,6 +2690,7 @@ export const economy: Catalog = {
   "solidarityDirectory.register.body":
     "If you are a professional in the community and already offer sliding-scale fees, add yourself to this list. It takes ten minutes and helps people find you.",
   "solidarityDirectory.register.cta": "Register your practice",
+  "solidarityDirectory.register.memberCta": "Apply to be listed",
   "solidarityDirectory.register.questionsLink": "Questions first? Get in touch",
 
   // ── tools/ToolPage (shared document-generator shell, all freelance tools) ──

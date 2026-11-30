@@ -1,3 +1,4 @@
+import { Navigate, useLocation } from "react-router-dom";
 import { FiAlertTriangle, FiArrowLeft, FiMessageCircle } from "react-icons/fi";
 import { PageShell } from "../../shared/components/layout";
 import { PageMeta } from "../../shared/seo";
@@ -7,11 +8,12 @@ import {
   SkeletonAvatar,
   SkeletonLine,
 } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
-import { communityPath, routes } from "../../app/routeMap";
+import { communityDirectoryPath, communityHref } from "../../app/routeMap";
 import { ReportReplyModal } from "../forum/ReportReplyModal";
 import { PulseFeedPost } from "./PulseFeedPost";
 import { useCommunityPostState } from "./useCommunityPostState";
+import { useCommunityCopy } from "./useCommunityCopy";
+import { kindGatePath, kindRedirectPath } from "./communityKindRedirect";
 import styles from "./CommunityPostPage.module.css";
 
 /** The skeleton the page paints while the post and its community arrive. */
@@ -45,8 +47,14 @@ function CommunityPostSkeleton() {
  * composer withheld, exactly as they read the timeline.
  */
 export function CommunityPostPage() {
-  const { t } = useTranslation();
+  // `kind` is the route's, set by the route element's `CommunityKindProvider`.
+  const { t, kind: routeKind } = useCommunityCopy();
+  const location = useLocation();
   const state = useCommunityPostState();
+
+  if (state.status === "gated") {
+    return <Navigate to={kindGatePath(routeKind, state.slug ?? "")} replace />;
+  }
 
   if (state.status === "notFound") {
     return (
@@ -59,7 +67,9 @@ export function CommunityPostPage() {
               description={t("communities:post.notFound.description")}
               action={{
                 label: t("communities:post.notFound.cta"),
-                to: state.slug ? communityPath(state.slug) : routes.communities,
+                to: state.slug
+                  ? communityHref({ kind: routeKind, slug: state.slug })
+                  : communityDirectoryPath(routeKind),
               }}
             />
           </div>
@@ -100,15 +110,18 @@ export function CommunityPostPage() {
     );
   }
 
-  const {
+  const { slug, community, post, isJoined, canModerate, actions } = state;
+  // A slug-only permalink can name the wrong prefix (an old mention). The
+  // loaded row's kind decides, with the query and hash kept.
+  const kindRedirect = kindRedirectPath({
+    routeKind,
+    loadedKind: state.kind,
     slug,
-    community,
-    post,
-    isJoined,
-    canModerate,
-    repliesPaging,
-    actions,
-  } = state;
+    postId: state.postId,
+    search: location.search,
+    hash: location.hash,
+  });
+  if (kindRedirect !== null) return <Navigate to={kindRedirect} replace />;
 
   return (
     <PageShell>
@@ -120,7 +133,7 @@ export function CommunityPostPage() {
           <Button
             variant="ghost"
             size="sm"
-            to={communityPath(slug)}
+            to={communityHref({ kind: routeKind, slug })}
             className={styles.back}
           >
             <FiArrowLeft aria-hidden />{" "}
@@ -138,6 +151,7 @@ export function CommunityPostPage() {
               isMember: isJoined,
               viewer: actions.viewer,
               canModerate,
+              isThreadInitiallyOpen: true,
               onReactPost: actions.onReactPost,
               onReplyPost: actions.onReplyPost,
               onTogglePin: actions.onTogglePin,
@@ -145,21 +159,6 @@ export function CommunityPostPage() {
               onReportReply: actions.onReportReply,
             }}
           />
-
-          {repliesPaging.hasMore && (
-            <div className={styles.loadMore}>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={repliesPaging.isLoadingMore}
-                onClick={repliesPaging.loadMore}
-              >
-                {repliesPaging.isLoadingMore
-                  ? t("communities:detail.pulse.loadingMore")
-                  : t("communities:post.loadMoreReplies")}
-              </Button>
-            </div>
-          )}
 
           {!isJoined && (
             <p className={styles.joinHint}>

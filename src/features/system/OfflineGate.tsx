@@ -129,7 +129,6 @@ export function OfflineGate({ children }: { children: ReactNode }) {
             ...auth,
             loggedIn: true,
             checking: false,
-            preparing: false,
             user: standInUser,
             status: standInUser.status,
             role: standInUser.role,

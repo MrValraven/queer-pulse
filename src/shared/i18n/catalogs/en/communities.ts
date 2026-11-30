@@ -29,6 +29,7 @@ export const communities: Catalog = {
   "hubShell.titleEm": "collectives",
   "hubShell.subtitle":
     "Meet the communities already bringing people together across Lisbon. Find one you'd like to be part of, or start something of your own.",
+  "hubShell.spotlight.label": "Featured community",
   "yourBand.heading_one": "Your community",
   "yourBand.heading_other": "Your {count} communities",
   "yourBand.showOnly": "Show only my communities",
@@ -281,6 +282,387 @@ export const communities: Catalog = {
     "Spaces have no setup checklist, so there is nothing to dismiss here.",
   "error.noProfile":
     "We can't tell which roster entry is yours because your profile hasn't loaded. Refresh the page and try again.",
+
+  // Book clubs as their own type (kind labels, reason codes, start form, nudge)
+  "kind.bookClub": "Book club",
+  "kind.community": "Community",
+  "kind.bookClubOption": "{name} · Book club",
+  "error.bookClubNowReadingRequired": "Add the book your club is reading",
+  "error.bookClubNoSpaces": "Book clubs can't have spaces",
+  "error.communityKindInvalid": "That list type doesn't exist",
+  "error.bookClubCannotBeFeatured":
+    "Book clubs can't be featured on the communities hub",
+  "start.bookClubNudge":
+    "Starting a book club? <link>Use the book club form</link>",
+  "bookClub.start.seo.title": "Start a book club · QueerPulse",
+  "bookClub.start.seo.description":
+    "Name your book club, pick its first book and open it to readers on QueerPulse.",
+  "bookClub.start.back": "All book clubs",
+  "bookClub.start.title": "Start a book club",
+  "bookClub.start.lead":
+    "It opens as soon as you send this. You can change everything later.",
+  "bookClub.start.field.name": "Book club name",
+  "bookClub.start.field.namePlaceholder": "e.g. Sunday Sapphic Readers",
+  "bookClub.start.field.book": "First book",
+  "bookClub.start.field.bookPlaceholder": "e.g. Giovanni's Room",
+  "bookClub.start.field.bookHint":
+    "Members see this as the book the club is reading now.",
+  "bookClub.start.field.format": "Where you meet",
+  "bookClub.start.format.irl": "In person",
+  "bookClub.start.format.online": "Online",
+  "bookClub.start.format.either": "Either",
+  "bookClub.start.field.city": "City",
+  "bookClub.start.field.access": "Who can join",
+  "bookClub.start.access.public": "Anyone, straight away",
+  "bookClub.start.access.request": "People who ask, once you say yes",
+  "bookClub.start.access.invite": "Only people you invite",
+  "bookClub.start.access.private":
+    "Only people you invite, hidden from the directory",
+  "bookClub.start.more": "Add a cover or a web address",
+  "bookClub.start.field.cover": "Cover image",
+  "bookClub.start.field.handle": "Web address",
+  "bookClub.start.field.handleHint":
+    "Leave it empty and we make one from the name.",
+  "bookClub.start.handleTaken": "That web address is taken. Try another one.",
+  "bookClub.start.missing.name": "Give your book club a name",
+  "bookClub.start.submit": "Start the book club",
+  "bookClub.start.submitting": "Starting your book club…",
+  "bookClub.start.createdToast":
+    "{name} is open. Say hello to your first readers.",
+  "bookClub.start.draftRestored": "We kept what you wrote last time.",
+  "bookClub.start.clearDraft": "Clear the form",
+  "bookClub.start.default.startingWith": "A book club, starting with {book}.",
+  "bookClub.start.default.whoFor":
+    "Members who want to read together, starting with {book}.",
+
+  // Book club variants (communityKindCopy.ts picks these on a book club)
+  "bookClub.seo.detail.imageAlt": "Cover image for the {name} book club",
+  "bookClub.common.someMember": "A member",
+  "bookClub.error.membersOnly":
+    "This book club keeps its contents for members. Ask to join, then try again.",
+  "bookClub.error.frozen":
+    "This book club is paused while moderators review recent reports, so it isn't taking new posts, replies or members. It reopens when the review ends.",
+  "bookClub.error.banned":
+    "You're barred from this book club, so you can't do that here.",
+  "bookClub.error.reapplyTooSoon":
+    "This book club asked you to wait before applying again. Try once the wait is over.",
+  "bookClub.error.archived":
+    "This book club is archived, so it is read-only and can't be changed.",
+  "bookClub.error.frozenByModeration":
+    "Moderation froze this book club, so it can only reopen once its open reports are resolved.",
+  "bookClub.error.notOnRoster":
+    "Only people on this book club's roster can do that. Join it first, then try again.",
+  "bookClub.error.alreadyMember":
+    "You're already a member of this book club. Refresh the page to see it.",
+  "bookClub.error.ownerCannotLeave":
+    "The owner can't leave or be removed. Offer ownership to another member first.",
+  "bookClub.error.alreadyOwner":
+    "That member already owns this book club. Refresh to see the current owner.",
+  "bookClub.error.houseAccountOwner":
+    "Ownership can't go to the QueerPulse house account. Pick a member.",
+  "bookClub.error.cannotBeListed":
+    "A book club can only be listed publicly while its access level is public or request. Change the access level or leave it unlisted.",
+  "bookClub.error.ownerOnly":
+    "Only this book club's owner can do that. Ask them, or ask them to offer you ownership.",
+  "bookClub.error.needsStaffRole":
+    "Only this book club's owner and moderators can do that, and your role here may have changed since you opened this page. Refresh to check.",
+  "bookClub.error.communityGone":
+    "This book club isn't available any more. It may have been archived or removed.",
+  "bookClub.error.needsVouch":
+    "This book club needs a vouch from a current member before this applicant can be admitted.",
+  "bookClub.error.banRuleStale":
+    "That rule is no longer in this book club's rules. Pick one from the current list and try again.",
+  "bookClub.error.ownerReviewOpen":
+    "This book club already has an open owner review, so there is nothing more to file.",
+  "bookClub.detail.breadcrumb": "All book clubs",
+  "bookClub.detail.join.public": "Join book club",
+  "bookClub.detail.founded": "Founded {date}",
+  "bookClub.detail.foundedRecently": "Founded recently",
+  "bookClub.detail.foundedJustNow": "Founded just now",
+  "bookClub.gate.request.line":
+    "This book club reviews who joins. Ask, and a moderator reads it.",
+  "bookClub.gate.approved.line":
+    "Your request was approved. You're part of this book club now.",
+  "bookClub.gate.approved.action": "Open the book club",
+  "bookClub.gate.close": "Back to book clubs",
+  "bookClub.gate.error.description":
+    "We could not reach this book club just now. Try again in a moment.",
+  "bookClub.detail.frozen.title": "This book club is paused",
+  "bookClub.detail.frozen.body.manual":
+    "A moderator paused this book club. New posts and joins are on hold until the pause is lifted.",
+  "bookClub.detail.frozen.body.emergencyReport":
+    "A serious report came in and moderators paused the book club while they look at it. New posts and joins are on hold until they lift the pause.",
+  "bookClub.detail.frozen.body.reportPileup":
+    "Several reports arrived close together, so the book club paused automatically. Moderators are reading them now. New posts and joins are on hold until they lift the pause.",
+  "bookClub.detail.frozen.body.unknown":
+    "This book club is paused. New posts and joins are on hold until moderators lift it.",
+  "bookClub.detail.frozen.composerNotice":
+    "This book club is paused, so new posts are on hold. The banner at the top of the page has the details.",
+  "bookClub.detail.notifications.level.all.description":
+    "Every post, reply and announcement in this book club.",
+  "bookClub.detail.notifications.level.muted.description":
+    "Nothing from this book club. You stay a member and the feed is still here whenever you open it.",
+  "bookClub.detail.setupChecklist.lead":
+    "Only stewards of this book club see this list. Each item ticks itself once it is done.",
+  "bookClub.detail.setupChecklist.dismissedToast":
+    "Checklist dismissed. Everything on it stays in your book club settings and Mod tools.",
+  "bookClub.detail.setupChecklist.item.cover.body":
+    "A wide photo across the top of your book club page.",
+  "bookClub.detail.setupChecklist.item.avatar.title": "Add a book club mark",
+  "bookClub.detail.setupChecklist.item.avatar.body":
+    "A small square mark shown beside your book club's name.",
+  "bookClub.detail.setupChecklist.item.tags.body":
+    "Tags help people find your book club when they browse.",
+  "bookClub.detail.setupChecklist.item.coSteward.body":
+    "Share the running of the book club with someone you trust.",
+  "bookClub.detail.save.savedToast": "Book club saved to your profile.",
+  "bookClub.detail.save.removedToast": "Book club removed from saved.",
+  "bookClub.detail.invite.banner": "You have been invited to this book club.",
+  "bookClub.detail.invite.declineConfirm.body":
+    "Nobody is told you said no. The book club can invite you again later.",
+  "bookClub.detail.leave.owner.body":
+    "A book club needs someone accountable for it. Offer {name} to a current member first, and once they accept you stay on as a moderator, free to leave whenever you like.",
+  "bookClub.detail.leave.confirm.body":
+    "You'll stop seeing this book club's pulse and events. Your posts and replies stay in the book club exactly where they are, under your name. You can always come back. You'll just need to join again.",
+  "bookClub.detail.leave.confirm.confirmCta": "Leave book club",
+  "bookClub.detail.sidebar.relatedCommunities": "Related book clubs",
+  "bookClub.detail.similar.heading": "Similar book clubs",
+  "bookClub.detail.volunteering.post.lead":
+    "You help run this book club, so you can ask people for a hand. Say what needs doing, how much time it takes and how many people you need.",
+  "bookClub.detail.volunteering.error.description":
+    "Something went wrong reaching this book club's volunteering board. Try again in a moment.",
+  "bookClub.detail.hiddenFromMembers":
+    "Hidden from members. Only owners and mods can see this tab.",
+  "bookClub.detail.members.showingCore": "Showing the core members",
+  "bookClub.detail.forum.newPostPlaceholder":
+    "Start a new discussion in this book club…",
+  "bookClub.detail.forum.postedToast": "Post added to the book club forum.",
+  "bookClub.detail.discussion.searchPlaceholder":
+    "Search this book club's discussions…",
+  "bookClub.detail.events.nonMemberNote":
+    "Events this book club keeps to its members are not listed here.",
+  "bookClub.detail.events.host.lead":
+    "You help run this book club, so you can put something on its calendar. Pick a date, a place and a size, then choose who gets to see it.",
+  "bookClub.detail.modtools.insights.label": "Book club insights",
+  "bookClub.detail.modtools.guidelines.empty":
+    "{name} hasn't written its shared values yet. The owner can add them from Edit book club.",
+  "bookClub.detail.modtools.joinRequests.banEvasion.checking":
+    "Checking this book club's ban list.",
+  "bookClub.detail.modtools.joinRequests.banEvasion.matched.title":
+    "This applicant matches someone barred from this book club",
+  "bookClub.detail.modtools.joinRequests.banEvasion.matched.scope":
+    "This only ever covers bans your own book club has placed. A ban anywhere else on QueerPulse answers no here, and platform staff are the people who can see those.",
+  "bookClub.detail.modtools.reports.empty.description":
+    "Nothing has been flagged. The book club looks after each other.",
+  "bookClub.detail.modtools.members.coOwnerNote":
+    "Co-owners share your powers here: reviewing join requests, moderating posts, editing the book club and managing the roster. Offering ownership, archiving the book club and changing a co-owner's role stay with you alone.",
+  "bookClub.detail.modtools.members.removeCta": "Remove from book club",
+  "bookClub.detail.modtools.toast.coOwnerRevoked":
+    "{name} is no longer a co-owner and stays on as a member.",
+  "bookClub.detail.modtools.toast.removed": "{name} has been removed.",
+  "bookClub.detail.modtools.confirm.removeMember.title":
+    "Remove {name} from the book club?",
+  "bookClub.detail.modtools.confirm.grantCoOwner.body":
+    "They get everything you can do in this book club, apart from offering ownership, archiving it and changing another co-owner's role. You can take it back at any time.",
+  "bookClub.detail.modtools.confirm.revokeCoOwner.body":
+    "They keep their place here as a member and lose the co-owner powers. You can make them a co-owner again later.",
+  "bookClub.detail.dangerZone.freeze.label": "Freeze the book club",
+  "bookClub.detail.dangerZone.freeze.confirm.body":
+    "Members won't be able to post or join while the book club is frozen. You can unfreeze it any time.",
+  "bookClub.detail.dangerZone.freeze.confirm.confirmCta": "Freeze book club",
+  "bookClub.detail.dangerZone.archive.label": "Archive the book club",
+  "bookClub.detail.dangerZone.archive.text":
+    "Close the book club for good. It stays visible as read-only; nobody can post, join, or manage it.",
+  "bookClub.detail.dangerZone.archive.confirm.body":
+    "This closes the book club for good. It becomes read-only and can't be reopened. This can't be undone.",
+  "bookClub.detail.dangerZone.archive.confirm.confirmCta": "Archive book club",
+  "bookClub.detail.dangerZone.transfer.confirm.empty":
+    "There's nobody else on the roster to hand this to yet.",
+  "bookClub.detail.dangerZone.transfer.confirm.searchAria":
+    "Search this book club's members",
+  "bookClub.detail.modtools.insights.trend.note":
+    "Weekly totals for the whole book club. Each member's own activity stays private.",
+  "bookClub.detail.modtools.support.intro":
+    "When the platform team think this book club could use a hand, they say so here. Take up what helps and pass on what doesn't.",
+  "bookClub.detail.modtools.support.empty.description":
+    "Nobody from the platform team has offered this book club support. If they do, it lands here.",
+  "bookClub.detail.modtools.bans.label": "Barred from this book club",
+  "bookClub.detail.modtools.bans.intro":
+    "Everyone currently barred, newest first. Lifting a ban reopens the door to this book club.",
+  "bookClub.detail.modtools.bans.empty.description":
+    "Bans applied when you remove someone from the book club show up here.",
+  "bookClub.detail.modtools.ban.edit.noSecondSignatoryToast":
+    "A permanent bar needs a second signature, and this book club has nobody else who could give one. The bar keeps its end date. Set a longer one instead.",
+  "bookClub.detail.modtools.ratifications.intro":
+    "A permanent bar takes two people. Whoever asked for one cannot sign it, so it waits here for another owner, co-owner or moderator. The member is already off the roster and already barred, and that stands whatever is decided here.",
+  "bookClub.detail.modtools.ratifications.serving":
+    "Serving now: removed from the book club and barred from coming back until {date}.",
+  "bookClub.detail.modtools.ratifications.servingPermanent":
+    "Serving now: removed from the book club and barred with no end date.",
+  "bookClub.detail.modtools.ratifications.confirm.ratifyBody":
+    "Yours is the second of the two signatures this needs. The bar loses its end date, and {name} cannot come back to this book club. Lifting it later is a separate decision, and any owner, co-owner or moderator can make it.",
+  "bookClub.detail.modtools.ratifications.confirm.declineBody":
+    "{name} stays removed and stays barred. The bar keeps the end date it already has, {days} days from when it was applied, and it ends by itself then. Say why, so the moderator who asked can read it.",
+  "bookClub.detail.modtools.removalOutcome.noSecond.body":
+    "A permanent bar takes two signatures, and this book club has nobody else who could give the second one. The removal stands and so does the bar, until the date below. To bar somebody permanently, this book club needs another owner, co-owner or moderator.",
+  "bookClub.detail.modtools.rule.noneWritten":
+    "This book club has not written any house rules yet, so there is nothing to cite.",
+  "bookClub.detail.modtools.invites.intro":
+    "Pick people you are connected to and send them an invitation to this book club, up to {max} at a time. An invitation is a message they can accept or leave. Joining stays their decision.",
+  "bookClub.detail.modtools.invites.skip.alreadyMember":
+    "Already a member here.",
+  "bookClub.detail.modtools.invites.skip.banned": "Barred from this book club.",
+  "bookClub.detail.modtools.history.intro":
+    "Every governance action recorded against this book club, newest first. The server writes these entries, and nobody can edit or delete them, here or anywhere else.",
+  "bookClub.detail.modtools.history.staffOnly.title":
+    "Only this book club's staff read this",
+  "bookClub.detail.modtools.history.staffOnly.description":
+    "The governance trail is for this book club's owner, co-owners and moderators.",
+  "bookClub.detail.modtools.history.error.description":
+    "Something went wrong loading the trail. What this book club has recorded stays unknown until it loads. Try again, and tell us if it keeps happening.",
+  "bookClub.detail.modtools.history.emptyFiltered.description":
+    "This book club has governance history, and none of it matches the action you picked. Clear the filter to read the whole trail.",
+  "bookClub.detail.modtools.history.summary.member_left":
+    "{name} left the roster",
+  "bookClub.detail.modtools.history.summary.member_banned":
+    "{name} was barred from this book club",
+  "bookClub.detail.modtools.history.summary.ownership_transferred":
+    "{name} became the owner",
+  "bookClub.detail.modtools.history.summary.owner_auto_promoted":
+    "{name} was promoted to owner automatically",
+  "bookClub.detail.modtools.history.summary.frozen": "The book club was frozen",
+  "bookClub.detail.modtools.history.summary.archived":
+    "The book club was archived",
+  "bookClub.detail.modtools.history.summary.unarchived":
+    "The book club was restored from the archive",
+  "bookClub.detail.modtools.history.summary.settings_changed":
+    "Book club settings changed",
+  "bookClub.detail.modtools.history.summary.support_offered":
+    "QueerPulse staff offered this book club support",
+  "bookClub.detail.modtools.history.platform.note":
+    "QueerPulse staff took this action from the platform side, over this book club's own owner and moderators.",
+  "bookClub.detail.modtools.history.field.avatarImageUrl": "Book club mark",
+  "bookClub.detail.dangerZone.yourRole.owner": "You own this book club.",
+  "bookClub.detail.dangerZone.yourRole.coOwner":
+    "You are a co-owner here. Offering ownership and archiving stay with the owner.",
+  "bookClub.detail.dangerZone.yourRole.mod":
+    "You are a moderator here. Offering ownership and archiving stay with the owner.",
+  "bookClub.detail.dangerZone.ownerReview.text":
+    "If the owner has stopped answering and this book club is waiting on decisions only they can make, ask platform staff to look into it.",
+  "bookClub.detail.dangerZone.ownerReview.confirm.title":
+    "Ask platform staff to check on this book club's ownership?",
+  "bookClub.detail.dangerZone.ownerReview.confirm.body":
+    "Platform staff will read this and try to reach the owner themselves. Describe when you tried to contact them and what the book club is waiting on.",
+  "bookClub.detail.dangerZone.ownerReview.open.ownerHeading":
+    "Moderators have asked platform staff to check on this book club's ownership",
+  "bookClub.detail.dangerZone.ownerReview.flagged.body":
+    "Platform staff have this book club marked for an ownership check. There is no moderator request behind it.",
+  "bookClub.detail.pulse.sharedToast": "Shared with the book club.",
+  "bookClub.detail.pulse.announcement.toggleHint":
+    "Pins it to the top of Pulse and notifies everyone in the book club.",
+  "bookClub.detail.pulse.announcement.sharedToast":
+    "Announced. It's pinned to the top and the book club has been notified.",
+  "bookClub.detail.pulse.search.emptyDescription":
+    "Nothing in this book club mentions “{term}”. Try a shorter word or a different spelling.",
+  "bookClub.detail.pulse.search.errorDescription":
+    "Something went wrong reaching this book club's posts. Try again in a moment.",
+  "bookClub.detail.events.error.description":
+    "Something went wrong reaching this book club's calendar. Try again in a moment.",
+  "bookClub.detail.pulse.empty.visitorDescription":
+    "This book club has not posted yet. Join to be part of what comes next.",
+  "bookClub.post.notFound.description":
+    "It may have been taken down, or it lives in a book club you are not part of.",
+  "bookClub.post.notFound.cta": "Go to the book club",
+  "bookClub.detail.resources.editor.removeConfirmBody":
+    "It comes off the shelf for everyone in this book club. The page it points at is untouched, and you can pin it again later.",
+  "bookClub.detail.resources.form.subtitle":
+    "Everyone in this book club sees the shelf, so keep it to things they'll actually reach for.",
+  "bookClub.detail.giving.empty.viewer":
+    "This book club hasn't listed any ways to support yet.",
+  "bookClub.detail.giving.editor.valuePlaceholder.link":
+    "https://ko-fi.com/yourbookclub",
+  "bookClub.badges.rule.tenure_days.name": "Time in the book club",
+  "bookClub.badges.rule.tenure_days.earn_one": "Be a member for {count} day",
+  "bookClub.badges.rule.tenure_days.earn_other": "Be a member for {count} days",
+  "bookClub.badges.rule.tenure_days.thresholdLabel": "Days in the book club",
+  "bookClub.badges.sheet.empty":
+    "This book club has no badges switched on right now.",
+  "bookClub.badges.shelf.empty":
+    "No gifts yet. When this book club's team sends you one, it lands here.",
+  "bookClub.badges.manage.limitReached":
+    "This book club has {limit} badges, the most it can hold. Delete one to make space.",
+  "bookClub.badges.error.badge_limit_reached":
+    "This book club already has {limit} badges, the most it can hold. Delete one before you create another.",
+  "bookClub.badges.error.badge_name_taken":
+    "This book club already has a badge with that name. Pick another one.",
+  "bookClub.badges.error.badge_not_found":
+    "This badge was deleted or belongs to another book club. Refresh to see the current badges.",
+  "bookClub.badges.error.gift_sender_not_staff":
+    "Only the owner, co-owners and mods of this book club can send gifts.",
+  "bookClub.badges.error.gift_recipient_not_member":
+    "That person is no longer a member here, so they can't get a gift in this book club.",
+  "bookClub.join.intro.invitedHint":
+    "You have an invitation to this book club, so joining takes you straight in. Read the house rules on the way.",
+  "bookClub.join.intro.inviteHint":
+    "This book club is invite-only, so your request goes to the mods for review, the same as anyone else asking to join.",
+  "bookClub.join.about.title": "How should the book club know you?",
+  "bookClub.join.involvement.joinCta": "Join the book club",
+  "bookClub.join.rules.acknowledge.sub":
+    "You can read them again any time on the book club's About tab.",
+  "bookClub.join.refusal.banned.title": "This book club is closed to you",
+  "bookClub.join.refusal.banned.body":
+    "You are not able to join this book club. We cannot say more than that here. If you think there has been a mistake, the QueerPulse team can look into it with you.",
+  "bookClub.join.refusal.reapply.body":
+    "This book club asked you to wait before applying again. You can send a new request from {date}.",
+  "bookClub.join.refusal.reapply.bodyNoDate":
+    "This book club asked you to wait before applying again. You can send a new request once that wait is over.",
+  "bookClub.common.count.membersOnly": "Members only",
+  "bookClub.detail.nextEvent.openToMembers": "Open to members",
+  "bookClub.detail.nextEvent.openToAllMembers": "Open to all members",
+  "bookClub.edit.cta": "Edit book club",
+  "bookClub.edit.eyebrow": "Book club settings",
+  "bookClub.edit.title": "Edit your book club",
+  "bookClub.edit.field.avatar": "Book club mark",
+  "bookClub.edit.field.avatarHint":
+    "A small square image shown beside your book club's name. At least 200 × 200px.",
+  "bookClub.edit.field.coverHint":
+    "A wide photo shown on your book club's card. At least 1200 × 600px.",
+  "bookClub.edit.field.tagsHint":
+    "Choose up to {count}, shown on your book club's card and searchable in the book club directory.",
+  "bookClub.invites.openCta": "Open the book club",
+  "bookClub.edit.suggestTag.log.sub":
+    "What this book club has asked for, and where each one stands.",
+  "bookClub.edit.suggestTag.notePlaceholder":
+    "Why would this tag help your book club?",
+  "bookClub.edit.changes.reconsent":
+    "Changing your shared values asks every member to agree to them again before they can post.",
+  "bookClub.edit.preview.hint":
+    "This is how your book club appears in the book club directory and on members' profiles. It updates as you type.",
+  "bookClub.edit.preview.namePlaceholder": "Your book club",
+  "bookClub.values.picker.sub":
+    "Pick the ones that fit your book club. You can still write your own.",
+  "bookClub.values.picker.full":
+    "That is {max} values, which is as many as a book club can hold. Untick one to add another.",
+  "bookClub.ownershipOffer.title": "Hand this book club on",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_OPEN":
+    "This book club already has an open offer. Cancel it to offer it to someone else.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_OWNER_CHANGED":
+    "This book club has changed hands since the offer was made, so it can only be declined now.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_RECIPIENT_NOT_MEMBER":
+    "You've left this book club, so the offer can only be declined now.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_SELF":
+    "You already own this book club.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_ALREADY_OWNER":
+    "That member already owns this book club.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_HOUSE_ACCOUNT":
+    "A book club can't be offered to the QueerPulse house account.",
+  "bookClub.ownershipOffer.error.OWNERSHIP_OFFER_MEMBER_NOT_FOUND":
+    "That person isn't on this book club's roster.",
+  "bookClub.ownershipOffer.ownerError.OWNERSHIP_OFFER_OWNER_CHANGED":
+    "You no longer own this book club, so you can't offer it to anyone.",
+  "bookClub.ownershipOffer.rosterLoading": "Loading the book club's members",
+  "bookClub.ownershipOffer.rosterErrorBody":
+    "The book club's roster didn't load, so there's nobody to choose from yet. Try again to load it.",
 
   // ── Community detail page (hero + sidebar) ────────────────────────────────
   "detail.breadcrumb": "Communities & Collectives",
@@ -1419,6 +1801,9 @@ export const communities: Catalog = {
   "detail.pulse.sharedToast": "Shared with the community.",
   "detail.pulse.loadingMore": "Loading…",
   "detail.pulse.loadMoreCta": "Load more posts",
+  "detail.pulse.hideReplies": "Hide replies",
+  "detail.pulse.loadMoreReplies": "Load more replies",
+  "detail.pulse.replySending": "Sending…",
 
   // ── Copy a post's permalink (SOC-02) ──────────────────────────────────────
   "detail.pulse.copyLink.ariaLabel": "Copy a link to this post",
@@ -2358,8 +2743,8 @@ export const communities: Catalog = {
   "edit.field.tagline": "Tagline",
   "edit.field.nowReading": "Now reading",
   "edit.field.nowReadingHint":
-    "The book the group is reading right now. Change it when you move on to the next one.",
-  "edit.field.nowReadingPlaceholder": "e.g. Giovanni's Room by James Baldwin",
+    "The book the club is reading right now. Change it when you move on to the next one.",
+  "edit.field.nowReadingPlaceholder": "e.g. Giovanni's Room",
   // PRD-146. The community mark and the welcome note. Both were accepted by
   // create and update and rendered by the welcome card, and no surface had a
   // field for either, so neither could ever be set. `mark` rather than

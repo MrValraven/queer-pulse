@@ -14,7 +14,6 @@ const SIGNED_OUT_SESSION: Pick<
   AuthContextValue,
   | "loggedIn"
   | "checking"
-  | "preparing"
   | "user"
   | "status"
   | "role"
@@ -23,7 +22,6 @@ const SIGNED_OUT_SESSION: Pick<
 > = {
   loggedIn: false,
   checking: false,
-  preparing: false,
   user: null,
   status: null,
   role: null,

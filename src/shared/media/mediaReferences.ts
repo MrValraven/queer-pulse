@@ -4,7 +4,7 @@ import {
   businessPath,
   personaPath,
   personaUpdatesPath,
-  communityPath,
+  communityHref,
 } from "../../app/routeMap";
 import { quizshowGamePath } from "../../features/quizshow/quizshowPaths";
 import {
@@ -66,6 +66,9 @@ export interface MediaReference {
   label: string;
   /** Slug where the entity has one, for building the frontend link. */
   slug?: string;
+  /** The kind of the referencing community, on the community-backed types.
+   *  Absent means a community. */
+  communityKind?: "community" | "book_club";
 }
 
 /** i18n key for the category label, e.g. "shared:mediaRef.persona-avatar". */
@@ -101,7 +104,7 @@ export function mediaReferenceLabelKey(type: MediaReferenceType): string {
  *   fetch a live author by slug) — also a real route the plan's draft
  *   assumed didn't exist.
  * - `changemaker` → `/changemaker/:slug` (`ChangemakerStoryPage`).
- * - `community-cover` / `community-avatar` → `communityPath(slug)`.
+ * - `community-cover` / `community-avatar` → `communityHref` (a book club opens under /book-club).
  * - `quizshow-question` → the event's Manage page on its Live game tab,
  *   `manageGatheringPath(slug, "quizshow")` (`?tab=quizshow`, read by
  *   `manageGatheringTabFromParam` in `src/features/gatherings/gatheringPaths.ts`).
@@ -130,7 +133,7 @@ export function mediaReferenceLabelKey(type: MediaReferenceType): string {
  *   no viewer-appropriate route today → label only.
  */
 export function mediaReferenceHref(reference: MediaReference): string | null {
-  const { type, entityId, slug } = reference;
+  const { type, entityId, slug, communityKind } = reference;
   switch (type) {
     case "profile-photo":
     case "showcase":
@@ -148,13 +151,13 @@ export function mediaReferenceHref(reference: MediaReference): string | null {
       return slug ? personaPath(slug) : null;
     case "community-cover":
     case "community-avatar":
-      return slug ? communityPath(slug) : null;
+      return slug ? communityHref({ kind: communityKind, slug }) : null;
     // A card programme has no page of its own: the backend already resolves
     // these to the ISSUING community, and a collective-issued programme comes
     // back slugless, which falls through to a plain label.
     case "card-crest":
     case "card-background":
-      return slug ? communityPath(slug) : null;
+      return slug ? communityHref({ kind: communityKind, slug }) : null;
     case "cinema-cover":
       return entityId ? `${routes.cinemaWatch}?title=${entityId}` : null;
     // A Studio release cover. Opens only for a viewer with a Studio grant

@@ -1693,6 +1693,9 @@ export const economy: Catalog = {
   "employerReviews.outro.sub":
     "Mereces saber onde te estás a meter. Tal como todas as outras pessoas.",
   "employerReviews.outro.cta": "Pedir um convite",
+  "employerReviews.outro.memberSub":
+    "Encontraste uma empresa que te parece certa? Vê que vagas estão abertas na bolsa de emprego.",
+  "employerReviews.outro.memberCta": "Ver vagas",
 
   "employerReviewCard.basedOn_one": "com base em {count} avaliação",
   "employerReviewCard.basedOn_other": "com base em {count} avaliações",
@@ -1901,6 +1904,9 @@ export const economy: Catalog = {
   "barter.outro.sub":
     "A Troca QueerPulse está aberta a todas as pessoas da comunidade. Quanto mais ofereces, mais podes pedir.",
   "barter.outro.cta": "Junta-te à rede",
+  "barter.outro.memberSub":
+    "Queres ir mais a fundo com uma pessoa? A mentoria junta-te a alguém, um para um, para partilhares o que sabes.",
+  "barter.outro.memberCta": "Encontrar mentoria",
 
   // ── BarterDetailPage (+ ProposeCard / QuestionModal) ────────────────────
   "barterDetail.back": "Troca de competências",
@@ -2636,6 +2642,9 @@ export const economy: Catalog = {
   "solidarity.outro.sub":
     "A QueerPulse liga a comunidade a profissionais que acreditam no acesso tanto quanto tu.",
   "solidarity.outro.cta": "Junta-te à rede",
+  "solidarity.outro.memberSub":
+    "Precisas de mais apoio? No Bem-estar tens terapeutas, apoio entre pares, recursos de crise e redução de danos num só sítio.",
+  "solidarity.outro.memberCta": "Explorar bem-estar",
 
   "solidarity.filter.all": "Todas",
   "solidarity.filter.therapy": "Terapia",
@@ -2666,6 +2675,7 @@ export const economy: Catalog = {
   "solidarityDirectory.register.body":
     "Se és profissional na comunidade e já ofereces tarifas em escala variável, junta-te a esta lista. Demora dez minutos e ajuda as pessoas a encontrar-te.",
   "solidarityDirectory.register.cta": "Regista a tua atividade",
+  "solidarityDirectory.register.memberCta": "Pedir para aparecer na lista",
   "solidarityDirectory.register.questionsLink":
     "Tens dúvidas antes? Fala connosco",
 

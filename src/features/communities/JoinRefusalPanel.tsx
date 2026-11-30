@@ -13,7 +13,7 @@ import { useCommunityMembership } from "../../app/providers/useCommunityMembersh
 import { Button } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
 import type { TFunction } from "../../shared/i18n/types";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { JoinRefusalPanelKind } from "./api/communityJoin.api";
 import { useIsWithdrawingJoinRequest } from "./api/useCommunityJoin";
 import { useWithdrawJoinRequestWithFeedback } from "./api/useWithdrawJoinRequestWithFeedback";
@@ -123,7 +123,7 @@ function PendingRequestWithdraw({
   communityName: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const { withdrawRequest } = useCommunityMembership();
   const withdrawFlow = useWithdrawJoinRequestWithFeedback(slug);
@@ -197,7 +197,7 @@ function ParentRequiredAction({
   parentSlug?: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   if (parentSlug) {
     return (
       <Button
@@ -260,7 +260,7 @@ export function JoinRefusalPanel({
   parentSlug?: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const format = useFormat();
   // A known parent without a slug: the wizard is open on the parent's own
   // page (its Spaces tab), the one mount that leaves the slug out.

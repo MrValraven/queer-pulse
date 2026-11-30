@@ -1,7 +1,6 @@
 import { FiBookmark } from "react-icons/fi";
 import { Button, IconButton, Tooltip } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import type { Community } from "../homepage/data/types";
 import { ShareMenu } from "../messages/share/ShareMenu";
 import type { Person } from "./communityDetails";
@@ -10,6 +9,7 @@ import { CommunityNotificationControl } from "./CommunityNotificationControl";
 import { CommunityReportControl } from "../safety/CommunityReportControl";
 import { buildCommunityShareMessage } from "./communityShareMessage";
 import { CommunityBadgesHeroButton } from "./badges/CommunityBadgesHeroButton";
+import { useCommunityCopy } from "./useCommunityCopy";
 
 /**
  * The hero's trailing action row: edit (owner/mod only), then one run of
@@ -47,7 +47,7 @@ export function CommunityHeroSecondaryActions({
   memberNum: number;
   hasCount: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, kind } = useCommunityCopy();
   const communityName = community.name;
   return (
     <>
@@ -89,7 +89,8 @@ export function CommunityHeroSecondaryActions({
             name: communityName,
           })}
           content={{
-            path: communityPath(communitySlug),
+            // A book club shares its `/book-club/` link.
+            path: communityHref({ kind, slug: communitySlug }),
             title: communityName,
             kind: "community",
             text: buildCommunityShareMessage(community, t),

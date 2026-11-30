@@ -1,9 +1,8 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { Avatar, Button, Collapse } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { routes, communityPath } from "../../app/routeMap";
+import { routes, communityHref } from "../../app/routeMap";
 import { gatheringPath } from "../gatherings/data";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { useMemberContact } from "../connect/useMemberContact";
@@ -17,6 +16,7 @@ import { CommunityPulseSidebarCards } from "./CommunityPulseSidebarCards";
 import { CommunityGivingSidebarCard } from "./giving/CommunityGivingSidebarCard";
 import { GIVING_TAB_ID } from "./giving/givingConstants";
 import { CommunityBadgesSidebarCard } from "./badges/CommunityBadgesSidebarCard";
+import { useCommunityCopy } from "./useCommunityCopy";
 import styles from "./CommunityDetailPage.module.css";
 
 const GATHERING = routes.gatherings;
@@ -56,7 +56,7 @@ export function CommunitySidebar({
   /** Picks the Badges card's member or visitor line. */
   isMember?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   // The support card points at the Support tab, so it folds away while that
   // tab is open and comes back when the viewer moves to another one.
@@ -201,7 +201,7 @@ export function CommunitySidebar({
           {relatedWithSlug.map((c) => (
             <Link
               key={c.slug}
-              to={communityPath(c.slug)}
+              to={communityHref(c)}
               className={styles.sbRelItem}
             >
               <div
@@ -209,7 +209,7 @@ export function CommunitySidebar({
                   " ",
                 )}
               >
-                {leadingInitials(c.name)}
+                {leadingInitials(c.name, { shouldSkipConnectors: true })}
               </div>
               <div>
                 <div className={styles.sbRelName}>{c.name}</div>

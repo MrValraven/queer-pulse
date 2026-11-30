@@ -11,7 +11,7 @@ import {
   ConfirmDialog,
   FormField,
 } from "../../../shared/components/ui";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityGivingDTO } from "../api/communityGiving.api";
 import { useSaveCommunityGiving } from "../api/useCommunityGiving";
 import { communityErrorText } from "../communityErrors";
@@ -53,7 +53,7 @@ export function CommunityGivingEditor({
   giving,
   onClose,
 }: CommunityGivingEditorProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
   const save = useSaveCommunityGiving(slug);
@@ -249,7 +249,7 @@ function GivingEditorActions({
   onAdd,
   onCancel,
 }: GivingEditorActionsProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <>
       <div className={styles.addArea}>

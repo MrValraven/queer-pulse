@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   joinOutcomeOf,
   joinRefusalFor,
@@ -76,7 +76,7 @@ export function useJoinModalSubmit({
   setIsRulesUpdated,
   rulesStep,
 }: UseJoinModalSubmitOptions): JoinModalSubmit {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<JoinRefusalPanelKind | null>(null);

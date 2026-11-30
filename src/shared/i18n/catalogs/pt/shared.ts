@@ -140,12 +140,13 @@ export const shared: Catalog = {
   "loadError.retryingCta": "A tentar outra vez…",
   "loadError.retryCta": "Tentar outra vez",
 
-  "feedback.roomLoader.ariaLabel": "A preparar a sala",
-  "feedback.roomLoader.title": "A preparar a tua <em>sala</em>",
-  "feedback.roomLoader.caption": "A servir o café, a baixar as luzes…",
+  "feedback.roomLoader.ariaLabel": "A preparar o teu feed",
+  "feedback.roomLoader.title": "A encontrar a tua <em>gente</em>",
+  "feedback.roomLoader.caption": "A dizer olá a toda a gente…",
+  "feedback.roomLoader.ready": "O teu feed está pronto",
   "feedback.roomLoader.steps.signingIn": "A iniciar sessão",
-  "feedback.roomLoader.steps.gettingData": "A obter os teus dados",
-  "feedback.roomLoader.steps.preparingRoom": "A preparar a sala",
+  "feedback.roomLoader.steps.catchingUp": "A ver os eventos novos",
+  "feedback.roomLoader.steps.liningUpFeed": "A arrumar o teu feed",
 
   // Auth session-load failure
   "auth.error.server":
@@ -637,7 +638,7 @@ export const shared: Catalog = {
   "megaNav.culture.col.makers.head": "Criação e cena",
   "megaNav.culture.col.makers.studio": "Studio · música queer",
   "megaNav.culture.col.makers.platforms": "Plataformas",
-  "megaNav.culture.col.makers.readingGroups": "Grupos de leitura",
+  "megaNav.culture.col.makers.readingGroups": "Clubes de leitura",
   "megaNav.culture.col.makers.lisbonScene": "Cena e rádio de Lisboa",
 
   // MegaNav — Work
@@ -958,6 +959,17 @@ export const shared: Catalog = {
     "Este carregamento não pode ser verificado. Escolhe o ficheiro outra vez.",
   "apiError.uploadTooManyReferences":
     "Esta gravação inclui demasiadas fotos de uma vez. Tira algumas e tenta outra vez.",
+  "apiError.uploadNotPublicPhoto":
+    "Esse ficheiro veio de uma conversa, de um evento ou de um menu, por isso não pode ser mostrado publicamente. Carrega a foto outra vez ou escolhe outra.",
   "consent.storage.sharedDeviceSafety.purpose":
     "Que membro entrou por último neste dispositivo, para que a próxima pessoa nunca herde os seus rascunhos ou pesquisas, e uma nota para apagar as mensagens guardadas no próximo arranque depois de uma saída rápida.",
+
+  // Pré-visualização da imagem para story (src/shared/storyShare), nos
+  // eventos e no Studio.
+  "storyShare.close": "Fechar",
+  "storyShare.share": "Partilhar",
+  "storyShare.download": "Descarregar",
+  "storyShare.downloaded": "Imagem para story descarregada",
+  "storyShare.shareFailed":
+    "Não deu para partilhar. Podes descarregar a imagem na mesma.",
 };

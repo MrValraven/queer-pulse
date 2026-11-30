@@ -3,7 +3,7 @@ import { useMotionPrefs } from "../../../app/providers/motionPrefs";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { FadeIn } from "../../../shared/components/ui";
 import { useFormat } from "../../../shared/i18n/format";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type {
   CommunityBadgeDTO,
   CommunityBadgesResponse,
@@ -54,7 +54,7 @@ export function CommunityBadgeList({
   response,
   focusBadgeId,
 }: CommunityBadgeListProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const wearBadge = useWearCommunityBadge();

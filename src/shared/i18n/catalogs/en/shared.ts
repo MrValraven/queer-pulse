@@ -150,12 +150,13 @@ export const shared: Catalog = {
   "loadError.retryingCta": "Trying again…",
   "loadError.retryCta": "Try again",
 
-  "feedback.roomLoader.ariaLabel": "Preparing the room",
-  "feedback.roomLoader.title": "Setting up your <em>room</em>",
-  "feedback.roomLoader.caption": "Pouring the coffee, dimming the lights…",
+  "feedback.roomLoader.ariaLabel": "Getting your feed ready",
+  "feedback.roomLoader.title": "Finding your <em>people</em>",
+  "feedback.roomLoader.caption": "Saying hi to everyone…",
+  "feedback.roomLoader.ready": "Your feed is ready",
   "feedback.roomLoader.steps.signingIn": "Signing you in",
-  "feedback.roomLoader.steps.gettingData": "Getting your data",
-  "feedback.roomLoader.steps.preparingRoom": "Preparing the room",
+  "feedback.roomLoader.steps.catchingUp": "Catching up on new events",
+  "feedback.roomLoader.steps.liningUpFeed": "Lining up your feed",
 
   // Auth session-load failure (AuthProvider.tsx sets a code, AuthErrorToast.tsx
   // resolves it — AuthProvider itself sits above I18nProvider in the provider
@@ -672,7 +673,7 @@ export const shared: Catalog = {
   "megaNav.culture.col.makers.head": "Makers & Scene",
   "megaNav.culture.col.makers.studio": "Studio · queer music",
   "megaNav.culture.col.makers.platforms": "Platforms",
-  "megaNav.culture.col.makers.readingGroups": "Reading Groups",
+  "megaNav.culture.col.makers.readingGroups": "Book clubs",
   "megaNav.culture.col.makers.lisbonScene": "Lisbon scene & radio",
 
   // MegaNav — Work
@@ -1006,6 +1007,16 @@ export const shared: Catalog = {
     "This upload can't be checked. Pick the file again.",
   "apiError.uploadTooManyReferences":
     "This save includes too many photos at once. Remove a few and try again.",
+  "apiError.uploadNotPublicPhoto":
+    "That upload came from a chat, an event or a menu, so it can't be shown publicly. Upload the photo again or choose another one.",
   "consent.storage.sharedDeviceSafety.purpose":
     "Which member last signed in on this device, so the next person never inherits their drafts or searches, and a note to clear saved messages at the next launch after a quick exit.",
+
+  // Story image preview (src/shared/storyShare), on events and in Studio.
+  "storyShare.close": "Close",
+  "storyShare.share": "Share",
+  "storyShare.download": "Download",
+  "storyShare.downloaded": "Story image downloaded",
+  "storyShare.shareFailed":
+    "Sharing did not work. You can still download the image.",
 };

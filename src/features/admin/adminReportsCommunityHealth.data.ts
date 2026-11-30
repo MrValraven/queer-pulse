@@ -52,12 +52,21 @@ export const DEMO_COMMUNITY_HEALTH_ROWS: AdminReportsCommunityHealthRow[] = [
     memberCount: 176,
     openReportCount: 0,
     needsSupport: false,
+    kind: "book_club",
   },
 ];
 
+/** The average and the support count read community rows only, the way the
+ *  live backend does. Book clubs still show in the table. */
+function isCommunityRow(row: AdminReportsCommunityHealthRow): boolean {
+  return row.kind !== "book_club";
+}
+
 function averageHealthScore(rows: AdminReportsCommunityHealthRow[]): number {
+  const communityRows = rows.filter(isCommunityRow);
   return Math.round(
-    rows.reduce((sum, row) => sum + row.healthScore, 0) / rows.length,
+    communityRows.reduce((sum, row) => sum + row.healthScore, 0) /
+      communityRows.length,
   );
 }
 
@@ -68,7 +77,7 @@ export function buildDemoCommunityHealth(): AdminReportsCommunityHealthDTO {
     generatedAt: new Date().toISOString(),
     averageScore: averageHealthScore(DEMO_COMMUNITY_HEALTH_ROWS),
     needingSupportCount: DEMO_COMMUNITY_HEALTH_ROWS.filter(
-      (row) => row.needsSupport,
+      (row) => isCommunityRow(row) && row.needsSupport,
     ).length,
     communities: DEMO_COMMUNITY_HEALTH_ROWS,
   };

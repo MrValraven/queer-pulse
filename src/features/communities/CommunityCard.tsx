@@ -47,6 +47,7 @@ export function CommunityCard({
   return (
     <CommunityCardShell
       slug={community.slug}
+      kind={community.kind}
       name={community.name}
       type={community.type}
       typeLabel={community.typeLabel}

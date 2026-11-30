@@ -25,6 +25,20 @@ export function initialsFromName(fullName: string, fallback = ""): string {
   return (firstInitial + lastInitial).toUpperCase();
 }
 
+/** Short lowercase words that join a name's parts and carry no identity of
+ *  their own ("Noite de Poesia" reads as N and P). */
+const NAME_CONNECTOR_WORDS: ReadonlySet<string> = new Set([
+  "de",
+  "da",
+  "do",
+  "das",
+  "dos",
+  "e",
+  "of",
+  "the",
+  "and",
+]);
+
 /**
  * Initials from the LEADING words of a name ("Community Arts Space" → "CA") —
  * one letter per word for the first `wordCount` words (default 2). Preferred for
@@ -36,10 +50,25 @@ export function leadingInitials(
   {
     wordCount = 2,
     fallback = "",
-  }: { wordCount?: number; fallback?: string } = {},
+    shouldSkipConnectors = false,
+  }: {
+    wordCount?: number;
+    fallback?: string;
+    /** Skips lowercase connector words (de, da, of, the, and ...) when picking
+     *  letters. Falls back to the plain leading words when fewer than two
+     *  words remain, so a one-word name keeps its old result. */
+    shouldSkipConnectors?: boolean;
+  } = {},
 ): string {
-  const words = fullName.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return fallback;
+  const allWords = fullName.trim().split(/\s+/).filter(Boolean);
+  if (allWords.length === 0) return fallback;
+  const wordsWithoutConnectors = allWords.filter(
+    (word) => !NAME_CONNECTOR_WORDS.has(word),
+  );
+  const words =
+    shouldSkipConnectors && wordsWithoutConnectors.length >= 2
+      ? wordsWithoutConnectors
+      : allWords;
   return words
     .slice(0, wordCount)
     .map((word) => word[0] ?? "")

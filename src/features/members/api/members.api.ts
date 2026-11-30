@@ -9,6 +9,7 @@ import { validateProfile } from "../../../shared/api/validation";
 import type { VouchRelationship } from "../vouchMember.data";
 import type { DirectoryFacetCounts } from "../memberDirectoryFilter.data";
 import type { CommunityType } from "../../homepage/data/types";
+import type { CommunityKind } from "../../communities/api/communities.api";
 import type { RespondsWithin } from "./nowInsights.api";
 export type Visibility = "open" | "network" | "private";
 
@@ -187,6 +188,8 @@ export interface FeaturedCommunityRefDTO {
   slug: string;
   name: string;
   tagline: string;
+  /** Absent from an older backend, which reads as a community. */
+  kind?: CommunityKind;
   type: CommunityType;
   typeLabel: string;
   countLabel: string;

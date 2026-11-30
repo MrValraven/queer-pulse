@@ -31,6 +31,9 @@ export interface AdminOverviewDTO {
     communityHealth: {
       averageScore: number | null;
       needingSupportCount: number;
+      /** How many book clubs exist. The average and the support count read
+       *  communities only. Optional so an older backend still types. */
+      bookClubCount?: number;
     };
     verifiedMembers: number;
   };

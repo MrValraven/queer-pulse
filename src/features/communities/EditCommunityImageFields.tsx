@@ -1,5 +1,5 @@
 import { FormField } from "../../shared/components/ui/FormField";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { CommunityDraft } from "./startCommunity/startCommunity.data";
 import { ImageUploadField } from "../subprofiles/ImageUploadField";
 import { editCommunityFieldId } from "./editCommunityFocusField";
@@ -21,7 +21,7 @@ export function EditCommunityImageFields({
   onAvatarPreviewChange,
   onUploaded,
 }: EditCommunityImageFieldsProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <>
       <FormField

@@ -18,7 +18,8 @@ import {
 } from "react-icons/fi";
 import {
   businessPath,
-  communityPath,
+  communityHref,
+  communityPostHref,
   personaUpdatesPath,
   routes,
   thread,
@@ -33,11 +34,17 @@ import {
   isGatheringInviteSource,
 } from "./gatheringInviteHrefs";
 import { writerTabHref } from "../../magazine/writerTabs";
-import { communityPostPath } from "../../communities/communityPostPath";
+import { readCommunityKind } from "../../communities/communityKind";
+import { kindCopyKey, withKindCopy } from "../../communities/communityKindCopy";
 import { barterProposalsPath } from "../../economy/barterProposals.paths";
 import { adminQueueRoute } from "./adminQueueRoutes";
 import { studioReleasePath, studioTrackPath } from "../../studio/studioPaths";
 import { lifecycleKeyFor } from "./notificationKindCopy";
+import {
+  isCelebrationNotification,
+  NOTIFICATION_KIND_ICONS,
+  NOTIFICATION_KIND_TONES,
+} from "./notificationKindIcons";
 import {
   lifecycleSourceHref,
   personaImportHref,
@@ -63,7 +70,10 @@ import type {
   NotificationDTO,
 } from "./notifications.api";
 
-/** Each notification kind → the icon its row renders with (no avatar from the API). */
+/**
+ * The category glyph an unknown kind renders with (no avatar from the API).
+ * Every known kind draws its own glyph from `NOTIFICATION_KIND_ICONS`.
+ */
 const KIND_ICONS: Record<NotifType, IconType> = {
   events: FiCalendar,
   community: FiUsers,
@@ -76,6 +86,27 @@ const KIND_ICON_BACKGROUND: Record<NotifType, string> = {
   community: "rgba(var(--plum-rgb), .07)",
   platform: "rgba(var(--plum-rgb), .07)",
 };
+
+/** The icon tile a row renders when it has no actor avatar. */
+type NotificationIcon = NonNullable<Notification["icon"]>;
+
+/**
+ * The icon a row starts with: a known kind draws its own glyph in its area's
+ * tone, and an unknown kind draws its category glyph on the category ground
+ * with no tone.
+ */
+function defaultIconFor(
+  kind: NotificationKind | null,
+  category: NotifType,
+): NotificationIcon {
+  const background = KIND_ICON_BACKGROUND[category];
+  if (!kind) return { Glyph: KIND_ICONS[category], background };
+  return {
+    Glyph: NOTIFICATION_KIND_ICONS[kind],
+    background,
+    tone: NOTIFICATION_KIND_TONES[kind],
+  };
+}
 
 /**
  * The icon a newly-filed report renders with, or `undefined` for every other
@@ -101,7 +132,7 @@ const KIND_ICON_BACKGROUND: Record<NotifType, string> = {
  */
 function securityIconFor(
   kind: NotificationKind | null,
-): { Glyph: IconType; background: string } | undefined {
+): NotificationIcon | undefined {
   if (
     kind !== "security_new_sign_in" &&
     kind !== "account_export_ready" &&
@@ -110,7 +141,11 @@ function securityIconFor(
   ) {
     return undefined;
   }
-  return { Glyph: FiShield, background: KIND_ICON_BACKGROUND.platform };
+  return {
+    Glyph: FiShield,
+    background: KIND_ICON_BACKGROUND.platform,
+    tone: "plum",
+  };
 }
 
 /**
@@ -123,9 +158,13 @@ function securityIconFor(
  */
 function intakeIconFor(
   kind: NotificationKind | null,
-): { Glyph: IconType; background: string } | undefined {
+): NotificationIcon | undefined {
   if (kind !== "intake_reviewed") return undefined;
-  return { Glyph: FiInbox, background: KIND_ICON_BACKGROUND.platform };
+  return {
+    Glyph: FiInbox,
+    background: KIND_ICON_BACKGROUND.platform,
+    tone: "plum",
+  };
 }
 
 /**
@@ -136,22 +175,30 @@ function intakeIconFor(
  */
 function personaHandoffIconFor(
   kind: NotificationKind | null,
-): { Glyph: IconType; background: string } | undefined {
+): NotificationIcon | undefined {
   if (kind !== "subprofile_creator_changed") return undefined;
-  return { Glyph: FiRepeat, background: KIND_ICON_BACKGROUND.community };
+  return {
+    Glyph: FiRepeat,
+    background: KIND_ICON_BACKGROUND.community,
+    tone: NOTIFICATION_KIND_TONES.subprofile_creator_changed,
+  };
 }
 
 function reportIconFor(
   kind: NotificationKind | null,
   payload: Record<string, unknown> | null | undefined,
-): { Glyph: IconType; background: string } | undefined {
+): NotificationIcon | undefined {
   if (kind !== "report_filed" && kind !== "community_report_filed") {
     return undefined;
   }
   const isEmergency = payload?.severity === "emergency";
   return isEmergency
     ? { Glyph: FiAlertTriangle, background: "rgba(var(--accent-rgb), .18)" }
-    : { Glyph: FiFlag, background: KIND_ICON_BACKGROUND.platform };
+    : {
+        Glyph: FiFlag,
+        background: KIND_ICON_BACKGROUND.platform,
+        tone: "plum",
+      };
 }
 
 /**
@@ -166,7 +213,7 @@ function reportIconFor(
 function moderationQueueAlertIconFor(
   kind: NotificationKind | null,
   payload: Record<string, unknown> | null | undefined,
-): { Glyph: IconType; background: string } | undefined {
+): NotificationIcon | undefined {
   if (kind !== "moderation_queue_alert") return undefined;
   const severity = payload?.severity;
   if (severity === "critical") {
@@ -184,7 +231,11 @@ function moderationQueueAlertIconFor(
   if (severity === "ok") {
     return { Glyph: FiCheckCircle, background: "rgba(var(--jade-rgb), .18)" };
   }
-  return { Glyph: FiActivity, background: KIND_ICON_BACKGROUND.platform };
+  return {
+    Glyph: FiActivity,
+    background: KIND_ICON_BACKGROUND.platform,
+    tone: "plum",
+  };
 }
 
 /**
@@ -205,12 +256,20 @@ function moderationQueueAlertIconFor(
  */
 function banEvasionEscalationIconFor(
   kind: NotificationKind | null,
-): { Glyph: IconType; background: string } | undefined {
+): NotificationIcon | undefined {
   if (kind === "ban_evasion_escalation_raised") {
-    return { Glyph: FiUserX, background: KIND_ICON_BACKGROUND.platform };
+    return {
+      Glyph: FiUserX,
+      background: KIND_ICON_BACKGROUND.platform,
+      tone: "plum",
+    };
   }
   if (kind === "ban_evasion_escalation_resolved") {
-    return { Glyph: FiArchive, background: KIND_ICON_BACKGROUND.platform };
+    return {
+      Glyph: FiArchive,
+      background: KIND_ICON_BACKGROUND.platform,
+      tone: "plum",
+    };
   }
   return undefined;
 }
@@ -223,9 +282,13 @@ function banEvasionEscalationIconFor(
  */
 function leadAssignedIconFor(
   kind: NotificationKind | null,
-): { Glyph: IconType; background: string } | undefined {
+): NotificationIcon | undefined {
   if (kind === "lead_assigned") {
-    return { Glyph: FiUserCheck, background: KIND_ICON_BACKGROUND.platform };
+    return {
+      Glyph: FiUserCheck,
+      background: KIND_ICON_BACKGROUND.platform,
+      tone: "plum",
+    };
   }
   return undefined;
 }
@@ -239,12 +302,16 @@ function leadAssignedIconFor(
  */
 function culturalTaskIconFor(
   kind: NotificationKind | null,
-): { Glyph: IconType; background: string } | undefined {
+): NotificationIcon | undefined {
   if (
     kind === "cultural_task_assigned" ||
     kind === "cultural_task_batch_assigned"
   ) {
-    return { Glyph: FiClipboard, background: KIND_ICON_BACKGROUND.platform };
+    return {
+      Glyph: FiClipboard,
+      background: KIND_ICON_BACKGROUND.platform,
+      tone: "plum",
+    };
   }
   return undefined;
 }
@@ -504,16 +571,45 @@ function studioEpisodeActionsOf(
   ];
 }
 
+/**
+ * The icon a per-kind override draws, or `undefined` when the kind keeps its
+ * default. Each override covers its own kinds, and none of these rows clears
+ * its glyph for an actor: a report never names the reporter, an account or
+ * intake row and a persona handoff set no actor, a queue-health alert has
+ * none by design (an actor would run the recipients' block and mute lists
+ * over an operational alert), a ban-evasion escalation names neither side,
+ * and lead and task assignments show the glyph once the assigner is gone.
+ */
+function overrideIconFor(
+  kind: NotificationKind | null,
+  payload: Record<string, unknown> | null | undefined,
+): NotificationIcon | undefined {
+  return (
+    reportIconFor(kind, payload) ??
+    securityIconFor(kind) ??
+    intakeIconFor(kind) ??
+    personaHandoffIconFor(kind) ??
+    moderationQueueAlertIconFor(kind, payload) ??
+    banEvasionEscalationIconFor(kind) ??
+    leadAssignedIconFor(kind) ??
+    culturalTaskIconFor(kind)
+  );
+}
+
 export function notificationDtoToView(
   dto: NotificationDTO,
   t: TFunction,
   fmt: Formatters,
   language?: Language,
 ): Notification {
+  // A row about a book club reads its book club copy; a payload with no
+  // `communityKind` (an older backend, a deleted community) reads as a
+  // community, so its copy stays as it was.
+  const communityKind = readCommunityKind(dto.payload?.communityKind);
   const { text, meta, reason, category, kind, textValues } = formatNotification(
     dto.type,
     dto.payload,
-    t,
+    withKindCopy(t, communityKind),
     // `security_new_sign_in` prints the wall-clock time of the sign-in in the
     // member's own language; every other kind ignores this argument.
     fmt,
@@ -537,10 +633,7 @@ export function notificationDtoToView(
     // Only an explicit `true` hides a row from the bell. An older backend
     // that never sends the field keeps every row in the bell, as before.
     isHiddenFromBell: dto.isHiddenFromBell === true,
-    icon: {
-      Glyph: KIND_ICONS[category] ?? FiBell,
-      background: KIND_ICON_BACKGROUND[category],
-    },
+    icon: defaultIconFor(kind, category),
     text,
     meta,
     // `admin_queue_item`'s own copy already carries the count ("4 items are
@@ -555,6 +648,9 @@ export function notificationDtoToView(
     time: formatTime(dto.createdAt, fmt),
     createdAtIso: dto.createdAt,
   };
+  // Good news for the reader celebrates its lead. Absent on every other row.
+  if (kind && isCelebrationNotification(kind, dto.payload))
+    view.isCelebration = true;
   // PRD-402: a decision's written reason rides beside the label; the row
   // renders it under the sentence. Absent keys stay absent on the view.
   if (reason) {
@@ -602,7 +698,7 @@ export function notificationDtoToView(
       name,
       href,
       textKey: isPersonalized
-        ? `notifications:type.${namedKey}.textNamed`
+        ? kindCopyKey(`notifications:type.${namedKey}.textNamed`, communityKind)
         : undefined,
       textValues: isPersonalized ? textValues : undefined,
     };
@@ -619,52 +715,10 @@ export function notificationDtoToView(
 
   view.sourceHref = sourceHrefFromPayload(dto.type, dto.payload);
 
-  // A report row keeps its icon even though it resolves no actor (it never
-  // names the reporter), so the override is applied last, after the actor
-  // branch above would have cleared `icon` for an actor-bearing row.
-  const reportIcon = reportIconFor(kind, dto.payload);
-  if (reportIcon) view.icon = reportIcon;
-
-  // Same placement, same reason: an account/security row resolves no actor, so
-  // the actor branch above never cleared its icon, but the override still has
-  // to come after it to be the last word on which glyph wins.
-  const securityIcon = securityIconFor(kind);
-  if (securityIcon) view.icon = securityIcon;
-
-  // Same placement, same reason as the two overrides above: an intake outcome
-  // resolves no actor, and this has to be the last word on its glyph.
-  const intakeIcon = intakeIconFor(kind);
-  if (intakeIcon) view.icon = intakeIcon;
-
-  // Same placement, same reason: a persona creator handoff sets no actor.
-  const personaHandoffIcon = personaHandoffIconFor(kind);
-  if (personaHandoffIcon) view.icon = personaHandoffIcon;
-
-  // Same placement, same reason as the three overrides above: a queue-health
-  // alert has no actor by design (it is duty mail about the state of the work,
-  // and an actor would run the recipients' own block and mute lists over an
-  // operational alert), so this has to be the last word on its glyph.
-  const queueHealthIcon = moderationQueueAlertIconFor(kind, dto.payload);
-  if (queueHealthIcon) view.icon = queueHealthIcon;
-
-  // Same placement, same reason as the four overrides above: a ban-evasion
-  // escalation carries no actor on either side (the staff row never names the
-  // moderator who raised it, and the moderator's row never names the staff
-  // member who closed it), so this has to be the last word on its glyph.
-  const banEvasionIcon = banEvasionEscalationIconFor(kind);
-  if (banEvasionIcon) view.icon = banEvasionIcon;
-
-  // Same placement, same reason as the overrides above: a lead
-  // assignment is duty mail whose glyph has to be the last word. The row draws
-  // the avatar whenever one is set, so the glyph shows on a row whose assigner
-  // is gone.
-  const leadAssignedIcon = leadAssignedIconFor(kind);
-  if (leadAssignedIcon) view.icon = leadAssignedIcon;
-
-  // Same placement, same reason as the lead overrides above: a task
-  // assignment is duty mail whose glyph has to be the last word.
-  const culturalTaskIcon = culturalTaskIconFor(kind);
-  if (culturalTaskIcon) view.icon = culturalTaskIcon;
+  // The per-kind overrides run after the actor branch above, which clears
+  // `icon` for an actor-bearing row, so each override is the last word.
+  const overrideIcon = overrideIconFor(kind, dto.payload);
+  if (overrideIcon) view.icon = overrideIcon;
 
   // PRD-15. "Someone wants to connect" carries the two answers themselves,
   // through the exact mechanism `subprofile_credit` below proved out: a
@@ -938,17 +992,30 @@ function ownershipOfferSourceHref(
   payload: Record<string, unknown> | null | undefined,
 ): string | undefined {
   if (type === "community_ownership_offered") return COMMUNITY_INVITATIONS_PATH;
+  return payloadCommunityHref(payload, "?tab=modtools&mod=danger");
+}
+
+/**
+ * The page a payload's community lives on, under the prefix its
+ * `payload.communityKind` names (`/book-club/` for a book club, `/community/`
+ * for anything else), with an optional `suffix` such as a mod-tools deep
+ * link. No slug means no destination.
+ */
+function payloadCommunityHref(
+  payload: Record<string, unknown> | null | undefined,
+  suffix?: string,
+): string | undefined {
   const communitySlug = payload?.communitySlug;
-  return typeof communitySlug === "string" && communitySlug
-    ? `${communityPath(communitySlug)}?tab=modtools&mod=danger`
-    : undefined;
+  if (typeof communitySlug !== "string" || !communitySlug) return undefined;
+  const kind = readCommunityKind(payload?.communityKind);
+  return `${communityHref({ kind, slug: communitySlug })}${suffix ?? ""}`;
 }
 
 /**
  * Deep-link to the thread/discussion a notification originated from, built
  * from `payload.source` + its slug field: `thread(threadSlug)` for a forum
  * mention, and for a community one the POST'S OWN PERMALINK,
- * `communityPostPath(communitySlug, postId)` (SOC-02). `payload` is
+ * `communityPostHref` under the kind's prefix (SOC-02). `payload` is
  * `Record<string, unknown>` (server-trusted but untyped on this side), so
  * every field is read defensively.
  *
@@ -1033,29 +1100,20 @@ function sourceHrefFromPayload(
   // than a fallback into the platform console, which this recipient cannot
   // open. The row still reads.
   if (type === "ban_evasion_escalation_resolved") {
-    const communitySlug = payload?.communitySlug;
-    return typeof communitySlug === "string" && communitySlug
-      ? `${communityPath(communitySlug)}?tab=modtools&mod=requests`
-      : undefined;
+    return payloadCommunityHref(payload, "?tab=modtools&mod=requests");
   }
   if (type === "community_report_filed") {
-    const communitySlug = payload?.communitySlug;
     // No slug means no destination: this row only ever reaches a community's
     // own staff, who have no access to the platform queue, so falling back
     // there would hand them a link into a redirect. The row still reads.
-    return typeof communitySlug === "string" && communitySlug
-      ? `${communityPath(communitySlug)}?tab=modtools&mod=reports`
-      : undefined;
+    return payloadCommunityHref(payload, "?tab=modtools&mod=reports");
   }
   // Same shape, same reason: an offer of support is answered in the community's
   // own mod-tools console, so that pane is the destination rather than the
   // community page. This row only ever reaches a community's staff, who can
   // open it (OPS-05).
   if (type === "community_support_offered") {
-    const communitySlug = payload?.communitySlug;
-    return typeof communitySlug === "string" && communitySlug
-      ? `${communityPath(communitySlug)}?tab=modtools&mod=support`
-      : undefined;
+    return payloadCommunityHref(payload, "?tab=modtools&mod=support");
   }
   // Task 6, both halves of a space-request decision. The recipient is the
   // requesting owner or co-owner, and the answer to either outcome lives in
@@ -1065,10 +1123,7 @@ function sourceHrefFromPayload(
     type === "community_space_request_approved" ||
     type === "community_space_request_declined"
   ) {
-    const communitySlug = payload?.communitySlug;
-    return typeof communitySlug === "string" && communitySlug
-      ? `${communityPath(communitySlug)}?tab=modtools&mod=spaces`
-      : undefined;
+    return payloadCommunityHref(payload, "?tab=modtools&mod=spaces");
   }
   // Community badges. An earned row opens the sheet on that badge, a gift row
   // opens the member's gifts. No slug means no destination; the row still reads.
@@ -1086,10 +1141,7 @@ function sourceHrefFromPayload(
   // final `undefined` below and the row stays text-only, which is correct:
   // the member was already removed from the circle by the time they read it.
   if (type === "ambassador_granted") {
-    const communitySlug = payload?.communitySlug;
-    return typeof communitySlug === "string" && communitySlug
-      ? communityPath(communitySlug)
-      : undefined;
+    return payloadCommunityHref(payload);
   }
   // PRD-121, the three desk rows that go to a piece's WRITER. Keyed on `type`
   // and placed above the generic branches for a reason that would otherwise
@@ -1182,8 +1234,12 @@ function sourceHrefFromPayload(
     if (typeof communitySlug !== "string" || !communitySlug) return undefined;
     const postId = payload.postId;
     return typeof postId === "string" && postId
-      ? communityPostPath(communitySlug, postId)
-      : communityPath(communitySlug);
+      ? communityPostHref({
+          kind: readCommunityKind(payload.communityKind),
+          slug: communitySlug,
+          postId,
+        })
+      : payloadCommunityHref(payload);
   }
   // PRD-221. A mention written inside a DM or a group thread. `/messages` is a
   // single route, so the conversation is named by the `?c=` param the inbox's

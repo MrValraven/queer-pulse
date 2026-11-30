@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Button, Modal } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { CommunityBanRatificationDTO } from "./api/communityBanRatifications.api";
 import type { CommunityBanRatifyDecision } from "./ModToolsBanRatificationRow";
 import styles from "./ModToolsBanRatifications.module.css";
@@ -39,7 +39,7 @@ export function ModToolsBanRatificationDialog({
   onClose: () => void;
   onConfirm: (note: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const [note, setNote] = useState("");
   const noteId = useId();
   const isRatifying = decision === "ratify";

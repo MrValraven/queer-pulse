@@ -1,6 +1,7 @@
 import { FiArrowDown, FiArrowUp } from "react-icons/fi";
 import { useProfileEdit } from "../../app/providers/useProfile";
 import { useMyCommunityCards } from "../members/useMyCommunityCards";
+import { CommunityKindTag } from "../communities/CommunityKindTag";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { Translation } from "../../shared/i18n/Translation";
 import { Button } from "../../shared/components/ui";
@@ -106,7 +107,10 @@ export function CommunitiesPickerSection({
         <ul className={styles.list}>
           {featuredCommunityRefs.map((communityRef, position) => (
             <li key={communityRef.slug} className={styles.row}>
-              <span className={styles.rowName}>{communityRef.name}</span>
+              <span className={styles.rowName}>
+                {communityRef.name}{" "}
+                <CommunityKindTag kind={communityRef.kind} />
+              </span>
               <div className={styles.rowActions}>
                 <button
                   type="button"
@@ -138,7 +142,10 @@ export function CommunitiesPickerSection({
           ))}
           {remainingCommunityRefs.map((communityRef) => (
             <li key={communityRef.slug} className={styles.row}>
-              <span className={styles.rowName}>{communityRef.name}</span>
+              <span className={styles.rowName}>
+                {communityRef.name}{" "}
+                <CommunityKindTag kind={communityRef.kind} />
+              </span>
               <Button
                 variant="ghost"
                 disabled={atCap}

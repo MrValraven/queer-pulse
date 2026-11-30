@@ -376,4 +376,16 @@ export const cards: Catalog = {
   "verifications.empty": "No card from this programme has been checked yet.",
   "verifications.note":
     "A count of how often these cards were checked, kept for 90 days and then deleted. QueerPulse keeps no record of who checked a card, or where.",
+  // Book club variants (communityKindCopy.ts picks these on a book club)
+  "bookClub.designer.ariaLabel": "Design your book club's membership card",
+  "bookClub.designer.cardNameHelper":
+    "The word printed under your book club's name on every card.",
+  "bookClub.backdrop.panelHelper":
+    "A small dark panel sits behind your book club's name and behind the member's name. Best when the artwork is busy, because everything else stays uncovered.",
+  "bookClub.designer.memberPhotoHelper":
+    "The photo comes from the member's own profile and sits beside your book club's name. Anyone can turn theirs off on their own card.",
+  "bookClub.holders.reasonHint":
+    "Only your book club's owners and moderators see this. It never appears on the card.",
+  "bookClub.print.loadErrorBody":
+    "We couldn't load this book club's cards, so there is nothing to lay out yet. Try again in a moment.",
 };

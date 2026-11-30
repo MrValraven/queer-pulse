@@ -635,6 +635,9 @@ export const community: Catalog = {
   "family.outro.sub":
     "Seja qual for o caminho que escolheres, seja qual for a forma que tomar. A comunidade está aqui.",
   "family.outro.cta": "Junta-te à QueerPulse",
+  "family.outro.memberSub":
+    "Tens uma dúvida sobre adoção, dadores ou coparentalidade? Pergunta no fórum e ouve quem já passou por isso.",
+  "family.outro.memberCta": "Perguntar no fórum",
 
   // ── Queer Parent Network section (ParentNetwork.tsx) ──────────────────────
   "parentNetwork.eyebrow": "Rede de Pais e Mães Queer · Já tens filhos?",
@@ -670,24 +673,24 @@ export const community: Catalog = {
   "parentNetwork.resource.healthcareGuides": "Guias de saúde e documentação",
 
   // ── Reading Groups page (ReadingGroupsPage.tsx + sub-components) ──────────
-  "readingGroups.hero.eye": "Comunidade · Leitura",
+  "readingGroups.hero.eye": "Clubes de leitura",
   "readingGroups.hero.titleLine1": "Ler em conjunto.",
   "readingGroups.hero.titleLine2": "<em>Confiar mais depressa.</em>",
   "readingGroups.hero.sub":
-    "Grupos pequenos, um livro, um mês. Sem ansiedade de trabalhos de casa, sem gatekeeping. A melhor forma de encontrar a tua gente numa cidade nova é discutir um livro com ela.",
+    "Clubes de leitura que leem um livro em conjunto, ao seu ritmo. Sem ansiedade de trabalhos de casa, sem gatekeeping. A melhor forma de encontrar a tua gente numa cidade nova é discutir um livro com ela.",
   "readingGroups.why.curated.title": "Livros com curadoria queer",
   "readingGroups.why.curated.desc":
-    "Cada grupo escolhe a sua própria leitura. Não te dizemos o que importa.",
-  "readingGroups.why.small.title": "Pequeno por opção",
+    "Cada clube de leitura escolhe a sua própria leitura. Não te dizemos o que importa.",
+  "readingGroups.why.small.title": "O tamanho decides tu",
   "readingGroups.why.small.desc":
-    "Os grupos têm um limite de 6 a 8 pessoas. Conversas a sério, num grupo pequeno.",
+    "Cada clube de leitura decide quantas pessoas recebe.",
   "readingGroups.why.mixed.title": "Formatos mistos",
   "readingGroups.why.mixed.desc":
     "Presenciais em cafés e casas. Online para quem está fora de Lisboa ou tem necessidades de acessibilidade.",
   "readingGroups.filterBar.genreLabel": "Género",
   "readingGroups.filterBar.formatLabel": "Formato",
-  "readingGroups.filterBar.count_one": "{count} grupo",
-  "readingGroups.filterBar.count_other": "{count} grupos",
+  "readingGroups.filterBar.count_one": "{count} clube de leitura",
+  "readingGroups.filterBar.count_other": "{count} clubes de leitura",
   "readingGroups.genre.all": "Todos",
   "readingGroups.genre.fiction": "Ficção",
   "readingGroups.genre.nonfiction": "Não ficção",
@@ -699,17 +702,21 @@ export const community: Catalog = {
   "readingGroups.format.filter.online": "Online",
   "readingGroups.card.formatPrefix.irl": "Presencial · ",
   "readingGroups.card.formatPrefix.online": "Online · ",
-  "readingGroups.empty.title": "Nenhum grupo corresponde a estes filtros",
+  "readingGroups.empty.title":
+    "Nenhum clube de leitura corresponde a estes filtros",
   "readingGroups.empty.description":
-    "Ainda não há nada que corresponda a esta combinação de género e formato. Tenta alargar os filtros, ou cria um grupo à volta do livro que queres ler.",
+    "Ainda não há nada para este género e formato. Experimenta outros filtros ou começa um clube de leitura à volta do livro que queres ler.",
   "readingGroups.empty.clearFiltersCta": "Limpar filtros",
-  "readingGroups.liveEmpty.title": "Ainda não há grupos de leitura",
+  "readingGroups.liveEmpty.title": "Ainda não há clubes de leitura",
   "readingGroups.liveEmpty.description":
-    "Ainda não foi criado nenhum grupo. Começa tu: propõe um aqui em baixo e junta a tua gente à volta de um livro.",
+    "Começa tu: cria um clube de leitura e junta a tua gente à volta de um livro.",
   "readingGroups.outro.title": "Os livros constroem <em>comunidade.</em>",
   "readingGroups.outro.sub":
-    "Os grupos de leitura da QueerPulse são um lugar para ler em conjunto, falar sobre o que fica contigo e conhecer pessoas com quem talvez nunca te tivesses cruzado.",
+    "Os clubes de leitura da QueerPulse são um lugar para ler em conjunto, falar sobre os livros que ficam contigo e conhecer pessoas com quem talvez nunca te tivesses cruzado.",
   "readingGroups.outro.cta": "Junta-te à rede",
+  "readingGroups.outro.memberSub":
+    "Os livros são uma porta de entrada. Encontra comunidades à volta de cinema, música, desporto e tudo o resto que as pessoas aqui adoram.",
+  "readingGroups.outro.memberCta": "Explorar comunidades",
   "readingGroups.joinedWaitlistToast":
     "Estás em #{position} na lista de espera para {name}",
 
@@ -727,69 +734,34 @@ export const community: Catalog = {
     "Avisamos-te assim que surgir uma vaga. Não precisas de estar sempre a verificar.",
   "readingGroups.waitlist.position": "Estás em #{position}",
 
-  "readingGroups.listGroup.heading": "Cria o <em>teu próprio grupo.</em>",
-  "readingGroups.listGroup.lead":
-    "Dá um nome ao teu grupo, se quiseres, e escolhe o primeiro livro. Diz quantas pessoas queres e nós publicamo-lo aqui e juntamos-te a pessoas da comunidade que querem ler a mesma coisa.",
-  "readingGroups.listGroup.leadLive":
-    "Dá um nome ao teu grupo, se quiseres, escolhe o primeiro livro e diz quantas pessoas queres. Envia-nos a proposta e entramos em contacto contigo para começar o grupo e encontrar quem vai ler contigo.",
-  "readingGroups.listGroup.clubLabel": "Nome do grupo",
-  "readingGroups.listGroup.optional": "opcional",
-  "readingGroups.listGroup.clubPlaceholder": "ex.: Clube de Fantasia QPOC",
-  "readingGroups.listGroup.bookLabel": "Primeiro livro",
-  "readingGroups.listGroup.bookPlaceholder":
-    "ex.: O Quarto de Giovanni, de James Baldwin",
-  "readingGroups.listGroup.whyLabel": "Porquê este livro?",
-  "readingGroups.listGroup.whyPlaceholder":
-    "Uma frase: o que te fez escolhê-lo?",
-  "readingGroups.listGroup.formatLabel": "Formato",
-  "readingGroups.listGroup.formatOption.inPerson": "Presencial",
-  "readingGroups.listGroup.formatOption.online": "Online",
-  "readingGroups.listGroup.formatOption.either": "Tanto faz",
-  "readingGroups.listGroup.maxLabel": "Máximo de pessoas",
-  "readingGroups.listGroup.submitCta": "Publicar o meu grupo",
-  "readingGroups.listGroup.submitPending": "A publicar…",
-  "readingGroups.listGroup.submitProposeCta": "Enviar a minha proposta",
-  "readingGroups.listGroup.submitProposePending": "A enviar…",
-  "readingGroups.listGroup.successToast":
-    "Grupo publicado. Vamos encontrar quem leia contigo",
-  "readingGroups.listGroup.proposalToast":
-    "Proposta recebida. Entramos em contacto",
-  "readingGroups.listGroup.proposalHeading": "Proposta <em>recebida.</em>",
-  "readingGroups.listGroup.proposalBody":
-    "Temos a tua proposta para <strong>{name}</strong>. Ainda não há nada publicado no diretório: a nossa equipa vai lê-la e falar contigo sobre começar o grupo.",
-  "readingGroups.listGroup.proposeAnotherCta": "Propor outro grupo",
-  "readingGroups.listGroup.errorToast":
-    "Não foi possível publicar o teu grupo. Tenta novamente.",
-  "readingGroups.listGroup.successHeading":
-    "O teu grupo está <em>publicado.</em>",
-  "readingGroups.listGroup.successBody":
-    "<strong>{name}</strong> já está visível no topo do diretório. Vamos começar a juntar-te a pessoas que querem ler a mesma coisa.",
-  "readingGroups.listGroup.newGroupDesc":
-    "Um grupo de leitura novo, acabado de publicar. Em breve juntamos pessoas ao grupo.",
-  "readingGroups.listGroup.listAnotherCta": "Publicar outro grupo",
-  "readingGroups.listGroup.defaultName": "O teu novo grupo",
-  "readingGroups.listGroup.defaultAuthor": "Tu",
-  "readingGroups.listGroup.defaultWhereOnline": "Online",
-  "readingGroups.listGroup.defaultWhereIrl": "Lisboa (a confirmar)",
-  "readingGroups.listGroup.defaultFrequency": "Mensal",
-  "readingGroups.listGroup.defaultLang": "EN / PT",
-
-  // ── Diretório ao vivo (um grupo de leitura É uma comunidade `book-club`) ──
+  // ── Diretório ao vivo (clubes de leitura, comunidades do tipo book_club) ──
   "readingGroups.card.formatPrefix.either": "Presencial ou online · ",
   "readingGroups.card.members_one": "{count} pessoa",
   "readingGroups.card.members_other": "{count} pessoas",
-  "readingGroups.card.openGroupCta": "Abrir o grupo",
+  "readingGroups.card.openGroupCta": "Abrir o clube de leitura",
   "readingGroups.card.requestPendingCta": "A enviar…",
   "readingGroups.card.requestSentCta": "Pedido enviado",
-  "readingGroups.card.joinedToast": "Já fazes parte. Diz olá no grupo",
+  "readingGroups.card.joinedToast":
+    "Já estás dentro. Diz olá no clube de leitura",
   "readingGroups.card.requestedToast":
-    "Pedido enviado. Quem organiza o grupo decide quem entra",
+    "Pedido enviado. Quem organiza o clube de leitura decide quem entra",
   "readingGroups.card.joinErrorToast":
     "Não foi possível enviar o teu pedido. Tenta de novo.",
   "readingGroups.liveError.title": "O diretório não carregou",
   "readingGroups.liveError.description":
-    "Algo correu mal ao carregar os grupos. Normalmente é passageiro.",
+    "Algo correu mal ao carregar os clubes de leitura. Normalmente é passageiro.",
   "readingGroups.liveError.retryCta": "Tentar de novo",
+  "readingGroups.seo.title": "Clubes de leitura · QueerPulse",
+  "readingGroups.seo.description":
+    "Encontra um clube de leitura queer em Lisboa ou online, ou começa o teu.",
+  "readingGroups.yourBand.title": "Os teus clubes de leitura",
+  "readingGroups.yourBand.nowReading": "A ler {book}",
+  "readingGroups.start.title": "Começar um clube de leitura",
+  "readingGroups.start.body":
+    "Escolhe um livro, diz onde se encontram e abre-o hoje.",
+  "readingGroups.start.cta": "Começar um clube de leitura",
+  "readingGroups.loadMore": "Mostrar mais clubes de leitura",
+  "readingGroups.loadingMore": "A carregar mais clubes de leitura…",
   // OPS-05, a janela "Oferecer apoio" da consola de administração.
   "supportOffer.admin.sendingCta": "A enviar…",
   "supportOffer.admin.conflictToast":

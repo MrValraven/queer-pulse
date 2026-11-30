@@ -51,9 +51,9 @@ export interface SearchItem {
   sub: string;
   href: string;
   kw: string;
-  /** Per-row icon override (page rows only), so each destination reads at a
-   *  glance instead of every page sharing the generic `TYPE_ICON.page`. Falls
-   *  back to the type icon when unset. */
+  /** Per-row icon override (page rows, and community rows of kind
+   *  `book_club`), so each destination reads at a glance
+   *  with its own icon. Falls back to the type icon when unset. */
   icon?: IconType;
   /** Member slug, so the palette can show the member's avatar (member rows only). */
   slug?: string;

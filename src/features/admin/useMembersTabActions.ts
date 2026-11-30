@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import {
   useRemoveMember,
@@ -38,7 +38,7 @@ export function memberKey(memberSlug?: string, name?: string) {
  * can address, so it says so rather than pretending the action landed.
  */
 export function useMembersTabActions(slug: string) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const { showToast } = useToast();
   const setMemberRole = useSetMemberRole(slug);

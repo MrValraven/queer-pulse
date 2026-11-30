@@ -4,6 +4,7 @@ import {
   apiPatch,
   apiPost,
 } from "../../../shared/api/client";
+import type { CommunityKind } from "../../communities/api/communities.api";
 
 /**
  * Admin communities panel (`/admin/communities`, admin-only). Mirrors the
@@ -50,6 +51,9 @@ export interface AdminCommunityCardDTO {
   healthBreakdown: AdminCommunityHealthBreakdownDTO;
   activitySparkline: number[];
   needsSupport: boolean;
+  /** Which kind of community this row is. Optional so an older backend still
+   *  types; a missing value reads as a community. */
+  kind?: CommunityKind;
 }
 
 export interface AdminCommunityModeratorDTO {

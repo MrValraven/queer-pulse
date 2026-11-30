@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { Select } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { CommunityRuleOptionDTO } from "./api/communityBans.api";
 import styles from "./CommunityRuleCitation.module.css";
 
@@ -32,7 +32,7 @@ export function CommunityRulePicker({
   onChange: (ruleIndex: number | null) => void;
   disabled?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const legendId = useId();
 
   if (rules.length === 0) {

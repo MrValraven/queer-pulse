@@ -1,28 +1,35 @@
 import { FormField } from "../../shared/components/ui/FormField";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { MAX_NOW_READING_LENGTH } from "./startCommunity/startCommunity.data";
 
 interface EditCommunityNowReadingFieldProps {
   value: string;
   onChange: (nowReading: string) => void;
-  /** True while the draft carries the `book-club` tag. */
+  /** True on a book club, the only kind that names the book it is on. */
   isVisible: boolean;
+  /** True when a save needs the book, so the field carries the required mark. */
+  isRequired: boolean;
+  /** The cause line shown under the field, such as a held or refused save. */
+  error?: string | null;
 }
 
-/** The edit modal's "Now reading" field. Only a reading group names the book
- *  it is on, so the field follows the `book-club` tag: picking that tag in the
- *  tag picker near the end of this form reveals it here, under the tagline. */
+/** The edit modal's "Now reading" field. Only a book club names the book it
+ *  is on, so the field follows the community kind and sits under the tagline. */
 export function EditCommunityNowReadingField({
   value,
   onChange,
   isVisible,
+  isRequired,
+  error,
 }: EditCommunityNowReadingFieldProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   if (!isVisible) return null;
   return (
     <FormField
       label={t("communities:edit.field.nowReading")}
       helper={t("communities:edit.field.nowReadingHint")}
+      required={isRequired}
+      error={error ?? undefined}
     >
       <input
         type="text"

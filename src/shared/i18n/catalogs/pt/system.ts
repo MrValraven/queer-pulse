@@ -35,7 +35,7 @@ export const system: Catalog = {
   "notFound.links.magazine.sub": "Ensaios, entrevistas e críticas",
   "notFound.links.gatherings.label": "Eventos",
   "notFound.links.gatherings.sub": "O que há este mês",
-  "notFound.links.readingGroups.label": "Grupos de leitura",
+  "notFound.links.readingGroups.label": "Clubes de leitura",
   "notFound.links.readingGroups.sub": "Lê em conjunto com outras pessoas",
   "notFound.links.forum.label": "Fórum",
   "notFound.links.forum.sub": "Discussão da comunidade",
@@ -491,6 +491,9 @@ export const system: Catalog = {
   "status.outro.line2": "<em>Enraizada em Lisboa.</em>",
   "status.outro.sub": "Com voto de confiança. Da comunidade. Feita para durar.",
   "status.outro.cta": "Pedir um convite",
+  "status.outro.memberSub":
+    "Obrigade por fazeres parte. O registo de alterações mostra o que corrigimos e lançámos nos últimos tempos.",
+  "status.outro.memberCta": "Ver o que mudou",
 
   // ── VerificationNeededPage.tsx / VerificationNeededSections.tsx ──────────
   "verificationNeeded.heading": "Verificação rápida · <em>ainda és tu?</em>",

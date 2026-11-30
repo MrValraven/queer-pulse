@@ -14,10 +14,9 @@ export const GENERIC_HOOD_LABEL_KEY = "gatherings:create.hood.otherInLisbon";
 export const WHATSAPP_SHARE_BASE_URL = "https://wa.me/?text=";
 
 /** How long the "copy this link yourself" toast stays up when the clipboard
- *  refuses, long enough to select the URL inside it. */
-export const COPY_FALLBACK_TOAST_MS = 12000;
-
-export const STORY_IMAGE_MIME_TYPE = "image/png";
+ *  refuses. The story kit owns the value, so every share surface waits the
+ *  same time. */
+export { COPY_FALLBACK_TOAST_MS } from "../../../shared/storyShare/storyShare.data";
 
 /** Identifies the generator in the .ics file. */
 export const CALENDAR_PRODUCT_ID = "-//QueerPulse//Gatherings//EN";

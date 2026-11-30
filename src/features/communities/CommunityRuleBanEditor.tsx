@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Button, Modal, Select } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type {
   CommunityBanDTO,
   CommunityRuleOptionDTO,
@@ -54,7 +54,7 @@ export function CommunityRuleBanEditor({
   rules: CommunityRuleOptionDTO[];
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const updateBan = useUpdateCommunityBan(slug);
   const durationLegendId = useId();

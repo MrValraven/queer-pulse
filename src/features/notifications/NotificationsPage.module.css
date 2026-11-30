@@ -40,8 +40,8 @@
   padding: 3px 9px;
   margin-left: 10px;
   vertical-align: middle;
-  /* A flex box so the rolling count centres inside the pill instead of
-     top-aligning to the title line. */
+  /* A flex box so the rolling count centres inside the pill. As an inline
+     box it top-aligned to the title line. */
   display: inline-flex;
   align-items: center;
   /* The inline span it replaced painted the font's content box; a flex box
@@ -591,10 +591,98 @@
 }
 /* The kind's icon tile at picture size, its glyph centred by `.icon`. Its
    hairline is the avatar's own, and on the dark page it is what still
-   outlines a tile whose tint fades out. */
+   outlines a tile whose tint fades out. A toned tile draws it in its own
+   hue through `--tile-line`. */
 .leadFrame .icon.leadRect {
   font-size: var(--text-24);
-  border: 1px solid rgba(var(--line-rgb), 0.1);
+  border: 1px solid var(--tile-line, rgba(var(--line-rgb), 0.1));
+}
+
+/* ── Toned tiles ──────────────────────────────────────────────────────────
+   A tile whose kind names an area (`icon.tone`) wears that area's colour: a
+   wash that deepens a little toward the lower right, a hairline and a top
+   sheen in the same hue, and the glyph in the hue's ink. Every tone shares
+   one set of strengths, so a list of mixed areas reads as one family. The
+   tone classes only name the channels; `.toned` paints them. */
+.icon.toned {
+  --tone-wash-from: 0.09;
+  --tone-wash-to: 0.19;
+  --tone-line: 0.2;
+  --tile-line: rgba(var(--tone-rgb), var(--tone-line));
+  background: linear-gradient(
+    150deg,
+    rgba(var(--tone-rgb), var(--tone-wash-from)) 0%,
+    rgba(var(--tone-rgb), var(--tone-wash-to)) 100%
+  );
+  border: 1px solid var(--tile-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--tone-sheen, 0.55));
+  color: var(--tone-ink);
+}
+/* On the dark page a light wash needs more weight to show at all, and the
+   sheen drops to a whisper so the tile does not look frosted. */
+:global([data-theme="dark"]) .icon.toned {
+  --tone-wash-from: 0.12;
+  --tone-wash-to: 0.24;
+  --tone-line: 0.26;
+  --tone-sheen: 0.05;
+}
+.toneCoral {
+  --tone-rgb: var(--accent-rgb);
+  --tone-ink: var(--accent-ink);
+}
+/* Coral's ink is the lightest of the five on cream, so its wash stops a
+   step short to keep the glyph above 3:1 at the deep corner. */
+.icon.toned.toneCoral {
+  --tone-wash-from: 0.08;
+  --tone-wash-to: 0.16;
+}
+:global([data-theme="dark"]) .icon.toned.toneCoral {
+  --tone-wash-from: 0.12;
+  --tone-wash-to: 0.24;
+}
+.toneViolet {
+  --tone-rgb: var(--violet-rgb);
+  --tone-ink: var(--violet);
+}
+.toneRose {
+  --tone-rgb: var(--rose-rgb);
+  --tone-ink: var(--rose-ink);
+}
+.toneJade {
+  --tone-rgb: var(--jade-rgb);
+  --tone-ink: var(--jade-ink);
+}
+/* Amber is the palest hue on cream, so its wash takes a touch more weight
+   to sit level with the others. */
+.toneAmber {
+  --tone-rgb: var(--amber-rgb);
+  --tone-ink: var(--amber-ink);
+}
+.icon.toned.toneAmber {
+  --tone-wash-from: 0.12;
+  --tone-wash-to: 0.26;
+  --tone-line: 0.3;
+}
+:global([data-theme="dark"]) .icon.toned.toneAmber {
+  --tone-wash-from: 0.1;
+  --tone-wash-to: 0.2;
+  --tone-line: 0.24;
+}
+/* Account and staff mail stay calm: the neutral wash on the line channel,
+   which is plum on the light page and cream on the dark one. */
+.tonePlum {
+  --tone-rgb: var(--line-rgb);
+  --tone-ink: var(--ink);
+}
+.icon.toned.tonePlum {
+  --tone-wash-from: 0.05;
+  --tone-wash-to: 0.09;
+  --tone-line: 0.1;
+}
+:global([data-theme="dark"]) .icon.toned.tonePlum {
+  --tone-wash-from: 0.06;
+  --tone-wash-to: 0.11;
+  --tone-line: 0.14;
 }
 /* Coral on the picture's top-right corner, ringed in the page colour so it
    reads against a photo. Always mounted: marking the row read fades it out. */
@@ -618,6 +706,169 @@
 .leadDotVisible {
   opacity: 1;
   transform: none;
+}
+
+/* ── Celebration ──────────────────────────────────────────────────────────
+   A good-news row (`isCelebration`: approved, accepted, earned, live) leads
+   with a warm tile, a star on its corner and a few sparkles. The marks are
+   drawn by NotificationCelebrationBadge.tsx. */
+
+/* The classic round lead's positioned frame, which the star pins to. It
+   carries `.lead`, so the narrow-row grid still places it in column one. */
+.celebrationFrame {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+/* The kind's icon tile on a three-stop warm ground, coral through a peach
+   midpoint to amber, lit from the upper left by a soft highlight. A 1px
+   inner ring catches the light along its edge and a warm glow under it
+   lifts it off the row. The ground is the same in both themes and stays
+   solid enough for a deep plum glyph: 5.9:1 on the coral end, 7.4:1 at the
+   peach midpoint and 9.5:1 on the amber end. */
+.icon.celebrationTile {
+  --tile-line: transparent;
+  background:
+    radial-gradient(
+      circle at 24% 16%,
+      rgba(255, 255, 255, 0.36),
+      transparent 52%
+    ),
+    linear-gradient(
+      145deg,
+      var(--accent) 0%,
+      color-mix(in srgb, var(--accent) 50%, var(--amber)) 52%,
+      var(--amber) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    0 6px 14px -7px rgba(var(--accent-rgb), var(--celebration-glow, 0.6));
+  /* css-scale-allow: non-flipping-text (a coral and amber ground in both themes) */
+  color: var(--plum-deep);
+}
+/* The dark page swallows a faint glow, so it warms up a little there. */
+:global([data-theme="dark"]) .icon.celebrationTile {
+  --celebration-glow: 0.75;
+}
+/* A filled star in a small gold disc on the bottom-right corner, ringed in
+   the page colour like the unread dot (top-right), so the two never meet. */
+.celebrationStar {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--amber) 55%, rgba(255, 255, 255, 1)) 0%,
+    var(--amber) 62%,
+    color-mix(in srgb, var(--amber) 88%, var(--accent)) 100%
+  );
+  border: 2px solid var(--cream);
+  box-shadow: 0 1px 3px rgba(var(--plum-rgb), 0.22);
+  /* css-scale-allow: non-flipping-text (a gold disc in both themes) */
+  color: var(--plum-deep);
+  font-size: var(--text-8);
+  pointer-events: none;
+}
+/* The portrait picture's star, a size up to suit the 64 by 80 lead. */
+.leadFrame .celebrationStar {
+  right: -5px;
+  bottom: -5px;
+  width: 23px;
+  height: 23px;
+  border-width: 2.5px;
+  font-size: var(--text-11);
+}
+/* Three small four-point sparkles around the tile: one off the upper-left
+   corner, one beside the lower-left edge, one above the top edge, left of
+   the unread dot. At rest they stay still and soft. On the dark page they
+   rest brighter with a faint halo of their own hue, so a dimmed amber never
+   turns brown against the ground. */
+.celebrationSparkles {
+  --sparkle-rest: 0.7;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+:global([data-theme="dark"]) .celebrationSparkles {
+  --sparkle-rest: 0.92;
+}
+.celebrationSparkle {
+  --sparkle-size: 10px;
+  --sparkle-order: 0;
+  position: absolute;
+  width: var(--sparkle-size);
+  height: var(--sparkle-size);
+  fill: currentColor;
+  color: color-mix(in srgb, var(--amber) 82%, var(--accent));
+  opacity: var(--sparkle-rest);
+}
+:global([data-theme="dark"]) .celebrationSparkle {
+  color: var(--amber);
+  filter: drop-shadow(0 0 3px rgba(var(--amber-rgb), 0.45));
+}
+.celebrationSparkle:nth-child(1) {
+  top: -8px;
+  left: -8px;
+}
+.celebrationSparkle:nth-child(2) {
+  --sparkle-size: 7px;
+  --sparkle-order: 1;
+  bottom: 5px;
+  left: -10px;
+  color: var(--accent);
+}
+.celebrationSparkle:nth-child(3) {
+  --sparkle-size: 8px;
+  --sparkle-order: 2;
+  top: -10px;
+  left: 52%;
+  color: var(--accent);
+}
+:global([data-theme="dark"]) .celebrationSparkle:nth-child(n + 2) {
+  color: var(--accent);
+  filter: drop-shadow(0 0 3px rgba(var(--accent-rgb), 0.45));
+}
+.leadFrame .celebrationSparkle:nth-child(1) {
+  --sparkle-size: 14px;
+  top: -10px;
+  left: -10px;
+}
+.leadFrame .celebrationSparkle:nth-child(2) {
+  --sparkle-size: 9px;
+  bottom: 12px;
+  left: -12px;
+}
+.leadFrame .celebrationSparkle:nth-child(3) {
+  --sparkle-size: 10px;
+  top: -12px;
+  left: 48%;
+}
+/* An unread row twinkles each sparkle once, one after another, a beat after
+   the row fades in, and each settles back to its rest. */
+.celebrationSparklesTwinkle .celebrationSparkle {
+  animation: celebrationTwinkle 1.1s var(--ease) both;
+  animation-delay: calc(320ms + var(--sparkle-order) * 140ms);
+}
+@keyframes celebrationTwinkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-35deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.2) rotate(0deg);
+  }
+  100% {
+    opacity: var(--sparkle-rest);
+    transform: none;
+  }
 }
 
 /* A float holds the X's corner, as wide and as deep as its 44px target
@@ -687,5 +938,8 @@
   .leadDot,
   .contentRow {
     transition: none;
+  }
+  .celebrationSparklesTwinkle .celebrationSparkle {
+    animation: none;
   }
 }

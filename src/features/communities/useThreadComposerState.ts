@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { AuthUser } from "../auth/api/auth.api";
 import { useReply } from "./api/useCommunityMutations";
 import { replyDtoToThreadReply } from "./api/communities.adapters";
@@ -20,7 +20,7 @@ export function useThreadComposerState(
   demoMode: boolean,
   user: AuthUser | null,
 ) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const reply = useReply(slug);
   const [replyText, setReplyText] = useState("");

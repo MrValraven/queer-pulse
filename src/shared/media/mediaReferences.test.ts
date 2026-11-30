@@ -26,6 +26,43 @@ describe("mediaReferenceHref", () => {
   });
 });
 
+describe("mediaReferenceHref for community-backed references", () => {
+  it("links a book club cover reference under /book-club", () => {
+    expect(
+      mediaReferenceHref({
+        type: "community-cover",
+        entityId: "c-1",
+        label: "Sapphic Readers",
+        slug: "sapphic-readers",
+        communityKind: "book_club",
+      }),
+    ).toBe("/book-club/sapphic-readers");
+  });
+
+  it("links a book club card crest under /book-club", () => {
+    expect(
+      mediaReferenceHref({
+        type: "card-crest",
+        entityId: "c-1",
+        label: "Sapphic Readers",
+        slug: "sapphic-readers",
+        communityKind: "book_club",
+      }),
+    ).toBe("/book-club/sapphic-readers");
+  });
+
+  it("keeps a slug-only cover reference on /community", () => {
+    expect(
+      mediaReferenceHref({
+        type: "community-cover",
+        entityId: "c-1",
+        label: "Sapphic Readers",
+        slug: "sapphic-readers",
+      }),
+    ).toBe("/community/sapphic-readers");
+  });
+});
+
 describe("mediaReferenceLabelKey", () => {
   it("labels it with its own catalog key", () => {
     expect(mediaReferenceLabelKey("quizshow-template-question")).toBe(

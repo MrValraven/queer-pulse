@@ -15,8 +15,14 @@ export const CHANGELOG_RELEASE_NOTES: Record<
   string,
   { highlights: string[]; pushes?: number }
 > = {
+  "30 Nov 2026": { highlights: [] },
   "29 Nov 2026": {
-    highlights: ["watch-the-app-install", "events-page-on-phones"],
+    highlights: [
+      "instagram-story-studio",
+      "instagram-story-events",
+      "watch-the-app-install",
+    ],
+    pushes: 2,
   },
   "24 Nov 2026": {
     highlights: [

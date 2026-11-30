@@ -1,6 +1,7 @@
 import {
   memo,
   useEffect,
+  useId,
   useRef,
   useState,
   type FocusEvent,
@@ -61,6 +62,7 @@ export function CommunityComposerBody({
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [previousValue, setPreviousValue] = useState(value);
   const toolsRowRef = useRef<HTMLDivElement | null>(null);
+  const fieldId = useId();
   // Where the caret belongs once the parent re-renders with the new value.
   const pendingSelectionRef = useRef<{ start: number; end: number } | null>(
     null,
@@ -172,7 +174,11 @@ export function CommunityComposerBody({
           className={isWriting ? styles.pane : styles.paneHidden}
           inert={!isWriting}
         >
+          <label className="visuallyHidden" htmlFor={fieldId}>
+            {ariaLabel}
+          </label>
           <MentionTextarea
+            id={fieldId}
             textareaRef={textareaRef}
             className={[styles.input, textareaClassName]
               .filter(Boolean)

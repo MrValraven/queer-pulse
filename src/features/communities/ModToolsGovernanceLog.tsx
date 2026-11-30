@@ -12,7 +12,7 @@ import {
   Select,
   SkeletonLine,
 } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import {
   COMMUNITY_GOVERNANCE_LOG_ACTIONS,
@@ -64,7 +64,7 @@ export function ModToolsGovernanceLog({
    *  BUDGET=0. */
   viewerRole: CommunityRole | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const [action, setAction] = useState<string>(ALL_ACTIONS);
   const [page, setPage] = useState(1);
   const isStaff = isCommunityStaff(viewerRole);
@@ -222,7 +222,7 @@ function GovernanceLogPager({
   total: number;
   onPage: (page: number) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   if (pageCount === 1) return null;
 

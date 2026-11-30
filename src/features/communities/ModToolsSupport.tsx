@@ -1,7 +1,7 @@
 import { FiAlertTriangle, FiLifeBuoy } from "react-icons/fi";
 import { EmptyState, SkeletonLine } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { CommunitySupportOfferResponse } from "./api/communitySupportOffers.api";
 import {
@@ -28,7 +28,7 @@ import styles from "./ModToolsPanels.module.css";
  * answers, and neither is buried behind the other.
  */
 export function ModToolsSupport({ slug }: { slug: string }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const { offers, isLoading, isError, refetch } =

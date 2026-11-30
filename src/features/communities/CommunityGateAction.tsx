@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { FiCheckCircle, FiClock, FiKey } from "react-icons/fi";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { Button } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { AccessTier, JoinRequestStatus } from "./api/communities.api";
 import { useWithdrawJoinRequestWithFeedback } from "./api/useWithdrawJoinRequestWithFeedback";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { WithdrawJoinRequestModal } from "./WithdrawJoinRequestModal";
 import styles from "./CommunityGateModal.module.css";
 
@@ -110,7 +110,7 @@ function PendingRequestAction({
   isConfirmingWithdraw: boolean;
   onConfirmingWithdrawChange: (isConfirming: boolean) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const { withdrawRequest } = useCommunityMembership();
   const { showToast } = useToast();
@@ -203,7 +203,7 @@ export function GateAction({
   isWizardOpen: boolean;
   onAct: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, kind } = useCommunityCopy();
   const [isConfirmingWithdraw, setIsConfirmingWithdraw] = useState(false);
   const [hasSeenPendingRequest, setHasSeenPendingRequest] = useState(
     joinRequestStatus === "pending",
@@ -257,7 +257,7 @@ export function GateAction({
           <FiCheckCircle aria-hidden />
           <span>{t("communities:gate.approved.line")}</span>
         </p>
-        <Button variant="primary" to={communityPath(slug)}>
+        <Button variant="primary" to={communityHref({ kind, slug })}>
           {t("communities:gate.approved.action")}
         </Button>
       </div>

@@ -1,3 +1,5 @@
+import type { CommunityKind } from "./api/communities.api";
+
 /** A member's role within a single community. */
 /**
  * A member's standing on one community's roster.
@@ -44,4 +46,11 @@ export interface Membership {
    * space check reads the mock registry's `parent` instead.
    */
   parentSlug?: string | null;
+  /**
+   * Whether this membership is in a community or a book club. Live mode
+   * carries it from `GET /me/communities` (`MyCommunityDTO.kind`); an older
+   * backend and the demo store leave it unset, and `membershipKind` then reads
+   * the demo created-communities store or falls back to `community`.
+   */
+  kind?: CommunityKind;
 }

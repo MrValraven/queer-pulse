@@ -1024,14 +1024,14 @@ export const notifications: Catalog = {
   "type.landlord_intro_request_decided.declined.meta": "Introduction request",
   "type.landlord_intro_request_decided.landlordNameFallback": "a landlord",
   "type.reading_group_proposal_decided.text":
-    "There's a decision on your reading group proposal for {book}.",
-  "type.reading_group_proposal_decided.meta": "Reading group proposal",
+    "There's a decision on your book club proposal for {book}.",
+  "type.reading_group_proposal_decided.meta": "Book club proposal",
   "type.reading_group_proposal_decided.approved.text":
-    "Your reading group for {book} was approved and its community is ready.",
-  "type.reading_group_proposal_decided.approved.meta": "Reading group proposal",
+    "Your book club for {book} was approved and it's ready.",
+  "type.reading_group_proposal_decided.approved.meta": "Book club proposal",
   "type.reading_group_proposal_decided.declined.text":
-    "Your reading group proposal for {book} wasn't approved.",
-  "type.reading_group_proposal_decided.declined.meta": "Reading group proposal",
+    "Your book club proposal for {book} wasn't approved.",
+  "type.reading_group_proposal_decided.declined.meta": "Book club proposal",
   "type.reading_group_proposal_decided.bookFallback": "the book you proposed",
   "type.housing_listing_decision.text": "{title} has been reviewed.",
   "type.housing_listing_decision.meta": "Housing",
@@ -1213,9 +1213,9 @@ export const notifications: Catalog = {
     "Your RSVP for <strong>{title}</strong> has been confirmed. The event is on {date} at {venue}.",
   "list.2.meta": "Event",
   "list.3.text":
-    "<strong>{name}</strong> invited you to join <strong>{group}</strong> reading group.",
-  "list.3.meta": "Reading group · Invitation",
-  "list.3.joinedToast": "Joined {group} reading group",
+    "<strong>{name}</strong> invited you to join the <strong>{group}</strong> book club.",
+  "list.3.meta": "Book club · Invitation",
+  "list.3.joinedToast": "Joined the {group} book club",
   "list.3.declinedToast": "Invitation declined",
   "list.4.text":
     "<strong>{name}</strong> mentioned you in the Forum thread: “{quote}”",
@@ -1737,4 +1737,87 @@ export const notifications: Catalog = {
     "<profile>{name}</profile> declined your offer of {communityName}. You still own it.",
   "type.community_ownership_offer_declined.nameFallback":
     "The member you offered it to",
+  // Book club variants (communityKindCopy.ts picks these on a book club)
+  "bookClub.type.mention.community.text":
+    "Your book club c/{entityRef} was mentioned in a discussion.",
+  "bookClub.type.mention.community.textNamed":
+    "<profile>{name}</profile> mentioned your book club c/{entityRef}.",
+  "bookClub.type.mention.community.meta": "Book club mention",
+  "bookClub.type.join_request_received.text":
+    "Someone asked to join your book club.",
+  "bookClub.type.join_request_received.textNamed":
+    "<profile>{name}</profile> asked to join your book club.",
+  "bookClub.type.community_report_filed.meta": "Report in your book club",
+  "bookClub.type.community_banned.permanent.meta": "Removed from a book club",
+  "bookClub.type.community_banned.permanent.rule.meta":
+    "Removed from a book club",
+  "bookClub.type.community_banned.timed.meta": "Paused in a book club",
+  "bookClub.type.community_banned.timed.rule.meta": "Paused in a book club",
+  "bookClub.type.card_expiring.text":
+    "Your membership card expires soon. The book club issues the new one.",
+  "bookClub.type.card_expiring.text_one":
+    "Your {communityName} card expires in {daysRemaining} day. The book club issues the new one.",
+  "bookClub.type.card_expiring.text_other":
+    "Your {communityName} card expires in {daysRemaining} days. The book club issues the new one.",
+  "bookClub.type.community_invite_received.meta": "Book club invitation",
+  "bookClub.type.community_badge_earned.meta": "Book club badge",
+  "bookClub.type.community_badge_earned.communityFallback": "your book club",
+  "bookClub.type.community_gift_received.meta": "Book club gift",
+  "bookClub.type.community_gift_received.communityFallback": "your book club",
+  "bookClub.type.community_new_post.text": "New post in {communityName}.",
+  "bookClub.type.community_new_post.meta": "Book club post",
+  "bookClub.type.community_new_post.communityNameFallback":
+    "a book club you're in",
+  "bookClub.type.community_announcement.text":
+    "New announcement in {communityName}.",
+  "bookClub.type.community_announcement.communityNameFallback":
+    "a book club you're in",
+  "bookClub.type.community_resource_added.text":
+    "A new resource was added to {communityName}: {title}.",
+  "bookClub.type.community_resource_added.communityNameFallback":
+    "your book club",
+  "bookClub.type.community_resource_added.untitled.text":
+    "A new resource was added to {communityName}.",
+  "bookClub.type.community_member_removed.meta": "Removed from a book club",
+  "bookClub.type.community_member_removed.communityNameFallback": "a book club",
+  "bookClub.type.community_archived.text": "{communityName} has been archived.",
+  "bookClub.type.community_archived.meta": "Book club archived",
+  "bookClub.type.community_archived.communityNameFallback":
+    "A book club you're in",
+  "bookClub.type.community_frozen.text": "{communityName} has been frozen.",
+  "bookClub.type.community_frozen.meta": "Book club frozen",
+  "bookClub.type.community_frozen.communityNameFallback": "Your book club",
+  "bookClub.type.community_unfrozen.text":
+    "{communityName} is no longer frozen.",
+  "bookClub.type.community_unfrozen.meta": "Book club unfrozen",
+  "bookClub.type.community_unfrozen.communityNameFallback": "Your book club",
+  "bookClub.type.community_role_changed.text":
+    "Your role in {communityName} has changed.",
+  "bookClub.type.community_role_changed.meta": "Book club role",
+  "bookClub.type.community_role_changed.owner.text":
+    "You're now the owner of {communityName}.",
+  "bookClub.type.community_role_changed.owner.meta": "Book club role",
+  "bookClub.type.community_role_changed.co_owner.text":
+    "You're now a co-owner of {communityName}.",
+  "bookClub.type.community_role_changed.co_owner.meta": "Book club role",
+  "bookClub.type.community_role_changed.mod.text":
+    "You're now a moderator of {communityName}.",
+  "bookClub.type.community_role_changed.mod.meta": "Book club role",
+  "bookClub.type.community_role_changed.member.text":
+    "You no longer hold a staff role in {communityName}.",
+  "bookClub.type.community_role_changed.member.meta": "Book club role",
+  "bookClub.type.community_role_changed.communityNameFallback": "a book club",
+  "bookClub.type.community_ownership_transferred.text":
+    "Ownership of {communityName} has changed hands.",
+  "bookClub.type.community_ownership_transferred.meta": "Book club ownership",
+  "bookClub.type.community_ownership_transferred.communityNameFallback":
+    "a book club you're part of",
+  "bookClub.type.community_ownership_transferred.you.text":
+    "Ownership of {communityName} has passed to you.",
+  "bookClub.type.community_ownership_transferred.you.meta":
+    "Book club ownership",
+  "bookClub.type.community_ownership_offered.communityNameFallback":
+    "a book club you're part of",
+  "bookClub.type.community_ownership_offer_declined.communityNameFallback":
+    "your book club",
 };

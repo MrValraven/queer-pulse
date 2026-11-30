@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, ConfirmDialog } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import {
   OWNER_REVIEW_REASON_MAX,
@@ -41,7 +41,7 @@ export function CommunityOwnerReviewSection({
   state: CommunityOwnerReviewStateDTO | null;
   isOwner: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const openReview = useOpenCommunityOwnerReview(slug);

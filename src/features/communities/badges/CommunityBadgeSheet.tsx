@@ -9,7 +9,7 @@ import {
   tabPanelProps,
 } from "../../../shared/components/ui";
 import { useFormat } from "../../../shared/i18n/format";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityBadgesResponse } from "./api/communityBadges.api";
 import { useCommunityBadges } from "./api/useCommunityBadges";
 import { CommunityBadgeList } from "./CommunityBadgeList";
@@ -40,7 +40,7 @@ function BadgeSheetLead({
   response: CommunityBadgesResponse | undefined;
   communityName: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   if (!response) return null;
   return (
     <FadeIn
@@ -79,7 +79,7 @@ export function CommunityBadgeSheet({
   onTabChange,
   onClose,
 }: CommunityBadgeSheetProps) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const tabsId = useId();
   const badgesQuery = useCommunityBadges(slug);

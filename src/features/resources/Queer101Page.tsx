@@ -13,8 +13,8 @@ import {
   Queer101Glossary,
   Queer101Resources,
   Queer101TalkOptions,
-  Queer101Outro,
 } from "./Queer101Sections";
+import { Queer101Outro } from "./Queer101Outro";
 
 export function Queer101Page() {
   const { t } = useTranslation();

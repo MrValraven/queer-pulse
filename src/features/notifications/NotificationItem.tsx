@@ -99,7 +99,7 @@ export function NotificationItem({
   // thread used to be forty rows, forty unread, and forty taps to clear.
   //
   // `hasOwnBundleCount` rows are excluded because they bundle on a QUEUE
-  // rather than on an actor, and their own copy already carries the count.
+  // where others bundle on an actor, and their own copy already carries the count.
   // Appending "and 3 others" to "4 items are waiting for a look" would both
   // double-count and speak about people where there are none named.
   const otherActorCount = notification.otherActorCount ?? 0;
@@ -190,6 +190,7 @@ export function NotificationItem({
         <NotificationItemLead
           notification={notification}
           isCompact={isCompact}
+          isUnread={isUnread}
         />
       )}
       <div className={styles.body}>

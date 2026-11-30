@@ -20,6 +20,17 @@
   margin-bottom: var(--admin-header-gap);
 }
 
+/* The Kind filter chips above the grid. */
+.kindFilter {
+  margin-bottom: var(--admin-header-gap);
+}
+
+/* The kind pill beside a card's tag line. */
+.cardKind {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
 /* ── Health card ─────────────────────────────────────────────────────────── */
 .card {
   /* Anchors .cardOpen, the link overlay that carries the card's own action.

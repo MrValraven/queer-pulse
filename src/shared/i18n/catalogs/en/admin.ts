@@ -266,6 +266,10 @@ export const admin: Catalog = {
   "dashboard.metrics.footSlaTarget": "{hours} SLA target",
   "dashboard.metrics.footNeedsHand_one": "{count} community needs a hand",
   "dashboard.metrics.footNeedsHand_other": "{count} communities need a hand",
+  "dashboard.metrics.footNeedsHandWithBookClubs_one":
+    "{count} community needs a hand. Book clubs: {bookClubs}",
+  "dashboard.metrics.footNeedsHandWithBookClubs_other":
+    "{count} communities need a hand. Book clubs: {bookClubs}",
 
   "dashboard.triage.title": "Needs <em>a human</em>",
   "dashboard.triage.safetyEmergencies.title": "Safety emergencies",
@@ -714,6 +718,11 @@ export const admin: Catalog = {
   "members.header.trustNetworkBadgeAria_one": "{count} trust case to review",
   "members.header.trustNetworkBadgeAria_other": "{count} trust cases to review",
   "members.filterAriaLabel": "Filter members",
+  "members.sort.label": "Sort",
+  "members.sort.name": "Name A to Z",
+  "members.sort.name_desc": "Name Z to A",
+  "members.sort.newest": "Newest members",
+  "members.sort.oldest": "Longest-standing members",
   "members.toolbarAriaLabel": "Search and filter members",
   "members.searchPlaceholder": "Search by name…",
   "members.searchAriaLabel": "Search members by name or pronoun",
@@ -2920,6 +2929,11 @@ export const admin: Catalog = {
   "communities.grid.emptyTitle": "No spaces <em>yet</em>.",
   "communities.grid.emptyText":
     "Spaces here are built by members. When the first one takes shape, its health, its moderators, and its queue will show up right here.",
+  "communities.grid.emptyFiltered": "Nothing of this kind yet.",
+  "communities.kindFilter.label": "Show",
+  "communities.kindFilter.all": "All",
+  "communities.kindFilter.community": "Communities",
+  "communities.kindFilter.bookClub": "Book clubs",
   // Activity classification the health math computes server-side (chrome,
   // not fetched free text) — see adminCommunities.adapters.ts.
   "communities.activityLabel.quiet": "Quiet",
@@ -3034,6 +3048,8 @@ export const admin: Catalog = {
     "This is a space inside {name}, so it can't have spaces of its own.",
   "communities.settings.featured.isSpace":
     "This is a space inside {name}, so it can't be featured on Discover.",
+  "communities.settings.featured.isBookClub":
+    "Book clubs can't be featured on the communities hub.",
   "communities.settings.saveErrorToast": "That didn't save. Try again.",
   "communities.settings.codeOfCare": "Code of care",
   "communities.settings.viewCta": "View",
@@ -10833,4 +10849,36 @@ export const admin: Catalog = {
   "governance.audit.actionType.housing_group_update": "Housing group edited",
   "platformLog.kind.mod.housing_group_create": "created a housing group",
   "platformLog.kind.mod.housing_group_update": "edited a housing group",
+  // Book club variants (communityKindCopy.ts picks these on a book club)
+  "bookClub.modPanel.notFound.title": "Book club not found",
+  "bookClub.modPanel.notFound.description":
+    "We couldn't find that book club. It may have been archived.",
+  "bookClub.modPanel.requests.approvedAllToast":
+    "All {count} requests approved. The book club grows.",
+  "bookClub.modPanel.reports.emptyDesc":
+    "Nothing has been flagged. The book club looks after each other.",
+  "bookClub.modPanel.members.removedToast":
+    "{name} has been removed from the book club.",
+  "bookClub.modPanel.settings.nameLabel": "Book club name",
+  "bookClub.modPanel.settings.descPlaceholder":
+    "Briefly describe what this book club is about…",
+  "bookClub.modPanel.settings.rulesLabel": "Book club rules",
+  "bookClub.modPanel.settings.savedToast": "Book club settings saved.",
+  "bookClub.modPanel.settings.archive.title": "Archive book club",
+  "bookClub.modPanel.settings.archive.desc":
+    "Take the book club down. Members keep their history, but it leaves discovery and no one can post.",
+  "bookClub.modPanel.settings.archive.toast": "Book club archived.",
+  "bookClub.modPanel.settings.archive.confirm.title": "Archive this book club?",
+  "bookClub.modPanel.settings.archive.confirm.body":
+    "This takes the book club down for everyone. Members keep their history, but it disappears from discovery and no new posts can be made. Only you, as the owner, can do this.",
+  "bookClub.modPanel.settings.transfer.modal.emptyDesc":
+    "You need at least one other member before you can offer ownership.",
+  "bookClub.modPanel.members.removeErrorToast":
+    "{name} is still in the book club. The removal didn't go through.",
+  "bookClub.modPanel.members.removeConfirm.body":
+    "{name} loses access to this book club's posts and events straight away. They can ask to join again later, and you'd review that like any other request.",
+  "bookClub.modPanel.requests.approveAllConfirm.body_one":
+    "They join the book club right away. You can still remove someone later from the Members tab.",
+  "bookClub.modPanel.requests.approveAllConfirm.body_other":
+    "All {count} of them join the book club right away. You can still remove someone later from the Members tab.",
 };

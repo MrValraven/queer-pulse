@@ -143,6 +143,7 @@ export function GuestCommunitiesPicker({
         name: candidate.name,
         accessTier: candidate.accessTier,
         status: "unsent",
+        kind: candidate.kind,
       },
     ]);
     setSearchTerm("");

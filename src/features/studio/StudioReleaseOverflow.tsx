@@ -24,7 +24,8 @@ const absoluteUrl = (path: string) =>
 
 /** The release's overflow menu: Play next and Add to queue for the whole
  *  release, Go to artist, Copy link and Report release. With `share` (the
- *  hero's Share folded here) every way to share takes Copy link's place.
+ *  hero's Share folded here) a Share submenu holding every way to share
+ *  takes Copy link's place.
  *  Each item shows when its prop is passed; `trackIds` are the playable
  *  tracks in release order. */
 export function StudioReleaseOverflow({
@@ -134,7 +135,7 @@ export function StudioReleaseOverflow({
       onSelect: onReport,
     });
   }
-  // Nothing to offer: no "..." at all, never an empty menu.
+  // Nothing to offer: the "..." leaves the row entirely.
   if (items.length === 0) return null;
 
   return (
@@ -150,6 +151,9 @@ export function StudioReleaseOverflow({
         }
         label={t("studio:release.moreActions")}
         items={items}
+        onOpenChange={(isNowOpen) => {
+          if (isNowOpen) foldedShare.onOpen();
+        }}
       />
       {foldedShare.dialog}
     </div>

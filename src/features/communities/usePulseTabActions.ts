@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import type {
@@ -43,7 +43,7 @@ export function usePulseTabActions(
   community: Pick<LivingCommunity, "slug" | "roster">,
 ) {
   const { showToast } = useToast();
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const { user } = useAuth();
   const viewer = useMemo(() => viewerPerson(user), [user]);

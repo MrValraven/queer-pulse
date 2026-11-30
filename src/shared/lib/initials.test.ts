@@ -32,6 +32,20 @@ describe("leadingInitials", () => {
   it("honours a custom word count", () => {
     expect(leadingInitials("Casa Trans Lisboa", { wordCount: 3 })).toBe("CTL");
   });
+  it("skips lowercase connector words when asked", () => {
+    const options = { shouldSkipConnectors: true };
+    expect(leadingInitials("Noite de Poesia Queer", options)).toBe("NP");
+    expect(leadingInitials("Clube dos Livros", options)).toBe("CL");
+    expect(leadingInitials("Friends of the Library", options)).toBe("FL");
+  });
+  it("keeps connector words by default", () => {
+    expect(leadingInitials("Noite de Poesia Queer")).toBe("ND");
+  });
+  it("falls back to the plain words when fewer than two letters remain", () => {
+    const options = { shouldSkipConnectors: true };
+    expect(leadingInitials("Poesia de", options)).toBe("PD");
+    expect(leadingInitials("Poesia", options)).toBe("P");
+  });
   it("returns the fallback for an empty name", () => {
     expect(leadingInitials("")).toBe("");
     expect(leadingInitials("   ", { fallback: "•" })).toBe("•");

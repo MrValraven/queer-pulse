@@ -55,4 +55,9 @@ export interface Community {
    *  draws no mark at all in that case rather than a placeholder, since it
    *  already carries the community's name in full. */
   avatarImageUrl?: string | null;
+  /** Whether the row is a community or a book club, when the source knows it.
+   *  Mirrors `CommunityKind` in `communities.api.ts`; inlined because this
+   *  shared module must not import from a feature slice. An older backend
+   *  omits it, and a missing kind reads as a community. */
+  kind?: "community" | "book_club";
 }

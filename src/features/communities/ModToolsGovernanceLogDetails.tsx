@@ -1,4 +1,4 @@
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { CommunityGovernanceLogDetailsDTO } from "./api/communityGovernanceLog.api";
 import { detailLines } from "./communityGovernanceDetailLines";
@@ -17,7 +17,7 @@ export function ModToolsGovernanceLogDetails({
   action: string;
   details: CommunityGovernanceLogDetailsDTO;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const lines = detailLines(
     action,

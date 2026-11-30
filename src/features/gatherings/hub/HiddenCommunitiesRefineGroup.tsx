@@ -12,6 +12,7 @@ import {
   SearchInput,
 } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { communityOptionLabel } from "../../communities/communityKind";
 import { useHiddenEventCommunities } from "../api/useHiddenEventCommunities";
 import { useHiddenEventCommunityActions } from "../api/useHiddenEventCommunityActions";
 import { useHideableCommunitySearch } from "./useHideableCommunitySearch";
@@ -164,7 +165,9 @@ function HideableCommunityResults({ searchTerm }: { searchTerm: string }) {
               <CollapseListItem key={community.slug}>
                 <div className={styles.row}>
                   <CommunityAvatar avatarImageUrl={community.avatarImageUrl} />
-                  <span className={styles.name}>{community.name}</span>
+                  <span className={styles.name}>
+                    {communityOptionLabel(community.name, community.kind, t)}
+                  </span>
                   <Button
                     type="button"
                     variant="ghost"

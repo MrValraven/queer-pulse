@@ -14,6 +14,7 @@ import {
   studioTrackMenuTrackOf,
   type StudioTrackMenuTrack,
 } from "./studioTrackMenuTrack";
+import { useStudioFoldedShareOpen } from "../../useStudioFoldedShareItem";
 import { StudioTrackMenuPending } from "./StudioTrackMenuPending";
 import { useStudioTrackMenu } from "./useStudioTrackMenu";
 import styles from "./StudioTrackMenu.module.css";
@@ -68,6 +69,8 @@ export function StudioTrackMenu({
 }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  // Inside a hero with a folded Share: its story image starts drawing.
+  const runFoldedShareOpen = useStudioFoldedShareOpen();
   const menu = useStudioTrackMenu(track, {
     isOpen,
     onRequestAddToPlaylist,
@@ -105,7 +108,10 @@ export function StudioTrackMenu({
         label={t("studio:trackMenu.menuLabel", { title: track.title })}
         items={items}
         isOpen={isOpen && items.length > 0}
-        onOpenChange={setIsOpen}
+        onOpenChange={(isNowOpen) => {
+          if (isNowOpen) runFoldedShareOpen?.();
+          setIsOpen(isNowOpen);
+        }}
       />
       {dialogs}
     </div>

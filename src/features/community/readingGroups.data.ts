@@ -187,6 +187,9 @@ export const GROUPS: Group[] = [
   },
 ];
 
+/* Tag pairs read in both themes: every foreground below is a token that
+   flips for dark (--text-strong is plum on light and cream on dark, --jade-text
+   and --accent-text lift on dark paper), over a faint tint of the same hue. */
 export const GENRE_BG: Record<Genre, string> = {
   fiction: "rgba(var(--plum-rgb), .07)",
   nonfiction: "rgba(var(--jade-rgb), .1)",
@@ -195,10 +198,10 @@ export const GENRE_BG: Record<Genre, string> = {
   memoir: "rgba(var(--plum-rgb), .06)",
 };
 export const GENRE_FG: Record<Genre, string> = {
-  fiction: "var(--plum)",
-  nonfiction: "var(--jade)",
-  theory: "var(--accent-ink)",
-  poetry: "var(--jade)",
+  fiction: "var(--text-strong)",
+  nonfiction: "var(--jade-text)",
+  theory: "var(--accent-text)",
+  poetry: "var(--jade-text)",
   memoir: "var(--ink-60)",
 };
 
@@ -225,3 +228,11 @@ export const GENRE_LABEL_KEY: Record<Genre, string> = {
   poetry: "readingGroups.genre.poetry",
   memoir: "readingGroups.genre.memoir",
 };
+
+/** A club that meets "either" way matches BOTH format filters: it is one of
+ *  the three answers the start form offers, and hiding it from the two
+ *  filters a member actually uses would bury it. */
+export function matchesFormat(group: Group, format: Format | "all"): boolean {
+  if (format === "all") return true;
+  return group.format === format || group.format === "either";
+}

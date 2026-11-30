@@ -3,9 +3,8 @@ import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { useSaved } from "../../app/providers/useSaved";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { Community } from "../homepage/data/types";
 import { useRemoveMember } from "./api/useCommunityMutations";
 import type { JoinCommunityPayload } from "./api/communityJoin.api";
@@ -13,6 +12,7 @@ import { useJoinCommunityWithRules } from "./api/useCommunityJoin";
 import { useWithdrawJoinRequestWithFeedback } from "./api/useWithdrawJoinRequestWithFeedback";
 import { useDeclineCommunityInvite } from "./api/useCommunityInvites";
 import { communityErrorText } from "./communityErrors";
+import { useCommunityCopy } from "./useCommunityCopy";
 
 /**
  * Everything the community detail page can DO, and the confirm-dialog state
@@ -41,7 +41,7 @@ export function useCommunityDetailActions({
    *  "Decline" from firing a DELETE at an id that does not exist yet. */
   standingInviteId: string | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -77,7 +77,8 @@ export function useCommunityDetailActions({
       id: savedId,
       kind: "group",
       title: community.name,
-      href: communityPath(slug ?? ""),
+      // A saved book club opens under `/book-club/`.
+      href: communityHref({ kind: community.kind, slug: slug ?? "" }),
       meta: community.count,
       description: community.description,
     });
@@ -166,8 +167,7 @@ export function useCommunityDetailActions({
       {
         onSuccess: () =>
           showToast(t("communities:detail.invite.declinedToast"), "success"),
-        onError: (error) =>
-          showToast(communityErrorText(t, error), "error"),
+        onError: (error) => showToast(communityErrorText(t, error), "error"),
         onSettled: () => setDecliningInvite(false),
       },
     );

@@ -1,6 +1,6 @@
 import { Button, Modal } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { communityErrorText } from "./communityErrors";
 import { useFreezeCommunity } from "./api/useCommunityMutations";
 
@@ -18,7 +18,7 @@ export function FreezeCommunityModal({
   name: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const freeze = useFreezeCommunity();
 

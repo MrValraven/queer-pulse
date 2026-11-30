@@ -411,6 +411,7 @@ export const forum: Catalog = {
 
   // ── Delete confirmation ───────────────────────────────────────────────────
   "deleteConfirm.title": "Eliminar esta publicação?",
+  "deleteReply.title": "Eliminar esta resposta?",
   "deleteConfirm.body":
     "Fica escondida do tópico. Podes restaurá-la mais tarde. Não se perde nada.",
   "deleteConfirm.confirm": "Eliminar",

@@ -1,4 +1,5 @@
 import { apiGet, apiPost } from "../../../shared/api/client";
+import type { CommunityKind } from "../../communities/api/communities.api";
 
 /**
  * The member who wrote the mention, resolved server-side so the inbox can name,
@@ -35,6 +36,10 @@ export interface MentionDTO {
   excerpt: string;
   threadSlug: string | null;
   communitySlug: string | null;
+  /** Whether `communitySlug` names a community or a book club. Absent from an
+   *  older backend and when the community no longer resolves; read it with
+   *  `readCommunityKind`. */
+  communityKind?: CommunityKind;
   postId: string | null;
   /** The gathering slug when `source` is `"event"`, otherwise null. */
   eventSlug: string | null;

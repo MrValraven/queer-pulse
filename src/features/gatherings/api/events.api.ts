@@ -8,6 +8,7 @@ import {
 import { toItemsPage } from "../../../shared/api/pagination";
 import type { QuizshowEventDetail } from "../../../shared/contracts/quizshow";
 import type { GuestPreviewRole } from "../guestPreview/guestPreview";
+import type { CommunityKind } from "../../communities/api/communities.api";
 import type { AccessTier } from "../../communities/membership.types";
 import type { FormatDetails, GatheringFamily } from "../gatheringCatalog";
 import type {
@@ -123,6 +124,9 @@ export interface EventCommunityDTO {
   /** Resolved avatar URL, null when the community has none. Absent from an
    *  older server; either way the card falls back to the community icon. */
   avatarImageUrl?: string | null;
+  /** Community or book club. Absent from a server that does not send it, so
+   *  `resolveEventCommunityKind` falls back to the viewer's memberships. */
+  kind?: CommunityKind;
 }
 
 /** The lead community a card names ("With Queer Runners Lisboa"), carried on

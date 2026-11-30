@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { FiCheckCircle, FiCircle } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { SetupChecklistItem } from "./communitySetupChecklist.model";
 import {
   SETUP_CHECKLIST_CO_STEWARD_WAITING_KEY,
@@ -23,7 +23,7 @@ export function CommunitySetupChecklistItem({
   item: SetupChecklistItem;
   onOpenEditAt: (field: EditCommunityFocusField) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const copy = SETUP_CHECKLIST_ITEM_COPY[item.id];
   const title = t(copy.titleKey);
   const body = t(

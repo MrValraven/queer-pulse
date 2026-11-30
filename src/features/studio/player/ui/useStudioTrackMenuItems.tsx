@@ -41,9 +41,9 @@ function joinGroups(groups: StudioMenuItem[][]): StudioMenuItem[] {
 /** The track menu's items, in four groups: listening (Play next, Add to
  *  queue, Add to playlist, Like), going (Go to artist, Go to release),
  *  sharing (Send, Copy link, Copy link at the playhead) and Report.
- *  Inside a track hero whose Share folded into this menu, the hero's full
- *  share set (StudioFoldedShareItemsContext) takes Send and Copy link's
- *  place. `linkSeconds` is the playhead for the track that is playing,
+ *  Inside a track hero whose Share folded into this menu, the hero's Share
+ *  submenu with its full share set (StudioFoldedShareItemsContext) takes
+ *  Send and Copy link's place. `linkSeconds` is the playhead for the track that is playing,
  *  null for every other track. */
 export function useStudioTrackMenuItems({
   track,

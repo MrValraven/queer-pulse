@@ -1,7 +1,7 @@
 import { FiAtSign, FiBell, FiBellOff, FiVolume2 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { RadioCardGroup } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import {
   COMMUNITY_NOTIFICATION_LEVELS,
   type CommunityNotificationLevel,
@@ -37,7 +37,7 @@ export function CommunityNotificationOptions({
   /** id of the visible hint under that label. */
   describedBy: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
 
   return (
     <RadioCardGroup<CommunityNotificationLevel>

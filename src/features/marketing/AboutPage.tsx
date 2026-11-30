@@ -1,11 +1,10 @@
 import { FiCheck, FiX } from "react-icons/fi";
 import { PageHero, PageShell } from "../../shared/components/layout";
-import { Button, Outro, Reveal } from "../../shared/components/ui";
+import { Reveal } from "../../shared/components/ui";
 import { PageMeta, JsonLd, buildBreadcrumbSchema } from "../../shared/seo";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import {
   CONTRAST_THEM_KEYS,
   CONTRAST_US_KEYS,
@@ -14,6 +13,7 @@ import {
   WHY_PARAGRAPH_KEYS,
 } from "./about.data";
 import { AboutContactStrip } from "./AboutContactStrip";
+import { AboutOutro } from "./AboutOutro";
 import { AboutStandSection } from "./AboutStandSection";
 import { MarketingSection } from "./MarketingSection";
 import m from "./marketing.module.css";
@@ -144,19 +144,7 @@ export function AboutPage() {
         <AboutContactStrip />
       </MarketingSection>
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="marketing:about.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("marketing:about.outro.sub")}
-      >
-        <Button size="lg" to={requestInvitePath("about")}>
-          {t("marketing:about.outro.cta")}
-        </Button>
-      </Outro>
+      <AboutOutro />
     </PageShell>
   );
 }

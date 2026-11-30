@@ -10,6 +10,7 @@ import {
   type CommunityBrowseFacets,
 } from "./communities.api";
 import { cardDtoToCommunity } from "./communities.adapters";
+import { matchesKindFilter } from "../communityKind";
 import { localizeDemoCommunity } from "../memberCountLabel";
 import { useAllCommunities } from "../useAllCommunities";
 import { communities } from "../../homepage/data/communities";
@@ -130,10 +131,20 @@ export function useCommunities(
   // "not_joined" also drops your memberships. The facet counts below are
   // computed over this same pool, so a badge never counts a community the
   // grid would not show.
+  //
+  // Every demo scope also mirrors the live `kind=` filter: the server lists
+  // communities only unless the caller asks for `book_club` or `any`, so a
+  // book club founded this session stays out of the default list here too.
+  const kindFilter = params.kind;
   const demoSource = useMemo(() => {
+    const isKindMatch = (community: Community) =>
+      matchesKindFilter(community.kind, kindFilter);
     if (demoMode && isMineScope)
       return demoDirectory.filter(
-        (community) => community.slug != null && memberships[community.slug],
+        (community) =>
+          community.slug != null &&
+          Boolean(memberships[community.slug]) &&
+          isKindMatch(community),
       );
     const registry = communities.map((community) =>
       localizeDemoCommunity(community, t),
@@ -145,12 +156,25 @@ export function useCommunities(
       Boolean(community.privateBadge) || community.accessTier === "private";
     if (isNotJoinedScope)
       return registry.filter(
-        (community) => !isViewerMember(community) && !isPrivate(community),
+        (community) =>
+          !isViewerMember(community) &&
+          !isPrivate(community) &&
+          isKindMatch(community),
       );
     return registry.filter(
-      (community) => !isPrivate(community) || isViewerMember(community),
+      (community) =>
+        (!isPrivate(community) || isViewerMember(community)) &&
+        isKindMatch(community),
     );
-  }, [demoMode, isMineScope, isNotJoinedScope, demoDirectory, memberships, t]);
+  }, [
+    demoMode,
+    isMineScope,
+    isNotJoinedScope,
+    kindFilter,
+    demoDirectory,
+    memberships,
+    t,
+  ]);
   // The narrowed list's identity, for the query key: joining, leaving,
   // founding or renaming a community in demo mode all have to re-derive the
   // cached page, and none of them touches `params`. `null` outside demo mode,

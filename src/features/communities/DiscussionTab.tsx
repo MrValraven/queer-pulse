@@ -8,7 +8,7 @@ import {
   FilterChips,
 } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import type { Thread as ThreadData } from "./communityDetails";
@@ -44,7 +44,7 @@ export function DiscussionTab({
   frozen?: boolean;
   paging: PulsePaging;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
   const { user } = useAuth();

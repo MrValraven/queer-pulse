@@ -149,7 +149,6 @@ function authValue(
   return {
     loggedIn: user !== null,
     checking: options.isChecking ?? false,
-    preparing: false,
     user,
     status: user?.status ?? null,
     role: user?.role ?? null,
@@ -157,7 +156,6 @@ function authValue(
     authError: null,
     signIn: () => {},
     signOut: () => {},
-    endPreparing: () => {},
     refresh: () => Promise.resolve(),
     markOnboarded: () => {},
   };

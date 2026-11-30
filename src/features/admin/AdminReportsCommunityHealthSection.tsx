@@ -2,6 +2,7 @@ import { FiAlertTriangle, FiHeart } from "react-icons/fi";
 import { SkeletonLine } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
+import { CommunityKindTag } from "../communities/CommunityKindTag";
 import {
   AdminChip,
   AdminPanel,
@@ -98,7 +99,13 @@ export function AdminReportsCommunityHealthSection() {
             <tbody>
               {data.communities.map((community) => (
                 <tr key={community.slug}>
-                  <th scope="row">{community.name}</th>
+                  <th scope="row">
+                    {community.name}
+                    <CommunityKindTag
+                      kind={community.kind}
+                      className={styles.healthKindTag}
+                    />
+                  </th>
                   <td className={adminTableClasses.numeric}>
                     {community.healthScore}
                   </td>

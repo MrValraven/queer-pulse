@@ -13,11 +13,11 @@ import {
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { Avatar, Button } from "../../shared/components/ui";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { INACTIVE_MEMBER_LABEL_KEY } from "../../shared/api/refs";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import { REASON_LABEL_KEYS } from "../safety/reportReasons";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { ModReport } from "./community.model";
 import type { CommunityReportSeverity } from "./api/communities.api";
 import { photoOf } from "./communityPeople";
@@ -103,7 +103,7 @@ export function ModToolsReportRow({
    *  cannot be shown (TS-14). */
   onEscalate: (report: ModReport) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, kind } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const communityTime = useCommunityTime();
 
@@ -121,7 +121,7 @@ export function ModToolsReportRow({
     ? t(INACTIVE_MEMBER_LABEL_KEY)
     : (author?.name ?? "");
   const threadHref = report.threadPostId
-    ? `${communityPath(slug)}?tab=discussion#post-${report.threadPostId}`
+    ? `${communityHref({ kind, slug })}?tab=discussion#post-${report.threadPostId}`
     : null;
   // Two separate reasons a report is not this moderator's to settle, and the
   // row has to tell them apart because the sentence it shows differs.

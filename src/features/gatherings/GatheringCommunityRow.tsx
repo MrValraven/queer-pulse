@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { FiUsers } from "react-icons/fi";
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
+import type { CommunityKind } from "../communities/api/communities.api";
+import { useMyCommunities } from "../communities/api/useMyCommunities";
+import { CommunityKindTag } from "../communities/CommunityKindTag";
+import { resolveEventCommunityKind } from "./useVisibleGatheringCommunity";
 import styles from "./GatheringPage.module.css";
 import rowStyles from "./GatheringCommunityRow.module.css";
 
@@ -13,10 +17,17 @@ export function GatheringCommunityRow({
   roleLabel,
   children,
 }: {
-  community: { slug: string; name: string; avatarImageUrl?: string | null };
+  community: {
+    slug: string;
+    name: string;
+    avatarImageUrl?: string | null;
+    kind?: CommunityKind;
+  };
   roleLabel: string;
   children?: ReactNode;
 }) {
+  const memberships = useMyCommunities();
+  const resolvedKind = resolveEventCommunityKind(community, memberships);
   return (
     <div
       className={`${styles.hostRow} ${children ? styles.hostRowWithAction : ""}`}
@@ -39,10 +50,11 @@ export function GatheringCommunityRow({
         <div className={styles.hostName}>
           <Link
             className={styles.communityName}
-            to={communityPath(community.slug)}
+            to={communityHref({ kind: resolvedKind, slug: community.slug })}
           >
             {community.name}
-          </Link>
+          </Link>{" "}
+          <CommunityKindTag kind={resolvedKind} />
         </div>
         <div className={styles.hostRole}>{roleLabel}</div>
         {children && <div className={rowStyles.action}>{children}</div>}

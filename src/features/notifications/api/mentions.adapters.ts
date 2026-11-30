@@ -1,5 +1,9 @@
-import { communityPath, thread } from "../../../app/routeMap";
-import { communityPostPath } from "../../communities/communityPostPath";
+import {
+  communityHref,
+  communityPostHref,
+  thread,
+} from "../../../app/routeMap";
+import { readCommunityKind } from "../../communities/communityKind";
 import { gatheringPath } from "../../gatherings/gatheringPaths";
 import type { Formatters } from "../../../shared/i18n/format";
 import { markdownLitePlainText } from "../../../shared/markdown/markdownLitePlainText";
@@ -78,9 +82,12 @@ function whereTextFor(dto: MentionDTO, t: TFunction): string {
 function whereToFor(dto: MentionDTO): string | undefined {
   if (dto.source === "forum" && dto.threadSlug) return thread(dto.threadSlug);
   if (dto.source === "community" && dto.communitySlug) {
+    // The row carries the community's kind, so a book club links straight to
+    // `/book-club/` with no client redirect.
+    const kind = readCommunityKind(dto.communityKind);
     return dto.postId
-      ? communityPostPath(dto.communitySlug, dto.postId)
-      : communityPath(dto.communitySlug);
+      ? communityPostHref({ kind, slug: dto.communitySlug, postId: dto.postId })
+      : communityHref({ kind, slug: dto.communitySlug });
   }
   if (dto.source === "event" && dto.eventSlug) {
     return gatheringPath(dto.eventSlug);

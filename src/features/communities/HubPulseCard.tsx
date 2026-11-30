@@ -11,6 +11,7 @@ import { photoOf } from "./communityPeople";
 import { useCommunityTime } from "./communityTime";
 import { splitStudioPostText } from "../studio/share/studioPostText";
 import { studioShareLabelKey } from "../studio/share/studioShareLabel";
+import type { CommunityKind } from "./api/communities.api";
 import styles from "./CommunitiesHomePage.module.css";
 
 export interface HubPost {
@@ -23,6 +24,9 @@ export interface HubPost {
    *  Optional so an older caller still types; undefined is treated as
    *  null. */
   parentName?: string | null;
+  /** The community's kind, so the card links under `/book-club` and shows
+   *  the "Book club" tag. Absent reads as a community. */
+  communityKind?: CommunityKind | null;
 }
 
 /** Compact, read-only pulse card for the aggregated hub feed (links into the

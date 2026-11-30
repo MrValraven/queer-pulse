@@ -1,21 +1,39 @@
-import { STORY_IMAGE_MIME_TYPE } from "./shareKit.data";
 import {
-  STORY_BRAND_DOT,
+  createStoryCanvas,
+  encodeStoryCanvas,
+  readStoryPalette,
   STORY_CANVAS_HEIGHT,
   STORY_CANVAS_WIDTH,
-  STORY_COLOR_TOKENS,
-  STORY_FALLBACK_PALETTE,
-  STORY_FONT_TOKENS,
+  type StoryPalette,
+} from "../../../shared/storyShare/storyCanvas";
+import {
+  loadStoryCover,
+  STORY_COVER_LOAD_TIMEOUT_MS,
+} from "../../../shared/storyShare/storyCoverLoader";
+import {
+  canvasFont,
+  drawStoryWordmark,
+  drawText,
+  drawUrlText,
+  loadStoryFonts,
+  rgba,
+  storyWordmarkFontSpecs,
+} from "../../../shared/storyShare/storyDraw";
+import { wrapTitleLines } from "../../../shared/storyShare/storyTextFit";
+import { drawStoryCoverImage } from "./storyCover";
+import {
   STORY_ORBS,
   STORY_TEXT,
   STORY_TITLE_LAYOUT,
-  type StoryPalette,
-  type StoryTextSpec,
+  STORY_WORDMARK,
 } from "./storyImage.data";
-import { fitLine, storyLineMaxWidth, wrapTitleLines } from "./storyTextFit";
 
 /** Everything the story image prints, already translated and formatted. */
 export interface StoryImageContent {
+  /** The event's cover photo. Absent or null draws the plum card. */
+  coverImageUrl?: string | null;
+  /** The brand name (STORY_BRAND_NAME). The image paints it as the
+   *  lockup, from STORY_WORDMARK_RUNS. */
   brandName: string;
   formatName: string;
   dayNumber: string;
@@ -25,52 +43,6 @@ export interface StoryImageContent {
   place: string;
   details: string;
   displayUrl: string;
-}
-
-/** The brand colours and fonts, read from the live tokens at draw time. */
-export function readStoryPalette(): StoryPalette {
-  if (typeof document === "undefined") return { ...STORY_FALLBACK_PALETTE };
-  const rootStyles = getComputedStyle(document.documentElement);
-  const read = (token: string, fallback: string) =>
-    rootStyles.getPropertyValue(token).trim() || fallback;
-  return {
-    plum: read(STORY_COLOR_TOKENS.plum, STORY_FALLBACK_PALETTE.plum),
-    accent: read(STORY_COLOR_TOKENS.accent, STORY_FALLBACK_PALETTE.accent),
-    jade: read(STORY_COLOR_TOKENS.jade, STORY_FALLBACK_PALETTE.jade),
-    cream: read(STORY_COLOR_TOKENS.cream, STORY_FALLBACK_PALETTE.cream),
-    serif: read(STORY_FONT_TOKENS.serif, STORY_FALLBACK_PALETTE.serif),
-    sans: read(STORY_FONT_TOKENS.sans, STORY_FALLBACK_PALETTE.sans),
-  };
-}
-
-const rgba = (channels: string, alpha: number) => `rgba(${channels}, ${alpha})`;
-
-function canvasFont(spec: StoryTextSpec, palette: StoryPalette): string {
-  const style = spec.isItalic ? "italic " : "";
-  return `${style}${spec.weight} ${spec.size}px ${palette[spec.family]}`;
-}
-
-/** Paint one line at its spec, fitted to the canvas: a line too long for the
- *  space right of `spec.x` ends in an ellipsis inside the side margin. */
-function drawText(
-  context: CanvasRenderingContext2D,
-  text: string,
-  spec: StoryTextSpec,
-  palette: StoryPalette,
-  baselineY: number = spec.y,
-) {
-  if (!text) return;
-  context.font = canvasFont(spec, palette);
-  context.fillStyle =
-    spec.tone === "accent"
-      ? rgba(palette.accent, 1)
-      : rgba(palette.cream, spec.alpha ?? 1);
-  const fittedText = fitLine(
-    text,
-    storyLineMaxWidth(spec),
-    (line) => context.measureText(line).width,
-  );
-  context.fillText(fittedText, spec.x, baselineY);
 }
 
 function drawGround(context: CanvasRenderingContext2D, palette: StoryPalette) {
@@ -91,16 +63,6 @@ function drawGround(context: CanvasRenderingContext2D, palette: StoryPalette) {
     context.fillStyle = gradient;
     context.fillRect(0, 0, STORY_CANVAS_WIDTH, STORY_CANVAS_HEIGHT);
   }
-  context.beginPath();
-  context.arc(
-    STORY_BRAND_DOT.x,
-    STORY_BRAND_DOT.y,
-    STORY_BRAND_DOT.radius,
-    0,
-    Math.PI * 2,
-  );
-  context.fillStyle = rgba(palette.accent, 1);
-  context.fill();
 }
 
 /** Paint the whole story image onto a 1080x1920 context. */
@@ -110,7 +72,7 @@ export function drawStoryImage(
   palette: StoryPalette,
 ) {
   drawGround(context, palette);
-  drawText(context, content.brandName, STORY_TEXT.brand, palette);
+  drawStoryWordmark(context, { ...STORY_WORDMARK, palette });
   drawText(context, content.formatName, STORY_TEXT.formatName, palette);
   drawText(context, content.dayNumber, STORY_TEXT.dayNumber, palette);
   drawText(context, content.weekday, STORY_TEXT.weekday, palette);
@@ -149,37 +111,50 @@ export function drawStoryImage(
     palette,
     lastTitleBaseline + STORY_TITLE_LAYOUT.detailsOffsetY,
   );
-  drawText(context, content.displayUrl, STORY_TEXT.url, palette);
+  drawUrlText(context, content.displayUrl, STORY_TEXT.url, palette);
 }
 
-/** Wait for every face the image uses, so no line paints in a fallback font.
- *  A face that fails to load leaves the browser's fallback in place. */
-async function loadStoryFonts(palette: StoryPalette) {
-  if (typeof document === "undefined" || !("fonts" in document)) return;
-  const fonts = new Set(
-    Object.values(STORY_TEXT).map((spec) => canvasFont(spec, palette)),
-  );
-  await Promise.all(
-    [...fonts].map((font) => document.fonts.load(font).catch(() => [])),
-  );
+async function renderPlumCardBlob(
+  content: StoryImageContent,
+  palette: StoryPalette,
+): Promise<Blob> {
+  const { canvas, context } = createStoryCanvas();
+  drawStoryImage(context, content, palette);
+  return encodeStoryCanvas(canvas);
 }
 
-/** Render the story image and hand it back as a PNG blob. */
+async function renderCoverBlob(
+  content: StoryImageContent,
+  palette: StoryPalette,
+  coverImageUrl: string,
+): Promise<Blob> {
+  const cover = await loadStoryCover(
+    coverImageUrl,
+    STORY_COVER_LOAD_TIMEOUT_MS,
+  );
+  const { canvas, context } = createStoryCanvas();
+  drawStoryCoverImage(context, content, palette, cover);
+  return encodeStoryCanvas(canvas);
+}
+
+/** Render the story image and hand it back as a PNG blob. With a cover URL
+ *  the cover variant is tried first; any failure (the photo does not load in
+ *  time, the canvas is tainted, encoding fails) renders the plum card on a
+ *  fresh canvas, so the member always gets an image. */
 export async function renderStoryImageBlob(
   content: StoryImageContent,
 ): Promise<Blob> {
   const palette = readStoryPalette();
-  await loadStoryFonts(palette);
-  const canvas = document.createElement("canvas");
-  canvas.width = STORY_CANVAS_WIDTH;
-  canvas.height = STORY_CANVAS_HEIGHT;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Canvas 2D context is unavailable");
-  drawStoryImage(context, content, palette);
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error("The story image could not be encoded"));
-    }, STORY_IMAGE_MIME_TYPE);
-  });
+  await loadStoryFonts(palette, [
+    ...Object.values(STORY_TEXT),
+    ...storyWordmarkFontSpecs(STORY_WORDMARK.size),
+  ]);
+  if (content.coverImageUrl) {
+    try {
+      return await renderCoverBlob(content, palette, content.coverImageUrl);
+    } catch {
+      // The plum card below is the answer to every cover failure.
+    }
+  }
+  return renderPlumCardBlob(content, palette);
 }

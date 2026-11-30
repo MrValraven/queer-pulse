@@ -1,5 +1,6 @@
 import type { CommunityType } from "../homepage/data/types";
 import type { CommunityRole } from "../communities/membership.types";
+import type { CommunityKind } from "../communities/api/communities.api";
 
 /**
  * A lightweight reference to one of the viewer's own communities, shaped for
@@ -11,6 +12,9 @@ export interface FeaturedCommunityRef {
   name: string;
   /** Community.description */
   tagline: string;
+  /** Whether this is a community or a book club. Absent reads as a community
+   *  (an older backend sends no kind). */
+  kind?: CommunityKind;
   type: CommunityType;
   typeLabel: string;
   /** Community.count, e.g. "128 members" */

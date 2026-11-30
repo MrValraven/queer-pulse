@@ -1,6 +1,8 @@
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useMyCommunityDigest } from "./api/useMyCommunityDigest";
+import type { CommunityKind } from "./api/communities.api";
 import { isCommunityStaff } from "./communityStaff";
+import { membershipKind } from "./membershipKind";
 import { useAllCommunities } from "./useAllCommunities";
 import { useTopLevelMemberships } from "./useTopLevelMemberships";
 import { getLiving } from "./livingCommunities.data";
@@ -21,6 +23,8 @@ const UPCOMING_LIMIT = 4;
 export interface HomeTodo {
   slug: string;
   name: string;
+  /** A community or a book club: moderation work stays visible for both. */
+  kind: CommunityKind;
   /** Join requests still pending on that roster. */
   requests: number;
   /** Reports still open in that community's own queue. */
@@ -117,15 +121,20 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
   // folds open on a guess.
   const {
     memberships: topLevelMemberships,
+    bookClubMemberships,
     allMemberships,
     isResolving: isLoading,
   } = useTopLevelMemberships();
   const communities = useAllCommunities();
   // The digest only has a week to report for somebody who belongs somewhere,
   // so it waits for the membership map and stays unsent for everybody else.
-  const hasTopLevelMemberships =
-    !isLoading && Object.keys(topLevelMemberships).length > 0;
-  const digest = useMyCommunityDigest({ enabled: hasTopLevelMemberships });
+  // Book clubs count here: a book club's moderator has to-dos in the digest too.
+  const hasDigestMemberships =
+    !isLoading &&
+    Object.keys(topLevelMemberships).length +
+      Object.keys(bookClubMemberships).length >
+      0;
+  const digest = useMyCommunityDigest({ enabled: hasDigestMemberships });
 
   const mine = Object.keys(allMemberships).map((slug) => {
     const membership = allMemberships[slug]!;
@@ -143,11 +152,16 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
       count: community?.count ?? "",
       living: demoMode ? getLiving(slug) : undefined,
       community,
-      isSpace: !(slug in topLevelMemberships),
+      kind: membershipKind(slug, membership, demoMode),
+      isSpace: !(slug in topLevelMemberships) && !(slug in bookClubMemberships),
     };
   });
 
-  const myCommunities: MyCommunity[] = mine
+  // Book clubs have their own home, so the band, the pulse, the upcoming card
+  // and the digest read community entries only. Moderation to-dos keep both.
+  const communityEntries = mine.filter((entry) => entry.kind !== "book_club");
+
+  const myCommunities: MyCommunity[] = communityEntries
     .filter((entry) => !entry.isSpace)
     .map((entry) => ({
       slug: entry.slug,
@@ -159,7 +173,7 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
 
   // ── Demo sections ────────────────────────────────────────────────────────
   const demoPulse = interleave(
-    mine
+    communityEntries
       .filter((entry) => entry.living)
       .map((entry) =>
         [...entry.living!.pinned, ...entry.living!.pulse]
@@ -169,6 +183,7 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
             communityName: entry.name,
             communitySlug: entry.slug,
             parentName: entry.living!.parent?.name ?? null,
+            communityKind: entry.kind,
           })),
       ),
   ).slice(0, PULSE_LIMIT);
@@ -181,12 +196,13 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
     .map((entry) => ({
       slug: entry.slug,
       name: entry.name,
+      kind: entry.kind,
       requests: entry.living!.joinRequests?.length ?? 0,
       reports: entry.living!.reports?.length ?? 0,
     }))
     .filter((todo) => todo.requests + todo.reports > 0);
 
-  const demoUpcoming: UpcomingItem[] = mine
+  const demoUpcoming: UpcomingItem[] = communityEntries
     .filter((entry) => entry.living)
     .flatMap((entry) =>
       entry
@@ -199,7 +215,7 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
     )
     .slice(0, UPCOMING_LIMIT);
 
-  const livingMine = mine
+  const livingMine = communityEntries
     .map((entry) => entry.living)
     .filter(Boolean) as NonNullable<(typeof mine)[number]["living"]>[];
   const demoDigest: HubDigest = {
@@ -234,8 +250,11 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
   }
 
   // ── Live sections, all four off the single digest request ────────────────
+  const communityDigestEntries = digest.communities.filter(
+    (entry) => entry.kind !== "book_club",
+  );
   const livePulse: HubExcerpt[] = interleave(
-    digest.communities.map((entry) =>
+    communityDigestEntries.map((entry) =>
       entry.excerpts.map((excerpt) => ({
         postId: excerpt.postId,
         kind: excerpt.kind,
@@ -253,7 +272,7 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
   // would need a "gatherings across my communities" endpoint that does not
   // exist, and reading `GET /communities/:slug/pulse` per community is the
   // request-per-community fan-out the digest was built to replace.
-  const liveUpcoming: UpcomingCountItem[] = digest.communities
+  const liveUpcoming: UpcomingCountItem[] = communityDigestEntries
     .filter((entry) => entry.upcomingGatheringCount > 0)
     .map((entry) => ({
       slug: entry.slug,
@@ -279,6 +298,7 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
     .map((entry) => ({
       slug: entry.slug,
       name: entry.name,
+      kind: entry.kind ?? "community",
       requests: entry.pendingJoinRequestCount,
       reports: entry.openReportCount,
     }))
@@ -301,21 +321,21 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
   // one. A member whose counted communities all scored zero DOES see zeroes,
   // and that is true.
   const hasDigest =
-    !digest.isLoading && !digest.isError && digest.communities.length > 0;
+    !digest.isLoading && !digest.isError && communityDigestEntries.length > 0;
   const liveDigest: HubDigest | null = hasDigest
     ? {
-        posts: digest.communities.reduce(
+        posts: communityDigestEntries.reduce(
           (sum, entry) => sum + entry.newPostCount,
           0,
         ),
         // `active` is deliberately absent: the digest carries new posts, new
         // members and upcoming gatherings, and no active-member count. An
         // "active members" tile reading 0 would be a measurement nobody took.
-        events: digest.communities.reduce(
+        events: communityDigestEntries.reduce(
           (sum, entry) => sum + entry.upcomingGatheringCount,
           0,
         ),
-        joined: digest.communities.reduce(
+        joined: communityDigestEntries.reduce(
           (sum, entry) => sum + entry.newMemberCount,
           0,
         ),

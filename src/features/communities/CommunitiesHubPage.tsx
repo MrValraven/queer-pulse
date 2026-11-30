@@ -133,6 +133,7 @@ export function CommunitiesHubPage() {
       {gateSlug && (
         <CommunityGateModal
           slug={gateSlug}
+          hostKind="community"
           onClose={() =>
             setSearchParams(
               (previous) => {

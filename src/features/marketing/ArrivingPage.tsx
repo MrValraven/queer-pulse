@@ -1,8 +1,5 @@
-import { FiArrowRight } from "react-icons/fi";
 import { PageHero, PageShell } from "../../shared/components/layout";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
-import { Button, Outro } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { PageMeta, JsonLd, buildBreadcrumbSchema } from "../../shared/seo";
@@ -15,6 +12,7 @@ import {
 import { ArrivingChecklistSection } from "./ArrivingChecklist";
 import { ArrivingGatheringsSection } from "./ArrivingGatherings";
 import { ArrivingCommunitiesSection } from "./ArrivingCommunities";
+import { ArrivingOutro } from "./ArrivingOutro";
 import { PageReviewStamp } from "./PageReviewStamp";
 
 /** The day a person last read this page through. Built from local date parts
@@ -61,19 +59,7 @@ export function ArrivingPage() {
       <ArrivingGatheringsSection />
       <ArrivingCommunitiesSection />
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="marketing:arriving.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("marketing:arriving.outro.sub")}
-      >
-        <Button to={requestInvitePath("arriving")} variant="primary" size="lg">
-          {t("marketing:arriving.outro.cta")} <FiArrowRight aria-hidden />
-        </Button>
-      </Outro>
+      <ArrivingOutro />
     </PageShell>
   );
 }

@@ -51,7 +51,7 @@ function demoPost(postId: string): Post {
   return post;
 }
 
-async function renderPost(post: Post) {
+async function renderPost(post: Post, isThreadInitiallyOpen = false) {
   const view = render(
     <TestProviders>
       <MotionProvider>
@@ -60,6 +60,7 @@ async function renderPost(post: Post) {
           roleOf={roleLookup(getLiving(COMMUNITY_SLUG)?.roster ?? [])}
           isMember
           viewer={null}
+          isThreadInitiallyOpen={isThreadInitiallyOpen}
         />
       </MotionProvider>
     </TestProviders>,
@@ -87,7 +88,8 @@ describe("PulsePost name lines", () => {
   });
 
   it("shows a reply author's worn badge", async () => {
-    await renderPost(demoPost("run-p2"));
+    // Threads start folded; open this one so its replies are in the DOM.
+    await renderPost(demoPost("run-p2"), true);
 
     // The reply by carla wears "Regular"; the post author (sofia) wears a
     // different badge, so this chip can only be the reply's.

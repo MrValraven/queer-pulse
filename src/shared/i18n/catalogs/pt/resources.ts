@@ -155,6 +155,9 @@ export const resources: Catalog = {
   "legal.outro.sub":
     "O conhecimento é a primeira linha de defesa. Partilha estes recursos com quem precisar deles.",
   "legal.outro.requestInviteCta": "Pedir um convite",
+  "legal.outro.memberSub":
+    "Conhece os teus direitos no trabalho e vê o que a comunidade diz sobre os sítios onde trabalha.",
+  "legal.outro.memberCta": "Ler avaliações de empresas",
 
   // ── CommunityPrivacyPage ────────────────────────────────────────────────
   "communityPrivacy.meta.title":
@@ -395,6 +398,8 @@ export const resources: Catalog = {
     "Onde quer que estejas no processo. Por mais tempo que demore. Esta comunidade não vai a lado nenhum.",
   "queer101.outro.joinCta": "Junta-te à QueerPulse",
   "queer101.outro.exploreCta": "Explorar comunidades",
+  "queer101.outro.memberSub":
+    "Continua a aprender ao teu ritmo. Nas comunidades, as pessoas conversam sobre tudo isto em conjunto.",
 
   // ── GlossaryPage ────────────────────────────────────────────────────────
   // PRD-267: ver a nota no catálogo EN.
@@ -630,6 +635,9 @@ export const resources: Catalog = {
   "wellbeing.outro.sub":
     "Se ainda não fazes parte da comunidade, pede um convite. Se já fazes, tudo o que está acima está na área reservada, sem precisares de outro início de sessão.",
   "wellbeing.outro.cta": "Pedir um convite",
+  "wellbeing.outro.memberSub":
+    "Há profissionais com tarifas em escala variável. Encontra quem caiba no teu orçamento.",
+  "wellbeing.outro.memberCta": "Encontrar cuidados acessíveis",
   "wellbeing.subpageIndex.title": "Mais apoio de bem-estar",
   "wellbeing.subpage.harmReduction.label": "Redução de Danos",
   "wellbeing.subpage.harmReduction.blurb":
@@ -748,6 +756,9 @@ export const resources: Catalog = {
   "transHub.outro.sub":
     "Cada pessoa na QueerPulse entrou com o voto de confiança de alguém da comunidade. Se alguém em quem confias já cá está, pede-lhe que te dê um voto de confiança.",
   "transHub.outro.cta": "Pedir um convite",
+  "transHub.outro.memberSub":
+    "Falar com quem já passou pelo mesmo ajuda. Vê como funciona o apoio entre pares e como o pedir.",
+  "transHub.outro.memberCta": "Encontrar apoio entre pares",
 
   // ── TransHealthcarePage ──────────────────────────────────────────────────
   // Varrido por completo (DES-150). Tempos, custos, citações legais e nomes de
@@ -1543,6 +1554,7 @@ export const resources: Catalog = {
     "O fundo é sustentado por quem contribui com o que pode. Não há mínimo. Cada valor torna a próxima ronda possível.",
   "microGrants.contribute.otherAmount": "Outro",
   "microGrants.contribute.cta": "Contribuir para o fundo",
+  "microGrants.contribute.memberCta": "Perguntar como contribuir",
   "microGrants.contribute.note":
     "As contribuições são voluntárias. Apenas para a comunidade QueerPulse. Não dedutíveis em sede fiscal ao abrigo da lei portuguesa atual.",
 
@@ -1550,6 +1562,9 @@ export const resources: Catalog = {
   "microGrants.outro.sub":
     "Cada projeto daqui só foi possível porque pessoas da comunidade contribuíram com o que podiam. O fundo cresce com a rede.",
   "microGrants.outro.joinCta": "Juntar-te à rede",
+  "microGrants.outro.memberSub":
+    "Também nos apoiamos trocando competências. Vê o que as pessoas estão a oferecer.",
+  "microGrants.outro.memberCta": "Ver trocas de competências",
 
   // ── Grant application wizard (GrantApplicationModal + step components) ──
   "microGrants.apply.category.creative.name": "Criação e arte",

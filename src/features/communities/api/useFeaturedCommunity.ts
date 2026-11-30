@@ -13,8 +13,8 @@ import {
 } from "../featuredCommunity.demo";
 
 /**
- * The platform-wide featured community (the Discover page's hero card), or
- * `null` when no community is currently featured.
+ * The platform-wide featured community (the `/communities` header
+ * spotlight), or `null` when no community is currently featured.
  *
  * Demo mode reads the module-level `featuredCommunity.demo.ts` store (kept in
  * sync by the admin console's `useUpdateAdminCommunity` toggle) and looks the
@@ -28,6 +28,28 @@ import {
 export function useFeaturedCommunity(
   options: { enabled?: boolean } = {},
 ): Community | null {
+  return useFeaturedCommunityState(options).community;
+}
+
+/** The featured community plus whether its answer is still on the way. */
+export interface FeaturedCommunityState {
+  /** The featured community, or `null` when none is featured, the request
+   *  failed, or the answer has not landed yet. */
+  community: Community | null;
+  /** True only while the live request has no answer yet. Demo mode reads a
+   *  local store and is never pending. */
+  isPending: boolean;
+}
+
+/**
+ * `useFeaturedCommunity` with the request's pending flag beside it, for a
+ * caller that reserves room for the community while it loads (the
+ * `/communities` header spotlight). Same query key as `useFeaturedCommunity`,
+ * so both callers share one request and one cache entry.
+ */
+export function useFeaturedCommunityState(
+  options: { enabled?: boolean } = {},
+): FeaturedCommunityState {
   const { enabled = true } = options;
   const { demoMode } = useDemoMode();
   const { t, language } = useTranslation();
@@ -56,7 +78,7 @@ export function useFeaturedCommunity(
     return found ? localizeDemoCommunity(found, t) : null;
   }, [demoSlug, t]);
 
-  if (!enabled) return null;
-  if (demoMode) return demoCommunity;
-  return query.data ?? null;
+  if (!enabled) return { community: null, isPending: false };
+  if (demoMode) return { community: demoCommunity, isPending: false };
+  return { community: query.data ?? null, isPending: query.isPending };
 }

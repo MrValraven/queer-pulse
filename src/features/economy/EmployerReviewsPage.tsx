@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { PageShell } from "../../shared/components/layout";
 import { routes } from "../../app/routeMap";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
-import { Button, FadeIn, Outro } from "../../shared/components/ui";
+import { Button, FadeIn } from "../../shared/components/ui";
 import { useSimulatedLoad } from "../../shared/hooks";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { FiArrowRight } from "react-icons/fi";
@@ -12,13 +11,12 @@ import { COMPANIES, HOW, type Company } from "./employerReviews.data";
 import { EmployerReviewCard } from "./EmployerReviewCard";
 import { EmployerReviewSkeleton } from "./EmployerReviewSkeleton";
 import { EmployerReviewsLiveList } from "./EmployerReviewsLiveList";
+import { EmployerReviewsOutro } from "./EmployerReviewsOutro";
 import { EmployerVerifyBox, EmployerWriteBox } from "./EmployerReviewsSections";
 import { WriteReviewModal, type SubmittedReview } from "./WriteReviewModal";
 import { LiveWriteReviewModal } from "./LiveWriteReviewModal";
 import { useCompanies } from "./api/useCompanies";
 import styles from "./EmployerReviewsPage.module.css";
-
-const INVITE = requestInvitePath("employer_reviews");
 
 export function EmployerReviewsPage() {
   const { t } = useTranslation();
@@ -154,19 +152,7 @@ export function EmployerReviewsPage() {
         </div>
       </section>
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="economy:employerReviews.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("economy:employerReviews.outro.sub")}
-      >
-        <Button to={INVITE} variant="primary" size="lg">
-          {t("economy:employerReviews.outro.cta")}
-        </Button>
-      </Outro>
+      <EmployerReviewsOutro />
 
       {writeFor !== null &&
         (demoMode ? (

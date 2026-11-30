@@ -1,10 +1,5 @@
 import type { CommunityCardDTO } from "../communities/api/communities.api";
-import { READING_GROUP_TAG } from "../communities/communityTags.data";
 import { SPINE_COLORS, type Format, type Group } from "./readingGroups.data";
-
-/** Re-exported so reading-group callers keep one import site; the constant
- *  and its rationale live beside the tag vocabulary. */
-export { READING_GROUP_TAG };
 
 /** The two curated tags a group carries to say where it meets. */
 const IN_PERSON_TAG = "in-person-meetups";

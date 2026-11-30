@@ -6,7 +6,7 @@ import {
   LoadMoreFooter,
   SkeletonLine,
 } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useAuth } from "../../app/providers/authContext";
 import { CommunityGuidelinesNote } from "./CommunityGuidelinesNote";
 import type { LivingCommunity } from "./community.model";
@@ -72,7 +72,7 @@ function ModQueueStatus({
   state: ModQueueState;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   if (state.isLoading) {
     return (
       <div aria-busy="true">
@@ -134,7 +134,7 @@ export function ModJoinRequests({
   isPending?: boolean;
   onResolve: (id: string, name: string, decision: JoinRequestDecision) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   // One call for the whole loaded page, plus one for this community's
   // escalations (PRD-31). Batched at the queue rather than per row: a triage
   // screen is exactly where an N+1 is felt, and the endpoint takes up to 60 ids
@@ -216,7 +216,7 @@ export function ModReportedPosts({
   /** Hands a report to platform staff (TS-07). */
   onEscalate: (report: Report) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   return (
     <>
       <div className={detail.secLbl}>
@@ -291,7 +291,7 @@ export function ModMemberManagement({
    *  owner could not offer them ownership either). */
   paging: RosterPaging;
 } & Omit<ModMemberRowActions, "onSendGift">) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { user } = useAuth();
   const viewerSlug = user?.profile.slug;
   const [giftRecipient, setGiftRecipient] = useState<{

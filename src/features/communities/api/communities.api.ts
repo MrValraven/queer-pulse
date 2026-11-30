@@ -22,6 +22,11 @@ export type AccessTier = "public" | "request" | "invite" | "private";
 export type RosterRole = "owner" | "co_owner" | "mod" | "member";
 export type ReactionKey = "heart" | "celebrate" | "support" | "fire";
 export type JoinRequestStatus = "pending" | "approved" | "declined";
+/** Mirrors the backend `CommunityKind`: a book club is a community row with
+ *  its own home (`/book-clubs`, `/book-club/:slug`) and its own copy. */
+export type CommunityKind = "community" | "book_club";
+/** The list filter: one kind, or `any` for callers that keep both kinds. */
+export type CommunityKindFilter = CommunityKind | "any";
 
 export interface CommunityCardDTO {
   slug: string;
@@ -52,6 +57,9 @@ export interface CommunityCardDTO {
    *  the community has none set. Optional because the demo fixtures omit it
    *  and an older backend never sends it. */
   nowReading?: string | null;
+  /** Whether the row is a community or a book club. Optional because an older
+   *  backend omits it; a missing kind reads as `community`. */
+  kind?: CommunityKind;
 }
 /**
  * `GET /communities/:slug/gate`: everything a signed-in non-member may see of
@@ -94,6 +102,9 @@ export interface CommunityGateCardDTO {
    *  null when they never asked. Same value `CommunityDetailDTO` carries under
    *  the same name. Optional so an older backend that omits it reads as null. */
   myJoinRequestStatus?: JoinRequestStatus | null;
+  /** Whether the gated row is a community or a book club. Optional because an
+   *  older backend omits it; a missing kind reads as `community`. */
+  kind?: CommunityKind;
 }
 export interface CommunityDetailDTO extends CommunityCardDTO {
   purpose: string;
@@ -297,6 +308,9 @@ export interface MyCommunityDTO {
   /** The parent community's slug when this row is a space, else null.
    *  Optional so an older backend still types. */
   parentSlug?: string | null;
+  /** Whether the membership is in a community or a book club. Optional
+   *  because an older backend omits it; a missing kind reads as `community`. */
+  kind?: CommunityKind;
 }
 
 export interface CreateCommunityDto {
@@ -330,8 +344,16 @@ export interface CreateCommunityDto {
   /** Curated tag ids (⊆ `COMMUNITY_TAGS`, `communityTags.data.ts`), capped at
    *  `MAX_COMMUNITY_TAGS`. Optional; omit to leave unchanged on PATCH. */
   tags?: string[];
+  /** The kind to create. Optional; an older backend omits it and creates a
+   *  community. */
+  kind?: CommunityKind;
+  /** The city a book club meets in, or null for none. Optional; an older
+   *  backend omits it. */
+  city?: string | null;
+  /** Whether a book club meets online. Optional; an older backend omits it. */
+  isOnline?: boolean;
 }
-export type UpdateCommunityDto = Partial<CreateCommunityDto> & {
+export type UpdateCommunityDto = Partial<Omit<CreateCommunityDto, "kind">> & {
   /** Staff only, top-level communities only: hides the setup checklist for
    *  every staff member. One-way, so the only value sent is `true`. */
   setupChecklistDismissed?: true;
@@ -372,6 +394,9 @@ export interface CommunitiesQuery {
    *  filters, OR'd against each other (a community matches if it carries any
    *  of the given tags). Mirrors the backend's `ListCommunitiesQuery.tags`. */
   tags?: string[];
+  /** Which kind to list: `community`, `book_club` or `any`. Omitted, the
+   *  server lists communities; an older backend omits the filter entirely. */
+  kind?: CommunityKindFilter;
 }
 
 /** Per-option availability counts returned alongside a browse page. Mirrors
@@ -421,6 +446,7 @@ export async function getCommunities(
   // a request the API deliberately has no answer for.
   if (params.busy) query.set("busy", "true");
   if (params.tags?.length) query.set("tags", params.tags.join(","));
+  if (params.kind) query.set("kind", params.kind);
   const qs = query.toString();
   const res = await apiGet<
     | CommunityCardDTO[]

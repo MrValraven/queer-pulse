@@ -1,8 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft, FiMail } from "react-icons/fi";
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import { Translation } from "../../shared/i18n/Translation";
-import { routes } from "../../app/routeMap";
+import { communityDirectoryPath } from "../../app/routeMap";
 import type { Community } from "../homepage/data/types";
 import type { CommunityDetail, Person } from "./communityDetails";
 import type { CommunityParentRef } from "./api/communities.api";
@@ -10,6 +9,8 @@ import { CommunityHeroActions } from "./CommunityHeroActions";
 import { CommunityHeroSecondaryActions } from "./CommunityHeroSecondaryActions";
 import { SpaceBreadcrumb } from "./SpaceBreadcrumb";
 import { leadingInitials } from "../../shared/lib/initials";
+import { isBookClub } from "./communityKind";
+import { useCommunityCopy } from "./useCommunityCopy";
 import styles from "./CommunityDetailPage.module.css";
 
 /** Community detail hero: breadcrumb, title, meta row and the join/edit CTAs.
@@ -72,18 +73,30 @@ export function CommunityDetailHero({
   /** True until the viewer joins the space's parent. */
   isParentMembershipRequired?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, kind, copyKey } = useCommunityCopy();
+  const isBookClubHero = isBookClub(kind);
   // The report subject id for a `community` report IS the slug. Prefer the one
   // the card DTO carries; fall back to the route param, which this hero only
-  // ever renders under (`/community/:slug`), so a source that does not carry a
-  // slug still gets a working report path.
+  // ever renders under (`/community/:slug` or `/book-club/:slug`), so a source
+  // that does not carry a slug still gets a working report path.
   const { slug: routeSlug } = useParams<{ slug: string }>();
   const communitySlug = community.slug ?? routeSlug;
   // A group named after its book (the backfill sets now_reading = name) would
   // repeat the H1, so the line shows only when the book adds something.
+  // A book club leads with its book above the name whenever it names one.
   const nowReading = detail.nowReading?.trim() ?? "";
   const shouldShowNowReading =
-    nowReading !== "" && nowReading !== community.name.trim();
+    !isBookClubHero &&
+    nowReading !== "" &&
+    nowReading !== community.name.trim();
+  const shouldShowReadingLead = isBookClubHero && nowReading !== "";
+  const nowReadingLine = (
+    <Translation
+      i18nKey={copyKey("communities:detail.nowReading")}
+      components={{ strong: <strong /> }}
+      values={{ book: nowReading }}
+    />
+  );
   return (
     <header
       className={styles.hero}
@@ -93,17 +106,26 @@ export function CommunityDetailHero({
       data-plum
     >
       <div className={`wrap ${styles.heroInner}`}>
-        {parent ? (
-          <SpaceBreadcrumb parent={parent} spaceName={community.name} />
-        ) : (
-          <Link to={routes.communities} className={styles.breadcrumb}>
-            <FiArrowLeft aria-hidden /> {t("communities:detail.breadcrumb")}
-          </Link>
-        )}
-        <div className={styles.typeBadge}>
-          <span className={styles.dot} />
-          {detail.badge}
+        <div className={styles.crumbRow}>
+          {parent ? (
+            <SpaceBreadcrumb parent={parent} spaceName={community.name} />
+          ) : (
+            <Link
+              to={communityDirectoryPath(kind)}
+              className={styles.breadcrumb}
+              data-tap-target
+            >
+              <FiArrowLeft aria-hidden /> {t("communities:detail.breadcrumb")}
+            </Link>
+          )}
+          <div className={styles.typeBadge}>
+            <span className={styles.dot} />
+            {isBookClubHero ? t("communities:kind.bookClub") : detail.badge}
+          </div>
         </div>
+        {shouldShowReadingLead && (
+          <p className={styles.heroReadingLead}>{nowReadingLine}</p>
+        )}
         <div className={styles.h1Row}>
           {/* The community's own mark. Decorative: its name is the heading
               right beside it, so naming the image would only repeat it to a
@@ -118,20 +140,17 @@ export function CommunityDetailHero({
                 referrerPolicy="no-referrer"
               />
             ) : (
-              leadingInitials(community.name, { fallback: "•" })
+              leadingInitials(community.name, {
+                fallback: "•",
+                shouldSkipConnectors: true,
+              })
             )}
           </span>
           <h1 className={styles.h1}>{community.name}</h1>
         </div>
         <p className={styles.heroSub}>{community.description}</p>
         {shouldShowNowReading && (
-          <p className={styles.heroReading}>
-            <Translation
-              i18nKey="communities:detail.nowReading"
-              components={{ strong: <strong /> }}
-              values={{ book: nowReading }}
-            />
-          </p>
+          <p className={styles.heroReading}>{nowReadingLine}</p>
         )}
         {isInvited && (
           <p className={styles.inviteBanner}>

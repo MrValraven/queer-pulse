@@ -1,11 +1,10 @@
 import { PageShell } from "../../shared/components/layout";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { Button, Outro, Reveal } from "../../shared/components/ui";
-import { Translation } from "../../shared/i18n/Translation";
+import { Reveal } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { requestInvitePath } from "../auth/api/joinRequestSource";
 import { HOW } from "./solidarity.data";
 import { SolidarityDirectory } from "./SolidarityDirectory";
+import { SolidarityOutro } from "./SolidarityOutro";
 import styles from "./SolidarityPage.module.css";
 
 export function SolidarityPage() {
@@ -54,23 +53,7 @@ export function SolidarityPage() {
 
       <SolidarityDirectory />
 
-      <Outro
-        title={
-          <Translation
-            i18nKey="economy:solidarity.outro.title"
-            components={{ em: <em /> }}
-          />
-        }
-        sub={t("economy:solidarity.outro.sub")}
-      >
-        <Button
-          to={requestInvitePath("solidarity")}
-          variant="primary"
-          size="lg"
-        >
-          {t("economy:solidarity.outro.cta")}
-        </Button>
-      </Outro>
+      <SolidarityOutro />
     </PageShell>
   );
 }

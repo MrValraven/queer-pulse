@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button, Modal } from "../../shared/components/ui";
 import { FormField } from "../../shared/components/ui/FormField";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useCommunity } from "./api/useCommunity";
 import { useSuggestCommunityTag } from "./api/useCommunityMutations";
 import { communityTagRequestsPrefix } from "./api/useCommunityTagRequests";
@@ -48,7 +48,7 @@ export function SuggestCommunityTagModal({
   slug: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   // The viewer's own roster role, read from the community DTO's `myRole` (the
@@ -83,8 +83,7 @@ export function SuggestCommunityTagModal({
           });
           showToast(t("communities:edit.suggestTag.successToast"), "success");
         },
-        onError: (error) =>
-          showToast(communityErrorText(t, error), "error"),
+        onError: (error) => showToast(communityErrorText(t, error), "error"),
       },
     );
   };

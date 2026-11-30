@@ -404,6 +404,7 @@ function demoContentFor(archiveKey: string): unknown {
           id: "demo-community-1",
           name: "Queer Book Club",
           slug: "queer-book-club",
+          kind: "book_club",
         },
       ];
     case "communityBadges":

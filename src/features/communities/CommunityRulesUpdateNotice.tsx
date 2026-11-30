@@ -7,7 +7,7 @@ import {
 } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { CommunityRulesList } from "./CommunityRulesList";
 import { useCommunityRules } from "./api/useCommunityJoin";
 import {
@@ -45,7 +45,7 @@ export function CommunityRulesUpdateNotice({
    *  shown the rules on the About tab and on the way in, not nagged here. */
   isMember: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const rulesState = useCommunityRules(isMember ? slug : undefined);
   const preferences = useCommunityPreferences(slug, { enabled: isMember });

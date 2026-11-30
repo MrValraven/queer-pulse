@@ -14,7 +14,7 @@ import {
 } from "../../../shared/components/ui";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useFormat } from "../../../shared/i18n/format";
-import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityRole } from "../membership.types";
 import type { CommunityBadgeAdminDTO } from "./api/communityBadges.api";
 import { useCommunityBadgeAdmin } from "./api/useCommunityBadges";
@@ -48,7 +48,7 @@ export function ModToolsBadges({
   communityName: string;
   viewerRole: CommunityRole | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
@@ -205,7 +205,7 @@ function ModToolsBadgeDeleteDialog({
   badge: CommunityBadgeAdminDTO;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const deleteBadge = useDeleteCommunityBadge(slug);

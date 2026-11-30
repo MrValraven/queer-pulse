@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { AuthContext, type AuthErrorCode } from "./authContext";
+import { PreparingContext } from "./preparingContext";
 import { useDemoMode } from "./DemoModeProvider";
 import {
   ApiError,
@@ -229,7 +230,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       loggedIn,
       checking,
-      preparing,
       user,
       status: user?.status ?? null,
       role: user?.role ?? null,
@@ -237,23 +237,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authError,
       signIn,
       signOut,
-      endPreparing,
       refresh,
       markOnboarded,
     }),
     [
       loggedIn,
       checking,
-      preparing,
       user,
       authError,
       signIn,
       signOut,
-      endPreparing,
       refresh,
       markOnboarded,
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  // The loader's switch travels in its own context: ending the loader then
+  // re-renders only what reads it, and every `useAuth()` consumer stays put.
+  const preparingValue = useMemo(
+    () => ({ preparing, endPreparing }),
+    [preparing, endPreparing],
+  );
+
+  return (
+    <AuthContext.Provider value={value}>
+      <PreparingContext.Provider value={preparingValue}>
+        {children}
+      </PreparingContext.Provider>
+    </AuthContext.Provider>
+  );
 }

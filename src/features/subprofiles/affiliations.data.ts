@@ -1,4 +1,4 @@
-import { communityPath } from "../../app/routeMap";
+import { communityHref } from "../../app/routeMap";
 import { gatheringPath } from "../gatherings/data";
 import type { AffiliationDTO } from "./api/subprofiles.api";
 
@@ -34,8 +34,9 @@ export const AFFILIATION_ROLE_KEYS: Record<string, string> = {
  *  existing route helpers.
  *  - events resolve through `gatheringPath()` (the gatherings feature owns
  *    event detail routing; there is no separate "events" route module).
- *  - communities resolve through `communityPath()`. */
+ *  - communities resolve through `communityHref()`, which opens a book club
+ *    under its own prefix. */
 export function affiliationHref(dto: AffiliationDTO): string {
   if (dto.targetType === "event") return gatheringPath(dto.targetSlug);
-  return communityPath(dto.targetSlug);
+  return communityHref({ kind: dto.kind, slug: dto.targetSlug });
 }

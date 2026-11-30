@@ -3,7 +3,7 @@ import { FiAtSign, FiBell, FiBellOff, FiVolume2 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { Button, IconButton, Modal, Tooltip } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { CommunityNotificationLevel } from "./api/communityPreferences.api";
 import {
   useCommunityPreferences,
@@ -43,7 +43,7 @@ export function CommunityNotificationControl({
   slug: string;
   communityName: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const preferences = useCommunityPreferences(slug);
   const setLevel = useSetCommunityNotificationLevel(slug);

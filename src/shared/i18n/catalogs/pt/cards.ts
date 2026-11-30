@@ -388,4 +388,17 @@ export const cards: Catalog = {
     "Ainda não foi verificado nenhum cartão deste programa.",
   "verifications.note":
     "Uma contagem de quantas vezes estes cartões foram verificados, guardada durante 90 dias e depois apagada. A QueerPulse não guarda registo de quem verificou um cartão, nem de onde.",
+  // Book club variants (communityKindCopy.ts picks these on a book club)
+  "bookClub.designer.ariaLabel":
+    "Desenhar o cartão de sócio do teu clube de leitura",
+  "bookClub.designer.cardNameHelper":
+    "A palavra impressa por baixo do nome do clube de leitura em cada cartão.",
+  "bookClub.backdrop.panelHelper":
+    "Um pequeno painel escuro fica por trás do nome do clube de leitura e do nome da pessoa. Melhor quando a imagem é carregada, porque todo o resto fica destapado.",
+  "bookClub.designer.memberPhotoHelper":
+    "A fotografia vem do perfil da própria pessoa e fica ao lado do nome do clube de leitura. Qualquer pessoa pode desligar a sua no seu cartão.",
+  "bookClub.holders.reasonHint":
+    "Só quem modera o clube de leitura vê isto. Nunca aparece no cartão.",
+  "bookClub.print.loadErrorBody":
+    "Não conseguimos carregar os cartões deste clube de leitura, por isso ainda não há nada para compor. Tenta outra vez daqui a pouco.",
 };

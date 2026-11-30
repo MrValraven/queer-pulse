@@ -1,0 +1,22 @@
+/* The "Book club" pill. A plum tint through --line-rgb, which flips to cream
+   in dark mode, so the pill stays visible on both grounds. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--text-strong);
+  background: rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+}
+
+.tag svg {
+  width: 11px;
+  height: 11px;
+}

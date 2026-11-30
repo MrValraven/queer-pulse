@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { RollingNumber } from "../ui/RollingNumber";
 import { useFormat } from "../../i18n/format";
 import styles from "./FilterPage.module.css";
@@ -46,6 +46,7 @@ export function FilterOptionRow({
   onChange,
 }: FilterOptionRowProps) {
   const fmt = useFormat();
+  const inputId = useId();
   return (
     <label
       className={[
@@ -57,6 +58,7 @@ export function FilterOptionRow({
         .join(" ")}
     >
       <input
+        id={inputId}
         type={type}
         name={name}
         value={value}

@@ -47,6 +47,9 @@ export interface AdminReportsCommunityHealthRow {
   memberCount: number;
   openReportCount: number;
   needsSupport: boolean;
+  /** Community or book club. Optional so an older backend still types; a
+   *  missing value reads as a community. */
+  kind?: "community" | "book_club";
 }
 
 /** A CURRENT snapshot only (`generatedAt`, no time axis) — there is no

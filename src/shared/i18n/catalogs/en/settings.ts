@@ -298,6 +298,8 @@ export const settings: Catalog = {
   "notifications.perCommunity.intro":
     "Turn a busy community down without leaving it. This is the same setting the community's own page offers.",
   "notifications.perCommunity.rowDesc": "How much you hear from this community",
+  "bookClub.notifications.perCommunity.rowDesc":
+    "How much you hear from this book club",
   "notifications.perCommunity.level.all": "Everything",
   "notifications.perCommunity.level.announcements": "Announcements only",
   "notifications.perCommunity.level.muted": "Off",

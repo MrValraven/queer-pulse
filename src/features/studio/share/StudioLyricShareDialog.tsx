@@ -1,13 +1,17 @@
+import { useEffect, useRef } from "react";
 import { AnimatePresence } from "motion/react";
 import { Button, Modal } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { StoryShareDialog } from "../../../shared/storyShare/StoryShareDialog";
 import { ShareToChatModal } from "../../messages/share/ShareToChatModal";
 import type { ShareMenuOption } from "../../messages/share/shareMenu.types";
 import { useShareMenuItems } from "../../messages/share/useShareMenuItems";
 import { useShareToChat } from "../../messages/share/useShareToChat";
+import { useStudioTrack } from "../api/useStudioTrack";
 import { LazyStudioShareCard } from "./LazyStudioShareCard";
 import type { StudioLinkTarget } from "./studioLinkTarget";
 import { studioIdentityNote, studioShareContent } from "./studioShareContent";
+import { useStudioStoryShare } from "./story/useStudioStoryShare";
 import { useStudioShareRules } from "./useStudioShareRules";
 import styles from "./StudioLyricShareDialog.module.css";
 
@@ -55,11 +59,15 @@ export function StudioLyricShareOption({
 
 /**
  * "Share lyric" (PRD-13): the card the member is about to send, exactly as
- * a chat or a post will show it, and every way to pass it on. What travels
- * is the lyric link (track, line index and start), never the words: each
- * reader's card reads the line from their own Studio. The title the share
+ * a chat or a post will show it, and every way to pass it on. Only the
+ * lyric link travels (track, line index and start): each reader's card
+ * reads the words of the line from their own Studio. The title the share
  * sheet and Copy message carry is the track's, so no lyric text leaves in
- * them either. Mount inside `AnimatePresence`.
+ * them either. The "Instagram story" option draws the line on a card in
+ * the cover's colour; it shows once the track has loaded and only for a
+ * line the lyric card itself shows. Its preview mounts here, beside the
+ * sheet: the sheet stays open under it, so closing the preview hands focus
+ * back to the option that opened it. Mount inside `AnimatePresence`.
  */
 export function StudioLyricShareDialog({
   target,
@@ -75,12 +83,33 @@ export function StudioLyricShareDialog({
   const rules = useStudioShareRules(target);
   const content = studioShareContent(target, title);
   const shareToChat = useShareToChat();
+  // The same cached read the lyric card uses, so nothing loads twice. Until
+  // it arrives (or when the link holds no line) there is no story subject.
+  const { track } = useStudioTrack(target.id);
+  const { lineIndex } = target;
+  const story = useStudioStoryShare(
+    track !== null && lineIndex !== undefined
+      ? { kind: "lyric", track, lineIndex }
+      : null,
+  );
+  // Draw the image while the member reads the sheet, so the option is one
+  // tap on a phone. `prepare` is a fresh function every render; the ref
+  // keeps the effect to the moments the option appears or the line changes.
+  const prepareStoryRef = useRef(story.prepare);
+  const hasStoryOption = story.menuItem !== null;
+  useEffect(() => {
+    prepareStoryRef.current = story.prepare;
+  });
+  useEffect(() => {
+    if (hasStoryOption) prepareStoryRef.current();
+  }, [hasStoryOption, target.id, lineIndex]);
   // "Share to a community" is left out of the lyric sheet for now (accepted
   // in review, P3 fix round 1): its lazy modal lives inside ShareMenu, and a
   // lyric link posted to a community reads as its lyric card there anyway
   // once the member pastes it. Every other ShareMenu option is offered.
   const options = useShareMenuItems(content, shareToChat, {
     shouldOfferSendInMessage: rules.canSendToOthers,
+    extraItems: story.menuItem ? [story.menuItem] : [],
   });
   return (
     <>
@@ -102,6 +131,7 @@ export function StudioLyricShareDialog({
           ))}
         </ul>
       </Modal>
+      <StoryShareDialog preview={story.preview} />
       <AnimatePresence>
         {shareToChat.isOpen && (
           <ShareToChatModal

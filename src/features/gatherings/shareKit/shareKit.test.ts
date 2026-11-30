@@ -13,9 +13,13 @@ import {
   STORY_CANVAS_WIDTH,
   STORY_FALLBACK_PALETTE,
   STORY_SIDE_MARGIN,
-  STORY_TEXT,
-} from "./storyImage.data";
-import { fitLine, storyLineMaxWidth, wrapTitleLines } from "./storyTextFit";
+} from "../../../shared/storyShare/storyCanvas";
+import {
+  fitLine,
+  storyLineMaxWidth,
+  wrapTitleLines,
+} from "../../../shared/storyShare/storyTextFit";
+import { STORY_TEXT } from "./storyImage.data";
 
 /**
  * The pure helpers behind the share kit on the published screen. The

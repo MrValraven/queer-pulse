@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FiAlertTriangle } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useUpdateCommunity } from "../communities/api/useCommunityMutations";
 import type {
@@ -30,7 +30,7 @@ export function SettingsTab({
   editable: EditableCommunityFields;
   isOwner: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { demoMode } = useDemoMode();
   const { showToast } = useToast();
   const init = defaultSettings(editable);

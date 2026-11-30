@@ -6,7 +6,7 @@ import {
   SkeletonLine,
 } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import { BanRow } from "./ModToolsBanRow";
 import { CommunityRuleBanEditor } from "./CommunityRuleBanEditor";
@@ -42,7 +42,7 @@ export function ModToolsBans({
    *  row to the proposal itself. */
   onOpenRatifications: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
   const { bans, rules, isLoading, isError, refetch } = useCommunityBans(slug);

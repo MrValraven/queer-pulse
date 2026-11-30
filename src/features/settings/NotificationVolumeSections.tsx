@@ -1,6 +1,11 @@
 import { Toggle } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useMyCommunities } from "../communities/api/useMyCommunities";
+import type { CommunityKind } from "../communities/api/communities.api";
+import { communityOptionLabel } from "../communities/communityKind";
+import { withKindCopy } from "../communities/communityKindCopy";
+import { membershipKind } from "../communities/membershipKind";
 import {
   useCommunityPreferences,
   useSetCommunityNotificationLevel,
@@ -227,14 +232,27 @@ const SETTINGS_LEVELS: CommunityNotificationLevel[] = [
  * community's preferences, which is also what the control on the community page
  * itself does, so the two surfaces share a cache key and stay in step.
  */
-function CommunityLevelRow({ slug, name }: { slug: string; name: string }) {
+function CommunityLevelRow({
+  slug,
+  name,
+  kind,
+}: {
+  slug: string;
+  name: string;
+  kind: CommunityKind;
+}) {
   const { t } = useTranslation();
   const preferences = useCommunityPreferences(slug);
   const setLevel = useSetCommunityNotificationLevel(slug);
   return (
     <SelectRow
-      title={name}
-      description={t("settings:notifications.perCommunity.rowDesc")}
+      // The row title is plain text, so a book club carries its kind as the
+      // "{name} · Book club" label that every plain-text picker uses.
+      title={communityOptionLabel(name, kind, t)}
+      description={withKindCopy(
+        t,
+        kind,
+      )("settings:notifications.perCommunity.rowDesc")}
       value={preferences.notificationLevel}
       options={SETTINGS_LEVELS.map((level) => ({
         value: level,
@@ -254,6 +272,7 @@ function CommunityLevelRow({ slug, name }: { slug: string; name: string }) {
  */
 export function CommunityVolumeSection() {
   const { t } = useTranslation();
+  const { demoMode } = useDemoMode();
   const memberships = useMyCommunities();
   const entries = Object.entries(memberships);
   if (entries.length === 0) return null;
@@ -267,6 +286,7 @@ export function CommunityVolumeSection() {
           key={slug}
           slug={slug}
           name={membership.name ?? slug}
+          kind={membershipKind(slug, membership, demoMode)}
         />
       ))}
     </Section>

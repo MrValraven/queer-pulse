@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { communityPath } from "../../app/routeMap";
+import { bookClubPath } from "../../app/routeMap";
 import { ReadingGroupJoinButton } from "./ReadingGroupJoinButton";
 import {
   GENRE_BG,
@@ -53,7 +53,7 @@ export function ReadingGroupCard({
           count: group.spots ?? 0,
         });
   const detailPath = group.communitySlug
-    ? communityPath(group.communitySlug)
+    ? bookClubPath(group.communitySlug)
     : null;
   // The link carries the club name when there is one, so a screen reader hears
   // the name of the page it lands on. An unnamed group links its book instead.
@@ -140,26 +140,51 @@ export function ReadingGroupCard({
           />
         ) : group.spots === 0 ? (
           waitlistPosition ? (
-            <Button variant="ghost" size="sm" disabled>
+            <Button
+              variant="ghost"
+              size="sm"
+              className={styles.cardAction}
+              disabled
+            >
               {t("community:readingGroups.card.onWaitlist", {
                 position: waitlistPosition,
               })}
             </Button>
           ) : isWaitlistEnabled ? (
-            <Button variant="ghost" size="sm" onClick={onWaitlist}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className={styles.cardAction}
+              onClick={onWaitlist}
+            >
               {t("community:readingGroups.card.joinWaitlistCta")}
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" disabled>
+            <Button
+              variant="ghost"
+              size="sm"
+              className={styles.cardAction}
+              disabled
+            >
               {t("community:readingGroups.card.waitlistUnavailable")}
             </Button>
           )
         ) : messagesPath ? (
-          <Button variant="ghost" size="sm" to={messagesPath}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.cardAction}
+            to={messagesPath}
+          >
             {t("community:readingGroups.card.requestToJoinCta")}
           </Button>
         ) : (
-          <Button variant="ghost" size="sm" disabled>
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.cardAction}
+            disabled
+          >
             {t("community:readingGroups.card.joinUnavailable")}
           </Button>
         )}

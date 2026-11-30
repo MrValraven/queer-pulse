@@ -3,7 +3,7 @@ import type { IconType } from "react-icons";
 import { FiAlertCircle, FiClock, FiFlag, FiHelpCircle } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import type { CommunityBanEvasionEscalationDTO } from "./api/communityBanEvasion.api";
 import type {
   CommunityBanEvasionFlagState,
@@ -50,7 +50,7 @@ export function CommunityBanEvasionFlag({
   onRetry: () => void;
   onEscalate: (note?: string) => Promise<CommunityBanEvasionEscalationDTO>;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const [isComposing, setIsComposing] = useState(false);
   // The escalation this moderator just raised. Held locally because the list
   // refetch lands a beat later, and for that beat the button would otherwise
@@ -197,7 +197,7 @@ function EscalationStatus({
 }: {
   escalation: CommunityBanEvasionEscalationDTO;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const format = useFormat();
   const raisedOn = format.date(new Date(escalation.createdAt), {
     day: "numeric",
@@ -248,7 +248,7 @@ function EscalateAction({
   sendFailure: string | null;
   onOpen: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
 
   return (
     <div className={styles.actionArea}>

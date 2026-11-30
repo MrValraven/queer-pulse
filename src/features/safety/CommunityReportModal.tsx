@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../../shared/components/ui";
 import { ModalSheet } from "../../shared/components/ui/Modal";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { logError } from "../../shared/observability/logger";
 import { useCreateReport } from "./api/useCreateReport";
 import { useReportSubmissionError } from "./api/reportSubmissionError";
@@ -40,7 +40,7 @@ export function CommunityReportModal({
   communityName: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const createReport = useCreateReport();
   const describeReportError = useReportSubmissionError();

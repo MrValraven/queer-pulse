@@ -87,6 +87,14 @@ export const COMMUNITY_CODE_OVERRIDES: CauseErrorOverrides = {
   // A permanent bar platform staff placed is the owner level's to lift too.
   STAFF_PLACED_BAN_NEEDS_OWNER_LEVEL:
     "communities:error.staffPlacedBanNeedsOwnerLevel",
+  // Book clubs: a club names the book it is reading, holds no spaces, and
+  // stays off the featured slot; a create or update with an unknown kind is
+  // refused by name too.
+  book_club_now_reading_required:
+    "communities:error.bookClubNowReadingRequired",
+  book_club_no_spaces: "communities:error.bookClubNoSpaces",
+  community_kind_invalid: "communities:error.communityKindInvalid",
+  book_club_cannot_be_featured: "communities:error.bookClubCannotBeFeatured",
   // PRD-514. Every refusal on the ownership offer routes has its own line.
   ...OWNERSHIP_OFFER_ERROR_KEYS,
 };

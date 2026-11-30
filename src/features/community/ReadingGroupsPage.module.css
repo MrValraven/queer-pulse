@@ -180,6 +180,20 @@
   gap: 16px;
   align-items: flex-start;
 }
+/* The skeleton's cover and tag chip. Two classes, so the radius beats the
+   shared shimmer line's own radius whatever order the sheets load in. */
+.gcBook .gcSkeletonCover {
+  width: 48px;
+  height: 68px;
+  flex: none;
+  border-radius: var(--radius-6);
+}
+.gcBook .gcSkeletonChip {
+  width: 90px;
+  height: 20px;
+  margin-top: 10px;
+  border-radius: var(--radius-6);
+}
 .gcSpine {
   /* em against the spine letter's own font-size (--text-22): 48 / 22 and
      68 / 22, so the spine keeps its proportions as type scales. */
@@ -301,21 +315,27 @@
   color: var(--accent-ink);
 }
 /* The join / waitlist affordance is the shared <Button variant="ghost"
-   size="sm">; the old hand-rolled .gcJoin / .gcJoinDisabled pills are gone. */
+   size="sm">; the old hand-rolled .gcJoin / .gcJoinDisabled pills are gone.
+   The small button is 40px, so the card lifts it to the 44px thumb target. */
+.cardAction {
+  min-height: var(--tap-min);
+}
 
+/* "Start a book club": a plum card whose one action opens the start form. */
 .startStrip {
   background: var(--plum);
   border-radius: var(--radius-card);
   padding: 40px 44px;
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: 1fr auto;
   gap: 36px;
   margin-top: 64px;
-  align-items: start;
+  align-items: center;
 }
 @media (max-width: 820px) {
   .startStrip {
     grid-template-columns: 1fr;
+    gap: 20px;
     padding: var(--card-pad-lg) var(--card-pad);
   }
 }
@@ -327,116 +347,91 @@
   letter-spacing: -0.02em;
   margin-bottom: 9px;
 }
-.ssText h3 em {
-  font-style: italic;
-  color: var(--accent);
-}
 .ssText p {
   font-size: var(--text-14-5);
   color: rgba(var(--cream-rgb), 0.52);
   max-width: 44ch;
   line-height: 1.65;
 }
-.ssForm {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
+/* The shared <Button>; on a phone it starts at the card's left edge. */
+.ssCta {
+  justify-self: end;
 }
-.ssRow {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+@media (max-width: 820px) {
+  .ssCta {
+    justify-self: start;
+  }
 }
-.ssLabel {
+
+/* "Your book clubs": the viewer's own clubs, above the filter bar. */
+.yourBand {
+  background: var(--cream);
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.09);
+}
+.ybInner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 16px 28px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+@media (max-width: 540px) {
+  .ybInner {
+    padding: 14px 16px;
+  }
+}
+.ybTitle {
   font-size: var(--text-10-5);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(var(--cream-rgb), 0.62);
+  color: var(--ink-40);
 }
-/* The "optional" marker reads as a quiet aside to the uppercase label. */
-.ssOptional {
-  text-transform: none;
-  letter-spacing: normal;
-  font-weight: 500;
-}
-.ssInput {
-  font-family: var(--sans);
-  font-size: var(--text-16);
-  color: rgba(var(--cream-rgb), 1);
-  background: rgba(var(--cream-rgb), 0.08);
-  border: 1px solid rgba(var(--cream-rgb), 0.14);
-  border-radius: var(--radius-9);
-  min-height: 48px;
-  padding: 9px 13px;
-  outline: none;
-  transition: border-color 0.2s var(--ease);
-  width: 100%;
-  box-sizing: border-box;
-}
-.ssInput:focus {
-  border-color: rgba(var(--accent-rgb), 0.6);
-}
-.ssInput::placeholder {
-  color: rgba(var(--cream-rgb), 0.55);
-}
-.ssRow2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-/* The submit control is the shared <Button>; only the spacing is local. */
-.ssSubmit {
-  margin-top: 4px;
-}
-
-.ssSuccess {
+.ybList {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  animation: ssRise 0.32s var(--ease);
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
 }
-@keyframes ssRise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-.ssSuccessIcon {
+.ybLink {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  /* 46 / 22, in em so the disc scales with its glyph. */
-  width: 2.091em;
-  height: 2.091em;
-  border-radius: 50%;
-  background: rgba(var(--jade-rgb), 0.2);
+  gap: 8px;
+  min-height: var(--tap-min);
+  max-width: 100%;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  color: var(--text-strong);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease);
+}
+.ybLink span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ybLink svg {
+  flex: none;
   color: var(--jade);
-  font-size: var(--text-22);
 }
-.ssSuccessTitle {
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: var(--text-26);
-  color: rgba(var(--cream-rgb), 1);
-  letter-spacing: -0.02em;
-}
-.ssSuccessTitle em {
-  font-style: italic;
-  color: var(--accent);
-}
-.ssSuccessBody {
-  font-size: var(--text-14-5);
-  color: rgba(var(--cream-rgb), 0.6);
-  line-height: 1.6;
-  max-width: 40ch;
+@media (hover: hover) {
+  .ybLink:hover {
+    border-color: rgba(var(--line-rgb), 0.24);
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ssSuccess {
-    animation: none;
-  }
+/* The paged footer sits a step below the last row of cards. */
+.loadMore {
+  margin-top: 28px;
 }
 
 .empty {

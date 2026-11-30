@@ -32,7 +32,7 @@ export const system: Catalog = {
   "notFound.links.magazine.sub": "Essays, interviews and reviews",
   "notFound.links.gatherings.label": "Events",
   "notFound.links.gatherings.sub": "What's on this month",
-  "notFound.links.readingGroups.label": "Reading groups",
+  "notFound.links.readingGroups.label": "Book clubs",
   "notFound.links.readingGroups.sub": "Read along with others",
   "notFound.links.forum.label": "Forum",
   "notFound.links.forum.sub": "Community discussion",
@@ -500,6 +500,9 @@ export const system: Catalog = {
   "status.outro.line2": "<em>Rooted in Lisbon.</em>",
   "status.outro.sub": "Vouched for. Community-owned. Built to last.",
   "status.outro.cta": "Request an invite",
+  "status.outro.memberSub":
+    "Thanks for being part of it. The changelog shows what we have fixed and shipped lately.",
+  "status.outro.memberCta": "Read the changelog",
 
   // ── VerificationNeededPage.tsx / VerificationNeededSections.tsx ──────────
   "verificationNeeded.heading": "Quick check · <em>is this still you?</em>",

@@ -143,6 +143,7 @@ function memberCardFrom(
     statusTone: memberDto.verified ? "jade" : "coral",
     newThisWeek:
       Date.now() - Date.parse(memberDto.joinedAt) < MILLISECONDS_PER_WEEK,
+    joinedAt: memberDto.joinedAt,
     meta,
     vouchCount: memberDto.vouchCount,
     staffRoles: memberDto.staffRoles.filter(isStaffRoleId),

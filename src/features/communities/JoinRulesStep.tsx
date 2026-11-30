@@ -1,7 +1,7 @@
 import { useRef, useState, type RefObject } from "react";
 import { FiAlertCircle } from "react-icons/fi";
 import { Button, CheckLine } from "../../shared/components/ui";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunityCopy } from "./useCommunityCopy";
 import { CommunityRulesList } from "./CommunityRulesList";
 import styles from "./JoinModal.module.css";
 
@@ -43,7 +43,7 @@ export function JoinRulesStep({
    *  agreed to when they joined the parent. */
   parentName?: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useCommunityCopy();
   // Shown only after a continue attempt with the box unticked. The button
   // stays enabled so a keyboard or screen-reader user can discover the
   // requirement by pressing it.
