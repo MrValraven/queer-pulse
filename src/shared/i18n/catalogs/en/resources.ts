@@ -623,7 +623,7 @@ export const resources: Catalog = {
 
   "wellbeing.outro.title": "You belong <em>here.</em>",
   "wellbeing.outro.sub":
-    "If you're not yet a member, ask to join. If you are, everything above is in the member area, with no separate login needed.",
+    "If you're not yet a member, join QueerPulse. If you are, everything above is in the member area, with no separate login needed.",
   "wellbeing.outro.memberSub":
     "Some practitioners here offer sliding-scale fees. Find one that fits your budget.",
   "wellbeing.outro.memberCta": "Find sliding-scale care",

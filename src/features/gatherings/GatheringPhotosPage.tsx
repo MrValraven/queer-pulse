@@ -36,6 +36,7 @@ import {
 } from "./data";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useEvent } from "./api/useEvent";
+import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import { GatheringPhotosLive } from "./GatheringPhotosLive";
 import styles from "./GatheringPhotosPage.module.css";
 
@@ -242,6 +243,8 @@ export function GatheringPhotosPage() {
   const { slug: routeParam } = useParams();
   const { demoMode } = useDemoMode();
   const { data: eventData } = useEvent(routeParam);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(eventData?.gathering.slug);
   const [chip, setChip] = useState(0);
   const [viewer, setViewer] = useState<{
     index: number;
@@ -261,7 +264,8 @@ export function GatheringPhotosPage() {
   // taking the whole gathering down over it. The demo branch below keeps its
   // prototype tiles, which have no ids to report.
   if (!demoMode) {
-    const gathering = eventData?.gathering;
+    // Held back while an old link moves, so the album never reads the old slug.
+    const gathering = isRedirecting ? undefined : eventData?.gathering;
     // Organizer = host or cohost, decided server-side (`EventDetail.isOrganizer`).
     const isOrganizer = Boolean(gathering?.viewerIsOrganizer);
     return (

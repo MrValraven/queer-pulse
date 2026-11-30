@@ -64,6 +64,7 @@ export const CINEMA_ERROR_MESSAGE_KEY: Record<CinemaErrorCode, string> = {
   cinema_terms_version_outdated: "cinema:errors.termsVersionOutdated",
   cinema_rights_not_confirmed: "cinema:errors.rightsNotConfirmed",
   cinema_not_persona_owner: "cinema:errors.notPersonaOwner",
+  cinema_submission_persona_kind: "cinema:errors.submissionPersonaKind",
   cinema_submission_not_open: "cinema:errors.submissionNotOpen",
   cinema_submission_not_withdrawable: "cinema:errors.submissionNotWithdrawable",
   cinema_takedown_report_mismatch: "cinema:errors.takedownReportMismatch",

@@ -1,4 +1,7 @@
 .manifesto {
+  /* Clears the fixed nav when the hero's link or a `#about` anchor scrolls
+     here. */
+  scroll-margin-top: var(--sticky-top);
   position: relative;
   overflow: hidden;
   background: var(--plum);

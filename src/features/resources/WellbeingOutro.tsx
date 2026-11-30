@@ -36,7 +36,7 @@ export function WellbeingOutro() {
           {t("resources:wellbeing.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="wellbeing" size="lg" hasNextStepLine />
+        <JoinCta source="wellbeing" size="lg" />
       )}
     </Outro>
   );

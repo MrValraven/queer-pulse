@@ -32,7 +32,7 @@ export function Queer101Outro() {
           : t("resources:queer101.outro.sub")
       }
     >
-      {!loggedIn && <JoinCta source="queer_101" size="lg" hasNextStepLine />}
+      {!loggedIn && <JoinCta source="queer_101" size="lg" />}
       <Button
         to={routes.communities}
         className={styles.explore}

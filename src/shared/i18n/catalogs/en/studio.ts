@@ -462,10 +462,10 @@ export const studio: Catalog = {
     "Music, DJ mixes, podcasts, spoken word and recorded performance, as MP3, M4A, WAV or AIFF files.",
   "landing.faq.getIn.question": "How do I get in?",
   "landing.faq.getIn.answer":
-    "Ask to join QueerPulse. Once you're a member, our team opens Studio in waves, artists first, and you get a notification when it opens for you.",
+    "Join QueerPulse. Once you're a member, our team opens Studio in waves, artists first, and you get a notification when it opens for you.",
   "landing.next.eyebrow": "What happens next",
   "landing.next.title": "Three steps <em>to Studio</em>",
-  "landing.next.invite.title": "Ask to join",
+  "landing.next.invite.title": "Join QueerPulse",
   "landing.next.invite.body":
     "Tell us a little about yourself. It takes a few minutes.",
   "landing.next.review.title": "Our team reads it",

@@ -7,6 +7,7 @@ import { useFormat } from "../../shared/i18n/format";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { useEvent } from "./api/useEvent";
+import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import type { GatheringDetail } from "./data";
 import {
   CANCELLATION_REASON,
@@ -39,9 +40,12 @@ export function GatheringCancelledPage() {
   const { slug: param } = useParams();
   const { demoMode } = useDemoMode();
   const { data, isLoading } = useEvent(param);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
 
   if (demoMode) return <DemoGatheringCancelled />;
 
+  if (isRedirecting) return <CancelledUnavailable loading />;
   const gathering = data?.gathering ?? null;
   if (!gathering) return <CancelledUnavailable loading={isLoading} />;
   return <LiveGatheringCancelled gathering={gathering} />;

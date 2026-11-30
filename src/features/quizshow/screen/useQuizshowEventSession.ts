@@ -4,6 +4,7 @@ import {
   gatheringPath,
   gatheringSlugFromParam,
 } from "../../gatherings/gatheringPaths";
+import { useEventSlugRedirect } from "../../gatherings/useEventSlugRedirect";
 import {
   isQuizshowEventMissing,
   quizshowErrorCodeOf,
@@ -27,6 +28,8 @@ export function useQuizshowEventSession(
   const { demoMode } = useDemoMode();
   const eventQuery = useEvent(routeParam);
   const gathering = eventQuery.data?.gathering;
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(gathering?.slug);
   const slug = gathering?.slug ?? gatheringSlugFromParam(routeParam ?? "");
   const isOrganizer = demoMode || gathering?.viewerIsOrganizer === true;
   const scope = eventScope(slug);
@@ -49,7 +52,9 @@ export function useQuizshowEventSession(
         ? "quizshow_event_not_found"
         : null));
   const isLoading =
-    eventQuery.isLoading || (isOrganizer && quizQuery.isLoading);
+    isRedirecting ||
+    eventQuery.isLoading ||
+    (isOrganizer && quizQuery.isLoading);
 
   let sessionId: string | null = null;
   if (demoMode) sessionId = QUIZSHOW_DEMO_SESSION_ID;

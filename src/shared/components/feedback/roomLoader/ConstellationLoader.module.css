@@ -15,11 +15,8 @@
  *   600ms   your heartbeat starts: a quick swell that settles, once a second
  *   750ms   generation 2 grows the same way, kid by kid
  *   1300ms  generation 3, grandkid by grandkid; the last one lands near 2130ms
- *   done    every step finished: one friend's branch lights up in coral and
- *           lifts, and everyone else dims
- *   exit    the lines retract into their parents and the unlit people shrink
- *           away; you and the lit branch hold until the ground fades onto the
- *           feed (700ms in all)
+ *   exit    the lines retract into their parents and the people shrink away;
+ *           you hold until the ground fades onto the feed (700ms in all)
  * The step label, progress bars and caption follow the shell's own steps. */
 
 .stage {
@@ -133,7 +130,7 @@
 .toneRose {
   --tone: var(--rose);
 }
-/* On the dark ground jade and rose lift to their lighter inks. */
+/* On the dark ground jade and rose switch to their lighter inks. */
 :global([data-theme="dark"]) .toneJade {
   --tone: var(--jade-ink);
 }
@@ -154,8 +151,7 @@
 }
 
 /* Lines: each draws from its parent to its child (pathLength 1), starting a
-   little before the child pops in. On the highlight the lit branch turns
-   coral and thickens while the rest fade back. */
+   little before the child pops in. */
 .line {
   fill: none;
   stroke: rgba(var(--line-rgb), 0.18);
@@ -166,20 +162,11 @@
   opacity: 0;
   transition:
     stroke-dashoffset var(--tree-draw-ms) var(--ease-in-out) var(--draw-delay),
-    opacity 0s linear var(--draw-delay),
-    stroke var(--tree-highlight-ms) var(--ease-in-out),
-    stroke-width var(--tree-highlight-ms) var(--ease-in-out);
+    opacity 0s linear var(--draw-delay);
 }
 .isGrowing .line {
   stroke-dashoffset: 0;
   opacity: 1;
-}
-.isLit .line {
-  stroke: rgba(var(--line-rgb), 0.09);
-}
-.isLit .lineHighlight {
-  stroke: rgba(var(--accent-rgb), 0.9);
-  stroke-width: 3.5;
 }
 .isLeaving .line {
   stroke-dashoffset: 1;
@@ -199,8 +186,8 @@
   animation: treeSpark var(--tree-draw-ms) var(--ease-in-out) var(--draw-delay);
 }
 
-/* People pop in with a back overshoot. On exit everyone off the lit branch
-   shrinks and fades; you and the lit branch stay for the ground fade. */
+/* People pop in with a back overshoot. On exit everyone else shrinks and
+   fades; you stay for the ground fade. */
 .node {
   transform-box: fill-box;
   transform-origin: center;
@@ -215,36 +202,20 @@
   transform: scale(1);
   opacity: 1;
 }
-.isLeaving .node:not(.nodeHighlight):not(.root) {
+.isLeaving .node:not(.root) {
   transform: scale(0.7);
   opacity: 0;
   transition:
     transform var(--tree-exit-ms) var(--ease-in),
     opacity var(--tree-exit-ms) var(--ease-in);
 }
-/* You and the lit branch hold a beat longer, then fade too, so nothing is
-   left over the feed while the ground fades. */
-.isLeaving .nodeHighlight,
+/* You hold a beat longer, then fade too, so nothing is left over the feed
+   while the ground fades. */
 .isLeaving .root {
   opacity: 0;
   transition: opacity var(--tree-exit-ms) var(--ease-in) 0.2s;
 }
 
-/* The highlight: the lit branch lifts, everyone else dims. */
-.lift {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    transform var(--tree-highlight-ms) var(--ease-in-out),
-    opacity var(--tree-highlight-ms) var(--ease-in-out);
-}
-.isLit .lift {
-  opacity: 0.3;
-}
-.isLit .nodeHighlight .lift {
-  opacity: 1;
-  transform: scale(1.1);
-}
 .nodeRing {
   fill: var(--cream);
 }
@@ -490,7 +461,7 @@
 /* Reduced motion, from the system setting or the in-app toggle (both blocks
    carry the same rules): nothing travels. No camera move, no spark, no
    heartbeat and no overshoot; people and lines fade in generation by
-   generation, the highlight crossfades, and the exit is a plain fade. The
+   generation, and the exit is a plain fade. The
    global reduced-motion rule flattens every transition, so these fades
    restate their own duration. */
 @media (prefers-reduced-motion: reduce) {
@@ -505,8 +476,7 @@
   .isGrowing .camera,
   .node,
   .isGrowing .node,
-  .isLeaving .node:not(.nodeHighlight):not(.root),
-  .isLit .nodeHighlight .lift,
+  .isLeaving .node:not(.root),
   .copy,
   .label,
   .caption,
@@ -522,13 +492,7 @@
     stroke-dashoffset: 0;
   }
   .line {
-    transition:
-      opacity 0.4s var(--ease) var(--draw-delay),
-      stroke var(--tree-highlight-ms) var(--ease-in-out),
-      stroke-width var(--tree-highlight-ms) var(--ease-in-out) !important;
-  }
-  .lift {
-    transition: opacity var(--tree-highlight-ms) var(--ease-in-out) !important;
+    transition: opacity 0.4s var(--ease) var(--draw-delay) !important;
   }
   .isLeaving .node,
   .isLeaving .line {
@@ -568,10 +532,7 @@
 :global(html[data-reduce-motion="true"]) .isGrowing .camera,
 :global(html[data-reduce-motion="true"]) .node,
 :global(html[data-reduce-motion="true"]) .isGrowing .node,
-:global(html[data-reduce-motion="true"])
-  .isLeaving
-  .node:not(.nodeHighlight):not(.root),
-:global(html[data-reduce-motion="true"]) .isLit .nodeHighlight .lift,
+:global(html[data-reduce-motion="true"]) .isLeaving .node:not(.root),
 :global(html[data-reduce-motion="true"]) .copy,
 :global(html[data-reduce-motion="true"]) .label,
 :global(html[data-reduce-motion="true"]) .caption,
@@ -587,13 +548,7 @@
   stroke-dashoffset: 0;
 }
 :global(html[data-reduce-motion="true"]) .line {
-  transition:
-    opacity 0.4s var(--ease) var(--draw-delay),
-    stroke var(--tree-highlight-ms) var(--ease-in-out),
-    stroke-width var(--tree-highlight-ms) var(--ease-in-out) !important;
-}
-:global(html[data-reduce-motion="true"]) .lift {
-  transition: opacity var(--tree-highlight-ms) var(--ease-in-out) !important;
+  transition: opacity 0.4s var(--ease) var(--draw-delay) !important;
 }
 :global(html[data-reduce-motion="true"]) .isLeaving .node,
 :global(html[data-reduce-motion="true"]) .isLeaving .line {

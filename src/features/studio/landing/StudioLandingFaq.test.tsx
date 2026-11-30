@@ -149,7 +149,7 @@ describe("StudioLandingNextSteps", () => {
     expect(steps).toHaveLength(3);
     expect(steps[0]!.closest("ol")).not.toBeNull();
     expect(
-      screen.getByRole("heading", { level: 3, name: "Ask to join" }),
+      screen.getByRole("heading", { level: 3, name: "Join QueerPulse" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 3, name: "Our team reads it" }),

@@ -110,7 +110,7 @@ describe("StudioLandingCta signed out", () => {
       <StudioLandingCta placement="hero" audience="listener" />,
     );
     expect(
-      await screen.findByRole("link", { name: "Ask to join" }),
+      await screen.findByRole("link", { name: "Join QueerPulse" }),
     ).toHaveAttribute("href", "/auth/request-invite?from=studio_landing");
     rerenderWith(<StudioLandingCta placement="hero" audience="artist" />);
     expect(
@@ -128,7 +128,7 @@ describe("StudioLandingCta signed out", () => {
     ).toHaveAttribute("href", "/auth/request-invite?from=studio_artist");
     rerenderWith(<StudioLandingCta placement="closing" audience="listener" />);
     expect(
-      await screen.findByRole("link", { name: "Ask to join" }),
+      await screen.findByRole("link", { name: "Join QueerPulse" }),
     ).toHaveAttribute("href", "/auth/request-invite?from=studio_landing");
   });
 });
@@ -159,7 +159,7 @@ describe("StudioLandingCta for a member without Studio access", () => {
     expect(
       await screen.findByText("Request sent. You're on the list"),
     ).toHaveAttribute("role", "status");
-    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join QueerPulse" })).toBeNull();
   });
 
   it("leaves I make music unticked for the listener audience", async () => {
@@ -277,7 +277,7 @@ describe("StudioLandingCta for a member without Studio access", () => {
     expect(
       await screen.findByText("Checking your Studio access"),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join QueerPulse" })).toBeNull();
     expect(screen.queryByRole("button", { name: REQUEST_BUTTON })).toBeNull();
   });
 

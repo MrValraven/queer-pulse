@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useParams } from "react-router-dom";
+import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { PageMeta } from "../../../shared/seo/PageMeta";
 import { useEvent } from "../../gatherings/api/useEvent";
@@ -7,6 +8,7 @@ import {
   gatheringSlugFromParam,
   manageGatheringPath,
 } from "../../gatherings/gatheringPaths";
+import { useEventSlugRedirect } from "../../gatherings/useEventSlugRedirect";
 import { QUIZSHOW_MANAGE_TAB } from "../quizshowPaths";
 import { eventScope } from "../quizshowScope";
 import { QuizshowStudio } from "../studio/QuizshowStudio";
@@ -26,6 +28,9 @@ export function QuizshowEventStudioPage() {
   const scope = useMemo(() => eventScope(slug), [slug]);
   // The Manage page's own cache entry, so arriving from it reads no second time.
   const eventQuery = useEvent(routeParam);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(eventQuery.data?.gathering.slug);
+  const { demoMode } = useDemoMode();
   const eventStartAt = eventQuery.data?.gathering.date.toISOString() ?? null;
   const backLink = useMemo(
     () => ({
@@ -34,6 +39,12 @@ export function QuizshowEventStudioPage() {
     }),
     [slug],
   );
+  // The scope comes from the address, so live waits for the event before the
+  // studio reads its quiz: under an old slug it would read nothing.
+  const isWaitingForEvent = !demoMode && eventQuery.isLoading;
+  if (isRedirecting || isWaitingForEvent) {
+    return <PageMeta title={t("quizshow:studio.heading")} noIndex />;
+  }
   return (
     <>
       <PageMeta title={t("quizshow:studio.heading")} noIndex />

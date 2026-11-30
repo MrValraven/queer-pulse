@@ -36,7 +36,7 @@ export function BarterOutro() {
           {t("economy:barter.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="barter" size="lg" hasNextStepLine />
+        <JoinCta source="barter" size="lg" />
       )}
     </Outro>
   );

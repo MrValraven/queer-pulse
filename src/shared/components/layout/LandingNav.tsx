@@ -140,7 +140,12 @@ export function LandingNav() {
         <Link to={routes.signIn} className={navStyles.signIn}>
           {t("nav:signIn")}
         </Link>
-        {!isNarrowPhone && <JoinCta size={isMobile ? "sm" : "md"} />}
+        {!isNarrowPhone && (
+          <JoinCta
+            size={isMobile ? "sm" : "md"}
+            labelKey="common:joinCta.label.navbar"
+          />
+        )}
       </div>
     </nav>
   );

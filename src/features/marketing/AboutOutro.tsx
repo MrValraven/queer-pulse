@@ -40,7 +40,7 @@ export function AboutOutro() {
           {t("marketing:about.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="about" size="lg" hasNextStepLine />
+        <JoinCta source="about" size="lg" />
       )}
     </Outro>
   );

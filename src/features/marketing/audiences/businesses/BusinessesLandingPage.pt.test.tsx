@@ -18,8 +18,8 @@ describe("BusinessesLandingPage in pt", () => {
       </TestProviders>,
     );
     expect(
-      (await screen.findAllByText("Pedir para entrar")).length,
+      (await screen.findAllByText("Junta-te à QueerPulse")).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByText("Ask to join")).toBeNull();
+    expect(screen.queryByText("Join QueerPulse")).toBeNull();
   });
 });

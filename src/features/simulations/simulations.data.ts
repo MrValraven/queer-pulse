@@ -36,7 +36,7 @@ export const SIM_GROUPS: { label: string; flows: SimFlow[] }[] = [
         id: "request-an-invite",
         title: "Request an invite",
         description:
-          "Walk through asking to join: the form a prospective member fills in when they don’t yet have an invitation.",
+          "Walk through joining QueerPulse: the form a prospective member fills in when they don’t yet have an invitation.",
         to: routes.requestInvite,
       },
       {

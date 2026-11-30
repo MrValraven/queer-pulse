@@ -20,8 +20,6 @@ export interface JoinCtaProps {
   labelKey?: JoinCtaLabelKey;
   /** Interpolation values for the label, e.g. `{ name }`. */
   labelValues?: Record<string, string>;
-  /** Shows the one-line "what happens next" under the button. */
-  hasNextStepLine?: boolean;
   /** Adds a trailing arrow icon. */
   hasArrow?: boolean;
   size?: ButtonSize;
@@ -29,12 +27,10 @@ export interface JoinCtaProps {
   className?: string;
   replace?: boolean;
   onClick?: () => void;
-  /** Class for the wrapper div; only rendered with `hasNextStepLine`. */
-  wrapperClassName?: string;
 }
 
 /**
- * The guest "Ask to join" button. Callers keep their own member branching; this
+ * The guest "Join QueerPulse" button. Callers keep their own member branching; this
  * renders the guest action only, with a label that names what the visitor
  * unlocks.
  */
@@ -42,20 +38,18 @@ export function JoinCta({
   source,
   labelKey,
   labelValues,
-  hasNextStepLine = false,
   hasArrow = false,
   size,
   variant,
   className,
   replace,
   onClick,
-  wrapperClassName,
 }: JoinCtaProps) {
   const { t } = useTranslation();
   const resolvedLabelKey = labelKey ?? joinCtaLabelKey(source);
   const target =
     source === undefined ? routes.requestInvite : requestInvitePath(source);
-  const button = (
+  return (
     <Button
       to={target}
       size={size}
@@ -69,18 +63,5 @@ export function JoinCta({
       {t(resolvedLabelKey, labelValues)}
       {hasArrow ? <FiArrowRight aria-hidden /> : null}
     </Button>
-  );
-  if (!hasNextStepLine) return button;
-  return (
-    <div
-      className={
-        wrapperClassName === undefined
-          ? styles.wrapper
-          : `${styles.wrapper} ${wrapperClassName}`
-      }
-    >
-      {button}
-      <p className={styles.nextStep}>{t("common:joinCta.nextStep")}</p>
-    </div>
   );
 }

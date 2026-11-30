@@ -1,7 +1,7 @@
 import type { Catalog } from "../../types";
 
 /**
- * QueerPulse marketing homepage. Platform-authored chrome throughout — every
+ * QueerPulse marketing homepage. Platform-authored chrome throughout: every
  * section here ships identically in demo and live mode. Mock member/community
  * content (names, bios, quotes, board-post titles, gathering titles) is
  * deliberately left untranslated in the data files per the i18n scope rule;
@@ -20,6 +20,7 @@ export const homepage: Catalog = {
     "A place to discover what's happening across Lisbon's queer community and find the people, communities, events, and opportunities shaping queer life in the city.",
   "hero.memberFeedCta": "Go to your feed",
   "hero.exploreMembersCta": "Explore members",
+  "hero.readAboutCta": "Read about QueerPulse",
   "hero.note": "New members join every week, always vouched in.",
   "hero.noteWithCount":
     "{count} people joined this month, each one vouched in.",
@@ -445,7 +446,7 @@ export const homepage: Catalog = {
   "discovery.featuredMembersAria": "Featured members",
   "discovery.featureMemberAria": "Show {name}",
 
-  // ── Live sections (admin-curated, real data — see Live* section components) ─
+  // ── Live sections (admin-curated, real data; see Live* section components) ─
   "liveDiscovery.eyebrow": "Chosen by our team",
   "liveCommunities.sub":
     "QueerPulse brings together the communities shaping Lisbon's LGBTQ+ ecosystem, making it easier to discover, connect, and collaborate.",
@@ -466,7 +467,7 @@ export const homepage: Catalog = {
   "stories.subtitle":
     "Essays, profiles, and reporting from inside the community: no outside gaze, no explaining ourselves.",
   "stories.imagePlaceholder": "story image",
-  // LiveStories.tsx — the same section sourced from published magazine pieces.
+  // LiveStories.tsx: the same section sourced from published magazine pieces.
   "liveStories.byline": "{author} · {minutes} min read",
   "liveStories.issueKicker": "Issue {number}",
   "liveStories.magazineKicker": "From the magazine",
@@ -489,7 +490,7 @@ export const homepage: Catalog = {
   "changeMakers.cta": "Meet the changemakers",
   "changeMakers.portraitPlaceholder": "portrait of {name}",
 
-  // ── Communities (design variant G — spotlight + index) ─────────────────────
+  // ── Communities (design variant G: spotlight + index) ─────────────────────
   "communities.eyebrow": "Communities · Lisboa",
   "communities.title":
     "Community is stronger <em>when communities connect.</em>",
@@ -563,7 +564,7 @@ export const homepage: Catalog = {
 
   // Signed-out explainer behind the single housing CTA (HousingExplainerModal).
   // Every row is something the section above does NOT already say, and every
-  // row is grounded in code — see the header comment in housingExplainer.data.ts
+  // row is grounded in code; see the header comment in housingExplainer.data.ts
   // for which surface backs which line.
   "housingExplainer.eyebrow": "Housing here",
   "housingExplainer.title": "A board of rooms, and <em>the rest of it.</em>",

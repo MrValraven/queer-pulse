@@ -156,10 +156,6 @@
 }
 
 @media (--xs) {
-  .primary .primaryWrapper {
-    width: 100%;
-  }
-
   .primary .action,
   .actions .action {
     width: 100%;

@@ -54,7 +54,7 @@ describe("AudienceCta", () => {
     localStorage.setItem(AUTH_STORAGE_KEY, "false");
     renderCta("hero");
     const inviteLink = await screen.findByRole("link", {
-      name: "Ask to join",
+      name: "Join QueerPulse",
     });
     expect(inviteLink).toHaveAttribute(
       "href",
@@ -73,7 +73,7 @@ describe("AudienceCta", () => {
       name: "Start a community",
     });
     expect(memberLink).toHaveAttribute("href", "/communities/start");
-    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join QueerPulse" })).toBeNull();
   });
 
   it("while the session is checking, neither shows", async () => {
@@ -82,7 +82,7 @@ describe("AudienceCta", () => {
     expect(
       await screen.findByRole("link", { name: "See how it works" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join QueerPulse" })).toBeNull();
     expect(
       screen.queryByRole("link", { name: "Start a community" }),
     ).toBeNull();

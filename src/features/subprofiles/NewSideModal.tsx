@@ -22,6 +22,7 @@ export function NewSideModal({
   initialKind = null,
   allowedKinds,
   craftStepSub,
+  onCreated,
 }: {
   onClose: () => void;
   /** Pre-select a craft (Moment 4's persona-creation deep-link, `?kind=` on
@@ -37,9 +38,13 @@ export function NewSideModal({
   /** Step 1's subtitle in place of the general one, so a caller that
    *  narrows the crafts can say why. */
   craftStepSub?: string;
+  /** Called with the new persona's id once it exists. Given, the member
+   *  stays where they are (Cinema's submit form keeps its answers);
+   *  omitted, the wizard opens the new persona's editor. */
+  onCreated?: (personaId: string) => void;
 }) {
   const { t } = useTranslation();
-  const form = useNewSideForm(initialKind, onClose, allowedKinds);
+  const form = useNewSideForm(initialKind, onClose, allowedKinds, onCreated);
 
   return (
     <Modal

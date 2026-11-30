@@ -36,7 +36,7 @@ export function EmployerReviewsOutro() {
           {t("economy:employerReviews.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="employer_reviews" size="lg" hasNextStepLine />
+        <JoinCta source="employer_reviews" size="lg" />
       )}
     </Outro>
   );

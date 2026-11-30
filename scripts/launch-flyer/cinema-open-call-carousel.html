@@ -1,0 +1,580 @@
+<!doctype html>
+<!--
+  QueerPulse Cinema open call, an Instagram feed carousel of six slides.
+
+  The open call story (cinema-story.html) expanded for the feed, built on
+  the Cinema post kit (cinema-post-kit.css and cinema-post-kit.js): cream
+  type on plum, coral for the headline's italic turn, the numerals, the
+  pulse dot and the pill.
+
+    1 cover   the eyebrow, a very large three line headline and the dek,
+              over the audience: three big rows lit from the foot up, under
+              a thin beam from a lens off the left edge. No lens shows, so
+              the cover has its own face in the grid beside the What is
+              Cinema post and the story, which both show the lens.
+    2 to 4    the three reasons. Each one is anchored by a huge coral italic
+              numeral, then the title in Fraunces, the body in the dek
+              style and a 32 px muted support line, with a different echo
+              of the picture along the foot:
+                2  the cover's audience, carried on from slide 1;
+                3  a close slice of the audience, three rows, with a floor;
+                4  the lens alone, its beam running off the right edge.
+    5 steps   the heading and the three numbered steps for sending a film,
+              set larger than the kit's list so they read on a phone, with
+              slide 4's beam crossing below them and the audience coming in
+              on the right.
+    6 close   the headline, the dek and the full width coral pill, over the
+              audience where slide 4's beam lands.
+
+  Swiping reads as one film moving: slides 1 and 2 share one picture twice
+  the canvas wide (the cover shows its left half, slide 2 its right half),
+  and slides 4, 5 and 6 share one three canvases wide (the lens, the beam,
+  then the audience, whose rows start on slide 5 so people sit across the
+  join), so the beam and the rows leave one slide's right edge and come
+  back on the next slide's left at the same height. Where two slides do
+  not share a picture (2 to 3, 3 to 4) each picture fades to plum over its
+  outer 120 px. No word sits on a beam: every beam stays below the text.
+
+  Every slide is a 1080 x 1350 canvas, Instagram's 4:5 feed post, with
+  every word and the pill inside the grid's safe area (x 80 to 1000, y 96
+  to 1254). ?slide=N picks the slide and ?lang=pt the Portuguese copy;
+  both languages share one layout.
+  `node scripts/launch-flyer/render.mjs cinema-open-call-carousel` writes
+  the PNGs and the dashboard preview into public/marketing-flyers/.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>QueerPulse Cinema open call carousel</title>
+    <link rel="stylesheet" href="cinema-post-kit.css" />
+    <style>
+      /* Every picture svg spans the canvas height, so its units are canvas
+         pixels; the wide ones are shifted left by whole canvases. */
+      .picture {
+        top: 0;
+        height: 1350px;
+      }
+      .picture--single {
+        left: 0;
+        width: 1080px;
+      }
+      .picture--double {
+        width: 2160px;
+      }
+      .picture--triple {
+        width: 3240px;
+      }
+      .picture--canvas-1 {
+        left: 0;
+      }
+      .picture--canvas-2 {
+        left: -1080px;
+      }
+      .picture--canvas-3 {
+        left: -2160px;
+      }
+
+      /* Where the next or previous slide does not carry the picture on,
+         it fades to the plum stage over its outer 120 px. The left fade
+         keeps most of its strength by 64 px, so slide 4's lens ring, which
+         starts at x 75, stays nearly whole. */
+      .picture--fade-right {
+        -webkit-mask-image: linear-gradient(
+          90deg,
+          #000 calc(100% - 120px),
+          transparent 100%
+        );
+        mask-image: linear-gradient(
+          90deg,
+          #000 calc(100% - 120px),
+          transparent 100%
+        );
+      }
+      .picture--fade-left {
+        -webkit-mask-image: linear-gradient(
+          90deg,
+          transparent 0,
+          rgba(0, 0, 0, 0.85) 64px,
+          #000 120px
+        );
+        mask-image: linear-gradient(
+          90deg,
+          transparent 0,
+          rgba(0, 0, 0, 0.85) 64px,
+          #000 120px
+        );
+      }
+      .picture--fade-both {
+        -webkit-mask-image: linear-gradient(
+          90deg,
+          transparent 0,
+          #000 120px,
+          #000 calc(100% - 120px),
+          transparent 100%
+        );
+        mask-image: linear-gradient(
+          90deg,
+          transparent 0,
+          #000 120px,
+          #000 calc(100% - 120px),
+          transparent 100%
+        );
+      }
+
+      /* The audience of slides 5 and 6 is its own picture over the lens
+         picture's beam. It lights its rows with a beam of its own, so a
+         mask fades it in just above the heads and only that light on the
+         crowd shows; above it the lens picture's beam runs on unbroken. */
+      .picture--crowd {
+        -webkit-mask-image: linear-gradient(
+          180deg,
+          transparent 0,
+          transparent 948px,
+          #000 1000px
+        );
+        mask-image: linear-gradient(
+          180deg,
+          transparent 0,
+          transparent 948px,
+          #000 1000px
+        );
+      }
+
+      /* The cover's and the close's headline, a step above the kit's large
+         size. */
+      .headline--cover {
+        font-size: 160px;
+      }
+      .headline--close {
+        font-size: 148px;
+      }
+      /* The italic "your" opens on a swash that reaches left of the column;
+         this nudge lines its ink up with the cream line above. */
+      .headline .swash-start {
+        padding-left: 10px;
+      }
+
+      /* The cover's swipe line, set at 32 px so it reads on a phone. */
+      .swipe-hint {
+        font-size: 32px;
+      }
+
+      /* The reasons: a huge coral italic numeral anchors each slide. */
+      .reason-numeral {
+        font-family: "Fraunces", serif;
+        font-style: italic;
+        font-size: 300px;
+        font-weight: 340;
+        /* A line box as tall as the font's content box keeps the measured
+           numeral inside the safe area; the negative margin then takes back
+           the empty foot of that box, so the title sits close under it. */
+        line-height: 1.24;
+        margin-bottom: -64px;
+        letter-spacing: -0.02em;
+        color: var(--coral);
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 100;
+        /* The italic leans right; a little left inset keeps its foot on
+           the text column. */
+        padding-left: 6px;
+      }
+      .reason-body {
+        max-width: 840px;
+      }
+      .reason-support {
+        font-size: 32px;
+        line-height: 1.25;
+        color: var(--cream-hint);
+      }
+
+      /* The steps slide's list, larger than the kit's so it reads on a
+         phone, with every size set here: a long title or support line wraps
+         to a second balanced line. */
+      .steps.numbered-list {
+        gap: var(--space-48);
+      }
+      .steps.numbered-list li {
+        grid-template-columns: var(--space-64) 1fr;
+        column-gap: var(--space-24);
+      }
+      .steps.numbered-list .numeral {
+        font-size: 60px;
+        line-height: 0.8;
+      }
+      .steps.numbered-list .title {
+        font-size: 44px;
+        line-height: 1.25;
+        white-space: normal;
+        text-wrap: balance;
+      }
+      .steps.numbered-list .support {
+        margin-top: var(--space-8);
+        font-size: 34px;
+        line-height: 1.25;
+        white-space: normal;
+        text-wrap: balance;
+      }
+
+      /* Slides 5 and 6 centre their text in the space above the picture:
+         the first child and the spacer both take an automatic margin, and
+         the spacer holds the picture's band at the foot. */
+      .centre-start {
+        margin-top: auto;
+      }
+      .picture-band {
+        margin-top: auto;
+      }
+      .picture-band--steps {
+        height: 300px;
+      }
+      .picture-band--close {
+        height: 270px;
+      }
+
+      /* A hyphenated word (conta-nos, retira-o) never breaks at its hyphen. */
+      .no-break {
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <!-- 1 cover -->
+      <section class="slide" data-slide="1">
+        <svg
+          class="projector picture picture--double picture--canvas-1"
+          id="cover-picture"
+          viewBox="0 0 2160 1350"
+          aria-hidden="true"
+        ></svg>
+        <div class="layout">
+          <p class="eyebrow" id="cover-eyebrow"></p>
+          <h1
+            class="headline headline--cover space-above-48"
+            id="cover-headline"
+          ></h1>
+          <p class="dek space-above-48" id="cover-dek"></p>
+        </div>
+        <p class="swipe-hint" id="cover-swipe"></p>
+      </section>
+
+      <!-- 2 to 4 the reasons -->
+      <section class="slide" data-slide="2">
+        <svg
+          class="projector picture picture--double picture--canvas-2 picture--fade-right"
+          id="reason-1-picture"
+          viewBox="0 0 2160 1350"
+          aria-hidden="true"
+        ></svg>
+        <div class="layout">
+          <p class="reason-numeral" data-safe-area>1</p>
+          <h2
+            class="headline headline--small space-above-32"
+            id="reason-1-title"
+          ></h2>
+          <p class="dek reason-body space-above-32" id="reason-1-body"></p>
+          <p class="reason-support space-above-24" id="reason-1-support"></p>
+        </div>
+      </section>
+
+      <section class="slide" data-slide="3">
+        <svg
+          class="projector picture picture--single picture--fade-both"
+          id="reason-2-picture"
+          viewBox="0 0 1080 1350"
+          aria-hidden="true"
+        ></svg>
+        <div class="layout">
+          <p class="reason-numeral" data-safe-area>2</p>
+          <h2
+            class="headline headline--small space-above-32"
+            id="reason-2-title"
+          ></h2>
+          <p class="dek reason-body space-above-32" id="reason-2-body"></p>
+          <p class="reason-support space-above-24" id="reason-2-support"></p>
+        </div>
+      </section>
+
+      <section class="slide" data-slide="4">
+        <svg
+          class="projector picture picture--triple picture--canvas-1 picture--fade-left"
+          id="reason-3-picture"
+          viewBox="0 0 3240 1350"
+          aria-hidden="true"
+        ></svg>
+        <div class="layout">
+          <p class="reason-numeral" data-safe-area>3</p>
+          <h2
+            class="headline headline--small space-above-32"
+            id="reason-3-title"
+          ></h2>
+          <p class="dek reason-body space-above-32" id="reason-3-body"></p>
+          <p class="reason-support space-above-24" id="reason-3-support"></p>
+        </div>
+      </section>
+
+      <!-- 5 how to send it -->
+      <section class="slide" data-slide="5">
+        <svg
+          class="projector picture picture--triple picture--canvas-2"
+          id="steps-picture"
+          viewBox="0 0 3240 1350"
+          aria-hidden="true"
+        ></svg>
+        <svg
+          class="projector picture picture--double picture--canvas-1 picture--crowd"
+          id="steps-crowd"
+          viewBox="0 0 2160 1350"
+          aria-hidden="true"
+        ></svg>
+        <div class="layout">
+          <h2 class="headline centre-start" id="steps-heading"></h2>
+          <ol class="numbered-list steps space-above-64" id="steps"></ol>
+          <div class="picture-band picture-band--steps"></div>
+        </div>
+      </section>
+
+      <!-- 6 close -->
+      <section class="slide" data-slide="6">
+        <svg
+          class="projector picture picture--triple picture--canvas-3"
+          id="close-picture"
+          viewBox="0 0 3240 1350"
+          aria-hidden="true"
+        ></svg>
+        <svg
+          class="projector picture picture--double picture--canvas-2 picture--crowd"
+          id="close-crowd"
+          viewBox="0 0 2160 1350"
+          aria-hidden="true"
+        ></svg>
+        <div class="layout">
+          <h2
+            class="headline headline--close centre-start"
+            id="close-headline"
+          ></h2>
+          <p class="dek space-above-32" id="close-dek"></p>
+          <p class="pill space-above-64" id="close-pill"></p>
+          <div class="picture-band picture-band--close"></div>
+        </div>
+      </section>
+
+      <div id="grain"></div>
+    </div>
+
+    <script src="cinema-post-kit.js"></script>
+    <script>
+      const COPY = {
+        en: {
+          eyebrowBrand: "QueerPulse Cinema",
+          eyebrowCall: "Open call",
+          coverHeadline: ["We’re looking", "for queer", "<em>filmmakers</em>"],
+          coverDek: "Three reasons to bring your film to Cinema",
+          coverSwipe: "Swipe to see why",
+          reasons: [
+            {
+              title: ["An <em>all-queer</em>", "audience"],
+              body: "Cinema lives inside QueerPulse, so your film plays to the people it was made for",
+              support: "Queer from the first row to the last",
+            },
+            {
+              title: ["Community finds", "<em>community</em>"],
+              body: "Your people find your film, with no ads and no algorithm, and our team picks every film one by one",
+              support: "Your credit can link to your QueerPulse profile",
+            },
+            {
+              title: ["You don’t need the", "big screen", "to be <em>seen</em>"],
+              body: "We welcome shorts, features, documentaries, animation and experiments",
+              support: "Your film stays yours, withdraw it any time",
+            },
+          ],
+          stepsHeading: [
+            "How to send",
+            '<em class="swash-start">your film</em>',
+          ],
+          steps: [
+            ["Tell us about it", "Synopsis, runtime and a screener link"],
+            [
+              "Our team watches it",
+              "We reply with our decision and a note",
+            ],
+            [
+              "Once accepted, it goes on Cinema",
+              "Your film reaches a queer audience, until you say stop",
+            ],
+          ],
+          closeHeadline: [
+            "Let’s talk about",
+            '<em class="swash-start">your film</em>',
+          ],
+          closeDek: "Tell us what you’re working on",
+          closePill: "Message us",
+        },
+        pt: {
+          eyebrowBrand: "QueerPulse Cinema",
+          eyebrowCall: "Chamada aberta",
+          coverHeadline: ["Procuramos", "<em>cineastas</em>", "queer"],
+          coverDek: "Três razões para trazeres o teu filme ao Cinema",
+          coverSwipe: "Desliza para veres porquê",
+          reasons: [
+            {
+              title: ["Um público", "todo <em>queer</em>"],
+              body: "O Cinema vive dentro do QueerPulse, por isso o teu filme chega às pessoas para quem foi feito",
+              support: "Queer da primeira à última fila",
+            },
+            {
+              title: ["A comunidade", "<em>encontra-se</em>"],
+              body: "A tua gente encontra o teu filme, sem anúncios nem algoritmo, e a nossa equipa escolhe cada filme, um a um",
+              support: "O teu crédito pode levar ao teu perfil no QueerPulse",
+            },
+            {
+              title: ["Não precisas do", "grande ecrã para", "te <em>verem</em>"],
+              body: "Recebemos curtas, longas, documentários, animação e filmes experimentais",
+              support: "O teu filme continua teu, retira-o quando quiseres",
+            },
+          ],
+          stepsHeading: ["Como enviar", "<em>o teu filme</em>"],
+          steps: [
+            ["Fala-nos dele", "Sinopse, duração e um link de visionamento"],
+            [
+              "A nossa equipa vê-o",
+              "Respondemos com a decisão e uma nota",
+            ],
+            [
+              "Se for aceite, entra no Cinema",
+              "O teu filme chega a um público queer, até dizeres para parar",
+            ],
+          ],
+          closeHeadline: ["Vamos falar do", "<em>teu filme</em>"],
+          closeDek: "Conta-nos em que estás a trabalhar",
+          closePill: "Manda-nos mensagem",
+        },
+      };
+
+      // The two shared pictures. Each is drawn whole on every slide that
+      // shows part of it, with the same options and seed, so the halves
+      // and thirds line up exactly across the swipe.
+
+      // Slides 1 and 2: three big rows from the foot up, under a thin beam
+      // from a lens off the left edge. The beam stays low and nearly flat,
+      // so it passes under the cover's dek and slide 2's support line.
+      const COVER_PICTURE = {
+        scale: 1.5,
+        lensX: -600,
+        lensY: 912,
+        // The beam's lower edge runs deep behind the rows, so its rim light
+        // reaches the nearest row's heads too.
+        beamTop: -46,
+        beamBottom: 150,
+        rowCount: 3,
+        hasFloor: true,
+        hasHalos: false,
+        seed: 77,
+      };
+      // Slides 4, 5 and 6: the lens at slide 4's foot and its beam crossing
+      // slides 5 and 6 below the text. It draws no rows of its own.
+      const LENS_PICTURE = {
+        scale: 0.96,
+        lensX: 80 + CinemaPost.PROJECTOR_RING_RADIUS * 0.96,
+        lensY: 1080,
+        beamTop: -150,
+        beamBottom: 118,
+        audienceStartX: 99999,
+        seed: 23,
+      };
+      // Slides 5 and 6: the audience the beam reaches, three rows with a
+      // floor, starting on slide 5's right third so people sit across the
+      // join, and filling slide 6's foot.
+      const DESTINATION_CROWD = {
+        scale: 1.2,
+        lensX: -600,
+        lensY: 950,
+        beamTop: -120,
+        beamBottom: 170,
+        rowCount: 3,
+        hasFloor: true,
+        hasHalos: false,
+        audienceStartX: 720,
+        seed: 211,
+      };
+      // Slide 3: a close slice of the audience, its lens off the left edge.
+      const COMMUNITY_CROWD = {
+        scale: 1.18,
+        lensX: -420,
+        lensY: 990,
+        beamTop: -130,
+        beamBottom: 120,
+        rowCount: 3,
+        hasFloor: true,
+        seed: 131,
+      };
+
+      const { language, slide } = CinemaPost.readParams();
+      CinemaPost.showSlide(slide);
+      const copy = COPY[language];
+      const byId = (id) => document.getElementById(id);
+
+      // Fills a wrapping line of copy, keeping hyphenated words whole.
+      function renderWrappingText(element, text) {
+        element.innerHTML = text.replace(
+          /(\S+-\S+)/g,
+          '<span class="no-break">$1</span>',
+        );
+      }
+
+      function renderReason(reasonNumber) {
+        const reason = copy.reasons[reasonNumber - 1];
+        const prefix = `reason-${reasonNumber}`;
+        CinemaPost.renderHeadline(byId(`${prefix}-title`), reason.title);
+        renderWrappingText(byId(`${prefix}-body`), reason.body);
+        renderWrappingText(byId(`${prefix}-support`), reason.support);
+      }
+
+      // Only the shown slide draws its picture: the pictures' gradient and
+      // mask ids repeat between slides that share a picture.
+      const SLIDE_RENDERERS = {
+        1() {
+          CinemaPost.renderEyebrow(
+            byId("cover-eyebrow"),
+            copy.eyebrowBrand,
+            copy.eyebrowCall,
+          );
+          CinemaPost.renderHeadline(byId("cover-headline"), copy.coverHeadline);
+          renderWrappingText(byId("cover-dek"), copy.coverDek);
+          CinemaPost.renderSwipeHint(byId("cover-swipe"), copy.coverSwipe);
+          CinemaPost.drawProjector(byId("cover-picture"), COVER_PICTURE);
+        },
+        2() {
+          renderReason(1);
+          CinemaPost.drawProjector(byId("reason-1-picture"), COVER_PICTURE);
+        },
+        3() {
+          renderReason(2);
+          CinemaPost.drawProjector(byId("reason-2-picture"), COMMUNITY_CROWD);
+        },
+        4() {
+          renderReason(3);
+          CinemaPost.drawProjector(byId("reason-3-picture"), LENS_PICTURE);
+        },
+        5() {
+          CinemaPost.renderHeadline(byId("steps-heading"), copy.stepsHeading);
+          CinemaPost.renderNumberedList(byId("steps"), copy.steps);
+          CinemaPost.drawProjector(byId("steps-picture"), LENS_PICTURE);
+          CinemaPost.drawProjector(byId("steps-crowd"), DESTINATION_CROWD);
+        },
+        6() {
+          CinemaPost.renderHeadline(byId("close-headline"), copy.closeHeadline);
+          renderWrappingText(byId("close-dek"), copy.closeDek);
+          // No arrow: on a feed post an arrow reads as "next slide".
+          CinemaPost.renderPill(byId("close-pill"), copy.closePill);
+          CinemaPost.drawProjector(byId("close-picture"), LENS_PICTURE);
+          CinemaPost.drawProjector(byId("close-crowd"), DESTINATION_CROWD);
+        },
+      };
+      SLIDE_RENDERERS[slide]?.();
+
+      CinemaPost.finish();
+    </script>
+  </body>
+</html>

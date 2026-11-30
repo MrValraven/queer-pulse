@@ -1,16 +1,16 @@
 import type { Catalog } from "../../types";
 
 /**
- * Homepage — pt-PT inclusivo. Mesmas chaves que `en/homepage.ts`.
+ * Homepage, pt-PT inclusivo. Mesmas chaves que `en/homepage.ts`.
  *
  * Notas de tradução:
  * - "Members" → *pessoas* / *a comunidade*, nunca *Membros*.
  * - Registo `tu`, caloroso, nunca `você`.
  * - Formas neutras (*bem-vinde*-style) só no discurso direto à pessoa
- *   (newsletter, saudações) — nunca como neutro por omissão masculino.
+ *   (newsletter, saudações), nunca como neutro por omissão masculino.
  * - Nomes próprios (QueerPulse, Cinema, Studio, bairros de Lisboa) mantêm-se.
  * - Conteúdo fictício de pessoas/comunidades (nomes, bios, citações, títulos
- *   de publicações no quadro) NÃO é traduzido — em modo live vem da API como
+ *   de publicações no quadro) NÃO é traduzido: em modo live vem da API como
  *   texto de quem o escreveu.
  */
 export const homepage: Catalog = {
@@ -26,6 +26,7 @@ export const homepage: Catalog = {
     "Um lugar para descobrires o que se passa na comunidade queer de Lisboa e encontrares as pessoas, comunidades, eventos e oportunidades que dão forma à vida queer na cidade.",
   "hero.memberFeedCta": "Ir para o teu feed",
   "hero.exploreMembersCta": "Explorar pessoas",
+  "hero.readAboutCta": "Ler sobre o QueerPulse",
   "hero.note":
     "Todas as semanas entram pessoas novas, sempre com um voto de confiança.",
   "hero.noteWithCount":
@@ -488,7 +489,7 @@ export const homepage: Catalog = {
   "stories.subtitle":
     "Ensaios, perfis e reportagens de dentro da comunidade: sem olhar de fora, sem termos de nos explicar.",
   "stories.imagePlaceholder": "imagem da história",
-  // LiveStories.tsx — a mesma secção a partir das peças publicadas na revista.
+  // LiveStories.tsx: a mesma secção a partir das peças publicadas na revista.
   "liveStories.byline": "{author} · leitura de {minutes} min",
   "liveStories.issueKicker": "Edição {number}",
   "liveStories.magazineKicker": "Da revista",
@@ -511,7 +512,7 @@ export const homepage: Catalog = {
   "changeMakers.cta": "Conhecer os agentes de mudança",
   "changeMakers.portraitPlaceholder": "retrato de {name}",
 
-  // ── Communities (variante G — destaque + índice) ───────────────────────────
+  // ── Communities (variante G: destaque + índice) ───────────────────────────
   "communities.eyebrow": "Comunidades · Lisboa",
   "communities.title":
     "A comunidade é mais forte <em>quando se constroem juntas</em>",
@@ -637,7 +638,7 @@ export const homepage: Catalog = {
   "housing.reviewsExplainer.closeCta": "Percebi",
 
   // Ver nota equivalente em en/homepage.ts: os dois anúncios de exemplo são
-  // uma exceção intencional à regra de âmbito acima — conteúdo estático,
+  // uma exceção intencional à regra de âmbito acima: conteúdo estático,
   // igual em modo demo e live, nunca vindo da API.
   "housing.listings.a.peekLabel": "Quarto em Arroios · 480 €",
   "housing.listings.a.photoPlaceholder": "O quarto. Apartamento em Arroios.",

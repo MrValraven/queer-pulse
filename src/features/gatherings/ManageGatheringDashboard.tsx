@@ -27,6 +27,7 @@ import { useCancelGatheringFlow } from "./useCancelGatheringFlow";
 import { useDeleteGatheringFlow } from "./useDeleteGatheringFlow";
 import { useManageGatheringState } from "./useManageGatheringState";
 import { useGatheringEditSave } from "./useGatheringEditSave";
+import { useFollowRenamedEvent } from "./useFollowRenamedEvent";
 import {
   useRefreshGuestListAfterLeadChange,
   useSaveGuestCommunityChanges,
@@ -67,7 +68,10 @@ export function ManageGatheringDashboard({
     copied: t("gatherings:manage.linkCopiedToast"),
     failed: t("gatherings:manage.linkCopyFailedToast"),
   });
-  const updateEvent = useUpdateEvent(slug);
+  // A rename gives the event a new slug: the page moves to it, so the share
+  // card's link and every slug-keyed read follow.
+  const followRenamedEvent = useFollowRenamedEvent();
+  const updateEvent = useUpdateEvent(slug, { onRenamed: followRenamedEvent });
   const cancelEvent = useCancelEvent(slug);
   // Shared with the Attendees tab via the react-query cache (same key), so this
   // is free; live reads real going/waitlist counts, demo keeps the static ones.

@@ -631,7 +631,7 @@ export const resources: Catalog = {
 
   "wellbeing.outro.title": "Pertences <em>aqui.</em>",
   "wellbeing.outro.sub":
-    "Se ainda não fazes parte da comunidade, pede para entrar. Se já fazes, tudo o que está acima está na área reservada, sem precisares de outro início de sessão.",
+    "Se ainda não fazes parte da comunidade, junta-te à QueerPulse. Se já fazes, tudo o que está acima está na área reservada, sem precisares de outro início de sessão.",
   "wellbeing.outro.memberSub":
     "Há profissionais com tarifas em escala variável. Encontra quem caiba no teu orçamento.",
   "wellbeing.outro.memberCta": "Encontrar cuidados acessíveis",

@@ -7,7 +7,11 @@ import {
 import { useAuth } from "../../../app/providers/authContext";
 import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { manifestoAssurances } from "./Manifesto.data";
+import {
+  MANIFESTO_HEADING_ID,
+  MANIFESTO_SECTION_ID,
+  manifestoAssurances,
+} from "./Manifesto.data";
 import {
   MANIFESTO_DIGESTS,
   type ManifestoDigestId,
@@ -25,14 +29,21 @@ export function Manifesto() {
   );
 
   return (
-    <section className={styles.manifesto} id="about">
+    <section className={styles.manifesto} id={MANIFESTO_SECTION_ID}>
       <div className="wrap">
         <div className={styles.grid}>
           <div className={styles.intro}>
             <Reveal className={styles.label}>
               {t("homepage:manifesto.label")}
             </Reveal>
-            <Reveal as="h2" className={styles.lead} delay={60}>
+            {/* A programmatic-only focus target, for the hero's link here. */}
+            <Reveal
+              as="h2"
+              id={MANIFESTO_HEADING_ID}
+              tabIndex={-1}
+              className={styles.lead}
+              delay={60}
+            >
               <Translation
                 i18nKey="homepage:manifesto.lead"
                 components={{ em: <em /> }}

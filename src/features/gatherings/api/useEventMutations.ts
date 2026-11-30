@@ -18,6 +18,7 @@ import {
   updateRsvpDetails,
   type CreateCohostInviteDto,
   type CreateEventDto,
+  type EventDetailDTO,
   type RsvpDetailsDTO,
   type RsvpStatus,
   type SeriesScope,
@@ -89,14 +90,31 @@ export function useCreateEvent() {
  *  or `null` when an older backend leaves that out. */
 export interface UpdateEventResult {
   notifiedCount: number | null;
+  /** The saved event detail, whose `slug` is new after a rename. Absent in
+   *  demo, which sends nothing. */
+  updatedEvent?: EventDetailDTO | null;
 }
 
 /** PATCH /events/:slug — edit details / inline edits / manage page.
  *  `seriesScope` (MSG-10, optional) rides on the mutation variables rather
  *  than as a separate hook argument, so every existing plain-`UpdateEventDto`
  *  call site keeps working unchanged (defaults to `"this"`) — only the
- *  manage dashboard's "this vs. this and future" prompt needs to set it. */
-export function useUpdateEvent(slug: string) {
+ *  manage dashboard's "this vs. this and future" prompt needs to set it.
+ *
+ *  Renaming an event gives it a new slug. `onRenamed` hears about it once the
+ *  save lands, after the caches are invalidated, so the page can move to the
+ *  new address (`useFollowRenamedEvent`). */
+export function useUpdateEvent(
+  slug: string,
+  options: {
+    onRenamed?: (
+      previousSlug: string,
+      renamedSlug: string,
+      updatedEvent: EventDetailDTO | null,
+    ) => void;
+  } = {},
+) {
+  const { onRenamed } = options;
   const { demoMode } = useDemoMode();
   const { apiTarget, isHouseEvent } = useEventHostScope();
   const queryClient = useQueryClient();
@@ -109,12 +127,15 @@ export function useUpdateEvent(slug: string) {
       // Demo keeps the dashboard's sample attendee count.
       if (demoMode) return { notifiedCount: ATTENDEE_COUNT };
       const response = await updateEvent(slug, dto, seriesScope, apiTarget);
-      return { notifiedCount: response.notifiedCount ?? null };
+      return {
+        notifiedCount: response.notifiedCount ?? null,
+        updatedEvent: response,
+      };
     },
     // The detail query is keyed on the raw route param (`<slug>-<shortId>`),
     // which may differ from this mutation's `slug`, so invalidate the whole
     // detail root — guaranteed to match the mounted detail regardless of mode.
-    onSuccess: (_data, variables) => {
+    onSuccess: (data, variables) => {
       void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
       void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
       // A new capacity moves the attendees bar ("N of capacity spots
@@ -131,6 +152,12 @@ export function useUpdateEvent(slug: string) {
         void queryClient.invalidateQueries({
           queryKey: MUSIC_ADMIN_LIST_KEY_ROOT,
         });
+      }
+      // Last, so the detail the page moves to is seeded after the
+      // invalidation above and opens without a second read.
+      const renamedSlug = data.updatedEvent?.slug;
+      if (renamedSlug && renamedSlug !== slug) {
+        onRenamed?.(slug, renamedSlug, data.updatedEvent ?? null);
       }
     },
   });

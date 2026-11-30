@@ -52,6 +52,20 @@ function normalize(options: readonly (string | ChipOption)[]): ChipOption[] {
   );
 }
 
+/** Chips nobody is left under go to the end of the row, so the ones that still
+ *  find someone lead. A stable split: each half keeps the caller's order, and a
+ *  row with no empty chips comes back in the same order. The caller decides
+ *  what counts as empty, and keeps a selected chip with the available ones,
+ *  since it is where the member stands. */
+function withEmptyChipsLast(
+  options: ChipOption[],
+  isEmpty: (option: ChipOption) => boolean,
+): ChipOption[] {
+  const availableOptions = options.filter((option) => !isEmpty(option));
+  const emptyOptions = options.filter(isEmpty);
+  return [...availableOptions, ...emptyOptions];
+}
+
 function chipClass(
   on: boolean,
   tone: ChipTone,
@@ -127,7 +141,12 @@ export function FilterChips({
       aria-labelledby={labelledBy}
       {...glide.row}
     >
-      {normalize(options).map((option) => {
+      {withEmptyChipsLast(
+        normalize(options),
+        (option) =>
+          option.value !== value &&
+          (option.isUnavailable ?? option.count === 0),
+      ).map((option) => {
         const isActive = value === option.value;
         // Nobody is left under this chip. Never the active one, which is
         // where the member already stands and would read as broken dimmed;
@@ -242,7 +261,15 @@ export function ChipSelect({
   const isAtCap = maxSelected !== undefined && selected.size >= maxSelected;
   const isTouchSized = size === "touch";
   const Row = isPresenceAnimated || glide.isGliding ? m.div : PLAIN_ROW;
-  const normalizedOptions = normalize(options);
+  // Chips with results lead and empty ones follow. Reaching the cap leaves
+  // the order alone, since the cap limits how many chips are on and says
+  // nothing about the results under each one.
+  const normalizedOptions = withEmptyChipsLast(
+    normalize(options),
+    (option) =>
+      (option.count === 0 || option.isUnavailable === true) &&
+      !selected.has(option.value),
+  );
   // The chip values on screen and, among those, which are ticked: a
   // presence row and its chips only need to re-measure when one of those
   // two sets changes, so a keystroke that leaves both the same (retyping a

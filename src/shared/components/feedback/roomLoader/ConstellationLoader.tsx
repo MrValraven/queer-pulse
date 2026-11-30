@@ -7,9 +7,8 @@ import styles from "./ConstellationLoader.module.css";
 
 /**
  * "Finding your people": the vouch tree from the marketing film grows out of
- * a beating you while the steps tick by, one friend's branch lights up once
- * they are done, and on exit the lines retract and the unlit people shrink
- * away before the ground fades onto the feed.
+ * a beating you while the steps tick by, and on exit the lines retract and
+ * the people shrink away before the ground fades onto the feed.
  */
 export function ConstellationLoader({
   step,
@@ -29,11 +28,7 @@ export function ConstellationLoader({
       className={`${styles.stage} ${hasEntered ? styles.entered : ""} ${isExiting ? styles.exiting : ""}`}
     >
       <div className={styles.bloom} aria-hidden>
-        <ConstellationSky
-          hasEntered={hasEntered}
-          isDone={isDone}
-          isExiting={isExiting}
-        />
+        <ConstellationSky hasEntered={hasEntered} isExiting={isExiting} />
       </div>
 
       <div className={styles.copy}>

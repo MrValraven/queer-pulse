@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 describe("CinemaComingSoonClosing", () => {
-  it("offers Ask to join to a signed-out visitor", async () => {
+  it("offers Join QueerPulse to a signed-out visitor", async () => {
     mocks.loggedIn = false;
     renderClosing();
     expect(

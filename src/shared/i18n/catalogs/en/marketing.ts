@@ -784,7 +784,7 @@ export const marketing: Catalog = {
   "help.category.technical.head": "<em>Technical</em>",
   "help.qa.invite.q": "How do I get invited?",
   "help.qa.invite.a":
-    "Someone already on QueerPulse <strong>vouches</strong> for you and sends an invite, or you can <strong>ask to join</strong> and we'll match you with someone in the community.",
+    "Someone already on QueerPulse <strong>vouches</strong> for you and sends an invite, or you can <strong>join QueerPulse</strong> through our team and we'll match you with someone in the community.",
   "help.qa.afterAccept.q": "What happens after I accept an invite?",
   "help.qa.afterAccept.a":
     "You'll set up your profile, and your account is active immediately: no waiting period.",
@@ -981,7 +981,7 @@ export const marketing: Catalog = {
     "Join the conversation, come to events, and become a face people are glad to see.",
   "communitiesAbout.outro.title": "Your people are already here.",
   "communitiesAbout.outro.sub":
-    "Ask to join and we'll point you to the communities that feel like home.",
+    "Join QueerPulse and we'll point you to the communities that feel like home.",
   "communitiesAbout.outro.subSignedIn":
     "Browse them and join the ones that feel like home.",
   "communitiesAbout.outro.viewCommunitiesCta": "View communities",
@@ -3459,6 +3459,14 @@ export const marketing: Catalog = {
     "Cinema reads well on every screen",
   "changelog.entries.cinema-reads-well-everywhere.body":
     "Every Cinema page stays dark and legible in light mode and fits phones, from browse to the player.",
+  "changelog.entries.cinema-credits-film-personas.title":
+    "Films credit your film and video personas",
+  "changelog.entries.cinema-credits-film-personas.body":
+    "Submitting a film lists only your film and video personas, and you can create one right there.",
+  "changelog.entries.filter-chips-with-results-first.title":
+    "Filter chips with results come first",
+  "changelog.entries.filter-chips-with-results-first.body":
+    "In every chip filter, the options that still find someone sit at the top and the ones at 0 move below.",
   "changelog.entries.feed-posts-in-plain-type.title":
     "Feed posts are easier to read",
   "changelog.entries.feed-posts-in-plain-type.body":
@@ -3466,6 +3474,10 @@ export const marketing: Catalog = {
   "changelog.entries.ask-to-join.title": "Asking to join is clearer",
   "changelog.entries.ask-to-join.body":
     "Every invite button now says what it opens, and asking starts with whether you know a member.",
+  "changelog.entries.cinema-instagram-posts.title":
+    "Cinema Instagram posts and carousels in admin Marketing",
+  "changelog.entries.cinema-instagram-posts.body":
+    "Admins can download three Cinema feed posts in English and Portuguese, with carousel slides saved as one ZIP.",
   "changelog.entries.cinema-open-call-story.title":
     "A Cinema open call story in admin Marketing",
   "changelog.entries.cinema-open-call-story.body":
@@ -3490,6 +3502,10 @@ export const marketing: Catalog = {
     "Events can take RSVPs on another site",
   "changelog.entries.external-rsvp-links.body":
     "Hosts add a Shotgun or Eventbrite link, and guests can still mark themselves going here.",
+  "changelog.entries.event-links-follow-renames.title":
+    "Renaming an event moves its link",
+  "changelog.entries.event-links-follow-renames.body":
+    "The link follows the new name, and every older link still opens the event.",
   "changelog.releases.2026-11-29.headline":
     "Instagram stories for events and Studio music, and installing the app shows its progress.",
   "changelog.releases.2026-11-24.headline":
@@ -3895,7 +3911,7 @@ export const marketing: Catalog = {
   "changelog.entries.sign-in-loader-vouch-tree.title":
     "Signing in now grows your vouch tree",
   "changelog.entries.sign-in-loader-vouch-tree.body":
-    "Faces branch out from you as in our launch film, and one friend's branch lights up once your feed is ready.",
+    "Faces branch out from you as in our launch film while your feed gets ready.",
   "changelog.entries.community-discussion-tidier.title":
     "Community discussions are easier to read and reply to",
   "changelog.entries.community-discussion-tidier.body":
@@ -7486,7 +7502,7 @@ export const marketing: Catalog = {
   "changelog.tag.magazineDesk": "Staff tool: the editorial desk",
   "changelog.tag.guidelines": "Read the community guidelines",
   "changelog.tag.guideIndex": "Browse every guide",
-  "changelog.tag.requestInvite": "Ask to come in",
+  "changelog.tag.requestInvite": "Join QueerPulse",
   "changelog.tag.privacy": "Read the privacy policy",
   "changelog.tag.flatmates": "See the flatmate board",
   "changelog.tag.tenantRights": "Know your rights",
@@ -11988,7 +12004,7 @@ export const marketing: Catalog = {
 
   "arriving.outro.title": "Ready to meet <em>the community?</em>",
   "arriving.outro.sub":
-    "Ask to join QueerPulse and get access to the full network, members, events, board, and everything else on this page.",
+    "Join QueerPulse and get access to the full network, members, events, board, and everything else on this page.",
   "arriving.outro.memberSub":
     "Find an event near you and meet people in person while you settle into Lisbon.",
   "arriving.outro.memberCta": "Browse events",

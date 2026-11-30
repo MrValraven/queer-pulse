@@ -36,7 +36,7 @@ describe("PractitionersLandingPage", () => {
     localStorage.setItem(AUTH_STORAGE_KEY, "false");
     renderPage();
     const inviteLinks = await screen.findAllByRole("link", {
-      name: "Ask to join",
+      name: "Join QueerPulse",
     });
     expect(inviteLinks).toHaveLength(2);
     for (const link of inviteLinks) {
@@ -60,7 +60,7 @@ describe("PractitionersLandingPage", () => {
         "/account/subprofiles?create=1&kind=tattoo_artist",
       );
     }
-    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join QueerPulse" })).toBeNull();
   });
 
   it("Create a persona follows the Try it choice", async () => {

@@ -18,6 +18,7 @@ import {
 import { lineupRoleToKind } from "./eventLineup.data";
 import { causeFallbackMessage } from "./gatheringActionErrors";
 import { gatheringPath } from "./gatheringPaths";
+import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import styles from "./CoHostInvitePage.module.css";
 
 const NOTIFICATIONS = routes.notifications;
@@ -67,10 +68,12 @@ export function LineupInvitePage() {
   const navigate = useNavigate();
   const { slug, entryId } = useParams<{ slug: string; entryId: string }>();
   const { data: invite, error, isPending, isError } = useLineupInvite(entryId);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(invite?.event.slug);
   const respondInvite = useRespondLineupInvite();
   const isAnswerHeld = respondInvite.isPending || respondInvite.isSuccess;
 
-  if (isPending) {
+  if (isPending || isRedirecting) {
     return (
       <PageShell>
         <div className={styles.page} />

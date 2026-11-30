@@ -4,56 +4,54 @@ import type { Catalog } from "../../types";
  * European Portuguese (pt-PT), inclusive/gender-neutral per spec 13.
  * Strategy: neutral rephrasing first, warm second person, and -e/elu neutral
  * forms where the member is addressed directly (e.g. "bem-vinde"). We avoid
- * masculine-default "neutrals" — e.g. "Members" → "Pessoas", "member" →
- * "pessoa" — see docs glossary. Reviewed-authoring workflow: see README.
+ * masculine-default "neutrals" (e.g. "Members" → "Pessoas", "member" →
+ * "pessoa"); see docs glossary. Reviewed-authoring workflow: see README.
  */
 export const common: Catalog = {
   // Brand
 
-  // Primary CTAs (imperativo na segunda pessoa — evita marcação de género)
+  // Primary CTAs (imperativo na segunda pessoa, evita marcação de género)
   "cta.backHome": "Voltar ao início",
   "cta.signIn": "Entrar",
   "cta.search": "Pesquisar",
 
-  // CTA partilhado "Pedir para entrar" (JoinCta): uma etiqueta por origem do pedido
-  "joinCta.label": "Pedir para entrar",
-  "joinCta.nextStep":
-    "Umas perguntas, lidas pela nossa equipa, resposta em poucos dias",
-  "joinCta.label.members": "Pedir para entrar e conhecer membros",
-  "joinCta.label.personas": "Pedir para entrar e explorar personas",
-  "joinCta.label.housing": "Pedir para entrar e ver o quadro de habitação",
-  "joinCta.label.network": "Pedir para entrar na rede",
+  // CTA partilhado "Junta-te à QueerPulse" (JoinCta): uma etiqueta por origem do pedido
+  "joinCta.label": "Junta-te à QueerPulse",
+  "joinCta.label.navbar": "Pedir para entrar",
+  "joinCta.label.members": "Junta-te à QueerPulse para conhecer membros",
+  "joinCta.label.personas": "Junta-te à QueerPulse para explorar personas",
+  "joinCta.label.housing":
+    "Junta-te à QueerPulse para ver o quadro de habitação",
+  "joinCta.label.network": "Junta-te à rede QueerPulse",
   "joinCta.label.employerReviews":
-    "Pedir para entrar e ler avaliações de empregadores",
-  "joinCta.label.events": "Pedir para entrar e ver todos os eventos",
+    "Junta-te à QueerPulse para ler avaliações de empregadores",
+  "joinCta.label.events": "Junta-te à QueerPulse para ver todos os eventos",
   "joinCta.label.communities":
-    "Pedir para entrar e encontrar as tuas comunidades",
+    "Junta-te à QueerPulse para encontrar as tuas comunidades",
   "joinCta.label.care":
-    "Pedir para entrar e encontrar cuidados com preços ajustados",
+    "Junta-te à QueerPulse para encontrar cuidados com preços ajustados",
   "joinCta.label.peerSupport":
-    "Pedir para entrar e encontrar apoio entre pares",
-  "joinCta.label.forum": "Pedir para entrar e ler o fórum",
-  "joinCta.label.rsvp": "Pedir para entrar e confirmar presença",
-  "joinCta.label.fullProfile": "Pedir para entrar e ver o perfil completo",
-  "joinCta.label.seeEvent": "Pedir para entrar e ver este evento",
-  "joinCta.label.messageMember": "Pedir para entrar e escrever a {name}",
-  "joinCta.inlineStart.label": "Como te devemos chamar?",
-  "joinCta.inlineStart.placeholder": "O teu nome",
-  "joinCta.inlineStart.cta": "Começar o meu pedido",
+    "Junta-te à QueerPulse para encontrar apoio entre pares",
+  "joinCta.label.forum": "Junta-te à QueerPulse para ler o fórum",
+  "joinCta.label.rsvp": "Junta-te à QueerPulse para confirmar presença",
+  "joinCta.label.fullProfile":
+    "Junta-te à QueerPulse para ver o perfil completo",
+  "joinCta.label.seeEvent": "Junta-te à QueerPulse para ver este evento",
+  "joinCta.label.messageMember": "Junta-te à QueerPulse para escrever a {name}",
 
   // Seletor de idioma
   "language.label": "Idioma",
   "language.en": "English",
   "language.pt": "Português",
 
-  // Falhas de escrita otimista — mostradas quando um guardar/remover é revertido
+  // Falhas de escrita otimista, mostradas quando um guardar/remover é revertido
   // porque a chamada à API falhou (SavedProvider, DraftsProvider).
   "toast.saveFailed":
     "Não foi possível guardar. Verifica a ligação e tenta de novo.",
   "toast.removeFailed":
     "Não foi possível atualizar. Verifica a ligação e tenta de novo.",
 
-  // Estado de erro de carregamento (falha de fetch em modo live) — reutilizável
+  // Estado de erro de carregamento (falha de fetch em modo live), reutilizável
   // por páginas que trocam todo o conteúdo por um erro com repetição, em vez de
   // um vazio-falso ou um esqueleto eterno (eventos, comunidade, moderação).
   "error.title": "Algo correu mal",

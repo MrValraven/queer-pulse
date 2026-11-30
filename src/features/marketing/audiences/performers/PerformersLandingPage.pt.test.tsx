@@ -18,9 +18,9 @@ describe("PerformersLandingPage in Portuguese", () => {
       </TestProviders>,
     );
     expect(
-      (await screen.findAllByRole("link", { name: "Pedir para entrar" }))
+      (await screen.findAllByRole("link", { name: "Junta-te à QueerPulse" }))
         .length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByText("Ask to join")).toBeNull();
+    expect(screen.queryByText("Join QueerPulse")).toBeNull();
   });
 });

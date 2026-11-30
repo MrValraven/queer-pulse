@@ -36,7 +36,7 @@ export function PartnersOutro() {
           {t("marketing:partners.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="partners" size="lg" hasNextStepLine />
+        <JoinCta source="partners" size="lg" />
       )}
     </Outro>
   );

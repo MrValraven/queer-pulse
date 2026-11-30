@@ -222,12 +222,14 @@ export interface NewSideForm {
  * the craft or a persona to copy; step 2 names it and chooses
  * linked-vs-standalone; then `submit()` creates and seeds the draft and routes
  * to its editor. With `allowedKinds`, only the owner's personas of those
- * kinds are offered as copy sources.
+ * kinds are offered as copy sources. With `onCreated`, a success hands the
+ * new persona's id to the caller and stays on the page instead of routing.
  */
 export function useNewSideForm(
   initialKind: SubprofileKind | null,
   onClose: () => void,
   allowedKinds?: readonly SubprofileKind[],
+  onCreated?: (personaId: string) => void,
 ): NewSideForm {
   const navigate = useNavigate();
   const mutations = useSubprofileMutations();
@@ -364,6 +366,10 @@ export function useNewSideForm(
         );
       }
       onClose();
+      if (onCreated) {
+        onCreated(id);
+        return;
+      }
       void navigate(subprofileEditPath(id));
     } catch (error) {
       // Only reset on failure: a success navigates away and unmounts. The

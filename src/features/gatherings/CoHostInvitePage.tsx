@@ -10,6 +10,7 @@ import { routes } from "../../app/routeMap";
 import { useCohostInvite } from "./api/useCohostInvite";
 import { useRespondCohostInvite } from "./api/useEventMutations";
 import { manageGatheringPath } from "./data";
+import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import { CoHostInviteDetails } from "./CoHostInviteDetails";
 import {
   CoHostInviteEventCard,
@@ -25,13 +26,15 @@ export function CoHostInvitePage() {
   const navigate = useNavigate();
   const { inviteId } = useParams<{ inviteId: string }>();
   const { data: invite, isPending, isError } = useCohostInvite(inviteId);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(invite?.event.slug);
   const respondInvite = useRespondCohostInvite();
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
   useEffect(() => () => clearTimeout(redirectTimerRef.current), []);
 
-  if (isPending) {
+  if (isPending || isRedirecting) {
     return (
       <PageShell>
         <div className={styles.page} />

@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { routes } from "../../../app/routeMap";
 import { TestProviders } from "../../../test/TestProviders";
 import type { LandingFeaturesResult } from "../api/useLandingFeatures";
 import { Hero } from "./Hero";
@@ -15,8 +16,8 @@ vi.mock("../../../shared/prerender", () => ({
   isPrerendering: () => prerender.isPrerendering,
 }));
 
-// The hero shows the inline start only to a confirmed guest, and the test
-// harness signs in a demo user, so the session is pinned to signed out.
+// The test harness signs in a demo user, so the session is pinned to signed
+// out unless a case signs in.
 const session = vi.hoisted(() => ({ loggedIn: false, checking: false }));
 vi.mock("../../../app/providers/authContext", async (importOriginal) => {
   const original =
@@ -28,6 +29,9 @@ vi.mock("../../../app/providers/authContext", async (importOriginal) => {
 });
 
 const OLD_NOTE = "New members join every week, always vouched in.";
+const JOIN_LABEL = "Join QueerPulse";
+const READ_ABOUT_LABEL = "Read about QueerPulse";
+const HERO_REQUEST_PATH = `${routes.requestInvite}?from=homepage_hero`;
 
 function mockJoinedThisMonth(joinedThisMonth: number | null | undefined) {
   mockUseLandingFeaturesPublic.mockReturnValue({
@@ -88,45 +92,48 @@ describe("Hero joined-this-month note", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("starts the request inline for a confirmed guest", async () => {
+  it("links a confirmed guest to the request page with the hero source", async () => {
     mockJoinedThisMonth(null);
     renderHero();
 
     expect(
-      await screen.findByLabelText("What should we call you?"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Start my request" }),
-    ).toBeInTheDocument();
+      await screen.findByRole("link", { name: JOIN_LABEL }),
+    ).toHaveAttribute("href", HERO_REQUEST_PATH);
   });
 
-  it("holds the plain Ask to join button, with no form, while the session is checked", async () => {
+  it("shows the same join link while the session is checked", async () => {
     session.checking = true;
     mockJoinedThisMonth(null);
     renderHero();
 
     expect(
-      await screen.findByRole("link", { name: "Ask to join" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText("What should we call you?"),
-    ).not.toBeInTheDocument();
+      await screen.findByRole("link", { name: JOIN_LABEL }),
+    ).toHaveAttribute("href", HERO_REQUEST_PATH);
   });
 
-  it("bakes the plain Ask to join link, with no name field, while prerendering", async () => {
+  it("bakes the same join link while prerendering", async () => {
     prerender.isPrerendering = true;
     mockJoinedThisMonth(null);
     renderHero();
 
     expect(
-      await screen.findByRole("link", { name: "Ask to join" }),
-    ).toBeInTheDocument();
+      await screen.findByRole("link", { name: JOIN_LABEL }),
+    ).toHaveAttribute("href", HERO_REQUEST_PATH);
+  });
+
+  it("points a guest's second button at the manifesto below", async () => {
+    mockJoinedThisMonth(null);
+    renderHero();
+
     expect(
-      screen.queryByLabelText("What should we call you?"),
+      await screen.findByRole("link", { name: READ_ABOUT_LABEL }),
+    ).toHaveAttribute("href", "#about");
+    expect(
+      screen.queryByRole("link", { name: "Explore members" }),
     ).not.toBeInTheDocument();
   });
 
-  it("never shows the form to a signed-in member", async () => {
+  it("gives a signed-in member the feed and the directory", async () => {
     session.loggedIn = true;
     mockJoinedThisMonth(null);
     renderHero();
@@ -135,7 +142,13 @@ describe("Hero joined-this-month note", () => {
       await screen.findByRole("link", { name: "Go to your feed" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByLabelText("What should we call you?"),
+      screen.getByRole("link", { name: "Explore members" }),
+    ).toHaveAttribute("href", routes.members);
+    expect(
+      screen.queryByRole("link", { name: JOIN_LABEL }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: READ_ABOUT_LABEL }),
     ).not.toBeInTheDocument();
   });
 });

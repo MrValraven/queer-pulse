@@ -7,6 +7,11 @@ import {
   FiUserPlus,
 } from "react-icons/fi";
 
+/** The manifesto section's anchor; the landing nav and the hero link to it. */
+export const MANIFESTO_SECTION_ID = "about";
+/** The manifesto heading, where the hero's "Read about QueerPulse" moves focus. */
+export const MANIFESTO_HEADING_ID = "about-heading";
+
 export interface ManifestoAssurance {
   icon: ReactNode;
   titleKey: string;
@@ -14,7 +19,7 @@ export interface ManifestoAssurance {
 }
 
 /**
- * i18n Pattern A — the five safety guarantees shown beside the manifesto
+ * i18n Pattern A: the five safety guarantees shown beside the manifesto
  * copy. Platform-authored chrome (identical in demo and live mode), so the
  * data file holds catalog keys and Manifesto.tsx resolves them with `t()`.
  */

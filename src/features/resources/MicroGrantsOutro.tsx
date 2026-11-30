@@ -36,7 +36,7 @@ export function MicroGrantsOutro() {
           {t("resources:microGrants.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="micro_grants" size="lg" hasNextStepLine />
+        <JoinCta source="micro_grants" size="lg" />
       )}
     </Outro>
   );

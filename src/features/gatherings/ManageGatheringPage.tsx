@@ -8,6 +8,7 @@ import { routes } from "../../app/routeMap";
 import { ManageGatheringDashboard } from "./ManageGatheringDashboard";
 import { DEMO_GATHERING_SLUGS } from "./data";
 import { useEvent } from "./api/useEvent";
+import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import styles from "./ManageGatheringPage.module.css";
 
 /**
@@ -20,6 +21,8 @@ export function ManageGatheringPage() {
   const { slug: param } = useParams();
   const { demoMode } = useDemoMode();
   const { data, isLoading } = useEvent(param);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
 
   if (demoMode) {
     return (
@@ -32,6 +35,7 @@ export function ManageGatheringPage() {
     );
   }
 
+  if (isRedirecting) return <ManageUnavailable loading />;
   const gathering = data?.gathering ?? null;
   if (!gathering) return <ManageUnavailable loading={isLoading} />;
   // Only organizers can manage; the mutations are server-gated too, but this

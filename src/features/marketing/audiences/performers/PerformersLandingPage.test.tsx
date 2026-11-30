@@ -37,7 +37,7 @@ describe("PerformersLandingPage", () => {
     signOut();
     renderPage();
     const inviteLinks = await screen.findAllByRole("link", {
-      name: "Ask to join",
+      name: "Join QueerPulse",
     });
     expect(inviteLinks).toHaveLength(2);
     for (const link of inviteLinks) {
@@ -55,7 +55,7 @@ describe("PerformersLandingPage", () => {
       name: "Create a persona",
     });
     expect(createLinks).toHaveLength(2);
-    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join QueerPulse" })).toBeNull();
   });
 
   it("a member's Create a persona follows the Try it choice", async () => {
@@ -85,14 +85,14 @@ describe("PerformersLandingPage", () => {
   it("the persona page renders once", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Ask to join" });
+    await screen.findAllByRole("link", { name: "Join QueerPulse" });
     expect(container.querySelectorAll(".pp .pp-runhead").length).toBe(1);
   });
 
   it("noindex", async () => {
     signOut();
     renderPage();
-    await screen.findAllByRole("link", { name: "Ask to join" });
+    await screen.findAllByRole("link", { name: "Join QueerPulse" });
     expect(
       document.querySelector(
         'meta[name="robots"][content="noindex, nofollow"]',
@@ -103,7 +103,7 @@ describe("PerformersLandingPage", () => {
   it("every showcase is inert and labelled", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Ask to join" });
+    await screen.findAllByRole("link", { name: "Join QueerPulse" });
     const figures = container.querySelectorAll("figure[aria-label]");
     expect(figures.length).toBeGreaterThanOrEqual(4);
     for (const figure of figures) {
@@ -115,21 +115,21 @@ describe("PerformersLandingPage", () => {
   it("no duplicate ids", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Ask to join" });
+    await screen.findAllByRole("link", { name: "Join QueerPulse" });
     expect(duplicateIds(container)).toEqual([]);
   });
 
   it("no em or en dashes in rendered text", async () => {
     signOut();
     renderPage();
-    await screen.findAllByRole("link", { name: "Ask to join" });
+    await screen.findAllByRole("link", { name: "Join QueerPulse" });
     expect(document.body.textContent ?? "").not.toMatch(DASHES);
   });
 
   it("the walkthrough is the hero's jump target", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Ask to join" });
+    await screen.findAllByRole("link", { name: "Join QueerPulse" });
     const walkthrough = container.querySelector("#how-it-works");
     const heading = document.getElementById("how-it-works-heading");
     expect(walkthrough).not.toBeNull();
@@ -140,7 +140,7 @@ describe("PerformersLandingPage", () => {
   it("a guest reads Studio as plain text and gets no gated link", async () => {
     signOut();
     const { container } = renderPage();
-    await screen.findAllByRole("link", { name: "Ask to join" });
+    await screen.findAllByRole("link", { name: "Join QueerPulse" });
     expect(screen.getByText(/QueerPulse Studio is our space/)).not.toBeNull();
     expect(
       screen.queryByRole("link", { name: "Open QueerPulse Studio" }),

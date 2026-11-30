@@ -805,7 +805,7 @@ export const marketing: Catalog = {
   "help.category.technical.head": "<em>Técnico</em>",
   "help.qa.invite.q": "Como recebo um convite?",
   "help.qa.invite.a":
-    "Alguém que já está na QueerPulse <strong>dá-te um voto de confiança</strong> e envia um convite, ou podes <strong>pedir para entrar</strong> e associamos-te a alguém da comunidade.",
+    "Alguém que já está na QueerPulse <strong>dá-te um voto de confiança</strong> e envia um convite, ou podes <strong>juntar-te à QueerPulse</strong> através da nossa equipa e associamos-te a alguém da comunidade.",
   "help.qa.afterAccept.q": "O que acontece depois de aceitar um convite?",
   "help.qa.afterAccept.a":
     "Configuras o teu perfil e a tua conta fica ativa de imediato: sem período de espera.",
@@ -1010,7 +1010,7 @@ export const marketing: Catalog = {
     "Entra na conversa, vai aos eventos e torna-te uma cara que as pessoas gostam de ver.",
   "communitiesAbout.outro.title": "A tua gente já está aqui.",
   "communitiesAbout.outro.sub":
-    "Pede para entrar e mostramos-te as comunidades onde te vais sentir em casa.",
+    "Junta-te à QueerPulse e mostramos-te as comunidades onde te vais sentir em casa.",
   "communitiesAbout.outro.subSignedIn":
     "Explora-as e junta-te àquelas onde te sentes em casa.",
   "communitiesAbout.outro.viewCommunitiesCta": "Ver comunidades",
@@ -3552,6 +3552,14 @@ export const marketing: Catalog = {
     "O Cinema lê-se bem em qualquer ecrã",
   "changelog.entries.cinema-reads-well-everywhere.body":
     "Todas as páginas do Cinema ficam escuras e legíveis no modo claro e cabem no telemóvel, do catálogo ao leitor.",
+  "changelog.entries.cinema-credits-film-personas.title":
+    "Os filmes creditam as tuas personas de cinema e vídeo",
+  "changelog.entries.cinema-credits-film-personas.body":
+    "Ao enviar um filme, a lista mostra só as tuas personas de cinema e vídeo e podes criar uma ali mesmo.",
+  "changelog.entries.filter-chips-with-results-first.title":
+    "Os filtros mostram primeiro o que tem resultados",
+  "changelog.entries.filter-chips-with-results-first.body":
+    "Em cada filtro de etiquetas, as opções que ainda encontram alguém ficam em cima e as que estão a 0 passam para baixo.",
   "changelog.entries.feed-posts-in-plain-type.title":
     "As publicações do feed leem-se melhor",
   "changelog.entries.feed-posts-in-plain-type.body":
@@ -3559,6 +3567,10 @@ export const marketing: Catalog = {
   "changelog.entries.ask-to-join.title": "Pedir para entrar ficou mais claro",
   "changelog.entries.ask-to-join.body":
     "Cada botão de convite diz agora o que abre, e o pedido começa por saber se conheces um membro.",
+  "changelog.entries.cinema-instagram-posts.title":
+    "Posts e carrosséis de Instagram do Cinema no Marketing do admin",
+  "changelog.entries.cinema-instagram-posts.body":
+    "Quem administra pode descarregar três posts de feed do Cinema, em inglês e português, com as imagens de cada carrossel num só ZIP.",
   "changelog.entries.cinema-open-call-story.title":
     "Uma story de convocatória do Cinema no Marketing do admin",
   "changelog.entries.cinema-open-call-story.body":
@@ -3583,6 +3595,10 @@ export const marketing: Catalog = {
     "Os eventos aceitam confirmações noutro site",
   "changelog.entries.external-rsvp-links.body":
     "Quem organiza junta um link do Shotgun ou Eventbrite, e quem vem pode marcar presença aqui na mesma.",
+  "changelog.entries.event-links-follow-renames.title":
+    "Mudar o nome de um evento muda o link",
+  "changelog.entries.event-links-follow-renames.body":
+    "O link passa a seguir o novo nome, e os links antigos continuam a abrir o evento.",
   "changelog.releases.2026-11-29.headline":
     "Stories do Instagram para eventos e música do Studio, e instalar a app mostra o progresso.",
   "changelog.releases.2026-11-24.headline":
@@ -3989,7 +4005,7 @@ export const marketing: Catalog = {
   "changelog.entries.sign-in-loader-vouch-tree.title":
     "Entrar agora faz crescer a tua árvore de recomendações",
   "changelog.entries.sign-in-loader-vouch-tree.body":
-    "As caras ramificam-se a partir de ti como no nosso filme de lançamento e um ramo acende-se quando o feed está pronto.",
+    "As caras ramificam-se a partir de ti como no nosso filme de lançamento enquanto o feed se prepara.",
   "changelog.entries.community-discussion-tidier.title":
     "As discussões das comunidades estão mais fáceis de ler e responder",
   "changelog.entries.community-discussion-tidier.body":
@@ -7597,7 +7613,7 @@ export const marketing: Catalog = {
   "changelog.tag.comingOut": "Ler o guia de sair do armário",
   "changelog.tag.guidelines": "Ler as diretrizes da comunidade",
   "changelog.tag.guideIndex": "Ver todos os guias",
-  "changelog.tag.requestInvite": "Pedir para entrar",
+  "changelog.tag.requestInvite": "Juntar-me à QueerPulse",
   "changelog.tag.privacy": "Ler a política de privacidade",
   "changelog.tag.flatmates": "Ver o quadro de colegas de casa",
   "changelog.tag.tenantRights": "Conhece os teus direitos",
@@ -12147,7 +12163,7 @@ export const marketing: Catalog = {
 
   "arriving.outro.title": "Vamos conhecer <em>a comunidade?</em>",
   "arriving.outro.sub":
-    "Pede para entrar na QueerPulse e ganha acesso à rede completa: pessoas, eventos, o quadro, e tudo o resto nesta página.",
+    "Junta-te à QueerPulse e ganha acesso à rede completa: pessoas, eventos, o quadro, e tudo o resto nesta página.",
   "arriving.outro.memberSub":
     "Encontra um evento perto de ti e conhece pessoas ao vivo enquanto te instalas em Lisboa.",
   "arriving.outro.memberCta": "Explorar eventos",

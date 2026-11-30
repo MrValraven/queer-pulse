@@ -22,6 +22,7 @@ import { GatheringRecapSidebar } from "./GatheringRecapSidebar";
 import { GatheringPhotosLive } from "./GatheringPhotosLive";
 import { MoreFromHost } from "./MoreFromHost";
 import { useEvent } from "./api/useEvent";
+import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import type { GatheringDetail } from "./data";
 import {
   RECAP_ATTENDED_COUNT,
@@ -54,9 +55,12 @@ export function GatheringRecapPage() {
   const { slug: param } = useParams();
   const { demoMode } = useDemoMode();
   const { data, isLoading } = useEvent(param);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
 
   if (demoMode) return <DemoGatheringRecap />;
 
+  if (isRedirecting) return <RecapUnavailable loading />;
   const gathering = data?.gathering ?? null;
   if (!gathering) return <RecapUnavailable loading={isLoading} />;
   return <LiveGatheringRecap gathering={gathering} />;

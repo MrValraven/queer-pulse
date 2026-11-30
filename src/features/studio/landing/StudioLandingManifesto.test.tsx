@@ -126,7 +126,7 @@ describe("StudioLandingClosing", () => {
     localStorage.setItem(AUTH_STORAGE_KEY, "false");
     renderClosing("listener");
     expect(
-      await screen.findByRole("link", { name: "Ask to join" }),
+      await screen.findByRole("link", { name: "Join QueerPulse" }),
     ).toHaveAttribute("href", "/auth/request-invite?from=studio_landing");
   });
 
@@ -134,6 +134,6 @@ describe("StudioLandingClosing", () => {
     renderClosing("listener");
     await screen.findByRole("heading", { level: 2 });
     expect(screen.queryByText(/Join with an invite/)).toBeNull();
-    expect(screen.queryByRole("link", { name: "Ask to join" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join QueerPulse" })).toBeNull();
   });
 });

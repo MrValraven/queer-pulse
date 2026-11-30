@@ -37,7 +37,7 @@ export function FamilyOutro() {
           {t("community:family.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="family" size="lg" hasNextStepLine />
+        <JoinCta source="family" size="lg" />
       )}
     </Outro>
   );

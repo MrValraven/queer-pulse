@@ -1,8 +1,9 @@
-/* Admin › Marketing: the section headings, the flyer, event banner and merch
-   grids and the preview frame their cards share (MarketingDownloadCard). The
-   cards reuse the film card classes in MarketingVideos.module.css, so every
-   kind matches; this file holds what only the flyers, the event banners, the
-   merch and the sections need. */
+/* Admin › Marketing: the section headings, the flyer, feed post, event banner
+   and merch grids and the preview frame their cards share
+   (MarketingDownloadCard). The cards reuse the film card classes in
+   MarketingVideos.module.css, so every kind matches; this file holds what
+   only the flyers, the feed posts, the event banners, the merch and the
+   sections need. */
 
 /* ── Sections ──────────────────────────────────────────────────────────────── */
 /* Each section sits in its own FadeIn wrapper, so the gap goes on the later
@@ -32,6 +33,30 @@
 /* On a phone the capped column leaves a lopsided gap, so it takes the width. */
 @media (max-width: 640px) {
   .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Grid of feed posts ────────────────────────────────────────────────────── */
+/* Three to a row, like the Instagram profile grid the posts land in, so the
+   row reads in posting order. Two on a narrow desktop, where three columns
+   would squeeze the buttons, and one on a phone, as the flyers. */
+.postGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1020px;
+  margin-top: 24px;
+}
+
+@media (max-width: 1100px) {
+  .postGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .postGrid {
     grid-template-columns: 1fr;
   }
 }
@@ -94,4 +119,57 @@
   inset: 0;
   height: 100%;
   object-fit: contain;
+}
+
+/* ── Download buttons ──────────────────────────────────────────────────────── */
+/* A long label ("Download slides as ZIP (Portuguese)") is wider than a
+   three-up post column, so a download button may wrap onto a second line
+   inside the card instead of running past its edge. The element in the
+   selector lifts it over the shared Button's nowrap. */
+.downloadButton:is(a, button) {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+  line-height: var(--lh-title);
+}
+
+/* ── A download that builds its file first ─────────────────────────────────── */
+/* A carousel's button zips its slides before saving. Its icon and label swap
+   for a spinner and a busy label; the swap remounts this span, so it fades
+   in. */
+.downloadLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  animation: downloadLabelIn 0.2s var(--ease);
+}
+
+@keyframes downloadLabelIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downloadLabel {
+    animation: none;
+  }
+}
+
+/* ── Why a carousel's ZIP failed ───────────────────────────────────────────── */
+/* Unfolds under the buttons (a shared Collapse), so the padding sits inside
+   the fold and the line grows in from nothing. */
+.postError {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding-top: 12px;
+  font-size: var(--text-body-sm);
+  line-height: var(--lh-body);
+  color: var(--danger-ink);
+}
+
+.postError svg {
+  flex: none;
+  margin-top: 3px;
 }

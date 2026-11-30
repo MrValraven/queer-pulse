@@ -3,14 +3,12 @@ import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useAuth } from "../../../app/providers/authContext";
 import { routes } from "../../../app/routeMap";
-import { isPrerendering } from "../../../shared/prerender";
 import { JoinCta } from "../../auth/JoinCta";
-import { InlineJoinStart } from "./InlineJoinStart";
 import styles from "./Outro.module.css";
 
 export function Outro() {
   const { t } = useTranslation();
-  const { loggedIn, checking } = useAuth();
+  const { loggedIn } = useAuth();
 
   return (
     <section className={styles.outro}>
@@ -26,21 +24,16 @@ export function Outro() {
             {loggedIn ? t("homepage:outro.memberSub") : t("homepage:outro.sub")}
           </Reveal>
           <Reveal delay={140}>
-            {/* Request-invite is guest-only; members get their feed. A
-                confirmed guest starts inline with a name; while the session
-                is still being checked the plain button holds the place. */}
+            {/* Request-invite is guest-only; members get their feed. Every
+                other visitor, still-checking included, gets the join button
+                with the one-line "what happens next" under it, centred with
+                the heading above. */}
             {loggedIn ? (
               <Button size="lg" to={routes.feed}>
                 {t("homepage:outro.memberCta")}
               </Button>
             ) : (
-              <div className={styles.inlineStart}>
-                {checking || isPrerendering() ? (
-                  <JoinCta source="homepage_outro" size="lg" />
-                ) : (
-                  <InlineJoinStart source="homepage_outro" align="center" />
-                )}
-              </div>
+              <JoinCta source="homepage_outro" size="lg" />
             )}
           </Reveal>
         </div>

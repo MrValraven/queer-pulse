@@ -36,7 +36,7 @@ export function SolidarityOutro() {
           {t("economy:solidarity.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="solidarity" size="lg" hasNextStepLine />
+        <JoinCta source="solidarity" size="lg" />
       )}
     </Outro>
   );

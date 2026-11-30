@@ -1003,7 +1003,7 @@ export const admin: Catalog = {
   "members.verify.followUp.greeting": "Olá {name},",
   "members.verify.followUp.greetingNoName": "Olá,",
   "members.verify.followUp.body":
-    "Agradecemos o teu pedido para entrar na QueerPulse. A nossa equipa lê cada pedido, e gostávamos de te conhecer um pouco antes de enviar um convite.\n\nA QueerPulse é um espaço para pessoas LGBTQIA+ e aliadas, e mantê-lo seguro é muito importante para toda a gente que cá está. Como acabaste de chegar à nossa comunidade, adorávamos saber um pouco mais sobre ti. Isto ajuda-nos a garantir que quem entra é quem diz ser e vem por bem. Pedimos isto a todas as pessoas que ainda não conhecem ninguém cá.\n\nPodes responder com uma destas coisas?\n\n- Um link para um perfil numa rede social (Instagram, TikTok, Bluesky ou parecido). Se for privado, uma captura de ecrã da página do teu perfil também serve.\n- O nome ou email de alguém que já está na QueerPulse e te conhece.\n- Umas linhas sobre ti e sobre como gostavas de usar a QueerPulse.\n\nSó a equipa de revisão vê o que enviares, e usamos isso apenas para este pedido. Se ainda não saíste do armário, ou preferes guardar as tuas redes para ti, não há problema nenhum. Conta-nos um pouco mais por palavras tuas e nós tratamos do resto.\n\nO teu pedido fica em aberto enquanto esperamos por notícias tuas.\n\nUm abraço,\nA equipa QueerPulse",
+    "Obrigado por quereres juntar-te à QueerPulse. A nossa equipa lê cada pedido, e gostávamos de te conhecer um pouco antes de enviar um convite.\n\nA QueerPulse é um espaço para pessoas LGBTQIA+ e aliadas, e mantê-lo seguro é muito importante para toda a gente que cá está. Como acabaste de chegar à nossa comunidade, adorávamos saber um pouco mais sobre ti. Isto ajuda-nos a garantir que quem entra é quem diz ser e vem por bem. Pedimos isto a todas as pessoas que ainda não conhecem ninguém cá.\n\nPodes responder com uma destas coisas?\n\n- Um link para um perfil numa rede social (Instagram, TikTok, Bluesky ou parecido). Se for privado, uma captura de ecrã da página do teu perfil também serve.\n- O nome ou email de alguém que já está na QueerPulse e te conhece.\n- Umas linhas sobre ti e sobre como gostavas de usar a QueerPulse.\n\nSó a equipa de revisão vê o que enviares, e usamos isso apenas para este pedido. Se ainda não saíste do armário, ou preferes guardar as tuas redes para ti, não há problema nenhum. Conta-nos um pouco mais por palavras tuas e nós tratamos do resto.\n\nO teu pedido fica em aberto enquanto esperamos por notícias tuas.\n\nUm abraço,\nA equipa QueerPulse",
   "members.verify.selectAria": "Selecionar o pedido de {name}",
   "members.verify.bulk.ariaLabel": "Ações em lote",
   "members.verify.bulk.selectedCount_one": "{count} selecionado",
@@ -9028,10 +9028,11 @@ export const admin: Catalog = {
   "ambassadors.circle.notFounded":
     "O círculo abre quando for atribuído o estatuto à primeira pessoa embaixadora.",
   "marketingVideos.header.sub":
-    "Os nossos filmes de lançamento, flyers de eventos, stories, banners de eventos e merch da equipa, guardados como código. Vê um filme e transforma-o num ficheiro de vídeo, ou descarrega ficheiros para imprimir, stories e banners, sempre que precisares.",
+    "Os nossos filmes de lançamento, flyers de eventos, stories, posts para o feed, banners de eventos e merch da equipa, guardados como código. Vê um filme e transforma-o num ficheiro de vídeo, ou descarrega ficheiros para imprimir, stories, posts e banners, sempre que precisares.",
   "marketingVideos.header.title": "Ficheiros de <em>marketing</em>",
   "marketingVideos.sections.films": "Filmes",
   "marketingVideos.sections.flyers": "Flyers",
+  "marketingVideos.sections.posts": "Posts de Instagram",
   "marketingVideos.sections.eventBanners": "Banners de eventos",
   "marketingVideos.sections.merch": "Merch",
   "marketingVideos.merch.team-tee.title": "T-shirt da equipa",
@@ -9076,6 +9077,60 @@ export const admin: Catalog = {
   "marketingVideos.flyerCard.download.png.story": "Descarregar PNG (inglês)",
   "marketingVideos.flyerCard.download.png.banner": "Descarregar PNG (inglês)",
   "marketingVideos.flyerCard.download.pngPt": "Descarregar PNG (português)",
+  "marketingVideos.posts.cinema-open-call-carousel.title":
+    "Carrossel da chamada aberta do Cinema",
+  "marketingVideos.posts.cinema-open-call-carousel.summary":
+    "Seis imagens para o feed: porque é que cineastas queer devem trazer o seu filme ao Cinema, como o enviar e um convite para nos mandarem mensagem.",
+  "marketingVideos.posts.cinema-how-it-works.title":
+    "Como os filmes chegam ao Cinema",
+  "marketingVideos.posts.cinema-how-it-works.summary":
+    "Cinco imagens para o feed que explicam a cineastas como enviar um filme, a nossa revisão, a entrada no Cinema e como o retirar quando quiserem.",
+  "marketingVideos.posts.cinema-what-is-cinema.title": "O que é o Cinema",
+  "marketingVideos.posts.cinema-what-is-cinema.summary":
+    "Um post para o feed que diz o que é o Cinema e convida cineastas queer a mandar-nos mensagem sobre o seu filme.",
+  "marketingVideos.postCard.meta": "Post de Instagram · 1080 × 1350",
+  "marketingVideos.postCard.slides_one": "{count} imagem",
+  "marketingVideos.postCard.slides_other": "{count} imagens",
+  "marketingVideos.postCard.previewAlt.single": "O post {title}",
+  "marketingVideos.postCard.previewAlt.carousel":
+    "A primeira imagem de {title}",
+  "marketingVideos.postCard.view.single": "Ver post",
+  "marketingVideos.postCard.view.carousel": "Ver imagens",
+  "marketingVideos.postCard.download.single.en": "Descarregar PNG (inglês)",
+  "marketingVideos.postCard.download.single.pt": "Descarregar PNG (português)",
+  "marketingVideos.postCard.download.carousel.en":
+    "Descarregar imagens em ZIP (inglês)",
+  "marketingVideos.postCard.download.carousel.pt":
+    "Descarregar imagens em ZIP (português)",
+  "marketingVideos.postCard.zipping.en": "A criar o ZIP (inglês)…",
+  "marketingVideos.postCard.zipping.pt": "A criar o ZIP (português)…",
+  "marketingVideos.postCard.language.en": "inglês",
+  "marketingVideos.postCard.language.pt": "português",
+  "marketingVideos.postCard.error.missing":
+    "A imagem {slide} em {language} não está no site ({file}), por isso o ZIP não foi criado.",
+  "marketingVideos.postCard.error.network":
+    "A imagem {slide} em {language} não foi descarregada porque a ligação falhou. Verifica a tua ligação e descarrega as imagens outra vez.",
+  "marketingVideos.postCard.error.status":
+    "A imagem {slide} em {language} não foi descarregada porque o site respondeu com o erro {status}.",
+  "marketingVideos.postCard.error.zipLoad":
+    "A ferramenta de ZIP não carregou porque a ligação falhou. Verifica a tua ligação e descarrega as imagens outra vez.",
+  "marketingVideos.viewer.language": "Idioma",
+  "marketingVideos.viewer.languageOption.en": "Inglês",
+  "marketingVideos.viewer.languageOption.pt": "Português",
+  "marketingVideos.viewer.previous": "Imagem anterior",
+  "marketingVideos.viewer.next": "Imagem seguinte",
+  "marketingVideos.viewer.position": "Imagem {slide} de {total}",
+  "marketingVideos.viewer.slideAlt": "Imagem {slide} de {title}, em {language}",
+  "marketingVideos.viewer.error.missing":
+    "A imagem {slide} em {language} não está no site ({file}).",
+  "marketingVideos.viewer.error.network":
+    "A imagem {slide} em {language} não carregou porque a ligação falhou. Verifica a tua ligação e abre as imagens outra vez.",
+  "marketingVideos.viewer.error.status":
+    "A imagem {slide} em {language} não carregou porque o site respondeu com o erro {status}.",
+  "marketingVideos.viewer.error.unreadable":
+    "A imagem {slide} em {language} chegou, mas este navegador não a conseguiu ler como imagem ({file}).",
+  "marketingVideos.postCard.error.zipBuild":
+    "Este navegador não conseguiu juntar as imagens em {language} num ZIP.",
   "marketingVideos.films.cinematic.title": "Cinematográfico",
   "marketingVideos.films.cinematic.summary":
     "Lento e caloroso, a 100 BPM. O produto em seis momentos, depois a cidade e o convite.",

@@ -47,16 +47,3 @@
   margin: 30px auto 38px;
   line-height: 1.65;
 }
-/* Reserves the inline start's height (label, field row, next-step line) so the
-   plain button shown while the session is checked swaps in without a shift. */
-.inlineStart {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  min-block-size: 7.25rem;
-}
-@media (--sm) {
-  .inlineStart {
-    min-block-size: 11rem;
-  }
-}

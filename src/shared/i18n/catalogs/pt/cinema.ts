@@ -1334,6 +1334,8 @@ export const cinema: Catalog = {
     "Confirma que tens os direitos antes de enviar o teu filme.",
   "errors.notPersonaOwner":
     "Só podes enviar candidaturas com uma persona que é tua, sozinha ou em conjunto.",
+  "errors.submissionPersonaKind":
+    "Um filme pode creditar uma persona de realização, videografia, criação de vídeo, vídeos curtos, argumento ou animação.",
   "errors.submissionNotOpen":
     "A nossa equipa já decidiu sobre esta candidatura.",
   "errors.submissionNotWithdrawable":
@@ -1642,6 +1644,14 @@ export const cinema: Catalog = {
     "Como deve aparecer nos créditos",
   "live.submit.field.persona.label": "Creditar uma das tuas personas",
   "live.submit.field.persona.none": "Sem persona",
+  "live.submit.field.persona.create.body":
+    "Ainda não tens nenhuma persona de cinema ou vídeo. Cria uma e fica logo creditada neste filme",
+  "live.submit.field.persona.create.cta": "Criar uma persona",
+  "live.submit.field.persona.create.modalSub":
+    "Um filme pode creditar uma destas artes. Ficas neste formulário e a nova persona fica creditada aqui",
+  "live.submit.field.persona.create.atCapBody":
+    "Tens {max} personas, o máximo que uma conta pode ter, e nenhuma faz filmes ou vídeos. Apaga uma que já não uses e depois cria uma aqui",
+  "live.submit.field.persona.create.dashboardCta": "Ir para as tuas personas",
   "live.submit.field.notesForTeam.label": "Notas para a nossa equipa",
   "live.submit.field.notesForTeam.placeholder":
     "Palavra-passe do visionamento, tudo o que devamos saber",

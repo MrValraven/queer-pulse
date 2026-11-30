@@ -5,6 +5,7 @@ import { gatheringSlugFromParam } from "../../gatherings/gatheringPaths";
 import { EventHostScopeContext } from "../../gatherings/eventHostScope";
 import { HOUSE_MUSIC_DEMO_SLUGS } from "../../gatherings/houseMusicEvents.data";
 import { ManageGatheringDashboard } from "../../gatherings/ManageGatheringDashboard";
+import { useEventSlugRedirect } from "../../gatherings/useEventSlugRedirect";
 import { isMusicEventNotFound } from "./api/musicEventErrors";
 import {
   AdminMusicEventLoadError,
@@ -36,12 +37,15 @@ function AdminMusicEventBody() {
   const { slug } = useParams();
   const { demoMode } = useDemoMode();
   const { data, error, isError, isFetching, refetch } = useEvent(slug);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
 
   // Demo resolves any slug to some registry entry, so only the house events
   // count as hosted by QueerPulse there.
   const isOutsideHouseDemo =
     demoMode && !HOUSE_DEMO_SLUGS.has(gatheringSlugFromParam(slug ?? ""));
   if (isOutsideHouseDemo) return <AdminMusicEventNotFound />;
+  if (isRedirecting) return <AdminMusicEventManageSkeleton />;
 
   // A loaded event stays on screen through a failed refetch.
   if (data) {

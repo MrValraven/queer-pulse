@@ -813,7 +813,7 @@ export const members: Catalog = {
     "To protect members' networks, we don't show connection lists publicly. Sign in to see your mutuals with {first}.",
   "publicProfile.bottomCta.title": "Want the <em>full picture?</em>",
   "publicProfile.bottomCta.body":
-    "QueerPulse grows by vouching. {firstName} can vouch for you if you've met in person. Or ask to join directly with our team.",
+    "QueerPulse grows by vouching. {firstName} can vouch for you if you've met in person. Or join QueerPulse directly through our team.",
 
   // ── Public profile sections (PublicProfileSections) ─────────────────────────
   "publicProfile.preview.ownerLabel":

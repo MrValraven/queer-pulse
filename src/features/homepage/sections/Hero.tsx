@@ -1,4 +1,4 @@
-import { useState } from "react";
+import type { MouseEvent } from "react";
 import { Button, Eyebrow, Reveal } from "../../../shared/components/ui";
 import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -7,22 +7,39 @@ import { routes } from "../../../app/routeMap";
 import { isPrerendering } from "../../../shared/prerender";
 import { JoinCta } from "../../auth/JoinCta";
 import { InstallAppButton } from "../../../shared/components/system/InstallAppButton";
+import { prefersReducedMotionNow } from "../../../shared/hooks/usePrefersReducedMotion";
 import { shouldShowJoinedCount } from "../api/joinedThisMonth";
 import { useLandingFeaturesPublic } from "../api/useLandingFeatures";
-import { InlineJoinStart } from "./InlineJoinStart";
-import { MembersExplainerModal } from "./MembersExplainerModal";
+import { MANIFESTO_HEADING_ID, MANIFESTO_SECTION_ID } from "./Manifesto.data";
 import styles from "./Hero.module.css";
+
+/**
+ * Scrolls to the manifesto, the section right below the hero, and moves focus
+ * to its heading so keyboard and screen reader users land there too. The link
+ * keeps its plain `#about` href, which already works in the prerendered HTML
+ * before the bundle mounts; the section's scroll-margin clears the fixed nav
+ * on both paths.
+ */
+function scrollToManifesto(event: MouseEvent<HTMLAnchorElement>) {
+  const section = document.getElementById(MANIFESTO_SECTION_ID);
+  // No section means it unmounted between render and click; the browser then
+  // follows the plain href.
+  if (!section) return;
+  event.preventDefault();
+  section.scrollIntoView({
+    behavior: prefersReducedMotionNow() ? "auto" : "smooth",
+    block: "start",
+  });
+  // `preventScroll` leaves the scroll above in charge.
+  document.getElementById(MANIFESTO_HEADING_ID)?.focus({ preventScroll: true });
+}
 
 export function Hero() {
   const { t } = useTranslation();
   const { loggedIn, checking } = useAuth();
-  const [isMembersExplainerOpen, setIsMembersExplainerOpen] = useState(false);
-  // `loggedIn` reads false until GET /auth/me settles, so the explainer waits
-  // for a settled signed-out session. During the check the button links to
-  // the directory, whose route guard holds on its own loader and then decides.
-  // The prerender pass bakes this page to static HTML, where a name form would
-  // do a native GET with the name in the URL before the bundle mounts. So it
-  // counts as still checking and bakes the plain link, which works without JS.
+  // `loggedIn` reads false until GET /auth/me settles, so the install button
+  // waits for a settled signed-out session. The prerender pass bakes this page
+  // to static HTML with no session at all, so it counts as still checking.
   const isConfirmedGuest = !loggedIn && !checking && !isPrerendering();
   // The same cached request the discovery rows read, so this adds no fetch.
   const { joinedThisMonth } = useLandingFeaturesPublic();
@@ -31,9 +48,9 @@ export function Hero() {
     <header className={styles.hero} id="top">
       <div className="wrap">
         <div className={styles.inner}>
-          {/* Above-the-fold on mount (this is the homepage's LCP element) — rendered
-              directly instead of via <Reveal> so first paint isn't gated behind an
-              IntersectionObserver + up to 900ms opacity/transform transition. */}
+          {/* Above-the-fold on mount (this is the homepage's LCP element), so it
+              renders directly instead of via <Reveal> and first paint skips the
+              IntersectionObserver and its up-to-900ms opacity/transform fade. */}
           <Eyebrow live className={styles.eyebrow}>
             {t("homepage:hero.eyebrow")}
           </Eyebrow>
@@ -49,28 +66,24 @@ export function Hero() {
 
           {/* No signed-out hint exists before GET /auth/me settles (the session
               is an httpOnly cookie), so everyone not yet known to be a member
-              gets the guest block, which reserves the inline start's height.
-              The plain button holds the top of it while `checking`, and nothing
-              below the title moves when the session resolves. */}
-          <div className={loggedIn ? styles.cta : styles.guestCta}>
+              gets the guest buttons. They render the same while `checking`
+              and once the visitor is a confirmed guest, so nothing below the
+              title moves when the session resolves. */}
+          <div className={styles.cta}>
             {/* Request-invite is guest-only, so a signed-in member reaching "/"
-                gets their feed as the primary action. A confirmed guest starts
-                the request inline with a name; while the session is still being
-                checked the visitor gets the plain button, so a member never
-                sees a form flash in. */}
+                gets their feed as the primary action. Every other visitor gets
+                the join button, which links to the request page. */}
             {loggedIn ? (
               <Button size="lg" to={routes.feed}>
                 {t("homepage:hero.memberFeedCta")}
               </Button>
-            ) : isConfirmedGuest ? (
-              <InlineJoinStart source="homepage_hero" />
             ) : (
               <JoinCta source="homepage_hero" size="lg" />
             )}
-            {/* The member directory is auth-gated: members go straight to it,
-                signed-out visitors get the membership explainer. Both always
-                exist, unlike the curated #discovery section. */}
-            {!isConfirmedGuest ? (
+            {/* Members go straight to the auth-gated member directory. Every
+                other visitor, checking and prerendered included, reads more
+                about QueerPulse in the manifesto right below. */}
+            {loggedIn ? (
               <Button size="lg" variant="ghost" to={routes.members}>
                 {t("homepage:hero.exploreMembersCta")}
               </Button>
@@ -78,11 +91,10 @@ export function Hero() {
               <Button
                 size="lg"
                 variant="ghost"
-                className={styles.exploreAfterForm}
-                aria-haspopup="dialog"
-                onClick={() => setIsMembersExplainerOpen(true)}
+                href={`#${MANIFESTO_SECTION_ID}`}
+                onClick={scrollToManifesto}
               >
-                {t("homepage:hero.exploreMembersCta")}
+                {t("homepage:hero.readAboutCta")}
               </Button>
             )}
           </div>
@@ -103,11 +115,6 @@ export function Hero() {
           </Reveal>
         </div>
       </div>
-      {isMembersExplainerOpen && (
-        <MembersExplainerModal
-          onClose={() => setIsMembersExplainerOpen(false)}
-        />
-      )}
     </header>
   );
 }

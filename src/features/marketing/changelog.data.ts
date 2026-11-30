@@ -63,6 +63,28 @@ export const CHANGELOG_DATA: ChangelogYear[] = [
     year: "2026",
     entries: [
       {
+        id: "cinema-credits-film-personas",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("cinema-credits-film-personas"),
+        tag: {
+          labelKey: "marketing:changelog.tag.cinema",
+          to: routes.cinema,
+        },
+      },
+      {
+        id: "filter-chips-with-results-first",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("filter-chips-with-results-first"),
+      },
+      {
+        id: "cinema-instagram-posts",
+        category: "feature",
+        date: "30 Nov 2026",
+        ...entryKeys("cinema-instagram-posts"),
+      },
+      {
         id: "cinema-reads-well-everywhere",
         category: "improvement",
         date: "30 Nov 2026",
@@ -140,6 +162,13 @@ export const CHANGELOG_DATA: ChangelogYear[] = [
         category: "feature",
         date: "30 Nov 2026",
         ...entryKeys("external-rsvp-links"),
+        tag: { labelKey: "marketing:changelog.tag.events", to: routes.events },
+      },
+      {
+        id: "event-links-follow-renames",
+        category: "improvement",
+        date: "30 Nov 2026",
+        ...entryKeys("event-links-follow-renames"),
         tag: { labelKey: "marketing:changelog.tag.events", to: routes.events },
       },
       {

@@ -40,7 +40,7 @@ export function StatusOutro() {
           {t("system:status.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="status" size="lg" hasNextStepLine />
+        <JoinCta source="status" size="lg" />
       )}
     </Outro>
   );

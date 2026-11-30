@@ -33,14 +33,7 @@ function useWalkthroughJump() {
 
 /** A guest's invite request, tagged with the page it came from. */
 function InviteButton({ audience }: { audience: AudienceId }) {
-  return (
-    <JoinCta
-      source={AUDIENCE_SOURCES[audience]}
-      size="lg"
-      hasArrow
-      hasNextStepLine
-    />
-  );
+  return <JoinCta source={AUDIENCE_SOURCES[audience]} size="lg" hasArrow />;
 }
 
 /** A member's direct actions: the first leads, the rest sit quietly beside. */
@@ -65,7 +58,7 @@ function MemberActionButtons({
 }
 
 /**
- * The page's call to action. A guest gets "Ask to join"; a signed-in
+ * The page's call to action. A guest gets "Join QueerPulse"; a signed-in
  * member gets the audience's direct actions; while the live session is still
  * being checked, the row waits empty, so each viewer sees only their own.
  * The hero placement adds "See how it works", which every viewer gets. The

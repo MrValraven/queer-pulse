@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FiMail, FiUserPlus } from "react-icons/fi";
 import { AuthLayout } from "./AuthLayout";
 import { routes } from "../../app/routeMap";
@@ -16,7 +16,6 @@ import {
 } from "./RequestInviteForm";
 import { RequestInviteMemberPath } from "./RequestInviteMemberPath";
 import { RequestInviteSent } from "./RequestInviteSent";
-import { readRequestInviteName } from "./requestInviteLocationState";
 import {
   readRequestInviteDraft,
   useRequestInviteDraft,
@@ -29,15 +28,12 @@ type RequestInviteScreen = "chooser" | "memberPath" | "form";
 
 export function RequestInvitePage() {
   const { t } = useTranslation();
-  const location = useLocation();
   // A saved draft skips the chooser and reopens the form on its own path and
   // step. Read once, on arrival; later screens read storage afresh.
   const { draft: savedDraft } = useRequestInviteDraft();
-  // A name the homepage passed in router state fills the form, unless the
-  // draft already holds one.
-  const [first, setFirst] = useState(
-    () => savedDraft?.first || readRequestInviteName(location.state),
-  );
+  // Lives here, above the screens, so a name typed in the form survives going
+  // Back to the chooser, which then greets the applicant by it.
+  const [first, setFirst] = useState(() => savedDraft?.first ?? "");
   const [screen, setScreen] = useState<RequestInviteScreen>(
     savedDraft ? "form" : "chooser",
   );
@@ -49,7 +45,7 @@ export function RequestInvitePage() {
   const shouldFocusScreenHeadingRef = useRef(false);
   // null until submitted; "already" when the backend told us (409) we have it.
   const [outcome, setOutcome] = useState<RequestInviteOutcome | null>(null);
-  // The applicant's status token, held only for as long as this screen lives —
+  // The applicant's status token, held only for as long as this screen lives;
   // the durable copy is written to storage by the mutation. Null on the 409
   // path, where no new request (and so no token) was created.
   const [statusToken, setStatusToken] = useState<string | null>(null);
@@ -59,7 +55,7 @@ export function RequestInvitePage() {
   // construction: outside demo mode there is no `initialData`, so while the
   // query is loading or if it errors `platformStatus` is `undefined` here,
   // `joinRequestsClosed` stays `false`, and the page renders the form exactly
-  // as it does today — a briefly-unreachable status endpoint must never block
+  // as it does today. A briefly-unreachable status endpoint must never block
   // a legitimate request.
   const { data: platformStatus } = usePlatformStatus();
   const joinRequestsClosed = platformStatus?.joinRequestsOpen === false;
@@ -133,8 +129,8 @@ export function RequestInvitePage() {
       </Collapse>
 
       {joinRequestsClosed ? (
-        // There is no point collecting a submission that will be rejected —
-        // show the closed state instead of the form, not alongside it.
+        // There is no point collecting a submission that will be rejected, so
+        // the closed state takes the form's place.
         <PlatformClosedNotice
           icon={FiUserPlus}
           title={t("auth:requestInvite.closed.title")}

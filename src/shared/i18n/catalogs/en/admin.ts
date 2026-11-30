@@ -963,7 +963,7 @@ export const admin: Catalog = {
   "members.verify.followUp.greeting": "Hi {name},",
   "members.verify.followUp.greetingNoName": "Hi there,",
   "members.verify.followUp.body":
-    "Thanks for asking to join QueerPulse. Our team reads every request, and we'd like to get to know you a little before we send an invite.\n\nQueerPulse is a space for LGBTQIA+ people and allies, and keeping it safe matters a lot to everyone here. Since you're new to our community, we'd love to hear a little more about you. It helps us make sure everyone who joins is who they say they are and is here in good faith. We ask this of everyone who doesn't have a friend here yet.\n\nCould you reply with any one of these?\n\n- A link to a social profile (Instagram, TikTok, Bluesky or similar). If it's private, a screenshot of your profile page works too.\n- The name or email of someone already on QueerPulse who knows you.\n- A few lines about yourself and how you'd like to use QueerPulse.\n\nOnly the review team sees what you send, and we use it for this request alone. If you're not out, or you'd rather keep your socials to yourself, that's completely fine. Tell us a bit more in your own words and we'll take it from there.\n\nYour request stays open while we wait to hear from you.\n\nWarmly,\nThe QueerPulse team",
+    "Thanks for wanting to join QueerPulse. Our team reads every request, and we'd like to get to know you a little before we send an invite.\n\nQueerPulse is a space for LGBTQIA+ people and allies, and keeping it safe matters a lot to everyone here. Since you're new to our community, we'd love to hear a little more about you. It helps us make sure everyone who joins is who they say they are and is here in good faith. We ask this of everyone who doesn't have a friend here yet.\n\nCould you reply with any one of these?\n\n- A link to a social profile (Instagram, TikTok, Bluesky or similar). If it's private, a screenshot of your profile page works too.\n- The name or email of someone already on QueerPulse who knows you.\n- A few lines about yourself and how you'd like to use QueerPulse.\n\nOnly the review team sees what you send, and we use it for this request alone. If you're not out, or you'd rather keep your socials to yourself, that's completely fine. Tell us a bit more in your own words and we'll take it from there.\n\nYour request stays open while we wait to hear from you.\n\nWarmly,\nThe QueerPulse team",
   "members.verify.selectAria": "Select {name}'s request",
   "members.verify.bulk.ariaLabel": "Bulk actions",
   "members.verify.bulk.selectedCount_one": "{count} selected",
@@ -8910,10 +8910,11 @@ export const admin: Catalog = {
   "ambassadors.circle.notFounded":
     "The circle opens when the first ambassador is granted.",
   "marketingVideos.header.sub":
-    "Our launch films, event flyers, stories, event banners and team merch, kept as code. Watch a film and turn it into a video file, or download print, story and banner files, whenever you need them.",
+    "Our launch films, event flyers, stories, feed posts, event banners and team merch, kept as code. Watch a film and turn it into a video file, or download print, story, post and banner files, whenever you need them.",
   "marketingVideos.header.title": "Marketing <em>files</em>",
   "marketingVideos.sections.films": "Films",
   "marketingVideos.sections.flyers": "Flyers",
+  "marketingVideos.sections.posts": "Instagram posts",
   "marketingVideos.sections.eventBanners": "Event banners",
   "marketingVideos.sections.merch": "Merch",
   "marketingVideos.merch.team-tee.title": "Team tee",
@@ -8958,6 +8959,58 @@ export const admin: Catalog = {
   "marketingVideos.flyerCard.download.png.story": "Download PNG (English)",
   "marketingVideos.flyerCard.download.png.banner": "Download PNG (English)",
   "marketingVideos.flyerCard.download.pngPt": "Download PNG (Portuguese)",
+  "marketingVideos.posts.cinema-open-call-carousel.title":
+    "Cinema open call carousel",
+  "marketingVideos.posts.cinema-open-call-carousel.summary":
+    "Six slides for the feed: why queer filmmakers should bring their film to Cinema, how to send it and an invitation to message us.",
+  "marketingVideos.posts.cinema-how-it-works.title": "How films get to Cinema",
+  "marketingVideos.posts.cinema-how-it-works.summary":
+    "Five slides for the feed walking filmmakers through sending a film, our review, going on Cinema and withdrawing it any time.",
+  "marketingVideos.posts.cinema-what-is-cinema.title": "What is Cinema",
+  "marketingVideos.posts.cinema-what-is-cinema.summary":
+    "One feed post saying what Cinema is and inviting queer filmmakers to message us about their film.",
+  "marketingVideos.postCard.meta": "Instagram post · 1080 × 1350",
+  "marketingVideos.postCard.slides_one": "{count} slide",
+  "marketingVideos.postCard.slides_other": "{count} slides",
+  "marketingVideos.postCard.previewAlt.single": "The {title} post",
+  "marketingVideos.postCard.previewAlt.carousel": "The first slide of {title}",
+  "marketingVideos.postCard.view.single": "View post",
+  "marketingVideos.postCard.view.carousel": "View slides",
+  "marketingVideos.postCard.download.single.en": "Download PNG (English)",
+  "marketingVideos.postCard.download.single.pt": "Download PNG (Portuguese)",
+  "marketingVideos.postCard.download.carousel.en":
+    "Download slides as ZIP (English)",
+  "marketingVideos.postCard.download.carousel.pt":
+    "Download slides as ZIP (Portuguese)",
+  "marketingVideos.postCard.zipping.en": "Zipping slides (English)…",
+  "marketingVideos.postCard.zipping.pt": "Zipping slides (Portuguese)…",
+  "marketingVideos.postCard.language.en": "English",
+  "marketingVideos.postCard.language.pt": "Portuguese",
+  "marketingVideos.postCard.error.missing":
+    "Slide {slide} in {language} is missing from the site ({file}), so the ZIP was not made.",
+  "marketingVideos.postCard.error.network":
+    "Slide {slide} in {language} did not download because the connection failed. Check you are online and download the slides again.",
+  "marketingVideos.postCard.error.status":
+    "Slide {slide} in {language} did not download because the site answered with error {status}.",
+  "marketingVideos.postCard.error.zipLoad":
+    "The ZIP tool did not load because the connection failed. Check you are online and download the slides again.",
+  "marketingVideos.viewer.language": "Language",
+  "marketingVideos.viewer.languageOption.en": "English",
+  "marketingVideos.viewer.languageOption.pt": "Portuguese",
+  "marketingVideos.viewer.previous": "Previous slide",
+  "marketingVideos.viewer.next": "Next slide",
+  "marketingVideos.viewer.position": "Slide {slide} of {total}",
+  "marketingVideos.viewer.slideAlt": "Slide {slide} of {title}, in {language}",
+  "marketingVideos.viewer.error.missing":
+    "Slide {slide} in {language} is missing from the site ({file}).",
+  "marketingVideos.viewer.error.network":
+    "Slide {slide} in {language} did not load because the connection failed. Check you are online and open the slides again.",
+  "marketingVideos.viewer.error.status":
+    "Slide {slide} in {language} did not load because the site answered with error {status}.",
+  "marketingVideos.viewer.error.unreadable":
+    "Slide {slide} in {language} arrived, but this browser could not read it as an image ({file}).",
+  "marketingVideos.postCard.error.zipBuild":
+    "This browser could not pack the {language} slides into a ZIP.",
   "marketingVideos.films.cinematic.title": "Cinematic",
   "marketingVideos.films.cinematic.summary":
     "Slow and warm, at 100 BPM. The product as six moments, then the city and the invitation.",

@@ -800,7 +800,7 @@ export const members: Catalog = {
     "Para proteger as redes das pessoas da comunidade, as listas de conexões ficam privadas. Entra para veres as conexões que tens em comum com {first}.",
   "publicProfile.bottomCta.title": "Queres <em>ver tudo?</em>",
   "publicProfile.bottomCta.body":
-    "A QueerPulse cresce através de votos de confiança. {firstName} pode dar-te um voto de confiança se já se conheceram pessoalmente. Ou pede para entrar diretamente com a nossa equipa.",
+    "A QueerPulse cresce através de votos de confiança. {firstName} pode dar-te um voto de confiança se já se conheceram pessoalmente. Ou junta-te à QueerPulse diretamente através da nossa equipa.",
 
   // ── Secções de perfil público (PublicProfileSections) ──────────────────────
   "publicProfile.preview.ownerLabel":

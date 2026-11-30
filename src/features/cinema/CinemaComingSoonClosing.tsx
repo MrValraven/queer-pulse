@@ -45,9 +45,7 @@ export function CinemaComingSoonClosing() {
               source="cinema_landing"
               size="lg"
               className={`${styles.action} ${styles.primaryAction}`}
-              wrapperClassName={styles.primaryWrapper}
               hasArrow
-              hasNextStepLine
             />
           )}
         </div>

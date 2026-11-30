@@ -8,6 +8,7 @@
     node scripts/launch-flyer/render.mjs studio-open-call  the Studio story only
     node scripts/launch-flyer/render.mjs cinema-open-call  the Cinema story only
     node scripts/launch-flyer/render.mjs queer-history-quiz-night  the quiz banner only
+    node scripts/launch-flyer/render.mjs cinema-what-is-cinema  one feed post only
 
   first-event (flyer.html): writes qr.svg (queerpulse.com, plum on white)
   next to flyer.html, then <id>.png (2480 x 3520, A5 at about 425 dpi),
@@ -32,8 +33,25 @@
   (English, 2400 x 1200), <id>-pt.png (Portuguese, from ?lang=pt) and
   <id>-preview.jpg (1200 x 600, from the English) for the dashboard card.
   No PDF and no QR.
+
+  Feed posts: Instagram 4:5 feed posts, one 1080 x 1350 canvas rendered at
+  1x, a single image or a carousel of slides, all built on the Cinema post
+  kit (cinema-post-kit.css and cinema-post-kit.js). Each slide n (from 1)
+  opens <file>?lang=<en|pt>&slide=<n> and writes <id>-<n>.png (English) and
+  <id>-<n>-pt.png (Portuguese), plus <id>-preview.jpg (540 x 675, slide 1
+  in English) for the dashboard card. The pieces:
+    cinema-what-is-cinema (cinema-what-is-cinema.html, 1 slide): what
+      QueerPulse Cinema is, the projector picture as the hero.
+    cinema-open-call-carousel (cinema-open-call-carousel.html, 6 slides):
+      the Cinema open call to queer filmmakers as a carousel.
+    cinema-how-it-works (cinema-how-it-works.html, 5 slides): how Cinema
+      works, as a carousel.
+  `pnpm flyers` skips a post whose source file does not exist yet and says
+  which file is missing; naming that post on its own exits 1 instead. The
+  kit logs a "[cinema-post-kit]" warning for any word outside the safe
+  area, and the renderer prints it with the slide and language.
 */
-import { mkdir, writeFile } from "node:fs/promises";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
@@ -168,6 +186,59 @@ async function renderStory(browser, STORY_ID, sourceFile) {
   console.log(`Wrote ${STORY_ID} PNGs (EN, PT) and preview to ${OUT}`);
 }
 
+/**
+ * Renders a 1080 x 1350 Instagram feed post, slide by slide: <id>-<n>.png
+ * (English), <id>-<n>-pt.png (Portuguese) and <id>-preview.jpg (540 x 675,
+ * slide 1 in English) for the dashboard card.
+ */
+async function renderPost(browser, POST_ID, sourceFile, slideCount) {
+  const CANVAS = { width: 1080, height: 1350 };
+  const postHref = pathToFileURL(join(HERE, sourceFile)).href;
+
+  for (let slide = 1; slide <= slideCount; slide++) {
+    for (const [lang, suffix] of [
+      ["en", ""],
+      ["pt", "-pt"],
+    ]) {
+      const page = await browser.newPage({
+        viewport: CANVAS,
+        deviceScaleFactor: 1,
+      });
+      // The kit warns about any word outside the safe area; say where.
+      page.on("console", (message) => {
+        if (message.text().startsWith("[cinema-post-kit]"))
+          console.warn(
+            `${POST_ID} slide ${slide} (${lang}): ${message.text()}`,
+          );
+      });
+      await page.goto(`${postHref}?lang=${lang}&slide=${slide}`);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForLoadState("networkidle");
+      await page.screenshot({
+        path: join(OUT, `${POST_ID}-${slide}${suffix}.png`),
+      });
+      await page.close();
+    }
+  }
+
+  // The dashboard card's still, at half size, from slide 1 in English.
+  const preview = await openPage(
+    browser,
+    { viewport: CANVAS, deviceScaleFactor: 0.5 },
+    `${postHref}?lang=en&slide=1`,
+  );
+  await preview.screenshot({
+    path: join(OUT, `${POST_ID}-preview.jpg`),
+    type: "jpeg",
+    quality: 82,
+  });
+  await preview.close();
+
+  console.log(
+    `Wrote ${POST_ID} PNGs (${slideCount} ${slideCount === 1 ? "slide" : "slides"}, EN and PT) and preview to ${OUT}`,
+  );
+}
+
 async function renderQueerHistoryQuizNight(browser) {
   const BANNER_ID = "queer-history-quiz-night";
   const CANVAS = { width: 1200, height: 600 };
@@ -213,6 +284,35 @@ const PIECES = {
   "queer-history-quiz-night": renderQueerHistoryQuizNight,
 };
 
+// The feed posts, by id: their source file and how many slides they have.
+const POSTS = {
+  "cinema-what-is-cinema": {
+    sourceFile: "cinema-what-is-cinema.html",
+    slideCount: 1,
+  },
+  "cinema-open-call-carousel": {
+    sourceFile: "cinema-open-call-carousel.html",
+    slideCount: 6,
+  },
+  "cinema-how-it-works": {
+    sourceFile: "cinema-how-it-works.html",
+    slideCount: 5,
+  },
+};
+for (const [postId, { sourceFile, slideCount }] of Object.entries(POSTS)) {
+  PIECES[postId] = (browser) =>
+    renderPost(browser, postId, sourceFile, slideCount);
+}
+
+async function fileExists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const requested = process.argv[2];
 if (requested && !(requested in PIECES)) {
   console.error(
@@ -221,9 +321,30 @@ if (requested && !(requested in PIECES)) {
   process.exit(1);
 }
 
+// A post whose source file is not written yet: skipped in a full run,
+// an error when asked for by name.
+const missingPostIds = new Set();
+for (const [postId, { sourceFile }] of Object.entries(POSTS)) {
+  if (await fileExists(join(HERE, sourceFile))) continue;
+  if (requested === postId) {
+    console.error(
+      `Cannot render "${postId}": its source file scripts/launch-flyer/${sourceFile} does not exist`,
+    );
+    process.exit(1);
+  }
+  missingPostIds.add(postId);
+}
+
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch();
 for (const [pieceId, render] of Object.entries(PIECES)) {
-  if (!requested || requested === pieceId) await render(browser);
+  if (requested && requested !== pieceId) continue;
+  if (missingPostIds.has(pieceId)) {
+    console.log(
+      `Skipped ${pieceId}: its source file scripts/launch-flyer/${POSTS[pieceId].sourceFile} does not exist yet`,
+    );
+    continue;
+  }
+  await render(browser);
 }
 await browser.close();

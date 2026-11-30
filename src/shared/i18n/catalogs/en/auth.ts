@@ -40,7 +40,7 @@ export const auth: Catalog = {
     "QueerPulse is 18+. Head back to your invite link and confirm you're 18 or older, then you're in.",
   "signIn.notice.inviteInvalid.title": "That invite isn't valid",
   "signIn.notice.inviteInvalid.body":
-    "This invite link has expired or was already used. Ask your inviter for a fresh one, or ask to join yourself.",
+    "This invite link has expired or was already used. Ask your inviter for a fresh one, or join QueerPulse through our team yourself.",
   "signIn.notice.inviteEmailMismatch.title":
     "This invite was set for a different email",
   "signIn.notice.inviteEmailMismatch.body":
@@ -372,7 +372,7 @@ export const auth: Catalog = {
   "inviteCode.alreadyMemberLink": "Already a member? Sign in",
 
   // ── Request an invite (prospective-member ask-to-join form + confirmation) ──
-  "requestInvite.eyebrow": "Ask to join",
+  "requestInvite.eyebrow": "Join QueerPulse",
   "requestInvite.title": "Ask to come <em>in.</em>",
   "requestInvite.sub":
     "QueerPulse grows through trust. The surest way in is a member who'll vouch for you, so if you know someone here, ask them. If you don't, tell us a little about you and we'll take it from there.",

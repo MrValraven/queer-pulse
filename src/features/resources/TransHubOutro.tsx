@@ -36,7 +36,7 @@ export function TransHubOutro() {
           {t("resources:transHub.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="trans_hub" size="lg" hasNextStepLine />
+        <JoinCta source="trans_hub" size="lg" />
       )}
     </Outro>
   );

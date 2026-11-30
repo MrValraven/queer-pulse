@@ -17,6 +17,7 @@ import { useAttendees } from "./api/useAttendees";
 import { useCancelEvent, useUpdateEvent } from "./api/useEventMutations";
 import { useDeleteGatheringFlow } from "./useDeleteGatheringFlow";
 import { useGatheringEditSave } from "./useGatheringEditSave";
+import { useFollowRenamedEvent } from "./useFollowRenamedEvent";
 import {
   useRefreshGuestListAfterLeadChange,
   useSaveGuestCommunityChanges,
@@ -57,7 +58,11 @@ export function GatheringHostBar({
   const fmt = useFormat();
   const navigate = useNavigate();
 
-  const updateEvent = useUpdateEvent(gathering.slug);
+  // A rename gives the event a new slug: the page moves to it.
+  const followRenamedEvent = useFollowRenamedEvent();
+  const updateEvent = useUpdateEvent(gathering.slug, {
+    onRenamed: followRenamedEvent,
+  });
   const cancelEvent = useCancelEvent(gathering.slug);
   const { requestDelete, isDeletePending, deleteDialog } =
     useDeleteGatheringFlow({

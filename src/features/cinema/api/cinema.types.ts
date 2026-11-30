@@ -1,4 +1,5 @@
 import type { Paginated } from "../../../shared/api/refs";
+import type { SubprofileKind } from "../../subprofiles/api/subprofiles.api";
 
 /**
  * The Cinema v1 wire contract, mirrored for the frontend
@@ -127,6 +128,25 @@ export const CINEMA_ADMIN_TITLE_FILTERS = [
 export const CINEMA_TERMS_VERSION_CURRENT = "cinema-screening-2026-11";
 export const CINEMA_FILMMAKER_PERSONA_KIND = "filmmaker";
 export const CINEMA_CURATOR_PERSONA_KIND = "curator";
+/** Persona kinds a member can credit on a film they submit: the people who
+ *  make films and videos. Mirrors the backend's cinema.constants.ts. */
+export const CINEMA_SUBMISSION_PERSONA_KINDS = [
+  "filmmaker",
+  "videomaker",
+  "video_creator",
+  "short_form_creator",
+  "screenwriter",
+  "animator",
+] as const satisfies readonly SubprofileKind[];
+
+const CINEMA_SUBMISSION_PERSONA_KIND_SET: ReadonlySet<string> = new Set(
+  CINEMA_SUBMISSION_PERSONA_KINDS,
+);
+
+/** True when a film can credit a persona of this kind. */
+export function isCinemaSubmissionPersonaKind(kind: string): boolean {
+  return CINEMA_SUBMISSION_PERSONA_KIND_SET.has(kind);
+}
 export const CINEMA_HUB_TIMEZONE = "Europe/Lisbon";
 
 export type CinemaTitleKind = (typeof CINEMA_TITLE_KINDS)[number];
@@ -906,6 +926,7 @@ export const CINEMA_ERROR_CODES = [
   "cinema_terms_version_outdated",
   "cinema_rights_not_confirmed",
   "cinema_not_persona_owner",
+  "cinema_submission_persona_kind",
   "cinema_submission_not_open",
   "cinema_submission_not_withdrawable",
   // Cross-plan handoff (backend plan 1): a takedown that names a report.

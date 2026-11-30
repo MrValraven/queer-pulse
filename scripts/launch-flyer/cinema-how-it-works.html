@@ -1,0 +1,619 @@
+<!doctype html>
+<!--
+  How QueerPulse Cinema works, an Instagram feed carousel of five slides.
+
+  Built on the Cinema post kit (cinema-post-kit.css and cinema-post-kit.js),
+  so it shares the look of the What is Cinema post and the open call
+  carousel: cream type on plum, coral for the italic turn, the numerals,
+  the pulse dot and the pill.
+
+  The carousel is a path: a film travelling from the filmmaker to the
+  screen in four steps. One thin cream line crosses every slide at the same
+  height (PATH_Y), so swiping moves along it.
+    1    cover    the eyebrow, then the path: the pulse dot at its start and
+                  the numerals 1 2 3 4 standing on it with a station dot
+                  between each, opening into a faint beam at the right edge;
+                  the headline and dek under it and the swipe hint at the
+                  foot.
+    2-4  steps    the line entering from the left edge with the steps
+                  already taken small and dim on it and the current numeral
+                  large and coral at its station, a faint beam running on
+                  from there; the title, the body and the support line under
+                  it.
+    5    landing  the line ends at the projector lens and its beam reaches
+                  three rows of audience under it; the title, the body, the
+                  coral pill and its hint under the picture.
+  Only the cover carries the eyebrow; the numerals on the line show the
+  progress on the steps.
+
+  One 1080 x 1350 canvas, Instagram's 4:5 feed post. ?slide=N picks the
+  slide and ?lang=pt switches the copy to Portuguese; both languages share
+  one layout. `node scripts/launch-flyer/render.mjs cinema-how-it-works`
+  writes the PNGs and the dashboard preview into public/marketing-flyers/.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>How QueerPulse Cinema works</title>
+    <link rel="stylesheet" href="cinema-post-kit.css" />
+    <style>
+      :root {
+        /* Where the text starts under the path (PATH_Y in the script is
+           548) on the cover, the steps and the landing. */
+        --cover-text-top: 712px;
+        --step-text-top: 644px;
+        --landing-text-top: 788px;
+      }
+      /* Both pictures cover the whole canvas, so their units are canvas px. */
+      #projector,
+      #path {
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1350px;
+      }
+      /* The cover's eyebrow is 32 px tall at the top of the column; the
+         spacers carry the text down past the path. */
+      .cover-spacer {
+        height: calc(var(--cover-text-top) - var(--safe-top) - 32px);
+      }
+      .step-spacer {
+        height: calc(var(--step-text-top) - var(--safe-top));
+      }
+      .landing-spacer {
+        height: calc(var(--landing-text-top) - var(--safe-top));
+      }
+      /* Sizes set here, so the post keeps them whatever the kit's
+         defaults become. */
+      .step-body {
+        max-width: 840px;
+        font-size: 34px;
+      }
+      .step-support {
+        max-width: 880px;
+        font-size: 32px;
+        line-height: 1.25;
+        text-wrap: balance;
+        color: var(--cream-support);
+      }
+      .landing-hint {
+        font-size: 32px;
+        line-height: 1.25;
+        text-align: center;
+        white-space: nowrap;
+        color: var(--cream-hint);
+      }
+      .path-numeral {
+        font-family: "Fraunces", serif;
+        font-style: italic;
+        font-weight: 360;
+        letter-spacing: -0.02em;
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 100;
+        fill: var(--coral);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <svg
+        class="projector"
+        id="projector"
+        viewBox="0 0 1080 1350"
+        aria-hidden="true"
+      ></svg>
+      <svg
+        class="projector"
+        id="path"
+        viewBox="0 0 1080 1350"
+        aria-hidden="true"
+      ></svg>
+
+      <section class="slide" data-slide="1">
+        <div class="layout">
+          <p class="eyebrow" id="cover-eyebrow"></p>
+          <div class="cover-spacer"></div>
+          <h1 class="headline" id="cover-headline"></h1>
+          <p class="dek space-above-32" id="cover-dek"></p>
+        </div>
+        <p class="swipe-hint" id="swipe-hint"></p>
+      </section>
+
+      <section class="slide" data-slide="2">
+        <div class="layout" data-step="1"></div>
+      </section>
+      <section class="slide" data-slide="3">
+        <div class="layout" data-step="2"></div>
+      </section>
+      <section class="slide" data-slide="4">
+        <div class="layout" data-step="3"></div>
+      </section>
+      <section class="slide" data-slide="5">
+        <div class="layout" data-step="4"></div>
+      </section>
+
+      <div id="grain"></div>
+    </div>
+
+    <script src="cinema-post-kit.js"></script>
+    <script>
+      const COPY = {
+        en: {
+          brand: "QueerPulse Cinema",
+          coverCall: "For filmmakers",
+          headline: ["How your film", "gets to <em>Cinema</em>"],
+          dek: "Four steps, from your screener to the screen",
+          swipe: "Swipe through the steps",
+          steps: [
+            {
+              title: ["Tell us about", "your film"],
+              body: "Title, runtime, a synopsis and a screener link, plus a poster and a few words from you as director",
+              support: "You confirm you hold the rights to it",
+            },
+            {
+              title: ["Our team", "watches it"],
+              body: "We watch your film and send you our decision with a note from the team",
+              support: "You follow where it stands in the app",
+            },
+            {
+              title: ["Once accepted,", "it goes on Cinema"],
+              body: "Your credit can link to your profile, and you choose the identities it shows",
+              support:
+                "Have caption files? Send them and we add each language",
+            },
+            {
+              title: ["It stays yours"],
+              body: "Withdraw your film any time and it comes down at once",
+            },
+          ],
+          pill: "Message us about your film",
+          hint: "Sending your film costs nothing",
+        },
+        pt: {
+          brand: "QueerPulse Cinema",
+          coverCall: "Para cineastas",
+          headline: ["Como o teu filme", "chega ao <em>Cinema</em>"],
+          dek: "Quatro passos, do link de visionamento ao ecrã",
+          swipe: "Desliza pelos passos",
+          steps: [
+            {
+              title: ["Fala-nos do", "teu filme"],
+              body: "Título, duração, sinopse e um link de visionamento, mais um cartaz e umas palavras tuas como cineasta",
+              support: "Confirmas que tens os direitos do filme",
+            },
+            {
+              title: ["A nossa equipa", "vê o filme"],
+              body: "Vemos o teu filme e enviamos-te a decisão com uma nota da equipa",
+              support: "Acompanhas o estado na app",
+            },
+            {
+              title: ["Se for aceite,", "entra no Cinema"],
+              body: "O teu crédito pode levar ao teu perfil, e escolhes as identidades que mostra",
+              support: "Tens legendas? Envia os ficheiros e juntamos cada língua",
+            },
+            {
+              title: ["O filme continua teu"],
+              body: "Retira o teu filme quando quiseres e sai do ar de imediato",
+            },
+          ],
+          pill: "Manda-nos mensagem sobre o teu filme",
+          hint: "Enviar o teu filme não custa nada",
+        },
+      };
+
+      const PATH_Y = 548;
+      const STEP_COUNT = 4;
+      const { BRAND, createSvgElement, seededRandom } = CinemaPost;
+      const { language, slide } = CinemaPost.readParams();
+      CinemaPost.showSlide(slide);
+      const copy = COPY[language];
+      const byId = (id) => document.getElementById(id);
+
+      /* ── The text ── */
+
+      function renderCover() {
+        CinemaPost.renderEyebrow(
+          byId("cover-eyebrow"),
+          copy.brand,
+          copy.coverCall,
+        );
+        CinemaPost.renderHeadline(byId("cover-headline"), copy.headline);
+        byId("cover-dek").textContent = copy.dek;
+        CinemaPost.renderSwipeHint(byId("swipe-hint"), copy.swipe);
+      }
+
+      /** Keeps a hyphenated word such as "enviamos-te" on one line. */
+      function keepHyphenatedWordsWhole(text) {
+        return text.replace(
+          /\S+-\S+/g,
+          (word) => `<span style="white-space: nowrap">${word}</span>`,
+        );
+      }
+
+      function renderStep(layout, stepNumber) {
+        const step = copy.steps[stepNumber - 1];
+        const isLastStep = stepNumber === STEP_COUNT;
+        // The last step's title is one line, so it takes the smaller size.
+        layout.innerHTML = isLastStep
+          ? `
+          <div class="landing-spacer"></div>
+          <h2 class="headline headline--small"></h2>
+          <p class="dek step-body space-above-24"></p>
+          <p class="pill push-to-foot"></p>
+          <p class="landing-hint space-above-24" data-safe-area></p>`
+          : `
+          <div class="step-spacer"></div>
+          <h2 class="headline"></h2>
+          <p class="dek step-body space-above-32"></p>
+          <p class="step-support space-above-32" data-safe-area></p>`;
+        CinemaPost.renderHeadline(
+          layout.querySelector(".headline"),
+          step.title,
+        );
+        layout.querySelector(".step-body").innerHTML =
+          keepHyphenatedWordsWhole(step.body);
+        if (isLastStep) {
+          CinemaPost.renderPill(layout.querySelector(".pill"), copy.pill);
+          layout.querySelector(".landing-hint").textContent = copy.hint;
+        } else {
+          layout.querySelector(".step-support").innerHTML =
+            keepHyphenatedWordsWhole(step.support);
+        }
+      }
+
+      renderCover();
+      for (const layout of document.querySelectorAll(".layout[data-step]"))
+        renderStep(layout, Number(layout.dataset.step));
+
+      /* ── The path ── */
+
+      const pathSvg = byId("path");
+      const definitions = createSvgElement("defs", {}, pathSvg);
+      let definitionCount = 0;
+      const nextId = (kind) => `path-${kind}-${++definitionCount}`;
+      function gradient(kind, attributes, stops) {
+        const id = nextId(kind);
+        const node = createSvgElement(kind, { id, ...attributes }, definitions);
+        for (const [offset, color, opacity = 1] of stops)
+          createSvgElement(
+            "stop",
+            { offset, "stop-color": color, "stop-opacity": opacity },
+            node,
+          );
+        return `url(#${id})`;
+      }
+      function blurFilter(deviation) {
+        const id = nextId("blur");
+        const filter = createSvgElement(
+          "filter",
+          { id, x: "-50%", y: "-50%", width: "200%", height: "200%" },
+          definitions,
+        );
+        createSvgElement("feGaussianBlur", { stdDeviation: deviation }, filter);
+        return `url(#${id})`;
+      }
+
+      /** The thin cream line from startX to endX at the path's height. */
+      function drawLine(startX, endX, opacity) {
+        createSvgElement(
+          "line",
+          {
+            x1: startX,
+            y1: PATH_Y,
+            x2: endX,
+            y2: PATH_Y,
+            stroke: BRAND.cream,
+            "stroke-width": 2,
+            "stroke-opacity": opacity,
+            "stroke-linecap": "round",
+          },
+          pathSvg,
+        );
+      }
+
+      /**
+       * The brand's pulse dot, drawn the way the kit draws the projector
+       * lens (brandMark.geometry.json): a coral core, an inner ring, an
+       * open outer arc, a coral halo behind and a little cream heat in the
+       * core. ringRadius is the outer arc's radius in canvas px.
+       */
+      function drawPulseDot(centreX, centreY, ringRadius, hasHalo) {
+        const markScale = ringRadius / 21;
+        if (hasHalo)
+          createSvgElement(
+            "ellipse",
+            {
+              cx: centreX + 4,
+              cy: centreY,
+              rx: ringRadius * 3.6,
+              ry: ringRadius * 3,
+              fill: gradient("radialGradient", {}, [
+                [0, BRAND.coral, 0.24],
+                [0.55, BRAND.coral, 0.06],
+                [1, BRAND.coral, 0],
+              ]),
+            },
+            pathSvg,
+          );
+        const markSize = 64 * markScale;
+        const mark = createSvgElement(
+          "svg",
+          {
+            x: centreX - markSize / 2,
+            y: centreY - markSize / 2,
+            width: markSize,
+            height: markSize,
+            viewBox: "0 0 64 64",
+            overflow: "visible",
+          },
+          pathSvg,
+        );
+        createSvgElement(
+          "circle",
+          {
+            cx: 32,
+            cy: 32,
+            r: 15,
+            fill: "none",
+            stroke: BRAND.coral,
+            "stroke-width": 1.75,
+            "stroke-opacity": 0.55,
+          },
+          mark,
+        );
+        createSvgElement(
+          "path",
+          {
+            d: "M48.55 19.07 A21 21 0 1 1 34.92 11.21",
+            fill: "none",
+            stroke: BRAND.coral,
+            "stroke-width": 1.5,
+            "stroke-opacity": 0.28,
+            "stroke-linecap": "round",
+          },
+          mark,
+        );
+        createSvgElement(
+          "circle",
+          { cx: 32, cy: 32, r: 10, fill: BRAND.coral },
+          mark,
+        );
+        createSvgElement(
+          "circle",
+          {
+            cx: centreX,
+            cy: centreY,
+            r: 30 * (markScale / 6),
+            fill: gradient("radialGradient", {}, [
+              [0, BRAND.cream, 0.85],
+              [0.5, BRAND.cream, 0.25],
+              [1, BRAND.cream, 0],
+            ]),
+          },
+          pathSvg,
+        );
+      }
+
+      /** A station's dot on the line. */
+      function drawStationDot(centreX, radius, opacity, color = BRAND.coral) {
+        createSvgElement(
+          "circle",
+          {
+            cx: centreX,
+            cy: PATH_Y,
+            r: radius,
+            fill: color,
+            "fill-opacity": opacity,
+          },
+          pathSvg,
+        );
+      }
+
+      /**
+       * A numeral standing on the line, its baseline lift px above it,
+       * anchored at x by its start or middle. Returns the text element.
+       */
+      function drawNumeral(
+        number,
+        { x, fontSize, lift, anchor, opacity, color = BRAND.coral },
+      ) {
+        const numeral = createSvgElement(
+          "text",
+          {
+            class: "path-numeral",
+            x,
+            y: PATH_Y - lift,
+            "font-size": fontSize,
+            "text-anchor": anchor,
+            style: `fill: ${color}`,
+            "fill-opacity": opacity,
+            "data-safe-area": "",
+          },
+          pathSvg,
+        );
+        numeral.textContent = String(number);
+        return numeral;
+      }
+
+      /**
+       * A faint beam along the line: a soft cream wedge from startX off the
+       * right edge, opening to rise px above the line and fall px below it
+       * at the edge, with seeded dust motes that thin out along it.
+       */
+      function drawBeam({ startX, rise, fall, peakOpacity, moteCount, seed }) {
+        const endX = 1110;
+        const edgeAt = (x) => (x - startX) / (endX - startX);
+        createSvgElement(
+          "polygon",
+          {
+            points: `${startX},${PATH_Y - 3} ${endX},${PATH_Y - rise} ${endX},${PATH_Y + fall} ${startX},${PATH_Y + 3}`,
+            fill: gradient(
+              "linearGradient",
+              {
+                gradientUnits: "userSpaceOnUse",
+                x1: startX,
+                y1: 0,
+                x2: endX,
+                y2: 0,
+              },
+              [
+                [0, BRAND.cream, peakOpacity * 0.3],
+                [0.45, BRAND.cream, peakOpacity],
+                [1, BRAND.cream, peakOpacity * 0.5],
+              ],
+            ),
+            filter: blurFilter(8),
+          },
+          pathSvg,
+        );
+        const random = seededRandom(seed);
+        const motes = createSvgElement("g", { fill: BRAND.cream }, pathSvg);
+        for (let mote = 0; mote < moteCount; mote++) {
+          const along = 0.08 + random() * 0.92;
+          const moteX = startX + along * (endX - startX);
+          const top = PATH_Y - 3 - (rise - 3) * edgeAt(moteX);
+          const bottom = PATH_Y + 3 + (fall - 3) * edgeAt(moteX);
+          createSvgElement(
+            "circle",
+            {
+              cx: moteX,
+              cy: top + 4 + random() * Math.max(0, bottom - top - 8),
+              r: 0.7 + random() * random() * 1.6,
+              opacity: (0.18 + random() * 0.4) * (1 - along * 0.4),
+            },
+            motes,
+          );
+        }
+      }
+
+      /*
+        The cover: the pulse dot at the line's start, the four numerals
+        standing on it about 200 px apart with a station dot between each,
+        so they read as a sequence, and the line opening into a faint beam
+        at the right edge.
+      */
+      const COVER_LENS = { x: 80 + 72, ringRadius: 72 };
+      const COVER_STATIONS = [322, 514, 706, 898];
+
+      function drawCoverPath() {
+        drawPulseDot(COVER_LENS.x, PATH_Y, COVER_LENS.ringRadius, true);
+        drawBeam({
+          startX: 860,
+          rise: 130,
+          fall: 130,
+          peakOpacity: 0.13,
+          moteCount: 28,
+          seed: 23,
+        });
+        drawLine(COVER_LENS.x + COVER_LENS.ringRadius + 20, 1080, 0.42);
+        for (const [index, stationX] of COVER_STATIONS.entries()) {
+          drawNumeral(index + 1, {
+            x: stationX,
+            fontSize: 212,
+            lift: 56,
+            anchor: "middle",
+            opacity: 1,
+          });
+          const nextStationX = COVER_STATIONS[index + 1];
+          if (nextStationX) drawStationDot((stationX + nextStationX) / 2, 7, 1);
+        }
+      }
+
+      /*
+        A step: the line enters from the left edge, the steps already taken
+        stand small and dim on it, and the current numeral stands large at
+        its station over a small pulse dot. The travelled stretch of the
+        line is brighter than the stretch ahead, and a faint beam runs on
+        from the station off the right edge, as on the cover. On the last
+        step the line ends at the projector, whose beam reaches the
+        audience.
+      */
+      const PAST_STATION_START_X = 100;
+      const PAST_STATION_SPACING = 72;
+      const CURRENT_NUMERAL_GAP = 60;
+      const CURRENT_FONT_SIZE = 420;
+      const LANDING_LENS = { x: 716, scale: 0.86 };
+      // Where each figure's foot sits across its box, as a share of the
+      // width; the italic leans right, so the foot sits left of the middle.
+      const FOOT_SHARE = { 1: 0.42, 2: 0.46, 3: 0.42, 4: 0.6 };
+
+      function drawStepPath(stepNumber) {
+        const pastCount = stepNumber - 1;
+        const isLastStep = stepNumber === STEP_COUNT;
+        const lensRingRadius =
+          CinemaPost.PROJECTOR_RING_RADIUS * LANDING_LENS.scale;
+
+        const pastCentres = [];
+        for (let past = 0; past < pastCount; past++)
+          pastCentres.push(PAST_STATION_START_X + past * PAST_STATION_SPACING);
+        const currentStartX =
+          pastCount === 0
+            ? 96
+            : pastCentres[pastCount - 1] + 20 + CURRENT_NUMERAL_GAP;
+
+        const numeral = drawNumeral(stepNumber, {
+          x: currentStartX,
+          fontSize: CURRENT_FONT_SIZE,
+          lift: 38,
+          anchor: "start",
+          opacity: 1,
+        });
+        const numeralBox = numeral.getBBox();
+        // The station sits under the figure's foot.
+        const stationX =
+          numeralBox.x + numeralBox.width * FOOT_SHARE[stepNumber];
+        const lineEndX = isLastStep
+          ? LANDING_LENS.x - lensRingRadius - 20
+          : 1080;
+
+        if (!isLastStep)
+          drawBeam({
+            startX: stationX + 40,
+            rise: 100,
+            fall: 340,
+            peakOpacity: 0.09,
+            moteCount: 30,
+            seed: 31 + stepNumber,
+          });
+        drawLine(0, stationX, 0.7);
+        drawLine(stationX, lineEndX, 0.32);
+        for (const [index, centreX] of pastCentres.entries()) {
+          drawStationDot(centreX, 4, 0.55, BRAND.cream);
+          drawNumeral(index + 1, {
+            x: centreX,
+            fontSize: 64,
+            lift: 18,
+            anchor: "middle",
+            opacity: 0.5,
+            color: BRAND.cream,
+          });
+        }
+        drawPulseDot(stationX, PATH_Y, 15, false);
+        // The numeral stays above the line, the beam and the dot.
+        pathSvg.appendChild(numeral);
+
+        if (isLastStep)
+          CinemaPost.drawProjector(byId("projector"), {
+            scale: LANDING_LENS.scale,
+            lensX: LANDING_LENS.x,
+            lensY: PATH_Y,
+            beamTop: -150,
+            beamBottom: 110,
+            rowCount: 3,
+            audienceStartX: LANDING_LENS.x - 40,
+            seed: 113,
+          });
+      }
+
+      Promise.all([
+        document.fonts.load('italic 360 100px "Fraunces"'),
+        document.fonts.ready,
+      ]).then(() => {
+        if (slide === 1) drawCoverPath();
+        else if (slide <= 1 + STEP_COUNT) drawStepPath(slide - 1);
+        CinemaPost.finish();
+      });
+    </script>
+  </body>
+</html>

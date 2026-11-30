@@ -1,0 +1,402 @@
+/*
+  The QueerPulse Cinema post kit, the shared look of the Cinema Instagram
+  feed posts (cinema-what-is-cinema.html, cinema-open-call-carousel.html,
+  cinema-how-it-works.html). It is the Cinema open call story
+  (cinema-story.html) moved onto the feed post canvas: cream type on plum
+  deepening to plum-deep, coral for the headline's italic turn, the
+  numerals, the pulse dot and the pill, Fraunces for headlines, DM Sans for
+  the eyebrow, the body copy and the pill, and a seeded grain over the lot.
+
+  Load it with <link rel="stylesheet" href="cinema-post-kit.css" /> and
+  the script beside it with <script src="cinema-post-kit.js"></script>;
+  both work from file://, so render.mjs needs no server.
+
+  The canvas is 1080 x 1350, Instagram's 4:5 feed post, rendered at 1x.
+  The profile grid shows a 3:4 crop from the centre, about 1012 px wide,
+  so every word and the pill stay inside the safe area: x 80 to 1000 and
+  y 96 to 1254 (the tokens --safe-left, --safe-right, --safe-top and
+  --safe-bottom). Pictures and halos may bleed to the edges. No corner
+  furniture: no wordmark, slide counter, handle, coordinates or tagline
+  parked in a corner. The only brand mark is the pulse dot, in the eyebrow
+  and as the projector's lens.
+
+  The page skeleton every post uses:
+
+    <body>
+      <div id="stage">
+        ...the picture and halos, absolutely placed...
+        <div class="layout">...the text column...</div>
+        <div id="grain"></div>
+      </div>
+    </body>
+
+  .layout is a flex column filling the safe area (80 to 1000 across, 96 to
+  1254 down) with gap 0; space its children with the margin utilities
+  (.space-above-8, -16, -24, -32, -48, -64 and -96, each a margin-top) or
+  your own rules on the spacing scale (8/16/24/32/48/64/96). Give a child
+  .push-to-foot to send it and everything after it to the foot of the safe
+  area. A carousel puts every slide in the one file as
+  <section class="slide" data-slide="N">, each holding its own .layout,
+  and the script shows only the slide ?slide=N names (CinemaPost.showSlide).
+
+  The type classes:
+    .eyebrow          uppercase label; CinemaPost.renderEyebrow fills it
+                      as <b>brand</b><span class="dot"></span>call, the dot
+                      being the coral pulse dot. A brand alone has no dot.
+    .headline         Fraunces display, 112 px, one <span> per line (no
+                      wrapping), <em> turns italic coral. .headline--large
+                      (124 px) and .headline--small (96 px) resize it.
+    .dek              DM Sans 32 px, cream at 80 percent, balanced wrap,
+                      760 px wide at most.
+    .numbered-list    an <ol> of title and support pairs with Fraunces
+                      italic coral numerals on the title's baseline
+                      (CinemaPost.renderNumberedList builds it).
+    .pill             the coral call to action, 96 px tall, centred text,
+                      across the whole column as in the story; .pill--fit
+                      shrinks it to its text on the left, and
+                      .pill--fit-centred shrinks it and centres it. An
+                      optional trailing arrow svg sits 32 px from its end.
+    .hint             a quiet centred line, 32 px, cream at 70 percent.
+    .swipe-hint       the carousel cover's "swipe" line: text and a
+                      stroked right arrow, centred, pinned to the foot of
+                      the safe area (CinemaPost.renderSwipeHint).
+*/
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("../../public/marketing-videos/fonts/fraunces.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-weight: 100 900;
+  src: url("../../public/marketing-videos/fonts/fraunces-italic.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  src: url("../../public/marketing-videos/fonts/dm-sans.woff2") format("woff2");
+}
+
+:root {
+  --plum: #2d1b3d;
+  --plum-deep: #1f1229;
+  --coral: #e8775a;
+  --cream: #f7f3ee;
+  --cream-dek: rgba(247, 243, 238, 0.8);
+  --cream-support: rgba(247, 243, 238, 0.72);
+  --cream-hint: rgba(247, 243, 238, 0.7);
+  --cream-muted: rgba(247, 243, 238, 0.62);
+
+  /* One spacing scale for every post. */
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+
+  /* The canvas and its safe area (the grid's 3:4 centre crop). */
+  --canvas-width: 1080px;
+  --canvas-height: 1350px;
+  --gutter: 80px;
+  --safe-left: 80px;
+  --safe-right: 1000px;
+  --safe-top: 96px;
+  --safe-bottom: 1254px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  overflow: hidden;
+  background: var(--plum);
+}
+body {
+  position: relative;
+  font-family: "DM Sans", sans-serif;
+  color: var(--cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The stage: plum, deepening towards the foot. Gradient halos only, never
+   blurred box shadows. */
+#stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--plum) 0%,
+    var(--plum) 40%,
+    var(--plum-deep) 100%
+  );
+}
+#grain {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  opacity: 0.035;
+  pointer-events: none;
+}
+
+/* A carousel's slides: only the shown one is laid out. */
+.slide {
+  position: absolute;
+  inset: 0;
+}
+.slide[hidden] {
+  display: none;
+}
+
+/* The text column, filling the safe area. */
+.layout {
+  position: absolute;
+  z-index: 2;
+  left: var(--safe-left);
+  width: calc(var(--safe-right) - var(--safe-left));
+  top: var(--safe-top);
+  height: calc(var(--safe-bottom) - var(--safe-top));
+  display: flex;
+  flex-direction: column;
+}
+.layout > * {
+  flex-shrink: 0;
+}
+.push-to-foot {
+  margin-top: auto;
+}
+
+/* Margin utilities on the spacing scale. */
+.space-above-8 {
+  margin-top: var(--space-8);
+}
+.space-above-16 {
+  margin-top: var(--space-16);
+}
+.space-above-24 {
+  margin-top: var(--space-24);
+}
+.space-above-32 {
+  margin-top: var(--space-32);
+}
+.space-above-48 {
+  margin-top: var(--space-48);
+}
+.space-above-64 {
+  margin-top: var(--space-64);
+}
+.space-above-96 {
+  margin-top: var(--space-96);
+}
+
+/* The eyebrow: brand in bold cream, the coral pulse dot, then the call. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream-muted);
+  white-space: nowrap;
+}
+.eyebrow b {
+  font-weight: 700;
+  color: var(--cream);
+}
+/* 16 px of air either side of the dot; the left margin gives back the
+   letter-spacing the last letter before it already carries. */
+.eyebrow .dot {
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  margin: 0 var(--space-16) 0 calc(var(--space-16) - 0.16em);
+  border-radius: 50%;
+  background: var(--coral);
+}
+/* A leading dot, for an eyebrow that opens on the mark. */
+.eyebrow .dot:first-child {
+  margin: 0 var(--space-16) 0 0;
+}
+
+/* The headline: Fraunces, one span per line, italic coral turn. */
+.headline {
+  font-family: "Fraunces", serif;
+  font-size: 112px;
+  font-weight: 440;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 30;
+  white-space: nowrap;
+}
+.headline--large {
+  font-size: 124px;
+}
+.headline--small {
+  font-size: 96px;
+}
+.headline span {
+  display: block;
+}
+.headline em {
+  font-style: italic;
+  font-weight: 360;
+  letter-spacing: -0.02em;
+  color: var(--coral);
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+}
+
+/* The dek: one or two balanced lines saying what the post is about. */
+.dek {
+  max-width: 760px;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-wrap: balance;
+  color: var(--cream-dek);
+}
+
+/* The numbered list: the numeral sits on the title's baseline, the support
+   line hangs under the title. Lines never wrap; keep copy short. */
+.numbered-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.numbered-list li {
+  display: grid;
+  grid-template-columns: var(--space-48) 1fr;
+  column-gap: var(--space-16);
+  align-items: first baseline;
+}
+.numbered-list .numeral {
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-size: 44px;
+  font-weight: 360;
+  /* A short line box, so the numeral sits on the title's baseline without
+     making the row taller than the title and support lines. */
+  line-height: 0.8;
+  color: var(--coral);
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+}
+.numbered-list .title,
+.numbered-list .support {
+  display: block;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.numbered-list .title {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+}
+.numbered-list .support {
+  margin-top: 2px;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--cream-support);
+}
+
+/* The coral pill, the post's one call to action. */
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  height: var(--space-96);
+  padding: 0 var(--space-64);
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--plum);
+  font-size: 36px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.pill--fit {
+  align-self: flex-start;
+}
+.pill--fit-centred {
+  align-self: center;
+}
+.pill svg {
+  position: absolute;
+  right: var(--space-32);
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hint {
+  font-size: 32px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--cream-hint);
+  white-space: nowrap;
+}
+
+/* The carousel cover's swipe line, centred at the foot of the safe area. */
+.swipe-hint {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: calc(var(--safe-bottom) - 40px);
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--cream-hint);
+  white-space: nowrap;
+}
+.swipe-hint svg {
+  flex: none;
+  width: 40px;
+  height: 24px;
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The projector picture's svg: draws in canvas pixels and may draw past
+   its own box (halos, the beam's bleed). */
+.projector {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}

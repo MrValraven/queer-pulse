@@ -1284,6 +1284,8 @@ export const cinema: Catalog = {
     "Confirm that you hold the rights before sending your film.",
   "errors.notPersonaOwner":
     "You can only submit as a persona you own or co-own.",
+  "errors.submissionPersonaKind":
+    "A film can credit a filmmaker, videomaker, video creator, short-form creator, screenwriter or animator persona.",
   "errors.submissionNotOpen": "Our team already decided on this submission.",
   "errors.submissionNotWithdrawable":
     "This submission is already declined or withdrawn.",
@@ -1586,6 +1588,15 @@ export const cinema: Catalog = {
     "As it should appear in the credits",
   "live.submit.field.persona.label": "Credit one of your personas",
   "live.submit.field.persona.none": "No persona",
+  // Under the persona picker when the member has no film or video persona.
+  "live.submit.field.persona.create.body":
+    "You have no film or video persona yet. Create one and it's credited on this film right away",
+  "live.submit.field.persona.create.cta": "Create a persona",
+  "live.submit.field.persona.create.modalSub":
+    "A film can credit one of these crafts. You stay on this form and the new persona is credited here",
+  "live.submit.field.persona.create.atCapBody":
+    "You have {max} personas, the most one account can hold, and none of them makes films or videos. Delete one you no longer use, then create one here",
+  "live.submit.field.persona.create.dashboardCta": "Go to your personas",
   "live.submit.field.notesForTeam.label": "Notes for our team",
   "live.submit.field.notesForTeam.placeholder":
     "Screener password, anything else we should know",

@@ -36,7 +36,7 @@ export function ReadingGroupsOutro() {
           {t("community:readingGroups.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="reading_groups" size="lg" hasNextStepLine />
+        <JoinCta source="reading_groups" size="lg" />
       )}
     </Outro>
   );

@@ -12,6 +12,7 @@ import { Button, Spinner } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { PageMeta } from "../../../shared/seo";
 import { useEvent } from "../../gatherings/api/useEvent";
+import { useEventSlugRedirect } from "../../gatherings/useEventSlugRedirect";
 import {
   gatheringPath,
   gatheringSlugFromParam,
@@ -69,6 +70,8 @@ function useEventPrintAccess(
   const { demoMode } = useDemoMode();
   const eventQuery = useEvent(routeParam);
   const gathering = eventQuery.data?.gathering;
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(gathering?.slug);
   const slug = gathering?.slug ?? gatheringSlugFromParam(routeParam ?? "");
   const isOrganizer = demoMode || gathering?.viewerIsOrganizer === true;
   const quizQuery = useQuizshowQuiz(eventScope(slug), {
@@ -81,7 +84,9 @@ function useEventPrintAccess(
       ? "quizshow_event_not_found"
       : null);
   const isLoading =
-    eventQuery.isLoading || (isOrganizer && quizQuery.isLoading);
+    isRedirecting ||
+    eventQuery.isLoading ||
+    (isOrganizer && quizQuery.isLoading);
   return {
     isLoading,
     messageKey: isLoading

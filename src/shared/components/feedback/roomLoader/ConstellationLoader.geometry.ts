@@ -19,7 +19,6 @@ import {
   TREE_GRANDKID_CHANCE,
   TREE_GRANDKID_JITTER_DEG,
   TREE_GRANDKID_SPREAD_DEG,
-  TREE_HIGHLIGHT_ANGLE,
   TREE_KID_BASE_COUNT,
   TREE_KID_JITTER_DEG,
   TREE_KID_SPREAD_DEG,
@@ -49,8 +48,6 @@ export interface VouchTreeNode {
   tone: ConstellationTone;
   /** The illustrated face drawn in the disc. */
   faceUrl: string;
-  /** On the branch that lights up once every step is done. */
-  isHighlighted: boolean;
   /** When the disc pops in. */
   popDelayMs: number;
   /** When the line from its parent starts to draw. */
@@ -157,7 +154,6 @@ function growTree(): GrownPerson[] {
 }
 
 const GROWN_TREE = growTree();
-const HIGHLIGHT_BRANCH_INDEX = TREE_BRANCH_ANGLES.indexOf(TREE_HIGHLIGHT_ANGLE);
 
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 const round = (value: number) => Math.round(value * 10) / 10;
@@ -197,7 +193,6 @@ export function buildVouchTree(layout: ConstellationLayout): VouchTree {
       radius: (TREE_GEN_DIAMETER[person.generation] * sizeScale) / 2,
       tone: TREE_TONES[toneIndex % TREE_TONES.length] ?? "coral",
       faceUrl: `${TREE_FACES_PATH}${TREE_FACES[index % TREE_FACES.length]}.svg`,
-      isHighlighted: person.branchIndex === HIGHLIGHT_BRANCH_INDEX,
       popDelayMs: person.atMs,
       drawDelayMs: Math.max(0, person.atMs - TREE_LINE_LEAD_MS),
     };

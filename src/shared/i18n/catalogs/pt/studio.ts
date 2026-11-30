@@ -474,10 +474,10 @@ export const studio: Catalog = {
     "Música, mixes de DJ, podcasts, spoken word e performance gravada, em ficheiros MP3, M4A, WAV ou AIFF.",
   "landing.faq.getIn.question": "Como entro?",
   "landing.faq.getIn.answer":
-    "Pede para entrar na QueerPulse. Quando fizeres parte, a nossa equipa abre o Studio por fases, primeiro para quem faz música, e recebes uma notificação quando abrir para ti.",
+    "Junta-te à QueerPulse. Quando fizeres parte, a nossa equipa abre o Studio por fases, primeiro para quem faz música, e recebes uma notificação quando abrir para ti.",
   "landing.next.eyebrow": "O que acontece a seguir",
   "landing.next.title": "Três passos <em>até ao Studio</em>",
-  "landing.next.invite.title": "Pedir para entrar",
+  "landing.next.invite.title": "Juntar-me à QueerPulse",
   "landing.next.invite.body":
     "Conta-nos um pouco sobre ti. Demora poucos minutos.",
   "landing.next.review.title": "A nossa equipa lê o pedido",

@@ -1,11 +1,3 @@
-.wrapper {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--gap-xs);
-  max-inline-size: 100%;
-}
-
 /* Button sets white-space: nowrap; long labels must wrap on narrow phones.
    The element qualifier lifts specificity over Button's single-class rule. */
 .cta:is(a, button) {
@@ -14,13 +6,4 @@
   text-align: center;
   max-inline-size: 100%;
   line-height: 1.25;
-}
-
-.nextStep {
-  margin: 0;
-  font-size: var(--text-13);
-  text-align: center;
-  text-wrap: balance;
-  color: inherit;
-  opacity: 0.72;
 }

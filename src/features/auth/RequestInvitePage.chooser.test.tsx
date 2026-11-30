@@ -1,11 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { routes } from "../../app/routeMap";
 import { TestProviders } from "../../test/TestProviders";
 import type { PlatformStatusDTO } from "../../shared/api/platformStatus.api";
 import { RequestInvitePage } from "./RequestInvitePage";
-import type { RequestInviteLocationState } from "./requestInviteLocationState";
 import {
   REQUEST_INVITE_DRAFT_KEY,
   type RequestInviteDraft,
@@ -24,23 +23,11 @@ vi.mock("../../shared/api/usePlatformStatus", () => ({
 
 const CHOOSER_QUESTION = "Do you know someone on QueerPulse?";
 
-/**
- * Renders the page at its own path. With `routerState`, the page is reached
- * through a redirect that carries that state, the same way the homepage's
- * inline start navigates here.
- */
-function renderPage(routerState?: RequestInviteLocationState) {
+/** Renders the page at its own path. */
+function renderPage() {
   return render(
-    <TestProviders
-      initialEntries={[routerState ? "/start" : routes.requestInvite]}
-    >
+    <TestProviders initialEntries={[routes.requestInvite]}>
       <Routes>
-        <Route
-          path="/start"
-          element={
-            <Navigate to={routes.requestInvite} state={routerState} replace />
-          }
-        />
         <Route path={routes.requestInvite} element={<RequestInvitePage />} />
       </Routes>
     </TestProviders>,
@@ -66,16 +53,6 @@ describe("RequestInvitePage chooser", () => {
       screen.getByRole("button", { name: "Yes, I know a member" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Not yet" })).toBeInTheDocument();
-  });
-
-  it("greets by name from router state", async () => {
-    renderPage({ requestInviteName: "Alex" });
-
-    expect(
-      await screen.findByRole("heading", {
-        name: "Hi Alex, do you know someone on QueerPulse?",
-      }),
-    ).toBeInTheDocument();
   });
 
   it("Yes shows the fastest way in with the invite code button", async () => {
@@ -175,17 +152,18 @@ describe("RequestInvitePage chooser", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("Not yet then Back returns to the chooser with the name kept", async () => {
-    const { container } = renderPage({ requestInviteName: "Alex" });
+  it("Not yet then Back returns to the chooser greeting the name typed", async () => {
+    const { container } = renderPage();
 
     fireEvent.click(await screen.findByRole("button", { name: "Not yet" }));
 
     expect(
       await screen.findByRole("heading", { name: "About you" }),
     ).toBeInTheDocument();
-    expect(container.querySelector<HTMLInputElement>("#ri-first")!.value).toBe(
-      "Alex",
-    );
+    const firstNameInput =
+      container.querySelector<HTMLInputElement>("#ri-first")!;
+    expect(firstNameInput.value).toBe("");
+    fireEvent.change(firstNameInput, { target: { value: "Alex" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
 

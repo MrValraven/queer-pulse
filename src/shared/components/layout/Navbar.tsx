@@ -379,7 +379,7 @@ export function Navbar({
                 <Link to={routes.signIn} className={styles.signIn}>
                   {t("nav:signIn")}
                 </Link>
-                <JoinCta />
+                <JoinCta labelKey="common:joinCta.label.navbar" />
               </>
             ))}
         </div>

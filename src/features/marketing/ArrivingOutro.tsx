@@ -37,7 +37,7 @@ export function ArrivingOutro() {
           {t("marketing:arriving.outro.memberCta")} <FiArrowRight aria-hidden />
         </Button>
       ) : (
-        <JoinCta source="arriving" size="lg" hasArrow hasNextStepLine />
+        <JoinCta source="arriving" size="lg" hasArrow />
       )}
     </Outro>
   );

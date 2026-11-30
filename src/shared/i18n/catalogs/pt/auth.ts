@@ -37,7 +37,7 @@ export const auth: Catalog = {
     "A QueerPulse é para maiores de 18 anos. Volta ao teu link de convite e confirma que tens 18 anos ou mais para entrares.",
   "signIn.notice.inviteInvalid.title": "Esse convite não é válido",
   "signIn.notice.inviteInvalid.body":
-    "Este link de convite expirou ou já foi usado. Pede um novo a quem te convidou, ou pede para entrar diretamente.",
+    "Este link de convite expirou ou já foi usado. Pede um novo a quem te convidou, ou junta-te à QueerPulse através da nossa equipa.",
   "signIn.notice.inviteEmailMismatch.title":
     "Este convite era para outro email",
   "signIn.notice.inviteEmailMismatch.body":
@@ -369,7 +369,7 @@ export const auth: Catalog = {
   "inviteCode.alreadyMemberLink": "Já fazes parte? Entrar",
 
   // ── Pedir um convite ──
-  "requestInvite.eyebrow": "Pedir para entrar",
+  "requestInvite.eyebrow": "Junta-te à QueerPulse",
   "requestInvite.title": "Pede para <em>entrar.</em>",
   "requestInvite.sub":
     "O QueerPulse cresce através de confiança. A forma mais certa de entrar é receberes um voto de confiança de uma pessoa que já cá está, por isso se conheces alguém aqui, pede-lhe. Se não conheces, conta-nos um pouco sobre ti e tratamos do resto.",

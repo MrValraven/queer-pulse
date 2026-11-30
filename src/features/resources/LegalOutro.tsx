@@ -36,7 +36,7 @@ export function LegalOutro() {
           {t("resources:legal.outro.memberCta")}
         </Button>
       ) : (
-        <JoinCta source="legal" size="lg" hasNextStepLine />
+        <JoinCta source="legal" size="lg" />
       )}
     </Outro>
   );

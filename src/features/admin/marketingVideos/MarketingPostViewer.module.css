@@ -1,0 +1,114 @@
+/* Admin › Marketing: the feed post viewer (MarketingPostViewer). A 4:5
+   stage of slides under an English/Portuguese switch, with the carousel's
+   previous and next controls beneath it. */
+
+.languages {
+  margin-bottom: 14px;
+}
+
+/* ── The stage ─────────────────────────────────────────────────────────────── */
+/* 4:5 like the post itself, and narrow enough that the stage, the switch and
+   the controls fit in the dialog's height (the shared Modal caps it at
+   min(86svh, 760px); about 240px of that is its head, the switch and the
+   controls). */
+.stage {
+  position: relative;
+  width: min(100%, calc((min(86svh, 760px) - 240px) * 0.8));
+  margin-inline: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-badge);
+  background: var(--plum-deep);
+}
+
+/* The slides sit on top of each other; the visible one fades in over the
+   last, and a slide mounted already visible (a language switch) fades in
+   from nothing. */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.26s var(--ease);
+}
+
+.slide[data-visible] {
+  z-index: 1;
+  opacity: 1;
+}
+
+/* Browsers without @starting-style show a newly mounted slide at once. */
+@starting-style {
+  .slide[data-visible] {
+    opacity: 0;
+  }
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: rgba(var(--cream-rgb), 0.8);
+  pointer-events: none;
+}
+
+/* Why the visible slide did not load, over the empty plum stage. */
+.error {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-size: var(--text-body-sm);
+  line-height: var(--lh-body);
+  color: rgba(var(--cream-rgb), 0.96);
+  background: var(--plum-deep);
+  overflow-wrap: anywhere;
+  animation: errorIn 0.26s var(--ease);
+}
+
+.error svg {
+  flex: none;
+  color: var(--accent);
+}
+
+@keyframes errorIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Previous, position, next ──────────────────────────────────────────────── */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.position {
+  min-width: 10ch;
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink-60);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+
+  .error {
+    animation: none;
+  }
+}

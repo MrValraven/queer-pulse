@@ -52,7 +52,7 @@ export function StudioLandingCta({
           <FiArrowRight aria-hidden="true" />
         </Button>
       ) : (
-        <JoinCta source="studio_landing" size="lg" hasArrow hasNextStepLine />
+        <JoinCta source="studio_landing" size="lg" hasArrow />
       )}
     </div>
   );

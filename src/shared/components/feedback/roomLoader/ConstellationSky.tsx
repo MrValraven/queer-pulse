@@ -28,21 +28,17 @@ const TONE_CLASS = {
 interface ConstellationSkyProps {
   /** The clock starts here: the tree grows and the camera settles. */
   hasEntered: boolean;
-  /** Every step is done: one branch lights up and the rest dims. */
-  isDone: boolean;
-  /** The lines retract and the unlit discs shrink away. */
+  /** The lines retract and the discs shrink away. */
   isExiting: boolean;
 }
 
 /**
  * The drawing itself: the vouch tree from the marketing film. You pop in at
  * the centre and beat, the tree grows out of you generation by generation
- * with a spark running down each line, the camera eases back, and once every
- * step is done one friend's branch lights up.
+ * with a spark running down each line, and the camera eases back.
  */
 export function ConstellationSky({
   hasEntered,
-  isDone,
   isExiting,
 }: ConstellationSkyProps) {
   const isNarrow = useMediaQuery(NARROW_QUERY);
@@ -55,7 +51,6 @@ export function ConstellationSky({
   const glowId = `${idPrefix}-glow`;
   const stateClasses = [
     hasEntered ? styles.isGrowing : "",
-    isDone ? styles.isLit : "",
     isExiting ? styles.isLeaving : "",
   ].join(" ");
 
@@ -85,7 +80,7 @@ export function ConstellationSky({
               key={`${node.key}-line`}
               d={`M${node.parentX} ${node.parentY}L${node.x} ${node.y}`}
               pathLength={1}
-              className={`${styles.line} ${node.isHighlighted ? styles.lineHighlight : ""}`}
+              className={styles.line}
               style={
                 { "--draw-delay": `${node.drawDelayMs}ms` } as CSSProperties
               }
@@ -127,8 +122,8 @@ function TreeSpark({ node }: { node: VouchTreeNode }) {
 
 /**
  * One person: the film's illustrated face over a toned disc, cut out of the lines by a
- * ring in the ground colour. The outer group places it, the middle one pops
- * it in and out, and the inner one lifts or dims it for the highlight.
+ * ring in the ground colour. The outer group places it, and the inner one
+ * pops it in and out and carries its tone.
  */
 function TreePerson({
   node,
@@ -140,25 +135,20 @@ function TreePerson({
   return (
     <g transform={`translate(${node.x} ${node.y})`}>
       <g
-        className={`${styles.node} ${node.isHighlighted ? styles.nodeHighlight : ""}`}
+        className={`${styles.node} ${TONE_CLASS[node.tone]}`}
         style={{ "--pop-delay": `${node.popDelayMs}ms` } as CSSProperties}
       >
-        <g className={`${styles.lift} ${TONE_CLASS[node.tone]}`}>
-          <circle
-            className={styles.nodeRing}
-            r={node.radius + TREE_RING_WIDTH}
+        <circle className={styles.nodeRing} r={node.radius + TREE_RING_WIDTH} />
+        <g clipPath={`url(#${discClipId})`}>
+          <circle className={styles.nodeDisc} r={node.radius} />
+          <image
+            href={node.faceUrl}
+            x={-node.radius}
+            y={-node.radius}
+            width={node.radius * 2}
+            height={node.radius * 2}
+            preserveAspectRatio="xMidYMid slice"
           />
-          <g clipPath={`url(#${discClipId})`}>
-            <circle className={styles.nodeDisc} r={node.radius} />
-            <image
-              href={node.faceUrl}
-              x={-node.radius}
-              y={-node.radius}
-              width={node.radius * 2}
-              height={node.radius * 2}
-              preserveAspectRatio="xMidYMid slice"
-            />
-          </g>
         </g>
       </g>
     </g>

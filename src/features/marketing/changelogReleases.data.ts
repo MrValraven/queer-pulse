@@ -21,7 +21,7 @@ export const CHANGELOG_RELEASE_NOTES: Record<
       "external-rsvp-links",
       "chat-event-link-cards",
     ],
-    pushes: 13,
+    pushes: 15,
   },
   "29 Nov 2026": {
     highlights: [

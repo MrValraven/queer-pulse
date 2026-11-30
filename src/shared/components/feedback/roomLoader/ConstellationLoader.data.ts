@@ -7,8 +7,8 @@
  * every sign-in.
  *
  * Every time below is in ms from the moment the loader is shown. The film's
- * six seconds are compressed so the tree is grown, settled and lit before the
- * exit starts at about 2850ms.
+ * six seconds are compressed so the tree is grown and settled before the exit
+ * starts at about 2850ms.
  */
 
 export type ConstellationTone = "coral" | "jade" | "violet" | "gold" | "rose";
@@ -30,8 +30,6 @@ export const TREE_SEED = 42;
 
 /** Where the four generation 1 branches point, in degrees clockwise from three o'clock. */
 export const TREE_BRANCH_ANGLES: readonly number[] = [-145, -40, 60, 145];
-/** The branch that lights up once every step is done: everyone it vouched in, and onwards. */
-export const TREE_HIGHLIGHT_ANGLE = 60;
 
 /** Generation 2: each branch gets this many kids, plus one more on every odd branch. */
 export const TREE_KID_BASE_COUNT = 2;
@@ -76,8 +74,8 @@ export const TREE_VIEWBOX_PADDING = 24;
 /**
  * Wide is the film's own shape. Narrow pulls the tree in sideways and stops
  * squashing it vertically, so it stands tall on a phone; at these factors the
- * closest two discs (two grandkids on the lit branch) keep about 8 units of
- * cream between their rings at rest and 3 once the branch is lit and scaled up.
+ * closest two discs (two grandkids on the 60deg branch) keep about 8 units of
+ * cream between their rings.
  */
 export const TREE_LAYOUTS = {
   wide: { scaleX: 1, scaleY: 0.82, sizeScale: 1 },
@@ -153,9 +151,7 @@ export const TREE_CAMERA_START_TURN_DEG = 3;
 /** Your heartbeat: the first beat, then one per period. */
 export const TREE_BEAT_START_MS = 600;
 export const TREE_BEAT_PERIOD_MS = 1000;
-/** The lit branch fades up while everything else dims. */
-export const TREE_HIGHLIGHT_MS = 600;
-/** On exit the lines retract and the unlit discs shrink away over this long. */
+/** On exit the lines retract and the discs shrink away over this long. */
 export const TREE_EXIT_MS = 300;
 
 /** The same timing as CSS custom properties, set once on the drawing. */
@@ -167,6 +163,5 @@ export const TREE_MOTION_VARIABLES = {
   "--tree-camera-turn": `${TREE_CAMERA_START_TURN_DEG}deg`,
   "--tree-beat-start-ms": `${TREE_BEAT_START_MS}ms`,
   "--tree-beat-ms": `${TREE_BEAT_PERIOD_MS}ms`,
-  "--tree-highlight-ms": `${TREE_HIGHLIGHT_MS}ms`,
   "--tree-exit-ms": `${TREE_EXIT_MS}ms`,
 } as const;

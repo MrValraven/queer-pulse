@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+  What is QueerPulse Cinema, a single Instagram feed post.
+
+  Built on the Cinema post kit (cinema-post-kit.css and cinema-post-kit.js),
+  so it shares the open call carousel's look: cream type on plum, coral for
+  the headline's italic turn, the numerals, the pulse dot and the pill.
+
+  The projector picture is the hero here, which sets the post apart from
+  the open call cover beside it in the grid. The text column runs down the
+  safe area (80 to 1000 across, 96 to 1254 down) in two groups:
+    hook  the eyebrow, a two line headline and a dek saying Cinema is the
+          film streaming platform inside QueerPulse.
+    act   three numbered facts for filmmakers (we are looking for queer
+          filmmakers, picked by our team, your film stays yours) and the
+          coral pill inviting a message about their film.
+  Between them the picture spans the canvas: the pulse dot as the
+  projector lens, its beam fanning out to the right edge, three rows of
+  heads and shoulders under it, the nearest row the largest, as seen from
+  the back row. Their shoulders run into the dark of the auditorium, and
+  the facts and the pill sit on that dark.
+
+  One 1080 x 1350 canvas, Instagram's 4:5 feed post. ?lang=pt switches the
+  copy to Portuguese; both languages share one layout.
+  `node scripts/launch-flyer/render.mjs cinema-what-is-cinema` writes the
+  PNGs and the dashboard preview into public/marketing-flyers/.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>What is QueerPulse Cinema</title>
+    <link rel="stylesheet" href="cinema-post-kit.css" />
+    <style>
+      /* The picture covers the whole canvas, so its units are canvas px. */
+      #picture {
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1350px;
+      }
+      .facts {
+        margin-bottom: var(--space-48);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <svg
+        class="projector"
+        id="picture"
+        viewBox="0 0 1080 1350"
+        aria-hidden="true"
+      ></svg>
+      <div class="layout">
+        <p class="eyebrow" id="eyebrow"></p>
+        <h1 class="headline space-above-24" id="headline"></h1>
+        <p class="dek space-above-24" id="dek"></p>
+        <ol class="numbered-list facts push-to-foot" id="facts"></ol>
+        <p class="pill" id="pill"></p>
+      </div>
+      <div id="grain"></div>
+    </div>
+
+    <script src="cinema-post-kit.js"></script>
+    <script>
+      const COPY = {
+        en: {
+          eyebrow: "QueerPulse Cinema",
+          headline: ["Queer films on", "<em>our own screen</em>"],
+          dek: "Cinema is the film streaming platform inside QueerPulse",
+          facts: [
+            [
+              "We’re looking for queer filmmakers",
+              "Shorts, features, documentaries and animation",
+            ],
+            ["Picked by our team", "No ads and no algorithm, film by film"],
+            [
+              "Your film stays yours",
+              "Withdraw it any time and it comes down at once",
+            ],
+          ],
+          pill: "Message us about your film",
+        },
+        pt: {
+          eyebrow: "QueerPulse Cinema",
+          headline: ["Filmes queer no", "<em>nosso próprio ecrã</em>"],
+          dek: "O Cinema é a plataforma de streaming de filmes dentro do QueerPulse",
+          facts: [
+            [
+              "Procuramos cineastas queer",
+              "Curtas, longas, documentários e animação",
+            ],
+            [
+              "Escolhidos pela nossa equipa",
+              "Sem anúncios nem algoritmo, filme a filme",
+            ],
+            [
+              "O teu filme continua teu",
+              "Retira-o quando quiseres e sai do ar de imediato",
+            ],
+          ],
+          pill: "Manda-nos mensagem sobre o teu filme",
+        },
+      };
+
+      const { language } = CinemaPost.readParams();
+      const copy = COPY[language];
+      const byId = (id) => document.getElementById(id);
+
+      CinemaPost.renderEyebrow(byId("eyebrow"), copy.eyebrow);
+      CinemaPost.renderHeadline(byId("headline"), copy.headline);
+      byId("dek").textContent = copy.dek;
+      CinemaPost.renderNumberedList(byId("facts"), copy.facts);
+      CinemaPost.renderPill(byId("pill"), copy.pill);
+
+      CinemaPost.drawProjector(byId("picture"), {
+        scale: 0.94,
+        lensY: 606,
+        beamTop: -220,
+        rowCount: 3,
+        hasFloor: true,
+        seed: 41,
+      });
+
+      CinemaPost.finish();
+    </script>
+  </body>
+</html>

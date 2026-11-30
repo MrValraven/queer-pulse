@@ -130,6 +130,7 @@ export function MobileNavDrawer() {
           <div className={styles.authActions}>
             <JoinCta
               replace
+              labelKey="common:joinCta.label.navbar"
               className={styles.authAction}
               onClick={closeSheetForNavigation}
             />

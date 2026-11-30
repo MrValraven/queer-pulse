@@ -39,6 +39,7 @@ import { useGatheringRsvp } from "./useGatheringRsvp";
 import { eventZoneFormat } from "./eventTimezone";
 import { gatheringWhen } from "./gatheringSchedule";
 import { useEvent } from "./api/useEvent";
+import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import { GatheringHeroCommunity } from "./GatheringCommunity";
 import { GatheringHeroRunBy } from "./GatheringRunBy";
 import { GatheringDescriptionText } from "./GatheringDescriptionText";
@@ -103,6 +104,8 @@ export function GatheringPage() {
   const { demoMode } = useDemoMode();
   const simLoading = useSimulatedLoad();
   const { data, isLoading } = useEvent(param);
+  // An old link to a renamed event moves to its current slug.
+  const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
   // NEVER fall back to the mock registry in live: that leaked demo gatherings
   // into production. Demo resolves the route param against the mock; live uses
   // only the fetched event (null until it resolves, or if the slug 404s).
@@ -127,6 +130,7 @@ export function GatheringPage() {
     if (wasPreviewing && previewRole === null) moveFocusTo(titleRef.current);
   }, [previewRole]);
 
+  if (isRedirecting) return <GatheringUnavailable loading />;
   if (!gathering) return <GatheringUnavailable loading={loading} />;
   if (previewRole) {
     return (

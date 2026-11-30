@@ -2,10 +2,11 @@ import type { JoinRequestSource } from "./api/joinRequestSource";
 
 /**
  * Every `common:joinCta.label*` key a join button can show. The base key is the
- * plain "Ask to join"; the rest name what the visitor unlocks.
+ * plain "Join QueerPulse"; the rest name what the visitor unlocks.
  */
 export type JoinCtaLabelKey =
   | "common:joinCta.label"
+  | "common:joinCta.label.navbar"
   | "common:joinCta.label.members"
   | "common:joinCta.label.personas"
   | "common:joinCta.label.housing"
@@ -26,7 +27,7 @@ const PLAIN: JoinCtaLabelKey = "common:joinCta.label";
 /**
  * The label each join source shows. A full `Record`, so adding a source to
  * `JOIN_REQUEST_SOURCES` without choosing its label fails to compile. Sources
- * with nothing specific to name use the plain "Ask to join".
+ * with nothing specific to name use the plain "Join QueerPulse".
  */
 export const JOIN_CTA_LABEL_KEYS: Record<JoinRequestSource, JoinCtaLabelKey> = {
   homepage_hero: PLAIN,
@@ -71,7 +72,7 @@ export const JOIN_CTA_LABEL_KEYS: Record<JoinRequestSource, JoinCtaLabelKey> = {
   cinema_landing: PLAIN,
 };
 
-/** The label key for a source; no source gives the plain "Ask to join". */
+/** The label key for a source; no source gives the plain "Join QueerPulse". */
 export function joinCtaLabelKey(source?: JoinRequestSource): JoinCtaLabelKey {
   return source === undefined ? PLAIN : JOIN_CTA_LABEL_KEYS[source];
 }
