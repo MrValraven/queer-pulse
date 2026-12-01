@@ -21,6 +21,7 @@ import type {
 } from "../../communities/api/communities.api";
 import { changemakers } from "../data/changemakers";
 import { communities } from "../data/communities";
+import { readDemoMemberOverride } from "./demoLandingOverrides";
 
 // Demo fixtures speak the prototype's vocabulary; the public DTO speaks the
 // backend's. These two maps translate a demo community into the same rich shape
@@ -62,25 +63,31 @@ export interface LandingFeaturesResult {
 
 /**
  * The homepage's featured members/communities/changemakers, adapted from the
- * rich static prototype fixtures — demo mode's showcase stays exactly as
+ * rich static prototype fixtures. Demo mode's showcase stays exactly as
  * curated-looking as it always has, just reshaped to the public landing DTOs
- * so a `Live*` section could (hypothetically) render it unchanged.
+ * so a `Live*` section could (hypothetically) render it unchanged. A member's
+ * homepage overrides saved in the `/admin/landing` demo editor
+ * (`demoLandingOverrides`) replace their tagline, photo and framing.
  */
 function demoLandingFeatures(): LandingFeaturesResponseDTO {
   return {
-    members: spotlights.map(({ member, quote }) => ({
-      id: member.key,
-      slug: member.key,
-      name: member.name,
-      tagline: member.role,
-      avatarUrl: member.photo ?? null,
-      quote,
-      tags: member.tags,
-    })),
+    members: spotlights.map(({ member, quote }) => {
+      const override = readDemoMemberOverride(member.key);
+      return {
+        id: member.key,
+        slug: member.key,
+        name: member.name,
+        tagline: override?.subtitle ?? member.role,
+        avatarUrl: override?.photoUrl ?? member.photo ?? null,
+        quote,
+        tags: member.tags,
+        photoFraming: override?.photoFraming ?? null,
+      };
+    }),
     communities: spotlightCommunities.map((community) => {
       // The demo showcase's own communities are a separate, richer fixture
       // set from the real `communities` registry (`Communities.data.ts` vs.
-      // `homepage/data/communities.ts`) — most `anchor`s happen to match a
+      // `homepage/data/communities.ts`); most `anchor`s happen to match a
       // real registry slug, so borrow that record's curated tags when they
       // do; a showcase-only anchor (no match) simply carries none.
       const registryCommunity = communities.find(
@@ -96,7 +103,7 @@ function demoLandingFeatures(): LandingFeaturesResponseDTO {
         foundedYear: community.founded,
         tags: registryCommunity?.tags,
       };
-      // A quiet (members-only) community carries none of the rich fields — map
+      // A quiet (members-only) community carries none of the rich fields: map
       // it to the honest minimum, same as a real private community.
       if (community.quiet) {
         return {
@@ -142,10 +149,10 @@ function demoLandingFeatures(): LandingFeaturesResponseDTO {
  * The public homepage's admin-curated feature slices, dual-mode.
  *
  * - **Demo**: the existing rich static homepage fixtures, adapted to the same
- *   public DTO shape the live endpoint returns — no network call.
+ *   public DTO shape the live endpoint returns, with no network call.
  * - **Live**: `GET /landing/features`, whatever the admin team has curated in
  *   the landing-features console. A section with nothing curated returns an
- *   empty array; callers render nothing rather than fabricate content.
+ *   empty array, and callers then render nothing for it.
  */
 export function useLandingFeaturesPublic(): LandingFeaturesResult {
   const { demoMode } = useDemoMode();

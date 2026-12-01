@@ -1,3 +1,4 @@
+import type { PhotoFraming } from "../../../shared/contracts/contracts";
 import type { TFunction } from "../../../shared/i18n/types";
 import type {
   AdminLandingFeatureDTO,
@@ -6,7 +7,7 @@ import type {
 
 // i18n scope rule (docs/i18n/extraction-brief.md §1): `hiddenReason` is a
 // backend-classified enum, not API content, so its human label is chrome this
-// code resolves through `translate()` — mirroring `ACTIVITY_LABEL_KEY` in
+// code resolves through `translate()` - mirroring `ACTIVITY_LABEL_KEY` in
 // `adminCommunities.adapters.ts`. The `admin` catalog defines every key in
 // `HIDDEN_REASON_KEY` below.
 const HIDDEN_REASON_KEY: Record<LandingHiddenReason, string> = {
@@ -18,6 +19,18 @@ const HIDDEN_REASON_KEY: Record<LandingHiddenReason, string> = {
   cancelled: "admin:landing.hidden.cancelled",
   ended: "admin:landing.hidden.ended",
 };
+
+/** What a member slot overrides on the homepage (same seven fields as the
+ *  wire DTO). */
+export interface LandingMemberOverridesVM {
+  profileTagline: string | null;
+  profileAvatarUrl: string | null;
+  isProfilePhotoHidden: boolean;
+  subtitle: string | null;
+  hasLandingPhoto: boolean;
+  landingPhotoUrl: string | null;
+  photoFraming: PhotoFraming | null;
+}
 
 /** Admin landing-feature-slot view model: the wire DTO plus a human
  *  `hiddenLabel` resolved from `hiddenReason` via `t()` (`null` when the
@@ -33,6 +46,9 @@ export interface LandingFeatureVM {
   eligible: boolean;
   hiddenReason: LandingHiddenReason | null;
   hiddenLabel: string | null;
+  /** Member slots only; null for other sections and for a response that
+   *  predates the field. */
+  memberOverrides: LandingMemberOverridesVM | null;
 }
 
 /** GET/POST/PATCH `/admin/landing/features` item → the admin picker's
@@ -54,5 +70,6 @@ export function dtoToLandingFeatureVM(
     hiddenLabel: dto.hiddenReason
       ? translate(HIDDEN_REASON_KEY[dto.hiddenReason])
       : null,
+    memberOverrides: dto.memberOverrides ?? null,
   };
 }

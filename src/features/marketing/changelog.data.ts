@@ -108,6 +108,11 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
     year: "2026",
     entries: [
       {
+        id: "landing-preview-editor",
+        category: "improvement",
+        date: "1 Dec 2026",
+      },
+      {
         id: "smaller-app-download",
         category: "improvement",
         date: "1 Dec 2026",

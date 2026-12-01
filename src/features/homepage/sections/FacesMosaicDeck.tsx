@@ -1,22 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { FiArrowRight, FiCheck, FiMapPin } from "react-icons/fi";
-import {
-  type AvatarTint,
-  Button,
-  Tag,
-  TagRow,
-} from "../../../shared/components/ui";
+import { useEffect, useRef } from "react";
+import type { AvatarTint } from "../../../shared/components/ui";
+import { cx } from "../../../shared/lib/cx";
 import { usePrefersReducedMotion } from "../../../shared/hooks";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { useAuth } from "../../../app/providers/authContext";
-import { JoinCta } from "../../auth/JoinCta";
+import { DeckCard } from "./FacesMosaicDeckCard";
+import { useDeckSync } from "./useFacesMosaicLayout";
 import type { SpotlightView } from "./spotlightView";
 import styles from "./FacesMosaicDeck.module.css";
 
 /** Deck photos load straight away for the first two cards; the rest wait. */
 const EAGER_PHOTO_COUNT = 2;
-/** After a face tap, how long the deck ignores the cards it passes on its way. */
-const PENDING_SCROLL_TIMEOUT_MS = 1000;
 /** The face strip shows a 44px circle; this is its 2x source size. */
 const FACE_THUMB_SIZE = "112";
 
@@ -28,10 +21,6 @@ const tintClass: Record<AvatarTint, string | undefined> = {
   auth: styles.tintPlum,
 };
 
-function joinClasses(...classNames: Array<string | false | undefined>) {
-  return classNames.filter(Boolean).join(" ");
-}
-
 /** A small square crop of an Unsplash portrait for the face strip. */
 function faceThumbSrc(photoUrl: string): string {
   if (!photoUrl.includes("unsplash.com")) return photoUrl;
@@ -39,211 +28,6 @@ function faceThumbSrc(photoUrl: string): string {
   url.searchParams.set("w", FACE_THUMB_SIZE);
   url.searchParams.set("h", FACE_THUMB_SIZE);
   return url.toString();
-}
-
-/** The card whose leading edge sits closest to the deck's snap line. */
-function nearestCardIndex(
-  deck: HTMLElement,
-  cards: Array<HTMLElement | null>,
-): number {
-  const firstCard = cards[0];
-  if (!firstCard) return 0;
-  const maximumScroll = deck.scrollWidth - deck.clientWidth;
-  // The last card cannot reach the snap line, so the end of the row means it.
-  if (deck.scrollLeft >= maximumScroll - 2) return cards.length - 1;
-  let nearestIndex = 0;
-  let nearestDistance = Number.POSITIVE_INFINITY;
-  cards.forEach((card, index) => {
-    if (!card) return;
-    const distance = Math.abs(
-      card.offsetLeft - firstCard.offsetLeft - deck.scrollLeft,
-    );
-    if (distance < nearestDistance) {
-      nearestDistance = distance;
-      nearestIndex = index;
-    }
-  });
-  return nearestIndex;
-}
-
-/**
- * Keeps the deck and the face strip in step: swiping the deck moves the
- * active face, and tapping a face scrolls the deck to that card. While a tap
- * scroll is travelling, the cards it passes do not light up their faces.
- */
-function useDeckSync(memberCount: number) {
-  const shouldReduceMotion = usePrefersReducedMotion();
-  const deckRef = useRef<HTMLUListElement>(null);
-  const cardRefs = useRef<Array<HTMLLIElement | null>>([]);
-  const pendingIndexRef = useRef<number | null>(null);
-  const pendingTimerRef = useRef(0);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    const deck = deckRef.current;
-    if (!deck) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      // Slicing drops refs left over from members no longer in the list.
-      const nearestIndex = nearestCardIndex(
-        deck,
-        cardRefs.current.slice(0, memberCount),
-      );
-      const pendingIndex = pendingIndexRef.current;
-      if (pendingIndex !== null) {
-        if (nearestIndex !== pendingIndex) return;
-        pendingIndexRef.current = null;
-      }
-      setActiveIndex(nearestIndex);
-    };
-    const handleScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(measure);
-    };
-    deck.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      deck.removeEventListener("scroll", handleScroll);
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(pendingTimerRef.current);
-    };
-  }, [memberCount]);
-
-  const scrollToCard = useCallback(
-    (index: number) => {
-      const deck = deckRef.current;
-      const card = cardRefs.current[index];
-      const firstCard = cardRefs.current[0];
-      if (!deck || !card || !firstCard) return;
-      pendingIndexRef.current = index;
-      setActiveIndex(index);
-      window.clearTimeout(pendingTimerRef.current);
-      pendingTimerRef.current = window.setTimeout(() => {
-        pendingIndexRef.current = null;
-      }, PENDING_SCROLL_TIMEOUT_MS);
-      deck.scrollTo({
-        left: card.offsetLeft - firstCard.offsetLeft,
-        behavior: shouldReduceMotion ? "auto" : "smooth",
-      });
-    },
-    [shouldReduceMotion],
-  );
-
-  return { deckRef, cardRefs, activeIndex, scrollToCard, shouldReduceMotion };
-}
-
-/** The card photo, or the member's initials on their tint when there is none. */
-function DeckPhoto({
-  view,
-  isEager,
-}: {
-  view: SpotlightView;
-  isEager: boolean;
-}) {
-  if (!view.photoUrl) {
-    return (
-      <span
-        className={joinClasses(
-          styles.photo,
-          styles.initials,
-          tintClass[view.tint],
-        )}
-        aria-hidden
-      >
-        {view.initials}
-      </span>
-    );
-  }
-  return (
-    <img
-      className={styles.photo}
-      src={view.photoUrl}
-      alt=""
-      width={640}
-      height={800}
-      loading={isEager ? "eager" : "lazy"}
-      decoding="async"
-      referrerPolicy="no-referrer"
-    />
-  );
-}
-
-/** The action at the foot of a card: their profile for members, a join for guests. */
-function DeckCardAction({ view }: { view: SpotlightView }) {
-  const { t } = useTranslation();
-  const { loggedIn: isLoggedIn } = useAuth();
-  if (isLoggedIn) {
-    return (
-      <Button to={view.to} variant="ghost" className={styles.actionButton}>
-        {t("homepage:discovery.viewProfile")}
-        <FiArrowRight aria-hidden />
-      </Button>
-    );
-  }
-  const firstName = view.name.split(" ")[0] ?? view.name;
-  return (
-    <JoinCta
-      source="homepage_faces"
-      labelValues={{ name: firstName }}
-      size="md"
-      className={styles.actionButton}
-    />
-  );
-}
-
-interface DeckCardProps {
-  view: SpotlightView;
-  isEager: boolean;
-  cardRef: (element: HTMLLIElement | null) => void;
-}
-
-/** One person: their photo on top, then who they are and their own words. */
-function DeckCard({ view, isEager, cardRef }: DeckCardProps) {
-  const { t } = useTranslation();
-  return (
-    <li ref={cardRef} className={styles.slide}>
-      <article className={styles.card}>
-        <DeckPhoto view={view} isEager={isEager} />
-        <div className={styles.body}>
-          <div className={styles.nameRow}>
-            <h3 className={styles.name}>{view.name}</h3>
-            {view.verified && (
-              <span
-                className={styles.verifiedMark}
-                title={t("homepage:discovery.verifiedBadge")}
-              >
-                <FiCheck aria-hidden />
-                <span className={styles.visuallyHidden}>
-                  {t("homepage:discovery.verifiedBadge")}
-                </span>
-              </span>
-            )}
-          </div>
-          {view.role && <p className={styles.role}>{view.role}</p>}
-          {view.hood && (
-            <span className={styles.hood}>
-              <FiMapPin aria-hidden />
-              {view.hood}
-            </span>
-          )}
-          {view.tags.length > 0 && (
-            <TagRow className={styles.tags}>
-              {view.tags.slice(0, 3).map((tag) => (
-                <Tag key={tag} className={styles.tag}>
-                  {tag}
-                </Tag>
-              ))}
-            </TagRow>
-          )}
-          <blockquote className={styles.quote}>
-            <p>{view.quote}</p>
-          </blockquote>
-          <div className={styles.action}>
-            <DeckCardAction view={view} />
-          </div>
-        </div>
-      </article>
-    </li>
-  );
 }
 
 interface FaceStripProps {
@@ -289,7 +73,7 @@ function FaceStrip({
               faceRefs.current[index] = element;
             }}
             type="button"
-            className={joinClasses(
+            className={cx(
               styles.face,
               index === activeIndex && styles.faceActive,
             )}
@@ -312,7 +96,7 @@ function FaceStrip({
               />
             ) : (
               <span
-                className={joinClasses(
+                className={cx(
                   styles.faceImage,
                   styles.faceInitials,
                   tintClass[view.tint],
@@ -329,15 +113,47 @@ function FaceStrip({
   );
 }
 
+interface FacesMosaicDeckProps {
+  views: SpotlightView[];
+  /** Edit mode only: the featured member's key; the deck scrolls to it. */
+  activeKey?: string;
+  onActiveKeyChange?: (key: string) => void;
+}
+
 /**
  * The faces section on a phone: a swipeable row of person cards, each with
  * the photo and the words together, and a strip of faces underneath that
- * marks where you are and jumps straight to someone. Only the visitor moves it.
+ * marks where you are and jumps straight to someone. Only the visitor moves
+ * it, or, with `activeKey` set, the editor's slot rail.
  */
-export function FacesMosaicDeck({ views }: { views: SpotlightView[] }) {
-  const { deckRef, cardRefs, activeIndex, scrollToCard, shouldReduceMotion } =
-    useDeckSync(views.length);
+export function FacesMosaicDeck({
+  views,
+  activeKey,
+  onActiveKeyChange,
+}: FacesMosaicDeckProps) {
+  const isControlled = activeKey !== undefined;
+  const reportCard = (index: number) => {
+    const key = views[index]?.key;
+    if (key !== undefined && key !== activeKey) onActiveKeyChange?.(key);
+  };
+  const shouldReduceMotion = usePrefersReducedMotion();
+  const { deckRef, cardRefs, activeIndex, activeIndexRef, scrollToCard } =
+    useDeckSync(views.length, isControlled ? reportCard : undefined);
   const safeActiveIndex = activeIndex < views.length ? activeIndex : 0;
+  const targetIndex = isControlled
+    ? views.findIndex((view) => view.key === activeKey)
+    : -1;
+
+  // The rail picked someone else: bring their card into view.
+  useEffect(() => {
+    if (targetIndex < 0 || targetIndex === activeIndexRef.current) return;
+    scrollToCard(targetIndex);
+  }, [targetIndex, activeIndexRef, scrollToCard]);
+
+  const selectFace = (index: number) => {
+    scrollToCard(index);
+    if (isControlled) reportCard(index);
+  };
 
   return (
     <div className={styles.root}>
@@ -358,7 +174,7 @@ export function FacesMosaicDeck({ views }: { views: SpotlightView[] }) {
           views={views}
           activeIndex={safeActiveIndex}
           shouldReduceMotion={shouldReduceMotion}
-          onSelect={scrollToCard}
+          onSelect={selectFace}
         />
       )}
     </div>

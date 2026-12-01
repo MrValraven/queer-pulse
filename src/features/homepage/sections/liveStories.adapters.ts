@@ -21,6 +21,9 @@ export interface HomepageStoryCard {
   readMinutes: number;
   /** Resolved lead art, or null for the tinted placeholder. */
   coverImageUrl: string | null;
+  /** The landing feature row id, set only for a curated story. The landing
+   *  editor reads it to attach the kicker editor and the selection hooks. */
+  featureId?: string;
 }
 
 function articlePath(slug: string): string {
@@ -56,6 +59,7 @@ export function landingStoryToStoryCard(
 ): HomepageStoryCard {
   return {
     key: feature.id,
+    featureId: feature.id,
     to: articlePath(feature.slug),
     kicker: feature.blurb ?? translate("homepage:liveStories.magazineKicker"),
     title: feature.title,

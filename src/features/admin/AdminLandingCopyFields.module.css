@@ -1,0 +1,21 @@
+/* The landing copy field group, shared by the add-slot popover and the slot
+   editors. Copied from AdminLandingPage.module.css so the group no longer
+   depends on the page stylesheet. */
+.editorField textarea,
+.editorField input[type="text"] {
+  width: 100%;
+  resize: vertical;
+}
+
+.kickerGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+}
+
+.kickerCount {
+  align-self: flex-end;
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-60);
+}

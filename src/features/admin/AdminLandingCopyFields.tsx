@@ -7,15 +7,14 @@ import {
   LANDING_KICKER_MAX_LENGTH,
   type LandingCopyFieldsValue,
 } from "./adminLandingCopyFields.utils";
-import styles from "./AdminLandingPage.module.css";
+import styles from "./AdminLandingCopyFields.module.css";
 
 /**
  * The per-section copy field group (member `quote` / community optional
  * `blurb` / changemaker `cause`+`blurb`+`tags` / gathering and story
- * optional short kicker line, stored as `blurb`), shared between
- * `AdminLandingFeatureEditor` (editing an existing slot) and
- * `AdminLandingEligiblePicker` (composing copy before creating one), so the
- * two flows render and validate the exact same fields.
+ * optional short kicker line, stored as `blurb`) that
+ * `LandingAddSlotCopyStep` asks for before a new slot is created. Edits to an
+ * existing slot happen inline in the homepage preview.
  */
 export function AdminLandingCopyFields({
   section,

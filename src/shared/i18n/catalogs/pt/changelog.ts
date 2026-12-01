@@ -51,6 +51,10 @@ export const changelog: Catalog = {
     "A página para comunidades mostra as ferramentas reais",
   "changelog.entries.communities-page-polish.body":
     "A moderação, o registo de governação e as denúncias de fotos aparecem como funcionam, e o Experimenta mantém um tamanho fixo.",
+  "changelog.entries.landing-preview-editor.title":
+    "Edita a página inicial na própria pré-visualização",
+  "changelog.entries.landing-preview-editor.body":
+    "No Admin, clica numa linha da pré-visualização da página inicial para a reescrever, e arrasta, amplia ou substitui a foto de uma pessoa na página inicial.",
   "changelog.entries.audience-pages-straightened.title":
     "As páginas para comunidades, artistas e profissionais ficaram mais arrumadas",
   "changelog.entries.audience-pages-straightened.body":

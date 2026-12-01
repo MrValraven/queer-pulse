@@ -5,6 +5,9 @@ import { Translation } from "../../../shared/i18n/Translation";
 import { useFormat } from "../../../shared/i18n/format";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useHomepageGatherings } from "../api/useHomepageGatherings";
+import { EditableText } from "../landingEdit/EditableText";
+import { useLandingEdit } from "../landingEdit/landingEditContext";
+import { useLandingSlotProps } from "../landingEdit/useLandingSlotProps";
 import type { HomepageGatheringRow } from "./liveGatherings.adapters";
 import { MembersExplainerModal } from "./MembersExplainerModal";
 import styles from "./Gatherings.module.css";
@@ -64,22 +67,12 @@ export function LiveGatheringsView({ rows }: { rows: HomepageGatheringRow[] }) {
 
           <div className={styles.list}>
             {rows.map((row, index) => (
-              <Reveal key={row.key} delay={index * 50}>
-                {row.to === null ? (
-                  <button
-                    type="button"
-                    className={[styles.row, liveStyles.rowButton].join(" ")}
-                    aria-haspopup="dialog"
-                    onClick={() => setIsExplainerOpen(true)}
-                  >
-                    <GatheringRowBody row={row} isPhrasingOnly />
-                  </button>
-                ) : (
-                  <Link to={row.to} className={styles.row}>
-                    <GatheringRowBody row={row} />
-                  </Link>
-                )}
-              </Reveal>
+              <GatheringRow
+                key={row.key}
+                row={row}
+                delay={index * 50}
+                onOpenExplainer={() => setIsExplainerOpen(true)}
+              />
             ))}
           </div>
         </div>
@@ -91,6 +84,56 @@ export function LiveGatheringsView({ rows }: { rows: HomepageGatheringRow[] }) {
         />
       )}
     </section>
+  );
+}
+
+/** One row: a link, a button that opens the explainer, or, inside the landing
+ *  editor, a plain `div` with the same class so the kicker editor never sits
+ *  in interactive content and a click selects the row. */
+function GatheringRow({
+  row,
+  delay,
+  onOpenExplainer,
+}: {
+  row: HomepageGatheringRow;
+  delay: number;
+  onOpenExplainer: () => void;
+}) {
+  const isEditing = useLandingEdit() !== null;
+  const slotProps = useLandingSlotProps(row.featureId);
+  if (isEditing) {
+    return (
+      <Reveal delay={delay}>
+        <div
+          className={
+            row.to === null
+              ? [styles.row, liveStyles.rowButton].join(" ")
+              : styles.row
+          }
+          {...slotProps}
+        >
+          <GatheringRowBody row={row} isPhrasingOnly={row.to === null} />
+        </div>
+      </Reveal>
+    );
+  }
+  return (
+    <Reveal delay={delay}>
+      {row.to === null ? (
+        <button
+          type="button"
+          className={[styles.row, liveStyles.rowButton].join(" ")}
+          aria-haspopup="dialog"
+          onClick={onOpenExplainer}
+        >
+          <GatheringRowBody row={row} isPhrasingOnly />
+        </button>
+      ) : (
+        <Link to={row.to} className={styles.row}>
+          <GatheringRowBody row={row} />
+        </Link>
+      )}
+    </Reveal>
   );
 }
 
@@ -122,7 +165,11 @@ function GatheringRowBody({
         </span>
       </Block>
       <Block>
-        <Block className={blockClass(styles.type)}>{row.kicker}</Block>
+        <Block className={blockClass(styles.type)}>
+          <EditableText featureId={row.featureId} field="blurb">
+            {row.kicker}
+          </EditableText>
+        </Block>
         {isPhrasingOnly ? (
           <span className={blockClass(styles.title)}>{row.title}</span>
         ) : (

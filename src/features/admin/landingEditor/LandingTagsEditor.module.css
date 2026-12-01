@@ -1,0 +1,69 @@
+/* Tags in edit mode: the card's own tag row, then (on the active card) a
+   tag-sized "Edit tags" chip right after the last tag. The chip and the row
+   share a wrapping line, so the chip follows the tags it edits. */
+.tagsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 7px;
+}
+.tagsRow > :first-child {
+  min-width: 0;
+}
+
+/* Sized like a homepage tag, drawn as a dashed accent outline. On a scaled
+   device preview it grows back through its own size (--preview-scale). */
+.tagsTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: calc(4px / var(--preview-scale, 1))
+    calc(9px / var(--preview-scale, 1));
+  border: 1px dashed rgba(var(--accent-rgb), 0.7);
+  border-radius: var(--radius-6);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: calc(var(--text-11-5) / var(--preview-scale, 1));
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+@media (hover: hover) {
+  .tagsTrigger:hover {
+    background: rgba(var(--accent-rgb), 0.16);
+  }
+}
+.tagsTrigger:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.tagsForm {
+  display: grid;
+  gap: 10px;
+  padding: 4px;
+}
+.tagsHeading {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: var(--text-14);
+  font-weight: 600;
+}
+.tagsActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tagsTrigger {
+    transition: none;
+  }
+}

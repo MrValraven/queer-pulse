@@ -1,0 +1,64 @@
+/* The homepage editor workspace: the slot rail (sticky, left) beside a large
+   live preview, with the save bar along the bottom. The workspace is the
+   `landing-workspace` container the rail reads: under 1000px of workspace
+   the rail turns into a strip of chips above the preview.
+   `--landing-save-bar-h` is the save bar's height, set inline while the bar
+   shows; the rail and the preview keep that much room clear under them. */
+.workspace {
+  container: landing-workspace / inline-size;
+  --landing-sticky-top: var(--admin-topbar-h, var(--sticky-top, 0px));
+  --landing-save-bar-room: calc(var(--landing-save-bar-h, 0px) + 16px);
+  margin-top: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+  gap: 20px 28px;
+  align-items: start;
+}
+
+/* Sticky beside the preview, under the admin top bar; a long list scrolls
+   inside it, and its last slots can always scroll clear of the save bar.
+   The 4px padding keeps row focus rings inside the scroll box. */
+.railColumn {
+  position: sticky;
+  top: calc(var(--landing-sticky-top) + 16px);
+  max-height: calc(100dvh - var(--landing-sticky-top) - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px 4px calc(4px + var(--landing-save-bar-room));
+  margin: -4px;
+  scroll-padding-bottom: var(--landing-save-bar-room);
+  min-width: 0;
+}
+
+/* The preview scrolls with the page; its slots and fields keep clear of the
+   save bar through their scroll margins (AdminLandingPreview.module.css). */
+.previewColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The save bar's own box becomes the grid item and spans both columns, so it
+   sticks to the bottom of the full-height workspace. */
+.saveBarSlot {
+  display: contents;
+}
+.saveBarSlot > * {
+  grid-column: 1 / -1;
+}
+
+@container landing-workspace (max-width: 999px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .railColumn {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-bottom: 4px;
+  }
+}

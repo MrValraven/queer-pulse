@@ -54,9 +54,20 @@
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  /* Keeps the face near the top of the frame. */
-  object-position: 50% 22%;
+  /* Keeps the face near the top of the frame, unless a saved framing moves it. */
+  object-position: var(--frame-x, 50%) var(--frame-y, 22%);
   background: rgba(var(--plum-rgb), 0.08);
+}
+/* A framed photo, or any photo in edit mode, sits in this frame so the zoom
+   stays clipped above the card body. */
+.photoFrame {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+.photo[data-framed] {
+  transform-origin: var(--frame-x) var(--frame-y);
+  transform: scale(var(--frame-zoom));
 }
 .initials {
   display: grid;

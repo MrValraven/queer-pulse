@@ -25,6 +25,9 @@ export interface HomepageGatheringRow {
    *  carries none: the public payload stays silent about attendance, counts
    *  included. */
   attendeeCount?: number;
+  /** The landing feature row id, set only for a curated row. The landing
+   *  editor reads it to attach the kicker editor and the selection hooks. */
+  featureId?: string;
 }
 
 /** A card off the signed-in member's events board. */
@@ -55,6 +58,7 @@ export function landingGatheringToGatheringRow(
 ): HomepageGatheringRow {
   return {
     key: feature.id,
+    featureId: feature.id,
     to: null,
     date: new Date(feature.startAt),
     kicker: feature.blurb ?? translate("homepage:liveGatherings.curatedKicker"),

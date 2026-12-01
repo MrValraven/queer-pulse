@@ -145,13 +145,35 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 18%;
+  object-position: var(--frame-x, 50%) var(--frame-y, 18%);
   transition: transform 1200ms var(--ease);
 }
+/* A saved framing zooms about its focal point (custom properties set inline). */
+.heroPortrait[data-framed] {
+  transform-origin: var(--frame-x) var(--frame-y);
+  transform: scale(var(--frame-zoom));
+}
 @media (hover: hover) {
-  .hero:hover .heroPortrait {
+  .mosaic:not([data-landing-editing]) .hero:hover .heroPortrait {
     transform: scale(1.03);
   }
+  .mosaic:not([data-landing-editing]) .hero:hover .heroPortrait[data-framed] {
+    transform: scale(calc(var(--frame-zoom) * 1.03));
+  }
+}
+/* Edit mode: the portrait editor wraps the featured portrait, so its wrapper
+   fills the layer, and a reframe follows the pointer with no easing lag. */
+.mosaic[data-landing-editing] .heroLayer > * {
+  width: 100%;
+  height: 100%;
+}
+.mosaic[data-landing-editing] .heroPortrait {
+  transition: none;
+}
+/* The invisible layers stack above earlier ones; let the pointer reach the
+   featured member's editor underneath. */
+.mosaic[data-landing-editing] .heroLayer:not(.layerActive) {
+  pointer-events: none;
 }
 .heroShade {
   position: absolute;

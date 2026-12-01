@@ -1,9 +1,14 @@
+import type { LandingTextField } from "../homepage/landingEdit/landingEditContext";
 import type { LandingSection } from "./api/landingFeatures.api";
 
 /** Longest kicker line a gathering or story slot may carry: it renders in the
  *  small uppercase line above the homepage card title. Mirrors the backend's
  *  `LANDING_KICKER_MAX_LENGTH` in `landing-copy.validator.ts`. */
 export const LANDING_KICKER_MAX_LENGTH = 80;
+
+/** Longest homepage-only subtitle a member slot may carry. Mirrors the
+ *  backend's `LANDING_SUBTITLE_MAX_LENGTH` in `landing-copy.validator.ts`. */
+export const LANDING_SUBTITLE_MAX_LENGTH = 120;
 
 /** Member and changemaker slots feature a person, so their avatar fallback
  *  reads first-and-last initials; communities, gatherings and stories are
@@ -18,7 +23,7 @@ export function isKickerSection(section: LandingSection): boolean {
   return section === "gathering" || section === "story";
 }
 
-/** The four raw text fields every section's `copy` is built from — a superset
+/** The four raw text fields every section's `copy` is built from, a superset
  *  so one shape can back a controlled form regardless of which section is
  *  active, rather than a per-section union that would force callers to
  *  narrow before rendering. */
@@ -49,9 +54,9 @@ export function landingCopyValueFromCopy(
 }
 
 /** Trims and reshapes the form value into the exact `copy` payload the
- *  backend's `validateLandingCopy` expects for `section` — the single place
+ *  backend's `validateLandingCopy` expects for `section`. This is the single place
  *  this mapping happens, shared by create (picker) and edit (row editor) so
- *  the two flows can never drift apart. */
+ *  the two flows stay in step. */
 export function buildLandingCopy(
   section: LandingSection,
   value: LandingCopyFieldsValue,
@@ -74,7 +79,7 @@ export function buildLandingCopy(
  *  member `quote` and changemaker `cause`+`blurb` are required, everything
  *  else (community `blurb`, changemaker `tags`) is optional, and a gathering
  *  or story kicker stays within `LANDING_KICKER_MAX_LENGTH`. A create request
- *  is therefore never attempted with copy the server would 400 on. */
+ *  is therefore attempted only with copy the server accepts. */
 export function isLandingCopyValid(
   section: LandingSection,
   value: LandingCopyFieldsValue,
@@ -87,4 +92,15 @@ export function isLandingCopyValid(
     return value.blurb.trim().length <= LANDING_KICKER_MAX_LENGTH;
   }
   return true;
+}
+
+/** Whether `field` must hold text for `section`, mirroring the backend:
+ *  member `quote` and changemaker `cause` and `blurb`. */
+export function isRequiredLandingField(
+  section: LandingSection,
+  field: LandingTextField,
+): boolean {
+  if (section === "member") return field === "quote";
+  if (section === "changemaker") return field === "cause" || field === "blurb";
+  return false;
 }

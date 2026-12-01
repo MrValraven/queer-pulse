@@ -1,6 +1,9 @@
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { HOMEPAGE_GATHERING_LIMIT } from "../homepage/api/useHomepageGatherings";
 import { HOMEPAGE_STORY_LIMIT } from "../homepage/api/useHomepageStories";
+import { EditableText } from "../homepage/landingEdit/EditableText";
+import { useLandingEdit } from "../homepage/landingEdit/landingEditContext";
+import { useLandingSlotProps } from "../homepage/landingEdit/useLandingSlotProps";
 import { LiveGatheringsView } from "../homepage/sections/LiveGatherings";
 import { LiveStoriesView } from "../homepage/sections/LiveStories";
 import { landingGatheringToGatheringRow } from "../homepage/sections/liveGatherings.adapters";
@@ -16,16 +19,36 @@ import type {
 import styles from "./AdminLandingPreview.module.css";
 
 /**
- * The `/admin/landing` preview stages that need the public feed's chrome to
- * render a real card (gatherings, stories), plus the two small states every
- * stage shares. Gathering and story stages render the homepage's own
- * `LiveGatheringsView` / `LiveStoriesView` through the same adapters the
- * signed-out homepage uses, so the preview is the visitor's markup.
+ * The `/admin/landing` event and story preview stages, plus the two small
+ * states every stage shares (empty, and slots whose live data is still
+ * loading). Each stage renders the homepage's own section through the same
+ * adapters the signed-out homepage uses, so the preview is the visitor's
+ * markup. The other stages live in `AdminLandingPreviewStages.tsx`.
  */
 
 export function PreviewEmptyState() {
   const { t } = useTranslation();
   return <p className={styles.state}>{t("admin:landing.preview.empty")}</p>;
+}
+
+/** One slot the public feed has not enriched yet. Under the editor its line
+ *  is editable, and shows even while it is empty so it can be filled in. */
+function PendingPreviewRow({ item }: { item: PendingCommunityPreview }) {
+  const isEditing = useLandingEdit() !== null;
+  const slotProps = useLandingSlotProps(item.id);
+  const hasBlurb = item.blurb.trim() !== "";
+  return (
+    <li className={styles.pendingItem} {...slotProps}>
+      <span className={styles.pendingName}>{item.name}</span>
+      {(hasBlurb || isEditing) && (
+        <span className={styles.pendingBlurb}>
+          <EditableText featureId={item.id} field="blurb">
+            {item.blurb}
+          </EditableText>
+        </span>
+      )}
+    </li>
+  );
 }
 
 /** Featured slots the public feed has not enriched yet, listed by name. */
@@ -51,12 +74,7 @@ export function PendingPreviewList({
       </p>
       <ul className={styles.pendingList}>
         {items.map((item) => (
-          <li key={item.id} className={styles.pendingItem}>
-            <span className={styles.pendingName}>{item.name}</span>
-            {item.blurb && (
-              <span className={styles.pendingBlurb}>{item.blurb}</span>
-            )}
-          </li>
+          <PendingPreviewRow key={item.id} item={item} />
         ))}
       </ul>
     </div>

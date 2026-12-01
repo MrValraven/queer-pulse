@@ -1,0 +1,349 @@
+/* The slot rail: a sidebar list of homepage slots beside the preview, one
+   calm line per slot. Under 1000px of workspace (the `landing-workspace`
+   container, declared by the editor workspace) it becomes a horizontal strip
+   of compact chips. */
+.rail {
+  --rail-strip-fade: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.heading {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.skeleton {
+  height: 58px;
+  border-radius: var(--radius-12);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+}
+.itemDragging {
+  z-index: 3;
+}
+
+/* A flow root, so the row's bottom margin stays inside the animated
+   wrapper and a row folding away takes its gap with it. */
+.itemReveal {
+  display: flow-root;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "handle select live menu";
+  align-items: center;
+  column-gap: 6px;
+  min-height: 58px;
+  margin-bottom: 2px;
+  padding: 0 4px 0 0;
+  border-radius: var(--radius-12);
+  background: transparent;
+  transition:
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: rgba(var(--line-rgb), 0.05);
+  }
+}
+
+/* Selected: a soft coral wash and a bar on the leading edge. */
+.rowSelected,
+.rowSelected:hover {
+  background: rgba(var(--accent-rgb), 0.08);
+}
+.rowSelected::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.rowDragging,
+.rowDragging:hover {
+  background: var(--paper);
+  box-shadow: var(--shadow-e3);
+}
+
+/* Hidden slots stay in the rail, dimmed, as they are off the live page. */
+.rowHidden .avatar,
+.rowHidden .text {
+  opacity: 0.55;
+}
+
+.handle {
+  grid-area: handle;
+  cursor: grab;
+  touch-action: none;
+}
+.rowDragging .handle {
+  cursor: grabbing;
+}
+
+/* The press area for the whole row: the button's ::after covers the row,
+   and every other control sits above it. */
+.select {
+  grid-area: select;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.select::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-12);
+}
+/* The ring draws on the ::after, so the button drops the global halo too. */
+.select:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.select:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.handle,
+.live,
+.menu {
+  position: relative;
+  z-index: 1;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name,
+.snippet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.snippet {
+  font-size: var(--text-12-5);
+  color: var(--ink-60);
+}
+
+/* State chips sit after the name at a size that fits the line. A chip gives
+   way first (down to a short stub), and never takes the name below 6ch. */
+.chip {
+  display: inline-flex;
+  flex: 0 1000 auto;
+  min-width: min(56px, calc(100% - 6ch));
+  max-width: min(120px, calc(100% - 6ch));
+  overflow: hidden;
+}
+.nameLine .chip > span:not(.chipDot) {
+  min-width: 0;
+  overflow: hidden;
+  padding: 1px 7px;
+  font-size: var(--text-11);
+  text-overflow: ellipsis;
+}
+/* The strip's stand-in for a chip: a coloured dot that carries the label. */
+.chipDot {
+  display: none;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-avatar);
+  background: var(--amber);
+}
+.chipDot[data-tone="danger"] {
+  background: var(--danger);
+}
+.chipDot[data-tone="warn"] {
+  background: var(--amber-ink);
+}
+
+.live {
+  grid-area: live;
+  display: inline-flex;
+}
+
+.menu {
+  grid-area: menu;
+  display: inline-flex;
+}
+.row .menu button {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  font-size: var(--text-16);
+}
+
+/* On a mouse the handle shrinks to rail size and the overflow menu shows on
+   hover, focus or selection, or while it is open; touch keeps both visible
+   at the 44px floor. */
+@media (pointer: fine) {
+  .row .handle:is(button) {
+    width: 24px;
+    min-width: 24px;
+    min-height: 32px;
+    height: 32px;
+    font-size: var(--text-14);
+    color: var(--ink-40);
+  }
+}
+@media (hover: hover) {
+  .menu {
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+  .row:hover .menu,
+  .row:focus-within .menu,
+  .rowSelected .menu,
+  .menu:has([aria-expanded="true"]) {
+    opacity: 1;
+  }
+}
+
+@container landing-workspace (max-width: 999px) {
+  /* A clipped last chip fades out at the edge, so the strip reads as one
+     that scrolls. */
+  .list {
+    flex-direction: row;
+    gap: 8px;
+    padding: 2px var(--rail-strip-fade) 6px 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(
+      to right,
+      black calc(100% - var(--rail-strip-fade)),
+      transparent
+    );
+  }
+  .item {
+    flex: 0 0 auto;
+    width: 240px;
+    scroll-snap-align: start;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "select live menu";
+    min-height: 52px;
+    margin-bottom: 0;
+    padding: 0 2px 0 8px;
+    border: 1px solid rgba(var(--line-rgb), 0.12);
+    background: var(--paper);
+  }
+  .rowSelected,
+  .rowSelected:hover {
+    background: rgba(var(--accent-rgb), 0.08);
+    border-color: rgba(var(--accent-rgb), 0.4);
+  }
+  .rowSelected::before {
+    display: none;
+  }
+  /* Chips shrink to labelled dots so the name keeps the room. */
+  .nameLine .chip > span:not(.chipDot) {
+    display: none;
+  }
+  .chip {
+    min-width: 0;
+    overflow: visible;
+  }
+  .chipDot {
+    display: inline-block;
+  }
+  /* Reorder moves to each chip's menu, which holds Move up and Move down. */
+  .row .handle,
+  .row .snippet {
+    display: none;
+  }
+  .menu {
+    opacity: 1;
+  }
+  /* The strip scrolls and clips, so the select ring draws inside the chip. */
+  .select:focus-visible::after {
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+    box-shadow: var(--ring-cream-inset);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .avatar,
+  .text,
+  .menu {
+    transition: none;
+  }
+}

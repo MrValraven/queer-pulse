@@ -1,22 +1,50 @@
-/* The live homepage preview panel on /admin/landing — a browser-framed render
-   of the active tab's section, driven by the admin's own curation data so it
-   updates as they edit. Reuses the real section chrome + cards (see
-   AdminLandingPreview.tsx); this file owns only the surrounding frame. */
+/* The live homepage preview panel on /admin/landing: a browser-framed render
+   of the selected section, driven by the editor's draft-applied slots so it
+   updates as the admin types. Reuses the real section chrome and cards (see
+   AdminLandingPreview.tsx); this file owns the surrounding frame and the ring
+   on the selected slot. */
 
+/* No card of its own: the browser frame is the one frame around the page. */
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px;
-  background: var(--paper);
-  border: 1px solid rgba(var(--line-rgb), 0.09);
-  border-radius: var(--radius-card, 22px);
+  gap: 14px;
+  min-width: 0;
 }
 
 .header {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-height: 36px;
+  padding-inline: 4px;
+}
+
+.headerText {
+  display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.hintIcon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--accent-ink);
 }
 
 .eyebrow {
@@ -25,13 +53,6 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-ink);
-}
-
-.note {
-  margin: 0;
-  font-size: var(--text-12-5);
-  line-height: 1.5;
-  color: var(--ink-60);
 }
 
 /* ── Browser frame ────────────────────────────────────────────────────── */
@@ -80,19 +101,42 @@
   white-space: nowrap;
 }
 
-/* The scrollable "page" the real section renders inside. The section supplies
-   its own cream/plum background; we clip and cap it so a tall homepage section
-   stays a browsable thumbnail rather than pushing the editor off-screen. */
+/* The "page" the real section renders inside, at its full height: the admin
+   page scrolls it, so the wheel never gets caught in a box inside the page.
+   The section supplies its own cream or plum background. `--preview-scale`
+   is 1 here; a scaled device frame sets its own value. */
 .viewport {
-  max-height: min(72vh, 680px);
-  overflow: auto;
-  overscroll-behavior: contain;
+  --preview-scale: 1;
 }
 
-/* Trim the homepage section's full-page vertical rhythm to preview scale — the
-   real 100px+ band is honest on a landing page but wasted whitespace in a
-   panel. Targets the child <section> element (its own class is CSS-Module
-   hashed and out of reach), winning on specificity. */
+/* A slot, or a field the save bar points at, scrolls to sit clear of the
+   admin top bar and above the save bar (`--landing-save-bar-h`). */
+.viewport :global([data-landing-slot]),
+.viewport :global([data-landing-member-stage]),
+.viewport :global([data-landing-editing]),
+.viewport :global([data-landing-deck-card]),
+.viewport :global([data-landing-field]),
+.viewport :global(textarea) {
+  scroll-margin-top: calc(var(--admin-topbar-h, var(--sticky-top, 0px)) + 24px);
+  scroll-margin-bottom: calc(var(--landing-save-bar-h, 0px) + 24px);
+}
+
+/* The selected slot wears an accent ring; it fades between slots as the
+   selection moves. A slot holding keyboard focus keeps its own focus ring. */
+.viewport :global([data-landing-slot]:not(:focus-visible)) {
+  outline: 2px solid transparent;
+  outline-offset: 6px;
+  transition: outline-color 0.2s var(--ease);
+}
+.viewport :global([data-landing-slot-active="true"]:not(:focus-visible)) {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+/* Trim the homepage section's full-page vertical rhythm to preview scale: the
+   100px+ band suits a whole landing page, and a panel needs less. Targets the
+   child <section> element (its own class is CSS-Module hashed and out of
+   reach), winning on specificity. */
 .viewport > section {
   padding-top: clamp(28px, 5vw, 48px);
   padding-bottom: clamp(28px, 5vw, 48px);
@@ -163,4 +207,36 @@
   line-height: 1.5;
   color: var(--ink-60);
   overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewport :global([data-landing-slot]:not(:focus-visible)) {
+    transition: none;
+  }
+}
+
+/* Why the selected slot is missing from the preview. */
+.slotNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--text-strong);
+  background: rgba(var(--accent-rgb), 0.08);
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
+  border-radius: var(--radius-12);
+}
+[data-theme="dark"] .slotNote {
+  color: var(--ink);
+}
+
+.slotNoteIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--accent-ink);
 }

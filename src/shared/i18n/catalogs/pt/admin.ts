@@ -5187,9 +5187,6 @@ export const admin: Catalog = {
   "landing.header.sub":
     "Cura as secções que os visitantes não autenticados veem na página inicial.",
   "landing.header.title": "Página <em>inicial</em>",
-  "landing.quickLinks.heading": "Atalhos",
-  "landing.quickLinks.helper":
-    "Cada atalho abre num novo separador. A página inicial e o Studio mostram a vista de um visitante não autenticado.",
   "landing.quickLinks.homepage": "Abrir a página inicial como visitante",
   "landing.quickLinks.studio": "Abrir a página do Studio como visitante",
   "landing.quickLinks.forBusinesses": "Abrir a página para negócios",
@@ -5218,10 +5215,8 @@ export const admin: Catalog = {
     "Pesquisa os eventos que podes destacar",
   "landing.picker.searchAriaLabel.story":
     "Pesquisa as histórias que podes destacar",
-  "landing.picker.addCta": "Adicionar",
   "landing.picker.submitCta": "Adicionar à página inicial",
   "landing.picker.addedToast": "Adicionado à página inicial",
-  "landing.picker.addError": "Não foi possível adicionar. Tenta outra vez",
   "landing.picker.noResults": 'Sem resultados para "{search}".',
   "landing.picker.empty.member":
     "Ninguém elegível neste momento. As pessoas têm de aceitar antes de poderem aparecer aqui.",
@@ -5243,22 +5238,12 @@ export const admin: Catalog = {
   "landing.editor.causePlaceholder": "ex.: Justiça habitacional",
   "landing.editor.tagsLabel": "Etiquetas",
   "landing.editor.tagsHelper":
-    "Separadas por vírgulas: aparecem como pequenas etiquetas por baixo do nome.",
+    "Separa as etiquetas com vírgulas. Aparecem como pequenas etiquetas no cartão.",
   "landing.editor.tagsPlaceholder": "habitação, entreajuda, ativismo",
-  "landing.editor.editCta": "Editar texto",
-  "landing.editor.collapseCta": "Fechar",
-  "landing.editor.save": "Guardar",
-  "landing.editor.savedToast": "Texto guardado",
-  "landing.editor.saveError": "Não foi possível guardar. Tenta outra vez",
 
   "landing.list.activeToggleAria": "Mostrar {name} na página inicial pública",
-  "landing.list.activeToggleLabel": "Ativo",
-  "landing.list.inactivePill": "Ocultado por ti",
   "landing.list.moveUpAria": "Mover {name} para cima",
   "landing.list.moveDownAria": "Mover {name} para baixo",
-  "landing.list.reorderError": "Não foi possível reordenar. Tenta outra vez",
-  "landing.list.activeToggleError":
-    "Não foi possível atualizar. Tenta outra vez",
   "landing.list.previewEmpty":
     "Ainda sem texto. Adiciona algum para ficar bem na página inicial.",
   "landing.list.unknownTarget": "Este destaque já não existe",
@@ -5276,13 +5261,11 @@ export const admin: Catalog = {
   "landing.list.empty.changemaker.body":
     "Procura um perfil de agente de mudança publicado à esquerda e adiciona-o à página inicial.",
 
-  "landing.remove.cta": "Remover",
-  "landing.remove.title": "Remover da página inicial?",
+  "landing.remove.title": "Remover {name} da página inicial?",
   "landing.remove.body":
-    "Isto tira o destaque da página inicial pública. Podes voltar a destacá-lo quando quiseres.",
+    "{name} sai da página inicial pública. Podes voltar a adicionar quando quiseres.",
   "landing.remove.confirm": "Remover",
   "landing.remove.toast": "Removido da página inicial",
-  "landing.remove.error": "Não foi possível remover. Tenta outra vez",
 
   // `hiddenReason` classificado pelo backend num slot já destacado — ver
   // `HIDDEN_REASON_KEY` em `landingFeatures.adapters.ts`.
@@ -5323,11 +5306,9 @@ export const admin: Catalog = {
   "landing.preview.device.phone": "Telemóvel",
   "landing.preview.device.tablet": "Tablet",
   "landing.preview.device.desktop": "Computador",
-  "landing.preview.note":
-    "Como esta secção aparece na página inicial para quem não tem sessão. Atualiza à medida que editas.",
   "landing.preview.loading": "A montar a pré-visualização…",
   "landing.preview.empty":
-    "Ainda não há nada em destaque. Escolhe na pesquisa o que queres destacar para veres a pré-visualização.",
+    "Ainda não há nada aqui. Adiciona a partir da lista para veres como fica na página inicial.",
   "landing.preview.pendingTitle": "Adicionado, detalhes ainda a carregar",
   "landing.preview.pendingNote":
     "Aparecem como cartões completos assim que os seus dados reais carregarem.",
@@ -5336,6 +5317,173 @@ export const admin: Catalog = {
     "Estes aparecem como linhas completas quando os dados ao vivo carregarem.",
   "landing.preview.pendingNote.story":
     "Estes aparecem como cartões completos quando os dados ao vivo carregarem.",
+
+  // Landing preview editor (/admin/landing)
+  "landing.liveLinks.trigger": "Ver páginas públicas",
+  "landing.sections.aria": "Secções da página inicial",
+  "landing.sections.liveCount_one": "{count} ativo",
+  "landing.sections.liveCount_other": "{count} ativos",
+  "landing.workspace.ineligibleSlotNote":
+    "Quem visita não vê isto agora porque {reason}.",
+  "landing.rail.moveUp": "Mover para cima",
+  "landing.rail.moveDown": "Mover para baixo",
+  "landing.rail.needsFix": "Preenche para guardar",
+  "landing.rail.liveToast": "{name} está ativo na página inicial",
+  "landing.rail.hiddenToast": "{name} está oculto na página inicial",
+  "landing.rail.undo": "Anular",
+  "landing.rail.discardSlotCta": "Descartar alterações",
+  "landing.saveBar.blockedTooLong_one": "Encurta {count} campo para guardar",
+  "landing.saveBar.blockedTooLong_other": "Encurta {count} campos para guardar",
+  "landing.remove.bodyUnsaved":
+    "{name} sai da página inicial pública e as alterações por guardar são descartadas. Podes voltar a adicionar quando quiseres.",
+  "landing.rail.needsShorten": "Encurta para guardar",
+  "landing.workspace.savingWait":
+    "A guardar as alterações. Podes mudar de secção daqui a pouco.",
+  "landing.workspace.hint":
+    "Clica num texto para o editar. Passa o rato por uma foto para a reposicionar ou substituir.",
+  "landing.workspace.hintTextOnly": "Clica num texto para o editar.",
+  "landing.workspace.hiddenSlotNote":
+    "Oculto na página inicial. Ativa-o para o mostrares aqui.",
+  "landing.workspace.switchConfirm.title":
+    "Descartar as alterações por guardar?",
+  "landing.workspace.switchConfirm.body_one":
+    "Tens {count} alteração por guardar nesta secção. Mudar de secção descarta-a.",
+  "landing.workspace.switchConfirm.body_other":
+    "Tens {count} alterações por guardar nesta secção. Mudar de secção descarta-as.",
+  "landing.workspace.switchConfirm.confirm": "Descartar alterações",
+  "landing.workspace.switchConfirm.cancel": "Continuar a editar",
+  "landing.workspace.leaveConfirm":
+    "Tens alterações por guardar no editor da página inicial. Sair e descartá-las?",
+  "landing.rail.heading": "Na página inicial",
+  "landing.rail.stripAria": "Destaques na página inicial",
+  "landing.rail.addCta.member": "Adicionar pessoa",
+  "landing.rail.addCta.community": "Adicionar comunidade",
+  "landing.rail.addCta.changemaker": "Adicionar agente de mudança",
+  "landing.rail.addCta.gathering": "Adicionar evento",
+  "landing.rail.addCta.story": "Adicionar história",
+  "landing.rail.selectAria": "Mostrar {name} na pré-visualização",
+  "landing.rail.dragHandleAria": "Arrastar {name} para reordenar",
+  "landing.rail.state.live": "Ativo",
+  "landing.rail.state.hidden": "Oculto",
+  "landing.rail.unsaved": "Por guardar",
+  "landing.rail.saveFailed": "Não guardado",
+  "landing.rail.moreAria": "Mais ações para {name}",
+  "landing.rail.removeCta": "Remover da página inicial",
+  "landing.rail.drag.instructions":
+    "Para pegar num destaque, prime Espaço ou Enter. Usa as setas para o mover, prime Espaço ou Enter para o largar, ou prime Escape para cancelar.",
+  "landing.rail.drag.start": "Pegaste em {name}.",
+  "landing.rail.drag.over":
+    "{name} está agora na posição {position} de {total}.",
+  "landing.rail.drag.end": "Largaste {name} na posição {position} de {total}.",
+  "landing.rail.drag.cancel": "O movimento de {name} foi cancelado.",
+  "landing.add.backCta": "Voltar à pesquisa",
+  "landing.add.copyHeading": "O que deve a página inicial dizer sobre {name}?",
+  "landing.inline.editAria.quote": "Editar a citação de {name}",
+  "landing.inline.editAria.subtitle": "Editar o subtítulo de {name}",
+  "landing.inline.editAria.blurb": "Editar a descrição de {name}",
+  "landing.inline.editAria.cause": "Editar a causa de {name}",
+  "landing.inline.editAria.kicker": "Editar a linha curta acima de {name}",
+  "landing.inline.placeholder.subtitle": "Adicionar um subtítulo",
+  "landing.inline.placeholder.kicker": "Adicionar uma linha curta",
+  "landing.inline.placeholder.blurb": "Adicionar uma descrição",
+  "landing.inline.placeholder.quote": "Adicionar uma citação",
+  "landing.inline.placeholder.cause": "Adicionar uma causa",
+  "landing.inline.keyboardHint":
+    "Prime Ctrl ou Cmd e Enter, ou clica fora, para manter a alteração. Prime Escape para a cancelar.",
+  "landing.inline.required.quote":
+    "Adiciona uma citação. Os destaques de pessoas precisam de uma.",
+  "landing.inline.required.cause":
+    "Adiciona uma causa. Os destaques de agentes de mudança precisam de uma.",
+  "landing.inline.required.blurb":
+    "Adiciona uma descrição. Os destaques de agentes de mudança precisam de uma.",
+  "landing.inline.tooLong.subtitle": "Mantém o subtítulo até {max} caracteres.",
+  "landing.inline.tooLong.kicker": "Mantém a linha curta até {max} caracteres.",
+  "landing.inline.useProfileSubtitle": "Usar o subtítulo do perfil",
+  "landing.tags.editCta": "Editar etiquetas",
+  "landing.tags.applyCta": "Aplicar etiquetas",
+  "landing.tags.editAria": "Editar etiquetas de {name}",
+  "landing.portrait.toolbarAria": "Ferramentas de foto para {name}",
+  "landing.portrait.reposition": "Reposicionar",
+  "landing.portrait.keepFraming": "Manter enquadramento",
+  "landing.portrait.resetFraming": "Repor enquadramento",
+  "landing.portrait.replace": "Substituir foto",
+  "landing.portrait.add": "Adicionar foto",
+  "landing.portrait.useProfile": "Usar a foto do perfil",
+  "landing.portrait.removeHomepagePhoto": "Remover a foto da página inicial",
+  "landing.portrait.zoomLabel": "Ampliar a foto de {name}",
+  "landing.portrait.zoomValue": "{percent}%",
+  "landing.portrait.frameAria":
+    "Foto de {name}. Arrasta-a ou usa as setas para a reenquadrar.",
+  "landing.portrait.hiddenNote":
+    "{name} ocultou a foto, por isso a página inicial mostra as iniciais.",
+  "landing.photoDialog.title": "Substituir a foto de {name} na página inicial",
+  "landing.photoDialog.titleAdd":
+    "Adicionar uma foto de {name} à página inicial",
+  "landing.photoDialog.photoMissing": "Escolhe primeiro uma foto.",
+  "landing.photoDialog.intro":
+    "Esta foto aparece só na página inicial. O perfil de {name} mantém a sua foto.",
+  "landing.photoDialog.dropZone": "Larga aqui uma foto ou escolhe uma",
+  "landing.photoDialog.chooseCta": "Escolher foto",
+  "landing.photoDialog.chooseAnotherCta": "Escolher outra foto",
+  "landing.photoDialog.uploading": "A carregar a foto…",
+  "landing.photoDialog.consent":
+    "A pessoa retratada concordou com esta foto na página inicial",
+  "landing.photoDialog.consentMissing":
+    "Marca a caixa de consentimento para usar esta foto.",
+  "landing.photoDialog.confirmCta": "Usar esta foto",
+  "landing.photoDialog.pendingNote":
+    "A nova foto fica pública quando guardares as alterações.",
+  "landing.saveBar.aria": "Alterações por guardar na página inicial",
+  "landing.saveBar.count_one": "{count} alteração por guardar",
+  "landing.saveBar.count_other": "{count} alterações por guardar",
+  "landing.saveBar.discard": "Descartar alterações",
+  "landing.saveBar.save": "Guardar alterações",
+  "landing.saveBar.saving": "A guardar…",
+  "landing.saveBar.blocked_one":
+    "Preenche {count} campo obrigatório para guardar",
+  "landing.saveBar.blocked_other":
+    "Preenche {count} campos obrigatórios para guardar",
+  "landing.saveBar.savedToast_one":
+    "Guardado. A página inicial já mostra a tua alteração.",
+  "landing.saveBar.savedToast_other":
+    "Guardado. A página inicial já mostra as tuas alterações.",
+  "landing.saveBar.failed_one": "{count} alteração não foi guardada",
+  "landing.saveBar.failed_other": "{count} alterações não foram guardadas",
+  "landing.saveBar.failureLine": "{name}: {reason}",
+  "landing.errors.landing_quote_required":
+    "Adiciona uma citação antes de guardar. Os destaques de pessoas precisam de uma.",
+  "landing.errors.landing_changemaker_copy_required":
+    "Adiciona uma causa e uma descrição antes de guardar. Os destaques de agentes de mudança precisam das duas.",
+  "landing.errors.landing_kicker_too_long":
+    "A linha curta tem mais de 80 caracteres. Encurta-a e guarda outra vez.",
+  "landing.errors.landing_subtitle_too_long":
+    "O subtítulo tem mais de 120 caracteres. Encurta-o e guarda outra vez.",
+  "landing.errors.landing_photo_consent_required":
+    "A foto precisa da confirmação de consentimento. Confirma que a pessoa retratada concordou e guarda outra vez.",
+  "landing.errors.landing_photo_not_yours":
+    "Outra pessoa carregou esta foto. Carrega-a tu e guarda outra vez.",
+  "landing.errors.landing_photo_upload_missing":
+    "A foto carregada já não está no armazenamento. Escolhe-a outra vez e guarda.",
+  "landing.errors.landing_override_member_only":
+    "Só os destaques de pessoas aceitam foto ou enquadramento da página inicial.",
+  "landing.errors.landing_feature_not_found":
+    "Este destaque foi removido da página inicial enquanto editavas. Recarrega para veres a lista atual.",
+  "landing.errors.landing_target_ineligible":
+    "Não pode ir para a página inicial porque {reason}.",
+  "landing.errors.ineligibleReason.consent_revoked":
+    "a pessoa retirou o consentimento para destaque",
+  "landing.errors.ineligibleReason.went_private": "o perfil é privado",
+  "landing.errors.ineligibleReason.unpublished": "ainda não está publicado",
+  "landing.errors.ineligibleReason.not_public": "não é público",
+  "landing.errors.ineligibleReason.deleted": "foi eliminado",
+  "landing.errors.ineligibleReason.cancelled": "foi cancelado",
+  "landing.errors.ineligibleReason.ended": "já terminou",
+  "landing.errors.ineligibleReason.unknown":
+    "não cumpre as regras da página inicial",
+  "landing.errors.landing_target_already_featured":
+    "Isto já está na página inicial nesta secção.",
+  "landing.errors.landing_order_mismatch":
+    "A lista mudou enquanto a reordenavas. Recarrega e tenta outra vez.",
 
   // ── Kit de imprensa (/admin/press-kit) ────────────────────────────────────
   "pressKit.header.sub":
@@ -5985,9 +6133,11 @@ export const admin: Catalog = {
     "Página do Studio: fotografia do topo",
   "media.delete.liveCoverLandingPhoto.manifesto":
     "Página do Studio: fotografia do manifesto",
+  "media.delete.liveCoverHomepagePhoto":
+    "Fotografia de membro na página inicial",
   "errors.deleteMediaObject": "Não foi possível eliminar esse ficheiro",
   "errors.mediaLiveCover":
-    "Esta imagem está em uso como capa de uma cena ou lançamento ativo, ou como fotografia da página do Studio. Se a apagares, essa imagem fica partida até alguém a substituir.",
+    "Esta imagem está em uso como capa de uma cena ou lançamento ativo, como fotografia da página do Studio ou como fotografia de membro na página inicial. Se a apagares, essa imagem fica partida até alguém a substituir.",
   "roadmap.modals.digest.movedLine": "mudou de {from} para {to}",
 
   // ── 2026-08-21 code-review 4.6: dynamic-key siblings ──

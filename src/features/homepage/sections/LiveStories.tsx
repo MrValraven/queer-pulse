@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ImageSlot,
@@ -9,6 +10,9 @@ import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { initialsFromName } from "../../../shared/lib/initials";
 import { useHomepageStories } from "../api/useHomepageStories";
+import { EditableText } from "../landingEdit/EditableText";
+import { useLandingEdit } from "../landingEdit/landingEditContext";
+import { useLandingSlotProps } from "../landingEdit/useLandingSlotProps";
 import type { HomepageStoryCard } from "./liveStories.adapters";
 import styles from "./Stories.module.css";
 
@@ -18,6 +22,44 @@ const STORY_TINTS: ImageSlotTint[] = ["coral", "jade", "plum"];
 
 function tintForIndex(index: number): ImageSlotTint {
   return STORY_TINTS[index % STORY_TINTS.length] ?? "plum";
+}
+
+/** A story card's root: a link to the article, or, inside the landing editor,
+ *  a `div` with the same class so the kicker editor never sits inside a link
+ *  and a click selects the card. */
+function StoryCardRoot({
+  story,
+  className,
+  children,
+}: {
+  story: HomepageStoryCard;
+  className: string | undefined;
+  children: ReactNode;
+}) {
+  const isEditing = useLandingEdit() !== null;
+  const slotProps = useLandingSlotProps(story.featureId);
+  if (isEditing) {
+    return (
+      <div className={className} {...slotProps}>
+        {children}
+      </div>
+    );
+  }
+  return (
+    <Link to={story.to} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+function StoryKicker({ story }: { story: HomepageStoryCard }) {
+  return (
+    <div className={styles.cat}>
+      <EditableText featureId={story.featureId} field="blurb">
+        {story.kicker}
+      </EditableText>
+    </div>
+  );
 }
 
 function Byline({ story }: { story: HomepageStoryCard }) {
@@ -83,7 +125,7 @@ export function LiveStoriesView({ stories }: { stories: HomepageStoryCard[] }) {
         </Reveal>
 
         <Reveal>
-          <Link to={feature.to} className={styles.feature}>
+          <StoryCardRoot story={feature} className={styles.feature}>
             <ImageSlot
               src={feature.coverImageUrl ?? undefined}
               tint={tintForIndex(0)}
@@ -93,19 +135,19 @@ export function LiveStoriesView({ stories }: { stories: HomepageStoryCard[] }) {
               placeholder={t("homepage:stories.imagePlaceholder")}
             />
             <div>
-              <div className={styles.cat}>{feature.kicker}</div>
+              <StoryKicker story={feature} />
               <h3>{feature.title}</h3>
               <p>{feature.dek}</p>
               <Byline story={feature} />
             </div>
-          </Link>
+          </StoryCardRoot>
         </Reveal>
 
         {cards.length > 0 && (
           <div className={styles.row}>
             {cards.map((story, index) => (
               <Reveal key={story.key} delay={index * 60}>
-                <Link to={story.to} className={styles.card}>
+                <StoryCardRoot story={story} className={styles.card}>
                   <ImageSlot
                     src={story.coverImageUrl ?? undefined}
                     tint={tintForIndex(index + 1)}
@@ -115,10 +157,10 @@ export function LiveStoriesView({ stories }: { stories: HomepageStoryCard[] }) {
                     placeholder={t("homepage:stories.imagePlaceholder")}
                     style={{ marginBottom: 20 }}
                   />
-                  <div className={styles.cat}>{story.kicker}</div>
+                  <StoryKicker story={story} />
                   <h4>{story.title}</h4>
                   <Byline story={story} />
-                </Link>
+                </StoryCardRoot>
               </Reveal>
             ))}
           </div>

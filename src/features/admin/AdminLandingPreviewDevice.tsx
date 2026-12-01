@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { FiMonitor, FiSmartphone, FiTablet } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import styles from "./AdminLandingPreviewDevice.module.css";
@@ -97,10 +103,15 @@ export function PreviewDeviceFrame({
         ref={innerRef}
         className={styles.inner}
         data-device={device}
-        style={{
-          width: deviceWidth,
-          transform: scale < 1 ? `scale(${scale})` : undefined,
-        }}
+        // `--preview-scale` lets the inline editors keep their controls at
+        // full size inside the scaled page.
+        style={
+          {
+            width: deviceWidth,
+            transform: scale < 1 ? `scale(${scale})` : undefined,
+            "--preview-scale": scale,
+          } as CSSProperties
+        }
       >
         {children}
       </div>

@@ -42,6 +42,8 @@ const COVER_HOLDER_LINE: Record<
       : undefined;
     return slotKey ? t(slotKey) : holder.label;
   },
+  "homepage-landing-photo": (_holder, t) =>
+    t("admin:media.delete.liveCoverHomepagePhoto"),
 };
 
 /**

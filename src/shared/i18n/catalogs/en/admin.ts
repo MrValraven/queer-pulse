@@ -5124,9 +5124,6 @@ export const admin: Catalog = {
   "landing.header.sub":
     "Curate the sections signed-out visitors see on the homepage.",
   "landing.header.title": "Landing <em>page</em>",
-  "landing.quickLinks.heading": "Quick links",
-  "landing.quickLinks.helper":
-    "Each one opens in a new tab. The homepage and Studio show the signed-out visitor view.",
   "landing.quickLinks.homepage": "Open homepage as a visitor",
   "landing.quickLinks.studio": "Open Studio landing as a visitor",
   "landing.quickLinks.forBusinesses": "Open businesses page",
@@ -5154,10 +5151,8 @@ export const admin: Catalog = {
   "landing.picker.searchAriaLabel.gathering":
     "Search the events you can feature",
   "landing.picker.searchAriaLabel.story": "Search the stories you can feature",
-  "landing.picker.addCta": "Add",
   "landing.picker.submitCta": "Add to homepage",
   "landing.picker.addedToast": "Added to the homepage",
-  "landing.picker.addError": "Couldn't add. Try again",
   "landing.picker.noResults": 'No matches for "{search}".',
   "landing.picker.empty.member":
     "Nobody eligible right now. Members need to opt in before they can appear here.",
@@ -5179,21 +5174,12 @@ export const admin: Catalog = {
   "landing.editor.causePlaceholder": "e.g. Housing justice",
   "landing.editor.tagsLabel": "Tags",
   "landing.editor.tagsHelper":
-    "Comma-separated: shown as small labels under their name.",
+    "Separate tags with commas. They show as small labels on the card.",
   "landing.editor.tagsPlaceholder": "housing, mutual aid, organizing",
-  "landing.editor.editCta": "Edit copy",
-  "landing.editor.collapseCta": "Close",
-  "landing.editor.save": "Save",
-  "landing.editor.savedToast": "Copy saved",
-  "landing.editor.saveError": "Couldn't save. Try again",
 
   "landing.list.activeToggleAria": "Show {name} on the live homepage",
-  "landing.list.activeToggleLabel": "Live",
-  "landing.list.inactivePill": "Hidden by you",
   "landing.list.moveUpAria": "Move {name} up",
   "landing.list.moveDownAria": "Move {name} down",
-  "landing.list.reorderError": "Couldn't reorder. Try again",
-  "landing.list.activeToggleError": "Couldn't update. Try again",
   "landing.list.previewEmpty":
     "No copy yet. Add some so this reads well on the homepage.",
   "landing.list.unknownTarget": "This item no longer exists",
@@ -5210,13 +5196,11 @@ export const admin: Catalog = {
   "landing.list.empty.changemaker.body":
     "Search for a published changemaker profile on the left and add it to the homepage.",
 
-  "landing.remove.cta": "Remove",
-  "landing.remove.title": "Remove from the homepage?",
+  "landing.remove.title": "Remove {name} from the homepage?",
   "landing.remove.body":
-    "This takes it off the live homepage. You can feature it again anytime.",
+    "{name} leaves the live homepage. You can add them again anytime.",
   "landing.remove.confirm": "Remove",
   "landing.remove.toast": "Removed from the homepage",
-  "landing.remove.error": "Couldn't remove. Try again",
 
   // Backend-classified `hiddenReason` on an already-featured slot — see
   // `landingFeatures.adapters.ts`'s `HIDDEN_REASON_KEY`.
@@ -5257,11 +5241,9 @@ export const admin: Catalog = {
   "landing.preview.device.phone": "Phone",
   "landing.preview.device.tablet": "Tablet",
   "landing.preview.device.desktop": "Desktop",
-  "landing.preview.note":
-    "How this section looks on the signed-out homepage. It updates as you edit.",
   "landing.preview.loading": "Building the preview…",
   "landing.preview.empty":
-    "Nothing featured here yet. Pick something with the search to see the homepage preview.",
+    "Nothing here yet. Add one from the list to see how it looks on the homepage.",
   "landing.preview.pendingTitle": "Added, details still loading",
   "landing.preview.pendingNote":
     "These show as full cards once their live data loads.",
@@ -5270,6 +5252,163 @@ export const admin: Catalog = {
     "These show as full rows once their live data loads.",
   "landing.preview.pendingNote.story":
     "These show as full cards once their live data loads.",
+
+  // Landing preview editor (/admin/landing)
+  "landing.liveLinks.trigger": "View live pages",
+  "landing.sections.aria": "Homepage sections",
+  "landing.sections.liveCount_one": "{count} live",
+  "landing.sections.liveCount_other": "{count} live",
+  "landing.workspace.ineligibleSlotNote":
+    "Visitors don't see this right now because {reason}.",
+  "landing.rail.moveUp": "Move up",
+  "landing.rail.moveDown": "Move down",
+  "landing.rail.needsFix": "Fill in to save",
+  "landing.rail.liveToast": "{name} is live on the homepage",
+  "landing.rail.hiddenToast": "{name} is hidden from the homepage",
+  "landing.rail.undo": "Undo",
+  "landing.rail.discardSlotCta": "Discard changes",
+  "landing.saveBar.blockedTooLong_one": "Shorten {count} field to save",
+  "landing.saveBar.blockedTooLong_other": "Shorten {count} fields to save",
+  "landing.remove.bodyUnsaved":
+    "{name} leaves the live homepage and your unsaved changes to it are discarded. You can add them again anytime.",
+  "landing.rail.needsShorten": "Shorten to save",
+  "landing.workspace.savingWait":
+    "Saving your changes. You can switch sections in a moment.",
+  "landing.workspace.hint":
+    "Click any text to edit it. Hover a photo to reposition or replace it.",
+  "landing.workspace.hintTextOnly": "Click any text to edit it.",
+  "landing.workspace.hiddenSlotNote":
+    "Hidden from the homepage. Turn on Live to show it here.",
+  "landing.workspace.switchConfirm.title": "Discard your unsaved changes?",
+  "landing.workspace.switchConfirm.body_one":
+    "You have {count} unsaved change in this section. Switching sections discards it.",
+  "landing.workspace.switchConfirm.body_other":
+    "You have {count} unsaved changes in this section. Switching sections discards them.",
+  "landing.workspace.switchConfirm.confirm": "Discard changes",
+  "landing.workspace.switchConfirm.cancel": "Keep editing",
+  "landing.workspace.leaveConfirm":
+    "You have unsaved changes in the homepage editor. Leave and discard them?",
+  "landing.rail.heading": "On the homepage",
+  "landing.rail.stripAria": "Slots on the homepage",
+  "landing.rail.addCta.member": "Add member",
+  "landing.rail.addCta.community": "Add community",
+  "landing.rail.addCta.changemaker": "Add changemaker",
+  "landing.rail.addCta.gathering": "Add event",
+  "landing.rail.addCta.story": "Add story",
+  "landing.rail.selectAria": "Show {name} in the preview",
+  "landing.rail.dragHandleAria": "Drag {name} to reorder",
+  "landing.rail.state.live": "Live",
+  "landing.rail.state.hidden": "Hidden",
+  "landing.rail.unsaved": "Unsaved",
+  "landing.rail.saveFailed": "Not saved",
+  "landing.rail.moreAria": "More actions for {name}",
+  "landing.rail.removeCta": "Remove from homepage",
+  "landing.rail.drag.instructions":
+    "To pick up a slot, press Space or Enter. Use the arrow keys to move it, press Space or Enter to drop it, or press Escape to cancel.",
+  "landing.rail.drag.start": "Picked up {name}.",
+  "landing.rail.drag.over": "{name} is now at position {position} of {total}.",
+  "landing.rail.drag.end": "Dropped {name} at position {position} of {total}.",
+  "landing.rail.drag.cancel": "Moving {name} was cancelled.",
+  "landing.add.backCta": "Back to search",
+  "landing.add.copyHeading": "What should the homepage say about {name}?",
+  "landing.inline.editAria.quote": "Edit {name}'s quote",
+  "landing.inline.editAria.subtitle": "Edit {name}'s subtitle",
+  "landing.inline.editAria.blurb": "Edit the blurb for {name}",
+  "landing.inline.editAria.cause": "Edit {name}'s cause",
+  "landing.inline.editAria.kicker": "Edit the short line above {name}",
+  "landing.inline.placeholder.subtitle": "Add a subtitle",
+  "landing.inline.placeholder.kicker": "Add a short line",
+  "landing.inline.placeholder.blurb": "Add a blurb",
+  "landing.inline.placeholder.quote": "Add a quote",
+  "landing.inline.placeholder.cause": "Add a cause",
+  "landing.inline.keyboardHint":
+    "Press Ctrl or Cmd and Enter, or click away, to keep the change. Press Escape to cancel it.",
+  "landing.inline.required.quote": "Add a quote. Member slots need one.",
+  "landing.inline.required.cause": "Add a cause. Changemaker slots need one.",
+  "landing.inline.required.blurb": "Add a blurb. Changemaker slots need one.",
+  "landing.inline.tooLong.subtitle": "Keep the subtitle to {max} characters.",
+  "landing.inline.tooLong.kicker": "Keep the short line to {max} characters.",
+  "landing.inline.useProfileSubtitle": "Use profile subtitle",
+  "landing.tags.editCta": "Edit tags",
+  "landing.tags.applyCta": "Apply tags",
+  "landing.tags.editAria": "Edit tags for {name}",
+  "landing.portrait.toolbarAria": "Photo tools for {name}",
+  "landing.portrait.reposition": "Reposition",
+  "landing.portrait.keepFraming": "Keep framing",
+  "landing.portrait.resetFraming": "Reset framing",
+  "landing.portrait.replace": "Replace photo",
+  "landing.portrait.add": "Add photo",
+  "landing.portrait.useProfile": "Use profile photo",
+  "landing.portrait.removeHomepagePhoto": "Remove homepage photo",
+  "landing.portrait.zoomLabel": "Zoom {name}'s photo",
+  "landing.portrait.zoomValue": "{percent}%",
+  "landing.portrait.frameAria":
+    "{name}'s photo. Drag it or use the arrow keys to reframe it.",
+  "landing.portrait.hiddenNote":
+    "{name} hid their photo, so the homepage shows their initials.",
+  "landing.photoDialog.title": "Replace {name}'s homepage photo",
+  "landing.photoDialog.titleAdd": "Add a homepage photo for {name}",
+  "landing.photoDialog.photoMissing": "Choose a photo first.",
+  "landing.photoDialog.intro":
+    "This photo shows only on the homepage. {name}'s profile keeps its own photo.",
+  "landing.photoDialog.dropZone": "Drop a photo here or choose one",
+  "landing.photoDialog.chooseCta": "Choose photo",
+  "landing.photoDialog.chooseAnotherCta": "Choose another photo",
+  "landing.photoDialog.uploading": "Uploading the photo…",
+  "landing.photoDialog.consent":
+    "The person pictured agreed to this photo on the homepage",
+  "landing.photoDialog.consentMissing":
+    "Tick the consent box to use this photo.",
+  "landing.photoDialog.confirmCta": "Use this photo",
+  "landing.photoDialog.pendingNote":
+    "The new photo goes live when you save your changes.",
+  "landing.saveBar.aria": "Unsaved homepage changes",
+  "landing.saveBar.count_one": "{count} unsaved change",
+  "landing.saveBar.count_other": "{count} unsaved changes",
+  "landing.saveBar.discard": "Discard changes",
+  "landing.saveBar.save": "Save changes",
+  "landing.saveBar.saving": "Saving…",
+  "landing.saveBar.blocked_one": "Fill in {count} required field to save",
+  "landing.saveBar.blocked_other": "Fill in {count} required fields to save",
+  "landing.saveBar.savedToast_one": "Saved. The homepage shows your change.",
+  "landing.saveBar.savedToast_other": "Saved. The homepage shows your changes.",
+  "landing.saveBar.failed_one": "{count} change did not save",
+  "landing.saveBar.failed_other": "{count} changes did not save",
+  "landing.saveBar.failureLine": "{name}: {reason}",
+  "landing.errors.landing_quote_required":
+    "Add a quote before saving. Member slots need one.",
+  "landing.errors.landing_changemaker_copy_required":
+    "Add a cause and a blurb before saving. Changemaker slots need both.",
+  "landing.errors.landing_kicker_too_long":
+    "The short line is over 80 characters. Shorten it and save again.",
+  "landing.errors.landing_subtitle_too_long":
+    "The subtitle is over 120 characters. Shorten it and save again.",
+  "landing.errors.landing_photo_consent_required":
+    "The photo needs the consent tick. Confirm the person pictured agreed, then save again.",
+  "landing.errors.landing_photo_not_yours":
+    "Someone else uploaded this photo. Upload it yourself, then save again.",
+  "landing.errors.landing_photo_upload_missing":
+    "The uploaded photo is gone from storage. Choose it again, then save.",
+  "landing.errors.landing_override_member_only":
+    "Only member slots take a homepage photo or framing.",
+  "landing.errors.landing_feature_not_found":
+    "This slot was removed from the homepage while you edited. Reload to see the current list.",
+  "landing.errors.landing_target_ineligible":
+    "This can't go on the homepage because {reason}.",
+  "landing.errors.ineligibleReason.consent_revoked":
+    "they withdrew their consent to be featured",
+  "landing.errors.ineligibleReason.went_private": "their profile is private",
+  "landing.errors.ineligibleReason.unpublished": "it isn't published yet",
+  "landing.errors.ineligibleReason.not_public": "it isn't public",
+  "landing.errors.ineligibleReason.deleted": "it was deleted",
+  "landing.errors.ineligibleReason.cancelled": "it was cancelled",
+  "landing.errors.ineligibleReason.ended": "it already ended",
+  "landing.errors.ineligibleReason.unknown":
+    "it doesn't meet the homepage rules",
+  "landing.errors.landing_target_already_featured":
+    "This is already on the homepage in this section.",
+  "landing.errors.landing_order_mismatch":
+    "The list changed while you reordered it. Reload and try again.",
 
   // ── Press kit (/admin/press-kit) ──────────────────────────────────────────
   "pressKit.header.sub":
@@ -5923,9 +6062,10 @@ export const admin: Catalog = {
   "media.delete.liveCoverLandingPhoto.hero": "Studio page: hero photo",
   "media.delete.liveCoverLandingPhoto.manifesto":
     "Studio page: manifesto photo",
+  "media.delete.liveCoverHomepagePhoto": "Homepage member photo",
   "errors.deleteMediaObject": "Couldn't delete that file",
   "errors.mediaLiveCover":
-    "This image is in use as the cover of a live scene or release, or as a Studio page photo. Deleting it leaves that image broken until someone replaces it.",
+    "This image is in use as the cover of a live scene or release, as a Studio page photo or as a homepage member photo. Deleting it leaves that image broken until someone replaces it.",
   "roadmap.modals.digest.movedLine": "moved from {from} to {to}",
 
   // ── 2026-08-21 code-review 4.6: dynamic-key siblings ──

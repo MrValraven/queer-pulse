@@ -1,3 +1,4 @@
+import type { PhotoFraming } from "../../../shared/contracts/contracts";
 import type { AvatarTint } from "../../../shared/components/ui";
 import { routes } from "../../../app/routeMap";
 import { initialsFromName } from "../../../shared/lib/initials";
@@ -9,7 +10,7 @@ import { portraitSrc } from "./portraitSrc";
  * fixtures (rich `Member` records) and the live `/landing/features` DTO (a lean
  * name/tagline/avatar/quote slice) map into this, so `FacesMosaic` is
  * decoupled from either data source. Fields the live
- * feed can't supply — `hood`, `tags`, `vouchedBy` — are optional; the card hides
+ * feed can't supply - `hood`, `tags`, `vouchedBy` - are optional; the card hides
  * the corresponding bits gracefully rather than inventing them.
  */
 export interface SpotlightView {
@@ -35,6 +36,11 @@ export interface SpotlightView {
   /** Voucher name for the "vouched by …" line; omitted when unknown. */
   vouchedBy?: string;
   quote: string;
+  /** The landing feature slot this card was built from; set only for live
+   *  featured members, so edit mode can point at it. */
+  featureId?: string;
+  /** Saved framing of the portrait; null or absent when never framed. */
+  photoFraming?: PhotoFraming | null;
 }
 
 /**
@@ -55,7 +61,7 @@ export function tintForKey(key: string): AvatarTint {
  * Map one live/demo `/landing/features` member DTO into the spotlight card's
  * view-model. Shared by `LiveDiscovery` (the public homepage) and
  * `AdminLandingPreview` (the `/admin/landing` preview) so both render the exact
- * same card from the exact same mapping — the lean public feed supplies
+ * same card from the exact same mapping - the lean public feed supplies
  * name/tagline/avatar/quote plus the member's own tags, and the card hides the
  * neighbourhood/voucher bits it can't fill. Every featured member is a vouched
  * community member, so `verified` is always true.
@@ -74,5 +80,7 @@ export function memberFeatureToSpotlightView(
     tags: member.tags,
     verified: true,
     quote: member.quote,
+    featureId: member.id,
+    photoFraming: member.photoFraming ?? null,
   };
 }

@@ -159,15 +159,20 @@ export interface AdminMediaDeleteConflict {
   /** Reason code; `media_live_cover` means the image is a live cover. */
   code?: string;
   references?: MediaReference[];
-  /** Present with `media_live_cover`: the scenes and Studio releases that name
-   *  the image as their cover. */
+  /** Present with `media_live_cover`: the scenes, Studio releases, Studio page
+   *  photo slots and homepage member photos that use the image. */
   coverHolders?: AdminMediaCoverHolder[];
 }
 
-/** One scene, Studio release or Studio page photo slot (`entityId` `hero` or
- *  `manifesto`) whose live cover is the image being deleted. */
+/** One scene, Studio release, Studio page photo slot (`entityId` `hero` or
+ *  `manifesto`) or homepage member photo slot (`entityId` the landing feature
+ *  id) whose live cover is the image being deleted. */
 export interface AdminMediaCoverHolder {
-  kind: "studio-scene" | "studio-release" | "studio-landing-photo";
+  kind:
+    | "studio-scene"
+    | "studio-release"
+    | "studio-landing-photo"
+    | "homepage-landing-photo";
   entityId: string;
   label: string;
 }

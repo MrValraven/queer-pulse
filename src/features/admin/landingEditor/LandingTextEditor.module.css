@@ -1,0 +1,160 @@
+/* Inline text editing on the homepage preview. Every part is a span (it often
+   sits inside a <p>); the button and textarea both wear the line's own type.
+   Chrome that is not the text (pencil, notes) counter-scales against a
+   scaled-down device preview through --preview-scale, so it stays readable. */
+.root {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+/* The resting line: a button that inherits every type style and draws
+   nothing of its own until hover or focus. Its 2px inline padding is paid
+   back by an equal negative margin, so the text sits where the homepage
+   draws it and an inset focus ring never reaches the next line. */
+.display {
+  position: relative;
+  display: inline-block;
+  max-width: calc(100% + 4px);
+  margin: 0 -2px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  vertical-align: top;
+  cursor: text;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+  transition:
+    outline-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+.content {
+  display: block;
+}
+/* An empty line's own element, kept measurable and unseen so the placeholder
+   can wear its type. */
+.measure {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.placeholder {
+  display: inline-block;
+  color: rgba(var(--ink-rgb), 0.5);
+}
+
+/* The pencil sits outside the line's end, clear of the text and of whatever
+   follows: level with the top line of a paragraph, centred on a one-line
+   field. */
+.pencil {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: -26px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--accent-ink);
+  font-size: var(--text-11);
+  font-style: normal;
+  box-shadow: var(--shadow-e2);
+  opacity: 0;
+  transform: translateY(2px);
+  scale: calc(1 / var(--preview-scale, 1));
+  transform-origin: left top;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+.pencilInline {
+  inset-block-start: 50%;
+  margin-block-start: -11px;
+  transform-origin: left center;
+}
+@media (hover: hover) {
+  .display:hover {
+    outline-color: rgba(var(--accent-rgb), 0.6);
+    background-color: rgba(var(--accent-rgb), 0.05);
+  }
+  .display:hover .pencil {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Touch screens have no hover, so editable lines keep a faint outline. */
+@media (hover: none) {
+  .display {
+    outline-color: rgba(var(--accent-rgb), 0.32);
+  }
+}
+.display:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+  box-shadow: var(--ring-cream-inset);
+}
+.display:focus-visible .pencil {
+  opacity: 1;
+  transform: none;
+}
+
+/* In-flow notes under the line counter-scale through their own size, so
+   they reflow instead of spilling over the content below. */
+.error {
+  display: block;
+  padding-top: calc(6px / var(--preview-scale, 1));
+  color: var(--danger-ink);
+  font-family: var(--sans);
+  font-size: calc(var(--text-caption) / var(--preview-scale, 1));
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+}
+.errorLine {
+  display: block;
+}
+
+/* A small underlined text button in the UI face, for a reset. */
+.textAction {
+  margin: calc(6px / var(--preview-scale, 1)) 0 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: none;
+  color: var(--accent-ink);
+  font-family: var(--sans);
+  font-size: calc(var(--text-caption) / var(--preview-scale, 1));
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.textAction:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .display,
+  .pencil {
+    transition: none;
+  }
+}

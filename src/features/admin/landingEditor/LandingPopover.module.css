@@ -1,0 +1,21 @@
+/* Portalled to `document.body` and placed by `useAnchoredPopover`, so
+   `position` and the offsets come from that hook's inline style. */
+.panel {
+  z-index: var(--z-popover-portal);
+  max-width: calc(100vw - 2 * var(--gap-sm));
+  max-height: calc(100vh - 2 * var(--gap-sm));
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-12);
+  box-shadow: var(--shadow-e3);
+}
+
+/* The panel itself takes focus only when nothing inside can. */
+.panel:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}

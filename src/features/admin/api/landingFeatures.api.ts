@@ -4,6 +4,7 @@ import {
   apiPatch,
   apiPost,
 } from "../../../shared/api/client";
+import type { PhotoFraming } from "../../../shared/contracts/contracts";
 import type {
   AccessTier,
   CommunityType,
@@ -13,16 +14,52 @@ export type LandingSection =
   "member" | "community" | "changemaker" | "gathering" | "story";
 
 /** Why an already-featured target no longer renders on the public landing
- *  page — surfaced so admins can spot and clear stale slots instead of the
+ *  page - surfaced so admins can spot and clear stale slots instead of the
  *  slot silently going empty. `null` = still eligible. */
-export type LandingHiddenReason =
-  | "consent_revoked"
-  | "went_private"
-  | "unpublished"
-  | "not_public"
-  | "deleted"
-  | "cancelled"
-  | "ended";
+export const LANDING_HIDDEN_REASONS = [
+  "consent_revoked",
+  "went_private",
+  "unpublished",
+  "not_public",
+  "deleted",
+  "cancelled",
+  "ended",
+] as const;
+
+export type LandingHiddenReason = (typeof LANDING_HIDDEN_REASONS)[number];
+
+/** Machine reason codes the landing admin routes refuse with (backend
+ *  `landing/landing-errors.ts`). */
+export type LandingErrorCode =
+  | "landing_quote_required"
+  | "landing_changemaker_copy_required"
+  | "landing_kicker_too_long"
+  | "landing_subtitle_too_long"
+  | "landing_photo_consent_required"
+  | "landing_photo_not_yours"
+  | "landing_photo_upload_missing"
+  | "landing_override_member_only"
+  | "landing_feature_not_found"
+  | "landing_target_ineligible"
+  | "landing_target_already_featured"
+  | "landing_order_mismatch";
+
+/** What a member slot overrides on the homepage, read from the admin list. */
+export interface AdminLandingMemberOverridesDTO {
+  /** The member's own profile tagline. */
+  profileTagline: string | null;
+  /** The profile photo; null when the member hid their photo. */
+  profileAvatarUrl: string | null;
+  isProfilePhotoHidden: boolean;
+  /** The homepage-only subtitle, or null. */
+  subtitle: string | null;
+  /** A landing photo is stored (true even while the member hides photos). */
+  hasLandingPhoto: boolean;
+  /** The landing photo URL; null when none or when the member hid photos. */
+  landingPhotoUrl: string | null;
+  /** Effective framing; null when none or when no photo renders. */
+  photoFraming: PhotoFraming | null;
+}
 
 export interface AdminLandingFeatureDTO {
   id: string;
@@ -34,6 +71,9 @@ export interface AdminLandingFeatureDTO {
   target: { slug: string; name: string; avatarUrl?: string | null } | null;
   eligible: boolean;
   hiddenReason: LandingHiddenReason | null;
+  /** Member slots with a resolved profile. Optional on the wire for one
+   *  release; the adapter reads absent as null. */
+  memberOverrides?: AdminLandingMemberOverridesDTO | null;
 }
 
 export interface AdminEligibleEntityDTO {
@@ -54,9 +94,11 @@ export interface LandingMemberFeatureDTO {
   /** The member's own public profile tags, surfaced so the homepage spotlight
    *  mirrors the richer profile-preview card. */
   tags: string[];
+  /** Framing of the photo the homepage shows; null or absent when none. */
+  photoFraming?: PhotoFraming | null;
 }
 
-/** A single roster face on a featured-community card — the owner ("kept by") or
+/** A single roster face on a featured-community card - the owner ("kept by") or
  *  a member. Name (for the initials fallback) + a resolved avatar URL. */
 export interface LandingCommunityFaceDTO {
   name: string;
@@ -82,10 +124,10 @@ export interface LandingCommunityFeatureDTO {
   /** The owner, rendered as "kept by ‹name›". */
   owner: LandingCommunityFaceDTO | null;
   /** Capped member avatars for the roster strip. Empty when the community hides
-   *  its roster — the card then leans on `memberCount` alone. */
+   *  its roster - the card then leans on `memberCount` alone. */
   faces: LandingCommunityFaceDTO[];
   /** Curated tag ids (⊆ `COMMUNITY_TAGS`, `communities/communityTags.data.ts`)
-   *  — rendered as pills. Absent when the source doesn't carry it. */
+   *  - rendered as pills. Absent when the source doesn't carry it. */
   tags?: string[];
 }
 
@@ -168,9 +210,24 @@ export const createLandingFeature = (body: {
   copy: Record<string, unknown>;
 }) => apiPost<AdminLandingFeatureDTO>("/admin/landing/features", body);
 
+/** Wire-in type: built by the frontend, never copied from a response. */
+export interface LandingFeaturePhotoPayload {
+  imageKey: string;
+  consent: true;
+}
+
+/** `PATCH /admin/landing/features/:id`. Absent keeps; `null` clears a photo or
+ *  framing. `copy` carries text fields only. */
+export interface UpdateLandingFeatureBody {
+  copy?: Record<string, unknown>;
+  active?: boolean;
+  photo?: LandingFeaturePhotoPayload | null;
+  photoFraming?: PhotoFraming | null;
+}
+
 export const updateLandingFeature = (
   id: string,
-  body: { copy?: Record<string, unknown>; active?: boolean },
+  body: UpdateLandingFeatureBody,
 ) => apiPatch<AdminLandingFeatureDTO>(`/admin/landing/features/${id}`, body);
 
 export const reorderLandingFeatures = (body: {

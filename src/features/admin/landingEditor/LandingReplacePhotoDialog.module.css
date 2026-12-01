@@ -1,0 +1,164 @@
+/* The replace-photo dialog: the portrait's 4:5 frame on the left as the drop
+   zone and preview, the controls beside it; stacked on a phone. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: var(--gap-sm) 24px;
+  align-items: start;
+}
+@media (max-width: 559px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The consent line runs the dialog's full width, under the photo. */
+.consent {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+}
+
+/* The frame is a label around the file input: the dialog's one Choose
+   control. It shows the picked or current photo under a drop overlay. */
+.dropZone {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 240px;
+  margin-inline: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1.5px dashed rgba(var(--line-rgb), 0.28);
+  border-radius: var(--radius-card);
+  background: rgba(var(--plum-rgb), 0.04);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+.dropZoneFilled {
+  border-style: solid;
+}
+.dropZone:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.dropZoneActive {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.08);
+}
+.dropZoneBusy {
+  opacity: 0.6;
+  cursor: progress;
+}
+.preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The hero's unframed placement, so the preview crops as the homepage will. */
+  object-position: 50% 18%;
+}
+
+/* The drop overlay: the icon and hint in the middle, the choose chip along
+   the bottom. Over a photo the hint shows on hover and while a file is
+   dragged over, on a plum wash. */
+.dropOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+/* A spacer row as tall as the choose chip, so the hint centres above it. */
+.dropOverlay::after {
+  content: "";
+  height: 34px;
+}
+.dropHint {
+  color: rgba(var(--ink-rgb), 0.62);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+.dropIcon {
+  width: 26px;
+  height: 26px;
+  color: var(--accent-ink);
+}
+.dropZoneFilled .dropHint,
+.dropZoneFilled .dropIcon {
+  color: rgba(var(--cream-rgb), 0.95);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.dropZoneFilled:hover .dropOverlay,
+.dropZoneFilled.dropZoneActive .dropOverlay {
+  background: rgba(var(--plum-rgb), 0.45);
+}
+.dropZoneFilled:hover .dropHint,
+.dropZoneFilled:hover .dropIcon,
+.dropZoneFilled.dropZoneActive .dropHint,
+.dropZoneFilled.dropZoneActive .dropIcon {
+  opacity: 1;
+}
+.chooseChip {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: 12px;
+  justify-self: center;
+  padding: 6px 12px;
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+  color: var(--accent-ink);
+  font-size: var(--text-13);
+  font-weight: 600;
+  text-align: center;
+}
+
+.side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--icon-gap-inline);
+  margin: 0;
+  color: rgba(var(--ink-rgb), 0.62);
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+.error {
+  margin: 0;
+  color: var(--danger-ink);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.note {
+  margin: 0;
+  color: rgba(var(--ink-rgb), 0.62);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropZone,
+  .dropOverlay,
+  .dropHint,
+  .dropIcon {
+    transition: none;
+  }
+}

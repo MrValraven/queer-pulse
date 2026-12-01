@@ -1,8 +1,10 @@
 import type {
   AdminEligibleEntityDTO,
   AdminLandingFeatureDTO,
+  AdminLandingMemberOverridesDTO,
   LandingSection,
 } from "./api/landingFeatures.api";
+import { resetDemoMemberOverrides } from "../homepage/api/demoLandingOverrides";
 import { spotlights } from "../homepage/sections/Discovery.data";
 import { members as homepageMembers } from "../homepage/data/members";
 import {
@@ -29,7 +31,7 @@ import { featureStory, storyCards } from "../homepage/data/stories";
 // ── Section-scoped narrowing helpers ─────────────────────────────────────────
 
 /** `spotlightCommunities` mixes `FullCommunity` (real card content) and
- *  `QuietCommunity` (a rail-only placeholder with no `desc`/`photoSrc`) —
+ *  `QuietCommunity` (a rail-only placeholder with no `desc`/`photoSrc`);
  *  only `FullCommunity` entries have enough content to feature. */
 function isFullCommunity(
   community: SpotlightCommunity,
@@ -54,7 +56,7 @@ const eligibleCommunities = fullSpotlightCommunities.slice(
  *  registry slug (`catarina-vaz`, `jonas`, `luisa`), but `ChangeMaker.key`
  *  (the exported shape's identity) shortens `catarina-vaz` to `catarina` for
  *  the homepage card's DOM key. This maps back to the real member slug so
- *  `target.slug` — and the admin picker's link to the member's profile —
+ *  `target.slug` (and the admin picker's link to the member's profile)
  *  stays correct. */
 const CHANGEMAKER_MEMBER_SLUG: Record<string, string> = {
   catarina: "catarina-vaz",
@@ -80,11 +82,28 @@ const homepageStories = [featureStory, ...storyCards].map((story, index) => ({
   image: story.image ?? null,
 }));
 
-// ── DEMO_LANDING_FEATURES — the immutable seed ───────────────────────────────
+/** A member slot's starting overrides: the profile's own tagline and photo,
+ *  nothing overridden yet. Shared by the seed and `createDemoLandingFeature`. */
+export function demoMemberOverridesFor(member: {
+  role?: string | null;
+  photo?: string | null;
+}): AdminLandingMemberOverridesDTO {
+  return {
+    profileTagline: member.role ?? null,
+    profileAvatarUrl: member.photo ?? null,
+    isProfilePhotoHidden: false,
+    subtitle: null,
+    hasLandingPhoto: false,
+    landingPhotoUrl: null,
+    photoFraming: null,
+  };
+}
+
+// ── DEMO_LANDING_FEATURES: the immutable seed ────────────────────────────────
 
 /** The demo-mode seed for every section's curated slots, shaped exactly like
  *  `GET /admin/landing/features?section=...` would answer. Never mutated
- *  directly — `useLandingFeatures`/the mutation hooks read/write the
+ *  directly: `useLandingFeatures`/the mutation hooks read/write the
  *  module-scoped registry below, which is lazily cloned from this seed. */
 export const DEMO_LANDING_FEATURES: Record<
   LandingSection,
@@ -104,6 +123,7 @@ export const DEMO_LANDING_FEATURES: Record<
     },
     eligible: true,
     hiddenReason: null,
+    memberOverrides: demoMemberOverridesFor(spotlight.member),
   })),
   community: featuredCommunities.map((community, index) => ({
     id: `demo-community-${community.anchor}`,
@@ -119,6 +139,7 @@ export const DEMO_LANDING_FEATURES: Record<
     },
     eligible: true,
     hiddenReason: null,
+    memberOverrides: null,
   })),
   changemaker: changemakers.map((changemaker, index) => {
     const memberSlug =
@@ -141,6 +162,7 @@ export const DEMO_LANDING_FEATURES: Record<
       },
       eligible: true,
       hiddenReason: null,
+      memberOverrides: null,
     };
   }),
   // The demo homepage renders its static Gatherings and Stories sections, so
@@ -150,14 +172,13 @@ export const DEMO_LANDING_FEATURES: Record<
   story: [],
 };
 
-// ── DEMO_ELIGIBLE — the "not yet featured" picker pool ───────────────────────
+// ── DEMO_ELIGIBLE: the "not yet featured" picker pool ────────────────────────
 
-/** The demo-mode seed for `GET /admin/landing/eligible?section=...` — real
+/** The demo-mode seed for `GET /admin/landing/eligible?section=...`: real
  *  members/communities not currently in `DEMO_LANDING_FEATURES` for that
  *  section, so the admin "add a slot" picker has something to search.
  *  `getDemoLandingEligible` derives the *live* eligible pool (this seed minus
- *  whatever the session has since featured) — read that, not this constant,
- *  from hooks. */
+ *  whatever the session has since featured). Hooks read that function. */
 export const DEMO_ELIGIBLE: Record<LandingSection, AdminEligibleEntityDTO[]> = {
   member: eligibleMembers.map((member) => ({
     targetId: member.key,
@@ -172,9 +193,8 @@ export const DEMO_ELIGIBLE: Record<LandingSection, AdminEligibleEntityDTO[]> = {
     avatarUrl: community.photoSrc ?? null,
   })),
   // Reuses the first two not-yet-featured members (`eligibleMembers`: chef
-  // Tomás, then psychologist Mariana) rather than inventing new changemaker
-  // personas — there is no separate "changemaker candidate" registry in the
-  // app.
+  // Tomás, then psychologist Mariana), since the app keeps no separate
+  // "changemaker candidate" registry.
   changemaker: eligibleMembers.slice(0, 2).map((member) => ({
     targetId: member.key,
     slug: member.key,
@@ -199,10 +219,10 @@ export const DEMO_ELIGIBLE: Record<LandingSection, AdminEligibleEntityDTO[]> = {
 
 /**
  * The demo-session's mutable copy of `DEMO_LANDING_FEATURES`, lazily cloned
- * on first access. Module-level (not `useState`/context) on purpose, mirroring
+ * on first access. Module-level on purpose (outside React state), mirroring
  * `adminListings.data.ts`'s `demoListingMutations`: it must survive remounts
  * of every hook/component reading the curation lists, and reset only on a
- * full page reload — not on navigation between admin screens. Add/remove/
+ * full page reload, and survive navigation between admin screens. Add/remove/
  * reorder/update all write straight into this registry; `DEMO_LANDING_FEATURES`
  * itself is never touched, so a reload always starts from the same seed.
  */
@@ -211,7 +231,9 @@ let demoLandingRegistry: Record<
   AdminLandingFeatureDTO[]
 > | null = null;
 
-function ensureDemoLandingRegistry(): Record<
+/** The live registry object; the demo write functions
+ *  (`adminLandingDemoWrites.ts`) mutate its section arrays in place. */
+export function ensureDemoLandingRegistry(): Record<
   LandingSection,
   AdminLandingFeatureDTO[]
 > {
@@ -234,7 +256,7 @@ function ensureDemoLandingRegistry(): Record<
 }
 
 /** Read one section's current demo-session features, ordered by `position`.
- *  This — not `DEMO_LANDING_FEATURES` — is what `useLandingFeatures` reads in
+ *  This registry is what `useLandingFeatures` reads in
  *  demo mode, so prior adds/removes/reorders in this session stay visible. */
 export function getDemoLandingFeatures(
   section: LandingSection,
@@ -244,10 +266,18 @@ export function getDemoLandingFeatures(
   );
 }
 
+/** Lowercased with accents stripped, so "tomas" finds "Tomás Beto". */
+function foldedForSearch(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
 /** Read one section's current "not yet featured" pool: the static
  *  `DEMO_ELIGIBLE` seed minus whatever the session has since featured (by
- *  `targetId`), optionally narrowed by a case-insensitive name search — this
- *  is what `useLandingEligible` reads in demo mode. */
+ *  `targetId`), optionally narrowed by a name search that ignores case and
+ *  accents. This is what `useLandingEligible` reads in demo mode. */
 export function getDemoLandingEligible(
   section: LandingSection,
   search: string,
@@ -255,116 +285,18 @@ export function getDemoLandingEligible(
   const featuredTargetIds = new Set(
     ensureDemoLandingRegistry()[section].map((feature) => feature.targetId),
   );
-  const needle = search.trim().toLowerCase();
+  const needle = foldedForSearch(search.trim());
   return DEMO_ELIGIBLE[section].filter(
     (entity) =>
       !featuredTargetIds.has(entity.targetId) &&
-      (!needle || entity.name.toLowerCase().includes(needle)),
+      (!needle || foldedForSearch(entity.name).includes(needle)),
   );
 }
 
-/** Demo-mode equivalent of `POST /admin/landing/features`: appends a new slot
- *  at the end of `section`, resolving `target` from the eligible pool (or
- *  the entity's own registry entry, if it was somehow already featured under
- *  another `copy`) so the new row renders a real name/avatar immediately. */
-export function createDemoLandingFeature(
-  section: LandingSection,
-  targetId: string,
-  copy: Record<string, unknown>,
-): AdminLandingFeatureDTO {
-  const registry = ensureDemoLandingRegistry();
-  const sectionFeatures = registry[section];
-  const eligibleEntity = DEMO_ELIGIBLE[section].find(
-    (entity) => entity.targetId === targetId,
-  );
-  const newFeature: AdminLandingFeatureDTO = {
-    id: `demo-${section}-${targetId}-${Date.now()}`,
-    section,
-    targetId,
-    position: sectionFeatures.length,
-    active: true,
-    copy,
-    target: eligibleEntity
-      ? {
-          slug: eligibleEntity.slug,
-          name: eligibleEntity.name,
-          avatarUrl: eligibleEntity.avatarUrl,
-        }
-      : null,
-    eligible: true,
-    hiddenReason: null,
-  };
-  sectionFeatures.push(newFeature);
-  return newFeature;
-}
-
-/** Demo-mode equivalent of `PATCH /admin/landing/features/:id`: merges
- *  `patch` into the matching feature across every section (mirroring the
- *  live endpoint, which is keyed by `id` alone, not `id` + `section`). */
-export function updateDemoLandingFeature(
-  id: string,
-  patch: { copy?: Record<string, unknown>; active?: boolean },
-): AdminLandingFeatureDTO {
-  const registry = ensureDemoLandingRegistry();
-  for (const section of Object.keys(registry) as LandingSection[]) {
-    const sectionFeatures = registry[section];
-    const index = sectionFeatures.findIndex((feature) => feature.id === id);
-    const existingFeature = sectionFeatures[index];
-    if (index !== -1 && existingFeature) {
-      // Callers (e.g. a copy-only edit or an active-only toggle) pass a
-      // partial patch where the untouched field is `undefined`, not absent —
-      // spreading it verbatim would overwrite that field with `undefined`
-      // instead of leaving it alone. Only merge keys the caller actually set.
-      const updatedFeature: AdminLandingFeatureDTO = { ...existingFeature };
-      if (patch.copy !== undefined) updatedFeature.copy = patch.copy;
-      if (patch.active !== undefined) updatedFeature.active = patch.active;
-      sectionFeatures[index] = updatedFeature;
-      return updatedFeature;
-    }
-  }
-  throw new Error(`Demo landing feature not found: ${id}`);
-}
-
-/** Demo-mode equivalent of `PATCH /admin/landing/features/reorder`:
- *  replaces `section`'s order with `orderedIds`, re-deriving each feature's
- *  `position` from its new index. IDs the caller passes that no longer exist
- *  are silently dropped (mirrors a client racing a since-removed row). */
-export function reorderDemoLandingFeatures(
-  section: LandingSection,
-  orderedIds: string[],
-): AdminLandingFeatureDTO[] {
-  const registry = ensureDemoLandingRegistry();
-  const featuresById = new Map(
-    registry[section].map((feature) => [feature.id, feature] as const),
-  );
-  const reorderedFeatures = orderedIds
-    .map((id) => featuresById.get(id))
-    .filter((feature): feature is AdminLandingFeatureDTO => Boolean(feature))
-    .map((feature, index) => ({ ...feature, position: index }));
-  registry[section] = reorderedFeatures;
-  return reorderedFeatures;
-}
-
-/** Demo-mode equivalent of `DELETE /admin/landing/features/:id`: drops the
- *  matching feature from whichever section holds it and closes the gap in
- *  `position` so the remaining slots stay contiguous. */
-export function deleteDemoLandingFeature(id: string): void {
-  const registry = ensureDemoLandingRegistry();
-  for (const section of Object.keys(registry) as LandingSection[]) {
-    const sectionFeatures = registry[section];
-    const index = sectionFeatures.findIndex((feature) => feature.id === id);
-    if (index !== -1) {
-      registry[section] = sectionFeatures
-        .filter((feature) => feature.id !== id)
-        .map((feature, newIndex) => ({ ...feature, position: newIndex }));
-      return;
-    }
-  }
-}
-
-/** Reset the demo-session registry to the seed. Nothing in the app calls
- *  this today (a page reload already clears the in-memory object); kept for
- *  completeness and for tests that want a clean slate between cases. */
+/** Reset the demo-session registry and the demo homepage overrides to the
+ *  seed. Nothing in the app calls this today (a page reload already clears
+ *  both in-memory stores); kept for tests that want a clean slate. */
 export function resetDemoLandingRegistry(): void {
   demoLandingRegistry = null;
+  resetDemoMemberOverrides();
 }

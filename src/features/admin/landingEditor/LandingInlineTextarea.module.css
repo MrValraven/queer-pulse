@@ -1,0 +1,72 @@
+/* The editing field and its folds. The field's type comes inline from the
+   rendered line; its 2px 4px padding is paid back by an equal negative
+   margin (inline here, block in the inline style), so the type never moves
+   when editing starts. It grows with its content. */
+.textarea {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 8px);
+  min-height: 1lh;
+  margin-inline: -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: rgba(var(--accent-rgb), 0.06);
+  color: inherit;
+  font: inherit;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+.textarea:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+  box-shadow: var(--ring-cream-inset);
+}
+
+/* The live count floats under the end of the line on a paper chip, so it
+   never pushes the page below. It counter-scales against a scaled-down
+   device preview (--preview-scale), anchored at its top end. */
+.counter {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 2;
+  padding: 2px 8px;
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+  color: rgba(var(--ink-rgb), 0.62);
+  line-height: 1.5;
+  font-family: var(--sans);
+  font-size: var(--text-12);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-align: end;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  scale: calc(1 / var(--preview-scale, 1));
+  transform-origin: top right;
+}
+/* A narrow line (a phone stage) has content right under it, so the count
+   joins the flow at the field's end instead; the page moves by one small
+   line while the field is open. */
+.counterInFlow {
+  position: static;
+  display: block;
+  inline-size: fit-content;
+  margin: 6px 0 0 auto;
+  scale: none;
+  font-size: calc(var(--text-12) / var(--preview-scale, 1));
+}
+.counterOver {
+  color: var(--danger-ink);
+  font-weight: 600;
+}
+
+/* The fold that brings an error or the subtitle reset in under the line. */
+.fold {
+  display: block;
+}

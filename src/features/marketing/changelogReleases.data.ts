@@ -15,6 +15,7 @@ export const CHANGELOG_RELEASE_NOTES: Record<
   string,
   { highlights: string[]; pushes?: number }
 > = {
+  "1 Dec 2026": { highlights: [], pushes: 2 },
   "30 Nov 2026": {
     highlights: [
       "book-clubs-own-home",

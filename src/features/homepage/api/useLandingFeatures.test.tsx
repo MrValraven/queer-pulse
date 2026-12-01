@@ -18,9 +18,13 @@ import { TestProviders } from "../../../test/TestProviders";
 import { spotlights } from "../sections/Discovery.data";
 import { spotlightCommunities } from "../sections/Communities.data";
 import { changemakers } from "../data/changemakers";
+import {
+  resetDemoMemberOverrides,
+  writeDemoMemberOverride,
+} from "./demoLandingOverrides";
 // Statically imported so it shares this file's module graph (and therefore
 // its `DemoModeContext` instance) with `TestProviders`, also a static
-// import — see useAdminMembers.live.test.tsx, which this mirrors. Only the
+// import (see useAdminMembers.live.test.tsx, which this mirrors). Only the
 // live-mode suite below needs a fresh, dynamically re-imported instance.
 import { useLandingFeaturesPublic } from "./useLandingFeatures";
 
@@ -28,7 +32,7 @@ import { useLandingFeaturesPublic } from "./useLandingFeatures";
  * Demo-mode suite: proves `useLandingFeaturesPublic` adapts the existing rich
  * static homepage fixtures (Discovery spotlights, Communities spotlights,
  * changemakers) to the public landing DTO shape without ever touching the
- * network — the whole point of keeping demo's showcase rich while live mode
+ * network: the whole point of keeping demo's showcase rich while live mode
  * stays honest. Live-mode suite proves the demo→live branch actually hits
  * `GET /landing/features` and returns the response as-is.
  */
@@ -37,6 +41,7 @@ beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
   server.resetHandlers();
   vi.unstubAllEnvs();
+  resetDemoMemberOverrides();
 });
 afterAll(() => server.close());
 
@@ -70,7 +75,7 @@ async function loadLive() {
 
 describe("useLandingFeaturesPublic (demo mode)", () => {
   it("returns the static homepage fixtures adapted to the public DTO shape, with no network request", async () => {
-    // No handler is registered for GET /landing/features — `onUnhandledRequest:
+    // No handler is registered for GET /landing/features; `onUnhandledRequest:
     // "error"` above means any real request at all fails the test, so a
     // passing result proves demo mode never touched the network.
     const { result } = renderHook(() => useLandingFeaturesPublic(), {
@@ -83,6 +88,11 @@ describe("useLandingFeaturesPublic (demo mode)", () => {
     expect(result.current.members[0]!.name).toBe(spotlights[0]!.member.name);
     expect(result.current.members[0]!.quote).toBe(spotlights[0]!.quote);
     expect(result.current.members[0]!.slug).toBe(spotlights[0]!.member.key);
+    expect(result.current.members[0]!.tagline).toBe(spotlights[0]!.member.role);
+    // No demo editor override saved: every member carries a null framing.
+    for (const member of result.current.members) {
+      expect(member.photoFraming).toBeNull();
+    }
 
     expect(result.current.communities).toHaveLength(
       spotlightCommunities.length,
@@ -102,6 +112,28 @@ describe("useLandingFeaturesPublic (demo mode)", () => {
     // feed carries neither curated slice.
     expect(result.current.gatherings).toEqual([]);
     expect(result.current.stories).toEqual([]);
+  });
+
+  it("applies a member's demo editor override to the tagline, photo and framing", async () => {
+    const featuredMember = spotlights[0]!.member;
+    const framing = { focusX: 0.3, focusY: 0.6, zoom: 1.5 };
+    writeDemoMemberOverride(featuredMember.key, {
+      subtitle: "Homepage subtitle",
+      photoUrl: "blob:demo-landing-photo",
+      photoFraming: framing,
+    });
+
+    const { result } = renderHook(() => useLandingFeaturesPublic(), {
+      wrapper: TestProviders,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    const overriddenMember = result.current.members[0]!;
+    expect(overriddenMember.tagline).toBe("Homepage subtitle");
+    expect(overriddenMember.avatarUrl).toBe("blob:demo-landing-photo");
+    expect(overriddenMember.photoFraming).toEqual(framing);
+    expect(result.current.members[1]!.photoFraming).toBeNull();
   });
 
   it("demo mode returns 23", async () => {

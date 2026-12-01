@@ -49,6 +49,10 @@ export const changelog: Catalog = {
     "The page for communities shows the real tools",
   "changelog.entries.communities-page-polish.body":
     "Moderation, the governance log and photo reports appear as they work, and Try it keeps one steady size.",
+  "changelog.entries.landing-preview-editor.title":
+    "Edit the homepage right in its preview",
+  "changelog.entries.landing-preview-editor.body":
+    "In Admin, click any line of the homepage preview to rewrite it, and drag, zoom or replace a member's homepage photo.",
   "changelog.entries.audience-pages-straightened.title":
     "The pages for communities, performers and practitioners look tidier",
   "changelog.entries.audience-pages-straightened.body":

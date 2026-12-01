@@ -1,0 +1,55 @@
+/* Menu items inside the shared landing popover (paper, hairline, e3 shadow,
+   44px items), matching the Share menu so a toolbar holding both reads as one
+   family. */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: var(--radius-8);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-13);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.itemDanger {
+  composes: item;
+  color: var(--danger);
+}
+
+.itemIcon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--ink-60);
+}
+.itemDanger .itemIcon {
+  color: inherit;
+}
+.itemLabel {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.item:focus-visible,
+.itemDanger:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: rgba(var(--plum-rgb), 0.06);
+  }
+  .itemDanger:hover {
+    background: rgba(var(--danger-rgb), 0.08);
+  }
+}

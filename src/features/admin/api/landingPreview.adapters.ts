@@ -13,10 +13,10 @@ import type {
  * `/admin/landing` preview shows the real cards driven by what the admin is
  * editing right now. The admin VM is the live source of truth for *which*
  * targets are featured, their *order*, their *active* flag and their editorial
- * *copy* — every one of those updates the instant a mutation invalidates its
+ * *copy* - every one of those updates the instant a mutation invalidates its
  * query, so the preview reflects an edit with no save round-trip.
  *
- * What the VM can't supply is entity chrome the admin doesn't author — a
+ * What the VM can't supply is entity chrome the admin doesn't author - a
  * member's profile tags, a community's cover/roster/category/founding year.
  * That chrome is filled by matching the public feed (`useLandingFeaturesPublic`)
  * on slug. Members and changemakers reconstruct fully from the VM alone (the
@@ -61,12 +61,23 @@ export function previewMemberDTOs(
   return activeInOrder(features).map((feature) => {
     const slug = slugOf(feature);
     const enrich = enrichBySlug.get(slug);
+    const overrides = feature.memberOverrides;
+    // A member slot with overrides never reads `target.avatarUrl`: that field
+    // can carry a photo the member hid, so the override block decides.
+    const avatarUrl = overrides
+      ? overrides.isProfilePhotoHidden
+        ? null
+        : (overrides.landingPhotoUrl ?? overrides.profileAvatarUrl)
+      : (feature.target?.avatarUrl ?? enrich?.avatarUrl ?? null);
     return {
       id: feature.id,
       slug,
       name: feature.target?.name ?? enrich?.name ?? "",
-      tagline: enrich?.tagline ?? null,
-      avatarUrl: feature.target?.avatarUrl ?? enrich?.avatarUrl ?? null,
+      tagline: overrides
+        ? overrides.subtitle || overrides.profileTagline
+        : (enrich?.tagline ?? null),
+      avatarUrl,
+      photoFraming: overrides && avatarUrl ? overrides.photoFraming : null,
       quote: asString(feature.copy.quote) || (enrich?.quote ?? ""),
       tags: enrich?.tags ?? [],
     };
@@ -87,13 +98,13 @@ export function previewChangemakerDTOs(
       name: feature.target?.name ?? enrich?.name ?? "",
       cause: asString(feature.copy.cause) || (enrich?.cause ?? ""),
       blurb: asString(feature.copy.blurb) || (enrich?.blurb ?? ""),
-      tags: copyTags.length > 0 ? copyTags : (enrich?.tags ?? []),
+      tags: Array.isArray(feature.copy.tags) ? copyTags : (enrich?.tags ?? []),
     };
   });
 }
 
 /** A featured community the public feed hasn't enriched yet (a session-only add
- *  in demo, or a pick whose live data hasn't loaded) — shown as a lightweight
+ *  in demo, or a pick whose live data hasn't loaded) - shown as a lightweight
  *  note instead of a rich card built on fabricated member counts / founding
  *  years. */
 export interface PendingCommunityPreview {
@@ -119,7 +130,11 @@ export function previewCommunityDTOs(
     const enrich = enrichBySlug.get(slugOf(feature));
     const blurb = asString(feature.copy.blurb);
     if (enrich) {
-      enriched.push({ ...enrich, blurb: blurb || enrich.blurb });
+      enriched.push({
+        ...enrich,
+        id: feature.id,
+        blurb: blurb || enrich.blurb,
+      });
     } else {
       pending.push({ id: feature.id, name: feature.target?.name ?? "", blurb });
     }
@@ -150,7 +165,7 @@ function splitTitledPreview<Item extends { blurb: string | null }>(
     const enrich = enrichBySlug.get(slugOf(feature));
     const blurb = asString(feature.copy.blurb);
     if (enrich) {
-      enriched.push({ ...enrich, blurb: blurb || null });
+      enriched.push({ ...enrich, id: feature.id, blurb: blurb || null });
     } else {
       pending.push({ id: feature.id, name: feature.target?.name ?? "", blurb });
     }
