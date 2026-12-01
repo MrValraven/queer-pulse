@@ -11,6 +11,7 @@ export const common: Catalog = {
   // Brand
 
   // Primary CTAs (imperativo na segunda pessoa, evita marcação de género)
+  "cta.back": "Voltar",
   "cta.backHome": "Voltar ao início",
   "cta.signIn": "Entrar",
   "cta.search": "Pesquisar",
@@ -38,6 +39,7 @@ export const common: Catalog = {
     "Junta-te à QueerPulse para ver o perfil completo",
   "joinCta.label.seeEvent": "Junta-te à QueerPulse para ver este evento",
   "joinCta.label.messageMember": "Junta-te à QueerPulse para escrever a {name}",
+  "joinCta.label.meetMember": "Junta-te à QueerPulse para conhecer {name}",
 
   // Seletor de idioma
   "language.label": "Idioma",

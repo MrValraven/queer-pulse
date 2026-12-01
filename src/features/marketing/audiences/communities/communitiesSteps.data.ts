@@ -120,7 +120,7 @@ export const SAMPLE_LEAD_COMMUNITY: SampleHostingCommunity = {
 export const SAMPLE_GUEST_COMMUNITY: SampleHostingCommunity = {
   slug: "sample-roller-crew",
   name: "Roller Riot Lisboa",
-  avatarImageUrl: null,
+  avatarImageUrl: unsplash("photo-1723199686044-32743f788589", 120),
 };
 
 /** The guest list at the door: one guest already in, two still to come. */

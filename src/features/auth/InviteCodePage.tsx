@@ -6,6 +6,7 @@ import { focusFirstErrorAfterRender } from "../../shared/lib/focusFirstError";
 import { inviteLink, routes } from "../../app/routeMap";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { AuthBackLink } from "./AuthBackLink";
 import { AuthLayout } from "./AuthLayout";
 import { isRoutableInviteCode, normalizeInviteCode } from "./api/invite.api";
 import styles from "./auth.module.css";
@@ -40,22 +41,20 @@ export function InviteCodePage() {
   const [hasAttempted, setHasAttempted] = useState(false);
 
   const normalizedCode = normalizeInviteCode(typedCode);
-  const isMissing = hasAttempted && normalizedCode.length === 0;
+  // Nothing to send yet, so the submit button stays disabled.
+  const isCodeEmpty = normalizedCode.length === 0;
   // Answered in the field rather than by navigating: a code carrying a slash
   // would miss the route entirely, which reads as a broken app instead of the
   // landing page's honest "we could not find that invite".
   const isUnusable =
-    hasAttempted &&
-    normalizedCode.length > 0 &&
-    !isRoutableInviteCode(normalizedCode);
-  const errorMessage = isMissing
-    ? t("auth:inviteCode.error.missing")
-    : isUnusable
-      ? t("auth:inviteCode.error.unusable")
-      : undefined;
+    hasAttempted && !isCodeEmpty && !isRoutableInviteCode(normalizedCode);
+  const errorMessage = isUnusable
+    ? t("auth:inviteCode.error.unusable")
+    : undefined;
 
   return (
     <AuthLayout>
+      <AuthBackLink />
       <div className={styles.codeIcon}>
         <FiKey aria-hidden />
       </div>
@@ -101,7 +100,7 @@ export function InviteCodePage() {
             onChange={(event) => setTypedCode(event.target.value)}
           />
         </FormField>
-        <Button type="submit" className={styles.authBtn}>
+        <Button type="submit" className={styles.authBtn} disabled={isCodeEmpty}>
           {t("auth:inviteCode.submit")}
         </Button>
       </form>

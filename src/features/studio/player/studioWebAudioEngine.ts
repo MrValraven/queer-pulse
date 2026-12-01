@@ -37,6 +37,7 @@ import {
   setPlaybackSignals,
   studioMediaFailureReasonOf,
 } from "./studioPlaybackSignals";
+import { takePrimedStudioAudioContext } from "./studioGestureAudio";
 import {
   createSessionHoldElement,
   needsSessionHold,
@@ -1045,6 +1046,10 @@ function browserEnvironment(anchor: HTMLAudioElement): StudioAudioEnvironment {
   return {
     isWebAudioAvailable: () => audioContextConstructor() !== null,
     createContext: () => {
+      // The shell opened and resumed one inside the click, before this chunk
+      // loaded: adopt it so iOS keeps the gesture's audio unlock.
+      const primedAudioContext = takePrimedStudioAudioContext();
+      if (primedAudioContext) return primedAudioContext;
       const AudioContextConstructor = audioContextConstructor();
       if (!AudioContextConstructor) return null;
       try {

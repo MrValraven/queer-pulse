@@ -3,7 +3,7 @@
  * each one is a catalog key that `ReferenceDigestModal` resolves with `t()`.
  *
  * The Manifesto section's two outbound controls ("Where we stand" inside the
- * body copy, and the "How we keep this safe" button) open a dialog instead of
+ * body copy, and the "How we keep QueerPulse safe" button) open a dialog instead of
  * navigating, so a visitor reading the landing page keeps their place. Each
  * entry is a digest of the destination written for someone who has just read
  * the section: it adds what the full page says that the section leaves out,

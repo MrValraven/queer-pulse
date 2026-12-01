@@ -23,6 +23,54 @@ const CAFE_INTERIOR_PHOTO =
   "https://images.unsplash.com/photo-1445116572660-236099ec97a0?q=80&w=1200&auto=format&fit=crop";
 const COFFEE_CUP_PHOTO =
   "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1200&auto=format&fit=crop";
+/** Friends gathered together, the stock photo the demo Casa Qui listing uses. */
+const FRIENDS_TOGETHER_PHOTO =
+  "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1200&auto=format&fit=crop";
+
+/** Width and quality for a photo shown as a small tile, about three times
+ *  the tile's drawn width so it stays sharp on a dense screen. */
+const TILE_PHOTO_WIDTH = 240;
+const TILE_PHOTO_QUALITY = 70;
+
+/** The same Unsplash photo requested at a tile's size, so a small drawing
+ *  never downloads the full 1200px original. */
+function tileSizedPhoto(photoUrl: string): string {
+  const sizedUrl = new URL(photoUrl);
+  sizedUrl.searchParams.set("w", String(TILE_PHOTO_WIDTH));
+  sizedUrl.searchParams.set("q", String(TILE_PHOTO_QUALITY));
+  return sizedUrl.toString();
+}
+
+/** The three posts on the café's social profile drawing, left to right. The
+ *  interior post is the one whose caption points to the hours in the bio. */
+export const SAMPLE_SOCIAL_TILE_PHOTOS = [
+  { tileId: "cup", photoUrl: tileSizedPhoto(COFFEE_CUP_PHOTO) },
+  { tileId: "interior", photoUrl: tileSizedPhoto(CAFE_INTERIOR_PHOTO) },
+  { tileId: "friends", photoUrl: tileSizedPhoto(FRIENDS_TOGETHER_PHOTO) },
+] as const;
+
+/** Stills of the real listing map (A Farinha on Rua de Arroios, demo data),
+ *  captured at 2x from the listing page in each theme: the dark one carries
+ *  the map's dimmed canvas and the dark-ink pin. The pin sits at about 57%
+ *  across and 45% down each still. */
+export const SAMPLE_MAP_STILLS = {
+  light: "/marketing/for-businesses/sample-map.webp",
+  dark: "/marketing/for-businesses/sample-map-dark.webp",
+} as const;
+export const SAMPLE_MAP_STILL_SIZE = { width: 1200, height: 600 } as const;
+
+/**
+ * Every avatar the sample shows, in one place so a face is easy to swap. The
+ * people wear Micah illustrated faces (Micah Lanier, CC BY 4.0) served from
+ * public/marketing-videos/avatars; the café wears its own interior photo.
+ */
+export const SAMPLE_AVATAR_URLS = {
+  marisa: "/marketing-videos/avatars/sofia.svg",
+  leonor: "/marketing-videos/avatars/joana.svg",
+  duarte: "/marketing-videos/avatars/daniel.svg",
+  tome: "/marketing-videos/avatars/tomas.svg",
+  cafe: CAFE_INTERIOR_PHOTO,
+} as const;
 
 /** What changes with the shape of the business; the rest stays the same. */
 function kindFields(t: TFunction, kind: ListingKind): Partial<DirectoryPlace> {
@@ -92,6 +140,7 @@ export function buildSampleReview(t: TFunction, today: Date): Review {
     initials: "MC",
     name: "Marisa C.",
     tint: "jade",
+    avatarUrl: SAMPLE_AVATAR_URLS.marisa,
     byline: t("forBusinesses:sample.review.byline"),
     stars: 5,
     text: t("forBusinesses:sample.review.text"),
@@ -121,6 +170,8 @@ export function buildSampleBusiness(
     hood: "",
     owned: true,
     ownedBy: ["trans", "migrant"],
+    // The type asks for a monogram; nothing on this page draws it. Where the
+    // café shows a face, it shows SAMPLE_AVATAR_URLS.cafe.
     av: "CA",
     tint: "coral",
     desc: "",
@@ -150,6 +201,7 @@ export function buildSampleBusiness(
       name: "Leonor Brás",
       initials: "LB",
       tint: "coral",
+      avatarUrl: SAMPLE_AVATAR_URLS.leonor,
       role: "",
       bio: "",
       inQueerPulse: true,
@@ -173,26 +225,27 @@ export interface SampleThreadMessage {
   staffFirstName?: string;
 }
 
-/** The customer's view: they ask, the business answers, a first name beside
- *  the reply. */
+/** The business inbox as the team reads it, the business on the right: a
+ *  customer asks, Duarte has answered (his first name over the reply), and
+ *  the customer thanks them. */
 export function buildSampleThread(
   t: TFunction,
 ): readonly SampleThreadMessage[] {
   return [
     {
       messageId: "customer-1",
-      side: "me",
+      side: "them",
       text: t("forBusinesses:sample.thread.ask"),
     },
     {
       messageId: "business-1",
-      side: "them",
+      side: "me",
       text: t("forBusinesses:sample.thread.answer"),
       staffFirstName: "Duarte",
     },
     {
       messageId: "customer-2",
-      side: "me",
+      side: "them",
       text: t("forBusinesses:sample.thread.thanks"),
     },
   ];
@@ -224,14 +277,20 @@ export function buildSampleTeamThread(
 }
 
 /** Two people on the listing's co-manager roster: one who already edits, one
- *  invitation still waiting. Fictional members with initials avatars. */
+ *  invitation still waiting. Fictional members, each with a Micah face from
+ *  SAMPLE_AVATAR_URLS. */
 export function buildSampleCoManagers(
   today: Date,
 ): readonly ListingCoManagerDTO[] {
   return [
     {
       id: "sample-co-manager-1",
-      member: { slug: "sample-duarte", firstName: "Duarte", lastName: "Melo" },
+      member: {
+        slug: "sample-duarte",
+        firstName: "Duarte",
+        lastName: "Melo",
+        avatarUrl: SAMPLE_AVATAR_URLS.duarte,
+      },
       status: "active",
       invitedBy: null,
       invitedAt: sampleDateTime(today, -50, 11).toISOString(),
@@ -240,7 +299,12 @@ export function buildSampleCoManagers(
     },
     {
       id: "sample-co-manager-2",
-      member: { slug: "sample-tome", firstName: "Tomé", lastName: "Abreu" },
+      member: {
+        slug: "sample-tome",
+        firstName: "Tomé",
+        lastName: "Abreu",
+        avatarUrl: SAMPLE_AVATAR_URLS.tome,
+      },
       status: "invited",
       invitedBy: null,
       invitedAt: sampleDateTime(today, -2, 15).toISOString(),

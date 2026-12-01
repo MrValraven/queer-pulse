@@ -1,6 +1,6 @@
 /* The practitioners hero: a quiet desk. Soft practice ground, a faint ruled
-   paper texture, and three cards from three practices laid at slight,
-   settled angles. Halos are token gradients, never blurred shadows. */
+   paper texture, and three cards from three practices set square on one
+   grid, each resting at the same raised elevation. */
 .hero {
   position: relative;
   padding: var(--section-y-104) 0 var(--section-y-96);
@@ -18,9 +18,11 @@
     var(--practice-ground);
 }
 
+/* The copy takes five parts and the cards six, so the topics card stays
+   wide enough for its topic lists to wrap inside it. */
 .inner {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: center;
   gap: 64px;
   max-width: var(--maxw);
@@ -33,10 +35,19 @@
   z-index: 1;
 }
 
-/* Three cards on a twelve-column grid: the flash sheet leads top left, the
-   therapist's topics tuck into its right margin, the chair band rests under
-   the flash. The topics card only covers the flash sheet's blank edge, so
-   every flash caption and the "Sample" label stay in view. */
+/* Beside the cards the copy column is narrow, so the title steps down to
+   the businesses hero's size and keeps its three lines. */
+@media (min-width: 1200px) {
+  .copy h1 {
+    font-size: var(--text-64);
+  }
+}
+
+/* Three cards on a twelve-column grid with one gap all round: the flash
+   sheet and the chair band share the left half, the therapist's topics
+   fill the right half from the flash sheet's top edge to the chair band's
+   bottom edge. Every card keeps the same radius and elevation, and the
+   frame's halo stays off so the cards read as one set. */
 .collage {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -48,32 +59,60 @@
 .flash,
 .topics,
 .chair {
-  --showcase-fade: var(--practice-ground);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-e2);
   animation: settle 0.9s var(--ease) both;
+}
+.flash::before,
+.topics::before,
+.chair::before {
+  display: none;
 }
 
 .flash {
-  grid-column: 1 / span 7;
+  grid-column: 1 / span 6;
   grid-row: 1;
-  transform: rotate(-1.2deg);
-}
-.flash > figcaption {
-  align-self: flex-start;
 }
 
+/* The topics card takes its height from the two cards beside it: its stage
+   sits out of flow and fills the card. The therapist's own paper section is
+   the card face, so the article drops its padding and ground (the doubled
+   class outranks the fragment's own article rule), and the topics fade out
+   into that paper at the bottom edge. */
 .topics {
-  grid-column: 8 / span 5;
+  grid-column: 7 / span 6;
   grid-row: 1 / span 2;
-  margin-top: 132px;
-  margin-left: -48px;
-  transform: rotate(0.8deg);
+  align-self: stretch;
+  background: var(--paper);
   animation-delay: 0.12s;
+}
+.topics > :last-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+}
+.topics.topics :global(.pp) {
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+}
+.topics :global(.pp)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+  pointer-events: none;
 }
 
 .chair {
   grid-column: 1 / span 6;
   grid-row: 2;
-  transform: rotate(-0.4deg);
   animation-delay: 0.24s;
 }
 
@@ -101,7 +140,9 @@
   animation: none;
 }
 
-@media (max-width: 1099px) {
+/* Below 1200px the halves get too narrow for the topic lists, so the
+   cards move under the copy and keep their two columns there. */
+@media (max-width: 1199px) {
   .inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
@@ -112,30 +153,33 @@
   }
 }
 
-/* Phones: one column, the therapist's topics first, the flash after it,
-   the chair band set aside. Nothing tilts, so nothing reaches past the
-   gutter. */
+/* Phones: one column at full width, the therapist's topics first, the flash
+   after it, the chair band set aside. The topics card goes back into flow
+   at a fixed height so the flash sheet stays near the fold. */
 @media (max-width: 719px) {
   .hero {
     padding: var(--section-y-64) 0 var(--section-y-56);
   }
   .collage {
     grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
+    gap: 18px;
   }
   .flash,
   .topics {
     grid-column: 1;
     grid-row: auto;
-    margin-top: 0;
-    margin-left: 0;
-    transform: none;
   }
   .topics {
     order: -1;
+    align-self: start;
   }
-  .flash > figcaption {
-    align-self: flex-end;
+  .topics > :last-child {
+    position: relative;
+    inset: auto;
+  }
+  .topics.topics :global(.pp) {
+    height: auto;
+    max-height: 360px;
   }
   .chair {
     display: none;

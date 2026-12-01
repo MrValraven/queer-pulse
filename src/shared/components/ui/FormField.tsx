@@ -3,9 +3,11 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  useState,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { Collapse } from "./Collapse";
 import styles from "./FormField.module.css";
 
 interface FormFieldProps {
@@ -117,6 +119,14 @@ export function FormField({
   const errorId = `${uid}-error`;
   const okId = `${uid}-ok`;
 
+  // The error folds away over a few frames after the prop clears, so the last
+  // message is kept and shown until the fold ends. Updating state during render
+  // is React's pattern for deriving from a previous prop; the retry renders
+  // with the same props, so the comparison settles after one pass.
+  const [lastError, setLastError] = useState<ReactNode>(error);
+  if (error && error !== lastError) setLastError(error);
+  const hasError = Boolean(error);
+
   const control = wireableControl(children);
   // An error takes the status slot over a success message, so the same flag
   // drives both the description below and the render: an id in
@@ -175,22 +185,22 @@ export function FormField({
           {helper}
         </span>
       )}
-      {error ? (
-        <span className={styles.error} id={errorId} role="alert">
-          {error}
+      {/* The id and alert role follow the live prop only, so a message on its
+          way out is never named by `aria-describedby` or announced again. */}
+      <Collapse isOpen={hasError} className={styles.errorCollapse}>
+        <span
+          className={styles.error}
+          id={hasError ? errorId : undefined}
+          role={hasError ? "alert" : undefined}
+        >
+          {error || lastError}
         </span>
-      ) : (
-        // Polite, so a confirmation never cuts across what the user is typing.
-        isShowingOk && (
-          <span
-            className={styles.ok}
-            id={okId}
-            role="status"
-            aria-live="polite"
-          >
-            {ok}
-          </span>
-        )
+      </Collapse>
+      {/* Polite, so a confirmation never cuts across what the user is typing. */}
+      {isShowingOk && (
+        <span className={styles.ok} id={okId} role="status" aria-live="polite">
+          {ok}
+        </span>
       )}
     </div>
   );

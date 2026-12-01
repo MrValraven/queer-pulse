@@ -1,0 +1,220 @@
+/* The hero vouch tree: the loader's vouch tree, sized to the hero column.
+ *
+ * Motion, once, when the drawing comes into view (times from
+ * heroVouchTree.geometry.ts and the loader's data file):
+ *   150ms   the root pops in; the drawing eases back from slightly close
+ *   350ms   generation 1, then 2, then 3: each line draws from its parent
+ *           with a coral spark, and the face at its end pops in
+ *   2000ms  the last line lands and the tree rests
+ *   2300ms  the root's glow swells softly once every 2.8s, paused off screen
+ * Reduced motion shows the finished tree with nothing moving. Everything stays
+ * level: the loader's camera turn is left out here. */
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-sm);
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+/* ── the drawing ───────────────────────────────────────────────────────── */
+
+.drawing {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+/* A warm bloom centred on the root, so the tree grows out of a soft light. */
+.drawing::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-start: var(--root-left);
+  inset-block-start: var(--root-top);
+  width: 92%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: var(--radius-avatar);
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--accent-rgb), 0.1),
+    rgba(var(--jade-rgb), 0.05) 58%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.sky {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Each tone carries its disc colour. */
+.toneCoral {
+  --tone: var(--accent);
+}
+.toneJade {
+  --tone: var(--jade);
+}
+.toneViolet {
+  --tone: var(--desk-violet);
+}
+.toneGold {
+  --tone: var(--amber);
+}
+.toneRose {
+  --tone: var(--rose);
+}
+:global([data-theme="dark"]) .toneJade {
+  --tone: var(--jade-ink);
+}
+:global([data-theme="dark"]) .toneRose {
+  --tone: var(--rose-ink);
+}
+
+/* The camera starts a touch close around the root and eases back to rest.
+   The root sits at the viewBox origin, so 0 0 is the root. */
+.camera {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: scale(var(--tree-camera-scale));
+}
+.isGrown .camera {
+  transform: none;
+  transition: transform var(--tree-camera-ms) cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Lines draw from parent to child (pathLength 1), a little before the child
+   pops in. */
+.line {
+  fill: none;
+  stroke: rgba(var(--line-rgb), 0.24);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset var(--tree-draw-ms) var(--ease-in-out) var(--draw-delay),
+    opacity 0s linear var(--draw-delay);
+}
+.isGrown .line {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.spark {
+  fill: var(--accent);
+  opacity: 0;
+}
+.isGrown .spark {
+  animation: vouchSpark var(--tree-draw-ms) var(--ease-in-out)
+    var(--draw-delay);
+}
+
+/* People pop in with a small overshoot as they land. */
+.node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform var(--tree-pop-ms) cubic-bezier(0.34, 1.56, 0.64, 1)
+      var(--pop-delay),
+    opacity 0.09s linear var(--pop-delay);
+}
+.isGrown .node {
+  transform: none;
+  opacity: 1;
+}
+
+.nodeRing {
+  fill: var(--cream);
+}
+.nodeDisc {
+  fill: var(--tone);
+}
+
+/* The root: a coral disc in a soft ring, with a glow that breathes. */
+.rootBeat {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.isGrown .rootBeat {
+  animation: vouchBeat var(--tree-beat-ms) var(--ease)
+    var(--tree-beat-start-ms) infinite;
+}
+.isPaused .rootBeat {
+  animation-play-state: paused;
+}
+.rootHalo {
+  fill: rgba(var(--accent-rgb), 0.18);
+}
+.rootCore {
+  fill: var(--accent);
+}
+.glowStopCore {
+  stop-color: var(--accent);
+  stop-opacity: 0.4;
+}
+.glowStopEdge {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+
+/* Reduced motion: the finished tree, drawn at once, with nothing moving. */
+.isStill .camera,
+.isStill .line,
+.isStill .node,
+.isStill .rootBeat {
+  transition: none;
+  animation: none;
+}
+.isStill .spark {
+  display: none;
+}
+
+/* Tablets and phones: the block stacks under the CTAs and lines up with the
+   copy column's left edge. */
+@media (--wide) {
+  .block {
+    margin-inline: 0;
+  }
+}
+
+@media (--sm) {
+  .block {
+    max-width: none;
+  }
+}
+
+/* The spark's trip down its line, between the custom-property end points. */
+@keyframes vouchSpark {
+  from {
+    opacity: 0.9;
+    transform: translate(var(--from-x), var(--from-y));
+  }
+  to {
+    opacity: 0.9;
+    transform: translate(var(--to-x), var(--to-y));
+  }
+}
+
+/* A slow, soft swell of the root's glow that settles well before the next. */
+@keyframes vouchBeat {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.07);
+  }
+  50% {
+    transform: none;
+  }
+}

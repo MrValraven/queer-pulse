@@ -74,36 +74,36 @@ export function ChangelogPage() {
   return (
     <PageShell>
       <PageMeta
-        title={t("marketing:changelog.meta.title")}
-        description={t("marketing:changelog.meta.description")}
+        title={t("changelog:changelog.meta.title")}
+        description={t("changelog:changelog.meta.description")}
         canonical={routes.changelog}
       />
       <div className={styles.page}>
         <div className={`wrap ${styles.wrap}`}>
           <HubBackLink
             to={routes.roadmap}
-            label={t("marketing:changelog.hero.backLabel")}
-            text={t("marketing:changelog.hero.backText")}
+            label={t("changelog:changelog.hero.backLabel")}
+            text={t("changelog:changelog.hero.backText")}
           />
           <div className={styles.header}>
             <div className={styles.eye}>
-              {t("marketing:changelog.hero.eyebrow")}
+              {t("changelog:changelog.hero.eyebrow")}
             </div>
             <h1 className={styles.title}>
               <Translation
-                i18nKey="marketing:changelog.hero.title"
+                i18nKey="changelog:changelog.hero.title"
                 components={{ em: <em /> }}
               />
               <br />
-              {t("marketing:changelog.hero.titleLine2")}
+              {t("changelog:changelog.hero.titleLine2")}
             </h1>
-            <p className={styles.sub}>{t("marketing:changelog.hero.sub")}</p>
+            <p className={styles.sub}>{t("changelog:changelog.hero.sub")}</p>
           </div>
 
           <div className={styles.toolbar}>
             <FilterChips
               className={styles.filter}
-              label={t("marketing:changelog.filterAria")}
+              label={t("changelog:changelog.filterAria")}
               options={FILTERS.map((option) => ({
                 value: option.id,
                 label: t(option.labelKey),
@@ -120,8 +120,8 @@ export function ChangelogPage() {
                 onClick={toggleEverything}
               >
                 {isEverythingOpen
-                  ? t("marketing:changelog.controls.collapseAll")
-                  : t("marketing:changelog.controls.expandAll")}
+                  ? t("changelog:changelog.controls.collapseAll")
+                  : t("changelog:changelog.controls.expandAll")}
               </button>
             )}
           </div>
@@ -138,10 +138,10 @@ export function ChangelogPage() {
           ) : visibleReleases.length === 0 ? (
             <EmptyState
               icon={<FiClock />}
-              title={t("marketing:changelog.empty.title")}
-              description={t("marketing:changelog.empty.description")}
+              title={t("changelog:changelog.empty.title")}
+              description={t("changelog:changelog.empty.description")}
               action={{
-                label: t("marketing:changelog.empty.clearCta"),
+                label: t("changelog:changelog.empty.clearCta"),
                 onClick: () => setFilter("all"),
               }}
             />

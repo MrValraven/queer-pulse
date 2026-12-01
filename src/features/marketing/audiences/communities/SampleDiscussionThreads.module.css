@@ -1,0 +1,12 @@
+/* The thread author's photo, filling the product's round avatar box. */
+.threadAuthorAvatar {
+  overflow: hidden;
+}
+
+.threadAuthorPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-avatar);
+}

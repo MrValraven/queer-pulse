@@ -20,10 +20,10 @@ import { CommunitiesWalkthrough } from "./CommunitiesWalkthrough";
 import styles from "./CommunitiesLanding.module.css";
 
 /**
- * The communities and collectives page (`/for/communities`), a poster wall:
- * the hero's pasted-up product pieces, the noticeboard of scattered tools,
- * the walkthrough, an event stepped through its life, the before and after,
- * safety, questions and the closing call to action.
+ * The communities and collectives page (`/for/communities`): the hero with
+ * real product pieces, the scattered tools, the walkthrough, an event
+ * stepped through its life, the before and after, the safety pledge with
+ * its four proofs, questions and the closing call to action.
  */
 export function CommunitiesLandingPage() {
   const { t } = useTranslation();
@@ -54,7 +54,12 @@ export function CommunitiesLandingPage() {
       <AudienceSection
         sectionId="all-in-one"
         eyebrow={t("audiences:allInOne.eyebrow")}
-        title={t("forCommunities:allInOne.title")}
+        title={
+          <Translation
+            i18nKey="forCommunities:allInOne.title"
+            components={{ em: <em /> }}
+          />
+        }
         lede={t("forCommunities:allInOne.lede")}
       >
         <BeforeAfter beforeItems={BEFORE_ITEMS} afterItems={AFTER_ITEMS} />

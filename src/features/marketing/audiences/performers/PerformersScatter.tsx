@@ -6,7 +6,7 @@ import styles from "./PerformersScatter.module.css";
 
 /**
  * "Where it all lives today": the bits a performer's career is spread over,
- * as ticket stubs tucked into a backstage mirror, each with its own serial
+ * as ticket stubs lined up in a backstage mirror, each with its own serial
  * number. Each stub fades up as it scrolls in, a beat after the one before.
  */
 export function PerformersScatter() {

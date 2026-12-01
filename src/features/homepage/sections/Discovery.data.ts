@@ -54,9 +54,6 @@ export const featuredSpotlights: FeaturedSpotlight[] = [
   },
 ];
 
-/** Members shown in the compact stack beside the featured card. */
-export const highlightRowKeys = ["tomas", "beatriz", "mariana", "andre"];
-
 /** A featured member paired with the line they wrote for their spotlight. */
 export type Spotlight = { member: Member; quote: string };
 
@@ -64,7 +61,7 @@ const byKey = new Map(members.map((member) => [member.key, member] as const));
 
 /**
  * The featured spotlights resolved to real registry members. Curation keys that
- * no longer match a member are dropped so the carousel never renders a blank.
+ * no longer match a member are dropped so the mosaic never renders a blank.
  */
 export const spotlights: Spotlight[] = featuredSpotlights
   .map((entry) => {
@@ -73,16 +70,11 @@ export const spotlights: Spotlight[] = featuredSpotlights
   })
   .filter((entry): entry is Spotlight => Boolean(entry));
 
-/** The compact-stack members resolved to real registry members. */
-export const rows: Member[] = highlightRowKeys
-  .map((key) => byKey.get(key))
-  .filter((member): member is Member => Boolean(member));
-
 /** Route to a member's public profile. */
 export const profilePath = (member: Member) =>
   `${routes.members}/${member.key}`;
 
-/** The featured spotlights normalized to the card's view-model. The rich demo
+/** The featured spotlights normalized to the mosaic's view-model. The rich demo
  *  `Member` carries every field, so nothing degrades here — the live path
  *  (`LiveDiscovery`) maps its leaner DTO into the same shape. */
 export const spotlightViews: SpotlightView[] = spotlights.map(

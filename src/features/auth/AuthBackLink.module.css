@@ -1,0 +1,38 @@
+/* The back link at the top-left of a public auth card. Matches the sign-in
+   card's `.backHome` so every auth page offers the same way out. Both cards
+   centre their text, so the link sizes itself to its content and pushes the
+   leftover width to its right to stay on the left edge. */
+.backLink {
+  align-self: flex-start;
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 14px 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-13);
+  font-weight: 500;
+  color: var(--ink-60);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.backLink:hover {
+  color: var(--text-strong);
+}
+
+.backLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.backLinkIcon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}

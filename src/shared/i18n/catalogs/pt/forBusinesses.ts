@@ -10,16 +10,19 @@ export const forBusinesses: Catalog = {
     "Põe o teu negócio onde as pessoas queer procuram, gere-o com a tua equipa e fala com a clientela num só sítio.",
 
   // Hero
-  "hero.eyebrow": "Para pequenos negócios",
+  "hero.eyebrow": "Para pequenos negócios e criadores",
   "hero.title":
     "Que te encontrem as pessoas <em>para quem abriste a porta</em>",
   "hero.lede":
-    "Põe o teu café, loja, salão ou serviço onde as pessoas queer procuram sítios para ir. O anúncio é teu, geres-o com a tua equipa e respondes a clientes a partir de uma só caixa de mensagens do negócio.",
-  "hero.frame.card": "Exemplo de cartão do diretório de {name}, um café",
+    "Põe o teu café, loja, banca de mercado, salão ou serviço onde as pessoas queer procuram sítios para ir. O anúncio é teu, geres-o com a tua equipa e respondes a clientes a partir de uma só caixa de mensagens do negócio.",
+  "hero.frame.card": "Cartão do diretório de {name}, um café",
   "hero.frame.review":
-    "Exemplo de avaliação com a resposta da pessoa proprietária logo abaixo",
+    "Uma avaliação com a resposta da pessoa proprietária logo abaixo",
   "hero.frame.thread":
-    "Exemplo de conversa na caixa de mensagens do negócio, com o primeiro nome de quem respondeu",
+    "Uma conversa na caixa de mensagens do negócio, com o primeiro nome de quem respondeu",
+  "hero.proof.reviewed": "A nossa equipa lê cada anúncio",
+  "hero.proof.team": "Gere-o com a tua equipa",
+  "hero.proof.inbox": "Uma só caixa de mensagens para toda a clientela",
   "cta.listBusiness": "Regista o teu negócio",
 
   // Where it all lives today
@@ -37,6 +40,10 @@ export const forBusinesses: Catalog = {
   "scatter.reviews.title": "Avaliações em vários sites",
   "scatter.reviews.body":
     "Palavras simpáticas e outras difíceis, espalhadas por sites onde respondes uma a uma.",
+  "scatter.vignette.hoursInBio": "Horário na bio",
+  "scatter.vignette.hoursChanged": "O horário pode ter mudado",
+  "scatter.vignette.noReply": "Ainda sem resposta",
+  "scatter.together": "Tudo isto num só anúncio na QueerPulse",
 
   // How it works here
   "walkthrough.title": "Um anúncio, gerido <em>como geres o teu espaço</em>",
@@ -46,29 +53,29 @@ export const forBusinesses: Catalog = {
   "walkthrough.list.body":
     "Começa por onde te encontram: um lugar que se visita, só online ou itinerante. A nossa equipa lê cada anúncio antes de ficar publicado. Se alguém já adicionou o teu negócio, reivindica-o na página dele e a nossa equipa analisa o pedido.",
   "walkthrough.list.frame":
-    "Exemplo da primeira pergunta do formulário do anúncio: onde é que as pessoas o encontram",
+    "A primeira pergunta do formulário do anúncio: onde é que as pessoas o encontram",
   "walkthrough.tags.title": "Mostra o que é só teu",
   "walkthrough.tags.body":
     "Escolhe os destaques que as pessoas procuram, diz por palavras tuas de quem é e quem gere o negócio (mulheres, pessoas trans, não binárias, BIPOC ou migrantes) e responde às perguntas de acessibilidade com clareza, para que as pessoas possam planear a visita.",
   "walkthrough.tags.frame":
-    "Exemplo das etiquetas de um anúncio: categoria, quem o gere, destaques e acessibilidade",
+    "As etiquetas de um anúncio: categoria, quem o gere, destaques e acessibilidade",
   "walkthrough.team.title": "Gere-o em equipa",
   "walkthrough.team.body":
     "Convida pessoas de confiança para te ajudarem a manter o anúncio em dia. Podem editar tudo sobre o negócio, e os teus dados pessoais e quem pode editar ficam contigo. A tua página também pode mostrar quem lá trabalha.",
   "walkthrough.team.frame":
-    "Exemplo da lista de quem ajuda a gerir: uma pessoa que já edita e um convite à espera",
+    "A lista de quem ajuda a gerir: uma pessoa que já edita e um convite à espera",
   "walkthrough.team.rosterTitle": "Quem pode editar este anúncio",
   "walkthrough.inbox.title": "Responde a clientes numa só caixa",
   "walkthrough.inbox.body":
     "As mensagens para o teu negócio chegam à caixa dele, partilhada por quem gere o anúncio. As respostas saem em nome do negócio, com um primeiro nome ao lado se quiseres, e quem pega numa conversa fica com ela, para ninguém responder duas vezes.",
   "walkthrough.inbox.frame":
-    "Exemplo da caixa de mensagens do negócio, do lado da equipa",
+    "A caixa de mensagens do negócio, do lado da equipa",
 
   // Try it
   "tryIt.title": "Um negócio, <em>três maneiras de ser encontrado</em>",
   "tryIt.lede":
-    "Escolhe onde as pessoas encontram o café de exemplo e vê o cartão e a localização reais a mudar.",
-  "tryIt.frame": "Exemplo de cartão do diretório e localização para {kind}",
+    "Escolhe onde as pessoas encontram o café e vê o cartão e a localização a mudar.",
+  "tryIt.frame": "Cartão do diretório e localização para {kind}",
 
   // All in one place
   "allInOne.title": "Tudo sobre o teu negócio, <em>num só anúncio</em>",
@@ -92,6 +99,8 @@ export const forBusinesses: Catalog = {
     "O mesmo compromisso em todas as páginas do diretório, e a nossa equipa por trás de cada reivindicação e de cada contestação.",
   "safety.frame":
     "O compromisso de acolhimento, tal como aparece em cada página de anúncio",
+  "safety.claimFrame":
+    "Em que ponto está um pedido, tal como o negócio que o enviou o acompanha",
   "safety.claims.title":
     "Reivindicações e contestações vão para a nossa equipa",
   "safety.claims.body":
@@ -118,6 +127,9 @@ export const forBusinesses: Catalog = {
   "closing.title": "Abre as portas <em>na QueerPulse</em>",
   "closing.body":
     "O teu anúncio, a tua equipa e a tua caixa de mensagens, juntos num só sítio.",
+
+  // Credits
+  "credit.micah": "Ilustrações: Micah por Micah Lanier, CC BY 4.0",
 
   // Sample content (the fictional Café Andorinha)
   "sample.place.desc":

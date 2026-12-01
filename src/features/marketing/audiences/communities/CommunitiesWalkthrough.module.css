@@ -1,17 +1,22 @@
-/* The small paper sheets the walkthrough visuals sit on. */
+/* The paper sheet every walkthrough visual sits on: one per step, the full
+   width of its column, with the same edge, corner and resting lift. */
 .sheet {
+  box-sizing: border-box;
+  width: 100%;
   margin: 0;
   padding: 18px 20px;
   border: 1px solid rgba(var(--line-rgb), 0.09);
   border-radius: var(--radius-18);
   background: var(--paper);
-  list-style: none;
+  box-shadow: var(--shadow-e1);
 }
 
-/* The first step: the ways in, then the team's queue under them. */
-.stack {
-  display: grid;
-  gap: 18px;
+/* The first step: the ways in, then the team's queue under them, split by a
+   hairline inside the one sheet. */
+.queue {
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(var(--line-rgb), 0.08);
 }
 
 .queueLabel {
@@ -51,10 +56,19 @@
   color: var(--text-strong);
 }
 
+/* The third step: the Discussion tab's threads keep their own cards inside
+   the sheet; the last one drops the gap the tab keeps before the next. */
+.threads > div > :last-child {
+  margin-bottom: 0;
+}
+
 /* The pill column takes the widest pill, which never wraps: the Portuguese
    "Aberta a todas as pessoas" is longer than any English tier. */
 .tierList {
   display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   grid-template-columns: max-content minmax(0, 1fr);
   column-gap: 14px;
 }
@@ -106,7 +120,14 @@
   color: var(--text-strong);
 }
 
+/* Phones: a slimmer sheet edge leaves the nested rows room to breathe. */
 @media (max-width: 479px) {
+  .sheet {
+    padding: 16px 14px;
+  }
+  .doorList {
+    padding: 6px;
+  }
   .tierList {
     grid-template-columns: minmax(0, 1fr);
   }

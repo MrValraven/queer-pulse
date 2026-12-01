@@ -790,6 +790,7 @@ export const admin: Catalog = {
   "members.verify.source.homepage_built":
     "Homepage \u201cwhat we built\u201d explainer",
   "members.verify.source.members_explainer": "Members explainer",
+  "members.verify.source.homepage_faces": "Homepage faces of queer Lisbon",
   "members.verify.source.personas_explainer": "Personas explainer",
   "members.verify.source.housing_explainer": "Housing explainer",
   "members.verify.source.sign_in": "Sign-in page",
@@ -5252,6 +5253,10 @@ export const admin: Catalog = {
 
   // ── Live homepage preview (AdminLandingPreview) ─────────────────────────
   "landing.preview.eyebrow": "Homepage preview",
+  "landing.preview.device.label": "Preview size",
+  "landing.preview.device.phone": "Phone",
+  "landing.preview.device.tablet": "Tablet",
+  "landing.preview.device.desktop": "Desktop",
   "landing.preview.note":
     "How this section looks on the signed-out homepage. It updates as you edit.",
   "landing.preview.loading": "Building the preview…",

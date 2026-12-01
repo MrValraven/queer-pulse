@@ -38,6 +38,8 @@ export const shared: Catalog = {
 
   // Consent preference center — ConsentPreferences.tsx
   "consent.preferences.eyebrow": "Privacy",
+  "consent.preferences.loadError":
+    "We couldn't open your privacy choices. You may be offline. Check your connection and try again.",
   "consent.preferences.title": "Your <em>choices.</em>",
   "consent.preferences.sub":
     "Necessary cookies keep you logged in and safe. They're always on. Everything else is up to you, and you can change it any time.",

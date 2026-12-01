@@ -26,6 +26,7 @@ import { CommunityMembershipProvider } from "../app/providers/CommunityMembershi
 import { CommunityEditsProvider } from "../app/providers/CommunityEditsProvider";
 import { DeletedConversationsProvider } from "../app/providers/DeletedConversationsProvider";
 import { DirectoryListingsProvider } from "../app/providers/DirectoryListingsProvider";
+import { StudioPlayerEngine } from "../features/studio/player/StudioPlayerEngine";
 import { StudioPlayerProvider } from "../features/studio/player/StudioPlayerProvider";
 import {
   PublicProfileContext,
@@ -34,6 +35,19 @@ import {
 import { type PublicEligibility } from "../features/members/publicFigure";
 
 type ProviderComponent = ComponentType<{ children: ReactNode }>;
+
+/** The app loads the player engine on first need; tests get it at mount,
+ *  statically imported, so a page that plays finds it already running. */
+function EagerStudioPlayerProvider({ children }: { children: ReactNode }) {
+  return (
+    <StudioPlayerProvider
+      mountEngine="immediately"
+      engineComponent={StudioPlayerEngine}
+    >
+      {children}
+    </StudioPlayerProvider>
+  );
+}
 
 /**
  * The full provider set a routed page can rely on, mirroring App.tsx's Root +
@@ -74,7 +88,7 @@ const PROVIDERS: ProviderComponent[] = [
   DirectoryListingsProvider,
   // Mirrors App.tsx's DataProviders; pages that call useStudioPlayer throw
   // without it.
-  StudioPlayerProvider,
+  EagerStudioPlayerProvider,
 ];
 
 function nest(providers: ProviderComponent[], children: ReactNode): ReactNode {

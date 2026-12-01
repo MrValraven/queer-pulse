@@ -1,0 +1,123 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 32px);
+}
+
+/* ── The pledge banner ─────────────────────────────────────────────────────
+   Phones and tablets: one column, the heart and the pledge, then the code of
+   conduct and its link. Wide screens: the heart and the pledge fill the left
+   column, a hairline runs between, and the code of conduct starts level with
+   the top of the pledge on the right. A paper panel with the card corner and
+   one soft lift. */
+.pledge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  padding: clamp(22px, 4vw, 44px) clamp(20px, 4.4vw, 52px);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+}
+
+.pledgeIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent-text);
+  font-size: var(--text-19);
+}
+
+.pledgeTitle {
+  max-width: 22ch;
+  margin: 18px 0 0;
+  font-family: var(--serif);
+  font-size: var(--text-heading);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--text-strong);
+  text-wrap: balance;
+}
+.pledgeTitle em {
+  color: var(--accent-text);
+}
+
+/* The hairline only shows once the columns sit side by side. */
+.pledgeRule {
+  display: none;
+}
+
+.pledgeBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.pledgeText {
+  max-width: 60ch;
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--ink-60);
+  text-wrap: pretty;
+}
+
+@media (min-width: 900px) {
+  .pledge {
+    grid-template-columns: minmax(0, 5fr) 1px minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(32px, 4.5vw, 64px);
+  }
+  .pledgeIcon {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pledgeTitle {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  /* The hairline: a grid item running the banner's full height. */
+  .pledgeRule {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    background: rgba(var(--line-rgb), 0.1);
+  }
+  /* The code of conduct keeps the pledge's top margin, so the two columns
+     start on the same line. */
+  .pledgeBody {
+    grid-column: 3;
+    grid-row: 2;
+    margin-top: 18px;
+  }
+  .pledgeText {
+    font-size: var(--text-16);
+  }
+}
+
+/* ── The four trust points ─────────────────────────────────────────────────
+   Two equal cards per row on wide screens, stretched to one height; one
+   column below. Each card takes its rows from this list (see
+   CommunitiesSafetyPoint.module.css), so the proofs in a row line up. */
+.trust {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1024px) {
+  .trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

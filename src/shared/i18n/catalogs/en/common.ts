@@ -5,6 +5,7 @@ export const common: Catalog = {
   // Brand
 
   // Primary CTAs
+  "cta.back": "Back",
   "cta.backHome": "Back to home",
   "cta.signIn": "Sign in",
   "cta.search": "Search",
@@ -26,6 +27,7 @@ export const common: Catalog = {
   "joinCta.label.fullProfile": "Join QueerPulse to see the full profile",
   "joinCta.label.seeEvent": "Join QueerPulse to see this event",
   "joinCta.label.messageMember": "Join QueerPulse to message {name}",
+  "joinCta.label.meetMember": "Join QueerPulse to meet {name}",
 
   // Language switcher
   "language.label": "Language",

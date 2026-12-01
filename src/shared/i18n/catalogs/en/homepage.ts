@@ -14,8 +14,7 @@ export const homepage: Catalog = {
     "A place to discover what's happening across Lisbon's queer community and find the people, communities, events, and opportunities shaping queer life in the city.",
 
   // ── Hero ───────────────────────────────────────────────────────────────────
-  "hero.eyebrow": "Live in Lisboa",
-  "hero.title": "A queer network, <em>rooted in Lisbon.</em>",
+  "hero.title": "A queer network <em>rooted in Lisbon</em>",
   "hero.sub":
     "A place to discover what's happening across Lisbon's queer community and find the people, communities, events, and opportunities shaping queer life in the city.",
   "hero.memberFeedCta": "Go to your feed",
@@ -36,10 +35,8 @@ export const homepage: Catalog = {
   "manifesto.body3":
     "That is why every member is vouched for by someone already here, and why safety and privacy are built into the foundation of the platform.",
   "manifesto.body4":
-    "Queer liberation is indivisible from every other struggle for safety and self-determination, Palestinian liberation among them. <a>Where we stand</a>.",
-  "manifesto.highlight":
-    "We are building a place where being queer is the starting point for real connection.",
-  "manifesto.safetyCta": "How we keep this safe",
+    "That care reaches beyond these pages, because we are only safe when everyone is. Queer liberation is indivisible from every other struggle for safety and self-determination, Palestinian liberation among them. <a>Where we stand</a>.",
+  "manifesto.safetyCta": "How we keep QueerPulse safe",
   "manifesto.assurance.vouched.title": "Invited or vouched",
   "manifesto.assurance.vouched.description":
     "Every member arrives through a trusted connection or a reviewed invite request, helping us build a community where people have a reason to be here.",
@@ -55,7 +52,7 @@ export const homepage: Catalog = {
   "manifesto.assurance.moderation.title": "Moderated around the clock",
   "manifesto.assurance.moderation.description":
     "When something goes wrong, you should not have to shout into the void. Our team reviews every report and responds as quickly as possible.",
-  // Digests shown when "Where we stand" or "How we keep this safe" opens
+  // Digests shown when "Where we stand" or "How we keep QueerPulse safe" opens
   // <ReferenceDigestModal> in place. Written for someone who has just read the
   // section above, so they add what the full page says and skip what the
   // assurance list already claims. Registry: manifestoDigests.data.ts.
@@ -84,13 +81,14 @@ export const homepage: Catalog = {
   "manifesto.digest.stand.cta": "Read the full position",
   "manifesto.digest.safety.eyebrow": "Safety & privacy",
   "manifesto.digest.safety.label": "How QueerPulse keeps members safe",
-  "manifesto.digest.safety.title": "Your visibility, <em>your call.</em>",
+  "manifesto.digest.safety.title":
+    "Who gets in, who sees you, <em>and what happens next.</em>",
   "manifesto.digest.safety.lead":
-    "What the safety guide adds: how visibility, vouching, your data, reports and leaving actually work.",
+    "The five promises above, in a little more detail: how people get in, who can see you, and what happens when something goes wrong.",
   "manifesto.digest.safety.p1":
-    "Visibility works like a dimmer you can turn whenever you want, with no penalty for stepping back. On Network only, direct contact needs a shared connection. On Private, only the team and whoever vouched you in can see your profile.",
-  "manifesto.digest.safety.p2":
     "A vouch says: I know this person, and I think they belong here. Vouchers are accountable in a real way, so if someone they vouched for causes harm, they are part of the conversation about what happens next.",
+  "manifesto.digest.safety.p2":
+    "Visibility works like a dimmer you can turn whenever you want, with no penalty for stepping back. On Network only, direct contact needs a shared connection. On Private, only the team and whoever vouched you in can see your profile.",
   "manifesto.digest.safety.point.data.title": "Your data is never for sale.",
   "manifesto.digest.safety.point.data.body":
     "We don't sell it, train models on it, share it with third parties or run advertising.",
@@ -423,10 +421,8 @@ export const homepage: Catalog = {
   "discovery.sub":
     "Explore a diverse network of LGBTQ+ professionals, creators, founders, and community builders collaborating to turn ideas into meaningful impact.",
   "discovery.exploreMembersCta": "Explore members",
-  "discovery.footNote": "New faces join every week.",
   "discovery.verifiedBadge": "Verified",
   "discovery.featuredMember": "Featured member",
-  "discovery.vouchedBy": "Vouched by {name}",
   "discovery.viewProfile": "View profile",
   "membersExplainer.eyebrow": "Members-only",
   "membersExplainer.title": "Members <em>power</em> QueerPulse",

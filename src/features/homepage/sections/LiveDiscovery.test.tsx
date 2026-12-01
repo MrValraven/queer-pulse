@@ -67,7 +67,7 @@ describe("LiveDiscovery", () => {
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
-  it("renders every curated member in the spotlight card, each linking to their profile", async () => {
+  it("renders every curated member in the mosaic, each linking to their profile", async () => {
     mockUseLandingFeaturesPublic.mockReturnValue({
       members: [
         {
@@ -101,18 +101,17 @@ describe("LiveDiscovery", () => {
 
     const { container } = render(<LiveDiscovery />, { wrapper: TestProviders });
 
-    // Translated chrome (eyebrow/title/sub/CTA) loads lazily — findBy waits.
-    // Both members render as slides in the rotating spotlight card (the demo's
-    // `FeaturedSpotlightCard`), so each name is present; `getAllBy` tolerates the
-    // carousel's leading/trailing clone slides, which duplicate a name.
+    // Translated chrome (eyebrow/title/sub/CTA) loads lazily, so findBy waits.
+    // Each member appears both as a stacked quote slide and as a portrait
+    // tile in `FacesMosaic`, so `getAllBy` tolerates the repeated name.
     await screen.findAllByText("Ana Silva");
     expect(screen.getAllByText("Bea Costa").length).toBeGreaterThan(0);
 
     // Query the DOM directly rather than by role: inactive slides are
     // `aria-hidden`/`inert`, so the accessibility-tree role query would only see
-    // the active slide's links. Every member still has a profile-linked card.
-    // The links are there at all because tests run in demo mode, where the mock
-    // session is signed in; `SpotlightFace` drops them for a signed-out visitor.
+    // the active slide's links. Every member still has a profile link. The
+    // links are there at all because tests run in demo mode, where the mock
+    // session is signed in; `FacesMosaic` drops them for a signed-out visitor.
     const profileHrefs = new Set(
       Array.from(
         container.querySelectorAll<HTMLAnchorElement>('a[href^="/members/"]'),

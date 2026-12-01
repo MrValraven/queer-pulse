@@ -1,0 +1,55 @@
+/* Phone / Tablet / Desktop picker above the preview frame. */
+.switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  align-self: flex-start;
+}
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--ink-60);
+  cursor: pointer;
+  transition:
+    background var(--dur-base) var(--ease),
+    color var(--dur-base) var(--ease);
+}
+.option[aria-checked="true"] {
+  background: var(--paper);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-e2);
+}
+.option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+/* The frame keeps the scaled page's real height, so nothing below jumps. */
+.outer {
+  position: relative;
+  overflow: hidden;
+}
+/* Laid out at the device's width; scaled from the top so it fits the panel.
+   A phone or tablet narrower than the panel sits centred. */
+.inner {
+  margin-inline: auto;
+  transform-origin: top left;
+  background: var(--cream);
+}
+.inner[data-device="phone"],
+.inner[data-device="tablet"] {
+  box-shadow: 0 0 0 1px rgba(var(--line-rgb), 0.12);
+}

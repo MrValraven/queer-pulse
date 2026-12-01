@@ -17,7 +17,7 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useMyCommunities } from "../../../features/communities/api/useMyCommunities";
 import { useHasStaffRole } from "../../../features/auth/api/useMyStaffRoles";
 import { routes, modPanel } from "../../../app/routeMap";
-import { CULTURAL_PRODUCTION_NAV_TO } from "./adminNav.data";
+import { CULTURAL_PRODUCTION_NAV_TO } from "./adminNavPaths";
 import {
   DEMO_MOD_SLUG,
   type TeamRole,

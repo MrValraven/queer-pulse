@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { I18nProvider } from "../../../app/providers/I18nProvider";
 import { ToastProvider } from "../../../shared/components/feedback/ToastProvider";
 import { BoardSection } from "./BoardSection";
-import { DEMO_BOARD_NOW_MS } from "./boardInsights.demo";
+import { DEMO_BOARD_NOW_MS } from "./boardDemoClock";
 import type { MemberProfile } from "../data/memberProfiles";
 import type { BoardItem } from "../data/members";
 import type { BoardInsightsDTO } from "../api/boardInsights.api";

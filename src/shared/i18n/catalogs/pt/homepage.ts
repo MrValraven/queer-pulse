@@ -20,8 +20,7 @@ export const homepage: Catalog = {
     "Um lugar para descobrires o que se passa na comunidade queer de Lisboa e encontrares as pessoas, comunidades, eventos e oportunidades que dão forma à vida queer na cidade.",
 
   // ── Hero ───────────────────────────────────────────────────────────────────
-  "hero.eyebrow": "Ao vivo em Lisboa",
-  "hero.title": "Uma rede queer, <em>com raízes em Lisboa.</em>",
+  "hero.title": "A tua rede queer <em>em Lisboa</em>",
   "hero.sub":
     "Um lugar para descobrires o que se passa na comunidade queer de Lisboa e encontrares as pessoas, comunidades, eventos e oportunidades que dão forma à vida queer na cidade.",
   "hero.memberFeedCta": "Ir para o teu feed",
@@ -43,10 +42,8 @@ export const homepage: Catalog = {
   "manifesto.body3":
     "É por isso que cada pessoa entra com o voto de confiança de alguém que já cá está, e que a segurança e a privacidade fazem parte da base da plataforma.",
   "manifesto.body4":
-    "A libertação queer é indivisível de todas as outras lutas por segurança e autodeterminação, incluindo a libertação da Palestina. <a>Onde nos posicionamos</a>.",
-  "manifesto.highlight":
-    "Estamos a construir um lugar onde ser queer é o ponto de partida para uma ligação verdadeira.",
-  "manifesto.safetyCta": "Como mantemos isto seguro",
+    "Esse cuidado vai além destas páginas, porque só estamos em segurança quando todas as pessoas estão. A libertação queer é indivisível de todas as outras lutas por segurança e autodeterminação, incluindo a libertação da Palestina. <a>Onde nos posicionamos</a>.",
+  "manifesto.safetyCta": "Como mantemos a QueerPulse segura",
   "manifesto.assurance.vouched.title": "Convite ou voto de confiança",
   "manifesto.assurance.vouched.description":
     "Cada pessoa entra através de um voto de confiança ou de um pedido de convite analisado, ajudando-nos a construir uma comunidade onde há sempre uma razão para se estar.",
@@ -62,8 +59,8 @@ export const homepage: Catalog = {
   "manifesto.assurance.moderation.title": "Moderação 24 horas por dia",
   "manifesto.assurance.moderation.description":
     "Quando algo corre mal, não devias ter de gritar para o vazio. A nossa equipa revê cada denúncia e responde o mais depressa possível.",
-  // Resumos mostrados quando "Onde nos posicionamos" ou "Como mantemos isto
-  // seguro" abrem o <ReferenceDigestModal> no próprio sítio. Escritos para quem
+  // Resumos mostrados quando "Onde nos posicionamos" ou "Como mantemos a
+  // QueerPulse segura" abrem o <ReferenceDigestModal> no próprio sítio. Escritos para quem
   // acabou de ler a secção acima, por isso acrescentam o que a página completa
   // diz e deixam de fora o que a lista de garantias já afirma. Registo:
   // manifestoDigests.data.ts.
@@ -98,13 +95,13 @@ export const homepage: Catalog = {
   "manifesto.digest.safety.label":
     "Como a QueerPulse mantém a comunidade segura",
   "manifesto.digest.safety.title":
-    "A tua visibilidade, <em>a tua decisão.</em>",
+    "Quem entra, quem te vê, <em>e o que acontece a seguir.</em>",
   "manifesto.digest.safety.lead":
-    "O que o guia de segurança acrescenta: como funcionam a visibilidade, os votos de confiança, os teus dados, as denúncias e a saída.",
+    "As cinco promessas acima, com um pouco mais de detalhe: como as pessoas entram, quem te pode ver e o que acontece quando algo corre mal.",
   "manifesto.digest.safety.p1":
-    "A visibilidade funciona como um regulador gradual que podes ajustar quando quiseres, sem qualquer penalização por dares um passo atrás. Em Só rede, o contacto direto exige uma conexão partilhada. Em Privado, o teu perfil só é visível à equipa e a quem te deu um voto de confiança.",
-  "manifesto.digest.safety.p2":
     "Um voto de confiança diz: conheço esta pessoa e acho que pertence aqui. Quem o dá presta contas de forma real, por isso, se alguém a quem deu esse voto tiver um comportamento prejudicial, faz parte da conversa sobre o que acontece a seguir.",
+  "manifesto.digest.safety.p2":
+    "A visibilidade funciona como um regulador gradual que podes ajustar quando quiseres, sem qualquer penalização por dares um passo atrás. Em Só rede, o contacto direto exige uma conexão partilhada. Em Privado, o teu perfil só é visível à equipa e a quem te deu um voto de confiança.",
   "manifesto.digest.safety.point.data.title":
     "Os teus dados nunca estão à venda.",
   "manifesto.digest.safety.point.data.body":
@@ -443,10 +440,8 @@ export const homepage: Catalog = {
   "discovery.sub":
     "Explora uma rede diversa de profissionais, criadores, fundadores e dinamizadores comunitários LGBTQ+ a colaborar para transformar ideias em impacto real.",
   "discovery.exploreMembersCta": "Explorar pessoas",
-  "discovery.footNote": "Todas as semanas chegam caras novas.",
   "discovery.verifiedBadge": "Verificação",
   "discovery.featuredMember": "Pessoa em destaque",
-  "discovery.vouchedBy": "Com voto de confiança de {name}",
   "discovery.viewProfile": "Ver perfil",
   "membersExplainer.eyebrow": "Só para a comunidade",
   "membersExplainer.title": "A comunidade <em>move</em> a QueerPulse",

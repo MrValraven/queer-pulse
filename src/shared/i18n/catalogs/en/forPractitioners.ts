@@ -15,9 +15,9 @@ export const forPractitioners: Catalog = {
   "hero.title": "A calm page for <em>your practice</em>",
   "hero.lede":
     "Show your work, say who you work with and when you are free, so people know what to expect before they write to you.",
-  "hero.frame.flash": "A sample tattoo artist's flash sheet",
-  "hero.frame.topics": "A sample therapist's topics and who they work with",
-  "hero.frame.chair": "A sample hair stylist's price and booking band",
+  "hero.frame.flash": "A tattoo artist's flash sheet",
+  "hero.frame.topics": "A therapist's topics and who they work with",
+  "hero.frame.chair": "A hair stylist's price and booking band",
 
   // Where it all lives today
   "scatter.title": "Your practice, in pieces",
@@ -49,16 +49,16 @@ export const forPractitioners: Catalog = {
   "walkthrough.work.title": "Show your work",
   "walkthrough.work.body":
     "Flash sheets and healed photos for tattoo artists, series for photographers, looks for stylists. Healed and scar work photos can stay blurred until a visitor chooses to see them.",
-  "walkthrough.work.frame": "A sample photographer's series",
+  "walkthrough.work.frame": "A photographer's series",
   "walkthrough.how.title": "Say who you work with and how",
   "walkthrough.how.body":
     "A therapist lists the topics they work with, who the door is open to and what happens in a first session, step by step.",
-  "walkthrough.how.frame": "A sample therapist's first session",
+  "walkthrough.how.frame": "A therapist's first session",
   "walkthrough.when.title": "Say when you are free",
   "walkthrough.when.body":
     "A tattoo artist sets their books to open, waitlist or closed, with the date they open again. A therapist shows the wait until a first session, their hours and the slots they have open.",
   "walkthrough.when.frame":
-    "Sample availability: the tattoo books states and a therapist's hours",
+    "Availability: the tattoo books states and a therapist's hours",
   "walkthrough.found.title": "Be found by members",
   "walkthrough.found.body":
     "Signed-in members browse the open pages in the persona directory by craft, search them by name and follow the ones they like. Open therapist pages also appear in the therapist list of the mental health guide.",
@@ -67,9 +67,9 @@ export const forPractitioners: Catalog = {
   // Try it
   "tryIt.title": "Switch the practice, watch the page change",
   "tryIt.lede":
-    "Pick a practice. The same kind of page takes the shape of that craft, with its real blocks and sample content.",
+    "Pick a practice. The same kind of page takes the shape of that craft, with its real blocks.",
   "tryIt.switchLabel": "Practice",
-  "tryIt.frameLabel": "A sample page for this practice: {kind}",
+  "tryIt.frameLabel": "A page for this practice: {kind}",
   "tryIt.caption.tattoo_artist":
     "A tattoo page: the books status, flash with sizes and prices, healed work, how to book and what helps people feel at ease.",
   "tryIt.caption.therapist":

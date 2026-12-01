@@ -82,7 +82,7 @@ if (typeof HTMLCanvasElement !== "undefined") {
 
 // jsdom implements Element but not its layout-dependent scroll methods, so a
 // component that calls `someRef.scrollTo(...)` on a real DOM node (e.g.
-// FeaturedSpotlightCard's scroller in Discovery.tsx) throws
+// a carousel scroller) throws
 // "element.scrollTo is not a function" and trips the route error boundary.
 // Stub it as a no-op on the prototype so every element inherits it. Only
 // assigned when absent, mirroring the guarded window stubs above.

@@ -1,23 +1,57 @@
-/* The "Try it" stage: the frame with the chosen moment, and a line on what
-   happens there beside it on wide screens, under it on phones. The frame's
-   column takes the moment's own width, so a lone poster or meter sits with
-   its caption right beside it; each moment sets that width below. */
+/* The "Try it" band: daylight falling from the top of the band, then one
+   browser frame at full width with the poster on the left in every moment
+   and the moment's own components on the right. A line on what happens
+   there sits under the frame. */
+.section {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--amber) 10%, transparent),
+    transparent 40%
+  );
+}
+
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, 18rem);
-  justify-content: start;
-  align-items: center;
-  gap: 40px;
+  gap: 24px;
   min-width: 0;
 }
 
-.frame {
+/* The stage keeps one height across the four moments, so switching never
+   moves the rest of the page. The tallest right column (the door) sets it. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+  min-height: 31rem;
+  padding: 28px;
+  background: var(--cream);
+}
+
+.poster,
+.moment {
   min-width: 0;
+}
+
+/* The lineup sits on its own paper sheet; its top margin belongs to the
+   event page column. */
+.lineup {
+  padding: 4px 18px 18px;
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-18);
+  background: var(--paper);
+}
+
+/* The door: the live meter stacked over the check-in list. */
+.door {
+  display: grid;
+  gap: 16px;
 }
 
 .caption {
   display: grid;
   gap: 10px;
+  max-width: 46rem;
 }
 
 /* The moment's name over the line, in coral with its switch icon. */
@@ -33,7 +67,9 @@
   color: var(--accent-ink);
 }
 
+/* Two lines held open, so a shorter line never lifts the band's end. */
 .captionText {
+  min-height: 2.8em;
   margin: 0;
   font-family: var(--serif);
   font-size: var(--text-21);
@@ -41,46 +77,43 @@
   color: var(--text-strong);
 }
 
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
-  width: 46rem;
-  max-width: 100%;
-}
-
-.poster {
-  width: 20rem;
-  max-width: 100%;
-}
-
-/* The lineup sits on its own paper sheet; its top margin belongs to the
-   event page column. */
-.lineup {
-  padding: 4px 18px 18px;
-  border: 1px solid rgba(var(--line-rgb), 0.09);
-  border-radius: var(--radius-18);
-  background: var(--paper);
-}
-
-.narrow {
-  width: 34rem;
-  max-width: 100%;
-}
-
-@media (max-width: 959px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-}
-
+/* Phones: all four chips stay in view and wrap onto a second line when
+   they run out of width. The section class lifts this above the shared
+   scrolling chip row in TryItSwitch.module.css. */
 @media (max-width: 719px) {
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
+  .section .switch [role="tablist"] {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    mask-image: none;
+    animation: none;
+    padding: 0;
   }
-  .poster {
-    margin-inline: auto;
+}
+
+/* Tablets: a narrower poster column and a tighter stage. */
+@media (max-width: 959px) {
+  .stage {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px;
+  }
+}
+
+/* Phones: one column, the poster at full width over the moment. The
+   moment column holds the tallest moment's height (the lineup), so the
+   band keeps its length here too, and the longest caption runs to four
+   lines, so four are held open. */
+@media (max-width: 719px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 18px;
+  }
+  .moment {
+    min-height: 25rem;
+  }
+  .captionText {
+    min-height: 5.6em;
   }
 }

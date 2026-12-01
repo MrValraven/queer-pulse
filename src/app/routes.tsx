@@ -3,7 +3,8 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { RouteFallback } from "../shared/components/feedback/RouteFallback";
 import { PageLoader } from "../shared/components/feedback/PageLoader";
 import { ErrorBoundary } from "../shared/components/feedback/ErrorBoundary";
-import { lazyNamed } from "./routeHelpers";
+import { isPrerendering } from "../shared/prerender";
+import { lazyNamed, loadRouteChunk } from "./routeHelpers";
 import { routes } from "./routeMap";
 import { LEGACY_REDIRECTS } from "./routes.redirects.data";
 import { LegacyRedirect } from "./routes.redirects";
@@ -20,43 +21,25 @@ import { useDemoMode } from "./providers/DemoModeProvider";
 import { useReleaseStudioBootTheme } from "./providers/themeContext";
 import { useRouteTransitionScope } from "../shared/components/layout/routeTransitionScope";
 
-// Per-feature route groups. Each feature owns its own <Route> registrations in
-// `src/features/<feature>/routes.tsx`; this file is the thin composition root
-// that assembles them under one <Routes> tree. Ordering across groups is
-// behaviour-neutral: react-router v7 matches by path specificity (rank), not
-// declaration order, and there are no equal-rank path collisions across groups.
-import { memberRoutes } from "../features/members/routes";
-import { subprofileRoutes } from "../features/subprofiles/routes";
-import { cardRoutes } from "../features/cards/routes";
-import { connectRoutes } from "../features/connect/routes";
-import { communityRoutes } from "../features/community/routes";
-import { feedRoutes } from "../features/feed/routes";
-import { messagesRoutes } from "../features/messages/routes";
-import { notificationsRoutes } from "../features/notifications/routes";
-import { communitiesRoutes } from "../features/communities/routes";
-import { gatheringRoutes } from "../features/gatherings/routes";
-import { goTogetherRoutes } from "../features/goTogether/routes";
-import { myEventsRoutes } from "../features/myevents/routes";
-import { magazineRoutes } from "../features/magazine/routes";
-import { topicRoutes } from "../features/topics/routes";
+// The composition root. Each feature owns its <Route> registrations in
+// `src/features/<feature>/routes.tsx`; this file assembles them in two levels
+// so the route tables stay out of the entry chunk. The entry measured 883 kB
+// with every table imported here: the tables themselves were 174 KiB, plus
+// ~193 KiB of Vite preload bookkeeping for their lazy pages.
+//
+// Level one is this outer table. Its static routes (the homepage, culture, the
+// legacy redirects and the two aliases) outrank every splat, so they always
+// win. Next come the five section splats (`/studio/*`, `/admin/*`,
+// `/cinema/*`, `/film/*`, `/magazine/*`): each mounts a lazy section chunk
+// whose own table matches what is left of the path. Last comes `*`, the lazy
+// RestRoutes chunk holding every other table and the 404 page.
+//
+// Level two is the tree inside each lazy chunk, ranked by react-router v7 as
+// before: by path specificity (rank), never declaration order.
+//
+// `cultureRoutes` stays eager in this outer table because `/magazine/culture`
+// and COMMISSION_INTEREST_PATH have to outrank the `/magazine/*` splat.
 import { cultureRoutes } from "../features/culture/routes";
-import { marketingRoutes } from "../features/marketing/routes";
-import { resourceRoutes } from "../features/resources/routes";
-import { safetyRoutes } from "../features/safety/routes";
-import { authRoutes } from "../features/auth/routes";
-import { onboardingRoutes } from "../features/onboarding/routes";
-import { economyRoutes } from "../features/economy/routes";
-import { cinemaRoutes } from "../features/cinema/routes";
-import { useCinemaAccess } from "../features/cinema/api/useCinemaAccess";
-import { studioRoutes } from "../features/studio/routes";
-import { useStudioAccess } from "../features/studio/api/useStudioAccess";
-import { forumRoutes } from "../features/forum/routes";
-import { settingsRoutes } from "../features/settings/routes";
-import { governanceRoutes } from "../features/governance/routes";
-import { systemRoutes } from "../features/system/routes";
-import { adminRoutes } from "../features/admin/routes";
-import { simulationRoutes } from "../features/simulations/routes";
-import { quizshowRoutes } from "../features/quizshow/routes";
 import { useIsQuizshowVisible } from "../features/quizshow/quizshowLaunch";
 
 const HomePage = lazyNamed(
@@ -64,10 +47,55 @@ const HomePage = lazyNamed(
   "HomePage",
   routes.homepage,
 );
-const NotFoundPage = lazyNamed(
-  () => import("../pages/NotFoundPage"),
-  "NotFoundPage",
+const StudioSectionRoutes = lazyNamed(
+  () => import("../features/studio/StudioSectionRoutes"),
+  "StudioSectionRoutes",
+  `${routes.studio}/*`,
 );
+const AdminSectionRoutes = lazyNamed(
+  () => import("../features/admin/AdminSectionRoutes"),
+  "AdminSectionRoutes",
+  `${routes.admin}/*`,
+);
+const CinemaSectionRoutes = lazyNamed(
+  () => import("../features/cinema/CinemaSectionRoutes"),
+  "CinemaSectionRoutes",
+  `${routes.cinema}/*`,
+);
+const FilmSectionRoutes = lazyNamed(
+  () => import("../features/cinema/CinemaSectionRoutes"),
+  "FilmSectionRoutes",
+  `${routes.film}/*`,
+);
+const MagazineSectionRoutes = lazyNamed(
+  () => import("../features/magazine/MagazineSectionRoutes"),
+  "MagazineSectionRoutes",
+  `${routes.magazine}/*`,
+);
+const RestRoutes = lazyNamed(() => import("./RestRoutes"), "RestRoutes", "*");
+
+/**
+ * The path whose chunk a cold load should fetch: a legacy path's new home
+ * when one is listed (that is where the visit ends up), otherwise the path
+ * itself, with any query string or hash left off.
+ */
+function resolveDeepLinkPath(pathname: string): string {
+  const legacyTarget = LEGACY_REDIRECTS.find(([from]) => from === pathname);
+  const targetPath = legacyTarget ? legacyTarget[1] : pathname;
+  return targetPath.split(/[?#]/)[0] || pathname;
+}
+
+// A cold deep link would otherwise wait for the first render to discover its
+// section, then fetch the section, then the page: a waterfall. Start the
+// section (or rest) chunk now, while the rest of the entry still evaluates;
+// `loadRouteChunk` then fetches the page itself once the section registers
+// it. Skipped for the homepage (eager in this table already) and for the
+// prerender pass, which waits for the network to settle anyway. Speculative:
+// `loadRouteChunk` never rejects, and the render path retries on its own.
+if (typeof window !== "undefined" && !isPrerendering()) {
+  const deepLinkPath = resolveDeepLinkPath(window.location.pathname);
+  if (deepLinkPath !== routes.homepage) void loadRouteChunk(deepLinkPath);
+}
 
 /**
  * The Member Platform surface is now built. Remaining known links resolve to a
@@ -97,8 +125,6 @@ export function AppRoutes() {
   const isExitingPlane = transitionScope ? !transitionScope.isPresent : false;
   const { demoMode } = useDemoMode();
   // Before the early returns below, so the hook order never changes.
-  const studioAccess = useStudioAccess();
-  const cinemaAccess = useCinemaAccess();
   const isQuizshowVisible = useIsQuizshowVisible();
   // The Work & Economy surface isn't launched yet, so bounce its routes to the
   // roadmap, where a "Coming soon" card lists what's landing. Decided before the
@@ -152,44 +178,26 @@ export function AppRoutes() {
         <Routes location={location}>
           <Route path={routes.homepage} element={<HomePage />} />
 
-          {feedRoutes()}
-          {memberRoutes()}
-          {subprofileRoutes()}
-          {cardRoutes()}
-          {connectRoutes()}
-          {myEventsRoutes()}
-          {communityRoutes()}
-          {messagesRoutes()}
-          {notificationsRoutes()}
-          {communitiesRoutes()}
-          {gatheringRoutes(demoMode)}
-          {quizshowRoutes()}
-          {goTogetherRoutes()}
-          {magazineRoutes()}
-          {topicRoutes()}
+          {/* Lazy sections. Each chunk renders its own table under the
+              splat, with a section 404 for paths it does not know. */}
+          <Route
+            path={`${routes.studio}/*`}
+            element={<StudioSectionRoutes />}
+          />
+          <Route path={`${routes.admin}/*`} element={<AdminSectionRoutes />} />
+          <Route
+            path={`${routes.cinema}/*`}
+            element={<CinemaSectionRoutes />}
+          />
+          <Route path={`${routes.film}/*`} element={<FilmSectionRoutes />} />
+          <Route
+            path={`${routes.magazine}/*`}
+            element={<MagazineSectionRoutes />}
+          />
+
+          {/* Eager, so its static `/magazine/culture` paths outrank the
+              `/magazine/*` splat above. */}
           {cultureRoutes(demoMode)}
-          {marketingRoutes()}
-          {governanceRoutes()}
-          {resourceRoutes()}
-          {safetyRoutes()}
-          {authRoutes()}
-          {onboardingRoutes()}
-          {economyRoutes()}
-          {cinemaRoutes({
-            demoMode,
-            hasCinemaAccess: cinemaAccess.hasAccess,
-            isCinemaAccessPending: cinemaAccess.isPending,
-          })}
-          {studioRoutes({
-            demoMode,
-            hasStudioAccess: studioAccess.hasAccess,
-            isStudioAccessPending: studioAccess.isPending,
-          })}
-          {forumRoutes()}
-          {settingsRoutes()}
-          {systemRoutes()}
-          {adminRoutes()}
-          {simulationRoutes()}
 
           {/* Legacy paths → new homes (keeps old links & design hrefs working).
               `LegacyRedirect`, never a bare `<Navigate>`: the query string and
@@ -214,8 +222,9 @@ export function AppRoutes() {
             element={<LegacyRedirect to={routes.map} />}
           />
 
-          {/* Genuinely unknown paths → 404 */}
-          <Route path="*" element={<NotFoundPage />} />
+          {/* Every other table, lazily. Its own `*` renders the 404 page for
+              genuinely unknown paths. */}
+          <Route path="*" element={<RestRoutes />} />
         </Routes>
       </Suspense>
     </ErrorBoundary>

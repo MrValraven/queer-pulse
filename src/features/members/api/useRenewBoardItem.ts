@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { renewBoardItem } from "./members.api";
 import { BOARD_WINDOW_DAYS } from "../board/boardLifespan";
-import { DEMO_BOARD_NOW_MS } from "../board/boardInsights.demo";
+import { DEMO_BOARD_NOW_MS } from "../board/boardDemoClock";
 import type { BoardItem } from "../data/members";
 
 export interface RenewBoardItemVariables {

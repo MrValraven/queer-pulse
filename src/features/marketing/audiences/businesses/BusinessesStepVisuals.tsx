@@ -73,10 +73,10 @@ export function ListingTagsGlimpse({ place }: { place: DirectoryPlace }) {
 
 /**
  * One row of the co-manager roster, in the roster's own markup and copy:
- * the person, "Helping out since" or "Invitation sent", and the status
- * badge. Drawn here because the real `CoManagerRosterRow` shows the staff
- * and ambassador tags, which read the staff roster over the network; with
- * `showStaffBadge` off, `MemberIdentity` reads nothing.
+ * the person with their face, "Helping out since" or "Invitation sent", and
+ * the status badge. Drawn here because the real `CoManagerRosterRow` shows the
+ * staff and ambassador tags, which read the staff roster over the network;
+ * with `showStaffBadge` off, `MemberIdentity` reads nothing.
  */
 function SampleCoManagerRow({ coManager }: { coManager: ListingCoManagerDTO }) {
   const { t } = useTranslation();
@@ -89,7 +89,11 @@ function SampleCoManagerRow({ coManager }: { coManager: ListingCoManagerDTO }) {
     <li className={coManagerStyles.row}>
       <div className={coManagerStyles.rowIdentity}>
         <MemberIdentity
-          person={{ slug: member?.slug, name: memberName }}
+          person={{
+            slug: member?.slug,
+            name: memberName,
+            avatarUrl: member?.avatarUrl ?? undefined,
+          }}
           size={38}
           showStaffBadge={false}
           secondary={
@@ -101,7 +105,7 @@ function SampleCoManagerRow({ coManager }: { coManager: ListingCoManagerDTO }) {
                 {
                   date: format.date(
                     new Date(coManager.acceptedAt ?? coManager.invitedAt),
-                    { day: "numeric", month: "long", year: "numeric" },
+                    { day: "numeric", month: "short", year: "numeric" },
                   ),
                 },
               )}

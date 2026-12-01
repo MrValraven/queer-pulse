@@ -1,7 +1,7 @@
 .layout {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: clamp(20px, 3vw, 32px);
 }
 
 /* The pledge is the real text, so it sits in a plain figure: no sample
@@ -11,12 +11,149 @@
   margin: 0;
 }
 
-/* The baseline sits flush in its figure: the listing page's top gap goes,
-   and the panel gets a solid ground in place of its faint wash. */
-.baselineStage {
-  border-radius: var(--radius-badge);
-  background: var(--cream);
-}
+/* ── The pledge banner ─────────────────────────────────────────────────────
+   The baseline's own DOM is section > icon + body > (h2, p, p). Its body
+   wrapper steps aside (`display: contents`), so the icon, the lead and the
+   two paragraphs become items of one grid on the section. Phones and
+   tablets: one column, icon then lead then paragraphs. Wide screens: the
+   icon and the lead fill the left column, a hairline runs between, and the
+   paragraphs start level with the top of the lead on the right. The
+   listing page's top gap and faint wash give way to a paper banner with the
+   card corner and one soft lift. */
 .baselineStage > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
   margin-top: 0;
+  padding: clamp(22px, 4vw, 44px) clamp(20px, 4.4vw, 52px);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+}
+.baselineStage > section > div {
+  display: contents;
+}
+.baselineStage > section > span {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+}
+.baselineStage > section > span svg {
+  width: 20px;
+  height: 20px;
+}
+.baselineStage h2 {
+  max-width: 22ch;
+  margin-top: 18px;
+  font-size: var(--text-heading);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.baselineStage h2 em {
+  color: var(--accent-text);
+}
+.baselineStage p {
+  max-width: 60ch;
+  font-size: var(--text-body);
+  line-height: 1.7;
+}
+.baselineStage h2 + p {
+  margin-top: 16px;
+}
+/* Two classes deep, to outrank the baseline's own `.detail + .detail`. */
+.pledge .baselineStage p + p {
+  margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+  .baselineStage > section {
+    grid-template-columns: minmax(0, 5fr) 1px minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(32px, 4.5vw, 64px);
+  }
+  /* The hairline between the columns: a grid item drawn by the section
+     itself, running the banner's full height. */
+  .baselineStage > section::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    background: rgba(var(--line-rgb), 0.1);
+  }
+  .baselineStage > section > span {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .baselineStage h2 {
+    grid-column: 1;
+    grid-row: 2 / -1;
+  }
+  .baselineStage p {
+    grid-column: 3;
+    font-size: var(--text-16);
+  }
+  /* The first paragraph keeps the lead's top margin, so the two columns
+     start on the same line. */
+  .baselineStage h2 + p {
+    grid-row: 2;
+    margin-top: 18px;
+  }
+  .baselineStage p:last-child {
+    grid-row: 3;
+  }
+}
+
+/* ── The two trust points ──────────────────────────────────────────────────
+   Two equal cards in one row on wide screens, stretched to one height; one
+   column below. Each card takes its rows from this list (see
+   BusinessesSafetyPoint.module.css), so the proofs line up. */
+.trust {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1024px) {
+  .trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The proofs sit in their wells: no glow behind the frame. */
+.trust .proofFrame::before {
+  display: none;
+}
+
+/* The claim card and the review keep their own paper card, given the same
+   corner and one soft lift, minus the gap a review leaves under itself in a
+   list of reviews. */
+.trust .proofStage > * {
+  margin-bottom: 0;
+  border-radius: var(--radius-16);
+  box-shadow: var(--shadow-e2);
+}
+
+/* The review shows its words in full: the stage is inert, so a Read more
+   toggle could never open. Lifting the clamp lets the review's own overflow
+   check find nothing hidden, and it drops the toggle by itself. */
+.trust .proofStage [data-clamped] {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+  overflow: visible;
+}
+
+/* The claim card's link runs as one line of text, so on a narrow phone the
+   arrow follows the last word when the name wraps. */
+.trust .proofStage article a {
+  display: inline;
+}
+.trust .proofStage article a svg {
+  margin-inline-start: 0.35em;
+  vertical-align: middle;
 }

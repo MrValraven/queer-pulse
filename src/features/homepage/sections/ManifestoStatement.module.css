@@ -1,0 +1,269 @@
+/* The manifesto section's content. The plum section, its padding and the coral glow
+   come from Manifesto.module.css; everything here sits above that glow. */
+.statement {
+  position: relative;
+  z-index: 1;
+  /* The width the number and icon take at the start of an assurance row, so
+     an opened description lines up under its title. */
+  --row-number-width: 2.5rem;
+  --row-icon-width: 3rem;
+  --row-gap: 24px;
+}
+
+/* ── Top tier: the statement ── */
+.label {
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-block-end: 28px;
+}
+.lead {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: var(--text-credits-hero);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: rgba(var(--cream-rgb), 1);
+  max-inline-size: 23ch;
+  text-wrap: balance;
+}
+.lead:focus {
+  outline: none;
+}
+.lead em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* Two equal columns under the full width of the lead. */
+.text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-block-start: clamp(48px, 6vw, 80px);
+}
+@media (--lg-up) {
+  .text {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(48px, 6vw, 96px);
+  }
+}
+.column {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.body {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  line-height: 1.7;
+  color: rgba(var(--cream-rgb), 0.72);
+}
+/* "Where we stand" opens a dialog, so it is a real <button> that still reads
+   as a link inside the sentence. */
+.bodyLink {
+  appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bodyLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* The safety summary sits under the five promises it expands on. */
+.closing {
+  display: flex;
+  margin-block-start: clamp(32px, 4vw, 44px);
+}
+/* On a phone the button spans the column like the rows above it, so it reads
+   as the section's close instead of a stray pill at the left edge. The doubled
+   class outranks the shared Button's own padding and size. */
+@media (--sm) {
+  .closing {
+    margin-block-start: 28px;
+  }
+  .closing .closingButton {
+    inline-size: 100%;
+    min-block-size: 52px;
+    padding-inline: 24px;
+    font-size: var(--text-16);
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+  }
+}
+/* ── Bottom tier: the assurances accordion ── */
+.assurances {
+  list-style: none;
+  margin: clamp(64px, 8vw, 104px) 0 0;
+  padding: 0;
+  border-block-start: 1px solid rgba(var(--cream-rgb), 0.22);
+}
+.assurance {
+  border-block-end: 1px solid rgba(var(--cream-rgb), 0.12);
+}
+.assuranceHeading {
+  margin: 0;
+  font: inherit;
+}
+.trigger {
+  appearance: none;
+  display: grid;
+  grid-template-columns:
+    var(--row-number-width) var(--row-icon-width) minmax(0, 1fr)
+    auto;
+  align-items: center;
+  gap: var(--row-gap);
+  inline-size: 100%;
+  padding: clamp(20px, 2.4vw, 30px) 4px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-8);
+  color: rgba(var(--cream-rgb), 0.86);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: color 0.2s var(--ease);
+}
+.trigger:hover,
+.assuranceOpen .trigger {
+  color: rgba(var(--cream-rgb), 1);
+}
+.trigger:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.number {
+  font-family: var(--serif);
+  font-size: var(--text-15);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: rgba(var(--cream-rgb), 0.45);
+  transition: color 0.2s var(--ease);
+}
+.assuranceOpen .number,
+.trigger:hover .number {
+  color: var(--accent);
+}
+
+.icon {
+  inline-size: var(--row-icon-width);
+  block-size: var(--row-icon-width);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-12);
+  background: rgba(var(--cream-rgb), 0.06);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  color: rgba(var(--cream-rgb), 1);
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.icon svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.assuranceOpen .icon {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.4);
+  color: var(--accent);
+}
+
+.title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-heading);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.toggleIcon {
+  inline-size: 40px;
+  block-size: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(var(--cream-rgb), 0.2);
+  color: rgba(var(--cream-rgb), 0.8);
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.toggleIcon svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+.trigger:hover .toggleIcon {
+  border-color: rgba(var(--cream-rgb), 0.5);
+  color: rgba(var(--cream-rgb), 1);
+}
+.assuranceOpen .toggleIcon {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.panel {
+  padding-inline-start: calc(
+    var(--row-number-width) + var(--row-icon-width) + var(--row-gap) * 2 + 4px
+  );
+  padding-inline-end: 64px;
+}
+.description {
+  padding-block-end: clamp(22px, 2.6vw, 32px);
+  font-size: var(--text-body-lg);
+  line-height: 1.65;
+  color: rgba(var(--cream-rgb), 0.68);
+  max-inline-size: 58ch;
+}
+
+@media (--sm) {
+  .statement {
+    --row-number-width: 1.75rem;
+    --row-gap: 14px;
+  }
+  /* The phone row drops the icon tile so the title keeps its width. */
+  .trigger {
+    grid-template-columns: var(--row-number-width) minmax(0, 1fr) auto;
+    padding-block: 20px;
+  }
+  .icon {
+    display: none;
+  }
+  .title {
+    font-size: var(--text-20);
+  }
+  .toggleIcon {
+    inline-size: 34px;
+    block-size: 34px;
+  }
+  .panel {
+    padding-inline: calc(var(--row-number-width) + var(--row-gap) + 4px) 4px;
+  }
+  .description {
+    font-size: var(--text-body);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger,
+  .number,
+  .icon,
+  .toggleIcon {
+    transition: none;
+  }
+}

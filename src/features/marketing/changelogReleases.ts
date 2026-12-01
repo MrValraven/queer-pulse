@@ -22,7 +22,7 @@ export interface ChangelogRelease {
   slug: string;
   /** Semantic version assigned by {@link buildReleases}. */
   version: string;
-  /** Catalog key: `marketing:changelog.releases.<slug>.headline`. */
+  /** Catalog key: `changelog:changelog.releases.<slug>.headline`. */
   headlineKey: string;
   /** Curated entries shown at the top of the release, in importance order. */
   highlights: ChangelogEntry[];
@@ -147,7 +147,7 @@ export function buildReleases(entries: ChangelogEntry[]): ChangelogRelease[] {
       date: day.date,
       slug,
       version,
-      headlineKey: `marketing:changelog.releases.${slug}.headline`,
+      headlineKey: `changelog:changelog.releases.${slug}.headline`,
       highlights,
       groups: groupEntriesByCategory(day.entries),
       counts: countByCategory(day.entries),

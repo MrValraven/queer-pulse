@@ -1,3 +1,4 @@
+import { Translation } from "../../../../shared/i18n/Translation";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
 import { AudienceSection } from "../shared/AudienceSection";
 import { AudienceStep, AudienceStepList } from "../shared/AudienceStep";
@@ -10,11 +11,13 @@ import {
 import { SampleJoinStep, SampleTeamRoster } from "./CommunitiesStepVisuals";
 import { SampleDiscussionThreads } from "./SampleDiscussionThreads";
 import { useSampleToday } from "./useSampleToday";
+import styles from "./CommunitiesWalkthrough.module.css";
 
 /**
  * "How it works here": five steps from letting people in to the door on the
- * night, each beside the real component that does it. The steps show what
- * the hero does not; the lineup, the meter and the album belong to "Try it".
+ * night, each beside the real component that does it, every one on a single
+ * paper sheet the full width of its column. The steps show what the hero
+ * does not; the lineup, the meter and the album belong to "Try it".
  */
 export function CommunitiesWalkthrough() {
   const { t } = useTranslation();
@@ -23,7 +26,12 @@ export function CommunitiesWalkthrough() {
     <AudienceSection
       sectionId={AUDIENCE_WALKTHROUGH_ID}
       eyebrow={t("audiences:walkthrough.eyebrow")}
-      title={t("forCommunities:walkthrough.title")}
+      title={
+        <Translation
+          i18nKey="forCommunities:walkthrough.title"
+          components={{ em: <em /> }}
+        />
+      }
       lede={t("forCommunities:walkthrough.lede")}
     >
       <AudienceStepList>
@@ -54,7 +62,14 @@ export function CommunitiesWalkthrough() {
           body={t("forCommunities:walkthrough.talk.body")}
           visual={
             <ShowcaseFrame label={t("forCommunities:frame.threads")}>
-              <SampleDiscussionThreads />
+              {/* Titled with the tab's own name, as "Who runs it" titles the
+                  team step; the threads keep their own cards inside. */}
+              <div className={[styles.sheet, styles.threads].join(" ")}>
+                <p className={styles.sheetTitle}>
+                  {t("communities:detail.tabs.discussion")}
+                </p>
+                <SampleDiscussionThreads />
+              </div>
             </ShowcaseFrame>
           }
         />

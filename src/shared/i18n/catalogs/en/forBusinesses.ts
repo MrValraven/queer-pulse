@@ -10,14 +10,17 @@ export const forBusinesses: Catalog = {
     "List your business where queer customers look, run it with your team, and talk to customers in one place.",
 
   // Hero
-  "hero.eyebrow": "For small businesses",
+  "hero.eyebrow": "For small businesses and makers",
   "hero.title": "Be found by the people <em>you opened for</em>",
   "hero.lede":
-    "Put your café, shop, salon or service where queer customers look for places to go. You own the listing, run it with your team and answer customers from one business inbox.",
-  "hero.frame.card": "Sample directory card for {name}, a café",
-  "hero.frame.review": "Sample review with the owner's reply under it",
+    "Put your café, shop, market stall, salon or service where queer customers look for places to go. You own the listing, run it with your team and answer customers from one business inbox.",
+  "hero.frame.card": "Directory card for {name}, a café",
+  "hero.frame.review": "A review with the owner's reply under it",
   "hero.frame.thread":
-    "Sample conversation in the business inbox, with a staff first name beside the reply",
+    "A conversation in the business inbox, with a staff first name beside the reply",
+  "hero.proof.reviewed": "Our team reads every listing",
+  "hero.proof.team": "Run it with your team",
+  "hero.proof.inbox": "One inbox for every customer",
   "cta.listBusiness": "List your business",
 
   // Where it all lives today
@@ -35,6 +38,10 @@ export const forBusinesses: Catalog = {
   "scatter.reviews.title": "Reviews on several sites",
   "scatter.reviews.body":
     "Kind words and hard ones, spread over sites you answer one at a time.",
+  "scatter.vignette.hoursInBio": "Hours in bio",
+  "scatter.vignette.hoursChanged": "Hours may have changed",
+  "scatter.vignette.noReply": "No reply yet",
+  "scatter.together": "All of it, in one listing on QueerPulse",
 
   // How it works here
   "walkthrough.title": "One listing, run <em>the way you run the place</em>",
@@ -44,29 +51,28 @@ export const forBusinesses: Catalog = {
   "walkthrough.list.body":
     "Start with where people find you: a place they visit, online only, or out and about. Our team reads every listing before it goes live. If someone already added your business, claim it from its page and our team reviews the claim.",
   "walkthrough.list.frame":
-    "Sample of the listing form's first question, where do people find it",
+    "The listing form's first question, where do people find it",
   "walkthrough.tags.title": "Show what makes you you",
   "walkthrough.tags.body":
     "Pick the highlights people look for, say in your own words who owns and runs it (women, trans, non-binary, BIPOC or migrant owners) and answer the accessibility questions plainly, so people can plan their visit.",
   "walkthrough.tags.frame":
-    "Sample listing tags: category, who runs it, highlights and accessibility",
+    "Listing tags: category, who runs it, highlights and accessibility",
   "walkthrough.team.title": "Run it as a team",
   "walkthrough.team.body":
     "Invite people you trust to help keep the listing up to date. They can edit everything about the business, while your own details and who can edit stay with you. Your page can show the people who work there too.",
   "walkthrough.team.frame":
-    "Sample list of co-managers: one who can edit and one invitation waiting",
+    "The co-manager list: one person who can edit and one invitation waiting",
   "walkthrough.team.rosterTitle": "Who can edit this listing",
   "walkthrough.inbox.title": "Answer customers from one inbox",
   "walkthrough.inbox.body":
     "Messages to your business land in its own inbox, shared with everyone who runs the listing. Replies go out as the business with a first name beside them if you like, and whoever picks up a conversation claims it, so nobody answers twice.",
-  "walkthrough.inbox.frame":
-    "Sample of the business inbox from the team's side",
+  "walkthrough.inbox.frame": "The business inbox from the team's side",
 
   // Try it
   "tryIt.title": "One business, <em>three ways to be found</em>",
   "tryIt.lede":
-    "Choose where people find the sample café and watch its real card and location change.",
-  "tryIt.frame": "Sample directory card and location for {kind}",
+    "Choose where people find the café and watch its card and location change.",
+  "tryIt.frame": "Directory card and location for {kind}",
 
   // All in one place
   "allInOne.title": "Everything about your business, <em>in one listing</em>",
@@ -87,6 +93,8 @@ export const forBusinesses: Catalog = {
   "safety.lede":
     "The same commitment on every page of the directory, and our team behind every claim and dispute.",
   "safety.frame": "The affirming baseline, as every listing page states it",
+  "safety.claimFrame":
+    "Where a claim stands, as the business that filed it follows it",
   "safety.claims.title": "Claims and disputes go to our team",
   "safety.claims.body":
     "Run a business someone else listed? Claim it, our team reviews the claim, and you can follow its status as it moves. Any member can dispute a listing, and our team reviews that too.",
@@ -112,6 +120,9 @@ export const forBusinesses: Catalog = {
   "closing.title": "Open your doors <em>on QueerPulse</em>",
   "closing.body":
     "Your listing, your team and your inbox, together in one place.",
+
+  // Credits
+  "credit.micah": "Illustrations: Micah by Micah Lanier, CC BY 4.0",
 
   // Sample content (the fictional Café Andorinha)
   "sample.place.desc":

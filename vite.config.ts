@@ -570,6 +570,13 @@ export default defineConfig({
         ],
       },
       injectManifest: {
+        // Build src/sw.ts as one classic (iife) script. The default "es"
+        // format makes vite-plugin-pwa (1.3.0 and 2.0.0) set Rolldown's
+        // deprecated `output.inlineDynamicImports`, which warns on every
+        // build; the iife branch builds the worker in lib mode without it.
+        // Safe because sw.ts has no dynamic import() and the worker is
+        // registered as a classic script (virtual:pwa-register/react).
+        rollupFormat: "iife",
         // Each precached file (see globPatterns below) must stay under
         // Workbox's default 2 MiB cap or `pnpm build` fails. (Was under
         // `workbox.maximumFileSizeToCacheInBytes` in generateSW mode.) Measured
@@ -606,6 +613,12 @@ export default defineConfig({
           // then keeps only the ones index.html links.
           "assets/*.css",
           "assets/index-*.js",
+          // The lazy catch-all route tree (src/app/RestRoutes.tsx): every
+          // route outside the Studio/Admin/Cinema/Magazine sections renders
+          // through it, and its hash changes on nearly every deploy, so it is
+          // precached with the shell or an offline launch after a background
+          // update would break every non-home page.
+          "assets/RestRoutes-*.js",
           "assets/vendor-react-*.js",
           "assets/vendor-query-*.js",
           "**/*.woff2",

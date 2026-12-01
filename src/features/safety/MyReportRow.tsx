@@ -8,7 +8,7 @@ import {
   REPORT_STATUS_LABEL_KEY,
   REPORT_STATUS_TONE,
   REPORT_SUBJECT_LABEL_KEY,
-} from "./myReports.data";
+} from "./myReportLabels";
 import styles from "./MyReportRow.module.css";
 
 /**

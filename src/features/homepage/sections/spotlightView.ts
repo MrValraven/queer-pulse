@@ -5,10 +5,10 @@ import type { LandingMemberFeatureDTO } from "../../admin/api/landingFeatures.ap
 import { portraitSrc } from "./portraitSrc";
 
 /**
- * The normalized shape the featured spotlight card renders. Both the demo
+ * The normalized shape the faces mosaic renders. Both the demo
  * fixtures (rich `Member` records) and the live `/landing/features` DTO (a lean
- * name/tagline/avatar/quote slice) map into this, so `SpotlightFace` /
- * `FeaturedSpotlightCard` are decoupled from either data source. Fields the live
+ * name/tagline/avatar/quote slice) map into this, so `FacesMosaic` is
+ * decoupled from either data source. Fields the live
  * feed can't supply — `hood`, `tags`, `vouchedBy` — are optional; the card hides
  * the corresponding bits gracefully rather than inventing them.
  */
@@ -17,7 +17,7 @@ export interface SpotlightView {
   key: string;
   /**
    * Route to the member's profile in the app (`/members/:slug`). Only ever
-   * followed by a signed-in member: `SpotlightFace` drops the link entirely for
+   * followed by a signed-in member: `FacesMosaic` drops the link entirely for
    * a signed-out visitor, who has no business being pointed at a gated route.
    */
   to: string;

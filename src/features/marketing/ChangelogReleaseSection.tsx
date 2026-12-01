@@ -11,17 +11,17 @@ import type { ChangelogCategory } from "./changelog.data";
 import styles from "./ChangelogPage.module.css";
 
 const GROUP_LABEL_KEYS: Record<ChangelogCategory, string> = {
-  feature: "marketing:changelog.filter.feature",
-  improvement: "marketing:changelog.filter.improvement",
-  fix: "marketing:changelog.filter.fix",
-  infrastructure: "marketing:changelog.filter.infrastructure",
+  feature: "changelog:changelog.filter.feature",
+  improvement: "changelog:changelog.filter.improvement",
+  fix: "changelog:changelog.filter.fix",
+  infrastructure: "changelog:changelog.filter.infrastructure",
 };
 
 const COUNT_KEYS: Record<ChangelogCategory, string> = {
-  feature: "marketing:changelog.release.count.feature",
-  improvement: "marketing:changelog.release.count.improvement",
-  fix: "marketing:changelog.release.count.fix",
-  infrastructure: "marketing:changelog.release.count.infrastructure",
+  feature: "changelog:changelog.release.count.feature",
+  improvement: "changelog:changelog.release.count.improvement",
+  fix: "changelog:changelog.release.count.fix",
+  infrastructure: "changelog:changelog.release.count.infrastructure",
 };
 
 /** A release slug that is a real day (`releaseDateSlug` builds it from the
@@ -98,7 +98,7 @@ export function ChangelogReleaseSection({
       {release.highlights.length > 0 && (
         <div className={styles.highlights}>
           <div className={styles.groupLabel}>
-            {t("marketing:changelog.release.highlights")}
+            {t("changelog:changelog.release.highlights")}
           </div>
           <ul className={styles.highlightList}>
             {release.highlights.map((entry) => (

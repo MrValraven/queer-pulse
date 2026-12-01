@@ -30,6 +30,8 @@ export const shared: Catalog = {
 
   // Consent preference center
   "consent.preferences.eyebrow": "Privacidade",
+  "consent.preferences.loadError":
+    "Não conseguimos abrir as tuas escolhas de privacidade. Talvez estejas sem ligação. Verifica a tua ligação e tenta outra vez.",
   "consent.preferences.title": "As tuas <em>escolhas.</em>",
   "consent.preferences.sub":
     "Os cookies estritamente necessários mantêm a tua sessão iniciada e em segurança. Estão sempre ativos. O resto depende de ti, e podes alterá-lo quando quiseres.",

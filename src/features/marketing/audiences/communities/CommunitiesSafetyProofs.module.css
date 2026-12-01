@@ -1,0 +1,35 @@
+/* Layout for the proofs inside the safety wells. The real components keep
+   their own styles; these rules only size and place them in the well. */
+
+/* A Discover card is drawn for a grid column, so it keeps that width in the
+   middle of a wider well. */
+.privateCard {
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+/* Three album tiles, the album's own square tiles and gap: the first photo
+   leads across two columns and two rows, the way an album opens, and the
+   other two stack beside it. */
+.album {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.album > li:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* The photo fills its square tile, under the tile's controls. */
+.albumPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

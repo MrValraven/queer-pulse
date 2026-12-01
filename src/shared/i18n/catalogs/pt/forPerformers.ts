@@ -15,9 +15,9 @@ export const forPerformers: Catalog = {
   "hero.lede":
     "Drag, sets de DJ, comédia, dança e tudo o que houver pelo meio. Põe quem és, a tua próxima atuação e como te contratar numa só página, no teu próprio endereço.",
   "hero.personaFrameLabel":
-    "Página de persona de exemplo de uma artista drag, com a próxima atuação e os dados para contratação",
+    "Página de persona de uma artista drag, com a próxima atuação e os dados para contratação",
   "hero.lineupFrameLabel":
-    "Lineup de evento de exemplo, com cada artista pelo nome e pela arte",
+    "Lineup de um evento, com cada artista pelo nome e pela arte",
   "hero.lineupTitle": "Lineup",
   "hero.lineupNote":
     "Quem organiza junta-te ao lineup, com a tua arte ao lado do teu nome.",
@@ -56,18 +56,18 @@ export const forPerformers: Catalog = {
   "walkthrough.gigs.body":
     "Cada atuação que adicionas mostra a data, a hora de abertura de portas e o link para bilhetes, e a mais próxima abre a tua página num letreiro com a sala. Depois da data, a atuação passa para Já realizados. Os looks e os sets têm as suas próprias secções.",
   "walkthrough.gigs.frameLabel":
-    "Espetáculos e looks de exemplo na página de persona de quem faz drag",
+    "Espetáculos e looks na página de persona de quem faz drag",
   "walkthrough.lineup.title": "No cartaz quando quem organiza te convida",
   "walkthrough.lineup.body":
     "Quem organiza um evento convida-te para o lineup, já com a tua arte. Aceitas ou recusas, e quando entras, a página do evento mostra-te com a tua arte ao lado do teu nome.",
   "walkthrough.lineup.frameLabel":
-    "Convite de exemplo para o lineup de um evento, com Entrar no lineup e Recusar",
+    "Convite para o lineup de um evento, com Entrar no lineup e Recusar",
   "walkthrough.address.title":
     "O teu próprio endereço, com todos os teus links",
   "walkthrough.address.body":
     "Cada persona vive no seu próprio endereço /p/, o único link que pões na bio. Junta até 20 links de redes sociais e ficam no topo da tua página.",
   "walkthrough.address.frameLabel":
-    "Endereço de persona de exemplo com os seus links de redes sociais",
+    "Endereço de persona com os seus links de redes sociais",
   "walkthrough.address.studio":
     "Fazes música ou sets? O QueerPulse Studio é o nosso espaço para os lançares, ligado à tua persona. A nossa equipa abre-o às pessoas da comunidade aos poucos.",
   "walkthrough.address.studioLink": "Abrir o QueerPulse Studio",
@@ -75,9 +75,9 @@ export const forPerformers: Catalog = {
   // Try it
   "tryIt.title": "Muda a arte e vê a página mudar",
   "tryIt.lede":
-    "O mesmo nome artístico, o mesmo endereço. Escolhe uma arte e a página de persona de exemplo redesenha-se com o tipo, a frase de apresentação e as secções dessa arte.",
+    "O mesmo nome artístico, o mesmo endereço. Escolhe uma arte e a página de persona redesenha-se com o tipo, a frase de apresentação e as secções dessa arte.",
   "tryIt.switchLabel": "Arte da persona",
-  "tryIt.frameLabel": "Página de persona de exemplo, {kind}",
+  "tryIt.frameLabel": "Página de persona, {kind}",
   "tryIt.sectionsTitle": "Secções nesta página",
   "tryIt.staysTitle": "O que fica igual",
   "tryIt.staysBody":

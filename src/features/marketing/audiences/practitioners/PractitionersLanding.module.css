@@ -126,7 +126,7 @@
   color: var(--text-strong);
 }
 
-/* ── Where it all lives today: four loose notes ── */
+/* ── Where it all lives today: four notes set square on one row ── */
 .scatter {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -148,12 +148,7 @@
   font-size: var(--text-18);
   line-height: 1.45;
   color: var(--text-strong);
-}
-.scatterNote:nth-child(odd) {
-  rotate: -0.6deg;
-}
-.scatterNote:nth-child(even) {
-  rotate: 0.5deg;
+  box-shadow: var(--shadow-e1);
 }
 .scatterIcon {
   width: 20px;
@@ -171,9 +166,5 @@
   .shapes,
   .scatter {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .scatterNote:nth-child(odd),
-  .scatterNote:nth-child(even) {
-    rotate: none;
   }
 }

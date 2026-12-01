@@ -1,6 +1,6 @@
 import { useMemo } from "react";
+import { FiCheckCircle, FiInbox, FiUsers } from "react-icons/fi";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import { DirectoryReviewCard } from "../../DirectoryReviewCard";
 import { AudienceHeroCopy } from "../shared/AudienceHeroCopy";
 import type { AudienceMemberAction } from "../shared/audiences.data";
 import { ShowcaseFrame } from "../shared/ShowcaseFrame";
@@ -13,12 +13,28 @@ import { SampleBusinessCard } from "./SampleBusinessCard";
 import { SampleMailboxThread } from "./SampleMailboxThread";
 import styles from "./BusinessesHero.module.css";
 
+/** The three short promises under the hero CTAs, each with its icon. */
+const HERO_PROOF_ITEMS = [
+  {
+    itemId: "reviewed",
+    labelKey: "forBusinesses:hero.proof.reviewed",
+    Icon: FiCheckCircle,
+  },
+  { itemId: "team", labelKey: "forBusinesses:hero.proof.team", Icon: FiUsers },
+  {
+    itemId: "inbox",
+    labelKey: "forBusinesses:hero.proof.inbox",
+    Icon: FiInbox,
+  },
+] as const;
+
 /**
- * The businesses hero: a striped awning over the copy column and a shop
- * window of real directory pieces with sample content. The card hangs like a
- * shop sign, the review with the owner's reply sits below it, and the
- * business inbox leans in from the side. On phones the card leads, the
- * review follows, and the thread stays off the small screen.
+ * The businesses hero: the copy column with a short list of promises under
+ * its CTAs, and a product shot of real directory pieces with sample content.
+ * Two pieces sit straight on a rounded stage, side by side: the directory
+ * card on the left and the business inbox a step lower on the right. On
+ * phones the card stands alone and the thread stays off the small screen.
+ * The sample review lives in the safety section, beside the point it proves.
  */
 export function BusinessesHero({
   memberActions,
@@ -28,20 +44,28 @@ export function BusinessesHero({
   const { t } = useTranslation();
   const place = useMemo(() => buildSampleBusiness(t, "place", new Date()), [t]);
   const thread = useMemo(() => buildSampleThread(t), [t]);
-  const review = place.reviews[0];
 
   return (
     <div className={styles.hero}>
-      <div className={styles.awning} aria-hidden="true" />
       <div className={styles.inner}>
-        <AudienceHeroCopy
-          audience="businesses"
-          eyebrow={t("forBusinesses:hero.eyebrow")}
-          titleKey="forBusinesses:hero.title"
-          lede={t("forBusinesses:hero.lede")}
-          memberActions={memberActions}
-          className={styles.copy}
-        />
+        <div className={styles.copyColumn}>
+          <AudienceHeroCopy
+            audience="businesses"
+            eyebrow={t("forBusinesses:hero.eyebrow")}
+            titleKey="forBusinesses:hero.title"
+            lede={t("forBusinesses:hero.lede")}
+            memberActions={memberActions}
+            className={styles.copy}
+          />
+          <ul className={styles.proof}>
+            {HERO_PROOF_ITEMS.map(({ itemId, labelKey, Icon }) => (
+              <li key={itemId} className={styles.proofItem}>
+                <Icon aria-hidden className={styles.proofIcon} />
+                {t(labelKey)}
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className={styles.window}>
           <ShowcaseFrame
             label={t("forBusinesses:hero.frame.card", {
@@ -51,21 +75,6 @@ export function BusinessesHero({
           >
             <SampleBusinessCard place={place} />
           </ShowcaseFrame>
-          {review && (
-            <ShowcaseFrame
-              label={t("forBusinesses:hero.frame.review")}
-              className={`${styles.frame} ${styles.reviewFrame}`}
-            >
-              <div className={styles.reviewStage}>
-                <DirectoryReviewCard
-                  review={review}
-                  slug={place.slug}
-                  placeName={place.name}
-                  preview
-                />
-              </div>
-            </ShowcaseFrame>
-          )}
           <ShowcaseFrame
             label={t("forBusinesses:hero.frame.thread")}
             className={`${styles.frame} ${styles.threadFrame}`}

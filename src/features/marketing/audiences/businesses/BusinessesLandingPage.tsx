@@ -24,7 +24,8 @@ import styles from "./BusinessesLanding.module.css";
  * The small businesses page (`/for/businesses`), unlisted and `noIndex`: be
  * found by the people you most want as customers, with a listing you own and
  * run with your team. Every showcase is a real directory or inbox piece with
- * sample content, and nothing on the page fetches.
+ * sample content, and nothing on the page fetches. The closing band's
+ * footnote credits the Micah illustrations.
  */
 export function BusinessesLandingPage() {
   const { t } = useTranslation();
@@ -88,6 +89,7 @@ export function BusinessesLandingPage() {
         }
         body={t("forBusinesses:closing.body")}
         memberActions={memberActions}
+        footnote={t("forBusinesses:credit.micah")}
       />
     </AudiencePageFrame>
   );

@@ -3,6 +3,7 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useFormat } from "../../../shared/i18n/format";
 import type { Mention } from "../mentions.data";
+import { getMentions } from "./mentions.api";
 
 export interface MentionDay {
   day: string;
@@ -34,7 +35,6 @@ export function useMentions() {
         const { buildMentionDays } = await import("../mentions.mock");
         return buildMentionDays(t, fmt);
       }
-      const { getMentions } = await import("./mentions.api");
       const { buildLiveMentionDays } = await import("./mentions.adapters");
       const rows = await getMentions();
       return buildLiveMentionDays(rows, t, fmt);

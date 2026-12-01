@@ -76,11 +76,11 @@
   color: var(--accent-text);
 }
 
-/* The tags card hangs like a shop sign: no photo, just what it says. */
+/* The tags card reads like a shop sign: no photo, just what it says. It fills
+   its frame edge to edge, as wide as the panels in the other steps. */
 .tagsCard {
-  max-width: 440px;
-  margin-inline: auto;
-  rotate: -1deg;
+  max-width: none;
+  margin-inline: 0;
 }
 
 .replyingAs {
@@ -92,18 +92,26 @@
 .claimDot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-avatar);
   background: var(--jade);
-}
-
-@media (max-width: 719px) {
-  .tagsCard {
-    rotate: none;
-  }
 }
 
 /* The roster's own top gap is for the editor's intro above it. The extra
    class outranks CoManagers.module.css whichever loads first. */
 .panel .roster {
   margin-top: 0;
+}
+
+/* Phones: every roster row stacks the same way, the person on top and the
+   status badge under them, so an accepted row and an invited row line up.
+   The identity's flex basis is a width in the row layout; it resets to its
+   content height once the row turns into a column. */
+@media (max-width: 480px) {
+  .panel .roster > li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .panel .roster > li > div {
+    flex: 0 1 auto;
+  }
 }

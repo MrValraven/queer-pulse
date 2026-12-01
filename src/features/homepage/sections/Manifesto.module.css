@@ -3,161 +3,30 @@
      here. */
   scroll-margin-top: var(--sticky-top);
   position: relative;
-  overflow: hidden;
+  /* clip keeps the glow inside without making a scroll container, so a
+     sticky column inside the section can still stick to the viewport. */
+  overflow: clip;
   background: var(--plum);
   color: rgba(var(--cream-rgb), 1);
   padding: clamp(84px, 10vw, 128px) 0;
 }
 
-/* Warm glow, upper-right, decorative only */
+/* Warm glow, upper-right, decorative only. A square box whose gradient fades
+   out exactly at its edges (closest-side, 100%), so no straight edge shows
+   however tall the section grows on phones. */
 .manifesto::before {
   content: "";
   position: absolute;
-  inset-block-start: -18%;
-  inset-inline-end: -12%;
-  inline-size: 55%;
-  block-size: 90%;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: min(110vw, 1100px);
+  aspect-ratio: 1;
+  translate: 38% -42%;
   background: radial-gradient(
-    circle at 70% 30%,
+    circle closest-side,
     rgba(var(--accent-rgb), 0.16),
-    transparent 62%
+    transparent 100%
   );
   pointer-events: none;
   z-index: 0;
-}
-
-.grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(48px, 6vw, 80px);
-  align-items: start;
-}
-@media (--wide-up) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(56px, 6vw, 100px);
-  }
-}
-
-/* ── Left column: manifesto copy ── */
-.label {
-  font-size: var(--text-13);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-  font-weight: 600;
-  margin-bottom: 30px;
-}
-.lead {
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: var(--text-display);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  max-width: 18ch;
-}
-.lead em {
-  font-style: italic;
-  color: var(--accent);
-}
-.body {
-  margin-top: 22px;
-  font-size: var(--text-16);
-  color: rgba(var(--cream-rgb), 0.66);
-  max-width: 44ch;
-  line-height: 1.72;
-}
-.body:first-of-type {
-  margin-top: 34px;
-}
-.bodyLink {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.bodyLink:hover {
-  text-decoration-thickness: 2px;
-}
-/* "Where we stand" opens a dialog, so it is a real <button>; this strips the
-   UA button chrome so it still reads as a link inside the sentence, with the
-   colour and underline coming from .bodyLink. */
-.bodyLinkButton {
-  appearance: none;
-  background: none;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  text-align: inherit;
-  cursor: pointer;
-}
-.highlight {
-  margin-top: 30px;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
-  line-height: 1.5;
-  color: var(--accent);
-  max-width: 38ch;
-}
-.actions {
-  margin-top: 40px;
-}
-
-/* ── Right column: safety assurances ── */
-.assurances {
-  position: relative;
-  z-index: 1;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.assurance {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 20px;
-  align-items: start;
-  padding-block: 26px;
-  border-block-start: 1px solid rgba(var(--cream-rgb), 0.12);
-}
-.assurance:first-child {
-  padding-block-start: 2px;
-  border-block-start: 0;
-}
-.assurance:last-child {
-  padding-block-end: 2px;
-}
-.icon {
-  inline-size: 44px;
-  block-size: 44px;
-  border-radius: var(--radius-12);
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: rgba(var(--cream-rgb), 0.06);
-  border: 1px solid rgba(var(--cream-rgb), 0.09);
-  color: rgba(var(--cream-rgb), 1);
-}
-.icon svg {
-  inline-size: 19px;
-  block-size: 19px;
-}
-.copy {
-  min-width: 0;
-}
-.name {
-  font-weight: 600;
-  font-size: var(--text-17);
-  color: rgba(var(--cream-rgb), 1);
-  letter-spacing: -0.005em;
-  line-height: 1.3;
-}
-.desc {
-  margin-top: 7px;
-  font-size: var(--text-14-5);
-  color: rgba(var(--cream-rgb), 0.6);
-  line-height: 1.62;
-  max-width: 46ch;
 }

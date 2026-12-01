@@ -1,107 +1,230 @@
-/* The noticeboard of scattered tools: paper scraps at small angles, each
-   pinned with a strip of tape painted from tokens. */
-.board {
+/* Four even cards on a straight grid, then the bracket that gathers them.
+   Each card is a cream face with a hairline edge and a soft resting shadow;
+   a drawing sits in the recessed well at its top
+   (CommunitiesScatterVignettes), then the serif title and a muted line in
+   the organizers' own voice, spaced close and even. Every part is drawn
+   from tokens. */
+.notes,
+.together {
+  --scatter-gap: 20px;
+}
+
+.notes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--scatter-gap);
   margin: 0;
-  padding: 8px 0 0;
+  padding: 0;
   list-style: none;
 }
 
-.slot {
+/* The list item is the Reveal wrapper (it owns the entrance transform), so
+   the hover lift lives on the card inside it and the two never fight. */
+.noteSlot {
+  display: flex;
+}
+
+.note {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-width: 0;
-}
-
-.scrap {
-  --tilt: -1.6deg;
-  position: relative;
-  height: 100%;
-  padding: 26px 22px 22px;
+  padding: 10px;
   border: 1px solid rgba(var(--line-rgb), 0.1);
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-card);
   background: var(--cream);
-  transform: rotate(var(--tilt));
-}
-.slot:nth-child(2n) .scrap {
-  --tilt: 1.4deg;
-}
-.slot:nth-child(3n) .scrap {
-  --tilt: -0.6deg;
+  box-shadow: var(--shadow-e1);
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    border-color 200ms var(--ease);
 }
 
-.scrap::before {
-  content: "";
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  width: 78px;
-  height: 22px;
-  border-radius: var(--radius-2);
-  background: color-mix(in srgb, var(--amber) 50%, transparent);
-  transform: translateX(-50%) rotate(-3deg);
-}
-.slot:nth-child(2n) .scrap::before {
-  background: color-mix(in srgb, var(--accent) 40%, transparent);
-  transform: translateX(-50%) rotate(4deg);
-}
-.slot:nth-child(3n) .scrap::before {
-  background: color-mix(in srgb, var(--jade) 36%, transparent);
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 12px 14px;
 }
 
-.icon {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-10);
-  background: rgba(var(--line-rgb), 0.06);
-  color: var(--accent-text);
-  font-size: var(--text-18);
-}
-
-.label {
-  margin: 14px 0 6px;
-  font-size: var(--text-12);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-60);
-}
-
-.quote {
+/* Every title here fits one line, so the note sits right under it and
+   the notes still start level across a row. */
+.title {
   margin: 0;
   font-family: var(--serif);
   font-size: var(--text-19);
-  font-style: italic;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 1.25;
   color: var(--text-strong);
+  text-wrap: balance;
 }
 
-/* The line under the board, set like a poster headline. */
-.punchline {
-  max-width: 22ch;
-  margin: 56px auto 0;
-  font-family: var(--serif);
-  font-size: var(--text-title);
+.body {
+  margin: 0;
+  font-size: var(--text-14-5);
+  line-height: 1.6;
+  color: var(--ink-60);
+}
+
+@media (hover: hover) {
+  .note:hover {
+    border-color: rgba(var(--line-rgb), 0.16);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-3px);
+  }
+}
+
+/* ── The bracket and the pill ── */
+.together {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* One hairline drops from the centre of every card; a single horizontal
+   line joins the first drop to the last. The drops share the list's column
+   grid, so each one sits exactly under its card's centre. */
+.bracket {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--scatter-gap);
+  align-self: stretch;
+  height: 28px;
+}
+.bracket::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc((100% - 3 * var(--scatter-gap)) / 8);
+  right: calc((100% - 3 * var(--scatter-gap)) / 8);
+  border-top: 1px solid rgba(var(--line-rgb), 0.22);
+}
+.drop {
+  justify-self: center;
+  width: 0;
+  height: 100%;
+  border-left: 1px solid rgba(var(--line-rgb), 0.22);
+}
+
+/* The stem from the join down to the pill takes the accent: the moment the
+   scattered bits become one. */
+.stem {
+  width: 0;
+  height: 28px;
+  border-left: 1px solid rgba(var(--accent-rgb), 0.7);
+}
+
+.togetherLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 8px 8px 10px;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+  color: var(--text-strong);
+  font-size: var(--text-15);
   font-weight: 600;
-  line-height: 1.1;
-  text-align: center;
+  line-height: 1.3;
+  text-decoration: none;
+  transition:
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+.togetherLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.togetherMark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
   color: var(--text-strong);
 }
 
-@media (max-width: 959px) {
-  .board {
+.togetherText {
+  min-width: 0;
+}
+
+.togetherArrow {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: rgba(var(--cream-rgb), 1);
+  font-size: var(--text-14);
+  transition: transform 200ms var(--ease);
+}
+
+@media (hover: hover) {
+  .togetherLink:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-e3);
+  }
+  .togetherLink:hover .togetherArrow {
+    transform: translateY(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note,
+  .togetherLink,
+  .togetherArrow {
+    transition: none;
+  }
+  .note:hover,
+  .togetherLink:hover .togetherArrow {
+    transform: none;
+  }
+}
+:global(html[data-reduce-motion="true"]) .note,
+:global(html[data-reduce-motion="true"]) .togetherLink,
+:global(html[data-reduce-motion="true"]) .togetherArrow {
+  transition: none;
+}
+:global(html[data-reduce-motion="true"]) .note:hover,
+:global(html[data-reduce-motion="true"]) .togetherLink:hover .togetherArrow {
+  transform: none;
+}
+
+/* Tablets: two columns. The bracket only reads when all four cards share a
+   row, so below desktop the pill sits centred under the list alone. */
+@media (max-width: 1023px) {
+  .notes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .bracket,
+  .stem {
+    display: none;
+  }
+  .together {
+    margin-top: 32px;
+  }
 }
 
-@media (max-width: 559px) {
-  .board {
+/* Phones: one column of stacked cards, the well still on top. Titles flow
+   at their own height here, with nothing beside them to line up with. */
+@media (max-width: 599px) {
+  .notes {
     grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
+    gap: 14px;
   }
-  .punchline {
-    margin-top: 40px;
+  .title {
+    min-height: 0;
+  }
+  .copy {
+    padding: 16px 10px 10px;
+  }
+  .togetherLink {
+    font-size: var(--text-14);
+    text-align: left;
   }
 }

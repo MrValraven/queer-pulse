@@ -19,8 +19,8 @@ import styles from "./PerformersHero.module.css";
 /**
  * The performers hero: the copy column beside a stage-lit collage. The drag
  * sample's next-gig marquee and booking block sit in a frame of marquee
- * bulbs, with an event lineup pinned beside it that lists the performer by
- * name and craft. On phones the marquee frame leads.
+ * bulbs, with an event lineup layered over its lower edge that lists the
+ * performer by name and craft. On phones the marquee frame leads.
  */
 export function PerformersHero({
   today,

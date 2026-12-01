@@ -7,13 +7,13 @@
   );
 }
 
-/* The sample note under the CTA: centred on the band like the content above
-   it, in quiet cream ink. Scoped under the band so it outranks the note's
-   own ink whatever order the two stylesheets load in. */
-.closing .note {
-  justify-content: center;
-  max-width: 720px;
+/* The optional footnote at the foot of the band, such as the illustration
+   credit: small, centred and in quiet cream ink. Scoped under the band so it
+   outranks any paragraph ink whatever order the stylesheets load in. */
+.closing .footnote {
   margin: 32px auto 0;
+  font-size: var(--text-12);
+  line-height: 1.5;
   text-align: center;
   color: rgba(var(--cream-rgb), 0.62);
 }

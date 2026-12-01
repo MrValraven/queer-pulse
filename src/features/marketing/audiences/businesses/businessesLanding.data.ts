@@ -1,6 +1,5 @@
 import type { IconType } from "react-icons";
 import {
-  FiAtSign,
   FiCalendar,
   FiCheckCircle,
   FiEdit3,
@@ -8,7 +7,6 @@ import {
   FiInbox,
   FiKey,
   FiMapPin,
-  FiMessageCircle,
   FiMessageSquare,
   FiNavigation,
   FiShield,
@@ -63,12 +61,14 @@ export const WHERE_FOUND_DESC_KEYS: Record<ListingKind, string> = {
   mobile: "marketing:listBusiness.step0.whereFound.mobile.desc",
 };
 
-/** One scrap of "where it all lives today". */
+/** Which small drawing sits at the top of a scatter card. */
+export type BusinessScatterId = "social" | "pin" | "messages" | "reviews";
+
+/** One scrap of "where it all lives today". The id also picks its drawing. */
 export interface BusinessScatterItem {
-  itemId: string;
+  itemId: BusinessScatterId;
   titleKey: string;
   bodyKey: string;
-  Icon: IconType;
 }
 
 export const BUSINESS_SCATTER_ITEMS: readonly BusinessScatterItem[] = [
@@ -76,25 +76,21 @@ export const BUSINESS_SCATTER_ITEMS: readonly BusinessScatterItem[] = [
     itemId: "social",
     titleKey: "forBusinesses:scatter.social.title",
     bodyKey: "forBusinesses:scatter.social.body",
-    Icon: FiAtSign,
   },
   {
     itemId: "pin",
     titleKey: "forBusinesses:scatter.pin.title",
     bodyKey: "forBusinesses:scatter.pin.body",
-    Icon: FiMapPin,
   },
   {
     itemId: "messages",
     titleKey: "forBusinesses:scatter.messages.title",
     bodyKey: "forBusinesses:scatter.messages.body",
-    Icon: FiMessageCircle,
   },
   {
     itemId: "reviews",
     titleKey: "forBusinesses:scatter.reviews.title",
     bodyKey: "forBusinesses:scatter.reviews.body",
-    Icon: FiStar,
   },
 ];
 

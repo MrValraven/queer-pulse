@@ -8,6 +8,7 @@ import type {
   StudioTrackDTO,
 } from "../features/studio/api/studio.types";
 import { studioKeys } from "../features/studio/api/studioQueryKeys";
+import { StudioPlayerEngine } from "../features/studio/player/StudioPlayerEngine";
 import { StudioPlayerProvider } from "../features/studio/player/StudioPlayerProvider";
 import {
   useStudioPlayer,
@@ -119,7 +120,11 @@ export function renderPlayer(releases: StudioReleaseDTO[]) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
-        <StudioPlayerProvider engineFactory={engineFactory}>
+        <StudioPlayerProvider
+          engineFactory={engineFactory}
+          mountEngine="immediately"
+          engineComponent={StudioPlayerEngine}
+        >
           {children}
         </StudioPlayerProvider>
       </I18nProvider>

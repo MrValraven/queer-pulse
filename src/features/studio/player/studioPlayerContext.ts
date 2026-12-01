@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect } from "react";
 import type { ImageSlotTint } from "../../../shared/components/ui";
 import type {
   StudioChapterView,
@@ -238,10 +238,33 @@ export const StudioPlayerContext = createContext<StudioPlayerValue | null>(
 export const StudioPlayerClockContext =
   createContext<StudioPlayerClock>(STOPPED_PLAYER_CLOCK);
 
+/** Asks the player shell to mount the lazy engine. The default does
+ *  nothing, so a hand-built StudioPlayerContext value works alone. */
+export const StudioPlayerEngineRequestContext = createContext<() => void>(
+  () => {},
+);
+
+/** The player. Mounting a reader asks for the engine, so any Studio surface
+ *  that shows or drives playback brings the engine in. */
 export function useStudioPlayer(): StudioPlayerValue {
   const value = useContext(StudioPlayerContext);
+  const requestEngine = useContext(StudioPlayerEngineRequestContext);
+  useEffect(() => {
+    requestEngine();
+  }, [requestEngine]);
   if (!value)
     throw new Error("useStudioPlayer must be used within StudioPlayerProvider");
+  return value;
+}
+
+/** The player, read without asking for the engine: the app-wide bar mount
+ *  reads this, so a page outside Studio never loads the engine. */
+export function useStudioPlayerPassive(): StudioPlayerValue {
+  const value = useContext(StudioPlayerContext);
+  if (!value)
+    throw new Error(
+      "useStudioPlayerPassive must be used within StudioPlayerProvider",
+    );
   return value;
 }
 

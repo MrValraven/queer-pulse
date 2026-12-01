@@ -1,16 +1,35 @@
-/* The businesses page's mood: shopfront warmth. The page keeps the house
-   cream; its accents lean warm, with amber daylight beside the coral. */
-.page[data-audience="businesses"] {
-  --businesses-daylight: color-mix(in srgb, var(--amber) 16%, transparent);
+/* The businesses page's own adjustments on top of the shared audience
+   bands. Every rule is scoped to this page through `data-audience`, so the
+   other audience pages keep their look. */
+
+/* The showcases on this page sit on plain bands with no pink halo behind
+   them: ShowcaseFrame paints the halo on its figure's ::before. */
+.page[data-audience="businesses"] figure[data-device]::before {
+  display: none;
 }
 
-/* A whisper of daylight behind the questions, so the late sections still
-   feel lit from the street. CSS Modules would rename a bare id, so the
-   section's id stays global. */
-.page[data-audience="businesses"] section:global(#questions) {
-  background-image: radial-gradient(
-    ellipse 50% 60% at 0% 100%,
-    var(--businesses-daylight),
-    transparent 70%
-  );
+/* On tablet and desktop each heading's italic phrase stays on one line. The
+   heading block widens to 820px so the longest phrase (the Portuguese
+   "três maneiras de ser encontrado", about 780px at the 58px top of the
+   display size) fits whole; the lede under it keeps its 720px measure. The
+   closing band is centred, so its lede centres in the wider block. CSS
+   Modules would rename a bare id, so the section's id stays global. */
+@media (min-width: 720px) {
+  .page[data-audience="businesses"] section > div > header:has(> h2) {
+    max-width: 820px;
+  }
+  .page[data-audience="businesses"] section > div > header > h2 ~ p {
+    max-width: 720px;
+  }
+  .page[data-audience="businesses"]
+    section:global(#closing)
+    > div
+    > header
+    > h2
+    ~ p {
+    margin-inline: auto;
+  }
+  .page[data-audience="businesses"] section > div > header > h2 em {
+    white-space: nowrap;
+  }
 }

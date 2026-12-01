@@ -246,7 +246,6 @@ const AdminRoadmapPage = lazyNamed(
   () => import("./AdminRoadmapPage"),
   "AdminRoadmapPage",
 );
-const ModPanelPage = lazyNamed(() => import("./ModPanelPage"), "ModPanelPage");
 const AdminPartnerApplicationsPage = lazyNamed(
   () => import("./AdminPartnerApplicationsPage"),
   "AdminPartnerApplicationsPage",
@@ -775,7 +774,6 @@ export function adminRoutes() {
         path={`${routes.adminCommunities}/:slug/mod`}
         element={<AdminCommunityModPage />}
       />
-      <Route path="/mod/:slug" element={<ModPanelPage />} />
     </>
   );
 }

@@ -20,7 +20,8 @@ export type JoinCtaLabelKey =
   | "common:joinCta.label.rsvp"
   | "common:joinCta.label.fullProfile"
   | "common:joinCta.label.seeEvent"
-  | "common:joinCta.label.messageMember";
+  | "common:joinCta.label.messageMember"
+  | "common:joinCta.label.meetMember";
 
 const PLAIN: JoinCtaLabelKey = "common:joinCta.label";
 
@@ -70,6 +71,8 @@ export const JOIN_CTA_LABEL_KEYS: Record<JoinRequestSource, JoinCtaLabelKey> = {
   studio_landing: PLAIN,
   studio_artist: PLAIN,
   cinema_landing: PLAIN,
+  // Needs `labelValues: { name }`: the faces card names the member it shows.
+  homepage_faces: "common:joinCta.label.meetMember",
 };
 
 /** The label key for a source; no source gives the plain "Join QueerPulse". */

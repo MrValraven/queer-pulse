@@ -10,7 +10,7 @@ import { ProfileEditBoardContext } from "../ProfileEditBoardContext";
 import type { MemberProfile } from "../data/memberProfiles";
 import { BoardRow } from "./BoardRow";
 import { BoardFooterStrip } from "./BoardFooterStrip";
-import { DEMO_BOARD_NOW_MS } from "./boardInsights.demo";
+import { DEMO_BOARD_NOW_MS } from "./boardDemoClock";
 import { boardLifespan } from "./boardLifespan";
 import styles from "./BoardSection.module.css";
 

@@ -40,10 +40,6 @@
   flex: none;
   font-size: var(--text-20);
   color: var(--accent-text);
-  transition: transform 0.24s var(--ease);
-}
-.row[data-open] .chevron {
-  transform: rotate(180deg);
 }
 
 .answer {
@@ -52,13 +48,4 @@
   font-size: var(--text-15);
   line-height: 1.65;
   color: var(--ink-60);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chevron {
-    transition: none;
-  }
-}
-:global(html[data-reduce-motion="true"]) .chevron {
-  transition: none;
 }

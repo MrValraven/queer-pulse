@@ -1,0 +1,91 @@
+/* One trust point: a paper card with the icon chip, the title and the
+   sentence, then the proof in a recessed well that sits at the foot of the
+   card (`margin-top: auto`), so both wells end on the same line. The list in
+   BusinessesSafety.module.css puts two of these side by side and, where
+   subgrid is supported, hands each card its row tracks so the titles,
+   sentences and wells start level too. */
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+}
+
+.icon {
+  display: inline-grid;
+  justify-self: start;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--jade-rgb), 0.14);
+  color: var(--jade-text);
+  font-size: var(--text-19);
+}
+
+.title {
+  margin: 18px 0 0;
+  font-family: var(--serif);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+  text-wrap: balance;
+}
+
+.body {
+  max-width: 60ch;
+  margin: 10px 0 24px;
+  font-size: var(--text-body);
+  line-height: 1.65;
+  color: var(--ink-60);
+  text-wrap: pretty;
+}
+
+/* The proof: a recessed panel holding a real component. Its content sits in
+   the middle of the well, so a shorter proof keeps even room above and
+   below it when the two wells share a height. */
+.well {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  margin-top: auto;
+  padding: clamp(14px, 2.4vw, 24px);
+  border: 1px solid rgba(var(--line-rgb), 0.06);
+  border-radius: var(--radius-18);
+  background: var(--cream);
+}
+/* Side by side, each card takes its four rows from the list, so the two
+   titles, the two sentences and the two wells share their tracks, and both
+   wells start and end level. */
+@media (min-width: 1024px) {
+  @supports (grid-template-rows: subgrid) {
+    .card {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .well {
+      margin-top: 0;
+    }
+  }
+}
+
+@media (max-width: 719px) {
+  .title {
+    margin-top: 14px;
+  }
+}
+
+/* On a phone the well gives its room to the proof inside it. */
+@media (max-width: 559px) {
+  .well {
+    padding: 10px;
+  }
+}

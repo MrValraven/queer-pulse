@@ -1,22 +1,24 @@
 import type { ReactNode } from "react";
 import { AudienceCta } from "./AudienceCta";
-import { AudienceSampleNote } from "./AudienceSampleNote";
 import { AudienceSection } from "./AudienceSection";
 import type { AudienceId, AudienceMemberAction } from "./audiences.data";
 import styles from "./AudienceClosing.module.css";
 
-/** The page's last band: a headline, an optional line, the hero's CTA, and
- *  under it the note that says every example on the page is a sample. */
+/** The page's last band: a headline, an optional line and the hero's CTA. An
+ *  optional footnote (an illustration credit, say) closes the band in small
+ *  muted type. */
 export function AudienceClosing({
   audience,
   title,
   body,
   memberActions,
+  footnote,
 }: {
   audience: AudienceId;
   title: ReactNode;
   body?: ReactNode;
   memberActions: readonly AudienceMemberAction[];
+  footnote?: ReactNode;
 }) {
   return (
     <AudienceSection
@@ -32,7 +34,7 @@ export function AudienceClosing({
         placement="closing"
         memberActions={memberActions}
       />
-      <AudienceSampleNote className={styles.note} />
+      {footnote && <p className={styles.footnote}>{footnote}</p>}
     </AudienceSection>
   );
 }

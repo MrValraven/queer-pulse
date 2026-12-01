@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { Button, Eyebrow, Reveal } from "../../../shared/components/ui";
+import { Button, Reveal } from "../../../shared/components/ui";
 import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useAuth } from "../../../app/providers/authContext";
@@ -11,6 +11,7 @@ import { prefersReducedMotionNow } from "../../../shared/hooks/usePrefersReduced
 import { shouldShowJoinedCount } from "../api/joinedThisMonth";
 import { useLandingFeaturesPublic } from "../api/useLandingFeatures";
 import { MANIFESTO_HEADING_ID, MANIFESTO_SECTION_ID } from "./Manifesto.data";
+import { HeroVouchTree } from "./HeroVouchTree";
 import styles from "./Hero.module.css";
 
 /**
@@ -46,15 +47,11 @@ export function Hero() {
 
   return (
     <header className={styles.hero} id="top">
-      <div className="wrap">
+      <div className={`wrap ${styles.grid}`}>
         <div className={styles.inner}>
           {/* Above-the-fold on mount (this is the homepage's LCP element), so it
               renders directly instead of via <Reveal> and first paint skips the
               IntersectionObserver and its up-to-900ms opacity/transform fade. */}
-          <Eyebrow live className={styles.eyebrow}>
-            {t("homepage:hero.eyebrow")}
-          </Eyebrow>
-
           <h1 className={styles.title}>
             <Translation
               i18nKey="homepage:hero.title"
@@ -113,6 +110,9 @@ export function Hero() {
               ? t("homepage:hero.noteWithCount", { count: joinedThisMonth })
               : t("homepage:hero.note")}
           </Reveal>
+        </div>
+        <div className={styles.aside}>
+          <HeroVouchTree />
         </div>
       </div>
     </header>

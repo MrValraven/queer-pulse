@@ -1,23 +1,16 @@
 import type { IconType } from "react-icons";
 import {
   FiCalendar,
-  FiClipboard,
   FiDollarSign,
-  FiEye,
-  FiFileText,
   FiFolder,
   FiGrid,
   FiHeart,
   FiImage,
-  FiLink,
-  FiLock,
   FiLogIn,
   FiMessageCircle,
   FiMessageSquare,
   FiMusic,
-  FiShield,
   FiTag,
-  FiUserCheck,
   FiUsers,
   FiVolume2,
   FiZap,
@@ -26,7 +19,6 @@ import type { AccessTier } from "../../../communities/membership.types";
 import type {
   AudienceFaqItem,
   AudienceListItem,
-  AudiencePoint,
 } from "../shared/audiences.data";
 
 /** The four moments of an event's life the "Try it" switch steps through. */
@@ -46,10 +38,14 @@ export const LIFECYCLE_ICONS: Record<EventLifecycleState, IconType> = {
   photos: FiImage,
 };
 
-/** One scrap on the "where it all lives today" wall. */
+/** Which small drawing sits at the top of a scatter card. */
+export type CommunityScatterId = "chat" | "sheet" | "form" | "photos";
+
+/** One scrap of "where it all lives today". The id also picks its drawing;
+ *  the label is the card's title and the quote is its note, in the
+ *  organizers' own words. */
 export interface ScatterScrap {
-  scrapId: string;
-  Icon: IconType;
+  scrapId: CommunityScatterId;
   labelKey: string;
   quoteKey: string;
 }
@@ -57,39 +53,23 @@ export interface ScatterScrap {
 export const SCATTER_SCRAPS: readonly ScatterScrap[] = [
   {
     scrapId: "chat",
-    Icon: FiMessageCircle,
     labelKey: "forCommunities:scatter.chat.label",
     quoteKey: "forCommunities:scatter.chat.quote",
   },
   {
     scrapId: "sheet",
-    Icon: FiGrid,
     labelKey: "forCommunities:scatter.sheet.label",
     quoteKey: "forCommunities:scatter.sheet.quote",
   },
   {
-    scrapId: "tickets",
-    Icon: FiTag,
-    labelKey: "forCommunities:scatter.tickets.label",
-    quoteKey: "forCommunities:scatter.tickets.quote",
-  },
-  {
     scrapId: "form",
-    Icon: FiClipboard,
     labelKey: "forCommunities:scatter.form.label",
     quoteKey: "forCommunities:scatter.form.quote",
   },
   {
     scrapId: "photos",
-    Icon: FiFolder,
     labelKey: "forCommunities:scatter.photos.label",
     quoteKey: "forCommunities:scatter.photos.quote",
-  },
-  {
-    scrapId: "bio",
-    Icon: FiLink,
-    labelKey: "forCommunities:scatter.bio.label",
-    quoteKey: "forCommunities:scatter.bio.quote",
   },
 ];
 
@@ -159,39 +139,6 @@ export const AFTER_ITEMS: readonly AudienceListItem[] = [
     itemId: "together",
     labelKey: "forCommunities:allInOne.after.together",
     Icon: FiMessageSquare,
-  },
-];
-
-export const SAFETY_POINTS: readonly AudiencePoint[] = [
-  {
-    pointId: "review",
-    titleKey: "forCommunities:safety.review.title",
-    bodyKey: "forCommunities:safety.review.body",
-    Icon: FiUserCheck,
-  },
-  {
-    pointId: "bans",
-    titleKey: "forCommunities:safety.bans.title",
-    bodyKey: "forCommunities:safety.bans.body",
-    Icon: FiShield,
-  },
-  {
-    pointId: "log",
-    titleKey: "forCommunities:safety.log.title",
-    bodyKey: "forCommunities:safety.log.body",
-    Icon: FiFileText,
-  },
-  {
-    pointId: "private",
-    titleKey: "forCommunities:safety.private.title",
-    bodyKey: "forCommunities:safety.private.body",
-    Icon: FiLock,
-  },
-  {
-    pointId: "photos",
-    titleKey: "forCommunities:safety.photos.title",
-    bodyKey: "forCommunities:safety.photos.body",
-    Icon: FiEye,
   },
 ];
 

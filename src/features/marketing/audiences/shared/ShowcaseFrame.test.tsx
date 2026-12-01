@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 describe("ShowcaseFrame", () => {
-  it("labels the frame and makes its content inert", async () => {
+  it("labels the frame and makes its content inert", () => {
     render(
       <TestProviders>
         <ShowcaseFrame label="Sample card">
@@ -20,7 +20,6 @@ describe("ShowcaseFrame", () => {
       screen.getByRole("figure", { name: "Sample card" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Inside").closest("[inert]")).not.toBeNull();
-    const sampleLabel = await screen.findByText("Sample");
-    expect(sampleLabel.closest("[inert]")).toBeNull();
+    expect(screen.queryByText("Sample")).toBeNull();
   });
 });

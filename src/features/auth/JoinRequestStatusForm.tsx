@@ -4,6 +4,7 @@ import { Button, FormField } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
+import { AuthBackLink } from "./AuthBackLink";
 import styles from "./JoinRequestStatus.module.css";
 
 /**
@@ -18,12 +19,13 @@ export function JoinRequestStatusForm({
 }) {
   const { t } = useTranslation();
   const [code, setCode] = useState("");
-  const [hasAttempted, setHasAttempted] = useState(false);
   const trimmedCode = code.trim();
-  const isMissing = hasAttempted && trimmedCode.length === 0;
+  // Nothing to look up yet, so the submit button stays disabled.
+  const isCodeEmpty = trimmedCode.length === 0;
 
   return (
     <div className={styles.state}>
+      <AuthBackLink />
       <div className={styles.icon}>
         <FiKey aria-hidden />
       </div>
@@ -41,15 +43,13 @@ export function JoinRequestStatusForm({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          setHasAttempted(true);
-          if (trimmedCode.length === 0) return;
+          if (isCodeEmpty) return;
           onSubmit(trimmedCode);
         }}
       >
         <FormField
           label={t("auth:joinRequestStatus.form.label")}
           helper={t("auth:joinRequestStatus.form.helper")}
-          error={isMissing ? t("auth:joinRequestStatus.form.error") : undefined}
         >
           <input
             type="text"
@@ -62,7 +62,7 @@ export function JoinRequestStatusForm({
           />
         </FormField>
         <div className={styles.formActions}>
-          <Button type="submit">
+          <Button type="submit" disabled={isCodeEmpty}>
             {t("auth:joinRequestStatus.form.submit")}
           </Button>
           <Button variant="ghost" to={routes.contact}>

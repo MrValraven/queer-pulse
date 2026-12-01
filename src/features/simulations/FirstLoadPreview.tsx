@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { matchPath, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { routes } from "../../app/routeMap";
-import { registeredChunkLoaders } from "../../app/routeHelpers";
+import { loadRouteChunk } from "../../app/routeHelpers";
 import { PageLoader } from "../../shared/components/feedback/PageLoader";
 import { RouteFallback } from "../../shared/components/feedback/RouteFallback";
 
@@ -32,15 +32,12 @@ function readStageMs(rawValue: string | null, defaultMs: number): number {
  * screen, the same work a real cold load is waiting on at that point. The code
  * is then already in hand when the navigation at the end asks for it, so the
  * feed's own route fallback only covers the moment React takes to reveal the
- * page, and it joins the same loader chain. Silent on failure: the navigation
- * then simply pays for the fetch itself.
+ * page, and it joins the same loader chain. `loadRouteChunk` also loads the
+ * section chunk that owns the feed when its route table has not loaded yet.
+ * Silent on failure: the navigation then simply pays for the fetch itself.
  */
 function warmFeedChunk(): void {
-  for (const [pattern, loadChunk] of registeredChunkLoaders()) {
-    if (!matchPath(pattern, routes.feed)) continue;
-    void loadChunk().catch(() => {});
-    return;
-  }
+  void loadRouteChunk(routes.feed).catch(() => false);
 }
 
 /**

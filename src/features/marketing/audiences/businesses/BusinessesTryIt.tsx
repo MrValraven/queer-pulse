@@ -42,7 +42,7 @@ export function BusinessesTryIt() {
         />
       }
       lede={t("forBusinesses:tryIt.lede")}
-      tone="wash"
+      tone="paper"
       className={styles.section}
     >
       <TryItSwitch<ListingKind>
@@ -50,6 +50,7 @@ export function BusinessesTryIt() {
         options={options}
         activeId={kind}
         onChange={setKind}
+        className={styles.switch}
       >
         <ShowcaseFrame
           label={t("forBusinesses:tryIt.frame", { kind: activeLabel ?? "" })}

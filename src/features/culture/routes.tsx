@@ -3,10 +3,15 @@ import { routes } from "../../app/routeMap";
 import { lazyNamed } from "../../app/routeHelpers";
 import { COMMISSION_INTEREST_PATH } from "./commissionInterest.paths";
 
+// Both pages render `routes.culture`, chosen at render time by demo mode, which
+// is not known when these module-level declarations run. The prefetch registry
+// keeps one loader per pattern (the last registration wins), so only the live
+// page registers: it is the one members reach, and the demo page is a mock.
 const CulturePage = lazyNamed(() => import("./CulturePage"), "CulturePage");
 const CultureComingSoon = lazyNamed(
   () => import("./CultureComingSoon"),
   "CultureComingSoon",
+  routes.culture,
 );
 const CommissionInterestPage = lazyNamed(
   () => import("./CommissionInterestPage"),

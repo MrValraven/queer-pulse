@@ -15,7 +15,7 @@ import type { SampleLineupEntry } from "../shared/SampleLineupPanel";
 import { sampleDateTime } from "../shared/sampleDates";
 
 /**
- * The made-up collective the communities page shows: its card, one event
+ * The collective the communities page shows: its card, one event
  * moving through its life, the lineup, a post from its co-owner, the door on
  * the night and the album after. Every name is fictional and every photo is
  * one the demo fixtures already use.
@@ -204,13 +204,15 @@ export interface SampleAlbumPhoto {
   tint: ImageSlotTint;
 }
 
+/** The night from the queue to the last song: the club floor, the decks, a
+ *  dancer, the stage, hands in before doors and the crew outside. */
 const ALBUM_PHOTOS: readonly [string, ImageSlotTint][] = [
-  ["photo-1582213782179-e0d53f98f2ca", "coral"],
-  ["photo-1719590839309-5dbf71989e8d", "jade"],
-  ["photo-1720524119990-97c506ee1246", "plum"],
-  ["photo-1720741741673-ce5c7a2c2fb2", "coral"],
-  ["photo-1723199686044-32743f788589", "jade"],
-  ["photo-1731174218715-9b4d23795265", "plum"],
+  ["photo-1566737236500-c8ac43014a67", "coral"],
+  ["photo-1470225620780-dba8ba36b745", "jade"],
+  ["photo-1572224384995-f9529873f379", "plum"],
+  ["photo-1493225457124-a3eb161ffa5f", "coral"],
+  ["photo-1582213782179-e0d53f98f2ca", "jade"],
+  ["photo-1723199686044-32743f788589", "plum"],
 ];
 
 export function buildSampleAlbum(): readonly SampleAlbumPhoto[] {

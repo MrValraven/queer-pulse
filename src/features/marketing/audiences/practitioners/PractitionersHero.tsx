@@ -11,9 +11,10 @@ import styles from "./PractitionersHero.module.css";
 
 /**
  * The practitioners hero: the copy beside three single blocks from three
- * practices, laid like cards on a quiet desk. A tattoo artist's flash, a
- * therapist's topics and a stylist's chair band. On phones the therapist's
- * topics lead, the flash follows and the chair band rests.
+ * practices, set square like cards on a quiet desk. A tattoo artist's flash
+ * and a stylist's chair band stack on the left, a therapist's topics fill
+ * the right. On phones the therapist's topics lead, the flash follows and
+ * the chair band rests.
  */
 export function PractitionersHero({
   memberActions,
@@ -41,7 +42,6 @@ export function PractitionersHero({
           </ShowcaseFrame>
           <ShowcaseFrame
             label={t("forPractitioners:hero.frame.topics")}
-            maxHeight="short"
             className={styles.topics}
           >
             <SampleTherapistTopics />

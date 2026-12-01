@@ -17,7 +17,7 @@ match it before coining new wording.
 | Types (`Language`, `Namespace`, `Catalog`, `TFunction`, `TranslateOptions`) | `types.ts`                             |
 | Locale detection + persistence + `Intl` locale mapping                      | `locale.ts`                            |
 | Pure resolver: `interpolate`, `pluralCategory`, `resolveEntry`, `parseKey`  | `translate.ts`                         |
-| Per-namespace catalogs, `en/*` + `pt/*` (33 namespaces), registry           | `catalogs/`                            |
+| Per-namespace catalogs, `en/*` + `pt/*` (43 namespaces), registry           | `catalogs/`                            |
 | Provider (wires detection, `<html lang>`, `t`)                              | `../../app/providers/I18nProvider.tsx` |
 | Hook: `useTranslation() → { language, setLanguage, t }`                     | `useTranslation.ts`                    |
 | Rich-text renderer for tag placeholders in catalog values                   | `Translation.tsx`                      |
@@ -111,12 +111,23 @@ Catalog`.
   `catalogs/index.ts` (the `catalogs` record). **Don't edit either casually** —
   every namespace is already registered; adding one means adding to both files
   together.
-- 33 namespaces today: `common`, `nav`, `footer`, `auth`, `subprofiles`,
-  `gatherings`, `homepage`, `marketing`, `members`, `magazine`, `communities`,
-  `community`, `resources`, `economy`, `studio`, `cinema`, `settings`, `admin`,
-  `system`, `safety`, `feed`, `forum`, `topics`, `governance`, `myevents`,
-  `support`, `connect`, `messages`, `culture`, `notifications`, `social`,
-  `pages`, `shared`.
+- 43 namespaces today: `common`, `nav`, `footer`, `auth`, `subprofiles`,
+  `gatherings`, `homepage`, `marketing`, `changelog`, `changelogArchive`,
+  `members`, `magazine`, `cards`, `communities`, `community`, `resources`,
+  `economy`, `studio`, `studioShowcase`, `cinema`, `settings`, `simulations`,
+  `admin`, `system`, `safety`, `feed`, `forum`, `topics`, `governance`,
+  `myevents`, `goTogether`, `connect`, `messages`, `culture`, `notifications`,
+  `quizshow`, `vj`, `audiences`, `forBusinesses`, `forCommunities`,
+  `forPerformers`, `forPractitioners`, `shared`.
+- **The Changelog has two namespaces.** `changelog` holds the page chrome, the
+  release headlines, the tag labels and every entry dated 1 Oct 2026 or later;
+  `changelogArchive` holds the entries dated before that day, frozen. Keys keep
+  their `changelog.` prefix in both (`changelog:changelog.hero.title`,
+  `changelogArchive:changelog.entries.<id>.title`). `changelog.data.ts` picks
+  an entry's namespace from its own `date`, so a new entry's title and body go
+  in `changelog.ts` with no extra step. An entry-specific tag label
+  (`changelog.entries.<id>.tag`) is written out in full, in its entry's
+  namespace.
 - **Reuse existing keys.** Before adding a key, grep the namespace's catalog for
   the prefix you're about to add — a duplicate key is invisible to the parity
   test (see below) and silently shadows the original.

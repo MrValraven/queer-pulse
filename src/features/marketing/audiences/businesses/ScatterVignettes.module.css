@@ -1,0 +1,334 @@
+/* The drawings at the top of the scatter cards. Each sits in a recessed,
+   softly tinted well: a hairline edge, a slightly stronger top edge for the
+   sunk-in look, and a tint per card drawn from a brand colour mixed into the
+   page cream, so every tint follows the theme. Inside, the small surfaces are
+   --paper, which lifts off the well in both light and dark. Everything is
+   straight and level. */
+.well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 132px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-top-color: rgba(var(--line-rgb), 0.14);
+  border-radius: var(--radius-12);
+  background: color-mix(in srgb, var(--violet) 10%, var(--cream));
+}
+.well[data-vignette="social"] {
+  background: color-mix(in srgb, var(--amber) 12%, var(--cream));
+}
+.well[data-vignette="pin"] {
+  padding: 0;
+  background: color-mix(in srgb, var(--jade) 13%, var(--cream));
+}
+.well[data-vignette="messages"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--cream));
+}
+
+/* Shared skeleton bar: a line of text that is not worth reading. */
+.bar {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--line-rgb), 0.16);
+}
+.bar[data-faint="true"] {
+  background: rgba(var(--line-rgb), 0.09);
+}
+.bar[data-width="short"] {
+  width: 46%;
+}
+.bar[data-width="long"] {
+  width: 82%;
+}
+.bar[data-width="reply"] {
+  flex: 1;
+  min-width: 16px;
+  max-width: 48px;
+  margin-left: auto;
+}
+
+/* ── Social profile ── */
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 236px;
+  padding: 10px;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+}
+.profileHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.profilePhoto {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--ring-accent);
+}
+.profileText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.profileName {
+  overflow: hidden;
+  font-size: var(--text-11);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+/* Each post is a stock photo cropped to fill its tile; the warm tint under
+   it shows only while the photo loads. */
+.tile {
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--radius-6);
+  background: color-mix(in srgb, var(--amber) 34%, var(--paper));
+}
+.tilePhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tileChip {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+  color: var(--text-strong);
+  font-size: var(--text-9);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* ── Map pin ── */
+.map {
+  position: absolute;
+  inset: 0;
+}
+/* The listing map's still, enlarged around its own pin (57% across, 45%
+   down the capture). Setting the crop and the enlargement on that same point
+   keeps the pin at that spot in the well at every card width, and the
+   enlargement pushes the map's zoom buttons and credit out of view. */
+.mapStill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 57% 45%;
+  transform: scale(1.5);
+  transform-origin: 57% 45%;
+}
+/* The note sits left of the pin so the pin always shows beside it. */
+.mapNote {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: calc(57% - 32px);
+  padding: 7px 9px;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-10);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+}
+.mapNoteTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--text-strong);
+  font-size: var(--text-10);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.mapNoteIcon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--amber-ink);
+}
+.oldPhone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-40);
+  font-size: var(--text-10);
+}
+/* The old number: a skeleton bar with one straight line through it. */
+.struckBar {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--line-rgb), 0.12);
+}
+.struckBar::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -2px;
+  right: -2px;
+  border-top: 1.5px solid var(--accent);
+}
+
+/* ── Messages across apps ── */
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  max-width: 236px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-10);
+  background: var(--paper);
+  box-shadow: var(--shadow-e1);
+}
+.alertIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-7);
+  font-size: var(--text-12);
+  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  color: var(--accent-text);
+}
+.alertIcon[data-tone="jade"] {
+  background: color-mix(in srgb, var(--jade) 16%, var(--paper));
+  color: var(--jade-text);
+}
+.alertIcon[data-tone="plum"] {
+  background: color-mix(in srgb, var(--violet) 26%, var(--paper));
+  color: var(--text-strong);
+}
+.alertText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.unread {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-fill);
+  color: rgba(var(--cream-rgb), 1);
+  font-size: var(--text-9-5);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── Reviews on several sites ── */
+.scores {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  max-width: 236px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scoreRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 6px 4px 5px;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-10);
+  background: var(--paper);
+  box-shadow: var(--shadow-e1);
+}
+.siteIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(var(--line-rgb), 0.06);
+  color: var(--ink-60);
+  font-size: var(--text-11);
+}
+.stars {
+  display: inline-flex;
+  flex: none;
+  gap: 1px;
+  font-size: var(--text-9);
+}
+.star {
+  display: block;
+  color: rgba(var(--line-rgb), 0.26);
+}
+.star[data-filled="true"] {
+  color: var(--amber);
+  fill: currentColor;
+}
+.scoreValue {
+  flex: none;
+  color: var(--text-strong);
+  font-size: var(--text-10-5);
+  font-weight: 700;
+}
+.noReply {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  color: var(--accent-text);
+  font-size: var(--text-9);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}

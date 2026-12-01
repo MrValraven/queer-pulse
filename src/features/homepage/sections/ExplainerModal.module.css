@@ -102,18 +102,19 @@
   color: rgba(var(--cream-rgb), 0.78);
 }
 
+/* A footer of full-width buttons, primary on top, set off from the rows by a
+   hairline. The join labels run long ("Join QueerPulse to meet members"), so
+   side-by-side pills wrapped into two unequal, left-hugging widths; stacking
+   them at the panel's full width keeps both the same size at every width. */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.12);
 }
-@media (--xs) {
-  .actions {
-    flex-direction: column;
-  }
-  .actions > * {
-    width: 100%;
-  }
+.actions > * {
+  width: 100%;
 }
 
 /* Closing caveat line under the rows, above the actions. Deliberately quieter

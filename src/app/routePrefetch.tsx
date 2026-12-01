@@ -1,6 +1,5 @@
 import { useEffect } from "react";
-import { matchPath } from "react-router-dom";
-import { registeredChunkLoaders } from "./routeHelpers";
+import { loadRouteChunk } from "./routeHelpers";
 import { isSpeculationUnwelcome } from "./speculationPreference";
 import { useAuth } from "./providers/authContext";
 import {
@@ -26,35 +25,59 @@ import {
  * frame paints straight away with its data loading in place.
  */
 
-/**
- * Pathnames already handed to a loader. Misses are recorded too, so a slow drag
- * across a nav column full of unregistered links re-scans the pattern table once
- * per destination rather than once per `pointerover`.
- */
-const attempted = new Set<string>();
+/** Pathnames whose page chunk has loaded, so there is nothing left to warm. */
+const warmedPathnames = new Set<string>();
 
 /**
- * Start loading the chunk that serves `pathname`, at most once per pathname.
+ * Pathnames with a load in flight. A slow drag fires `pointerover` many times
+ * per link, and every one of those joins the load already running.
+ */
+const pendingPathnames = new Set<string>();
+
+/**
+ * Loads that resolved without a page chunk, per pathname. A miss stays
+ * retryable because the page patterns of a section only register once that
+ * section's chunk has loaded, and a network failure deserves another try on the
+ * next hover. The cap keeps a nav column full of unregistered links from
+ * re-scanning the pattern table on every pass of the pointer.
+ */
+const missCountByPathname = new Map<string, number>();
+const MAX_MISSES_PER_PATHNAME = 3;
+
+/**
+ * Start loading the chunk that serves `pathname`, once per pathname that loads.
  *
- * Matching goes through react-router's own `matchPath`, so a registered pattern
- * claims exactly the pathnames the router would give it — `/members/:slug` takes
- * `/members/ana` and never `/members`.
+ * `loadRouteChunk` matches through react-router's own `matchPath`, so a
+ * registered pattern claims exactly the pathnames the router would give it:
+ * `/members/:slug` takes `/members/ana` and leaves `/members` alone. When no page
+ * pattern is registered yet, it loads the section chunk that owns the pathname
+ * first and then the page inside it.
  *
  * Module-private: the only caller is the component below. Exporting it beside a
  * component would also cost this file its Fast Refresh boundary in dev.
  */
 function prefetchRoute(pathname: string): void {
-  if (attempted.has(pathname)) return;
+  if (warmedPathnames.has(pathname) || pendingPathnames.has(pathname)) return;
+  const missCount = missCountByPathname.get(pathname) ?? 0;
+  if (missCount >= MAX_MISSES_PER_PATHNAME) return;
   if (isSpeculationUnwelcome()) return;
-  attempted.add(pathname);
+  pendingPathnames.add(pathname);
 
-  for (const [pattern, load] of registeredChunkLoaders()) {
-    if (!matchPath(pattern, pathname)) continue;
-    // Speculative by definition: a failure here means the click will simply pay
-    // for the fetch the way it always did, so it must stay silent.
-    void load().catch(() => {});
-    return;
-  }
+  // Speculative by definition: a failure here means the click will simply pay
+  // for the fetch the way it always did, so it must stay silent.
+  void loadRouteChunk(pathname)
+    .catch(() => false)
+    .then((hasLoadedPage) => {
+      pendingPathnames.delete(pathname);
+      if (hasLoadedPage) {
+        warmedPathnames.add(pathname);
+        return;
+      }
+      missCountByPathname.set(
+        pathname,
+        (missCountByPathname.get(pathname) ?? 0) + 1,
+      );
+    });
 }
 
 /** The `<a>` this event happened inside, if it points somewhere we can prefetch. */
@@ -140,8 +163,10 @@ export function RoutePrefetcher(): null {
       if (idleHandle !== undefined) window.cancelIdleCallback(idleHandle);
     };
     // Re-runs once when the session resolves, which is what swaps the warm set
-    // from the public tabs to the member ones on sign-in. `prefetchRoute` is
-    // idempotent per pathname, so the re-listen costs nothing already spent.
+    // from the public tabs to the member ones on sign-in. `prefetchRoute` skips
+    // a pathname once its chunk has loaded, so the re-listen costs nothing
+    // already spent. A tab whose page lives inside a section chunk warms through
+    // that section: `loadRouteChunk` loads the section, then the page.
   }, [loggedIn]);
 
   return null;

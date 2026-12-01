@@ -1,0 +1,277 @@
+/* The drawings at the top of the communities scatter cards. Each sits in a
+   recessed, softly tinted well: a hairline edge, a slightly stronger top edge
+   for the sunk-in look, and a tint per card drawn from a brand colour mixed
+   into the page cream, so every tint follows the theme. Inside, the small
+   surfaces are --paper, which lifts off the well in both light and dark.
+   Everything is straight and level. */
+.well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 132px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-top-color: rgba(var(--line-rgb), 0.14);
+  border-radius: var(--radius-12);
+  background: color-mix(in srgb, var(--violet) 8%, var(--cream));
+}
+.well[data-vignette="chat"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--cream));
+}
+.well[data-vignette="sheet"] {
+  background: color-mix(in srgb, var(--jade) 13%, var(--cream));
+}
+.well[data-vignette="photos"] {
+  background: color-mix(in srgb, var(--amber) 12%, var(--cream));
+}
+
+/* Shared skeleton bar: a line of text that is not worth reading. */
+.bar {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--line-rgb), 0.16);
+}
+.bar[data-faint="true"] {
+  background: rgba(var(--line-rgb), 0.09);
+}
+.bar[data-width="short"] {
+  width: 46%;
+}
+.bar[data-width="long"] {
+  width: 82%;
+}
+
+/* Shared chip: a small paper label with an icon, set over the drawing. */
+.chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+  color: var(--text-strong);
+  font-size: var(--text-9-5);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.chip[data-placement="corner"] {
+  right: 8px;
+  bottom: -9px;
+}
+.chip[data-placement="tiles"] {
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ── Group chat ── */
+.chat {
+  position: relative;
+  width: 100%;
+  max-width: 236px;
+}
+.unreadBadge {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-fill);
+  box-shadow: var(--shadow-e2);
+  color: rgba(var(--cream-rgb), 1);
+  font-size: var(--text-10);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.message[data-from-self="true"] {
+  flex-direction: row-reverse;
+}
+.messageAvatar {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--jade) 45%, var(--paper));
+}
+.messageAvatar[data-tone="plum"] {
+  background: color-mix(in srgb, var(--violet) 40%, var(--paper));
+}
+.messageAvatar[data-tone="accent"] {
+  background: color-mix(in srgb, var(--accent) 45%, var(--paper));
+}
+.messageBubble {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 68%;
+  padding: 6px 8px;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-10);
+  background: var(--paper);
+  box-shadow: var(--shadow-e1);
+}
+.message[data-from-self="true"] .messageBubble {
+  align-items: flex-end;
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+}
+
+/* ── Spreadsheet ── */
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 236px;
+}
+/* The hairline gaps between the cells are the sheet's gridlines. */
+.sheetGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--line-rgb), 0.12);
+  border-radius: var(--radius-8);
+  background: rgba(var(--line-rgb), 0.12);
+  box-shadow: var(--shadow-e2);
+}
+.sheetHeadCell,
+.sheetCell {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  background: var(--paper);
+}
+.sheetHeadCell {
+  background: color-mix(in srgb, var(--jade) 16%, var(--paper));
+}
+
+/* ── Join requests in an inbox ── */
+.inbox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 236px;
+  padding: 8px;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+}
+.inboxHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inboxIcon {
+  flex: none;
+  color: var(--ink-60);
+  font-size: var(--text-12);
+}
+.request {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-8);
+}
+.request[data-faint="true"] {
+  opacity: 0.6;
+}
+.requestAvatar {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--violet) 40%, var(--paper));
+}
+.requestText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.waitingChip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--amber) 20%, var(--paper));
+  color: var(--amber-ink);
+  font-size: var(--text-9-5);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* ── Photo folder behind an expired link ── */
+.folder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 236px;
+  padding: 8px;
+  border: 1px solid rgba(var(--line-rgb), 0.08);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+  box-shadow: var(--shadow-e2);
+}
+.folderHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.folderIcon {
+  flex: none;
+  color: var(--amber-ink);
+  font-size: var(--text-12);
+}
+.tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+/* Each photo is cropped to fill its tile and faded back, the way a link
+   that no longer opens leaves them; the warm tint shows while it loads. */
+.tile {
+  height: 52px;
+  overflow: hidden;
+  border-radius: var(--radius-6);
+  background: color-mix(in srgb, var(--amber) 34%, var(--paper));
+}
+.tilePhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.7;
+  filter: saturate(0.5);
+}

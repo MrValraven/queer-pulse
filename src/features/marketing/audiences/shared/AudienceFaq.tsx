@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { FiChevronDown } from "react-icons/fi";
+import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { Collapse } from "../../../../shared/components/ui/Collapse";
 import { Translation } from "../../../../shared/i18n/Translation";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
@@ -26,7 +26,11 @@ function FaqRow({ item }: { item: AudienceFaqItem }) {
           onClick={() => setIsOpen((wasOpen) => !wasOpen)}
         >
           <span>{t(item.questionKey)}</span>
-          <FiChevronDown aria-hidden className={styles.chevron} />
+          {isOpen ? (
+            <FiChevronUp aria-hidden className={styles.chevron} />
+          ) : (
+            <FiChevronDown aria-hidden className={styles.chevron} />
+          )}
         </button>
       </h3>
       <Collapse isOpen={isOpen}>

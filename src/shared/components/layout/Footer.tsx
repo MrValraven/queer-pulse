@@ -138,7 +138,14 @@ export function Footer() {
             ))}
           </nav>
           <div className={styles.baseMeta}>
-            <span className={styles.copyright}>{t("footer:copyright")}</span>
+            <div className={styles.baseText}>
+              <span className={styles.copyright}>{t("footer:copyright")}</span>
+              {/* The illustrated faces (homepage vouch tree, sample people)
+                  are CC BY 4.0, so the footer carries their credit. */}
+              <span className={styles.credit}>
+                {t("shared:feedback.roomLoader.credit")}
+              </span>
+            </div>
             <div className={styles.controls}>
               <LanguageSwitcher />
             </div>

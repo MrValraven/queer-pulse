@@ -52,6 +52,7 @@ import {
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { routes } from "../../../app/routeMap";
+import { CULTURAL_PRODUCTION_NAV_TO } from "./adminNavPaths";
 import type { StaffRoleId } from "../../../features/admin/staffRoles.registry";
 import { currentUser } from "../../../features/members/data/demoCurrentUser";
 
@@ -139,8 +140,9 @@ export const ADMIN_NAV_OVERVIEW: AdminNavItem = {
   end: true,
 };
 
-/** The Cultural Production item's destination: the viewer's own tasks. */
-export const CULTURAL_PRODUCTION_NAV_TO = `${routes.adminCulturalProduction}?tab=tasks&assignedTo=me`;
+// Lives in `adminNavPaths.ts` so entry-side code can read it without pulling
+// this whole data file in; re-exported for the existing importers.
+export { CULTURAL_PRODUCTION_NAV_TO } from "./adminNavPaths";
 
 export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
   {

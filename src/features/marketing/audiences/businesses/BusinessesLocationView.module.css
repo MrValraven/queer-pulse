@@ -15,16 +15,24 @@
 }
 
 /* The map band is capped to a landscape strip, so the card beside it and the
-   street under it stay in balance. The illustration fills the band from
-   edge to edge (it slices to cover), so a capped band crops it cleanly.
-   The explicit width keeps the cap from narrowing the band through the
-   ratio. */
+   street under it stay in balance. The explicit width keeps the cap from
+   narrowing the band through the ratio. */
 .map {
   width: 100%;
   aspect-ratio: 16 / 10;
   max-height: 300px;
 }
-.map > svg:first-child {
+
+/* The map still is 2:1, the capped band's shape on a wide card, so there it
+   shows whole. A narrower band (a phone, 16:10) crops it from the left only:
+   the zoom buttons and the credit stay in the right-hand corners, and the
+   pin, set right of centre in the capture, lands near the middle. */
+.mapStill {
   position: absolute;
   inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
 }

@@ -2,9 +2,9 @@ import { FiChevronUp, FiMessageCircle } from "react-icons/fi";
 import { IconButton } from "../../../../shared/components/ui";
 import { useFormat } from "../../../../shared/i18n/format";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import { AV_CLASS } from "../../../communities/communityAvatar";
 import detailStyles from "../../../communities/CommunityDetailPage.module.css";
 import { buildSampleThreads } from "./communitiesSteps.data";
+import styles from "./SampleDiscussionThreads.module.css";
 
 /**
  * Two threads in the collective's Discussion tab, each drawn as
@@ -38,11 +38,16 @@ export function SampleDiscussionThreads() {
                 <span
                   className={[
                     detailStyles.thAv,
-                    AV_CLASS[thread.author.tint],
+                    styles.threadAuthorAvatar,
                   ].join(" ")}
                   aria-hidden
                 >
-                  {thread.author.initials}
+                  <img
+                    className={styles.threadAuthorPhoto}
+                    src={thread.author.avatarUrl ?? undefined}
+                    alt=""
+                    loading="lazy"
+                  />
                 </span>
                 <span className={detailStyles.thName}>
                   {thread.author.name}

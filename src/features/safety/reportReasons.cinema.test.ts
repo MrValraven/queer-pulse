@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REPORT_SUBJECT_LABEL_KEY } from "./myReports.data";
+import { REPORT_SUBJECT_LABEL_KEY } from "./myReportLabels";
 import { reasonsFor } from "./reportReasons";
 
 describe("Cinema film report reasons", () => {

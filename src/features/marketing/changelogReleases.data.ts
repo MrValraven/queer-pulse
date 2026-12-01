@@ -3,7 +3,7 @@
  * keyed by the entry date label, newest first. Up to three ids a member would
  * care about most; a day with three entries or fewer lists none, the page shows
  * them all anyway. The one-line headline for the day lives in the catalogs as
- * `marketing:changelog.releases.<yyyy-mm-dd>.headline`. Versions are computed,
+ * `changelog:changelog.releases.<yyyy-mm-dd>.headline`. Versions are computed,
  * see `assignVersions` in changelogReleases.ts.
  *
  * `pushes` counts the commits pushed on that day; leaving it out means 1.
@@ -21,7 +21,7 @@ export const CHANGELOG_RELEASE_NOTES: Record<
       "external-rsvp-links",
       "chat-event-link-cards",
     ],
-    pushes: 15,
+    pushes: 17,
   },
   "29 Nov 2026": {
     highlights: [

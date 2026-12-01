@@ -15,11 +15,9 @@ export const forPractitioners: Catalog = {
   "hero.title": "Uma página calma para <em>a tua prática</em>",
   "hero.lede":
     "Mostra o teu trabalho, diz com quem trabalhas e quando estás livre, para que as pessoas saibam o que esperar antes de te escreverem.",
-  "hero.frame.flash": "A folha de flash de exemplo de quem tatua",
-  "hero.frame.topics":
-    "Os temas de exemplo de quem faz terapia e com quem trabalha",
-  "hero.frame.chair":
-    "A faixa de preço e marcações de exemplo de quem corta cabelo",
+  "hero.frame.flash": "A folha de flash de quem tatua",
+  "hero.frame.topics": "Os temas de quem faz terapia e com quem trabalha",
+  "hero.frame.chair": "A faixa de preço e marcações de quem corta cabelo",
 
   // Where it all lives today
   "scatter.title": "A tua prática, aos bocados",
@@ -52,16 +50,16 @@ export const forPractitioners: Catalog = {
   "walkthrough.work.title": "Mostra o teu trabalho",
   "walkthrough.work.body":
     "Folhas de flash e fotos de trabalhos cicatrizados para quem tatua, séries para quem fotografa, looks para quem corta cabelo. As fotos de tatuagens cicatrizadas e de cicatrizes podem ficar desfocadas até quem visita escolher vê-las.",
-  "walkthrough.work.frame": "As séries de exemplo de quem fotografa",
+  "walkthrough.work.frame": "As séries de quem fotografa",
   "walkthrough.how.title": "Diz com quem trabalhas e como",
   "walkthrough.how.body":
     "Quem faz terapia indica os temas com que trabalha, para quem a porta está aberta e o que acontece numa primeira sessão, passo a passo.",
-  "walkthrough.how.frame": "A primeira sessão de exemplo de quem faz terapia",
+  "walkthrough.how.frame": "A primeira sessão de quem faz terapia",
   "walkthrough.when.title": "Diz quando estás livre",
   "walkthrough.when.body":
     "Quem tatua põe a agenda aberta, em lista de espera ou fechada, com a data em que volta a abrir. Quem faz terapia mostra quanto tempo falta para uma primeira sessão, o horário e as vagas que tem livres.",
   "walkthrough.when.frame":
-    "Disponibilidade de exemplo: os estados da agenda de tatuagem e o horário de quem faz terapia",
+    "Disponibilidade: os estados da agenda de tatuagem e o horário de quem faz terapia",
   "walkthrough.found.title": "Deixa que as pessoas te encontrem",
   "walkthrough.found.body":
     "Quem tem sessão iniciada percorre as páginas abertas no diretório de personas por ofício, pesquisa-as por nome e segue as que quiser. As páginas de terapia abertas aparecem também na lista de terapeutas do guia de saúde mental.",
@@ -70,9 +68,9 @@ export const forPractitioners: Catalog = {
   // Try it
   "tryIt.title": "Muda a prática, vê a página mudar",
   "tryIt.lede":
-    "Escolhe uma prática. O mesmo tipo de página ganha a forma desse ofício, com os seus blocos reais e conteúdo de exemplo.",
+    "Escolhe uma prática. O mesmo tipo de página ganha a forma desse ofício, com os seus blocos reais.",
   "tryIt.switchLabel": "Prática",
-  "tryIt.frameLabel": "Uma página de exemplo para esta prática: {kind}",
+  "tryIt.frameLabel": "Uma página para esta prática: {kind}",
   "tryIt.caption.tattoo_artist":
     "Uma página de tatuagem: o estado da agenda, flashes com tamanhos e preços, trabalhos cicatrizados, como marcar e o que ajuda as pessoas a sentirem-se à vontade.",
   "tryIt.caption.therapist":

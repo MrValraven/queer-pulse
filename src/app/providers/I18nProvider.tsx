@@ -264,6 +264,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const cancelWarmup = scheduleIdle(() => {
       for (const namespace of Object.keys(enNamespaceLoaders) as Namespace[]) {
         if (
+          // Frozen changelog history (~320 KiB): only the Changelog page reads
+          // it, so it loads there on demand and stays out of the idle warmup.
+          namespace === "changelogArchive" ||
           loadedNamespaces.en[namespace] !== undefined ||
           requestedNamespaces.current.en.has(namespace)
         ) {

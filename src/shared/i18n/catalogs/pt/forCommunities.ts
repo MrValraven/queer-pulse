@@ -14,29 +14,34 @@ export const forCommunities: Catalog = {
   "hero.title": "A tua gente, as conversas e os eventos, <em>num só sítio</em>",
   "hero.lede":
     "Clubes, crews, círculos e coletivos vivem aqui por inteiro: quem entra, o que se conversa, o próximo evento e a própria noite, tudo nas mãos de quem o organiza.",
+  "hero.proof.review": "A tua equipa revê cada pedido",
+  "hero.proof.team": "Organiza tudo com cotitulares e mods",
+  "hero.proof.page": "Eventos, conversa e pessoas numa só página",
   "cta.startCommunity": "Criar uma comunidade",
   "cta.createEvent": "Criar um evento",
 
   // ── Showcase frame labels ──
-  "frame.poster": "Exemplo de cartaz de evento",
-  "frame.communityCard": "Exemplo de cartão de comunidade",
-  "frame.discussion": "Exemplo de publicação na página de uma comunidade",
+  "frame.poster": "Cartaz de evento",
+  "frame.communityCard": "Cartão de comunidade",
+  "frame.discussion": "Publicação na página de uma comunidade",
   "frame.tiers":
-    "As quatro formas de uma comunidade deixar entrar pessoas e um exemplo de pedido de entrada",
-  "frame.team": "Exemplo de equipa com responsável, cotitular e mod",
-  "frame.threads": "Exemplo de tópicos na Discussão de uma comunidade",
+    "As quatro formas de uma comunidade deixar entrar pessoas e um pedido de entrada",
+  "frame.team": "Equipa com responsável, cotitular e mod",
+  "frame.threads": "Tópicos na Discussão de uma comunidade",
   "frame.hosts":
-    "Exemplo de quem organiza um evento, com coorganização e uma comunidade convidada",
-  "frame.guestList": "Exemplo da lista de pessoas convidadas à porta",
+    "Quem organiza um evento, com coorganização e uma comunidade convidada",
+  "frame.guestList": "Lista de pessoas convidadas à porta",
   "lineup.title": "Lineup",
 
   // ── Sample content ──
   "sample.community.description":
-    "Um coletivo queer de artes que cola cartazes, faz noites de clube e põe estreantes no cartaz.",
+    "Um coletivo queer de artes que cola cartazes, faz noites de clube e põe artistas do bairro no cartaz.",
   "sample.event.title": "Glitter Paste: Noite de Clube de Outono",
   "sample.discussion.time": "há 2 horas",
   "sample.discussion.text":
     "os cartazes da noite de outono já estão impressos e estão incríveis!! quem pode na quinta para ajudar a colá-los por Arroios, nós levamos os pincéis e a cola e no fim há petiscos",
+  "sample.banHold.note":
+    "pedimos duas vezes para deixar de seguir pessoas até casa depois da noite de clube e continuou",
   "sample.joinRequest.note":
     "vi os vossos cartazes por Arroios inteira e adorava ajudar a colar os próximos, tenho bicicleta e muitas noites livres",
   "sample.joinRequest.time": "3 horas",
@@ -44,14 +49,15 @@ export const forCommunities: Catalog = {
     "Zine para a noite de outono: quem escreve, quem desenha?",
   "sample.thread.zine.time": "há 3 dias",
   "sample.thread.firstTimers.title":
-    "Ideias para a mesa de quem vem pela primeira vez ser acolhedora",
+    "Ideias para tornar a mesa de boas-vindas mais acolhedora",
   "sample.thread.firstTimers.time": "na semana passada",
   "album.title": "Fotos do evento",
   "album.count_one": "{count} foto",
   "album.count_other": "{count} fotos",
 
   // ── Where it all lives today ──
-  "scatter.title": "A tua comunidade vive em seis sítios ao mesmo tempo",
+  "scatter.title":
+    "A tua comunidade vive <em>em quatro sítios ao mesmo tempo</em>",
   "scatter.lede":
     "Se organizas um coletivo, já conheces a história. Cada parte está numa app diferente, e és tu quem segura tudo junto.",
   "scatter.chat.label": "O grupo de conversa",
@@ -60,22 +66,19 @@ export const forCommunities: Catalog = {
   "scatter.sheet.label": "A folha de cálculo",
   "scatter.sheet.quote":
     "quem fez a folha de inscrições saiu e agora ninguém a consegue editar",
-  "scatter.tickets.label": "O site de bilhetes",
-  "scatter.tickets.quote":
-    "só queremos saber quem vem e pedem-nos um perfil de empresa inteiro",
   "scatter.form.label": "O formulário de entrada",
   "scatter.form.quote":
     "as respostas caem no email de alguém e ficam lá semanas",
   "scatter.photos.label": "A pasta das fotos",
   "scatter.photos.quote":
     "as fotos da última vez estão num link que expirou em março",
-  "scatter.bio.label": "O link na bio",
-  "scatter.bio.quote":
-    "gente nova encontra-nos por um post de há dois anos e pergunta se ainda existimos",
-  "scatter.punchline": "Dá à tua gente uma só página onde se encontrar.",
+  "scatter.vignette.viewOnly": "Só leitura",
+  "scatter.vignette.waiting": "3 semanas",
+  "scatter.vignette.expired": "Link expirado",
+  "scatter.together": "Tudo isto numa só página de comunidade na QueerPulse",
 
   // ── How it works here ──
-  "walkthrough.title": "Do primeiro olá à última música",
+  "walkthrough.title": "Do primeiro olá <em>à última música</em>",
   "walkthrough.lede":
     "A página da comunidade junta as pessoas, as conversas e os eventos, e quem a organiza divide o trabalho.",
   "walkthrough.join.title": "Escolhe como se entra",
@@ -87,14 +90,14 @@ export const forCommunities: Catalog = {
   "walkthrough.tier.invite": "Só entra quem convidas pelo nome.",
   "walkthrough.tier.private":
     "Escondida do Descobrir, visível para a tua gente e para quem convidas.",
-  "walkthrough.team.title": "Organizem em conjunto",
+  "walkthrough.team.title": "Organiza em conjunto",
   "walkthrough.team.body":
     "Uma pessoa responsável, cotitulares com quase todos os poderes dela, e mods que mantêm o ambiente bom. O trabalho é partilhado e ninguém fica com tudo às costas.",
   "walkthrough.team.rosterTitle": "Quem organiza",
-  "walkthrough.talk.title": "Conversem num sítio fácil de encontrar",
+  "walkthrough.talk.title": "Conversa num sítio fácil de encontrar",
   "walkthrough.talk.body":
     "Publicações rápidas com reações no Pulso, conversas mais longas na Discussão. Fica tudo na página da comunidade, à espera da próxima pessoa que entrar.",
-  "walkthrough.events.title": "Façam eventos com a vossa gente",
+  "walkthrough.events.title": "Faz eventos com a tua gente",
   "walkthrough.events.body":
     "Anuncia a noite, junta pessoas coanfitriãs, convida outras comunidades como convidadas e monta o lineup. Quem organiza convida pessoas para o cartaz, e quando aceitam aparecem com o seu ofício ao lado do nome.",
   "walkthrough.door.title": "Abre a porta na noite do evento",
@@ -102,7 +105,7 @@ export const forCommunities: Catalog = {
     "Faz o check-in pela lista de pessoas convidadas ou lendo o cartão de sócio, e vê as entradas a crescer. Depois do evento, quem organiza junta as fotos ao álbum do evento.",
 
   // ── Try it ──
-  "tryIt.title": "Acompanha um evento do início ao fim",
+  "tryIt.title": "Acompanha um evento <em>do início ao fim</em>",
   "tryIt.lede":
     "Escolhe um momento e vê os componentes reais do evento mudarem com ele.",
   "tryIt.switchLabel": "Momento da vida do evento",
@@ -110,10 +113,10 @@ export const forCommunities: Catalog = {
   "tryIt.state.lineup": "Lineup",
   "tryIt.state.doors": "Porta",
   "tryIt.state.photos": "Fotos",
-  "tryIt.frame.announce": "Exemplo de cartaz de evento",
-  "tryIt.frame.lineup": "Exemplo de cartaz de evento com o lineup",
-  "tryIt.frame.doors": "Exemplo do contador de entradas na noite",
-  "tryIt.frame.photos": "Exemplo do álbum de fotos de um evento",
+  "tryIt.frame.announce": "Cartaz de evento",
+  "tryIt.frame.lineup": "Cartaz de evento com o lineup",
+  "tryIt.frame.doors": "Contador de entradas na noite",
+  "tryIt.frame.photos": "Álbum de fotos de um evento",
   "tryIt.caption.announce":
     "Sai o cartaz com a data, o bairro e quem organiza, e as pessoas dizem que vão.",
   "tryIt.caption.lineup":
@@ -124,7 +127,7 @@ export const forCommunities: Catalog = {
     "Depois do evento quem organiza junta as fotos, e só quem organiza e as pessoas que iam as podem ver.",
 
   // ── All in one place ──
-  "allInOne.title": "Uma página no lugar da pilha",
+  "allInOne.title": "Uma página <em>no lugar da pilha</em>",
   "allInOne.lede":
     "As ferramentas que hoje coses umas às outras, e o que a página da comunidade põe no lugar delas.",
   "allInOne.before.chat": "Um grupo de conversa que nunca dorme",
@@ -133,23 +136,20 @@ export const forCommunities: Catalog = {
   "allInOne.before.photos": "Uma pasta partilhada de fotos",
   "allInOne.before.money": "Um link de donativos que ninguém encontra",
   "allInOne.after.page":
-    "Uma página da comunidade com a vossa gente, publicações e conversas",
+    "Uma página da comunidade com a tua gente, publicações e conversas",
   "allInOne.after.events":
     "Eventos com coorganização, comunidades convidadas e lineup",
   "allInOne.after.door": "Check-in à porta e um álbum depois",
-  "allInOne.after.support": "Um separador Apoiar com as formas de vos ajudar",
+  "allInOne.after.support": "Um separador Apoiar com as formas de te ajudar",
   "allInOne.after.quiz":
     "Noites de quiz com o Pulse Live, jogadas no telemóvel",
   "allInOne.after.together":
     "Vamos juntes, para quem vem a solo chegar com um pequeno grupo",
 
   // ── Safe by design ──
-  "safety.title": "Nas mãos da vossa gente",
+  "safety.title": "Nas mãos <em>da tua gente</em>",
   "safety.lede":
     "As ferramentas que mantêm uma comunidade boa e as suas pessoas seguras já vêm incluídas.",
-  "safety.review.title": "Revisão de pedidos",
-  "safety.review.body":
-    "Numa comunidade por pedido, cada pedido espera que a tua equipa o aprove ou recuse.",
   "safety.bans.title": "Banimentos a duas mãos",
   "safety.bans.body":
     "Um banimento afasta a pessoa de imediato, e um banimento permanente precisa da assinatura de uma segunda pessoa da moderação.",
@@ -165,6 +165,14 @@ export const forCommunities: Catalog = {
   "safety.conduct.body":
     "O código de conduta da QueerPulse aplica-se em toda a plataforma, incluindo a tua comunidade e os seus eventos.",
   "safety.conduct.cta": "Ler o código de conduta",
+  "safety.pledge.title":
+    "Todas as comunidades aqui seguem <em>um só código de conduta.</em>",
+  "safety.banFrame":
+    "Um banimento à espera que uma segunda pessoa da moderação concorde",
+  "safety.logFrame":
+    "Entradas recentes no registo de governação de uma comunidade",
+  "safety.privateFrame": "O cartão de uma comunidade privada",
+  "safety.photosFrame": "Uma foto de evento com a opção de denúncia",
 
   // ── Questions ──
   "faq.whoSees.question": "Quem pode ver a nossa comunidade?",

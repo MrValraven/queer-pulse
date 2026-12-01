@@ -21,6 +21,20 @@
   min-width: 0;
 }
 
+/* Phones: all three chips stay in view and wrap onto a second line when
+   they run out of width. The section class lifts this above the shared
+   scrolling chip row in TryItSwitch.module.css. */
+@media (max-width: 719px) {
+  .section .switch [role="tablist"] {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    mask-image: none;
+    animation: none;
+    padding: 0;
+  }
+}
+
 @media (max-width: 899px) {
   .stage {
     grid-template-columns: minmax(0, 1fr);

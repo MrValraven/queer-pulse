@@ -17,6 +17,8 @@ export type Namespace =
   | "gatherings"
   | "homepage"
   | "marketing"
+  | "changelog"
+  | "changelogArchive"
   | "members"
   | "magazine"
   | "cards"

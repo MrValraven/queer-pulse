@@ -15,9 +15,9 @@ export const forPerformers: Catalog = {
   "hero.lede":
     "Drag, DJ sets, comedy, dance and every act in between. Put who you are, your next gig and how to book you on one page, at your own address.",
   "hero.personaFrameLabel":
-    "Sample persona page for a drag performer, showing the next gig and the booking details",
+    "Persona page for a drag performer, showing the next gig and the booking details",
   "hero.lineupFrameLabel":
-    "Sample event lineup listing each performer by name and craft",
+    "Event lineup listing each performer by name and craft",
   "hero.lineupTitle": "Lineup",
   "hero.lineupNote":
     "Hosts add you to their lineup with your craft beside your name.",
@@ -54,17 +54,16 @@ export const forPerformers: Catalog = {
   "walkthrough.gigs.body":
     "Each gig you list shows its date, doors time and a ticket link, and the soonest one leads your page in a marquee with its venue. Once a date passes, the gig moves under Played. Looks and mixes get their own sections.",
   "walkthrough.gigs.frameLabel":
-    "Sample shows and looks on a drag performer's persona page",
+    "Shows and looks on a drag performer's persona page",
   "walkthrough.lineup.title": "On the bill when a host invites you",
   "walkthrough.lineup.body":
     "A host invites you to their event's lineup with your craft already named. You join or decline, and once you join, the event's page lists you with your craft beside your name.",
   "walkthrough.lineup.frameLabel":
-    "Sample invite to an event's lineup, with Join the lineup and Decline",
+    "Invite to an event's lineup, with Join the lineup and Decline",
   "walkthrough.address.title": "Your own address, with all your links",
   "walkthrough.address.body":
     "Every persona lives at its own /p/ address, the one link you put in your bio. Add up to 20 social links and they sit in the header of your page.",
-  "walkthrough.address.frameLabel":
-    "Sample persona address with its social links",
+  "walkthrough.address.frameLabel": "Persona address with its social links",
   "walkthrough.address.studio":
     "Make music or mixes? QueerPulse Studio is our space for releasing it, tied to your persona. Our team opens it to members in waves.",
   "walkthrough.address.studioLink": "Open QueerPulse Studio",
@@ -72,9 +71,9 @@ export const forPerformers: Catalog = {
   // Try it
   "tryIt.title": "Switch the craft and watch the page change",
   "tryIt.lede":
-    "Same stage name, same address. Pick a craft and the sample persona page redraws with the kind label, tagline and sections that craft uses.",
+    "Same stage name, same address. Pick a craft and the persona page redraws with the kind label, tagline and sections that craft uses.",
   "tryIt.switchLabel": "Persona craft",
-  "tryIt.frameLabel": "Sample persona page, {kind}",
+  "tryIt.frameLabel": "Persona page, {kind}",
   "tryIt.sectionsTitle": "Sections on this page",
   "tryIt.staysTitle": "What stays the same",
   "tryIt.staysBody":

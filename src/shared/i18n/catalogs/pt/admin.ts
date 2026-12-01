@@ -826,6 +826,8 @@ export const admin: Catalog = {
   "members.verify.source.homepage_built":
     "Explica\u00e7\u00e3o do que constru\u00edmos na p\u00e1gina inicial",
   "members.verify.source.members_explainer": "Explicação dos membros",
+  "members.verify.source.homepage_faces":
+    "Caras da Lisboa queer na página inicial",
   "members.verify.source.personas_explainer":
     "Explicação dos perfis alternativos",
   "members.verify.source.housing_explainer": "Explicação da habitação",
@@ -5317,6 +5319,10 @@ export const admin: Catalog = {
 
   // ── Pré-visualização da página inicial (AdminLandingPreview) ────────────
   "landing.preview.eyebrow": "Pré-visualização da página inicial",
+  "landing.preview.device.label": "Tamanho da pré-visualização",
+  "landing.preview.device.phone": "Telemóvel",
+  "landing.preview.device.tablet": "Tablet",
+  "landing.preview.device.desktop": "Computador",
   "landing.preview.note":
     "Como esta secção aparece na página inicial para quem não tem sessão. Atualiza à medida que editas.",
   "landing.preview.loading": "A montar a pré-visualização…",

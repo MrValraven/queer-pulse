@@ -1,6 +1,7 @@
 /* The performers hero: a lit stage on the page ground. Spotlight beams and
    pools are gradients of tokens; the collage's marquee frame is ringed with
-   bulbs drawn as repeating radial dots. No blurred shadows. */
+   bulbs drawn as repeating radial dots. The lineup card is the one raised
+   piece, at the raised elevation token. */
 .hero {
   position: relative;
   isolation: isolate;
@@ -43,19 +44,17 @@
   content: "";
   position: absolute;
   inset: -20% -10% 0;
-  transform-origin: 72% 0;
   background: conic-gradient(
     from 168deg at 72% 0%,
     transparent 0deg,
     color-mix(in srgb, var(--accent) 11%, transparent) 10deg,
     transparent 22deg
   );
-  /* The motion is finite: two slow sweeps, then the beams rest where they
-     started. Under reduced motion the sweep stops entirely. */
-  animation: beam-sway 9s var(--ease) 2;
+  /* The motion is finite: the beams brighten and settle twice as the page
+     opens, then stay lit. Under reduced motion they hold still. */
+  animation: beam-glow 9s var(--ease) 2;
 }
 .spotlights::after {
-  transform-origin: 94% 0;
   background: conic-gradient(
     from 192deg at 94% 0%,
     transparent 0deg,
@@ -66,16 +65,13 @@
   animation-direction: reverse;
 }
 
-@keyframes beam-sway {
+@keyframes beam-glow {
   0%,
   100% {
-    transform: rotate(0deg);
+    opacity: 1;
   }
-  25% {
-    transform: rotate(-4deg);
-  }
-  75% {
-    transform: rotate(4deg);
+  50% {
+    opacity: 0.55;
   }
 }
 
@@ -96,6 +92,9 @@
 }
 
 .collage {
+  /* Shared by the marquee and the lineup so the lineup's right edge lines
+     up with the persona card inside the bulbs. */
+  --marquee-inset: 22px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -105,7 +104,7 @@
 .marquee {
   --bulb: var(--amber);
   position: relative;
-  padding: 22px;
+  padding: var(--marquee-inset);
   border-radius: var(--radius-24);
   background: var(--skin-stage-ground, var(--plum-deep));
 }
@@ -165,29 +164,22 @@
   border-radius: var(--radius-16);
   overflow: hidden;
 }
-/* The Sample tag reads on the dark stage, at the left, clear of the
-   lineup pinned at the right. */
-.marquee figcaption {
-  align-self: flex-start;
-  background: rgba(var(--cream-rgb), 0.1);
-  color: rgba(var(--cream-rgb), 0.78);
-}
-
-/* The lineup, pinned beside the marquee like a running order. */
+/* The lineup, layered over the marquee's lower edge like a running order:
+   square to the page, its right edge flush with the persona card above. */
 .lineup {
   position: relative;
   z-index: 1;
   align-self: flex-end;
-  width: min(100%, 340px);
+  width: min(100% - var(--marquee-inset), 340px);
   margin-top: -36px;
-  margin-right: -12px;
-  transform: rotate(1.5deg);
+  margin-right: var(--marquee-inset);
 }
 .lineupCard {
   padding: 18px 18px 14px;
   border: 1px solid rgba(var(--line-rgb), 0.1);
   border-radius: var(--radius-20);
   background: var(--cream);
+  box-shadow: var(--shadow-e2);
 }
 .lineupCard > section {
   margin-top: 0;
@@ -220,12 +212,11 @@
     align-self: stretch;
     width: 100%;
     margin: 20px 0 0;
-    transform: none;
   }
 }
 @media (max-width: 479px) {
-  .marquee {
-    padding: 16px;
+  .collage {
+    --marquee-inset: 16px;
   }
 }
 

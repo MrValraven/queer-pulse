@@ -162,6 +162,17 @@
   color: rgba(var(--cream-rgb), 0.5);
 }
 
+.baseText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.credit {
+  font-size: var(--text-11);
+  color: rgba(var(--cream-rgb), 0.5);
+}
+
 .baseLinks {
   display: flex;
   flex-wrap: wrap;

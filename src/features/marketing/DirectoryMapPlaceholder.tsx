@@ -24,7 +24,7 @@ export function DirectoryMapPlaceholder() {
           <path d="M80 0 L100 300 L110 300 L90 0 Z" />
           <path d="M200 0 L220 300 L230 300 L210 0 Z" />
         </g>
-        <circle cx="160" cy="148" r="20" fill="var(--map-tint)" />
+        <circle cx="150" cy="150" r="20" fill="var(--map-tint)" />
       </svg>
       <div className={s.pin}>
         <svg viewBox="0 0 24 24">

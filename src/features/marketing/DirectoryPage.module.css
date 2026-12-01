@@ -886,7 +886,7 @@
   font-size: var(--text-11-5);
   font-weight: 600;
   line-height: 16px;
-  color: var(--jade);
+  color: var(--jade-text);
   background: rgba(var(--jade-rgb), 0.1);
   border-radius: var(--radius-pill);
   padding: 4px 10px;

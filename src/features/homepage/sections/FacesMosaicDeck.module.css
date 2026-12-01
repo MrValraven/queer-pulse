@@ -1,0 +1,287 @@
+/* The faces section on a phone: a horizontal swipe deck of person cards
+   (photo on top, who they are and their words below, the action at the foot),
+   then a strip of small faces that marks the position and jumps the deck.
+   Rendered only when the faces container is 640px or narrower, so every rule
+   here is phone-only. Card widths use container units, so the admin preview
+   frame sizes them the way a phone screen would. */
+
+.root {
+  min-width: 0;
+}
+
+/* ── The deck ── */
+/* Bleeds to the screen edges so cards slide under the gutter, while the snap
+   line and the first card still sit on the page gutter. */
+.deck {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--wrap-px));
+  padding: 4px var(--wrap-px) 14px;
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--wrap-px);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.deck::-webkit-scrollbar {
+  display: none;
+}
+.slide {
+  display: flex;
+  flex: 0 0 min(84cqi, 400px);
+  scroll-snap-align: start;
+}
+
+/* The house card: paper on cream with the standard hairline. */
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  box-shadow: var(--shadow-e1);
+}
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  /* Keeps the face near the top of the frame. */
+  object-position: 50% 22%;
+  background: rgba(var(--plum-rgb), 0.08);
+}
+.initials {
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-hero);
+  color: var(--tile-foreground);
+  background: var(--tile-background);
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px 20px 22px;
+}
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.name {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: normal;
+  font-weight: 500;
+  font-size: var(--text-24);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+.verifiedMark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-avatar);
+  background: var(--jade);
+  color: rgba(var(--cream-rgb), 0.98);
+  font-size: var(--text-13);
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.role {
+  margin: 6px 0 0;
+  font-size: var(--text-15);
+  line-height: 1.45;
+  color: var(--ink-60);
+}
+
+/* Neighbourhood and tags: chips sized to read as tappable on a phone. */
+.hood {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  margin-top: 12px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--jade-rgb), 0.12);
+  color: var(--jade);
+  font-size: var(--text-13);
+  font-weight: 600;
+  line-height: 1;
+}
+.tags {
+  margin-top: 12px;
+  gap: 8px;
+}
+.tags .tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: var(--text-13);
+  line-height: 1;
+}
+
+/* Their own words, upright in the body face with a coral rule beside them. */
+.quote {
+  margin: 18px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid rgba(var(--accent-rgb), 0.5);
+}
+.quote p {
+  margin: 0;
+  font-family: var(--sans);
+  font-style: normal;
+  font-weight: 400;
+  font-size: var(--text-17);
+  line-height: 1.55;
+  color: var(--text-strong);
+  text-wrap: pretty;
+}
+
+/* Sits at the foot of every card, whatever the length of the words. */
+.action {
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 22px;
+}
+.action .actionButton {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ── Face strip ── */
+.strip {
+  position: relative;
+  margin: 14px calc(-1 * var(--wrap-px)) 0;
+  padding: 0 var(--wrap-px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+/* Centred while the faces fit; scrolls from the first face once they do not. */
+.faces {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  margin-inline: auto;
+}
+.face {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-avatar);
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+.face:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.faceImage {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-avatar);
+  object-fit: cover;
+  object-position: 50% 22%;
+  background: rgba(var(--plum-rgb), 0.08);
+  opacity: 0.72;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    opacity var(--dur-base) var(--ease),
+    outline-color var(--dur-base) var(--ease);
+}
+.faceInitials {
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: var(--text-15);
+  color: var(--tile-foreground);
+  background: var(--tile-background);
+}
+.faceActive .faceImage {
+  opacity: 1;
+  outline-color: var(--accent);
+}
+
+/* Initials on the member's tint when there is no portrait. */
+.tintCoral {
+  --tile-background: rgba(var(--accent-rgb), 0.14);
+  --tile-foreground: var(--accent-ink);
+}
+.tintJade {
+  --tile-background: rgba(var(--jade-rgb), 0.16);
+  --tile-foreground: var(--jade);
+}
+.tintPlum {
+  --tile-background: rgba(var(--plum-rgb), 0.09);
+  --tile-foreground: var(--text-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck,
+  .strip {
+    scroll-behavior: auto;
+  }
+  .faceImage {
+    transition: none;
+  }
+}
+
+/* ── Dark theme ── */
+:global([data-theme="dark"]) .card {
+  background: rgba(var(--accent-rgb), 0.09);
+  border-color: rgba(var(--accent-rgb), 0.22);
+}
+:global([data-theme="dark"]) .photo,
+:global([data-theme="dark"]) .faceImage {
+  background-color: rgba(var(--cream-rgb), 0.06);
+}
+:global([data-theme="dark"]) .hood {
+  background: rgba(var(--jade-rgb), 0.2);
+  color: var(--jade-soft);
+}
+:global([data-theme="dark"]) .tintCoral {
+  --tile-background: rgba(var(--accent-rgb), 0.2);
+  --tile-foreground: var(--accent);
+}
+:global([data-theme="dark"]) .tintJade {
+  --tile-background: rgba(var(--jade-rgb), 0.22);
+  --tile-foreground: var(--jade-soft);
+}
+:global([data-theme="dark"]) .tintPlum {
+  --tile-background: rgba(var(--cream-rgb), 0.08);
+  --tile-foreground: rgba(var(--cream-rgb), 0.9);
+}

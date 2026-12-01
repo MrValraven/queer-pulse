@@ -1,12 +1,8 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useLandingFeaturesPublic } from "../homepage/api/useLandingFeatures";
-import {
-  FeaturedSpotlightCard,
-  type FeaturedSpotlightCardHandle,
-} from "../homepage/sections/FeaturedSpotlightCard";
-import { SpotlightRow } from "../homepage/sections/SpotlightRow";
+import { FacesMosaic } from "../homepage/sections/FacesMosaic";
 import { FeaturedCommunityCard } from "../homepage/sections/FeaturedCommunityCard";
 import { ChangemakerGrid } from "../homepage/sections/ChangemakerGrid";
 import { memberFeatureToSpotlightView } from "../homepage/sections/spotlightView";
@@ -28,6 +24,11 @@ import {
   PreviewEmptyState,
   StoryStage,
 } from "./AdminLandingPreviewFeeds";
+import {
+  PreviewDeviceFrame,
+  PreviewDeviceSwitch,
+  type PreviewDevice,
+} from "./AdminLandingPreviewDevice";
 import styles from "./AdminLandingPreview.module.css";
 
 /** The public homepage host, shown in the preview's browser bar so it reads as
@@ -51,6 +52,12 @@ export function AdminLandingPreview({ section }: { section: LandingSection }) {
   const { t } = useTranslation();
   const { features, isLoading } = useLandingFeatures(section);
   const publicFeed = useLandingFeaturesPublic();
+  const [device, setDevice] = useState<PreviewDevice>("desktop");
+  // Only the faces mosaic lays itself out from its own width; the other
+  // homepage sections still read the browser window, so a narrow frame would
+  // show them a layout no phone ever gets. The sizes are offered where the
+  // preview is honest.
+  const hasDeviceSizes = section === "member";
 
   return (
     <section
@@ -63,6 +70,9 @@ export function AdminLandingPreview({ section }: { section: LandingSection }) {
         </div>
         <p className={styles.note}>{t("admin:landing.preview.note")}</p>
       </header>
+      {hasDeviceSizes && (
+        <PreviewDeviceSwitch device={device} onChange={setDevice} />
+      )}
 
       <div className={styles.browser}>
         <div className={styles.browserBar}>
@@ -77,6 +87,14 @@ export function AdminLandingPreview({ section }: { section: LandingSection }) {
         <div className={styles.viewport}>
           {isLoading ? (
             <p className={styles.state}>{t("admin:landing.preview.loading")}</p>
+          ) : hasDeviceSizes ? (
+            <PreviewDeviceFrame device={device}>
+              <PreviewStage
+                section={section}
+                features={features}
+                publicFeed={publicFeed}
+              />
+            </PreviewDeviceFrame>
           ) : (
             <PreviewStage
               section={section}
@@ -137,42 +155,14 @@ function MemberStage({
   views: ReturnType<typeof memberFeatureToSpotlightView>[];
 }) {
   const { t } = useTranslation();
-  const cardRef = useRef<FeaturedSpotlightCardHandle>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
   if (views.length === 0) return <PreviewEmptyState />;
+  // The same mosaic the public homepage renders, so the preview never drifts.
   return (
     <section className={liveStyles.section}>
-      <div className="wrap">
-        <div className={liveStyles.eyebrow}>
-          {t("homepage:liveDiscovery.eyebrow")}
-        </div>
-        <h2 className={liveStyles.title}>
-          <Translation
-            i18nKey="homepage:discovery.title"
-            components={{ em: <em /> }}
-          />
-        </h2>
-        <p className={liveStyles.sub}>{t("homepage:discovery.sub")}</p>
-        <div className={liveStyles.roster}>
-          <div className={liveStyles.rosterFeat}>
-            <FeaturedSpotlightCard
-              ref={cardRef}
-              items={views}
-              onActiveChange={setActiveIndex}
-            />
-          </div>
-          <div className={liveStyles.rosterRows}>
-            {views.map((view, index) => (
-              <SpotlightRow
-                key={view.key}
-                view={view}
-                active={index === activeIndex}
-                onSelect={() => cardRef.current?.goTo(index)}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
+      <FacesMosaic
+        views={views}
+        eyebrow={t("homepage:liveDiscovery.eyebrow")}
+      />
     </section>
   );
 }

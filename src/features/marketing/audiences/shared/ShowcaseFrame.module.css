@@ -62,7 +62,7 @@
   --showcase-fade: var(--paper);
   overflow: hidden;
   border: 1px solid rgba(var(--line-rgb), 0.12);
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-card);
   background: var(--paper);
 }
 .frame[data-device="browser"]::before {
@@ -111,22 +111,4 @@
   margin: 0 auto 12px;
   border-radius: var(--radius-pill);
   background: rgba(var(--line-rgb), 0.16);
-}
-
-.sample {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-end;
-  margin-top: 10px;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(var(--line-rgb), 0.06);
-  color: var(--ink-60);
-  font-size: var(--text-11-5);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-.frame[data-device="browser"] .sample {
-  margin: 10px 12px 12px;
 }

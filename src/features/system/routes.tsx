@@ -1,12 +1,14 @@
 import { Route } from "react-router-dom";
 import { routes } from "../../app/routeMap";
 import { lazyNamed } from "../../app/routeHelpers";
+// Static on purpose: OfflineGate already pulls OfflinePage into the entry shell
+// so it renders without network (see OfflineGate), which makes a lazy load pointless.
+import { OfflinePage } from "./OfflinePage";
 
 const MaintenancePage = lazyNamed(
   () => import("./MaintenancePage"),
   "MaintenancePage",
 );
-const OfflinePage = lazyNamed(() => import("./OfflinePage"), "OfflinePage");
 const PwaPromptPage = lazyNamed(
   () => import("./PwaPromptPage"),
   "PwaPromptPage",

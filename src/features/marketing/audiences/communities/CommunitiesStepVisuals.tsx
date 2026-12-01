@@ -12,12 +12,12 @@ import { buildSampleTeam } from "./communitiesSample.data";
 import { buildSampleJoinRequest } from "./communitiesSteps.data";
 import styles from "./CommunitiesWalkthrough.module.css";
 
-/** The first step's visual: the ways in, then a request waiting in the
- *  team's queue. */
+/** The first step's visual, on one sheet: the ways in, then under a hairline
+ *  the team's queue with a request waiting in its own bordered row. */
 export function SampleJoinStep() {
   const { t } = useTranslation();
   return (
-    <div className={styles.stack}>
+    <div className={styles.sheet}>
       <SampleTierList />
       <div className={styles.queue}>
         <p className={styles.queueLabel}>
@@ -90,11 +90,12 @@ function SampleJoinRequestRow() {
   );
 }
 
-/** The four ways in, each as the real tier pill with a line on what it does. */
+/** The four ways in, each as the real tier pill with a line on what it does.
+ *  It sits on the join step's sheet, so it draws no sheet of its own. */
 function SampleTierList() {
   const { t } = useTranslation();
   return (
-    <ul className={[styles.sheet, styles.tierList].join(" ")}>
+    <ul className={styles.tierList}>
       {STEP_TIERS.map((tier) => (
         <li key={tier} className={styles.tierRow}>
           <AccessTierBadge tier={tier} />

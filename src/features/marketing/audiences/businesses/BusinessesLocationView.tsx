@@ -1,9 +1,14 @@
+import { useContext } from "react";
 import { FiGlobe } from "react-icons/fi";
+import { ThemeContext } from "../../../../app/providers/themeContext";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import { DirectoryMapPlaceholder } from "../../DirectoryMapPlaceholder";
 import { DirectoryMobileArea } from "../../DirectoryMobileArea";
 import type { DirectoryPlace } from "../../directoryPlaces";
 import type { ListingKind } from "../../listBusiness/listingMobile.data";
+import {
+  SAMPLE_MAP_STILL_SIZE,
+  SAMPLE_MAP_STILLS,
+} from "./businessesSample.data";
 import spaceStyles from "../../DirectorySpacePage.module.css";
 import styles from "./BusinessesLocationView.module.css";
 
@@ -13,6 +18,24 @@ const VISIT_TITLE_KEYS: Record<ListingKind, string> = {
   online: "marketing:directory.detail.visitTitleOnline",
   mobile: "marketing:directory.detail.visitTitleMobile",
 };
+
+/** The map band's still, in the theme on screen. Reads the theme context
+ *  directly so the view still renders (in light) outside a ThemeProvider. */
+function SampleMapStill() {
+  const themeContext = useContext(ThemeContext);
+  const isDarkTheme = themeContext?.theme === "dark";
+  return (
+    <img
+      className={styles.mapStill}
+      src={isDarkTheme ? SAMPLE_MAP_STILLS.dark : SAMPLE_MAP_STILLS.light}
+      alt=""
+      width={SAMPLE_MAP_STILL_SIZE.width}
+      height={SAMPLE_MAP_STILL_SIZE.height}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
 
 /** An online-only business in place of an address, drawn as the listing
  *  page's `DirectoryPlaceOnline` draws it. */
@@ -37,9 +60,10 @@ function OnlineLine({ place }: { place: DirectoryPlace }) {
 
 /**
  * The location half of a sample listing page, in the listing page's own
- * visit-card styles: a place gets the map band (the decorative placeholder,
- * so the page never loads the map) over its street, an online business its
- * "Online only" line, an out-and-about one the real area block.
+ * visit-card styles: a place gets the map band over its street, an online
+ * business its "Online only" line, an out-and-about one the real area block.
+ * The map band shows a still of the real listing map (its warm basemap, pin,
+ * zoom buttons and credit), so the page never loads the map library.
  */
 export function BusinessesLocationView({
   place,
@@ -56,7 +80,7 @@ export function BusinessesLocationView({
         <div className={spaceStyles.visitCard}>
           {kind === "place" && (
             <div className={`${spaceStyles.visitMap} ${styles.map}`}>
-              <DirectoryMapPlaceholder />
+              <SampleMapStill />
             </div>
           )}
           <div className={spaceStyles.visitBody}>

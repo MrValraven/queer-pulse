@@ -1,0 +1,562 @@
+/* "Mosaic": an editorial photo bento for the faces section.
+   Desktop: title block with the action at its bottom right, then a 12-column
+   bento (hero portrait, quote tile, a band of member tiles). Tablet: hero and
+   quote share two columns. Phone: the title, the swipe deck from
+   FacesMosaicDeck, then the action.
+
+   The breakpoints are container queries on the section's own full width (the
+   wrapper outside `.wrap`, so the gutter is not subtracted). On the homepage
+   that width is the viewport, so the layout switches at the same 640px and
+   900px as the old viewport rules; inside the admin preview it follows the
+   frame width. */
+
+.container {
+  container-name: faces;
+  container-type: inline-size;
+}
+
+/* ── Top row: title block + action ── */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "heading action"
+    "mosaic mosaic";
+  align-items: end;
+  column-gap: 48px;
+}
+.heading {
+  grid-area: heading;
+  min-width: 0;
+}
+.action {
+  grid-area: action;
+  padding-bottom: 6px;
+}
+.mosaicReveal {
+  grid-area: mosaic;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--jade);
+  margin-bottom: 22px;
+}
+.eyebrowDot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-avatar);
+  background: var(--jade);
+  box-shadow: var(--ring-jade);
+  flex: none;
+}
+.title {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: var(--text-display);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  max-width: 16ch;
+  text-wrap: balance;
+  margin: 0;
+}
+.title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.sub {
+  margin: 22px 0 0;
+  font-size: var(--text-body-lg);
+  line-height: 1.6;
+  color: var(--ink-60);
+  max-width: 52ch;
+}
+
+/* ── The bento ── */
+.mosaic {
+  --mosaic-gap: 16px;
+  --tile-columns: 4;
+  --tile-height: 256px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--mosaic-gap);
+}
+/* Tile band per member count, chosen so no row is ever left ragged. */
+.mosaic[data-count="2"] {
+  --tile-columns: 2;
+  --tile-height: 220px;
+}
+.mosaic[data-count="3"] {
+  --tile-columns: 3;
+  --tile-height: 256px;
+}
+.mosaic[data-count="5"] {
+  --tile-columns: 5;
+  --tile-height: 268px;
+}
+.mosaic[data-count="6"] {
+  --tile-columns: 6;
+  --tile-height: 268px;
+}
+.mosaic[data-count="7"],
+.mosaic[data-count="8"] {
+  --tile-columns: 4;
+  --tile-height: 212px;
+}
+.mosaic[data-count="7"] .tile:last-child {
+  grid-column: span 2;
+}
+
+/* ── Hero portrait ── */
+.hero {
+  grid-column: 1 / span 5;
+  position: relative;
+  /* On wide screens the card's content sets the row height and the portrait
+     stretches to match it, so the card never sits half empty beside a tall
+     photo. The floor keeps the portrait generous when a quote is short. */
+  min-height: 460px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: rgba(var(--plum-rgb), 0.08);
+  box-shadow: var(--shadow-e2);
+  isolation: isolate;
+}
+.heroLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
+}
+/* Both crossfading stacks share this: the featured member's layer shows. */
+.heroLayer.layerActive,
+.quoteSlide.layerActive {
+  opacity: 1;
+}
+.heroPortrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  transition: transform 1200ms var(--ease);
+}
+@media (hover: hover) {
+  .hero:hover .heroPortrait {
+    transform: scale(1.03);
+  }
+}
+.heroShade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 30%;
+  background: linear-gradient(
+    to top,
+    rgba(var(--plum-rgb), 0.28),
+    rgba(var(--plum-rgb), 0)
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Quote tile ── */
+/* The house card: paper on cream with the standard hairline, so the words
+   read like a profile card someone filled in themselves. */
+.quoteTile {
+  grid-column: 6 / span 7;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(26px, 3.2vw, 44px);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  box-shadow: var(--shadow-e2);
+}
+.quoteTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.featuredLabel {
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.counter {
+  font-family: var(--serif);
+  font-size: var(--text-17);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+.counterTotal {
+  color: var(--ink-40);
+}
+.quoteStack {
+  flex: 1;
+  display: grid;
+  margin-top: clamp(22px, 2.6vw, 32px);
+}
+.quoteSlide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 600ms var(--ease);
+}
+/* Their own words, upright in the body face with a coral rule beside them,
+   so it reads like a person talking to you. */
+.quote {
+  margin: clamp(20px, 2.4vw, 28px) 0 0;
+  padding-left: 18px;
+  border-left: 2px solid rgba(var(--accent-rgb), 0.5);
+}
+.quote p {
+  margin: 0;
+  font-family: var(--sans);
+  font-style: normal;
+  font-weight: 400;
+  font-size: var(--text-21);
+  line-height: 1.6;
+  color: var(--text-strong);
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+.signature {
+  margin: 0;
+}
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tags {
+  margin-top: 14px;
+}
+.nameLink {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-4);
+}
+.nameLink:focus-visible,
+.profileLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.name {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: var(--text-24);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+  transition: color var(--dur-base) var(--ease);
+}
+@media (hover: hover) {
+  .nameLink:hover .name {
+    color: var(--accent-ink);
+  }
+}
+.verifiedMark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-avatar);
+  background: var(--jade);
+  color: rgba(var(--cream-rgb), 0.98);
+  font-size: var(--text-13);
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.role {
+  margin: 6px 0 0;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--ink-60);
+}
+.profileLink {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  /* Sits at the foot of the card, whatever the quote's length. */
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: var(--accent-ink);
+  text-decoration: none;
+  border-radius: var(--radius-4);
+  transition: gap var(--dur-base) var(--ease);
+}
+@media (hover: hover) {
+  .profileLink:hover {
+    gap: 10px;
+  }
+}
+
+/* ── Member tiles ── */
+.tiles {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--tile-columns), minmax(0, 1fr));
+  grid-auto-rows: var(--tile-height);
+  gap: var(--mosaic-gap);
+}
+.tile {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-18);
+  overflow: hidden;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  background: var(--tile-background, rgba(var(--plum-rgb), 0.08));
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition:
+    outline-color var(--dur-base) var(--ease),
+    box-shadow var(--dur-slow) var(--ease);
+}
+/* A soft plum veil on members who are not featured, lifted on hover. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(var(--plum-rgb), 0.16);
+  transition: opacity var(--dur-slow) var(--ease);
+  pointer-events: none;
+}
+.tilePortrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Wide tiles show a horizontal band of the 4:5 portrait; this keeps the eyes
+     above the caption. Tall tiles crop the sides, so it changes nothing there. */
+  object-position: 50% 36%;
+  transition: transform 900ms var(--ease);
+}
+@media (hover: hover) {
+  .tile:hover {
+    box-shadow: var(--shadow-lift);
+  }
+  .tile:hover::after {
+    opacity: 0;
+  }
+  .tile:hover .tilePortrait {
+    transform: scale(1.05);
+  }
+}
+.tileActive {
+  outline-color: var(--accent);
+}
+.tileActive::after {
+  opacity: 0;
+}
+.tile:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 40px 16px 14px;
+  background: linear-gradient(
+    to top,
+    rgba(var(--plum-rgb), 0.88),
+    rgba(var(--plum-rgb), 0.5) 58%,
+    rgba(var(--plum-rgb), 0)
+  );
+}
+.captionName,
+.captionRole {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.captionName {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: var(--text-17);
+  line-height: 1.2;
+  color: rgba(var(--cream-rgb), 0.98);
+}
+.captionRole {
+  font-size: var(--text-12-5);
+  line-height: 1.35;
+  color: rgba(var(--cream-rgb), 0.76);
+}
+/* Fills across the featured tile while rotation counts down to the next one. */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: progressFill 6000ms linear forwards;
+}
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Initials on the member's tint when there is no portrait. */
+.initials {
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--tile-foreground);
+  background: var(--tile-background);
+}
+.hero .initials {
+  font-size: var(--text-hero);
+}
+.tile .initials {
+  font-size: var(--text-40);
+  padding-bottom: 40px;
+}
+.tintCoral {
+  --tile-background: rgba(var(--accent-rgb), 0.14);
+  --tile-foreground: var(--accent-ink);
+}
+.tintJade {
+  --tile-background: rgba(var(--jade-rgb), 0.16);
+  --tile-foreground: var(--jade);
+}
+.tintPlum {
+  --tile-background: rgba(var(--plum-rgb), 0.09);
+  --tile-foreground: var(--text-strong);
+}
+
+/* ── Tablet: hero and quote share two columns ── */
+@container faces (max-width: 900px) {
+  .layout {
+    column-gap: 32px;
+  }
+  .mosaic {
+    --mosaic-gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero {
+    grid-column: 1;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+  .quoteTile {
+    grid-column: 2;
+  }
+  .quote p {
+    font-size: var(--text-18);
+  }
+  .mosaic[data-count] {
+    --tile-height: 232px;
+  }
+  .mosaic[data-count="5"],
+  .mosaic[data-count="6"] {
+    --tile-columns: 3;
+  }
+  .mosaic[data-count="5"] .tile:last-child {
+    grid-column: span 2;
+  }
+}
+
+/* ── Phone: title, the swipe deck, then the action ── */
+@container faces (max-width: 640px) {
+  .layout {
+    /* The phone gutter from spacing.css, restated here so a narrow admin
+       preview frame on a desktop screen gets it too. On the homepage the
+       viewport rule already sets the same value below 640px. */
+    --wrap-px: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "heading"
+      "mosaic"
+      "action";
+  }
+  .action {
+    padding-bottom: 0;
+    margin-top: 28px;
+  }
+  .mosaicReveal {
+    min-width: 0;
+    margin-top: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroLayer,
+  .quoteSlide,
+  .heroPortrait,
+  .tilePortrait,
+  .tile,
+  .tile::after {
+    transition: none;
+  }
+  .progress {
+    display: none;
+  }
+}
+
+/* ── Dark theme ── */
+:global([data-theme="dark"]) .quoteTile {
+  background: rgba(var(--accent-rgb), 0.09);
+  border-color: rgba(var(--accent-rgb), 0.22);
+}
+:global([data-theme="dark"]) .hero {
+  background: rgba(var(--cream-rgb), 0.06);
+}
+:global([data-theme="dark"]) .tintCoral {
+  --tile-background: rgba(var(--accent-rgb), 0.2);
+  --tile-foreground: var(--accent);
+}
+:global([data-theme="dark"]) .tintJade {
+  --tile-background: rgba(var(--jade-rgb), 0.22);
+  --tile-foreground: var(--jade-soft);
+}
+:global([data-theme="dark"]) .tintPlum {
+  --tile-background: rgba(var(--cream-rgb), 0.08);
+  --tile-foreground: rgba(var(--cream-rgb), 0.9);
+}
