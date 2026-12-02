@@ -70,16 +70,30 @@ export function AdminQuizRevokeGameWinDialog({
   const confirm = async () => {
     if (isConfirmDisabled) return;
     setRefusal((previous) => ({ ...previous, isShown: false }));
+    let freedGameNumber: number | null;
     try {
-      await revokeWin.mutateAsync({
+      const revoked = await revokeWin.mutateAsync({
         winnerId: winner.winnerId,
         reason: trimmedReason,
       });
+      freedGameNumber = revoked.freedGameNumber ?? null;
     } catch (error) {
       setRefusal({ text: quizWinBadgeErrorText(error, t, fmt), isShown: true });
       return;
     }
-    showToast(t("quizshow:winBadges.admin.revoke.done"), "success");
+    // The game number this revoke handed back tells staff the next game
+    // reuses it, so the numbering does not look like it skipped.
+    showToast(
+      freedGameNumber === null
+        ? t("quizshow:winBadges.admin.revoke.done")
+        : {
+            title: t("quizshow:winBadges.admin.revoke.done"),
+            detail: t("admin:quizBadges.revoke.freedGameNumber", {
+              number: freedGameNumber,
+            }),
+          },
+      "success",
+    );
     onRevoked?.();
     onClose();
   };

@@ -1104,6 +1104,9 @@ export const quizshow: Catalog = {
     "The questions still on the wheel are skipped, and the game moves on",
   "remote.wheel.playQuestion": "Play the question",
   "remote.wheel.spinForNextRound": "Spin for the next round",
+  "remote.countGame.label": "Count this game",
+  "remote.countGame.hint":
+    "Fewer than two players took part. Turn this on to count it as one of this event's games, with its badges",
   "problems.too_many_wheels": "A quiz holds up to {max} wheels",
   "problems.wheel_too_few_slices":
     "Wheel {wheel} needs at least 2 rounds right after it",

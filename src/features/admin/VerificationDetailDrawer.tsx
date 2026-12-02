@@ -21,6 +21,7 @@ import {
   type VerificationEventDTO,
 } from "./api/adminVerifications.api";
 import { VerificationHistoryPanel } from "./VerificationHistoryPanel";
+import { useStaffActionErrorToast } from "./useStaffActionErrorToast";
 import styles from "./AdminVerificationsPage.module.css";
 
 /** The current level's provenance state: derived from the loaded history, not
@@ -119,6 +120,7 @@ export function VerificationDetailDrawer({
     row.userId,
   );
   const applyMutation = useApplyVerificationLevel();
+  const showStaffActionError = useStaffActionErrorToast();
 
   const [selectedLevel, setSelectedLevel] = useState<VerificationLevel>(
     row.level,
@@ -146,9 +148,8 @@ export function VerificationDetailDrawer({
           showToast(t("admin:verifications.toast.updated"), "success");
           onClose();
         },
-        onError: () => {
-          showToast(t("admin:verifications.toast.error"), "error");
-        },
+        onError: (error) =>
+          showStaffActionError(t("admin:verifications.toast.error"), error),
       },
     );
   };

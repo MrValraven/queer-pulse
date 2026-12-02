@@ -30,3 +30,29 @@ export function combineDatetimeValue(
   const timePart = previousValue?.split("T")[1] ?? "00:00";
   return `${datePart}T${timePart}`;
 }
+
+/** The `"HH:mm"` portion of a value, for handing to `TimeOptionsList`: the
+ *  time part of a `datetime` value, the value itself for `time`, and `null`
+ *  for modes without a time of day (or when nothing is picked yet). */
+export function timePartOf(
+  mode: FieldMode,
+  value: string | null,
+): string | null {
+  if (!value) return null;
+  if (mode === "time") return value;
+  if (mode === "datetime") return value.split("T")[1] || null;
+  return null;
+}
+
+/** Combine a newly picked `"HH:mm"` time with the date already in
+ *  `previousValue`, producing `datetime` mode's `"yyyy-mm-ddThh:mm"` ISO
+ *  shape. When nothing was picked yet, `fallbackDate` (a `"yyyy-mm-dd"`
+ *  string, normally today) supplies the day. */
+export function combineTimeWithDate(
+  timePart: string,
+  previousValue: string | null,
+  fallbackDate: string,
+): string {
+  const datePart = previousValue?.split("T")[0] || fallbackDate;
+  return `${datePart}T${timePart}`;
+}

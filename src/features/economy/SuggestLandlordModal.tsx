@@ -7,7 +7,10 @@ import type { CreateLandlordBody } from "./api/landlord.api";
 import { useSuggestLandlord } from "./api/useSuggestLandlord";
 import { ModalShell, Sending, SuccessPanel } from "./ModalKit";
 import { useAffirmingPledgeGate } from "./useAffirmingPledgeGate";
-import { failureToast } from "./economyErrorCopy";
+import {
+  failureToast,
+  LANDLORD_SUGGESTION_OVERRIDES,
+} from "./economyErrorCopy";
 import styles from "./ApplicationModals.module.css";
 
 function splitLines(value: string): string[] {
@@ -40,7 +43,12 @@ export function SuggestLandlordModal({ onClose }: { onClose: () => void }) {
       onError: (error) => {
         if (handlePledgeError(error, () => submitSuggestion(body))) return;
         showToast(
-          failureToast(error, t, "economy:suggestLandlord.errorTitle"),
+          failureToast(
+            error,
+            t,
+            "economy:suggestLandlord.errorTitle",
+            LANDLORD_SUGGESTION_OVERRIDES,
+          ),
           "error",
         );
       },

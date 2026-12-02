@@ -52,6 +52,7 @@ function requestRow(id: string): AdminCinemaAccessRequest {
     id,
     member: { id: `member-${id}`, slug: id, displayName: id, avatarUrl: null },
     requestedAt: "2026-11-01T10:00:00.000Z",
+    isFromInvite: false,
   };
 }
 

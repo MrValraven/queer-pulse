@@ -79,6 +79,13 @@ export interface OpportunityDetailDTO extends OpportunityCardDTO {
    *  anonymous reader's `team` is empty). Optional until every backend
    *  sends it. */
   hasTeam?: boolean;
+  /** SEC-112. Poster-only: members invited onto the team who have not
+   *  answered. Empty for everyone else. Optional until every backend sends it. */
+  pendingTeam?: MemberRefDTO[];
+  /** SEC-112. The viewer's own place on the team: `invited` offers accept and
+   *  decline, `accepted` offers "Leave team". Optional until every backend
+   *  sends it. */
+  myTeamStatus?: MyTeamStatus;
   applyRole: string;
   poster: MemberRefDTO | null;
   /**
@@ -99,6 +106,18 @@ export interface OpportunityDetailDTO extends OpportunityCardDTO {
 }
 
 export type SignupStatus = "pending" | "accepted" | "declined";
+
+/** SEC-112. Where the viewer stands on an opportunity's team. */
+export type MyTeamStatus = "invited" | "accepted" | null;
+
+/** SEC-112. A row of GET /volunteering/me/team-invites: an opportunity whose
+ *  poster invited the viewer onto its team, still waiting on an answer. */
+export interface VolunteerTeamInviteDTO {
+  slug: string;
+  role: string;
+  org: string;
+  poster: MemberRefDTO | null;
+}
 
 /** A single signup, as GET /volunteering/:slug/signups returns (review tier:
  *  the poster, or an owner/mod of the attributed community). */
@@ -164,7 +183,8 @@ export interface CreateOpportunityDto {
   commitments?: OpportunityCommitment[];
   goodFor?: string[];
   teamIntro?: string;
-  /** `team` references members by slug. */
+  /** `team` references members by slug. Each one gets an invite and is named
+   *  publicly only once they accept (SEC-112). */
   team?: string[];
   handle?: string;
 }
@@ -301,3 +321,20 @@ export const getMyOpportunities = () =>
 /** The viewer's own confirmed volunteer sessions and hours. */
 export const getMyContribution = () =>
   apiGet<MyVolunteerContributionDTO>(`/volunteering/me/contribution`);
+
+/** SEC-112. Team invites waiting on the viewer's answer. */
+export const getMyTeamInvites = () =>
+  apiGet<VolunteerTeamInviteDTO[]>(`/volunteering/me/team-invites`);
+
+/** SEC-112. Accept a team invite (204). A 404 with `TEAM_INVITE_NOT_FOUND`
+ *  means there is no pending invite left to accept. */
+export const acceptTeamInvite = (slug: string) =>
+  apiPost<void>(`/volunteering/${slug}/team/accept`);
+
+/** SEC-112. Decline a team invite (204, a no-op when there is none). */
+export const declineTeamInvite = (slug: string) =>
+  apiPost<void>(`/volunteering/${slug}/team/decline`);
+
+/** SEC-112. Leave a team the viewer accepted (204, a no-op when not on it). */
+export const leaveTeam = (slug: string) =>
+  apiDelete<void>(`/volunteering/${slug}/team`);

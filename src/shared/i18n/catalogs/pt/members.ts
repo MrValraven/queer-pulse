@@ -2798,4 +2798,6 @@ export const members: Catalog = {
     "É o que toda a gente vê. {name} pediu para se ligar a ti, por isso podes responder ao pedido aqui em baixo.",
   "profile.accountData.stepAway.dependency.communitiesPassOn":
     "A eliminação da tua conta não fica à espera destas comunidades. Quando a tua conta for eliminada, cada comunidade de que és responsável passa para quem é cotitular há mais tempo ou, se não houver, para quem modera há mais tempo. Um espaço sem nenhuma destas pessoas passa para quem é responsável pela comunidade-mãe, e uma comunidade que ninguém possa assumir fica sinalizada para a nossa equipa rever. Para escolheres quem fica com uma delas, oferece-lhe a gestão antes.",
+  // Cinema follow-ups: film search results
+  "search.type.film": "Filmes",
 };

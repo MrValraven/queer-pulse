@@ -4,13 +4,10 @@ import { AuthContext, type AuthErrorCode } from "./authContext";
 import { PreparingContext } from "./preparingContext";
 import { useDemoMode } from "./DemoModeProvider";
 import {
-  ApiError,
-  isSessionRefusedByServer,
-  refreshSession,
-  setSessionState,
-} from "../../shared/api/client";
+  clearLogoutPending,
+  isLogoutPending,
+} from "../../shared/api/pendingLogout";
 import {
-  fetchMe,
   postLogout,
   redirectToGoogle,
   type AuthUser,
@@ -20,19 +17,14 @@ import {
   currentUser,
   currentUserSlug,
 } from "../../features/members/data/demoCurrentUser";
-import { logoutAndDetachPush } from "../../features/push/detachPushOnSignOut";
-import {
-  adoptConfirmedMember,
-  wipeFixedKeyMemberStores,
-  wipeMemberLocalData,
-  wipeMemberSessionCaches,
-} from "./wipeMemberLocalData";
 import { getInitialDemoLoggedIn, useDemoSession } from "./useDemoSession";
 import {
   useLiveSessionBootstrap,
   useReconcileSession,
 } from "./useLiveSessionBootstrap";
 import { consumeSignInPending, markSignInPending } from "./signInPending";
+import { useCrossTabSignOut, useSignOut } from "./useSignOut";
+import { useSessionRefresh } from "./useSessionRefresh";
 
 /** The mock signed-in user used in demo mode (mirrors the prototype's currentUser). */
 const DEMO_USER: AuthUser = {
@@ -137,38 +129,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPreparing(true);
         return;
       }
+      // An older sign-out the server never confirmed goes out once more
+      // (keepalive, so it outlives the redirect), and then a sign-in starting
+      // here is never ended by that marker on the next load (SEC-154).
+      if (isLogoutPending()) void postLogout().catch(() => undefined);
+      clearLogoutPending();
       markSignInPending();
       redirectToGoogle(redirectTo, options);
     },
     [demoMode],
   );
 
-  const signOut = useCallback(() => {
-    setPreparing(false);
-    const scopeId = demoMode ? "demo" : (user?.id ?? null);
-    // Sign out first: the client session state is cleared before anything
-    // else, so a wipe step that fails can never leave the member looking
-    // signed in on a device they asked to be signed out of. Then every
-    // per-member trace in this browser goes (drafts, the DM outbox, Studio
-    // memory, the story draft, recent searches, the issuer details), in demo
-    // and live alike. Quick Exit runs the same wipe, so the two never drift.
-    if (!demoMode) setSessionState("none");
-    try {
-      wipeMemberLocalData(scopeId);
-    } finally {
-      setLoggedIn(false);
-      if (!demoMode) {
-        setUser(null);
-        // Then the persisted messaging cache and every authenticated query.
-        wipeMemberSessionCaches();
-        // Fire-and-forget: one logout request goes out as soon as this
-        // device's push endpoint is read (a local read, capped at a few
-        // hundred ms) and carries it, so the backend removes the push row in
-        // the same request that revokes the session (ENG-225).
-        void logoutAndDetachPush(postLogout);
-      }
-    }
-  }, [demoMode, user?.id]);
+  // Sign out of this tab and the server, and every other open tab hears it
+  // (SEC-129, SEC-154). Both live in their own hook to keep this provider
+  // inside the 200-line rule.
+  const signOutInput = {
+    demoMode,
+    memberId: user?.id ?? null,
+    setPreparing,
+    setLoggedIn,
+    setUser,
+  };
+  const signOut = useSignOut(signOutInput);
+  useCrossTabSignOut(signOutInput);
 
   const endPreparing = useCallback(() => setPreparing(false), []);
 
@@ -194,52 +177,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const refresh = useCallback(async () => {
-    if (demoMode) return;
-    // Share the on-401 single-flight + cross-tab lock (see `refreshSession`) so
-    // an explicit refresh never races the automatic one and double-spends the
-    // rotating token — which the backend would read as reuse and sign out every
-    // session. A false result means the rotation failed: treat it as logged out.
-    const refreshStartedAt = Date.now();
-    const ok = await refreshSession();
-    if (!ok) {
-      setSessionState("none");
-      setUser(null);
-      setLoggedIn(false);
-      // An involuntary loss the server confirmed: fixed-key stores carry no
-      // member to wait for. A network fault or a 5xx keeps them.
-      if (isSessionRefusedByServer(refreshStartedAt)) {
-        wipeFixedKeyMemberStores();
-      }
-      return;
-    }
-    const meStartedAt = Date.now();
-    try {
-      const u = await fetchMe();
-      setSessionState("active");
-      adoptConfirmedMember(u.id);
-      setUser(u);
-      setLoggedIn(true);
-      setAuthError(null);
-    } catch (err: unknown) {
-      // Only a confirmed 401 means the session is gone. A 5xx or a network
-      // fault during a role-change refresh is transient: keeping the current
-      // user avoids dumping the member on the sign-in page (and being bounced
-      // off the page they were on) over a blip the next request recovers from.
-      const isSignedOut = err instanceof ApiError && err.status === 401;
-      if (!isSignedOut) {
-        const status = err instanceof ApiError ? err.status : null;
-        setAuthError(status ? { kind: "server", status } : { kind: "network" });
-        return;
-      }
-      setSessionState("none");
-      setUser(null);
-      setLoggedIn(false);
-      if (isSessionRefusedByServer(meStartedAt, err)) {
-        wipeFixedKeyMemberStores();
-      }
-    }
-  }, [demoMode]);
+  const refresh = useSessionRefresh({
+    demoMode,
+    setUser,
+    setLoggedIn,
+    setAuthError,
+  });
 
   const value = useMemo(
     () => ({

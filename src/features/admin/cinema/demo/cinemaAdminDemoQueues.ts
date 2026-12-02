@@ -1,6 +1,7 @@
 import {
   CINEMA_LIMITS,
   CINEMA_SUBMISSION_OPEN_STATUSES,
+  NO_CINEMA_SUBMISSION_VIDEO,
   type AcceptCinemaSubmissionBody,
   type AdminCinemaAccessRequest,
   type AdminCinemaAccessRequestPage,
@@ -9,6 +10,7 @@ import {
   type AdminCinemaSubmissionsQuery,
   type AdminCinemaTitle,
   type CinemaAccessGrant,
+  type CinemaPlaybackSession,
   type DeclineCinemaSubmissionBody,
   type Paginated,
   type SetCinemaSubmissionStatusBody,
@@ -30,6 +32,9 @@ import {
 // cinemaAdminAccess.api.ts.
 
 const nowIso = () => new Date(demoNow()).toISOString();
+
+/** How long a demo staff playback session reads as valid. */
+const PLAYBACK_LIFETIME_MS = 3_600_000;
 
 // Submissions
 
@@ -61,6 +66,8 @@ function submissionRowOf(
     openCall: submission.openCall,
     createdAt: submission.createdAt,
     decidedAt: submission.decidedAt,
+    video: submission.video,
+    hasScreenerLink: submission.hasScreenerLink,
   };
 }
 
@@ -178,8 +185,33 @@ export function demoAcceptAdminCinemaSubmission(
   const state = getCinemaAdminDemoState();
   const submission = findSubmission(state, submissionId);
   assertOpen(submission);
+  const { video } = submission;
+  // The server's rule: a processing file always blocks, and a pending upload
+  // blocks unless a screener link can stand in.
+  const isStillUploading =
+    video.status === "awaiting_upload" && submission.screenerUrl === null;
+  if (video.status === "processing" || isStillUploading) {
+    demoRefuse(409, "cinema_submission_video_processing");
+  }
+  if (video.status === "awaiting_upload") {
+    // A screener link stands in: the pending upload is let go on accept.
+    submission.video = { ...NO_CINEMA_SUBMISSION_VIDEO };
+  }
+  const hasReadyFile = video.status === "ready";
+  if (hasReadyFile && !body.createDraftTitle) {
+    demoRefuse(409, "cinema_submission_file_needs_draft");
+  }
+  if (!hasReadyFile && submission.screenerUrl === null) {
+    demoRefuse(409, "cinema_submission_no_film");
+  }
   if (body.createDraftTitle) {
     const draft = draftTitleFrom(state, submission, body.kind ?? "film");
+    if (hasReadyFile) {
+      // The file moves to the draft: it is ready and still unpublished.
+      draft.status = "ready";
+      draft.durationSeconds = video.durationSeconds;
+      submission.video = { ...video, hasMovedToFilm: true };
+    }
     state.titles.push(draft);
     submission.createdTitle = {
       id: draft.id,
@@ -201,10 +233,35 @@ export function demoDeclineAdminCinemaSubmission(
   const submission = findSubmission(getCinemaAdminDemoState(), submissionId);
   assertOpen(submission);
   submission.status = "declined";
+  // A declined submission's file is deleted.
+  submission.video = { ...NO_CINEMA_SUBMISSION_VIDEO };
   submission.decidedAt = nowIso();
   submission.decidedBy = DEMO_CINEMA_STAFF_REF;
   submission.decisionNote = body.decisionNote;
   return deepCopy(submission);
+}
+
+/** A staff playback session of the submission's file: no stream (demo paints
+ *  the poster still) and no captions. Refused like the server refuses it: only
+ *  a ready file still on the submission plays. */
+export function demoCreateAdminCinemaSubmissionPlayback(
+  submissionId: string,
+): CinemaPlaybackSession {
+  const submission = findSubmission(getCinemaAdminDemoState(), submissionId);
+  const { video } = submission;
+  if (video.status !== "ready" || video.hasMovedToFilm) {
+    demoRefuse(409, "cinema_submission_video_not_ready");
+  }
+  return {
+    hlsUrl: "",
+    posterUrl: submission.posterUrl ?? "",
+    storyboardUrl: "",
+    expiresAt: new Date(demoNow() + PLAYBACK_LIFETIME_MS).toISOString(),
+    resumePositionSeconds: 0,
+    durationSeconds: video.durationSeconds,
+    captionTracks: [],
+    isPreview: true,
+  };
 }
 
 // Member access and the Waiting queue

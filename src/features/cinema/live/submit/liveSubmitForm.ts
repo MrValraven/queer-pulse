@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type {
   CinemaCaptionAvailability,
+  CinemaFilmDelivery,
   CinemaFormat,
   CinemaSubmissionContentNote,
   CreateCinemaSubmissionBody,
@@ -9,6 +10,8 @@ import { CINEMA_LIMITS } from "../../api/cinema.types";
 import type { Language, TFunction } from "../../../../shared/i18n/types";
 import { countryName, languageName } from "../../cinemaLabels";
 import type { ContentNoteFields } from "../../CinemaSubmitWidgets";
+import { cinemaVideoFileProblem } from "../../upload/cinemaUploadFile";
+import { useStartCinemaSubmissionUpload } from "../../upload/useCinemaSubmissionUpload";
 import {
   LIVE_COUNTRY_OTHER,
   LIVE_LANGUAGE_OTHER,
@@ -18,7 +21,9 @@ import {
 
 /**
  * The live wizard's answers. Held in memory only: the screener link and the
- * notes for our team are never written to storage, logs or a query key.
+ * notes for our team are never written to storage, logs or a query key. The
+ * chosen film file stays in memory too: it is handed to the uploader once the
+ * submission exists and is never stored or logged.
  */
 export interface LiveSubmitDraft {
   personaId: string | null;
@@ -34,6 +39,8 @@ export interface LiveSubmitDraft {
   statement: string;
   contentNotes: ContentNoteFields[];
   posterKey: string | null;
+  filmDelivery: CinemaFilmDelivery;
+  filmFile: File | null;
   screenerUrl: string;
   notesForTeam: string;
   captionAvailability: CinemaCaptionAvailability;
@@ -57,6 +64,8 @@ export const EMPTY_LIVE_SUBMIT_DRAFT: LiveSubmitDraft = {
   statement: "",
   contentNotes: [EMPTY_NOTE],
   posterKey: null,
+  filmDelivery: "upload",
+  filmFile: null,
   screenerUrl: "",
   notesForTeam: "",
   captionAvailability: "have",
@@ -235,8 +244,9 @@ function isWithin(text: string, min: number, max: number): boolean {
   return length >= min && length <= max;
 }
 
-/** An https link with a dotted host, the shape the API accepts. */
-function isHttpsScreener(value: string): boolean {
+/** An https link with a dotted host, the shape the API accepts. Shared with
+ *  the screener dialog on My submissions, so both check the same rule. */
+export function isHttpsScreener(value: string): boolean {
   const trimmed = value.trim();
   if (trimmed.length > CINEMA_LIMITS.submissionScreenerUrlMax) return false;
   try {
@@ -298,8 +308,21 @@ function filmStepBlocker(draft: LiveSubmitDraft, now: Date): string | null {
   if (!isYearValid(draft.year, now)) return "year";
   if (!isWithin(draft.synopsis, 1, CINEMA_LIMITS.submissionSynopsisMax))
     return "synopsis";
-  if (!isHttpsScreener(draft.screenerUrl)) return "screener";
+  const deliveryBlocker = filmDeliveryBlocker(draft);
+  if (deliveryBlocker !== null) return deliveryBlocker;
   return firstBlockedNote(draft.contentNotes)?.field ?? null;
+}
+
+/** What stops the film's delivery: an upload needs a video file within the
+ * limits, a link needs an https screener. */
+function filmDeliveryBlocker(draft: LiveSubmitDraft): string | null {
+  if (draft.filmDelivery === "link")
+    return isHttpsScreener(draft.screenerUrl) ? null : "screener";
+  if (draft.filmFile === null) return "filmFile";
+  const problem = cinemaVideoFileProblem(draft.filmFile);
+  if (problem === "cinema_video_wrong_type") return "filmFileType";
+  if (problem === "cinema_video_too_large") return "filmFileSize";
+  return null;
 }
 
 /**
@@ -378,11 +401,36 @@ export function toCreateSubmissionBody(
     captionLanguages:
       draft.captionAvailability === "have" ? draft.captionLanguages : [],
     posterKey: draft.posterKey,
-    screenerUrl: draft.screenerUrl.trim(),
+    filmDelivery: draft.filmDelivery,
+    screenerUrl:
+      draft.filmDelivery === "link" ? draft.screenerUrl.trim() : null,
     notes: optionalText(draft.notesForTeam),
     rightsConfirmed: true,
     termsVersion: context.termsVersion,
   };
+}
+
+/**
+ * Starts the chosen film file's upload once the submission exists, and keeps
+ * the id of the submission whose upload the done step shows. A link
+ * submission starts nothing and shows no progress.
+ */
+export function useLiveFilmUpload(): {
+  submissionId: string | null;
+  begin: (submissionId: string, draft: LiveSubmitDraft) => void;
+} {
+  const startUpload = useStartCinemaSubmissionUpload();
+  const [submissionId, setSubmissionId] = useState<string | null>(null);
+  const begin = useCallback(
+    (createdId: string, draft: LiveSubmitDraft) => {
+      const { filmDelivery, filmFile } = draft;
+      const hasFile = filmDelivery === "upload" && filmFile !== null;
+      if (hasFile) startUpload(createdId, filmFile);
+      setSubmissionId(hasFile ? createdId : null);
+    },
+    [startUpload],
+  );
+  return { submissionId, begin };
 }
 
 /** A country answer's name: "somewhere else" from the catalog, a code from

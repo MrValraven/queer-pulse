@@ -13,6 +13,9 @@ describe("noticeForAuthError (PRD-503)", () => {
     ["unauthorized_client", "auth:signIn.notice.googleSetup.title"],
     ["oauth_failed", "auth:signIn.notice.oauthFailed.title"],
     ["access_denied", "auth:signIn.notice.accessDenied.title"],
+    ["rate_limited", "auth:signIn.notice.rateLimited.title"],
+    ["platform_locked", "auth:signIn.notice.platformLocked.title"],
+    ["internal_error", "auth:signIn.notice.internalError.title"],
   ])("gives %s its own notice", (code, titleKey) => {
     expect(noticeForAuthError(code, echoKey).title).toBe(titleKey);
   });

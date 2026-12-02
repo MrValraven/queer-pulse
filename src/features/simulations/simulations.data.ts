@@ -368,6 +368,17 @@ export const SIM_GROUPS: { label: string; flows: SimFlow[] }[] = [
           "A near-instant sign-in check followed by a short page load: the loader still waits its brief beat before it first appears, then shows once and gives way to the feed without a flicker.",
         to: firstLoadPreviewPath({ sessionMs: 120, chunkMs: 600 }),
       },
+      {
+        id: "compare-loaders",
+        title: "Compare loading screens",
+        description:
+          "Holds the full-screen loader in place so you can flip between the current design and four new options, then play one through to the feed.",
+        to: firstLoadPreviewPath({
+          sessionMs: 1200,
+          chunkMs: 1400,
+          hold: true,
+        }),
+      },
     ],
   },
 ];
@@ -418,15 +429,21 @@ export function appLaunchPreviewPath(options: {
  * same animation; demo mode skips the session check, so this preview page is
  * the only way to watch that handoff. `sessionMs` and `chunkMs` set how long
  * each stage holds before the page moves on to the feed
- * (./FirstLoadPreview.tsx).
+ * (./FirstLoadPreview.tsx). `hold` keeps the page on the first loader with
+ * the option switch beside it, and `loader` picks a full-screen loader
+ * option; both are a temporary design comparison (2026-12-02).
  */
 export function firstLoadPreviewPath(options: {
   sessionMs: number;
   chunkMs: number;
+  hold?: boolean;
+  loader?: string;
 }): string {
   const params = new URLSearchParams({
     sessionMs: String(options.sessionMs),
     chunkMs: String(options.chunkMs),
   });
+  if (options.hold) params.set("hold", "1");
+  if (options.loader) params.set("loader", options.loader);
   return `${LOADER_PREVIEW_PATH}?${params.toString()}`;
 }

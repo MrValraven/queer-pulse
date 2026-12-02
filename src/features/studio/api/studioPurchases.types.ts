@@ -67,6 +67,9 @@ export interface StudioPaymentMethodsDTO {
   hasItemsForSale: boolean;
   /** Latest row update; null when empty. */
   updatedAt: string | null;
+  /** True for an unlinked persona; the editor warns that MB WAY and IBAN
+   *  show a buyer who runs it. Read defensively: an older API omits it. */
+  isPersonaUnlinked?: boolean;
 }
 
 /** PUT body (contract 2.3): replaces the whole list, array order is position. */
@@ -169,8 +172,12 @@ export interface StudioOfferDTO {
   artist: StudioArtistRefDTO;
   price: StudioPriceDTO | null;
   viewer: StudioOfferViewerDTO;
-  /** Only while viewer.state is 'can_buy' or 'pending'; [] otherwise. */
+  /** While viewer.state is 'pending', and while it is 'can_buy' for a
+   *  linked artist persona; [] otherwise. */
   paymentMethods: StudioPaymentMethodDTO[];
+  /** True for an unlinked artist persona: its methods arrive once the buyer
+   *  starts a purchase, so 'can_buy' carries none. Read defensively. */
+  hasPaymentMethodsAfterStart?: boolean;
   /** "Your account" first, then the caller's personas; [] unless can_buy. */
   identityOptions: StudioSupporterOptionDTO[];
   /** Release offer only, position ascending; absent on the track offer. */

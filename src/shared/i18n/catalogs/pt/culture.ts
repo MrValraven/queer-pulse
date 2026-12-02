@@ -190,6 +190,8 @@ export const culture: Catalog = {
     "Se quiser avançar, a apresentação acontece por mensagem na QueerPulse.",
   "commissionInterest.success.step3":
     "Sem pressão, seja qual for a resposta. Aqui, uma colaboração só acontece com um sim dos dois lados.",
+  "commissionInterest.cause.alreadyPending":
+    "Já nos disseste que tens interesse nesta encomenda.",
 
   "options.lookingFor.writer": "Escrita",
   "options.lookingFor.editor": "Edição",

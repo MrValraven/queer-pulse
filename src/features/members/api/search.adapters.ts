@@ -8,6 +8,7 @@ import {
   topicPath,
 } from "../../../app/routeMap";
 import { gatheringPath } from "../../gatherings/data";
+import { cinemaFilmPath } from "../../cinema/cinemaPaths";
 import type { SearchItem } from "../search.data";
 import type { SearchResultDTO, LiveResultType } from "./search.api";
 
@@ -42,6 +43,8 @@ const hrefFor = (result: SearchResultDTO): string => {
     case "topic":
       // A topic hit's slug IS its tag (see `topicToResult` in the backend).
       return topicPath(result.slug);
+    case "film":
+      return cinemaFilmPath(result.slug);
   }
 };
 
@@ -60,6 +63,8 @@ const toSearchItem = (result: SearchResultDTO, sub: string): SearchItem => ({
   slug: result.type === "member" ? result.slug : undefined,
   avatarUrl:
     result.type === "member" ? (result.avatarUrl ?? undefined) : undefined,
+  posterUrl:
+    result.type === "film" ? (result.posterUrl ?? undefined) : undefined,
 });
 
 export function resultToSearchItem(result: SearchResultDTO): SearchItem {

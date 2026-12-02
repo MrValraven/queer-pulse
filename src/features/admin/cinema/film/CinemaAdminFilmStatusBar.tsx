@@ -93,7 +93,9 @@ export function CinemaAdminFilmStatusBar({
 
   const isRemoved = title.removedAt !== null;
   const isPublished = title.publishedAt !== null;
-  const hasStream = title.status === "ready" || isPublished || isRemoved;
+  // A taken down film has no staff preview: the backend answers 409
+  // `cinema_title_removed` until it is restored (SEC-127).
+  const hasStream = !isRemoved && (title.status === "ready" || isPublished);
   const publishBlocker = cinemaPublishBlockerOf(title);
   const isWithdrawn = title.removedReasonCode === "filmmaker_withdrawn";
   const isBusy = setPublished.isPending || restore.isPending;
@@ -187,9 +189,11 @@ export function CinemaAdminFilmStatusBar({
       </div>
       <StatusLine
         text={
-          hasStream || title.status === "ready"
-            ? null
-            : t(PREVIEW_UNAVAILABLE_KEY[title.status])
+          isRemoved
+            ? t("admin:cinema.status.previewUnavailableRemoved")
+            : hasStream || title.status === "ready"
+              ? null
+              : t(PREVIEW_UNAVAILABLE_KEY[title.status])
         }
       />
       <StatusLine

@@ -21,6 +21,7 @@ import { VolunteerHeader } from "./VolunteerHeader";
 import { VolunteerFilterSidebar } from "./VolunteerFilterSidebar";
 import { VolunteerRoles } from "./VolunteerRoles";
 import { VolunteerContributionCard } from "./VolunteerContributionCard";
+import { VolunteerTeamInvitesCard } from "./VolunteerTeamInvitesCard";
 import { VolunteerExplainerModal } from "./VolunteerExplainerModal";
 import { useVolunteerFilters } from "./useVolunteerFilters";
 import {
@@ -109,7 +110,16 @@ export function VolunteerPage() {
             // reason `useMyOpportunities` is gated above. The card sits at
             // the foot of the column, under the grid, and renders nothing
             // when the member has nothing confirmed and nothing pending.
-            contribution={user ? <VolunteerContributionCard /> : undefined}
+            // SEC-112: team invites waiting on the member's answer sit just
+            // above it, under the same signed-in gate.
+            contribution={
+              user ? (
+                <>
+                  <VolunteerTeamInvitesCard />
+                  <VolunteerContributionCard />
+                </>
+              ) : undefined
+            }
             resultCount={filters.resultCount}
             isMobile={filterPage.isMobile}
             isPanelOpen={filterPage.isPanelOpen}

@@ -40,6 +40,48 @@ export const changelog: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} infrastructure changes",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-12-02.headline":
+    "Cinema across QueerPulse, blocks that hold everywhere and private Standalone personas.",
+  "changelog.entries.blocks-hold-everywhere.title":
+    "Blocks hold across events, volunteering and communities",
+  "changelog.entries.blocks-hold-everywhere.body":
+    "Blocks are now checked on RSVPs, volunteer sign-ups and community posts, so blocked people can't reach you.",
+  "changelog.entries.standalone-personas-stay-private.title":
+    "Standalone personas stay separate from you",
+  "changelog.entries.standalone-personas-stay-private.body":
+    "Studio pages, Cinema and payment details no longer give away who runs a Standalone persona.",
+  "changelog.entries.volunteer-teams-ask-first.title":
+    "Volunteer teams ask before adding you",
+  "changelog.entries.volunteer-teams-ask-first.body":
+    "Being named on a team sends you an invite, and you appear on it only after you accept.",
+  "changelog.entries.sign-out-signs-you-out.title":
+    "Signing out fully signs you out",
+  "changelog.entries.sign-out-signs-you-out.body":
+    "Sign out and Quick Exit clear this device completely, and signing out everywhere says so if it fails.",
+  "changelog.entries.removed-photos-stop-loading.title":
+    "Removed photos stop loading straight away",
+  "changelog.entries.removed-photos-stop-loading.body":
+    "Taken-down community photos stop serving at once, and new avatar links no longer include your account id.",
+  "changelog.entries.staff-cant-review-themselves.title":
+    "Staff can't approve their own requests",
+  "changelog.entries.staff-cant-review-themselves.body":
+    "Moderators and admins need someone else on staff to review their own verification, listing or restriction.",
+  "changelog.entries.patched-crash-libraries.title":
+    "Patched libraries that could crash the server",
+  "changelog.entries.patched-crash-libraries.body":
+    "Updated request, websocket and HTTP libraries, and error reports no longer carry cookies or request bodies.",
+  "changelog.entries.pick-a-time-beside-the-calendar.title":
+    "Pick the hour and minute from the calendar",
+  "changelog.entries.pick-a-time-beside-the-calendar.body":
+    "Date and time pickers, like an event's start and end, open a list of times next to the days.",
+  "changelog.entries.persona-editorial-index.title":
+    "Personas read like a magazine contents page",
+  "changelog.entries.persona-editorial-index.body":
+    "A numbered list sits beside a live preview of each persona's cover, details and Visit.",
+  "changelog.entries.cinema-across-queerpulse.title":
+    "Upload your film to Cinema and find films all over QueerPulse",
+  "changelog.entries.cinema-across-queerpulse.body":
+    "Filmmakers can upload their film for our team to review, and films appear in search, the feed, persona pages and as cards in posts and chats.",
   "changelog.releases.2026-12-01.headline":
     "QueerPulse opens faster, and the audience pages sit straight and level.",
   "changelog.entries.smaller-app-download.title": "QueerPulse opens faster",

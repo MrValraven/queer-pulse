@@ -71,7 +71,10 @@ interface DecideContext {
  * truth (no network, no invalidation — the fixture never goes stale); in live
  * mode it calls `POST /admin/reading-group-proposals/:id/{approve|decline|archive}`
  * and reconciles by invalidating on settle. Both modes patch the row's `status`
- * across every cached filter tab optimistically and roll back on error.
+ * across every cached filter tab optimistically and roll back on error. A
+ * proposal another decision already claimed answers 409
+ * `READING_GROUP_PROPOSAL_ALREADY_DECIDED`; the settle refetch then shows the
+ * outcome that landed.
  */
 export function useAdminReadingGroupProposalMutations() {
   const { demoMode } = useDemoMode();

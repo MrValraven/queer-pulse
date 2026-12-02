@@ -19,6 +19,8 @@ import { clearRecents } from "../../features/members/searchRecents";
 import { clearStoredIssuer } from "../../features/economy/tools/useIssuer";
 import { clearStoredBookClubDrafts } from "../../features/community/startBookClub/bookClubDraftStorage";
 import { clearOwnPhotoFramingStore } from "../../features/members/ownPhotoFramingStore";
+import { clearCinemaSubmissionUploads } from "../../features/cinema/upload/cinemaSubmissionUploads";
+import { clearCachedReauthToken } from "../../features/settings/api/useReauthToken";
 
 /**
  * Fixed localStorage keys that hold one member's own text or numbers with no
@@ -159,7 +161,28 @@ export function wipeMemberLocalData(scopeId: string | null): void {
     // And the record of who last signed in here: nothing of theirs is left.
     forgetLastSignedInMember: () =>
       safeStorage.remove(LAST_SIGNED_IN_MEMBER_KEY),
+    // A Cinema film still uploading (the File and its live upload to a
+    // session-less Mux URL): cancelled and forgotten, so it stops sending the
+    // leaving member's film and the next person gets no "Leave site?" prompt
+    // (SEC-131).
+    clearCinemaSubmissionUploads,
+    // The single-use step-up token and its expiry in sessionStorage
+    // (`qp_reauth_token`), which belong to the leaving member (SEC-132).
+    clearCachedReauthToken,
   });
+}
+
+/**
+ * An involuntary loss of session the server confirmed (a refresh it refused,
+ * a 401 from `/auth/me`, a remote sign-out): the fixed-key stores carry no
+ * member to wait for, and the session caches (every authenticated query, the
+ * Infinity-staleTime bootstrap and the persisted messaging cache) go too, so
+ * the signed-out tab stops holding the member's data (SEC-130). Scoped drafts
+ * stay for the member's return (ruling F4). A network fault or a 5xx calls
+ * none of this and keeps everything.
+ */
+export function wipeAfterConfirmedSessionLoss(): void {
+  runEach({ wipeFixedKeyMemberStores, wipeMemberSessionCaches });
 }
 
 /**

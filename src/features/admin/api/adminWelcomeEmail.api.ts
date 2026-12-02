@@ -25,6 +25,8 @@ export interface WelcomeEmailSendResult {
  * Each refusal carries a `reason` code in the error body
  * (see `welcomeEmailSendError.ts`, which gives every one its own sentence):
  * - `404 join_request_not_found`
+ * - `409 email_not_verified`: nobody confirmed the applicant's address with
+ *   an email code (SEC-157), so no welcome email can go to it
  * - `409 invite_not_usable`: the invite is revoked, used, expired or missing
  * - `503 welcome_email_not_configured`: no Resend key or template for the language
  * - `502 welcome_email_rejected`: Resend refused the send

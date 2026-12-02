@@ -4,6 +4,7 @@ import type {
   AdminCinemaSubmission,
   AdminCinemaSubmissionRow,
   AdminCinemaSubmissionsQuery,
+  CinemaPlaybackSession,
   DeclineCinemaSubmissionBody,
   Paginated,
   SetCinemaSubmissionStatusBody,
@@ -61,3 +62,9 @@ export const declineAdminCinemaSubmission = (
     `${submissionPath(submissionId)}/decline`,
     body,
   );
+
+/** POST /admin/cinema/submissions/:id/playback: a staff playback session of the
+ *  submission's uploaded file (`isPreview: true`: no progress, no view). The
+ *  body is empty; the session is signed and short lived. */
+export const createAdminCinemaSubmissionPlayback = (submissionId: string) =>
+  apiPost<CinemaPlaybackSession>(`${submissionPath(submissionId)}/playback`);

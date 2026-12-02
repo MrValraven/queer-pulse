@@ -10,6 +10,8 @@ import { activeLocale } from "../../../shared/i18n/locale";
 import { markdownLitePlainText } from "../../../shared/markdown/markdownLitePlainText";
 import type { TFunction } from "../../../shared/i18n/types";
 import { gatheringWhen } from "../../gatherings/gatheringSchedule";
+import { splitCinemaPostText } from "../../cinema/share/cinemaPostText";
+import { CINEMA_SHARE_LABEL_KEY } from "../../cinema/share/cinemaShareLabel";
 import { splitStudioPostText } from "../../studio/share/studioPostText";
 import { studioShareLabelKey } from "../../studio/share/studioShareLabel";
 import type { Community } from "../../homepage/data/types";
@@ -455,14 +457,19 @@ export function communityReportToModReport(dto: CommunityReportDTO): ModReport {
 /** The post body's first line, trimmed, as the discussion thread's heading.
  *  Community posts have no title (sub-project #2 decision: derive from body).
  *  A shared Studio link stays out of it; a post that is only the link takes
- *  the card's label ("Studio release"). */
+ *  the card's label ("Studio release"). A shared Cinema film link follows the
+ *  same rule, so a one-line film post never takes the URL as its title. */
 export function threadHeadingFromBody(
   body: string,
   translate: TFunction,
 ): string {
-  const { target, visibleText } = splitStudioPostText(body, {
+  const { target, visibleText: studioVisibleText } = splitStudioPostText(body, {
     isMarkdown: false,
   });
+  const { target: cinemaTarget, visibleText } = splitCinemaPostText(
+    studioVisibleText,
+    { isMarkdown: false },
+  );
   // The body is markdown-lite: the heading is its first line as a reader
   // sees it, without the bold, list or quote marks around it.
   const plainText = markdownLitePlainText(visibleText);
@@ -473,6 +480,9 @@ export function threadHeadingFromBody(
       .find(Boolean) ?? plainText.trim();
   if (!firstLine && target) {
     return translate(studioShareLabelKey(target.kind));
+  }
+  if (!firstLine && cinemaTarget) {
+    return translate(CINEMA_SHARE_LABEL_KEY);
   }
   return firstLine.length > 120 ? `${firstLine.slice(0, 119)}…` : firstLine;
 }

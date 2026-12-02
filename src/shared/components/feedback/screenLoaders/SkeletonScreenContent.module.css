@@ -1,0 +1,158 @@
+/* Content placeholders for the "skeleton" loader. The feed values mirror
+ * FeedPage.module.css (`.page`, `.greetingRow`, `.layout`, `.sidebar`,
+ * `.sbCard`), FeedCard.module.css (`.shell`, `.identity`), the masonry's
+ * 320px column floor and 14px gap (useMasonryLayout.ts) and the underline tab
+ * row (Tabs.module.css), so the real feed lands on the same lines. */
+
+/* ── Feed ──────────────────────────────────────────────────────────────── */
+.feedPage {
+  padding-top: 16px;
+}
+
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  margin-bottom: 6px;
+}
+/* One line of the serif greeting, set at its own fluid size. */
+.greetingTitle {
+  width: min(320px, 72%);
+  height: var(--text-title);
+}
+
+.feedLayout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--gap-lg);
+  align-items: start;
+  margin-top: 24px;
+}
+.feedLayout > * {
+  min-width: 0;
+}
+
+/* The underline tab row: a 44px strip over a hairline, labels inset by the
+ * tabs' 24px side padding. */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  height: 44px;
+  padding-inline: 24px;
+  margin-bottom: 20px;
+  border-bottom: 1.5px solid rgba(var(--line-rgb), 0.1);
+  overflow: hidden;
+}
+
+/* Two masonry columns at desktop feed width, one on a phone. */
+.feedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.feedCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-18);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.identityLines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A photo post's image: landscape, capped like the event cover banner. */
+.media {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  max-height: 260px;
+  border-radius: var(--radius-12);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-block: 2px 4px;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sidebarCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-16);
+}
+.sidebarRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (--wide) {
+  .feedLayout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    display: none;
+  }
+  .feedCard {
+    padding: 16px;
+  }
+}
+
+/* ── Any other page ────────────────────────────────────────────────────── */
+.genericPage {
+  padding-top: var(--section-y-48);
+}
+.genericTitle {
+  width: min(420px, 78%);
+  height: var(--text-title);
+}
+.genericSubtitle {
+  width: min(560px, 92%);
+  height: 14px;
+  margin-top: var(--gap-sm);
+}
+
+.genericGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: var(--gap-grid);
+  margin-top: var(--gap-lg);
+}
+.genericCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  padding: var(--card-pad);
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-card);
+}
+.genericMedia {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-14);
+}

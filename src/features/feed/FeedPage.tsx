@@ -34,6 +34,7 @@ import {
   GatheringCard,
   ForumThreadCard,
   ArticleCard,
+  CinemaNewFilmsFeedCard,
 } from "./FeedCards";
 import { FeedBlockConfirmHost } from "./FeedBlockConfirmHost";
 import { FeedMasonryGrid } from "./FeedMasonryGrid";
@@ -176,6 +177,8 @@ function renderLiveFeedCard(
       return <MemberCard item={item} />;
     case "article":
       return <ArticleCard item={item} />;
+    case "cinema_new_films":
+      return <CinemaNewFilmsFeedCard item={item} />;
     default:
       return null;
   }

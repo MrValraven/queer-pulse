@@ -294,6 +294,7 @@ export const NOTIFICATION_KIND_ICONS: Record<NotificationKind, IconType> = {
   // Volunteering and funding.
   volunteer_application_received: LuHandHeart,
   volunteer_application_decided: LuHandHeart,
+  volunteer_team_invite: LuHandHeart,
   funding_deadline_soon: LuCoins,
   funding_deadline_changed: LuCoins,
 
@@ -517,6 +518,7 @@ export const NOTIFICATION_KIND_TONES: Record<
   // Volunteering and funding.
   volunteer_application_received: "jade",
   volunteer_application_decided: "jade",
+  volunteer_team_invite: "jade",
   funding_deadline_soon: "jade",
   funding_deadline_changed: "jade",
 

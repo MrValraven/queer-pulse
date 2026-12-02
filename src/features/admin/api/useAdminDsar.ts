@@ -3,6 +3,7 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useDemoAwareMutation } from "./demoAwareMutation";
 import {
   getAdminDsarRequests,
+  isDsarStalePaneRefusal,
   updateAdminDsarRequest,
   type AdminDsarRequestDTO,
   type AdminDsarStatus,
@@ -124,6 +125,11 @@ export interface UpdateAdminDsarVars {
  * once the write is real and the member's notification has actually been
  * fired. `silentError` because the caller tells a 409 ("this moved on") apart
  * from a genuine failure.
+ *
+ * Live mode sends `expectedStatus`, the status the pane showed, so a request
+ * someone else moved meanwhile is refused (409 `DSAR_STATUS_CHANGED`) and
+ * nothing is overwritten. That refusal, and a request that no longer exists,
+ * refetch the queue so the pane catches up.
  */
 export function useUpdateAdminDsarRequest() {
   const { demoMode } = useDemoMode();
@@ -147,12 +153,18 @@ export function useUpdateAdminDsarRequest() {
     live: ({ request, status, outcomeNote }) =>
       updateAdminDsarRequest(request.id, {
         status,
+        expectedStatus: request.status,
         ...(outcomeNote ? { outcomeNote } : {}),
       }),
     logLabel: "admin.dsar.update",
     logContext: ({ request, status }) => ({ id: request.id, status }),
     onSuccess: (updated) => {
       patchRequestInCache(queryClient, updated);
+    },
+    onLiveError: (error) => {
+      if (isDsarStalePaneRefusal(error)) {
+        void queryClient.invalidateQueries({ queryKey: DSAR_QUERY_KEY });
+      }
     },
   });
 }

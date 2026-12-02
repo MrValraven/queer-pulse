@@ -136,6 +136,9 @@ export interface QuizGameWinRevokeResponse {
   winnerId: string;
   revokedBadgeKeys: string[]; // every badge key whose win row this revoke deleted
   removedAwardKeys: string[]; // the subset whose recognition_awards row went too
+  /** The event game number this revoke freed for the next game; null when it
+   *  stays. */
+  freedGameNumber: number | null;
 }
 
 /** "Win to earn": the next game's badges. */

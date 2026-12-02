@@ -2,8 +2,9 @@ import {
   apiDelete,
   apiGet,
   apiPost,
-  postUnversioned,
+  postUnversionedResult,
   refreshSession,
+  type UnversionedPostResult,
 } from "../../../shared/api/client";
 
 /**
@@ -254,17 +255,26 @@ export const revokeOtherSessions = () => apiDelete<void>("/account/sessions");
  * so the path stays inside the `path=/auth` scope of the refresh cookie.
  *
  * Unlike `logout` the backend route is authenticated, because it acts on every
- * session an account holds and the id has to come from a verified access token
- * rather than a presented cookie. `postUnversioned` does no 401 refresh of its
- * own, so a member whose access token has just expired gets one retry behind
- * `refreshSession()`. Resolves false if it still did not land, and the caller
- * must keep the member signed in rather than claim a sign-out that never
- * happened.
+ * session an account holds, so the id comes from a verified access token. A
+ * presented cookie names no one this route can trust.
+ *
+ * SEC-155: resolves the full outcome so the page can name the cause. Only
+ * `{ ok: true }` confirms every session ended. The backend answers a revoke
+ * that failed in the database with 503 and `code: "SESSIONS_NOT_REVOKED"`
+ * and keeps this device signed in so the member can retry. `status: null`
+ * means no answer came back, so nothing is confirmed either way.
+ *
+ * `postUnversionedResult` already retries once on a stale CSRF token. It does
+ * no 401 refresh, and this page can sit open past the 15-minute access token,
+ * so a 401 gets exactly one retry behind `refreshSession()`. A 401 that
+ * survives the refresh means this device's session has really ended.
  */
-export async function postLogoutAll(): Promise<boolean> {
-  if (await postUnversioned("/auth/logout-all")) return true;
-  if (!(await refreshSession())) return false;
-  return postUnversioned("/auth/logout-all");
+export async function postLogoutAll(): Promise<UnversionedPostResult> {
+  const firstResult = await postUnversionedResult("/auth/logout-all");
+  const isAccessTokenRejected = !firstResult.ok && firstResult.status === 401;
+  if (!isAccessTokenRejected) return firstResult;
+  if (!(await refreshSession())) return firstResult;
+  return postUnversionedResult("/auth/logout-all");
 }
 
 /* ── Demo/live helper ──────────────────────────────────────────────────── */

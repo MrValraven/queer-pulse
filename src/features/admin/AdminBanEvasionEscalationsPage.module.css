@@ -19,6 +19,14 @@
   gap: var(--gap-sm);
 }
 
+/* "Load more" under the cards, with its error line above the button. */
+.loadMore {
+  display: grid;
+  justify-items: center;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-sm);
+}
+
 /* One escalation is one AdminPanel; its head carries the subject, who raised
    it and the status chip. */
 .subjectLink {

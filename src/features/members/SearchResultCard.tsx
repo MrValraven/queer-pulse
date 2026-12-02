@@ -4,6 +4,7 @@ import { Avatar, FadeIn } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { memberRowAvatar } from "./searchAvatar";
+import { SearchFilmPoster } from "./SearchFilmPoster";
 import { linkToPath } from "../../app/routeMap";
 import {
   TYPE_BG,
@@ -40,6 +41,8 @@ export function ResultCard({
           alt={item.name}
           size={42}
         />
+      ) : item.t === "film" ? (
+        <SearchFilmPoster posterUrl={item.posterUrl} size="card" />
       ) : (
         <div
           className={styles.cardIcon}

@@ -30,6 +30,7 @@ import {
 } from "./cinemaAdminDemoCuration";
 import {
   demoAcceptAdminCinemaSubmission,
+  demoCreateAdminCinemaSubmissionPlayback,
   demoDeclineAdminCinemaSubmission,
   demoGetAdminCinemaAccessRequests,
   demoGetAdminMemberCinemaAccess,
@@ -235,6 +236,14 @@ describe("cinema admin demo store", () => {
       ),
     ).toBe("cinema_title_no_playable_asset");
   });
+
+  it("refuses a preview of a taken down film", () => {
+    expect(
+      refusalCodeOf(() =>
+        demoCreateAdminCinemaPreview(titleNamed("the-glass-orchard").id),
+      ),
+    ).toBe("cinema_title_removed");
+  });
 });
 
 describe("cinema admin demo curation", () => {
@@ -364,6 +373,18 @@ describe("cinema admin demo seeds", () => {
     ]).toEqual([6, 4, 2]);
   });
 
+  it("seeds every film state the console shows", () => {
+    const statuses = DEMO_CINEMA_ADMIN_SUBMISSIONS.map(
+      (row) => row.video.status,
+    );
+    expect(new Set(statuses)).toEqual(
+      new Set(["none", "ready", "processing", "failed"]),
+    );
+    for (const row of DEMO_CINEMA_ADMIN_SUBMISSIONS) {
+      expect(row.hasScreenerLink).toBe(row.screenerUrl !== null);
+    }
+  });
+
   it("keeps demo content free of money words", () => {
     const text = JSON.stringify([
       DEMO_CINEMA_ADMIN_TITLES,
@@ -373,5 +394,122 @@ describe("cinema admin demo seeds", () => {
     ]);
     // "EUR" needs word edges: the keys hold "...ImageUrl", which hides one.
     expect(text).not.toMatch(/€|\bEUR\b|\b(price|payout|stipend|fee)\b/i);
+  });
+});
+
+describe("cinema admin demo submission film file", () => {
+  const idOf = (title: string) => {
+    const submission = DEMO_CINEMA_ADMIN_SUBMISSIONS.find(
+      (row) => row.title === title,
+    );
+    if (!submission) throw new Error(`No demo submission ${title}`);
+    return submission.id;
+  };
+
+  it("refuses to accept a processing file", () => {
+    expect(
+      refusalCodeOf(() =>
+        demoAcceptAdminCinemaSubmission(idOf("Soft Machines"), {
+          createDraftTitle: true,
+          kind: "film",
+        }),
+      ),
+    ).toBe("cinema_submission_video_processing");
+  });
+
+  it("refuses a pending upload without a screener link and accepts it with one", () => {
+    const quietHarbour = getCinemaAdminDemoState().submissions.find(
+      (row) => row.title === "Letters to a Quiet Harbour",
+    )!;
+    quietHarbour.video = { ...quietHarbour.video, status: "awaiting_upload" };
+    quietHarbour.screenerUrl = null;
+    expect(
+      refusalCodeOf(() =>
+        demoAcceptAdminCinemaSubmission(quietHarbour.id, {
+          createDraftTitle: false,
+        }),
+      ),
+    ).toBe("cinema_submission_video_processing");
+    quietHarbour.screenerUrl = "https://example.org/screener/quiet-harbour";
+    const accepted = demoAcceptAdminCinemaSubmission(quietHarbour.id, {
+      createDraftTitle: false,
+    });
+    expect(accepted.status).toBe("accepted");
+    expect(accepted.video.status).toBe("none");
+  });
+
+  it("still refuses a processing file that has a screener link", () => {
+    const softMachines = getCinemaAdminDemoState().submissions.find(
+      (row) => row.title === "Soft Machines",
+    )!;
+    softMachines.screenerUrl = "https://example.org/screener/soft-machines";
+    expect(
+      refusalCodeOf(() =>
+        demoAcceptAdminCinemaSubmission(softMachines.id, {
+          createDraftTitle: false,
+        }),
+      ),
+    ).toBe("cinema_submission_video_processing");
+  });
+
+  it("needs a draft film to accept a ready file, then moves the file", () => {
+    const tidewaterId = idOf("Tidewater Sundays");
+    expect(
+      refusalCodeOf(() =>
+        demoAcceptAdminCinemaSubmission(tidewaterId, {
+          createDraftTitle: false,
+        }),
+      ),
+    ).toBe("cinema_submission_file_needs_draft");
+    const accepted = demoAcceptAdminCinemaSubmission(tidewaterId, {
+      createDraftTitle: true,
+      kind: "short",
+    });
+    expect(accepted.video.hasMovedToFilm).toBe(true);
+    const draft = getCinemaAdminDemoState().titles.find(
+      (title) => title.id === accepted.createdTitle?.id,
+    );
+    expect(draft?.status).toBe("ready");
+    expect(draft?.durationSeconds).toBe(1380);
+    expect(draft?.publishedAt).toBeNull();
+  });
+
+  it("refuses to accept a submission with no film", () => {
+    const quietHarbour = getCinemaAdminDemoState().submissions.find(
+      (row) => row.title === "Letters to a Quiet Harbour",
+    )!;
+    quietHarbour.screenerUrl = null;
+    expect(
+      refusalCodeOf(() =>
+        demoAcceptAdminCinemaSubmission(quietHarbour.id, {
+          createDraftTitle: false,
+        }),
+      ),
+    ).toBe("cinema_submission_no_film");
+  });
+
+  it("deletes the file of a declined submission", () => {
+    const declined = demoDeclineAdminCinemaSubmission(
+      idOf("Tidewater Sundays"),
+      { decisionNote: "Not this round" },
+    );
+    expect(declined.video.status).toBe("none");
+  });
+
+  it("mints a demo playback session without a request", () => {
+    expect(
+      demoCreateAdminCinemaSubmissionPlayback(idOf("Tidewater Sundays"))
+        .isPreview,
+    ).toBe(true);
+    expect(
+      refusalCodeOf(() =>
+        demoCreateAdminCinemaSubmissionPlayback(idOf("The Lighthouse Choir")),
+      ),
+    ).toBe("cinema_submission_video_not_ready");
+    expect(
+      refusalCodeOf(() =>
+        demoCreateAdminCinemaSubmissionPlayback(idOf("Soft Machines")),
+      ),
+    ).toBe("cinema_submission_video_not_ready");
   });
 });

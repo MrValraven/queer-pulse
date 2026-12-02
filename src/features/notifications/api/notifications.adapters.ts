@@ -344,6 +344,8 @@ const PERSONALIZED_KINDS = new Set<NotificationKind>([
   "event_invite_accepted",
   "event_cohost_invite",
   "event_lineup_invite",
+  // SEC-112. The poster who invited the member onto their team.
+  "volunteer_team_invite",
   "event_lineup_accepted",
   "event_lineup_declined",
   "event_community_invite",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { AppShell } from "../../shared/components/layout";
 import {
   FiArrowLeft,
@@ -18,13 +18,11 @@ import {
 } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useSimulatedLoad } from "../../shared/hooks";
-import { useAuth } from "../../app/providers/authContext";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { logError } from "../../shared/observability/logger";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import {
-  postLogoutAll,
   revokeOtherSessions,
   revokeSession,
   simulateOr,
@@ -32,9 +30,9 @@ import {
 import { useSessions } from "./api/useSessions";
 import {
   sessionRevokeErrorCopy,
-  settingWriteErrorCopy,
+  signOutOthersErrorCopy,
 } from "./settingsActionErrors";
-import { SHARED_CAUSE_KEY } from "../../shared/api/causeErrorKey";
+import { useSignOutEverywhere } from "./useSignOutEverywhere";
 import { routes } from "../../app/routeMap";
 import { type Session } from "./sessions.data";
 import styles from "./SessionsPage.module.css";
@@ -238,13 +236,10 @@ export function SessionsPage() {
   const { demoMode } = useDemoMode();
   const { sessions, loading: fetching, failed, refetch } = useSessions();
   const simulated = useSimulatedLoad();
-  const navigate = useNavigate();
-  const { signOut } = useAuth();
   // Demo keeps its simulated shimmer; live shows the real fetch state.
   const loading = demoMode ? simulated : fetching;
   const [signedOut, setSignedOut] = useState<Set<string>>(new Set());
-  const [isConfirmingEverywhere, setIsConfirmingEverywhere] = useState(false);
-  const [isSigningOutEverywhere, setIsSigningOutEverywhere] = useState(false);
+  const everywhere = useSignOutEverywhere();
 
   async function handleSignOut(id: string) {
     // Optimistic; revert on failure so we never imply a sign-out that didn't happen.
@@ -277,51 +272,8 @@ export function SessionsPage() {
     } catch (err) {
       logError(err, { where: "SessionsPage.signOutAll" });
       setSignedOut(new Set());
-      const cause = settingWriteErrorCopy(err);
+      const cause = signOutOthersErrorCopy(err);
       showToast(t(cause.key, cause.values), "error");
-    }
-  }
-
-  /**
-   * "Sign out everywhere", one act: `POST /auth/logout-all` ends every session
-   * the account holds and clears this browser's auth and CSRF cookies, then
-   * the client drops its own session state and lands the member on the
-   * homepage, exactly where the account menu's sign-out leaves them.
-   *
-   * Order matters. The server call goes FIRST and its result is checked,
-   * because clearing local state on a request that never landed would show a
-   * signed-out UI over sessions that are all still live: the opposite of what
-   * this control promises, to the member least able to afford it. Demo mode
-   * has no backend, so it just signs out locally.
-   */
-  async function handleSignOutEverywhere() {
-    setIsSigningOutEverywhere(true);
-    try {
-      const isDone = demoMode ? true : await postLogoutAll();
-      if (!isDone) {
-        // `postLogoutAll` reports only success or not, so the status is
-        // unknown; the browser can still tell us it is offline.
-        const isOffline = navigator.onLine === false;
-        showToast(
-          t(
-            isOffline
-              ? SHARED_CAUSE_KEY.noConnection
-              : "settings:sessions.toast.signedOutEverywhereError",
-          ),
-          "error",
-        );
-        return;
-      }
-      setIsConfirmingEverywhere(false);
-      signOut();
-      void navigate(routes.homepage, { replace: true });
-      showToast(t("settings:sessions.toast.signedOutEverywhere"), "success");
-    } catch (err) {
-      logError(err, { where: "SessionsPage.signOutEverywhere" });
-      const cause = settingWriteErrorCopy(err);
-      showToast(t(cause.key, cause.values), "error");
-    } finally {
-      setIsSigningOutEverywhere(false);
     }
   }
 
@@ -360,7 +312,7 @@ export function SessionsPage() {
           <BulkRow
             others={others}
             onSignOutOthers={() => void handleSignOutAll()}
-            onSignOutEverywhere={() => setIsConfirmingEverywhere(true)}
+            onSignOutEverywhere={everywhere.openConfirm}
           />
         )}
 
@@ -368,11 +320,11 @@ export function SessionsPage() {
             action, in its `destructive` tone. This one ends the member's own
             session, so it cannot be an undo-able toast. */}
         <ConfirmDialog
-          open={isConfirmingEverywhere}
-          onClose={() => setIsConfirmingEverywhere(false)}
-          onConfirm={() => void handleSignOutEverywhere()}
+          open={everywhere.isConfirming}
+          onClose={everywhere.closeConfirm}
+          onConfirm={() => void everywhere.signOutEverywhere()}
           tone="destructive"
-          loading={isSigningOutEverywhere}
+          loading={everywhere.isSigningOut}
           title={t("settings:sessions.everywhere.confirmTitle")}
           description={t("settings:sessions.everywhere.confirmBody")}
           confirmLabel={t("settings:sessions.everywhere.confirmCta")}

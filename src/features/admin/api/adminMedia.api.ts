@@ -4,10 +4,12 @@ import type { MediaReference } from "../../../shared/media/mediaReferences";
 /** Upload-kind prefixes the console can filter by. Mirrors the backend's
  *  `KNOWN_PREFIXES` in `admin-media.service.ts`: every `UPLOAD_KIND_SPECS`
  *  prefix except the private message ones, plus `persona` (unlinked persona
- *  images). `"all"` is the synthetic unfiltered option. */
+ *  images) and `member-avatars` (owner-free member avatars, SEC-136).
+ *  `"all"` is the synthetic unfiltered option. */
 export type AdminMediaKind =
   | "all"
   | "avatars"
+  | "member-avatars"
   | "group-avatars"
   | "community-avatars"
   | "community-covers"
@@ -28,6 +30,7 @@ export type AdminMediaKind =
 export const ADMIN_MEDIA_KINDS: AdminMediaKind[] = [
   "all",
   "avatars",
+  "member-avatars",
   "group-avatars",
   "community-avatars",
   "community-covers",

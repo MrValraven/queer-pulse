@@ -317,6 +317,7 @@ const SEARCH_RESULT_TYPES = [
   "resource",
   "subprofile",
   "topic",
+  "film",
 ] as const;
 
 /**

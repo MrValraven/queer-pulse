@@ -4,6 +4,7 @@ import { FiArrowRight } from "react-icons/fi";
 import { Button, FadeIn } from "../../shared/components/ui";
 import { routes } from "../../app/routeMap";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { staffActionRefusalKey } from "./staffActionRefusals";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { describeErrorToast } from "../../shared/api/errorMessage";
 import {
@@ -49,9 +50,17 @@ export function AdminGroupListingsSection() {
 
   const listings = data ?? [];
 
+  // Putting back a listing the reviewer posted answers
+  // HOUSING_GROUP_LISTING_SELF_REVIEW, named in its own words.
   function showUpdateError(error: Error) {
+    const refusalKey = staffActionRefusalKey(error);
     showToast(
-      describeErrorToast(t("admin:housingGroups.listings.error"), error),
+      refusalKey
+        ? {
+            title: t("admin:housingGroups.listings.error"),
+            detail: t(refusalKey),
+          }
+        : describeErrorToast(t("admin:housingGroups.listings.error"), error),
       "error",
     );
   }

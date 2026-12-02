@@ -1,9 +1,15 @@
 import { ApiError } from "../../shared/api/client";
 import {
+  apiErrorCode,
   causeErrorKey,
   type CauseErrorCopy,
   type CauseErrorOverrides,
 } from "../../shared/api/causeErrorKey";
+import {
+  describeErrorToast,
+  isAccountRestricted,
+  reasonFor,
+} from "../../shared/api/errorMessage";
 import type { ToastMessage } from "../../shared/components/feedback/toastContext";
 import type { TFunction } from "../../shared/i18n/types";
 
@@ -14,9 +20,11 @@ import type { TFunction } from "../../shared/i18n/types";
  * the shared `shared:apiError.*` lines in `causeErrorKey` (no connection,
  * signed out, restricted, inactive membership, rate limited, server fault, timeout).
  *
- * The routes behind these maps send no feature-specific machine `code`, so the
- * maps are keyed by HTTP status, read from the controllers in
- * queerpulse-backend.
+ * Most routes behind these maps send no feature-specific machine `code`, so
+ * those maps are keyed by HTTP status, read from the controllers in
+ * queerpulse-backend. A route that does send one (a review of your own
+ * listing, a successor listing, a partner application already in review)
+ * keys its map by that code first.
  */
 
 /** The toast a failed action shows: a short title over the specific cause. */
@@ -38,17 +46,21 @@ interface SentenceRule {
 }
 
 /**
- * The cause for `error`, looking first at the backend's English sentence on a
- * 400 (the only way to tell those apart, because the routes below send no
- * machine code), then at `overrides`, then at the shared lines. A reworded
- * backend sentence falls back to the override for the status, so nothing
- * breaks, it only reads less specific.
+ * The cause for `error`, looking first at a machine `code` named in
+ * `overrides`, then at the backend's English sentence on a 400 (kept for a
+ * server that predates the code), then at the rest of `overrides`, then at the
+ * shared lines. A reworded backend sentence falls back to the override for
+ * the status, so nothing breaks, it only reads less specific.
  */
 function causeWithSentenceRules(
   error: unknown,
   sentenceRules: readonly SentenceRule[],
   overrides: CauseErrorOverrides,
 ): CauseErrorCopy {
+  const code = apiErrorCode(error);
+  if (code !== null && Object.hasOwn(overrides, code)) {
+    return causeErrorKey(error, overrides);
+  }
   if (error instanceof ApiError && error.status === 400) {
     const sentence = error.message.toLowerCase();
     const matchedRule = sentenceRules.find((rule) =>
@@ -67,8 +79,9 @@ export function toastForCause(
   return { title: t(titleKey), detail: t(cause.key, cause.values) };
 }
 
-/** `POST /directory/:slug/reviews`: 400 is a review of your own place (told apart by sentence) or a missing rating or text; 409 is a second review. */
+/** `POST /directory/:slug/reviews`: 400 is a review of your own place (`REVIEW_OWN_LISTING`, or its sentence from an older server) or a missing rating or text; 409 is a second review. */
 const REVIEW_SUBMIT_OVERRIDES: CauseErrorOverrides = {
+  REVIEW_OWN_LISTING: "marketing:directory.detail.review.cause.ownListing",
   400: "marketing:directory.detail.review.cause.incomplete",
   409: "marketing:directory.detail.review.cause.alreadyReviewed",
 };
@@ -171,6 +184,73 @@ export const LISTING_EDIT_SAVE_OVERRIDES: CauseErrorOverrides = {
   403: "marketing:listBusiness.edit.cause.ownerOnly",
   404: "marketing:listBusiness.edit.cause.gone",
   413: "marketing:listBusiness.edit.cause.tooLarge",
+};
+
+/**
+ * `PATCH /listings/:ref/operating-state`: the editor's status lines, plus the
+ * two coded refusals of a successor listing (one the owner does not run, or
+ * one not live in the directory yet).
+ */
+const OPERATING_STATE_OVERRIDES: CauseErrorOverrides = {
+  ...LISTING_EDIT_SAVE_OVERRIDES,
+  MOVED_TO_LISTING_NOT_YOURS:
+    "marketing:listBusiness.trading.cause.movedToListingNotYours",
+  MOVED_TO_LISTING_NOT_LIVE:
+    "marketing:listBusiness.trading.cause.movedToListingNotLive",
+};
+
+/**
+ * True when the refusal has a line of its own: a machine `code` named in
+ * `overrides`, a moderation restriction (`ACCOUNT_RESTRICTED`, whose line
+ * names the appeal) or a rate limit. Those always read the translated cause
+ * line, never the backend's English sentence.
+ */
+function hasNamedCause(
+  error: unknown,
+  overrides: CauseErrorOverrides,
+): boolean {
+  if (!(error instanceof ApiError)) return false;
+  const code = apiErrorCode(error);
+  if (code !== null && Object.hasOwn(overrides, code)) return true;
+  return isAccountRestricted(error) || error.status === 429;
+}
+
+/** The inline line for a failed operating-state change. Uncoded 400s keep the
+ *  backend's own sentence (a moved listing with no destination, say). */
+export function operatingStateFailureLine(
+  error: unknown,
+  t: TFunction,
+): string {
+  if (!hasNamedCause(error, OPERATING_STATE_OVERRIDES)) {
+    const reason = reasonFor(error);
+    if (reason) return reason;
+  }
+  return causeLine(error, t, OPERATING_STATE_OVERRIDES);
+}
+
+/**
+ * The toast for a form whose uncoded 400s carry field detail in the backend's
+ * sentence (the partner profile editor, the partner application). A named
+ * cause (see `hasNamedCause`) reads its own line; anything else keeps
+ * `describeErrorToast`.
+ */
+export function describedFailureToast(
+  error: unknown,
+  t: TFunction,
+  titleKey: string,
+  overrides: CauseErrorOverrides = {},
+): ToastMessage {
+  const title = t(titleKey).replace(/\.$/, "");
+  if (!hasNamedCause(error, overrides)) return describeErrorToast(title, error);
+  const cause = causeErrorKey(error, overrides);
+  return { title, detail: t(cause.key, cause.values) };
+}
+
+/** `POST /partner-applications`: 409 `PARTNER_APPLICATION_ALREADY_PENDING` is
+ *  an application for the same organisation still in review. */
+export const PARTNER_APPLICATION_OVERRIDES: CauseErrorOverrides = {
+  PARTNER_APPLICATION_ALREADY_PENDING:
+    "marketing:submitPartner.cause.alreadyPending",
 };
 
 /** `POST /listings` (the wizard's submit): 413 is a body past the size limit. */

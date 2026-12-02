@@ -12,3 +12,4 @@ export { CommunityPostCard } from "./CommunityPostCard";
 export { ForumThreadCard } from "./ForumThreadCard";
 export { ArticleCard } from "./ArticleCard";
 export { SavedArticleCard, RecapCard } from "./LightCards";
+export { CinemaNewFilmsFeedCard } from "./CinemaNewFilmsFeedCard";

@@ -1127,6 +1127,9 @@ export const quizshow: Catalog = {
     "As perguntas que ainda estão na roda ficam de fora, e o jogo continua",
   "remote.wheel.playQuestion": "Jogar a pergunta",
   "remote.wheel.spinForNextRound": "Girar para a próxima ronda",
+  "remote.countGame.label": "Contar este jogo",
+  "remote.countGame.hint":
+    "Participaram menos de dois jogadores. Ativa isto para o contar como um dos jogos deste evento, com os seus crachás",
   "problems.too_many_wheels": "Um quiz leva no máximo {max} rodas",
   "problems.wheel_too_few_slices":
     "A roda {wheel} precisa de pelo menos 2 rondas logo a seguir",

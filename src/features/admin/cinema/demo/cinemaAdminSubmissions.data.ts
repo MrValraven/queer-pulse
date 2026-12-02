@@ -1,8 +1,9 @@
 import { portrait } from "../../adminPeople.data";
-import type {
-  AdminCinemaSubmission,
-  CinemaMemberRef,
-  CinemaOpenCallRef,
+import {
+  NO_CINEMA_SUBMISSION_VIDEO,
+  type AdminCinemaSubmission,
+  type CinemaMemberRef,
+  type CinemaOpenCallRef,
 } from "../../../cinema/api/cinema.types";
 import { demoCinemaPersonaByHandle } from "./cinemaAdminPersonas.data";
 import { DEMO_CINEMA_STAFF_REF } from "./cinemaAdminTitles.data";
@@ -41,10 +42,11 @@ type DemoSubmissionSeed = Pick<
   | "synopsis"
   | "screenerUrl"
 > &
-  Partial<AdminCinemaSubmission>;
+  Partial<Omit<AdminCinemaSubmission, "hasScreenerLink">>;
 
 function demoSubmission(seed: DemoSubmissionSeed): AdminCinemaSubmission {
   return {
+    video: NO_CINEMA_SUBMISSION_VIDEO,
     openCall: null,
     decidedAt: null,
     persona: null,
@@ -64,6 +66,7 @@ function demoSubmission(seed: DemoSubmissionSeed): AdminCinemaSubmission {
     decisionNote: null,
     createdTitle: null,
     ...seed,
+    hasScreenerLink: seed.screenerUrl !== null,
   };
 }
 
@@ -100,7 +103,13 @@ export const DEMO_CINEMA_ADMIN_SUBMISSIONS: AdminCinemaSubmission[] = [
       "A swimming club that meets every Sunday at the tidal pool, filmed across one winter.",
     captionAvailability: "help",
     captionLanguages: [],
-    screenerUrl: "https://example.org/screener/tidewater-sundays",
+    screenerUrl: null,
+    video: {
+      status: "ready",
+      failureReason: null,
+      durationSeconds: 1380,
+      hasMovedToFilm: false,
+    },
   }),
   demoSubmission({
     id: "demo-submission-soft-machines",
@@ -128,7 +137,13 @@ export const DEMO_CINEMA_ADMIN_SUBMISSIONS: AdminCinemaSubmission[] = [
         endSeconds: 540,
       },
     ],
-    screenerUrl: "https://example.org/screener/soft-machines",
+    screenerUrl: null,
+    video: {
+      status: "processing",
+      failureReason: null,
+      durationSeconds: null,
+      hasMovedToFilm: false,
+    },
   }),
   demoSubmission({
     id: "demo-submission-quiet-harbour",
@@ -147,6 +162,12 @@ export const DEMO_CINEMA_ADMIN_SUBMISSIONS: AdminCinemaSubmission[] = [
     synopsis:
       "A voice recorded on a ferry reads a year of unsent letters to the town it left.",
     screenerUrl: "https://example.org/screener/quiet-harbour",
+    video: {
+      status: "failed",
+      failureReason: "cinema_video_processing_failed",
+      durationSeconds: null,
+      hasMovedToFilm: false,
+    },
   }),
   demoSubmission({
     id: "demo-submission-lighthouse-choir",
@@ -168,7 +189,13 @@ export const DEMO_CINEMA_ADMIN_SUBMISSIONS: AdminCinemaSubmission[] = [
     runtimeMinutes: 11,
     synopsis:
       "A choir of retired lighthouse keepers rehearses on a cliff above the sea.",
-    screenerUrl: "https://example.org/screener/lighthouse-choir",
+    screenerUrl: null,
+    video: {
+      status: "ready",
+      failureReason: null,
+      durationSeconds: 4980,
+      hasMovedToFilm: true,
+    },
     createdTitle: {
       id: "demo-title-the-lighthouse-choir",
       slug: "the-lighthouse-choir",

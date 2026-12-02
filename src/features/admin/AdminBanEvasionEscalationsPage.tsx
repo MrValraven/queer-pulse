@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FadeIn, SkeletonLine } from "../../shared/components/ui";
+import { Button, FadeIn, SkeletonLine } from "../../shared/components/ui";
 import { AdminShell } from "../../shared/components/layout/AdminShell";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -47,10 +47,14 @@ export function AdminBanEvasionEscalationsPage() {
   const [resolvingEscalation, setResolvingEscalation] =
     useState<BanEvasionEscalationDTO | null>(null);
   const {
-    data: escalations,
+    escalations,
     isLoading,
     isError,
     error,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
   } = useBanEvasionEscalations(status);
 
   const isForbidden =
@@ -117,7 +121,7 @@ export function AdminBanEvasionEscalationsPage() {
               ? t("admin:banEvasionEscalations.forbidden")
               : t("admin:banEvasionEscalations.loadError")}
           </AdminNotice>
-        ) : (escalations ?? []).length === 0 ? (
+        ) : escalations.length === 0 ? (
           <AdminEmptyState
             size="inline"
             title={
@@ -127,16 +131,39 @@ export function AdminBanEvasionEscalationsPage() {
             }
           />
         ) : (
-          <div className={styles.cards}>
-            {(escalations ?? []).map((escalation, index) => (
-              <FadeIn key={escalation.id} delay={Math.min(index, 6) * 50}>
-                <AdminBanEvasionEscalationCard
-                  escalation={escalation}
-                  onResolve={() => setResolvingEscalation(escalation)}
-                />
-              </FadeIn>
-            ))}
-          </div>
+          <>
+            <div className={styles.cards}>
+              {escalations.map((escalation, index) => (
+                <FadeIn key={escalation.id} delay={Math.min(index, 6) * 50}>
+                  <AdminBanEvasionEscalationCard
+                    escalation={escalation}
+                    onResolve={() => setResolvingEscalation(escalation)}
+                  />
+                </FadeIn>
+              ))}
+            </div>
+            {/* The queue reads 25 at a time; the rest is one click away, so
+                no escalation past the 25th is out of reach. */}
+            {hasNextPage && (
+              <div className={styles.loadMore}>
+                {isFetchNextPageError && (
+                  <AdminNotice tone="error">
+                    {t("admin:banEvasionEscalations.loadMoreError")}
+                  </AdminNotice>
+                )}
+                <Button
+                  variant="ghost"
+                  size="md"
+                  disabled={isFetchingNextPage}
+                  onClick={() => void fetchNextPage()}
+                >
+                  {isFetchingNextPage
+                    ? t("admin:banEvasionEscalations.loadingMore")
+                    : t("admin:banEvasionEscalations.loadMore")}
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </FadeIn>
 

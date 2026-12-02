@@ -914,6 +914,7 @@ export const shared: Catalog = {
   "studioShare.playlist": "Playlist do Studio",
   "studioShare.lyric": "Letra do Studio",
   "studioShare.milestone": "Marco do Studio",
+  "studioShare.preview": "Pré-visualização do Studio",
   "studioShare.unavailable": "Indisponível",
   "apiError.quizshowAdultsRounds":
     "O jogo ao vivo deste evento tem rondas para adultos. Muda a etiqueta delas no separador Jogo ao vivo e depois desliga o 18+",
@@ -968,6 +969,30 @@ export const shared: Catalog = {
     "Esta gravação inclui demasiadas fotos de uma vez. Tira algumas e tenta outra vez.",
   "apiError.uploadNotPublicPhoto":
     "Esse ficheiro veio de uma conversa, de um evento ou de um menu, por isso não pode ser mostrado publicamente. Carrega a foto outra vez ou escolhe outra.",
+  "apiError.uploadNotYours":
+    "Essa foto foi carregada por outra pessoa. Carrega-a a partir do teu dispositivo e guarda outra vez.",
+  "apiError.bodyUnsupportedEncoding":
+    "A tua app enviou isto num formato comprimido que não conseguimos abrir. Atualiza a app ou experimenta outro browser",
+  "apiError.bodyUnsupportedCharset":
+    "A tua app enviou isto numa codificação de texto que não conseguimos ler. Atualiza a app ou experimenta outro browser",
+  "apiError.bodyAborted":
+    "A ligação caiu durante o envio. Verifica a tua ligação e tenta outra vez",
+  "apiError.bodySizeMismatch":
+    "Parte do que enviaste perdeu-se pelo caminho. Tenta outra vez",
+  "apiError.bodyMalformed":
+    "O que enviaste chegou baralhado e não conseguimos ler. Recarrega a página e tenta outra vez",
+  "apiError.bodyNestedTooDeep":
+    "Este formulário tem mais níveis de detalhe do que aceitamos. Simplifica-o e tenta outra vez",
+  "apiError.bodyTooManyParameters":
+    "Este formulário tem mais campos do que aceitamos. Tira alguns e tenta outra vez",
+  "apiError.bodyDecompressionFailed":
+    "O que enviaste chegou corrompido. Tenta outra vez",
+  "apiError.bodyRejected":
+    "Não conseguimos ler o que enviaste. Recarrega a página e tenta outra vez",
+  "apiError.idInvalid":
+    "Este link aponta para algo com um id inválido. Verifica o link ou volta atrás e abre-o outra vez",
+  "apiError.inputFormatInvalid":
+    "Um dos valores que enviaste não está num formato que aceitamos. Verifica o que escreveste e tenta outra vez",
   "consent.storage.sharedDeviceSafety.purpose":
     "Que membro entrou por último neste dispositivo, para que a próxima pessoa nunca herde os seus rascunhos ou pesquisas, e uma nota para apagar as mensagens guardadas no próximo arranque depois de uma saída rápida.",
 
@@ -981,4 +1006,6 @@ export const shared: Catalog = {
     "Não deu para partilhar. Podes descarregar a imagem na mesma.",
   // Cinema v1: console
   "adminNav.items.cinema": "Cinema",
+  // Cinema follow-ups: shared film label
+  "cinemaShare.film": "Filme do Cinema",
 };

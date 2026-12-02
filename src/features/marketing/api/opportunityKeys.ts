@@ -45,4 +45,10 @@ export const opportunityKeys = {
   contributionRoot: ["volunteer-contribution"] as const,
   contribution: (demoMode: boolean) =>
     ["volunteer-contribution", demoMode] as const,
+
+  /** SEC-112. The viewer's pending team invites. Accepting or declining one
+   *  invalidates the root, together with `detailRoot`. */
+  teamInvitesRoot: ["volunteer-team-invites"] as const,
+  teamInvites: (demoMode: boolean) =>
+    ["volunteer-team-invites", demoMode] as const,
 };

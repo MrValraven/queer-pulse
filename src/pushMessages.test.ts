@@ -297,6 +297,134 @@ describe("formatPushCopy: Studio milestone shares (dashboard Part 1)", () => {
   }
 });
 
+describe("formatPushCopy: Cinema film shares", () => {
+  const cases = [
+    [
+      "push:messages.cinema.film",
+      {},
+      "Shared a film from Cinema",
+      "Partilhou um filme do Cinema",
+    ],
+    [
+      "push:messages.cinema.filmWithNote",
+      { note: "see" },
+      "Shared a film from Cinema: see",
+      "Partilhou um filme do Cinema: see",
+    ],
+    [
+      "push:messages.group.cinema.film",
+      { name: "Ana" },
+      "Ana shared a film from Cinema",
+      "Ana partilhou um filme do Cinema",
+    ],
+    [
+      "push:messages.group.cinema.filmWithNote",
+      { name: "Ana", note: "see" },
+      "Ana shared a film from Cinema: see",
+      "Ana partilhou um filme do Cinema: see",
+    ],
+    [
+      "push:messages.group.mention.cinema.film",
+      { name: "Ana" },
+      "Ana mentioned you and shared a film from Cinema",
+      "Ana mencionou-te e partilhou um filme do Cinema",
+    ],
+    [
+      "push:messages.group.mention.cinema.filmWithNote",
+      { name: "Ana", note: "see" },
+      "Ana mentioned you and shared a film from Cinema: see",
+      "Ana mencionou-te e partilhou um filme do Cinema: see",
+    ],
+  ] as const;
+
+  function resolved(
+    key: string,
+    params: Record<string, string>,
+    language: "en" | "pt",
+  ): string {
+    const source = {
+      title: "fallback title",
+      body: "fallback body",
+      l10n: { bodyKey: key, params },
+    };
+    return formatPushCopy(source, language).body;
+  }
+
+  for (const [key, params, english, portuguese] of cases) {
+    it(`resolves ${key} in EN and PT`, () => {
+      expect(resolved(key, params, "en")).toBe(english);
+      expect(resolved(key, params, "pt")).toBe(portuguese);
+    });
+  }
+
+  it("never names the film in a Cinema push", () => {
+    expect(
+      resolved("push:messages.cinema.filmWithNote", { note: "see" }, "en"),
+    ).toBe("Shared a film from Cinema: see");
+  });
+});
+
+describe("formatPushCopy: Studio preview shares (SEC-121)", () => {
+  const cases = [
+    [
+      "push:messages.studio.preview",
+      {},
+      "Shared a preview from Studio",
+      "Partilhou uma pré-visualização do Studio",
+    ],
+    [
+      "push:messages.studio.previewWithNote",
+      { note: "see" },
+      "Shared a preview from Studio: see",
+      "Partilhou uma pré-visualização do Studio: see",
+    ],
+    [
+      "push:messages.group.studio.preview",
+      { name: "Ana" },
+      "Ana shared a preview from Studio",
+      "Ana partilhou uma pré-visualização do Studio",
+    ],
+    [
+      "push:messages.group.studio.previewWithNote",
+      { name: "Ana", note: "see" },
+      "Ana shared a preview from Studio: see",
+      "Ana partilhou uma pré-visualização do Studio: see",
+    ],
+    [
+      "push:messages.group.mention.studio.preview",
+      { name: "Ana" },
+      "Ana mentioned you and shared a preview from Studio",
+      "Ana mencionou-te e partilhou uma pré-visualização do Studio",
+    ],
+    [
+      "push:messages.group.mention.studio.previewWithNote",
+      { name: "Ana", note: "see" },
+      "Ana mentioned you and shared a preview from Studio: see",
+      "Ana mencionou-te e partilhou uma pré-visualização do Studio: see",
+    ],
+  ] as const;
+
+  function resolved(
+    key: string,
+    params: Record<string, string>,
+    language: "en" | "pt",
+  ): string {
+    const source = {
+      title: "fallback title",
+      body: "fallback body",
+      l10n: { bodyKey: key, params },
+    };
+    return formatPushCopy(source, language).body;
+  }
+
+  for (const [key, params, english, portuguese] of cases) {
+    it(`resolves ${key} in EN and PT`, () => {
+      expect(resolved(key, params, "en")).toBe(english);
+      expect(resolved(key, params, "pt")).toBe(portuguese);
+    });
+  }
+});
+
 describe("formatPushCopy: forum thread verdicts (ENG-413)", () => {
   const expectedCopy: Record<string, { en: string; pt: string }> = {
     "push:forumThreadReviewed.approved.title": {

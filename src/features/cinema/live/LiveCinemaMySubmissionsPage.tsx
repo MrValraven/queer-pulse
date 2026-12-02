@@ -15,6 +15,7 @@ import { useMyCinemaSubmissions } from "../api/useCinemaSubmissions";
 import { CinemaShell } from "../CinemaShell";
 import styles from "./cinemaLiveLists.module.css";
 import { CinemaQueryState } from "./CinemaQueryState";
+import { SubmissionFilmPanel } from "./submissions/SubmissionFilmPanel";
 import { SubmissionRow } from "./submissions/SubmissionRow";
 import { WithdrawSubmissionDialog } from "./submissions/WithdrawSubmissionDialog";
 
@@ -32,7 +33,8 @@ function SubmissionsSkeleton() {
 
 /** Where a member follows the films they sent to our team, newest first. A
  *  declined film shows the note from our team, and a submission that can still
- *  be withdrawn offers it behind a confirm that warns when the film is up. */
+ *  be withdrawn offers it behind a confirm that warns when the film is up.
+ *  Each row carries the film panel; closing the tab mid-upload asks first. */
 export function LiveCinemaMySubmissionsPage() {
   const { t, language } = useTranslation();
   const fmt = useFormat();
@@ -94,7 +96,9 @@ export function LiveCinemaMySubmissionsPage() {
                           key={view.id}
                           view={view}
                           onWithdraw={() => setWithdrawTarget(view)}
-                        />
+                        >
+                          <SubmissionFilmPanel submission={submission} />
+                        </SubmissionRow>
                       );
                     })}
                 </ul>

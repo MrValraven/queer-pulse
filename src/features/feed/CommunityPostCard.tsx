@@ -18,6 +18,11 @@ import {
   splitStudioPostText,
   splitStudioSummaryText,
 } from "../studio/share/studioPostText";
+import { LazyCinemaShareCard } from "../cinema/share/LazyCinemaShareCard";
+import {
+  splitCinemaPostText,
+  splitCinemaSummaryText,
+} from "../cinema/share/cinemaPostText";
 import { FEED_POST, type FeedPost } from "./feed.data";
 import { relativeTime } from "./api/feed.adapters";
 import { formatDemoPostAge } from "./demoPostAge";
@@ -117,7 +122,10 @@ export function CommunityPostCard({
     : splitStudioSummaryText(post.body, post.studioLink);
   // The quote is a short preview of a markdown-lite body, so it shows the
   // words without their formatting marks.
-  const quoteText = markdownLitePlainText(studioText.visibleText);
+  const cinemaText = hub
+    ? splitCinemaPostText(studioText.visibleText, { isMarkdown: false })
+    : splitCinemaSummaryText(studioText.visibleText, post.cinemaLink);
+  const quoteText = markdownLitePlainText(cinemaText.visibleText);
   // A flat post arrives with an empty `context` (the server leaves its title
   // blank), so the card names the audience in the reader's language on its
   // meta line. It has no community to open, so its meta line is plain text.
@@ -215,6 +223,13 @@ export function CommunityPostCard({
       {/* LazyStudioShareCard directly: the shell's 12px gap spaces it, and StudioPostCard's margin would double that. */}
       {studioText.target && (
         <LazyStudioShareCard target={studioText.target} surface="post" />
+      )}
+      {cinemaText.target && cinemaText.url && (
+        <LazyCinemaShareCard
+          target={cinemaText.target}
+          url={cinemaText.url}
+          surface="post"
+        />
       )}
       {signals?.reason !== "membership" && (
         <FeedReasonLine

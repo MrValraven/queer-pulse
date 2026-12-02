@@ -275,7 +275,7 @@ export const goTogether: Catalog = {
     "Este par não pode avançar com essa escolha de lente. Escolhe outra ou vai a solo.",
   "card.error.locked": "Os grupos já se formaram para este evento.",
   "card.error.partnerUnavailable":
-    "Essa pessoa não pode formar par contigo neste evento. Talvez ainda não tenha confirmado presença. Escolhe outra pessoa ou vai a solo.",
+    "Essa pessoa não pode formar par contigo neste evento. Escolhe outra pessoa ou vai a solo.",
   "card.error.profileNeeded":
     "Responde primeiro às perguntas do Vamos juntes e depois volta para entrar.",
   "card.error.unavailable":
@@ -335,11 +335,11 @@ export const goTogether: Catalog = {
   "card.waiting.leave": "Deixar de procurar grupo",
   "card.waiting.pairAccepted":
     "Vais com {name}. Vamos juntar-vos ao mesmo grupo.",
-  "card.waiting.pairPending":
-    "À espera que {name} aceite. Se não aceitar até lá, entras num grupo a solo.",
   "card.waiting.saveChange": "Guardar alterações",
   "card.waiting.title": "Conheces o teu grupo: {day}, às {time}",
   "card.waiting.titleSoon": "Conheces o teu grupo em breve",
+  "card.waiting.pairInviteSent":
+    "Convite enviado. {name} vê-o assim que puder entrar no Vamos juntes deste evento. Se não aceitar até lá, entras num grupo a solo.",
   "feedback.backToEvents": "Voltar aos teus eventos",
   "feedback.backToGathering": "Voltar ao evento",
   "feedback.click.no": "Não",

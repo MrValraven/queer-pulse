@@ -37,6 +37,8 @@ export const cinemaQueryKeys = {
     ["cinema", "submissions", "mine", demoMode] as const,
   creditsMine: (demoMode: boolean) =>
     ["cinema", "credits", "mine", demoMode] as const,
+  personaFilms: (demoMode: boolean, subprofileId: string) =>
+    ["cinema", "persona-films", demoMode, subprofileId] as const,
 };
 
 /** The API answered 404: the film, collection, person or call is not visible to this member. */

@@ -44,7 +44,9 @@ interface SetListingStatusContext {
  * with no local override map — in demo mode that patch is the new truth (the
  * fixture never mutates); in live mode it's reconciled by the
  * `invalidateQueries` in `onLiveSuccess`. Live mode PATCHes
- * `/listings/:ref/status`.
+ * `/admin/listings/:ref/status`. The caller (`useListingModeration`) names
+ * the failure itself, including the 403 `LISTING_STATUS_SELF_REVIEW` refusal,
+ * so the global error toast is silenced.
  */
 export function useSetListingStatus() {
   const { demoMode } = useDemoMode();
@@ -56,6 +58,7 @@ export function useSetListingStatus() {
     SetListingStatusContext
   >({
     demoMode,
+    meta: { silentError: true },
     demoResult: ({ row, status }) => ({ ...row, status }),
     live: async ({ row, status, reason }) =>
       listingDtoToQueueRow(await setListingStatus(row.ref, status, reason)),

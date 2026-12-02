@@ -259,6 +259,7 @@ function HitsView({
       "housing",
       "resource",
       "subprofile",
+      "film",
       "board",
       "page",
     ];

@@ -25,6 +25,16 @@ describe("nominationCause", () => {
     ).toEqual({ key: "community:changemakers.nominate.errorMemberGone" });
   });
 
+  it("names a nomination already in review", () => {
+    expect(
+      nominationCause(
+        new ApiError(409, "x", {
+          code: "CHANGEMAKER_NOMINATION_ALREADY_PENDING",
+        }),
+      ),
+    ).toEqual({ key: "community:changemakers.nominate.errorAlreadyPending" });
+  });
+
   it("names a moderation restriction and an inactive membership", () => {
     expect(nominationCause(restricted())).toEqual({
       key: "shared:apiError.accountRestricted",

@@ -155,12 +155,19 @@ export function LiveSubmitReview({
       value: draft.posterKey ? t("cinema:submit.review.value.yes") : "",
       onEdit: editFilm,
     },
-    {
-      rowId: "screener",
-      fieldLabel: t("cinema:submit.review.field.screener"),
-      value: draft.screenerUrl.trim(),
-      onEdit: editFilm,
-    },
+    draft.filmDelivery === "upload"
+      ? {
+          rowId: "filmFile",
+          fieldLabel: t("cinema:live.submit.review.filmFile"),
+          value: draft.filmFile?.name ?? "",
+          onEdit: editFilm,
+        }
+      : {
+          rowId: "screener",
+          fieldLabel: t("cinema:submit.review.field.screener"),
+          value: draft.screenerUrl.trim(),
+          onEdit: editFilm,
+        },
     {
       rowId: "captions",
       fieldLabel: t("cinema:submit.review.field.captions"),

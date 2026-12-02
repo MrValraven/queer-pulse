@@ -442,7 +442,77 @@ describe("QuizshowRemoteControls end confirm and pause", () => {
     await user.click(
       within(podiumDialog).getByRole("button", { name: "End game" }),
     );
-    expect(send).toHaveBeenCalledWith("host:end", { phaseId: PHASE_ID });
+    // An event game with fewer than two players: the count choice rides along, off by default.
+    expect(send).toHaveBeenCalledWith("host:end", {
+      phaseId: PHASE_ID,
+      shouldCountGame: false,
+    });
+  });
+
+  it("sends the host's count choice when the podium finishes a game one player took part in", async () => {
+    const user = userEvent.setup();
+    const send = acting();
+    const podiumState = hostState(
+      {
+        phase: "podium",
+        roundIndex: null,
+        questionIndex: null,
+        deadline: null,
+      },
+      null,
+    );
+    renderControls(podiumState, send);
+    await awaitCatalog("quizshow");
+
+    const countRow = document.querySelector("[data-count-game]");
+    expect(countRow).not.toBeNull();
+    await user.click(within(countRow as HTMLElement).getByRole("switch"));
+    await user.click(screen.getByRole("button", { name: "Finish the game" }));
+    expect(send).toHaveBeenCalledWith("host:next", {
+      phaseId: PHASE_ID,
+      shouldCountGame: true,
+    });
+  });
+
+  it("leaves the count choice out once two players took part", async () => {
+    const user = userEvent.setup();
+    const send = acting();
+    const podiumState = hostState(
+      {
+        phase: "podium",
+        roundIndex: null,
+        questionIndex: null,
+        deadline: null,
+      },
+      null,
+    );
+    const player = {
+      screenName: "Ana",
+      teamId: null,
+      avatarUrl: null,
+      isCohostPlayer: false,
+      hasExtraTime: false,
+      hasUsedJoker: false,
+      score: 100,
+      streak: 0,
+      isConnected: true,
+      disconnectedAt: null,
+      joinedAt: 1,
+    };
+    podiumState.lobby = {
+      players: [
+        { ...player, playerId: "player-1" },
+        { ...player, playerId: "player-2", screenName: "Bea" },
+      ],
+      teams: [],
+      playerCount: 2,
+    };
+    renderControls(podiumState, send);
+    await awaitCatalog("quizshow");
+
+    expect(document.querySelector("[data-count-game]")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Finish the game" }));
+    expect(send).toHaveBeenCalledWith("host:next", { phaseId: PHASE_ID });
   });
 
   it("the end confirm says nothing is scored before the first reveal", async () => {

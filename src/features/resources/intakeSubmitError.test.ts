@@ -52,4 +52,17 @@ describe("intakeFailureToast", () => {
       intakeFailureToast(new ApiError(418, "x"), echoTranslate).detail,
     ).toBe('shared:apiError.refused|{"status":418}');
   });
+
+  it("reads a form's own code line from its overrides", () => {
+    expect(
+      intakeFailureToast(
+        new ApiError(409, "x", { code: "COMMISSION_INTEREST_ALREADY_PENDING" }),
+        echoTranslate,
+        {
+          COMMISSION_INTEREST_ALREADY_PENDING:
+            "culture:commissionInterest.cause.alreadyPending",
+        },
+      ).detail,
+    ).toBe("culture:commissionInterest.cause.alreadyPending");
+  });
 });

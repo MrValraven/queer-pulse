@@ -124,6 +124,9 @@ export const JOIN_REQUESTS: JoinRequestDTO[] = [
     inviteCode: null,
     inviteStatus: null,
     inviteExpiresAt: null,
+    // SEC-157: filed before email codes, so demo shows the "Address not
+    // confirmed" marker and, once approved, no "Send welcome email".
+    emailVerified: false,
     message:
       "Trans organiser, been doing mutual-aid work for years. I want somewhere I can be off the clock and still queer.",
     mutualMemberEmail: null,

@@ -7,7 +7,13 @@ import { useSimulatedLoad } from "../../shared/hooks";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { TABS, visibleSearchTabs, type ResultType } from "./search.data";
+import {
+  TABS,
+  cinemaGatedTabs,
+  visibleSearchTabs,
+  type ResultType,
+} from "./search.data";
+import { useCinemaAccess } from "../cinema/api/useCinemaAccess";
 import { SearchResults } from "./SearchResults";
 import { useSearchData } from "./api/useSearchData";
 import { useSearchTypes } from "./api/useSearchTypes";
@@ -36,9 +42,14 @@ export function SearchPage() {
     isError: hasTabsFailed,
     refetch: retryTabs,
   } = useSearchTypes();
+  // Films answer only a member with a Cinema grant, in demo and live alike.
+  const { hasAccess: hasCinemaAccess } = useCinemaAccess();
   const tabs = useMemo(
-    () => (demoMode ? TABS : visibleSearchTabs(launchedTypes)),
-    [demoMode, launchedTypes],
+    () =>
+      demoMode
+        ? cinemaGatedTabs(TABS, hasCinemaAccess)
+        : visibleSearchTabs(launchedTypes, { hasCinemaAccess }),
+    [demoMode, launchedTypes, hasCinemaAccess],
   );
   // A tab can stop existing under the member: the strip is short until the
   // types answer lands, and a deploy can close a feature while the page is

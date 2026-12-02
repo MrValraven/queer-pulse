@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LinkPreviewResponse } from "../../../shared/contracts/contracts";
-import { useForumLinkPreview } from "./useForumLinkPreview";
+import { firstLinkIn, useForumLinkPreview } from "./useForumLinkPreview";
 
 const apiGet = vi.fn<(path: string) => Promise<unknown>>();
 const getLinkPreview = vi.fn<(url: string) => Promise<LinkPreviewResponse>>();
@@ -68,6 +68,31 @@ describe("useForumLinkPreview and Studio links", () => {
     expect(getLinkPreview).not.toHaveBeenCalled();
     expect(apiGet).not.toHaveBeenCalled();
     expect(result.current.fetchStatus).toBe("idle");
+  });
+
+  it("never sends a Cinema film URL to /link-preview", async () => {
+    const { result } = renderHook(
+      () =>
+        useForumLinkPreview("https://queerpulse.com/cinema/films/salt-water"),
+      { wrapper },
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
+    });
+    expect(getLinkPreview).not.toHaveBeenCalled();
+    expect(apiGet).not.toHaveBeenCalled();
+    expect(result.current.fetchStatus).toBe("idle");
+  });
+
+  it("passes over a Cinema film URL when picking the link to unfurl", () => {
+    expect(
+      firstLinkIn([
+        "watch https://queerpulse.com/cinema/films/salt-water and also https://example.org/gigs",
+      ]),
+    ).toBe("https://example.org/gigs");
+    expect(
+      firstLinkIn(["https://queerpulse.com/cinema/films/salt-water"]),
+    ).toBeNull();
   });
 
   it("still unfurls an external URL", async () => {

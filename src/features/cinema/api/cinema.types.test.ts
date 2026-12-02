@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   CINEMA_AUDIT_ACTIONS,
+  CINEMA_FILM_DELIVERIES,
+  CINEMA_LANDING_JOIN_SOURCE,
+  CINEMA_SUBMISSION_VIDEO_STATUSES,
+  CINEMA_VIDEO_FAILURE_REASONS,
   CINEMA_ERROR_CODES,
   CINEMA_LIMITS,
   CINEMA_MADE_BY_GROUPS,
@@ -9,8 +13,8 @@ import {
   CINEMA_UPLOAD_KIND,
 } from "./cinema.types";
 
-// 51 codes in contract section 5, plus the three cross-plan handoff codes.
-const EXPECTED_ERROR_CODE_COUNT = 55;
+// Contract section 5 and its cross-plan handoff codes, plus the 12 follow-up codes.
+const EXPECTED_ERROR_CODE_COUNT = 69;
 
 describe("cinema.types vocabularies", () => {
   it("mirrors the contract's made-by values", () => {
@@ -39,6 +43,26 @@ describe("cinema.types vocabularies", () => {
   it("lists every contract error code once", () => {
     expect(CINEMA_ERROR_CODES).toHaveLength(EXPECTED_ERROR_CODE_COUNT);
     expect(new Set(CINEMA_ERROR_CODES).size).toBe(EXPECTED_ERROR_CODE_COUNT);
+  });
+
+  it("mirrors the follow-up vocabularies", () => {
+    expect(CINEMA_SUBMISSION_VIDEO_STATUSES).toEqual([
+      "none",
+      "awaiting_upload",
+      "processing",
+      "ready",
+      "failed",
+    ]);
+    expect(CINEMA_FILM_DELIVERIES).toEqual(["upload", "link"]);
+    expect(CINEMA_LANDING_JOIN_SOURCE).toBe("cinema_landing");
+    expect(CINEMA_LIMITS.submissionVideoMaxBytes).toBe(20 * 1024 ** 3);
+    expect(CINEMA_LIMITS.feedNewFilmsMax).toBe(6);
+  });
+
+  it("lists every video failure reason as an error code", () => {
+    for (const reason of CINEMA_VIDEO_FAILURE_REASONS) {
+      expect(CINEMA_ERROR_CODES).toContain(reason);
+    }
   });
 
   it("includes the cross-plan handoff error codes", () => {

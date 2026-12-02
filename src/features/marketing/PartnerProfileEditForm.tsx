@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { describeErrorToast } from "../../shared/api/errorMessage";
+import { describedFailureToast } from "./marketingErrorCopy";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import type { OwnedPartnerDTO } from "./api/partners.api";
@@ -65,11 +65,14 @@ export function PartnerProfileEditForm({
       {
         onSuccess: () =>
           showToast(t("marketing:partnerProfileEdit.savedToast"), "success"),
+        // A moderation restriction (403 `ACCOUNT_RESTRICTED`) names the
+        // appeal; an uncoded 400 keeps the backend's field detail.
         onError: (error) =>
           showToast(
-            describeErrorToast(
-              t("marketing:partnerProfileEdit.errorToast"),
+            describedFailureToast(
               error,
+              t,
+              "marketing:partnerProfileEdit.errorToast",
             ),
             "error",
           ),

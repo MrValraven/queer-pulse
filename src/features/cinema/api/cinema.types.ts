@@ -149,6 +149,36 @@ export function isCinemaSubmissionPersonaKind(kind: string): boolean {
 }
 export const CINEMA_HUB_TIMEZONE = "Europe/Lisbon";
 
+// ── Follow-ups contract section 1: submission video vocabulary ─────────────
+
+/** The state of a submission's uploaded film file. */
+export const CINEMA_SUBMISSION_VIDEO_STATUSES = [
+  "none",
+  "awaiting_upload",
+  "processing",
+  "ready",
+  "failed",
+] as const;
+export type CinemaSubmissionVideoStatus =
+  (typeof CINEMA_SUBMISSION_VIDEO_STATUSES)[number];
+
+/** How a submitter delivers the film: a file upload or a screener link. */
+export const CINEMA_FILM_DELIVERIES = ["upload", "link"] as const;
+export type CinemaFilmDelivery = (typeof CINEMA_FILM_DELIVERIES)[number];
+
+/** Why an uploaded film file failed; each is also an error code. */
+export const CINEMA_VIDEO_FAILURE_REASONS = [
+  "cinema_video_too_long",
+  "cinema_video_upload_expired",
+  "cinema_video_upload_failed",
+  "cinema_video_processing_failed",
+] as const;
+export type CinemaVideoFailureReason =
+  (typeof CINEMA_VIDEO_FAILURE_REASONS)[number];
+
+/** The join source recorded for a request that starts on the Cinema landing. */
+export const CINEMA_LANDING_JOIN_SOURCE = "cinema_landing";
+
 export type CinemaTitleKind = (typeof CINEMA_TITLE_KINDS)[number];
 export type CinemaTitleStatus = (typeof CINEMA_TITLE_STATUSES)[number];
 export type CinemaFormat = (typeof CINEMA_FORMATS)[number];
@@ -238,6 +268,12 @@ export const CINEMA_LIMITS = {
   posterMaxBytes: 10485760,
   captionsMaxBytes: 2097152,
   personaSearchMax: 20,
+  // Follow-ups contract section 1 limits (the two BE-only keys stay out).
+  submissionVideoMaxBytes: 21474836480,
+  submissionVideoMaxDurationSeconds: 14400,
+  submissionVideoUploadTimeoutSeconds: 86400,
+  feedNewFilmsMax: 6,
+  personaFilmsMax: 200,
 } as const;
 
 // ── Contract section 3: wire shapes ─────────────────────────────────────────
@@ -277,6 +313,8 @@ export interface AdminCinemaAccessRequest {
   id: string;
   member: CinemaMemberRef;
   requestedAt: string;
+  /** Follow-ups contract section 3: the request came from an invite. */
+  isFromInvite: boolean;
 }
 export interface AdminCinemaAccessRequestPage {
   /** Oldest first (created_at asc, id asc). */
@@ -543,7 +581,9 @@ export interface CreateCinemaSubmissionBody {
   captionLanguages?: string[];
   /** A `cinema-poster` key the caller uploaded. */
   posterKey?: string | null;
-  screenerUrl: string;
+  /** Follow-ups contract section 3: how the film arrives; the link needs `screenerUrl`. */
+  filmDelivery?: CinemaFilmDelivery;
+  screenerUrl?: string | null;
   notes?: string | null;
   rightsConfirmed: true;
   /** Must equal CINEMA_TERMS_VERSION_CURRENT. */
@@ -559,6 +599,34 @@ export interface CinemaCreatedTitleRef {
   slug: string;
   title: string;
 }
+/** Follow-ups contract section 3: the uploaded film file of a submission. */
+export interface CinemaSubmissionVideo {
+  status: CinemaSubmissionVideoStatus;
+  failureReason: CinemaVideoFailureReason | null;
+  durationSeconds: number | null;
+  hasMovedToFilm: boolean;
+}
+/** A submission with no film file; fixtures spread it. */
+export const NO_CINEMA_SUBMISSION_VIDEO: CinemaSubmissionVideo = {
+  status: "none",
+  failureReason: null,
+  durationSeconds: null,
+  hasMovedToFilm: false,
+};
+/** Body of POST /cinema/submissions/:id/video-upload. */
+export interface CinemaSubmissionVideoUploadBody {
+  byteSize: number;
+  contentType: string;
+}
+/** Body of PATCH /cinema/submissions/:id/screener. */
+export interface UpdateCinemaSubmissionScreenerBody {
+  screenerUrl: string;
+}
+/** Follow-ups contract section 4: a persona's films, with its filmmaker page. */
+export interface CinemaPersonaFilms {
+  films: CinemaFilmographyEntry[];
+  filmmakerPagePath: string | null;
+}
 export interface CinemaSubmissionMine {
   id: string;
   status: CinemaSubmissionStatus;
@@ -571,6 +639,8 @@ export interface CinemaSubmissionMine {
   decidedAt: string | null;
   /** The submitter reads it here. */
   decisionNote: string | null;
+  video: CinemaSubmissionVideo;
+  hasScreenerLink: boolean;
 }
 /** The en text is the record. */
 export interface CinemaTerms {
@@ -804,6 +874,8 @@ export interface AdminCinemaSubmissionRow {
   openCall: CinemaOpenCallRef | null;
   createdAt: string;
   decidedAt: string | null;
+  video: CinemaSubmissionVideo;
+  hasScreenerLink: boolean;
 }
 export interface AdminCinemaSubmission extends AdminCinemaSubmissionRow {
   persona: CinemaPersonaRef | null;
@@ -818,7 +890,7 @@ export interface AdminCinemaSubmission extends AdminCinemaSubmissionRow {
   captionAvailability: CinemaCaptionAvailability;
   captionLanguages: string[];
   posterUrl: string | null;
-  screenerUrl: string;
+  screenerUrl: string | null;
   notes: string | null;
   rightsConfirmedAt: string;
   termsVersion: string;
@@ -936,6 +1008,21 @@ export const CINEMA_ERROR_CODES = [
   "cinema_captions_file_missing",
   // Backend handoff: the file storage did not answer while checking a file.
   "cinema_storage_unavailable",
+  // Follow-ups contract section 5, in table order.
+  "cinema_screener_url_required",
+  "cinema_video_wrong_type",
+  "cinema_video_too_large",
+  "cinema_video_too_long",
+  "cinema_video_upload_expired",
+  "cinema_video_upload_failed",
+  "cinema_video_processing_failed",
+  "cinema_submission_video_locked",
+  "cinema_submission_video_processing",
+  "cinema_submission_file_needs_draft",
+  "cinema_submission_no_film",
+  "cinema_submission_video_not_ready",
+  // SEC-145: staff cannot accept or decline a film they sent themselves.
+  "cinema_submission_self_review",
 ] as const;
 export type CinemaErrorCode = (typeof CINEMA_ERROR_CODES)[number];
 

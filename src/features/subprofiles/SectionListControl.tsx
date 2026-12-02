@@ -5,7 +5,9 @@ import { useSubprofileEditorContext } from "./subprofileEditorContext";
 import { isStudioMusicSection } from "./personaStudio";
 import { useSectionListFocusFallback } from "./useSectionListFocusFallback";
 import { useSectionListSection } from "./useSectionListSection";
+import { CinemaSectionPanel } from "./CinemaSectionPanel";
 import { StudioSectionPanel } from "./StudioSectionPanel";
+import { CINEMA_FILMMAKER_PERSONA_KIND } from "../cinema/api/cinema.types";
 import { SubprofileSectionEditor } from "./SubprofileSectionEditor";
 
 /**
@@ -22,6 +24,10 @@ import { SubprofileSectionEditor } from "./SubprofileSectionEditor";
  * and Add, since releases are uploaded in Studio. Items the section already
  * holds keep their rows and their editing.
  *
+ * A filmmaker's filmography chapter puts the Cinema panel above the list for
+ * an owner with a Cinema grant: films credited to the persona in Cinema show
+ * on the page by themselves, and credits are claimed on My credits.
+ *
  * When a dialog closes and the button that opened it is gone (the gallery's
  * Add button once it is full, or rows re-seeded by a restore), focus lands
  * on the list wrapper (`useSectionListFocusFallback`), which is focusable
@@ -35,6 +41,9 @@ export function SectionListControl({ control }: { control: SkinBlockControl }) {
   const section = useSectionListSection(control);
   if (!section) return null;
   const isStudioBacked = isStudioMusicSection(subprofile.kind, section.section);
+  const isCinemaHosted =
+    subprofile.kind === CINEMA_FILMMAKER_PERSONA_KIND &&
+    section.section === "filmography";
   return (
     <div
       ref={wrapperRef}
@@ -43,6 +52,7 @@ export function SectionListControl({ control }: { control: SkinBlockControl }) {
       {...focusHandlers}
     >
       {isStudioBacked && <StudioSectionPanel />}
+      {isCinemaHosted && <CinemaSectionPanel />}
       <SubprofileSectionEditor
         subprofileId={subprofile.id}
         section={section}

@@ -1,0 +1,680 @@
+/* PROTOTYPE `?personas=index`: the editorial index layout.
+   Rows, preview layers and the single feature receive `--accent-tint` /
+   `--accent-on` inline from `accentStyle`. `--index-accent` is the accent as
+   TEXT on the page ground: capped at oklch lightness 0.5 in light mode so the
+   pale accents (coral, amber, jade) still read AA on cream, and lifted to 0.74
+   in dark mode, where plum and violet would otherwise vanish. */
+
+.index {
+  --index-number-column: 3.25rem;
+  --index-column-gap: clamp(16px, 2.2vw, 32px);
+  display: grid;
+  gap: 32px;
+}
+
+.index[data-layout="split"] {
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  align-items: stretch;
+  gap: clamp(40px, 5.5vw, 88px);
+}
+
+.index[data-layout="single"] {
+  container-type: inline-size;
+  gap: 40px;
+}
+
+.row,
+.coverLayer,
+.details,
+.feature {
+  --index-accent: color-mix(in srgb, var(--accent-tint) 72%, var(--ink));
+  --index-accent: oklch(from var(--accent-tint) min(l, 0.5) c h);
+}
+
+:global([data-theme="dark"]) .row,
+:global([data-theme="dark"]) .coverLayer,
+:global([data-theme="dark"]) .details,
+:global([data-theme="dark"]) .feature {
+  /* Fallback for engines without relative colour syntax. */
+  --index-accent: color-mix(
+    in srgb,
+    var(--accent-tint) 60%,
+    rgb(var(--cream-rgb))
+  );
+  --index-accent: oklch(from var(--accent-tint) max(l, 0.74) c h);
+}
+
+/* ── List ─────────────────────────────────────────────────────────────── */
+
+.listColumn {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(var(--line-rgb), 0.16);
+}
+
+.row {
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
+}
+
+.rowLink {
+  display: grid;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-10);
+}
+
+.rowLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+.rowNumber,
+.rowEyebrow {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--ink-40);
+}
+
+.rowNumber {
+  font-size: var(--text-18);
+}
+
+.rowEyebrow {
+  font-size: var(--text-14);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rowName {
+  font-family: var(--serif);
+  font-weight: 360;
+  letter-spacing: -0.022em;
+  /* Long single words shrink with the column (see the sizes below) and only
+     wrap inside a word when one alone is wider than the whole line. */
+  overflow-wrap: break-word;
+  hyphens: manual;
+  text-wrap: balance;
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  min-width: 0;
+}
+
+.rowCraft {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--index-accent);
+}
+
+.rowTagline {
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+  color: var(--ink-60);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.rowArrow {
+  width: 22px;
+  height: 22px;
+  color: var(--index-accent);
+}
+
+.ownerBadges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rowOwner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.manage {
+  display: flex;
+}
+
+/* ── Split layout: rows ───────────────────────────────────────────────── */
+
+/* A short list stretches its rows to the preview's height, so two or three
+   personas fill the column with even air down to the panel's last line. */
+.index[data-layout="split"] .list {
+  flex: 1;
+}
+
+.index[data-layout="split"] .row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+}
+
+/* One grid per row: the number, the name and the arrow share the name's
+   first baseline, and the meta line starts on the name's left edge. */
+.index[data-layout="split"] .rowLink {
+  grid-template-columns: var(--index-number-column) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "number name arrow"
+    ". meta ."
+    ". badges .";
+  column-gap: var(--index-column-gap);
+  row-gap: 14px;
+  align-items: baseline;
+  align-content: center;
+  padding: 40px 8px 40px 0;
+}
+
+.index[data-layout="split"] .rowText {
+  display: contents;
+}
+
+.index[data-layout="split"] .rowNumber {
+  grid-area: number;
+}
+
+.index[data-layout="split"] .rowMeta {
+  grid-area: meta;
+}
+
+.index[data-layout="split"] .rowLink .ownerBadges {
+  grid-area: badges;
+}
+
+/* The arrow rests on the name's baseline like a final glyph and only shows
+   on the active entry. */
+.index[data-layout="split"] .rowArrow {
+  grid-area: arrow;
+  opacity: 0;
+  transform: translate(-6px, 6px);
+}
+
+.index[data-layout="split"] .rowName {
+  grid-area: name;
+  font-size: clamp(var(--text-30), 7.6cqi, var(--text-58));
+  line-height: 1;
+}
+
+/* A long contents list tightens its leading so seven entries still read as
+   one page of the magazine. */
+.index[data-layout="split"] .list[data-density="compact"] .rowLink {
+  padding-block: 28px;
+}
+
+.index[data-layout="split"] .list[data-density="compact"] .rowName {
+  font-size: clamp(var(--text-28), 6.6cqi, var(--text-48));
+}
+
+.index[data-layout="split"] .rowOwner {
+  align-self: center;
+}
+
+.row[data-active="true"] .rowNumber {
+  color: var(--index-accent);
+}
+
+.row[data-active="true"] .rowName {
+  font-weight: 440;
+}
+
+.index[data-layout="split"] .row[data-active="true"] .rowArrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* While the pointer or focus is in the list, the other names recede to a
+   muted ink that still clears 3:1, so the active entry leads. */
+.index[data-layout="split"]
+  .list:is(:hover, :focus-within)
+  .row[data-active="false"]
+  .rowName {
+  color: var(--ink-60);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rowNumber,
+  .rowName {
+    transition: color 0.35s var(--ease);
+  }
+
+  .index[data-layout="split"] .rowArrow {
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.5s var(--ease);
+  }
+}
+
+/* ── Stacked layout: rows ─────────────────────────────────────────────── */
+
+/* The thumbnail grows with the column, so a wide touch screen gets a real
+   picture per row and a narrow one keeps a compact list. */
+.index[data-layout="stacked"] .list {
+  --index-thumb: clamp(72px, 10cqi, 112px);
+  --index-thumb-gap: clamp(20px, 3cqi, 32px);
+}
+
+.index[data-layout="stacked"] .rowLink {
+  grid-template-columns: var(--index-thumb) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--index-thumb-gap);
+  padding: 24px 4px 24px 0;
+}
+
+.index[data-layout="stacked"] .rowName {
+  font-size: clamp(var(--text-24), 5.4cqi, var(--text-36));
+  line-height: 1.05;
+}
+
+.index[data-layout="stacked"] .rowArrow {
+  width: 20px;
+  height: 20px;
+}
+
+.index[data-layout="stacked"] .rowOwner {
+  padding: 0 0 24px calc(var(--index-thumb) + var(--index-thumb-gap));
+}
+
+.index[data-layout="stacked"] .thumbFrame {
+  width: var(--index-thumb);
+  height: var(--index-thumb);
+}
+
+.rowThumb {
+  display: block;
+}
+
+/* ── Covers and colour plates ─────────────────────────────────────────── */
+
+.coverFrame,
+.thumbFrame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: rgba(var(--plum-rgb), 0.06);
+}
+
+.coverFrame {
+  height: 100%;
+  border-radius: var(--radius-card);
+}
+
+.coverFrameFeature {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.thumbFrame {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-14);
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 32px 28px;
+  background: var(--accent-tint);
+  color: var(--plate-ink, var(--accent-on));
+}
+
+/* A soft light pooling in one corner, so the plate reads as printed colour
+   with depth. */
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      rgba(255, 255, 255, 0.16),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 70% at 0% 100%,
+      rgba(var(--plum-rgb), 0.12),
+      transparent 70%
+    );
+}
+
+.thumbFrame.plate {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.plateIcon {
+  width: 26px;
+  height: 26px;
+}
+
+.plateIconThumb {
+  width: 24px;
+  height: 24px;
+}
+
+.plateNumber {
+  position: absolute;
+  top: 26px;
+  right: 32px;
+  font-family: var(--serif);
+  font-size: var(--text-18);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.plateCraft {
+  font-family: var(--serif);
+  font-size: var(--text-display);
+  font-weight: 340;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+}
+
+/* ── Preview panel ────────────────────────────────────────────────────── */
+
+.preview {
+  align-self: start;
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* Every persona's cover is stacked here; the active one sits on top at full
+   opacity. The one it replaces holds until the fade has finished, so the
+   swap never dips to the empty frame. */
+.coverStack {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-card);
+  background: rgba(var(--plum-rgb), 0.06);
+}
+
+.coverLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.coverLayer[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+}
+
+.coverLayer .coverFrame {
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coverLayer {
+    transform: scale(1.04);
+    transition:
+      opacity 0s linear 0.6s,
+      transform 0s linear 0.6s;
+  }
+
+  .coverLayer[data-active="true"] {
+    transform: none;
+    transition:
+      opacity 0.6s var(--ease),
+      transform 1.2s var(--ease);
+  }
+}
+
+/* Every persona's text shares one cell, so the panel is always as tall as the
+   tallest and the list beside it never jumps. */
+.detailsStack {
+  display: grid;
+}
+
+.detailsStack > .details {
+  grid-area: 1 / 1;
+}
+
+.detailsStack > .details[data-active="false"] {
+  visibility: hidden;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .detailsStack > .details[data-active="true"] > * {
+    animation: detailsIn 0.5s var(--ease) both;
+  }
+
+  .detailsStack > .details[data-active="true"] > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .detailsStack > .details[data-active="true"] > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .detailsStack > .details[data-active="true"] > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+
+  .detailsStack > .details[data-active="true"] > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+}
+
+@keyframes detailsIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.detailsCraft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--index-accent);
+}
+
+.detailsName {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.detailsMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--ink-60);
+}
+
+.detailsOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detailsOpenDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-avatar);
+  background: var(--jade);
+}
+
+.detailsBio {
+  margin: 4px 0 0;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--ink-60);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.facts {
+  margin: 12px 0 0;
+  border-top: 1px solid rgba(var(--line-rgb), 0.1);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
+}
+
+.fact dt {
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-40);
+}
+
+.fact dd {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.factLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--line-rgb), 0.25);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.3s var(--ease);
+}
+
+.factLink svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--ink-40);
+}
+
+@media (hover: hover) {
+  .factLink:hover {
+    text-decoration-color: var(--index-accent);
+  }
+}
+
+.detailsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ── One persona: the feature ─────────────────────────────────────────── */
+
+.feature {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+
+.featureCover {
+  min-width: 0;
+}
+
+.featureBody {
+  padding-top: 24px;
+  border-top: 1px solid rgba(var(--line-rgb), 0.16);
+}
+
+.featureName {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-display);
+  font-weight: 360;
+  line-height: 1;
+  letter-spacing: -0.024em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.featureTagline {
+  margin: 4px 0 0;
+  font-size: var(--text-body-lg);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+@container (min-width: 760px) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(40px, 5.5vw, 88px);
+  }
+
+  .coverFrameFeature {
+    aspect-ratio: 5 / 4;
+  }
+}

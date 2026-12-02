@@ -101,14 +101,17 @@ const NEEDED_REASON_KEY = {
 
 /** The sheet's one primary action. It waits, aria-disabled with the reason
  *  as its description (the code still loading, or a new code needed), until
- *  the payment code is in. */
+ *  the payment code is in. An unlinked artist's payment methods arrive with
+ *  the started purchase, so its button starts the purchase. */
 export function StudioBuyPaidButton({
   referenceStatus,
   isSubmitting,
+  isStartCta = false,
   onPress,
 }: {
   referenceStatus: "loading" | "ready" | "failed";
   isSubmitting: boolean;
+  isStartCta?: boolean;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
@@ -125,7 +128,11 @@ export function StudioBuyPaidButton({
         aria-describedby={isReferenceReady ? undefined : neededReasonId}
         onClick={onPress}
       >
-        {t("studio:purchase.sheet.paidCta")}
+        {t(
+          isStartCta
+            ? "studio:purchase.sheet.startCta"
+            : "studio:purchase.sheet.paidCta",
+        )}
       </Button>
       <span id={neededReasonId} className="visuallyHidden">
         {referenceStatus === "ready"

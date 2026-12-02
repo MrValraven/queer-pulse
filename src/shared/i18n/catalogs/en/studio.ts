@@ -4956,6 +4956,8 @@ export const studio: Catalog = {
   "paymentMethods.lastMethodWarning":
     "Music of {name} is for sale, so keep at least one way to get paid",
   "paymentMethods.noPersona": "Getting paid opens once you have an artist page",
+  "paymentMethods.unlinkedRevealWarning":
+    "{name} is Standalone, and MB WAY and IBAN show who runs it. Anyone who starts a purchase sees the phone number or the name on the bank account",
   "wall.heading": "Supported by",
   "wall.listLabel": "Members who bought {title}",
   "wall.showAll": "Show all supporters",
@@ -5132,4 +5134,7 @@ export const studio: Catalog = {
     "This one is free. {artist} confirms your download, then you can follow it in your purchases",
   "purchase.sheet.freeDoneStatus":
     "{artist} will confirm your free download. Follow it in your purchases",
+  "purchase.sheet.methodsAfterStart":
+    "How to pay {artist} shows once you start the purchase",
+  "purchase.sheet.startCta": "Start purchase",
 };

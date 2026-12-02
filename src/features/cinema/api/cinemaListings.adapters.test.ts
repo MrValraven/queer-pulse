@@ -3,17 +3,18 @@ import { createFormatters } from "../../../shared/i18n/format";
 import type { TFunction } from "../../../shared/i18n/types";
 import { findMoneyText } from "../testing/moneyText";
 import type { CinemaLabelContext } from "./cinema.adapters";
-import type {
-  CinemaCollection,
-  CinemaCollectionCard,
-  CinemaContinueItem,
-  CinemaFilmmaker,
-  CinemaMyCredit,
-  CinemaOpenCall,
-  CinemaPersonaProfile,
-  CinemaPersonaRef,
-  CinemaSubmissionMine,
-  CinemaTitleCard,
+import {
+  NO_CINEMA_SUBMISSION_VIDEO,
+  type CinemaCollection,
+  type CinemaCollectionCard,
+  type CinemaContinueItem,
+  type CinemaFilmmaker,
+  type CinemaMyCredit,
+  type CinemaOpenCall,
+  type CinemaPersonaProfile,
+  type CinemaPersonaRef,
+  type CinemaSubmissionMine,
+  type CinemaTitleCard,
 } from "./cinema.types";
 import {
   toCollectionCardView,
@@ -115,6 +116,8 @@ const submissionFixture: CinemaSubmissionMine = {
   createdAt: "2026-11-10T10:00:00Z",
   decidedAt: null,
   decisionNote: null,
+  video: NO_CINEMA_SUBMISSION_VIDEO,
+  hasScreenerLink: true,
 };
 
 const myCreditFixture: CinemaMyCredit = {

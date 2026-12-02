@@ -17,6 +17,7 @@ import type {
   VerificationRequestDecisionAction,
 } from "./api/adminVerifications.api";
 import { VerificationHistoryPanel } from "./VerificationHistoryPanel";
+import { useStaffActionErrorToast } from "./useStaffActionErrorToast";
 import { VerificationSignalsPanel } from "./VerificationSignalsPanel";
 import styles from "./VerificationRequestDrawer.module.css";
 
@@ -78,6 +79,7 @@ export function VerificationRequestDrawer({
   const { showToast } = useToast();
   const { detail, isLoading } = useVerificationRequestDetail(requestId);
   const { decide, pending } = useDecideVerificationRequest();
+  const showStaffActionError = useStaffActionErrorToast();
   const [reason, setReason] = useState("");
 
   // The drawer stays mounted across a next-in-queue advance (only its
@@ -120,9 +122,8 @@ export function VerificationRequestDrawer({
             onClose();
           }
         },
-        onError: () => {
-          showToast(t("admin:verifications.toast.error"), "error");
-        },
+        onError: (error) =>
+          showStaffActionError(t("admin:verifications.toast.error"), error),
       },
     );
   }

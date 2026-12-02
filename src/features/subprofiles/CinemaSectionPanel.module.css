@@ -1,0 +1,23 @@
+/* The filmography chapter's Cinema panel: it sits above the section list,
+   flat inside the chapter's card. */
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-sm);
+  padding-bottom: var(--gap-sm);
+}
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-18);
+  line-height: 1.25;
+  color: var(--ink);
+}
+.body {
+  margin: 0;
+  max-width: 52ch;
+  font-size: var(--text-14);
+  line-height: 1.55;
+  color: var(--ink-60);
+}

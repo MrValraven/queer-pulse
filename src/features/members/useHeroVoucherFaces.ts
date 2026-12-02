@@ -69,19 +69,27 @@ export interface HeroVoucherFaces {
  * doubled. The old code always used the mock `currentUserSlug` ("tiago"), which
  * never matched a real slug, so in production it injected a demo "Tiago Costa"
  * on top of the real one.
+ *
+ * `isRosterReadable` (SEC-138) is false for a viewer held to the member's
+ * limited card: the roster is never requested and no fallback face is drawn,
+ * so only the viewer's own optimistic face can remain.
  */
 export function useHeroVoucherFaces(
   profile: MemberProfile,
   realSelf: boolean,
+  isRosterReadable = true,
 ): HeroVoucherFaces {
   const { demoMode } = useDemoMode();
   const { user } = useAuth();
   const { hasVouched } = useVouch();
   const vouched = hasVouched(profile.slug);
 
-  const { data: fetchedFaces } = useVouchers(profile.slug);
-  const baseFaces: VoucherFace[] =
-    fetchedFaces && fetchedFaces.length > 0
+  const { data: fetchedFaces } = useVouchers(
+    isRosterReadable ? profile.slug : undefined,
+  );
+  const baseFaces: VoucherFace[] = !isRosterReadable
+    ? []
+    : fetchedFaces && fetchedFaces.length > 0
       ? fetchedFaces
       : demoMode
         ? profile.vouchers.flatMap((slug) => {

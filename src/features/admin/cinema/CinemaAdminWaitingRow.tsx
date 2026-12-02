@@ -13,7 +13,7 @@ import {
 } from "../../studio/studioMotion";
 import type { AdminCinemaAccessRequest } from "../../cinema/api/cinema.types";
 import { ageOf } from "../studioAdmin.model";
-import { AdminAvatar, AdminRowActions } from "../ui";
+import { AdminAvatar, AdminChip, AdminRowActions } from "../ui";
 import css from "./CinemaAdminPage.module.css";
 
 /** One member waiting for Cinema: avatar, name (a link to the member), how
@@ -82,6 +82,13 @@ export function CinemaAdminWaitingRow({
                 age: fmt.relativeTime(-age.value, age.unit),
               })}
             </span>
+            {request.isFromInvite && (
+              <span className={css.chips}>
+                <AdminChip tone="violet">
+                  {t("admin:cinema.waiting.fromInviteChip")}
+                </AdminChip>
+              </span>
+            )}
           </div>
         </div>
         <AdminRowActions className={css.actions}>

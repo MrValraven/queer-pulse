@@ -1,0 +1,101 @@
+/* Option "wordmark" of the full-screen loader comparison (temporary,
+ * 2026-12-02).
+ *
+ * The root is held invisible for the first 200ms of the wait, exactly like
+ * PageLoader: a 1ms animation whose delay does the hiding through `both`.
+ * `--loader-elapsed` is how long the wait already ran on another loader
+ * before this one took over, and every delay here subtracts it, so the hold
+ * is spent once and the segment carries on mid-cycle.
+ *
+ * Every keyframe this file uses is declared in this module on purpose: a
+ * CSS-module `animation:` naming a keyframe defined globally silently never
+ * runs. */
+.loader {
+  --track-width: 120px;
+  animation: wordmarkLoaderReveal 1ms linear
+    calc(200ms - var(--loader-elapsed, 0ms)) both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-sm);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-inline: var(--wrap-px);
+  /* Lifts the optical centre so the wordmark sits near 42% of the height. */
+  padding-block-end: 8svh;
+  background: var(--cream);
+  color: var(--text-strong);
+  text-align: center;
+}
+
+/* Set like PageLoader's screen wordmark, one step larger now that it stands
+ * alone as the whole composition. */
+.wordmark {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: var(--text-32);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-heading);
+  color: var(--text-strong);
+}
+.wordmarkItalic {
+  font-style: italic;
+}
+
+/* A hairline track, faint enough to read as part of the page. */
+.track {
+  position: relative;
+  width: var(--track-width);
+  height: 1px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--line-rgb), 0.12);
+}
+
+/* A short coral segment, 30% of the track, that slides from fully off the
+ * left end to fully off the right end and starts again. */
+.segment {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform: translateX(-100%);
+  animation: wordmarkLoaderSlide 1400ms var(--ease-in-out)
+    calc(0ms - var(--loader-elapsed, 0ms)) infinite;
+}
+
+/* Reduced motion, from the OS setting or the in-app toggle (the hook reads
+ * both and sets `.still`): the segment rests in the middle of the track. The
+ * 200ms reveal on `.loader` is kept on purpose. */
+.still .segment {
+  animation: none;
+  transform: translateX(calc(var(--track-width) / 2 - 50%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment {
+    animation: none;
+    transform: translateX(calc(var(--track-width) / 2 - 50%));
+  }
+}
+
+@keyframes wordmarkLoaderReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wordmarkLoaderSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(var(--track-width));
+  }
+}

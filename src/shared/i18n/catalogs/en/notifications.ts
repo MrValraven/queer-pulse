@@ -1838,6 +1838,11 @@ export const notifications: Catalog = {
   "type.cinema_credited.meta": "Cinema credit",
   "type.cinema_credited.personaNameFallback": "Your persona",
   "type.cinema_credited.filmTitleFallback": "a film",
+  "type.volunteer_team_invite.text":
+    "You've been invited onto a volunteering team.",
+  "type.volunteer_team_invite.textNamed":
+    "<profile>{name}</profile> invited you onto their volunteering team.",
+  "type.volunteer_team_invite.meta": "Team invite",
   "cinemaCreditRole.director": "Director",
   "cinemaCreditRole.coDirector": "Co-director",
   "cinemaCreditRole.writer": "Writer",

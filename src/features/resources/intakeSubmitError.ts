@@ -1,4 +1,7 @@
-import { causeErrorKey } from "../../shared/api/causeErrorKey";
+import {
+  causeErrorKey,
+  type CauseErrorOverrides,
+} from "../../shared/api/causeErrorKey";
 import type { ToastMessage } from "../../shared/components/feedback/toastContext";
 import type { TFunction } from "../../shared/i18n/types";
 
@@ -13,10 +16,15 @@ import type { TFunction } from "../../shared/i18n/types";
  * both, so the shared "details weren't accepted" line covers them), 401 for a
  * member-only kind sent while signed out, 429 past the throttle (8 a minute,
  * 20 an hour) and 5xx for a fault. The shared cause lines already name each,
- * so there are no overrides here.
+ * so there are no overrides here. A form posting to a route that does send a
+ * code of its own (the commission interest modal) hands in `overrides`.
  */
-export function intakeFailureToast(error: unknown, t: TFunction): ToastMessage {
-  const cause = causeErrorKey(error);
+export function intakeFailureToast(
+  error: unknown,
+  t: TFunction,
+  overrides?: CauseErrorOverrides,
+): ToastMessage {
+  const cause = causeErrorKey(error, overrides);
   return {
     title: t("shared:intake.errorTitle"),
     detail: t(cause.key, cause.values),

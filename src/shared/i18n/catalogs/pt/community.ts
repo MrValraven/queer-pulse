@@ -164,6 +164,8 @@ export const community: Catalog = {
     "Não podes nomear-te. Nomeia outra pessoa que esteja a mudar as coisas na nossa comunidade.",
   "changemakers.nominate.errorMemberGone":
     "Não encontrámos essa pessoa, por isso a nomeação não foi enviada. Pesquisa outra vez ou escreve o nome.",
+  "changemakers.nominate.errorAlreadyPending":
+    "Já nomeaste esta pessoa. A nossa equipa está a analisar a nomeação.",
 
   // ── Change Maker story page (ChangemakerStoryPage.tsx) ────────────────────
   "changemakerStory.backCta": "Agentes de Mudança",

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PageShell } from "../../shared/components/layout";
+import { Collapse } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useMyOpportunities } from "./api/useMyOpportunities";
 import { useSignups } from "./api/useSignups";
@@ -15,6 +16,7 @@ import {
   VOLUNTEER_COMPLETION_OVERRIDES,
   causeLine,
 } from "./marketingErrorCopy";
+import { decideSignupErrorMessage } from "./volunteerSignupError";
 import styles from "./VolunteerApplicantsDashboardPage.module.css";
 
 /**
@@ -41,6 +43,10 @@ export function VolunteerApplicantsDashboardPage() {
 
   const signups = useSignups(activeSlug ?? undefined, Boolean(activeSlug));
   const decide = useDecideSignup(activeSlug ?? "");
+  // ENG-703: an accept past the spots total names that cause inline.
+  const decideError = decide.error
+    ? decideSignupErrorMessage(decide.error, t)
+    : null;
 
   // Which row is currently being written, so one confirmation cannot put every
   // other row into a busy state, and the failure renders under the row it
@@ -81,6 +87,11 @@ export function VolunteerApplicantsDashboardPage() {
       <div className={`wrap ${styles.page}`}>
         <h1 className={styles.title}>{t("marketing:volunteerManage.title")}</h1>
         <p className={styles.sub}>{t("marketing:volunteerManage.sub")}</p>
+        <Collapse isOpen={decideError !== null}>
+          <p role="alert" className={styles.altText}>
+            {decideError}
+          </p>
+        </Collapse>
 
         {isLoading ? (
           <p className={styles.altText}>

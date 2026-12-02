@@ -5,6 +5,7 @@ import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { intakeFailureToast } from "../resources/intakeSubmitError";
 import { useCreateCommissionInterest } from "./api/useCreateCommissionInterest";
+import { COMMISSION_INTEREST_OVERRIDES } from "./commissionInterestErrors";
 import { CultureFormModal } from "./CultureFormModals";
 import { SuccessPanel } from "./CultureModalKit";
 import { COMMISSION_CAT_LABEL_KEY, type Commission } from "./culture.data";
@@ -43,7 +44,11 @@ export function CommissionInterestModal({
         message: message.trim() || undefined,
       },
       {
-        onError: (error) => showToast(intakeFailureToast(error, t), "error"),
+        onError: (error) =>
+          showToast(
+            intakeFailureToast(error, t, COMMISSION_INTEREST_OVERRIDES),
+            "error",
+          ),
       },
     );
   }

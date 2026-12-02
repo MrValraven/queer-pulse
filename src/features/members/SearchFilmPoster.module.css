@@ -1,0 +1,39 @@
+.poster {
+  display: grid;
+  place-items: center;
+  flex: none;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-6);
+  background: rgba(var(--plum-rgb), 0.1);
+  color: var(--text-strong);
+}
+/* --plum-rgb does not flip, so the no-poster tile lifts to the cream tint,
+   as ImageSlot's plum tile does. */
+:global([data-theme="dark"]) .poster {
+  background: rgba(var(--cream-rgb), 0.12);
+}
+
+.card {
+  width: 2.333em;
+  font-size: var(--text-18);
+}
+
+.rowSlot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+}
+
+.row {
+  width: 22px;
+  font-size: var(--text-14);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

@@ -1,11 +1,12 @@
 import { useId, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { Translation } from "../../shared/i18n/Translation";
 import { useProfileMutuals } from "./api/useProfileMutuals";
 import { type MemberProfile } from "./data/memberProfiles";
 import type { VoucherFace } from "./api/useVouchers";
 import { RELATIONSHIPS } from "./vouchMember.data";
+import { HeroVouchCountRow } from "./HeroVouchCountRow";
 import { useHeroVoucherFaces } from "./useHeroVoucherFaces";
+import { useIsNamedNetworkReadable } from "./useIsNamedNetworkReadable";
 import { pickCaptionFaces } from "./voucherSelection";
 import { FACE_SIZE, VoucherFaceStack } from "./VoucherFaceStack";
 import { VoucherCaption } from "./VoucherCaption";
@@ -35,6 +36,10 @@ import styles from "./ProfilePage.module.css";
  *    brief window before the fetch resolves, where a true count is already on
  *    the profile and no faces are yet.
  * 3. **Genuinely nothing**: count zero. The only case that may ask for a vouch.
+ *
+ * A viewer held to the member's limited card (SEC-138) always gets the count
+ * with no roster: the named vouchers and the named mutuals belong to the full
+ * profile, so neither is requested (`useIsNamedNetworkReadable`).
  */
 export function HeroVouchRow({
   profile,
@@ -59,9 +64,14 @@ export function HeroVouchRow({
   const rosterId = useId();
   const [isRosterOpen, setIsRosterOpen] = useState(false);
   const toggleRoster = () => setIsRosterOpen((isOpen) => !isOpen);
+  const isNamedNetworkReadable = useIsNamedNetworkReadable(
+    profile.slug,
+    realSelf,
+  );
   const { faces, selfSlug, hasOptimisticFace } = useHeroVoucherFaces(
     profile,
     realSelf,
+    isNamedNetworkReadable,
   );
 
   // Mutual connections between the viewer and this member: a visitor-only
@@ -72,7 +82,9 @@ export function HeroVouchRow({
   // too. `useProfileMutuals` shares its query key with `ProfileMutualsCard`
   // when both are mounted, so React Query dedupes the network request.
   const { data: mutuals } = useProfileMutuals(
-    isSelf || !isMutualsChipShown ? undefined : profile.slug,
+    isSelf || !isMutualsChipShown || !isNamedNetworkReadable
+      ? undefined
+      : profile.slug,
   );
   const mutualsCount = isMutualsChipShown ? (mutuals?.count ?? 0) : 0;
 
@@ -124,36 +136,20 @@ export function HeroVouchRow({
     ? `${styles.vouchRow} ${className}`
     : styles.vouchRow;
 
-  if (faces.length === 0) {
-    // No faces to draw. Whether that means "nobody has vouched" is decided by
-    // the count, and the emptiness of the roster plays no part: a hidden roster
-    // arrives empty with a real number attached, and asking for a vouch there
-    // would be soliciting on a falsehood the trust row directly below
-    // contradicts.
+  if (faces.length === 0 || !isNamedNetworkReadable) {
+    // No roster to draw. The only face a limited viewer can hold is their own
+    // optimistic vouch, which the tally below already counts.
     return (
-      <div className={rowClassName}>
-        <div className={styles.vouchText}>
-          {vouchCount > 0 ? (
-            <>
-              <Translation
-                i18nKey="members:hero.vouch.countOnly"
-                components={{ b: <b /> }}
-                values={{ count: vouchCount }}
-              />
-              {isRosterHiddenFromViewer && (
-                <>
-                  <br />
-                  {t("members:hero.vouch.namesHidden")}
-                </>
-              )}
-            </>
-          ) : isSelf ? (
-            t("members:hero.vouch.emptySelf")
-          ) : (
-            t("members:hero.vouch.emptyOther", { first: profile.first })
-          )}
-        </div>
-      </div>
+      <HeroVouchCountRow
+        rowClassName={rowClassName}
+        vouchCount={vouchCount + (hasOptimisticFace ? 1 : 0)}
+        isSelf={isSelf}
+        firstName={profile.first}
+        isNamesHiddenLineShown={
+          isRosterHiddenFromViewer || !isNamedNetworkReadable
+        }
+        mutualVoucherCount={mutualVoucherCount}
+      />
     );
   }
 

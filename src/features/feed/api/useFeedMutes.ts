@@ -95,7 +95,12 @@ export function useFeedMutes() {
       });
       if (!demoMode) void queryClient.invalidateQueries({ queryKey });
       refreshFeed();
-      showToast(t("feed:mute.mutedToast", { name: target.name }), "success");
+      showToast(
+        target.sourceKind === "cinema"
+          ? t("feed:cinema.mutedToast")
+          : t("feed:mute.mutedToast", { name: target.name }),
+        "success",
+      );
     },
     onError: (error) => {
       const cause = feedMuteCause(error);
@@ -115,7 +120,12 @@ export function useFeedMutes() {
       );
       if (!demoMode) void queryClient.invalidateQueries({ queryKey });
       refreshFeed();
-      showToast(t("feed:mute.unmutedToast", { name: target.name }), "info");
+      showToast(
+        target.sourceKind === "cinema"
+          ? t("feed:cinema.unmutedToast")
+          : t("feed:mute.unmutedToast", { name: target.name }),
+        "info",
+      );
     },
     onError: (error) => {
       const cause = feedMuteCause(error);

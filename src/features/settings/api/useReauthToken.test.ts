@@ -1,11 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../../test/TestProviders";
 import { closeReauthDialog, useReauthDialogRequest } from "./reauthDialogStore";
 import { useReauth } from "./useAccountMutations";
 import {
   beginReauth,
   cacheReauthToken,
+  clearCachedReauthToken,
   getCachedReauthToken,
 } from "./useReauthToken";
 
@@ -47,6 +48,30 @@ describe("useReauthToken", () => {
     expect(getCachedReauthToken()).toBeNull();
     expect(sessionStorage.getItem("qp_reauth_token")).toBeNull();
     expect(sessionStorage.getItem("qp_reauth_expires_at")).toBeNull();
+  });
+
+  it("clearCachedReauthToken forgets a valid token and its expiry", () => {
+    const expiresAt = new Date(Date.now() + HOUR_MS).toISOString();
+    cacheReauthToken("fresh-token", expiresAt);
+    sessionStorage.setItem("unrelated", "kept");
+
+    clearCachedReauthToken();
+
+    expect(getCachedReauthToken()).toBeNull();
+    expect(sessionStorage.getItem("qp_reauth_token")).toBeNull();
+    expect(sessionStorage.getItem("qp_reauth_expires_at")).toBeNull();
+    expect(sessionStorage.getItem("unrelated")).toBe("kept");
+  });
+
+  it("clearCachedReauthToken does not throw when storage is blocked", () => {
+    const removeSpy = vi
+      .spyOn(Storage.prototype, "removeItem")
+      .mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
+
+    expect(() => clearCachedReauthToken()).not.toThrow();
+    removeSpy.mockRestore();
   });
 
   it("demo opens the code dialog and reads the token it caches", () => {

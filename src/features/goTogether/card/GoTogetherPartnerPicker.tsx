@@ -15,9 +15,11 @@ import styles from "./GoTogetherCard.module.css";
  * every page of connections, the same path as the cohost picker
  * (`CohostInvitePickStep`), so a friend past the first page is reachable by
  * name or through "Load more". Demo mode takes the same path, since
- * `useConnectionsList` serves and searches the demo connections itself. The
- * server checks that the friend is also going; a refusal comes back as
- * `GO_TOGETHER_PARTNER_UNAVAILABLE` and the card says so.
+ * `useConnectionsList` serves and searches the demo connections itself. Any
+ * connection can be invited: the server stores the invite and it waits until
+ * the friend can join Go together for this event (SEC-118). A friend who
+ * cannot be invited at all comes back as `GO_TOGETHER_PARTNER_UNAVAILABLE`
+ * and the card says so.
  */
 export function GoTogetherPartnerPicker({
   partnerSlug,

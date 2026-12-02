@@ -5,6 +5,7 @@ import type { TFunction } from "../../../shared/i18n/types";
  *  maps to `admin:emailTemplates.send.error.<code>` in both catalogs. */
 const KNOWN_REASONS = [
   "join_request_not_found",
+  "email_not_verified",
   "invite_not_usable",
   "welcome_email_not_configured",
   "welcome_email_rejected",

@@ -13,6 +13,7 @@ import { adminLeadPath } from "../../admin/leads/leadPaths";
 import { MY_HOUSING_LISTINGS_PATH } from "../../economy/housing.data";
 import { gatheringPath } from "../../gatherings/data";
 import { listingCorrectionContactPath } from "../../marketing/contactPrefill";
+import { volunteerOpportunityPath } from "../../marketing/volunteerPaths";
 import { studioClaimsPath } from "../../studio/studioClaimPaths";
 import {
   studioDashboardPath,
@@ -91,6 +92,22 @@ function studioReleaseHrefOf(
 }
 
 /**
+ * SEC-112. A team invite opens the opportunity page, where the invitee
+ * accepts or declines it. Without a slug, the volunteer page lists every
+ * pending invite.
+ */
+function volunteerTeamInviteHref(
+  payload: Record<string, unknown> | null | undefined,
+): { href: string } {
+  const opportunitySlug = slugOf(payload, "opportunitySlug");
+  return {
+    href: opportunitySlug
+      ? volunteerOpportunityPath(opportunitySlug)
+      : routes.volunteer,
+  };
+}
+
+/**
  * ENG-409. The destinations of the kinds in `notificationKindCopy.ts` whose
  * payload the generic `source` branches in `sourceHrefFromPayload` would
  * resolve wrongly or not at all. Returns `null` for every other type (and for
@@ -108,6 +125,7 @@ export function lifecycleSourceHref(
   type: string,
   payload: Record<string, unknown> | null | undefined,
 ): { href: string | undefined } | null {
+  if (type === "volunteer_team_invite") return volunteerTeamInviteHref(payload);
   switch (type) {
     // A host's announcement. Newer rows carry `source: "event"` and would
     // resolve through the generic event branch too; rows stored before the

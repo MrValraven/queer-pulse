@@ -197,7 +197,7 @@ export interface PublicSubprofileView {
  *  it: `PublicSubprofileView` has no `position`, and giving it an optional
  *  copy would blur which shape callers are holding.
  *  Built by `ProfileSubprofilesSection` from the raw owner `SubprofileView[]`
- *  and read by `SubprofileShowcase`/`SubprofileSwitchList`/`SubprofileFeatureCard`. */
+ *  and read by `PersonaEditorialIndex`. */
 export interface SubprofileOwnerMeta {
   id: string;
   status: SubprofileStatus;
@@ -350,7 +350,7 @@ export function publicSubprofileToView(
 }
 
 /** Adapt an owner (self-view) `SubprofileView` into the `PublicSubprofileView`
- *  shape `SubprofileShowcase`/`SubprofileFeatureCard` already know how to
+ *  shape `PersonaEditorialIndex` already knows how to
  *  render, so self and public views share one rendering pipeline instead of
  *  a messy type merge. The owner-only `position` doesn't carry across
  *  here; it travels separately in `SubprofileOwnerMeta`

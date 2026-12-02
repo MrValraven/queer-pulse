@@ -475,6 +475,7 @@ describe("quiz game win revoke in demo", () => {
       winnerId: QUIZ_WIN_BADGES_DEMO_LIVE_VIEWER_WINNER_ID,
       revokedBadgeKeys: [CHAMPION_KEY, SHARPSHOOTER_KEY],
       removedAwardKeys: [SHARPSHOOTER_KEY],
+      freedGameNumber: null,
     });
     const viewer = liveGameWinnersOf()?.find(
       (winner) =>

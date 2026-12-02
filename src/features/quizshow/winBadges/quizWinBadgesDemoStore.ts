@@ -764,7 +764,12 @@ export function demoRevokeQuizGameWin(
     removedAwardKeys.push(badgeKey);
   }
   bumpVersion();
-  return { winnerId, revokedBadgeKeys, removedAwardKeys };
+  return {
+    winnerId,
+    revokedBadgeKeys,
+    removedAwardKeys,
+    freedGameNumber: null,
+  };
 }
 
 function findEventBySlug(eventSlug: string): QuizWinBadgesDemoEvent | null {

@@ -458,6 +458,8 @@ export function demoCreateAdminCinemaPreview(
   titleId: string,
 ): CinemaPlaybackSession {
   const title = findTitle(getCinemaAdminDemoState(), titleId);
+  // A taken down film has no staff preview until it is restored (SEC-127).
+  if (title.removedAt !== null) demoRefuse(409, "cinema_title_removed");
   if (title.status !== "ready") {
     demoRefuse(409, "cinema_title_no_playable_asset");
   }

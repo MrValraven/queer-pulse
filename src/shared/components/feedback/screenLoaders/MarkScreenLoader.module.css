@@ -1,0 +1,69 @@
+/* Option "mark" of the full-screen loader comparison (temporary, 2026-12-02).
+ *
+ * The root is held invisible for the first 200ms of the wait, exactly like
+ * PageLoader: a 1ms animation whose delay does the hiding through `both`.
+ * `--loader-elapsed` is how long the wait already ran on another loader
+ * before this one took over, and every delay here subtracts it, so the hold
+ * is spent once and the breath carries on mid-cycle.
+ *
+ * Every keyframe this file uses is declared in this module on purpose: a
+ * CSS-module `animation:` naming a keyframe defined globally silently never
+ * runs. */
+.loader {
+  animation: markLoaderReveal 1ms linear
+    calc(200ms - var(--loader-elapsed, 0ms)) both;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  /* Lifts the optical centre so the mark sits near 42% of the height. */
+  padding-block-end: 8svh;
+  background: var(--cream);
+  color: var(--text-strong);
+}
+
+/* The wrapper breathes so BrandMark's own styles stay untouched. Its base
+ * style (full opacity, full scale) is what reduced motion keeps. */
+.breath {
+  display: grid;
+  place-items: center;
+  animation: markLoaderBreathe 2400ms var(--ease-in-out)
+    calc(0ms - var(--loader-elapsed, 0ms)) infinite;
+}
+
+/* Reduced motion, from the OS setting or the in-app toggle (the hook reads
+ * both and sets `.still`): the mark rests at full strength. The 200ms reveal
+ * on `.loader` is kept on purpose. */
+.still .breath {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breath {
+    animation: none;
+  }
+}
+
+@keyframes markLoaderReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Starts and ends at full strength, so the mark is fully there the moment the
+ * reveal lands, and dims a little at the middle of each breath. */
+@keyframes markLoaderBreathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.98);
+  }
+}

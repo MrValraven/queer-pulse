@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../../../../shared/components/ui";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
@@ -16,13 +17,16 @@ const TONE_CLASS: Record<SubmissionRowView["statusTone"], string | undefined> =
 /** One of the member's own submissions: poster, title, status, the call it
  *  answered, the persona it is credited to, both dates, and the note from our
  *  team when the decision came with one. Withdraw shows only while a withdraw
- *  is possible. The row sits on the dark Cinema shell. */
+ *  is possible. `children` render after the decision note (the film panel).
+ *  The row sits on the dark Cinema shell. */
 export function SubmissionRow({
   view,
   onWithdraw,
+  children,
 }: {
   view: SubmissionRowView;
   onWithdraw: () => void;
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const badgeClassName = [styles.badge, TONE_CLASS[view.statusTone]]
@@ -77,6 +81,7 @@ export function SubmissionRow({
             <p className={styles.noteText}>{view.decisionNote}</p>
           </div>
         )}
+        {children}
         {view.isWithdrawable && (
           <div className={styles.actions}>
             <Button variant="ghost-dark" size="sm" onClick={onWithdraw}>

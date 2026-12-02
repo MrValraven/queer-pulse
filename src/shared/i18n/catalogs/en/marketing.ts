@@ -1458,6 +1458,10 @@ export const marketing: Catalog = {
     "Your browser wouldn't let us keep the draft. Check that it allows this site to store data, then try again.",
   "listBusiness.saveLater.cause.superseded":
     "This draft was already sent or discarded while we were saving, so there was nothing left to keep.",
+  "listBusiness.saveLater.cause.limitReached":
+    "You have {maxDrafts} drafts saved. Delete one to start another.",
+  "listBusiness.saveLater.cause.tooLarge":
+    "This draft is too large to save. Shorten a long list and try again.",
   "listBusiness.drafts.title": "Pick up where you left off",
   "listBusiness.drafts.teamNote":
     "Our team can see your draft's business details and how far you've got. Your answers about yourself stay private. If you get stuck, we may offer a hand, or finish the listing for you to accept.",
@@ -3372,6 +3376,10 @@ export const marketing: Catalog = {
     "You can set it back to open whenever you like. Nothing is deleted.",
   "listBusiness.trading.closeConfirm.cancel": "Keep it listed",
   "listBusiness.trading.closeConfirm.confirm": "Yes, close it for good",
+  "listBusiness.trading.cause.movedToListingNotYours":
+    "You can only point to another listing you run.",
+  "listBusiness.trading.cause.movedToListingNotLive":
+    "That listing isn't live in the directory yet.",
 
   // ── "Still accurate?": one cheap press that stamps the listing as vouched
   //    for by the person who runs it. Asked louder as the stamp ages.
@@ -3667,6 +3675,10 @@ export const marketing: Catalog = {
   "volunteerManage.completion.confirmedHours": "Confirmed: {hours} h on {when}",
   "volunteerManage.completion.confirmedNoShow":
     "Recorded as a no-show on {when}",
+  "volunteerManage.decide.full":
+    "Every spot is already filled, so this applicant can't be accepted.",
+  "volunteerManage.decide.alreadyDecided":
+    "This application was already decided.",
 
   // ── Post a Volunteer Opportunity — form chrome (all platform UI).
   "postOpportunity.hero.eyebrow": "Volunteer · Post a role",
@@ -3802,7 +3814,7 @@ export const marketing: Catalog = {
     "e.g. 18 outreach volunteers active this quarter.",
   "postOpportunity.rich.teamLabel": "Team members",
   "postOpportunity.rich.teamHelper":
-    "Pick from your connections or the communities you belong to.",
+    "Pick from your connections. Each person gets an invite and appears on the team once they accept.",
   "postOpportunity.rich.teamPlaceholder": "Select connections or communities",
   "postOpportunity.rich.teamGroupConnections": "Connections",
   "postOpportunity.rich.teamGroupCommunities": "Communities",
@@ -5796,6 +5808,8 @@ export const marketing: Catalog = {
   "submitPartner.tips.whatNext.body":
     "Your application arrives as pending. A member of the team reviews it, and we'll be in touch, whether it's a yes, a not-yet, or a question.",
   "submitPartner.errorFrame": "Couldn't send your application",
+  "submitPartner.cause.alreadyPending":
+    "You already applied for this organisation. We'll get back to you.",
 
   // ── SecurityPolicyPage.tsx — vulnerability disclosure ──────────────────────────
   // The acknowledgement credits (securityPolicy.data.ts SECURITY_HALL_OF_FAME) are
@@ -6224,4 +6238,20 @@ export const marketing: Catalog = {
   "listingTeam.errors.genericStatus":
     "Something went wrong (error {status}). Try again",
   "listingTeam.errors.generic": "Something went wrong. Try again",
+  "volunteerTeam.invites.title": "Team invites",
+  "volunteerTeam.invites.note":
+    "You appear on a team once you accept its invite.",
+  "volunteerTeam.invites.roleAtOrg": "{role} at {org}",
+  "volunteerTeam.invites.invitedBy": "{name} invited you onto this team",
+  "volunteerTeam.actions.accept": "Accept invite",
+  "volunteerTeam.actions.decline": "Decline invite",
+  "volunteerTeam.actions.leave": "Leave team",
+  "volunteerTeam.status.invited":
+    "You're invited onto this team. You appear in \"Who's already in\" once you accept.",
+  "volunteerTeam.status.accepted": "You're on this team.",
+  "volunteerTeam.status.pendingForPoster": "Waiting on an answer from {names}",
+  "volunteerTeam.error.inviteGone": "This invite is no longer open.",
+  "volunteerTeam.error.closed":
+    "This opportunity has closed, so its team takes no one else.",
+  "volunteerTeam.error.generic": "We couldn't save your answer. Try again.",
 };

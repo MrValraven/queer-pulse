@@ -71,6 +71,19 @@ export const CINEMA_ERROR_MESSAGE_KEY: Record<CinemaErrorCode, string> = {
   cinema_takedown_report_not_open: "cinema:errors.takedownReportNotOpen",
   cinema_captions_file_missing: "cinema:errors.captionsFileMissing",
   cinema_storage_unavailable: "cinema:errors.storageUnavailable",
+  cinema_screener_url_required: "cinema:errors.screenerUrlRequired",
+  cinema_video_wrong_type: "cinema:errors.videoWrongType",
+  cinema_video_too_large: "cinema:errors.videoTooLarge",
+  cinema_video_too_long: "cinema:errors.videoTooLong",
+  cinema_video_upload_expired: "cinema:errors.videoUploadExpired",
+  cinema_video_upload_failed: "cinema:errors.videoUploadFailed",
+  cinema_video_processing_failed: "cinema:errors.videoProcessingFailed",
+  cinema_submission_video_locked: "cinema:errors.submissionVideoLocked",
+  cinema_submission_video_processing: "cinema:errors.submissionVideoProcessing",
+  cinema_submission_file_needs_draft: "cinema:errors.submissionFileNeedsDraft",
+  cinema_submission_no_film: "cinema:errors.submissionNoFilm",
+  cinema_submission_video_not_ready: "cinema:errors.submissionVideoNotReady",
+  cinema_submission_self_review: "cinema:errors.submissionSelfReview",
 };
 
 const CINEMA_ERROR_CODE_SET: ReadonlySet<string> = new Set(CINEMA_ERROR_CODES);

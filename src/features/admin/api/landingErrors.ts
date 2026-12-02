@@ -23,6 +23,10 @@ export const LANDING_ERROR_KEY_BY_CODE: Readonly<Record<string, string>> = {
   ),
   landing_kicker_too_long: landingErrorKey("landing_kicker_too_long"),
   landing_subtitle_too_long: landingErrorKey("landing_subtitle_too_long"),
+  // `copyLimitErrorCopy` reads these first and names the field and the cap;
+  // these lines are for a body that carries no cap.
+  LANDING_COPY_TOO_LONG: landingErrorKey("LANDING_COPY_TOO_LONG"),
+  LANDING_COPY_TOO_MANY_TAGS: landingErrorKey("LANDING_COPY_TOO_MANY_TAGS"),
   landing_photo_consent_required: landingErrorKey(
     "landing_photo_consent_required",
   ),
@@ -50,6 +54,47 @@ function hiddenReasonOf(error: ApiError): string {
     : "unknown";
 }
 
+/** The copy fields `LANDING_COPY_TOO_LONG` names, each with its own line so
+ *  the sentence agrees with the field in every language. */
+const COPY_LIMIT_FIELDS: ReadonlySet<string> = new Set([
+  "quote",
+  "cause",
+  "blurb",
+  "tag",
+]);
+
+function numberIn(body: Record<string, unknown>, key: string): number | null {
+  const value = body[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/** The line for a copy cap refusal (ENG-715), with the cap the backend sent,
+ *  or null for any other error. */
+function copyLimitErrorCopy(error: ApiError): CauseErrorCopy | null {
+  const code = apiErrorCode(error);
+  const body =
+    typeof error.data === "object" && error.data !== null
+      ? (error.data as Record<string, unknown>)
+      : {};
+  if (code === "LANDING_COPY_TOO_LONG") {
+    const field = typeof body.field === "string" ? body.field : "";
+    const maxLength = numberIn(body, "maxLength");
+    if (maxLength === null) return null;
+    return {
+      key: `admin:landing.errors.copyTooLong.${
+        COPY_LIMIT_FIELDS.has(field) ? field : "unknown"
+      }`,
+      values: { maxLength },
+    };
+  }
+  if (code === "LANDING_COPY_TOO_MANY_TAGS") {
+    const maxCount = numberIn(body, "maxCount");
+    if (maxCount === null) return null;
+    return { key: "admin:landing.errors.tooManyTags", values: { maxCount } };
+  }
+  return null;
+}
+
 /**
  * The catalog line naming why a landing write failed. A reason code the
  * backend sent wins; anything else falls back to the shared cause lines
@@ -57,6 +102,10 @@ function hiddenReasonOf(error: ApiError): string {
  * happened. Resolve it with `resolveLandingErrorText`.
  */
 export function landingErrorCopy(error: unknown): CauseErrorCopy {
+  if (error instanceof ApiError) {
+    const copyLimit = copyLimitErrorCopy(error);
+    if (copyLimit) return copyLimit;
+  }
   if (error instanceof ApiError && apiErrorCode(error) === INELIGIBLE_CODE) {
     return {
       key: landingErrorKey(INELIGIBLE_CODE),

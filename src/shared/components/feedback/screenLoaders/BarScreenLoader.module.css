@@ -1,0 +1,136 @@
+/* Option "bar" of the full-screen loader comparison (temporary, 2026-12-02).
+ *
+ * The root is held invisible for the first 200ms of the wait, exactly like
+ * PageLoader: a 1ms animation whose delay does the hiding through `both`.
+ * `--loader-elapsed` is how long the wait already ran on another loader
+ * before this one took over, and every delay here subtracts it, so the hold
+ * is spent once and the line carries on from where the wait really is.
+ *
+ * Every keyframe this file uses is declared in this module on purpose: a
+ * CSS-module `animation:` naming a keyframe defined globally silently never
+ * runs. */
+.loader {
+  animation: barLoaderReveal 1ms linear
+    calc(200ms - var(--loader-elapsed, 0ms)) both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  /* Lifts the optical centre so the mark sits near 42% of the height. */
+  padding-block-end: 8svh;
+  background: var(--cream);
+  color: var(--text-strong);
+}
+
+/* The track runs the full width of the viewport along its very top edge and
+ * is itself invisible: only the coral fill reads. */
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-raised);
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The fill grows by `scaleX` from the left edge. It eases out toward 85% over
+ * eight seconds and holds there: short of 100% because nobody knows when the
+ * wait will end, and a full line on a page still loading would be a lie. */
+.barFill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: barLoaderProgress 8000ms cubic-bezier(0.1, 0.6, 0.2, 1)
+    calc(0ms - var(--loader-elapsed, 0ms)) both;
+}
+
+/* Once the line is near its end, a soft sheen travels along it to say the
+ * wait is still live, the same move as the installed-app hairline's shimmer.
+ * Before its delay runs out the `both` fill parks it off the left edge, so it
+ * is simply absent. */
+.barFill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  background-size: 30% 100%;
+  background-repeat: no-repeat;
+  background-position: -50% 0;
+  animation: barLoaderSheen 1600ms var(--ease-in-out)
+    calc(5600ms - var(--loader-elapsed, 0ms)) infinite both;
+}
+
+/* A small resting mark at reduced emphasis: the page says whose it is
+ * without asking to be looked at. */
+.mark {
+  opacity: 0.5;
+}
+
+/* Dark theme: on the near-black ground the white sheen is too bright against
+ * coral, so it steps down to a gentler highlight. */
+:global([data-theme="dark"]) .barFill::after {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+}
+
+/* Reduced motion, from the OS setting or the in-app toggle (the hook reads
+ * both and sets `.still`): the line holds still at a partial width and the
+ * sheen is removed. The 200ms reveal on `.loader` is kept on purpose. */
+.still .barFill {
+  animation: none;
+  transform: scaleX(0.4);
+}
+.still .barFill::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barFill {
+    animation: none;
+    transform: scaleX(0.4);
+  }
+  .barFill::after {
+    display: none;
+  }
+}
+
+@keyframes barLoaderReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes barLoaderProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}
+
+@keyframes barLoaderSheen {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}

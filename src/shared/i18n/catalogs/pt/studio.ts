@@ -5078,6 +5078,8 @@ export const studio: Catalog = {
     "Há música de {name} à venda, por isso mantém pelo menos uma forma de receber",
   "paymentMethods.noPersona":
     "Receber fica disponível quando tiveres uma página de artista",
+  "paymentMethods.unlinkedRevealWarning":
+    "{name} é Autónomo, e o MB WAY e o IBAN mostram quem está por trás. Quem começar uma compra vê o número de telemóvel ou o nome na conta bancária",
   "wall.heading": "Com o apoio de",
   "wall.listLabel": "Pessoas que compraram {title}",
   "wall.showAll": "Ver toda a gente que apoia",
@@ -5251,4 +5253,7 @@ export const studio: Catalog = {
     "Este é grátis. {artist} confirma o teu download e depois podes acompanhá-lo nas tuas compras",
   "purchase.sheet.freeDoneStatus":
     "{artist} vai confirmar o teu download grátis. Acompanha-o nas tuas compras",
+  "purchase.sheet.methodsAfterStart":
+    "As formas de pagar a {artist} aparecem quando começares a compra",
+  "purchase.sheet.startCta": "Começar compra",
 };

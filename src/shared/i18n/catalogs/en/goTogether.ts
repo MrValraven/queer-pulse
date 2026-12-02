@@ -271,7 +271,7 @@ export const goTogether: Catalog = {
     "This pair can't go ahead with that lens choice. Choose another, or go solo.",
   "card.error.locked": "Groups have already formed for this event.",
   "card.error.partnerUnavailable":
-    "That friend can't go together with you for this event. They may not be going yet. Pick someone else, or go solo.",
+    "That friend can't go together with you for this event. Pick someone else, or go solo.",
   "card.error.profileNeeded":
     "Answer the Go together questions first, then come back to join.",
   "card.error.unavailable": "Go together isn't running for this event anymore.",
@@ -331,11 +331,11 @@ export const goTogether: Catalog = {
   "card.waiting.leave": "Stop looking for a group",
   "card.waiting.pairAccepted":
     "You're going with {name}. We'll match you both into the same group.",
-  "card.waiting.pairPending":
-    "Waiting for {name} to say yes. If they haven't by then, we'll match you solo.",
   "card.waiting.saveChange": "Save changes",
   "card.waiting.title": "Your group lands {day} at {time}",
   "card.waiting.titleSoon": "Your group lands soon",
+  "card.waiting.pairInviteSent":
+    "Invite sent. {name} sees it once they can join Go together for this event. If they haven't said yes by then, we'll match you solo.",
   "feedback.backToEvents": "Back to your events",
   "feedback.backToGathering": "Back to the event",
   "feedback.click.no": "No",

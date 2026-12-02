@@ -5,6 +5,7 @@ import { useSetListingStatus } from "./useSetListingStatus";
 import { useRemoveListing } from "./useRemoveListing";
 import { useAskListingQuestion } from "./useAskListingQuestion";
 import type { ListingQueueRow } from "./adminListings.api";
+import { useStaffActionErrorToast } from "../useStaffActionErrorToast";
 
 export interface UseListingModerationOptions {
   /** Called after `moveTo`/`sendBack`/`remove` resolves successfully; the
@@ -40,14 +41,26 @@ export function useListingModeration(
 ) {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const showStaffActionError = useStaffActionErrorToast();
   const setStatus = useSetListingStatus();
   const removeListing = useRemoveListing();
   const askQuestion = useAskListingQuestion();
+
+  /** A refused move names its reason (a listing the reviewer runs or
+   *  suggested answers `LISTING_STATUS_SELF_REVIEW`); any other failure keeps
+   *  the reason the global toast used to give. */
+  function showMoveError(error: unknown) {
+    showStaffActionError(
+      t("admin:adminListings.toast.moveFailed", { name: row.name }),
+      error,
+    );
+  }
 
   function moveTo(status: ListingStatus) {
     setStatus.mutate(
       { row, status },
       {
+        onError: showMoveError,
         onSuccess: () => {
           showToast(
             t("admin:adminListings.toast.moved", {
@@ -66,6 +79,7 @@ export function useListingModeration(
     setStatus.mutate(
       { row, status: "review", reason },
       {
+        onError: showMoveError,
         onSuccess: () => {
           showToast(
             t("admin:adminListings.toast.moved", {

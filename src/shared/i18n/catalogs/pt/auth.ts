@@ -991,6 +991,16 @@ export const auth: Catalog = {
     "O início de sessão com Google precisa de uma correção do nosso lado",
   "signIn.notice.googleSetup.body":
     "A Google recusou a forma como lhe pedimos para iniciar a tua sessão. Isso é connosco. Tenta outra vez mais tarde.",
+  "signIn.notice.rateLimited.title": "Demasiadas tentativas de entrar",
+  "signIn.notice.rateLimited.body":
+    "Chegaram demasiadas tentativas de entrar a partir desta ligação em pouco tempo. Espera uns minutos e tenta outra vez.",
+  "signIn.notice.platformLocked.title":
+    "A QueerPulse está em pausa para manutenção",
+  "signIn.notice.platformLocked.body":
+    "A nossa equipa pôs a QueerPulse em pausa para manutenção, por isso não dá para entrar por agora. Tenta mais tarde.",
+  "signIn.notice.internalError.title": "A entrada falhou do nosso lado",
+  "signIn.notice.internalError.body":
+    "O nosso servidor falhou ao concluir a tua entrada. Nada foi alterado. Tenta outra vez daqui a pouco.",
   "requestInvite.codesOffSub":
     "O QueerPulse cresce através de confiança. A forma mais certa de entrar é receberes um voto de confiança de uma pessoa que já cá está, por isso se conheces alguém aqui, pede-lhe um convite.",
 };

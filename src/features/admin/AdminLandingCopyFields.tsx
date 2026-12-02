@@ -3,8 +3,13 @@ import { FormField } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { LandingSection } from "./api/landingFeatures.api";
 import {
+  buildLandingCopy,
   isKickerSection,
+  LANDING_BLURB_MAX_LENGTH,
+  LANDING_CAUSE_MAX_LENGTH,
   LANDING_KICKER_MAX_LENGTH,
+  LANDING_QUOTE_MAX_LENGTH,
+  landingTagsProblemCopy,
   type LandingCopyFieldsValue,
 } from "./adminLandingCopyFields.utils";
 import styles from "./AdminLandingCopyFields.module.css";
@@ -27,6 +32,12 @@ export function AdminLandingCopyFields({
 }) {
   const { t } = useTranslation();
   const kickerCountId = useId();
+  const tagsProblem =
+    section === "changemaker"
+      ? landingTagsProblemCopy(
+          buildLandingCopy(section, value).tags as string[],
+        )
+      : null;
 
   return (
     <>
@@ -40,6 +51,7 @@ export function AdminLandingCopyFields({
           <textarea
             rows={3}
             value={value.quote}
+            maxLength={LANDING_QUOTE_MAX_LENGTH}
             placeholder={t("admin:landing.editor.quotePlaceholder")}
             onChange={(event) => onChange({ quote: event.target.value })}
           />
@@ -55,6 +67,7 @@ export function AdminLandingCopyFields({
           <textarea
             rows={3}
             value={value.blurb}
+            maxLength={LANDING_BLURB_MAX_LENGTH}
             placeholder={t("admin:landing.editor.blurbPlaceholder")}
             onChange={(event) => onChange({ blurb: event.target.value })}
           />
@@ -100,6 +113,7 @@ export function AdminLandingCopyFields({
             <input
               type="text"
               value={value.cause}
+              maxLength={LANDING_CAUSE_MAX_LENGTH}
               placeholder={t("admin:landing.editor.causePlaceholder")}
               onChange={(event) => onChange({ cause: event.target.value })}
             />
@@ -112,6 +126,7 @@ export function AdminLandingCopyFields({
             <textarea
               rows={3}
               value={value.blurb}
+              maxLength={LANDING_BLURB_MAX_LENGTH}
               placeholder={t("admin:landing.editor.blurbPlaceholder")}
               onChange={(event) => onChange({ blurb: event.target.value })}
             />
@@ -120,6 +135,9 @@ export function AdminLandingCopyFields({
             className={styles.editorField}
             label={t("admin:landing.editor.tagsLabel")}
             helper={t("admin:landing.editor.tagsHelper")}
+            error={
+              tagsProblem ? t(tagsProblem.key, tagsProblem.values) : undefined
+            }
           >
             <input
               type="text"

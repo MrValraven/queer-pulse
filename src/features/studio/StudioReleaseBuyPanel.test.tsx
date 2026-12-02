@@ -201,14 +201,14 @@ describe("StudioReleaseBuyPanel", () => {
         "Add this code to your payment note so Lua Cardoso can find it",
       ),
     ).toBeInTheDocument();
-    const waysToggle = screen.getByRole("button", {
-      name: "Show ways to pay Lua Cardoso",
-    });
-    expect(waysToggle).toHaveAttribute("aria-expanded", "false");
+    // Lua's page is Standalone, so its ways to pay first arrive here and
+    // start open (SEC-149).
+    const waysToggle = screen.getByRole("button", { name: "Hide ways to pay" });
+    expect(waysToggle).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(waysToggle);
     expect(
-      screen.getByRole("button", { name: "Hide ways to pay" }),
-    ).toHaveAttribute("aria-expanded", "true");
+      screen.getByRole("button", { name: "Show ways to pay Lua Cardoso" }),
+    ).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(
       screen.getByRole("button", { name: "Cancel this purchase" }),
     );

@@ -1,0 +1,75 @@
+/* A submission's film file upload on the Cinema shell, which is always dark,
+   so the track and the lines are built on --cream-rgb and the dark theme
+   values of the ink and accent tokens. */
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: var(--gap-xs);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--cream-rgb), 0.12);
+}
+
+/* Scaled from the left by the percent, so only transform animates. */
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(var(--upload-progress, 0));
+  transform-origin: left center;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}
+
+.percent {
+  min-width: 3.5em;
+  text-align: end;
+  font-size: var(--text-14);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+.phaseLine,
+.failedLine,
+.failureLine {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: var(--lh-body);
+}
+
+.phaseLine {
+  color: var(--ink-60);
+}
+
+.failedLine {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.failureLine {
+  color: rgba(var(--cream-rgb), 0.72);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+  padding-top: var(--gap-xs);
+}

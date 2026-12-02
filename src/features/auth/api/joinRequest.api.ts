@@ -28,7 +28,10 @@ export interface JoinRequestDTO {
    *  structured field a reviewer can actually match — null when they named
    *  nobody. */
   mutualMemberEmail: string | null;
-  status: "pending" | "approved" | "declined" | "waitlisted";
+  status: "pending" | "approved" | "declined" | "waitlisted" | "superseded";
+  /** Staff-only: whether the applicant proved the address with an email
+   *  code. False on requests filed before email codes. */
+  emailVerified?: boolean;
   /** When the 18+ self-attestation was recorded. Shown in the mod queue. */
   ageAttestedAt: string;
   /** Which Terms version's eligibility clause was affirmed. */

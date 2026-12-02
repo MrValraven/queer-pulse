@@ -6,6 +6,7 @@ import {
   causeErrorKeyForStatus,
   CSRF_REJECTED_CODE,
   NOT_ACTIVE_MEMBER_CODE,
+  REQUEST_CAUSE_KEY_BY_CODE,
   SHARED_CAUSE_KEY,
 } from "./causeErrorKey";
 
@@ -148,6 +149,27 @@ describe("causeErrorKey: causes the backend identifies", () => {
         }),
       ),
     ).toEqual({ key: SHARED_CAUSE_KEY.tooLarge });
+  });
+
+  it.each([
+    ["BODY_UNSUPPORTED_ENCODING", "shared:apiError.bodyUnsupportedEncoding"],
+    ["BODY_UNSUPPORTED_CHARSET", "shared:apiError.bodyUnsupportedCharset"],
+    ["BODY_ABORTED", "shared:apiError.bodyAborted"],
+    ["BODY_SIZE_MISMATCH", "shared:apiError.bodySizeMismatch"],
+    ["BODY_MALFORMED", "shared:apiError.bodyMalformed"],
+    ["BODY_NESTED_TOO_DEEP", "shared:apiError.bodyNestedTooDeep"],
+    ["BODY_TOO_MANY_PARAMETERS", "shared:apiError.bodyTooManyParameters"],
+    ["BODY_DECOMPRESSION_FAILED", "shared:apiError.bodyDecompressionFailed"],
+    ["BODY_REJECTED", "shared:apiError.bodyRejected"],
+    ["ID_INVALID", "shared:apiError.idInvalid"],
+    ["INPUT_FORMAT_INVALID", "shared:apiError.inputFormatInvalid"],
+  ])("names the request refusal %s with its own line", (code, expectedKey) => {
+    expect(REQUEST_CAUSE_KEY_BY_CODE[code]).toBe(expectedKey);
+    expect(
+      causeErrorKey(new ApiError(400, "Bad Request", { code }), {
+        400: "feature:invalid",
+      }),
+    ).toEqual({ key: expectedKey });
   });
 
   it("keeps the restriction ahead of a feature's 403 status override", () => {

@@ -4,6 +4,7 @@ import { routes } from "../../app/routeMap";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useCiteMember, useVerifyMember } from "./api/useAdminMembers";
+import { staffActionRefusalKey } from "./staffActionRefusals";
 import type { TrustGraph } from "./trustGraph/trustGraphModel";
 
 /**
@@ -46,9 +47,14 @@ export function useVouchGraphInspectorActions(graph: TrustGraph) {
             "success",
           );
         },
-        onError: () => {
+        onError: (error) => {
           setVerifyingId(null);
-          showToast(t("admin:vouchGraph.modal.verifyFailedToast"), "error");
+          // `MEMBER_VERIFY_SELF` (SEC-146) names its own cause.
+          const refusalKey = staffActionRefusalKey(error);
+          showToast(
+            t(refusalKey ?? "admin:vouchGraph.modal.verifyFailedToast"),
+            "error",
+          );
         },
       },
     );

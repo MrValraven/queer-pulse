@@ -3,9 +3,10 @@
 /* ── Accent recolor (sanctioned color-transition exception) ──
    Registered so the persona accent tint/foreground can EASE between values
    on swap (color is not natively interpolable without @property). Scoped to
-   consumers that opt into transitioning these vars (see
-   SubprofileShowcase.module.css `.feature`/`.row`) — this registration alone
-   animates nothing on its own. */
+   consumers that opt into transitioning these vars; no stylesheet does today,
+   and the persona accent is set inline by `accentStyle` / `accentTintStyle`
+   (read by PersonaEditorialIndex.module.css, SubprofileCard.module.css and the
+   other subprofile modules). The typed registration alone animates nothing. */
 @property --accent-tint {
   syntax: "<color>";
   inherits: true;

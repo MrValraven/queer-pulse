@@ -1642,7 +1642,7 @@ export const cinema: Catalog = {
   "live.submit.done.em": "with our team",
   "live.submit.done.body":
     "We'll send you a notification when there's a decision.",
-  "live.submit.done.step1": "Our team watches your screener",
+  "live.submit.done.step1": "Our team watches your film",
   "live.submit.done.step2": "You get a notification with the decision",
   "live.submit.done.step3":
     "You read any note from our team in your submissions",
@@ -1775,4 +1775,101 @@ export const cinema: Catalog = {
   "live.rights.contact.contactCta": "Contact our team",
   "live.rights.contact.submitCta": "Submit a film",
   "live.rights.errorTitle": "The agreement didn't load",
+  // Cinema follow-ups: film upload, share cards, submission film panel
+  "errors.screenerUrlRequired":
+    "Add a screener link to your film, or choose to upload the film file.",
+  "errors.videoWrongType":
+    "Only video files can be uploaded here. Choose the video file of your film.",
+  "errors.videoTooLarge":
+    "This film file is larger than 20 GB. Export a smaller file and upload it again.",
+  "errors.videoTooLong":
+    "This film runs longer than 4 hours, so the file was removed. Upload a version of 4 hours or less.",
+  "errors.videoUploadExpired":
+    "The upload did not finish within 24 hours. Upload the film file again.",
+  "errors.videoUploadFailed":
+    "The upload stopped before the whole file arrived. Upload the film file again.",
+  "errors.videoProcessingFailed":
+    "Our video provider could not read this file. Export it again as an MP4 file and upload it.",
+  "errors.submissionVideoLocked":
+    "This submission already has a decision or was withdrawn, so its film can no longer change.",
+  "errors.submissionVideoProcessing":
+    "The film file is still uploading or processing. Decide once it is ready.",
+  "errors.submissionFileNeedsDraft":
+    "This submission has an uploaded film file. Accept it with a draft film so the file moves to that film.",
+  "errors.submissionNoFilm":
+    "This submission has no film yet. It needs a ready film file or a screener link before it can be accepted.",
+  "errors.submissionVideoNotReady":
+    "This submission has no ready film file to watch.",
+  "errors.submissionSelfReview":
+    "You sent this film, so someone else on our team has to accept or decline it.",
+  "share.label": "Film from Cinema",
+  "share.teaserTitle": "A film on QueerPulse Cinema",
+  "share.teaserBody": "Cinema is open to members our team has invited.",
+  "share.requestAccessCta": "Request Cinema access",
+  "share.watchCta": "Watch film",
+  "share.directedBy": "Directed by {names}",
+  "share.runtime": "{minutes} min",
+  "share.loadFailed": "This film did not load",
+  "share.retryCta": "Load the film again",
+  "share.loading": "Loading the film",
+  "live.submit.delivery.legend": "How do you want to send your film?",
+  "live.submit.delivery.uploadOption": "Upload the film file",
+  "live.submit.delivery.uploadHint":
+    "Our team watches the file to decide. It stays private until our team accepts your film.",
+  "live.submit.delivery.linkOption": "Share a screener link",
+  "live.submit.delivery.linkHint":
+    "A private link our team can watch, such as Vimeo or a cloud folder.",
+  "live.submit.delivery.chooseFileCta": "Choose the film file",
+  "live.submit.delivery.changeFileCta": "Choose a different file",
+  "live.submit.delivery.fileChosen": "{name}, {size}",
+  "live.submit.delivery.fileLimits":
+    "A video file of up to 20 GB that runs 4 hours or less.",
+  "live.submit.delivery.afterSendNote":
+    "The file starts uploading as soon as you send your submission. Keep this tab open until it finishes.",
+  "live.submit.blocker.filmFile": "Choose the video file of your film.",
+  "live.submit.blocker.filmFileType":
+    "Only video files can be uploaded here. Choose the video file of your film.",
+  "live.submit.blocker.filmFileSize":
+    "This film file is larger than 20 GB. Export a smaller file and upload it again.",
+  "live.submit.review.filmFile": "Film file",
+  "live.submit.done.uploadNote":
+    "Your film file is uploading below. Keep this tab open until it reaches 100%.",
+  "live.upload.preparing": "Getting the upload ready",
+  "live.upload.uploading": "Uploading the film file",
+  "live.upload.paused":
+    "Paused while you are offline. The upload continues when your connection is back.",
+  "live.upload.finished":
+    "Upload finished. Our video provider is processing the file.",
+  "live.upload.failed": "The upload stopped",
+  "live.upload.cancelled":
+    "Upload cancelled. Your submission waits for a film.",
+  "live.upload.retryCta": "Retry the upload",
+  "live.upload.cancelCta": "Cancel the upload",
+  "live.upload.progressLabel": "Film file upload",
+  "live.submissions.film.heading": "Film",
+  "live.submissions.film.noFilm": "No film yet",
+  "live.submissions.film.noFilmHint":
+    "Upload the film file or add a screener link so our team can watch your film.",
+  "live.submissions.film.awaiting": "Waiting for the film file",
+  "live.submissions.film.processing":
+    "Our video provider is processing the film file",
+  "live.submissions.film.ready": "Film file ready, runs {duration}",
+  "live.submissions.film.readyNoDuration": "Film file ready",
+  "live.submissions.film.failed": "The film file can't be used",
+  "live.submissions.film.moved":
+    "The film file now belongs to your film on Cinema",
+  "live.submissions.film.screenerAdded": "Screener link added",
+  "live.submissions.film.privateNote":
+    "Only our team can watch this file until we accept your film.",
+  "live.submissions.film.uploadCta": "Upload the film file",
+  "live.submissions.film.replaceCta": "Replace the film file",
+  "live.submissions.film.addScreenerCta": "Add a screener link",
+  "live.submissions.film.changeScreenerCta": "Change the screener link",
+  "live.submissions.film.screenerDialogTitle": "Screener link for {film}",
+  "live.submissions.film.screenerLabel": "Screener link",
+  "live.submissions.film.screenerHint":
+    "An https link our team can open, such as Vimeo or a cloud folder.",
+  "live.submissions.film.screenerSaveCta": "Save screener link",
+  "live.submissions.film.screenerSaved": "Screener link saved",
+  "live.submissions.film.screenerSaveFailed": "The screener link was not saved",
 };

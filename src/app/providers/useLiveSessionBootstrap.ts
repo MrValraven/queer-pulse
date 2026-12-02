@@ -8,13 +8,19 @@ import {
   setSessionState,
 } from "../../shared/api/client";
 import {
+  clearLogoutPending,
+  isLogoutPending,
+} from "../../shared/api/pendingLogout";
+import {
   bootstrapCsrf,
   fetchMe,
+  postLogout,
   type AuthUser,
 } from "../../features/auth/api/auth.api";
 import type { AuthErrorCode } from "./authContext";
 import {
   adoptConfirmedMember,
+  wipeAfterConfirmedSessionLoss,
   wipeFixedKeyMemberStores,
 } from "./wipeMemberLocalData";
 
@@ -103,9 +109,9 @@ export function useReconcileSession({
       setUser(null);
       setLoggedIn(false);
       // An involuntary loss the server confirmed (a refresh it rejected, a
-      // 401, a remote sign-out): the fixed-key stores name no member, so they
-      // go now.
-      if (isSessionRejected) wipeFixedKeyMemberStores();
+      // 401, a remote sign-out): the fixed-key stores name no member, and the
+      // session caches would keep showing the member's data, so both go now.
+      if (isSessionRejected) wipeAfterConfirmedSessionLoss();
       // Only a tab that previously confirmed a real session can "expire" —
       // otherwise this is just a never-signed-in visitor, the same treatment the
       // bootstrap below gives its own signed-out case.
@@ -118,6 +124,33 @@ export function useReconcileSession({
     reconciling.current = run;
     return run;
   }, [hasEverLoggedIn, markEverLoggedIn, setUser, setLoggedIn, setAuthError]);
+}
+
+/**
+ * What a launch with a pending logout ended with: `signedOut` once the server
+ * confirmed the logout, or the error to show when it did not.
+ */
+type PendingLogoutOutcome =
+  { kind: "signedOut" } | { kind: "failed"; error: AuthErrorCode };
+
+/**
+ * A sign-out on this device whose logout the server never confirmed (the
+ * request failed, or Quick Exit left before it landed). The httpOnly session
+ * may still be alive, so the logout goes out again before `/auth/me` is
+ * called or trusted: a 2xx clears the marker, any failure keeps it for the
+ * next load. Either way this launch is signed out (SEC-154).
+ */
+async function finishPendingLogout(): Promise<PendingLogoutOutcome> {
+  const result = await postLogout();
+  if (result.ok) {
+    clearLogoutPending();
+    return { kind: "signedOut" };
+  }
+  const error: AuthErrorCode =
+    result.status === null
+      ? { kind: "network" }
+      : { kind: "server", status: result.status };
+  return { kind: "failed", error };
 }
 
 type LiveSessionInput = {
@@ -170,54 +203,81 @@ export function useLiveSessionBootstrap({
     setAuthError(null);
     setChecking(true);
     const bootstrapStartedAt = Date.now();
-    bootstrapCsrf()
-      .then(fetchMe)
-      .then((u) => {
-        setSessionState("active");
-        warmCsrfForQuickExit();
-        // Before any member UI renders: a different member's session wipes
-        // the last member's traces (they never signed out here).
-        adoptConfirmedMember(u.id);
-        if (!active) return;
-        setUser(u);
-        setLoggedIn(true);
-        markEverLoggedIn();
-        // A confirmed live session clears any stale error left by an earlier
-        // recovered blip, so a "session expired" toast can never linger over it.
-        setAuthError(null);
-      })
-      .catch((err: unknown) => {
-        // A 401 just means "not signed in" — normal, no error to show. Anything
-        // else (5xx, network failure) is a real fault the member should hear
-        // about, and leaves the session genuinely unknown, so the client keeps
-        // its recovery paths armed.
-        const isSignedOut = err instanceof ApiError && err.status === 401;
-        if (isSignedOut) {
-          setSessionState("none");
-          // No session at launch: whatever a fixed-key store still holds
-          // belongs to a member whose session ended away from this device.
-          // The 401 can also stand for a refresh that hit a blip, so only a
-          // refusal the server itself gave wipes.
-          if (isSessionRefusedByServer(bootstrapStartedAt, err)) {
-            wipeFixedKeyMemberStores();
+    const showSignedOut = (error: AuthErrorCode | null) => {
+      if (!active) return;
+      setUser(null);
+      setLoggedIn(false);
+      setPreparing(false);
+      if (error) setAuthError(error);
+    };
+    function bootstrapCurrentMember(): void {
+      bootstrapCsrf()
+        .then(fetchMe)
+        .then((u) => {
+          setSessionState("active");
+          warmCsrfForQuickExit();
+          // Before any member UI renders: a different member's session wipes
+          // the last member's traces (they never signed out here).
+          adoptConfirmedMember(u.id);
+          if (!active) return;
+          setUser(u);
+          setLoggedIn(true);
+          markEverLoggedIn();
+          // A confirmed live session clears any stale error left by an earlier
+          // recovered blip, so a "session expired" toast can never linger over it.
+          setAuthError(null);
+        })
+        .catch((err: unknown) => {
+          // A 401 just means "not signed in": normal, no error to show. Anything
+          // else (5xx, network failure) is a real fault the member should hear
+          // about, and leaves the session genuinely unknown, so the client keeps
+          // its recovery paths armed.
+          const isSignedOut = err instanceof ApiError && err.status === 401;
+          if (isSignedOut) {
+            setSessionState("none");
+            // No session at launch: whatever a fixed-key store still holds
+            // belongs to a member whose session ended away from this device.
+            // The 401 can also stand for a refresh that hit a blip, so only a
+            // refusal the server itself gave wipes.
+            if (isSessionRefusedByServer(bootstrapStartedAt, err)) {
+              wipeFixedKeyMemberStores();
+            }
           }
-        }
-        if (!active) return;
-        setUser(null);
-        setLoggedIn(false);
-        // The round trip didn't produce a session after all (rejected sign-in,
-        // expired cookie) — drop the loader so it can't sit over the sign-in page.
-        setPreparing(false);
-        if (!isSignedOut) {
-          const status = err instanceof ApiError ? err.status : null;
-          setAuthError(
-            status ? { kind: "server", status } : { kind: "network" },
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setChecking(false);
-      });
+          if (!active) return;
+          setUser(null);
+          setLoggedIn(false);
+          // The round trip didn't produce a session after all (rejected sign-in,
+          // expired cookie): drop the loader so it can't sit over the sign-in page.
+          setPreparing(false);
+          if (!isSignedOut) {
+            const status = err instanceof ApiError ? err.status : null;
+            setAuthError(
+              status ? { kind: "server", status } : { kind: "network" },
+            );
+          }
+        })
+        .finally(() => {
+          if (active) setChecking(false);
+        });
+    }
+    if (isLogoutPending()) {
+      // A sign-out still waiting for the server: this launch is signed out
+      // from the start (no refresh on a stray 401), the logout goes out
+      // first and `/auth/me` is never called. A failure shows the network or
+      // server error for its status; the member can still sign in again.
+      setSessionState("none");
+      bootstrapCsrf()
+        .then(finishPendingLogout)
+        .then((outcome) => {
+          showSignedOut(outcome.kind === "failed" ? outcome.error : null);
+        })
+        .catch(() => showSignedOut({ kind: "network" }))
+        .finally(() => {
+          if (active) setChecking(false);
+        });
+    } else {
+      bootstrapCurrentMember();
+    }
     return () => {
       active = false;
       // The callback is module-global in `client.ts`, so leaving it installed

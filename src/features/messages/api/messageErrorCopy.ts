@@ -3,6 +3,7 @@ import {
   type CauseErrorCopy,
   type CauseErrorOverrides,
 } from "../../../shared/api/causeErrorKey";
+import type { DemoActionRefusalReason } from "./demoActionGuards";
 
 /**
  * The words a failed messaging action says, one override map per action. Each
@@ -72,6 +73,45 @@ export const IDENTITY_BLOCK_CAUSE_OVERRIDES: CauseErrorOverrides = {
   IDENTITY_BLOCK_PERSON: "messages:mailbox.block.error.person",
   404: "messages:mailbox.block.error.gone",
 };
+
+/**
+ * `PATCH /conversations/:id/messages/:messageId` (edit a message). The backend
+ * answers 403 with `MESSAGE_EDIT_NOT_AUTHOR` (someone else's message),
+ * `MESSAGE_EDIT_WINDOW_EXPIRED` (the 15-minute window closed, which is the
+ * normal path when the editor was opened at minute 14 and saved at 16) and
+ * `MESSAGE_EDIT_UNAVAILABLE` (the message is no longer available; the line
+ * names no moderation cause, because the thread already shows the same
+ * tombstone for every removal). A sticker or system pill answers
+ * `MESSAGE_KIND_NOT_EDITABLE` or `SYSTEM_MESSAGE_IMMUTABLE`. A 404 is a
+ * message that no longer exists.
+ */
+export const EDIT_MESSAGE_CAUSE_OVERRIDES: CauseErrorOverrides = {
+  MESSAGE_EDIT_NOT_AUTHOR: "messages:message.edit.error.notAuthor",
+  MESSAGE_EDIT_WINDOW_EXPIRED: "messages:message.edit.error.windowClosed",
+  MESSAGE_EDIT_UNAVAILABLE: "messages:message.edit.error.unavailable",
+  MESSAGE_KIND_NOT_EDITABLE: "messages:message.edit.error.kindNotEditable",
+  SYSTEM_MESSAGE_IMMUTABLE: "messages:message.edit.error.kindNotEditable",
+  404: "messages:message.edit.error.unavailable",
+};
+
+export function editMessageCause(error: unknown): CauseErrorCopy {
+  return causeErrorKey(error, EDIT_MESSAGE_CAUSE_OVERRIDES);
+}
+
+/** The demo guard's refusal reasons (`demoActionGuards.ts`) read the same
+ *  lines the live codes do. */
+export function demoEditRefusalKey(reason: DemoActionRefusalReason): string {
+  if (reason === "editWindowClosed") {
+    return EDIT_MESSAGE_CAUSE_OVERRIDES.MESSAGE_EDIT_WINDOW_EXPIRED!;
+  }
+  if (reason === "notPermitted") {
+    return EDIT_MESSAGE_CAUSE_OVERRIDES.MESSAGE_EDIT_NOT_AUTHOR!;
+  }
+  if (reason === "system") {
+    return EDIT_MESSAGE_CAUSE_OVERRIDES.SYSTEM_MESSAGE_IMMUTABLE!;
+  }
+  return EDIT_MESSAGE_CAUSE_OVERRIDES[404]!;
+}
 
 export function identityEnquiryCause(error: unknown): CauseErrorCopy {
   return causeErrorKey(error, IDENTITY_ENQUIRY_CAUSE_OVERRIDES);

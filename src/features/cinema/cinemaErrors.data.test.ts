@@ -43,6 +43,21 @@ describe("cinemaErrorMessageKeyOf", () => {
     );
   });
 
+  it("maps the follow-up codes to their own lines", () => {
+    expect(CINEMA_ERROR_MESSAGE_KEY.cinema_screener_url_required).toBe(
+      "cinema:errors.screenerUrlRequired",
+    );
+    expect(CINEMA_ERROR_MESSAGE_KEY.cinema_submission_file_needs_draft).toBe(
+      "cinema:errors.submissionFileNeedsDraft",
+    );
+    expect(CINEMA_ERROR_MESSAGE_KEY.cinema_video_processing_failed).toBe(
+      "cinema:errors.videoProcessingFailed",
+    );
+    expect(CINEMA_ERROR_MESSAGE_KEY.cinema_submission_video_not_ready).toBe(
+      "cinema:errors.submissionVideoNotReady",
+    );
+  });
+
   it("names the cinema code's own line", () => {
     const error = new ApiError(409, "taken", {
       statusCode: 409,

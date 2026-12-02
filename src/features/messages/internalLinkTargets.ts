@@ -5,6 +5,7 @@ import {
   resolvedOwnOriginUrl,
   type StudioShareKind,
 } from "../studio/share/studioLinkTarget";
+import { findCinemaLink } from "../cinema/share/cinemaLinkTarget";
 import { isExternalHref } from "./linkify";
 
 // One trailing slash so a bare "/local/directory" (the grid itself, no slug)
@@ -209,4 +210,37 @@ export function studioKindInQuoteSnippet(
   if (!head) return "milestone";
   const segment = head[1] ?? head[2] ?? "";
   return STUDIO_KIND_BY_SEGMENT[segment.toLowerCase()] ?? null;
+}
+
+// Where a Cinema link candidate may start, and the head a cut film link
+// keeps, whatever is left of its slug after the cut.
+const CINEMA_CANDIDATE_START = /https?:\/\/|\/cinema\//gi;
+const CUT_CINEMA_FILM_LINK_HEAD = /^(?:https?:\/\/[^\s/]+)?\/cinema\/films\//i;
+
+/** Where the first Cinema link candidate in `run` starts, or -1. */
+function firstCinemaCandidateStart(run: string): number {
+  for (const candidate of run.matchAll(CINEMA_CANDIDATE_START)) {
+    const startIndex = candidate.index;
+    if (startIndex === 0 || isStudioLinkBoundary(run.charAt(startIndex - 1))) {
+      return startIndex;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Whether a reply quote's snippet carries a Cinema film link: a whole one, or
+ * one the server's 120 character cut left half there. A cut link counts when
+ * its tail sits inside `/cinema/films/` on an own origin without userinfo, so
+ * the film slug never shows in a quote or an inbox preview.
+ */
+export function cinemaLinkInQuoteSnippet(snippet: string): boolean {
+  if (findCinemaLink(snippet)) return true;
+  const lastRun = lastRunOf(snippet.trim());
+  const startIndex = firstCinemaCandidateStart(lastRun);
+  if (startIndex === -1) return false;
+  const cutLink = lastRun.slice(startIndex);
+  if (!CUT_CINEMA_FILM_LINK_HEAD.test(cutLink)) return false;
+  const cutUrl = resolvedOwnOriginUrl(cutLink);
+  return cutUrl !== null && cutUrl.username === "" && cutUrl.password === "";
 }

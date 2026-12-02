@@ -1,6 +1,11 @@
 // src/features/messages/useTextBubbleLinkCard.ts
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import {
+  findCinemaLink,
+  isOwnCinemaUrl,
+  type CinemaLinkMatch,
+} from "../cinema/share/cinemaLinkTarget";
+import {
   findStudioLink,
   type StudioLinkMatch,
 } from "../studio/share/studioLinkTarget";
@@ -19,6 +24,9 @@ import { firstLinkUrl, type ChatPlaceLinkInfo } from "./linkify";
 export interface TextBubbleLinkCard {
   /** The Studio link the bubble turns into a player, when there is one. */
   studioMatch: StudioLinkMatch | null;
+  /** The Cinema film link the bubble turns into a card, when there is one and
+   *  no Studio link took the card slot. */
+  cinemaMatch: CinemaLinkMatch | null;
   /** The URL the card resolves, or `null` when the bubble shows no card. */
   cardUrl: string | null;
   linkCard: MessageLinkCardState;
@@ -50,7 +58,9 @@ export function useTextBubbleLinkCard({
   // A Studio link wins the card slot even when another link comes first: it
   // is the one link this bubble turns into a player (Studio rich cards).
   const studioMatch = findStudioLink(text);
-  const previewUrl = studioMatch?.url ?? firstLinkUrl(text);
+  // A Cinema film link takes the slot only when no Studio link did.
+  const cinemaMatch = studioMatch ? null : findCinemaLink(text);
+  const previewUrl = studioMatch?.url ?? cinemaMatch?.url ?? firstLinkUrl(text);
   // SEC-23: a stranger's external link gets no card. Unfurling it on this
   // reader's render would tell the linked host when the thread was opened;
   // the link stays in the text. Own place, event and Studio cards are never
@@ -60,6 +70,7 @@ export function useTextBubbleLinkCard({
     !isSent &&
     !!previewUrl &&
     !isOwnStudioUrl(previewUrl) &&
+    !isOwnCinemaUrl(previewUrl) &&
     internalPlaceSlug(previewUrl) === null &&
     internalGatheringParam(previewUrl) === null;
   const cardUrl = isStrangerExternalLink ? null : previewUrl;
@@ -88,14 +99,17 @@ export function useTextBubbleLinkCard({
   // and never for an empty/failed unfurl (the link stays the only content).
   // A Studio target counts only when `findStudioLink` matched too: a bare
   // `www.` Studio link reaches the hook through `firstLinkUrl` and stays text.
-  // An event link counts once it settles, resolved or unavailable.
+  // The same holds for a Cinema target and `cinemaMatch`. An event link
+  // counts once it settles, resolved or unavailable.
   const isPreviewResolved =
     !linkCard.isLoading &&
     linkCard.hasContent &&
-    (studioMatch !== null || linkCard.studioTarget === null);
+    (studioMatch !== null || linkCard.studioTarget === null) &&
+    (cinemaMatch !== null || !linkCard.cinemaTarget);
   const shouldRenderText = !(isLinkOnlyMessage && isPreviewResolved);
   return {
     studioMatch,
+    cinemaMatch,
     cardUrl,
     linkCard,
     placeLink,

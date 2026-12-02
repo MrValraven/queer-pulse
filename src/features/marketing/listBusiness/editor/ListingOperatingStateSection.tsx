@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { reasonFor } from "../../../../shared/api/errorMessage";
 import { Button } from "../../../../shared/components/ui";
 import { useToast } from "../../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
@@ -15,10 +14,7 @@ import { listingKindOf } from "../listingMobile.data";
 import { ListingOperatingStateFields } from "./ListingOperatingStateFields";
 import { ListingPermanentClosureDialog } from "./ListingPermanentClosureDialog";
 import { OPERATING_STATE_LABEL_KEYS } from "./listingOperatingState.data";
-import {
-  LISTING_EDIT_SAVE_OVERRIDES,
-  causeLine,
-} from "../../marketingErrorCopy";
+import { operatingStateFailureLine } from "../../marketingErrorCopy";
 import styles from "./ListingTrading.module.css";
 
 /**
@@ -106,10 +102,7 @@ export function ListingOperatingStateSection({
         },
         onError: (error) => {
           setIsConfirmingClosure(false);
-          setFailure(
-            reasonFor(error) ??
-              causeLine(error, t, LISTING_EDIT_SAVE_OVERRIDES),
-          );
+          setFailure(operatingStateFailureLine(error, t));
         },
       },
     );

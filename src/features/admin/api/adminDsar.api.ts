@@ -1,4 +1,5 @@
 import { ApiError, apiGet, apiPatch } from "../../../shared/api/client";
+import { apiErrorCode } from "../../../shared/api/causeErrorKey";
 
 /**
  * Admin review queue for data-subject requests (`/admin/dsar`,
@@ -87,6 +88,10 @@ export const getAdminDsarRequest = (id: string) =>
 
 export interface UpdateAdminDsarBody {
   status: AdminDsarTargetStatus;
+  /** The status the pane showed when the operator acted (ENG-712). When the
+   *  row has moved since, the backend refuses with 409 `DSAR_STATUS_CHANGED`
+   *  and writes nothing. */
+  expectedStatus?: AdminDsarStatus;
   /** Required by the backend for `resolved`/`rejected`: closing a statutory
    *  request without saying what was done is refused with a 400. */
   outcomeNote?: string;
@@ -97,11 +102,12 @@ export interface UpdateAdminDsarBody {
  * Returns the request in its new state, so the caller patches the row rather
  * than refetching the page.
  *
- * Failure modes worth telling apart from a generic error:
- * - `409`: that move is not available from where the request is, usually
- *   because someone else moved it while the pane was open
- *   ({@link isDsarTransitionConflict}).
- * - `400`: a closing move with no outcome note.
+ * Failure modes worth telling apart from a generic error, each with its own
+ * line ({@link dsarUpdateErrorKey}):
+ * - `409 DSAR_STATUS_CHANGED`: someone else moved it while the pane was open
+ *   (the body carries `currentStatus`).
+ * - `400 DSAR_OUTCOME_NOTE_REQUIRED`: a closing move with no outcome note.
+ * - `404 DSAR_REQUEST_NOT_FOUND`: the request no longer exists.
  */
 export const updateAdminDsarRequest = (id: string, body: UpdateAdminDsarBody) =>
   apiPatch<AdminDsarRequestDTO>(`/admin/dsar/${id}`, body);
@@ -110,4 +116,36 @@ export const updateAdminDsarRequest = (id: string, body: UpdateAdminDsarBody) =>
  *  on underneath the open pane. A conflict, never a fault. */
 export function isDsarTransitionConflict(error: unknown): boolean {
   return error instanceof ApiError && error.status === 409;
+}
+
+const DSAR_UPDATE_ERROR_KEY_BY_CODE: Readonly<Record<string, string>> = {
+  DSAR_STATUS_CHANGED: "admin:adminDsar.toast.statusChanged",
+  DSAR_OUTCOME_NOTE_REQUIRED: "admin:adminDsar.toast.outcomeNoteRequired",
+  DSAR_REQUEST_NOT_FOUND: "admin:adminDsar.toast.notFound",
+};
+
+/** The codes that mean the open pane no longer matches the server, so the
+ *  queue is read again. */
+const DSAR_STALE_PANE_CODES: ReadonlySet<string> = new Set([
+  "DSAR_STATUS_CHANGED",
+  "DSAR_REQUEST_NOT_FOUND",
+]);
+
+/** The catalog key naming why a DSAR move failed: the backend's code first,
+ *  then an uncoded 409 (an older backend) as "moved on", then the generic
+ *  line. */
+export function dsarUpdateErrorKey(error: unknown): string {
+  const code = apiErrorCode(error);
+  if (code !== null && Object.hasOwn(DSAR_UPDATE_ERROR_KEY_BY_CODE, code)) {
+    return DSAR_UPDATE_ERROR_KEY_BY_CODE[code] ?? "admin:adminDsar.toast.error";
+  }
+  return isDsarTransitionConflict(error)
+    ? "admin:adminDsar.toast.movedOn"
+    : "admin:adminDsar.toast.error";
+}
+
+/** True when the refusal says the pane is stale and the queue should refetch. */
+export function isDsarStalePaneRefusal(error: unknown): boolean {
+  const code = apiErrorCode(error);
+  return code !== null && DSAR_STALE_PANE_CODES.has(code);
 }

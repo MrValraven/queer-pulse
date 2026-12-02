@@ -108,6 +108,30 @@ const en: Record<string, string> = {
     "{name} mentioned you and shared a milestone from Studio",
   "push:messages.group.mention.studio.milestoneWithNote":
     "{name} mentioned you and shared a milestone from Studio: {note}",
+  // Cinema film shares: LOCKSTEP with the backend (push.listener.ts,
+  // rich-push-copy.ts). The film's title never appears; `{note}` is the text
+  // without the link, at most 120 characters.
+  "push:messages.cinema.film": "Shared a film from Cinema",
+  "push:messages.cinema.filmWithNote": "Shared a film from Cinema: {note}",
+  "push:messages.group.cinema.film": "{name} shared a film from Cinema",
+  "push:messages.group.cinema.filmWithNote":
+    "{name} shared a film from Cinema: {note}",
+  "push:messages.group.mention.cinema.film":
+    "{name} mentioned you and shared a film from Cinema",
+  "push:messages.group.mention.cinema.filmWithNote":
+    "{name} mentioned you and shared a film from Cinema: {note}",
+  // SEC-121: a Studio preview link carries a bearer token, so the push names
+  // the share and the sender's note only. LOCKSTEP with push.listener.ts.
+  "push:messages.studio.preview": "Shared a preview from Studio",
+  "push:messages.studio.previewWithNote":
+    "Shared a preview from Studio: {note}",
+  "push:messages.group.studio.preview": "{name} shared a preview from Studio",
+  "push:messages.group.studio.previewWithNote":
+    "{name} shared a preview from Studio: {note}",
+  "push:messages.group.mention.studio.preview":
+    "{name} mentioned you and shared a preview from Studio",
+  "push:messages.group.mention.studio.previewWithNote":
+    "{name} mentioned you and shared a preview from Studio: {note}",
   "push:test.title": "Test notification",
   "push:test.body": "This is a test. Your notifications are working.",
   "push:connection.request.title": "New connection request",
@@ -464,6 +488,26 @@ const pt: Record<string, string> = {
     "{name} mencionou-te e partilhou um marco do Studio",
   "push:messages.group.mention.studio.milestoneWithNote":
     "{name} mencionou-te e partilhou um marco do Studio: {note}",
+  "push:messages.cinema.film": "Partilhou um filme do Cinema",
+  "push:messages.cinema.filmWithNote": "Partilhou um filme do Cinema: {note}",
+  "push:messages.group.cinema.film": "{name} partilhou um filme do Cinema",
+  "push:messages.group.cinema.filmWithNote":
+    "{name} partilhou um filme do Cinema: {note}",
+  "push:messages.group.mention.cinema.film":
+    "{name} mencionou-te e partilhou um filme do Cinema",
+  "push:messages.group.mention.cinema.filmWithNote":
+    "{name} mencionou-te e partilhou um filme do Cinema: {note}",
+  "push:messages.studio.preview": "Partilhou uma pré-visualização do Studio",
+  "push:messages.studio.previewWithNote":
+    "Partilhou uma pré-visualização do Studio: {note}",
+  "push:messages.group.studio.preview":
+    "{name} partilhou uma pré-visualização do Studio",
+  "push:messages.group.studio.previewWithNote":
+    "{name} partilhou uma pré-visualização do Studio: {note}",
+  "push:messages.group.mention.studio.preview":
+    "{name} mencionou-te e partilhou uma pré-visualização do Studio",
+  "push:messages.group.mention.studio.previewWithNote":
+    "{name} mencionou-te e partilhou uma pré-visualização do Studio: {note}",
   "push:test.title": "Notificação de teste",
   "push:test.body": "Isto é um teste. As tuas notificações estão a funcionar.",
   "push:connection.request.title": "Novo pedido de conexão",

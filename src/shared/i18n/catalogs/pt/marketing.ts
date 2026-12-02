@@ -1496,6 +1496,10 @@ export const marketing: Catalog = {
     "O teu navegador não nos deixou guardar o rascunho. Confirma que permite a este site guardar dados e tenta outra vez.",
   "listBusiness.saveLater.cause.superseded":
     "Este rascunho já foi enviado ou descartado enquanto guardávamos, por isso não havia nada para manter.",
+  "listBusiness.saveLater.cause.limitReached":
+    "Tens {maxDrafts} rascunhos guardados. Apaga um para começares outro.",
+  "listBusiness.saveLater.cause.tooLarge":
+    "Este rascunho é demasiado grande para guardar. Encurta uma lista longa e tenta outra vez.",
   "listBusiness.drafts.title": "Retoma onde ficaste",
   "listBusiness.drafts.teamNote":
     "A nossa equipa vê os dados do negócio no teu rascunho e até onde chegaste. As tuas respostas sobre ti ficam privadas. Se precisares, podemos dar uma ajuda ou terminar o anúncio para depois o aceitares.",
@@ -3458,6 +3462,10 @@ export const marketing: Catalog = {
     "Podes voltar a marcá-lo como aberto quando quiseres. Não se apaga nada.",
   "listBusiness.trading.closeConfirm.cancel": "Manter listado",
   "listBusiness.trading.closeConfirm.confirm": "Sim, fechar de vez",
+  "listBusiness.trading.cause.movedToListingNotYours":
+    "Só podes indicar outro anúncio que geres.",
+  "listBusiness.trading.cause.movedToListingNotLive":
+    "Esse anúncio ainda não está publicado no diretório.",
 
   // ── "Continua certo?": um toque barato que carimba o anúncio como
   //    confirmado por quem o gere. Pedido com mais insistência à medida que o
@@ -3761,6 +3769,9 @@ export const marketing: Catalog = {
     "Esta sessão já tinha sido confirmada.",
   "volunteerManage.completion.confirmedHours": "Confirmado: {hours} h a {when}",
   "volunteerManage.completion.confirmedNoShow": "Registado como falta a {when}",
+  "volunteerManage.decide.full":
+    "Todas as vagas já estão preenchidas, por isso não dá para aceitar esta candidatura.",
+  "volunteerManage.decide.alreadyDecided": "Esta candidatura já foi decidida.",
 
   // ── Publicar uma oportunidade de voluntariado — chrome do formulário
   //    (tudo interface da plataforma).
@@ -3901,7 +3912,7 @@ export const marketing: Catalog = {
     "ex.: 18 pessoas voluntárias ativas na sensibilização este trimestre.",
   "postOpportunity.rich.teamLabel": "Pessoas da equipa",
   "postOpportunity.rich.teamHelper":
-    "Escolhe entre as tuas conexões ou as comunidades a que pertences.",
+    "Escolhe entre as tuas conexões. Cada pessoa recebe um convite e aparece na equipa quando aceitar.",
   "postOpportunity.rich.teamPlaceholder": "Selecionar conexões ou comunidades",
   "postOpportunity.rich.teamGroupConnections": "Conexões",
   "postOpportunity.rich.teamGroupCommunities": "Comunidades",
@@ -5916,6 +5927,8 @@ export const marketing: Catalog = {
   "submitPartner.tips.whatNext.body":
     "A tua candidatura chega como pendente. Uma pessoa da equipa revê-a, e entraremos em contacto, seja um sim, um ainda não, ou uma pergunta.",
   "submitPartner.errorFrame": "Não foi possível enviar a tua candidatura",
+  "submitPartner.cause.alreadyPending":
+    "Já te candidataste por esta organização. Vamos dar-te uma resposta.",
 
   // ── SecurityPolicyPage.tsx — divulgação de vulnerabilidades ────────────────────
   // Os créditos de agradecimento (securityPolicy.data.ts SECURITY_HALL_OF_FAME) são
@@ -6349,4 +6362,21 @@ export const marketing: Catalog = {
   "listingTeam.errors.genericStatus":
     "Algo correu mal (erro {status}). Tenta outra vez",
   "listingTeam.errors.generic": "Algo correu mal. Tenta outra vez",
+  "volunteerTeam.invites.title": "Convites para equipas",
+  "volunteerTeam.invites.note":
+    "Apareces numa equipa quando aceitas o convite.",
+  "volunteerTeam.invites.roleAtOrg": "{role} em {org}",
+  "volunteerTeam.invites.invitedBy": "{name} convidou-te para esta equipa",
+  "volunteerTeam.actions.accept": "Aceitar convite",
+  "volunteerTeam.actions.decline": "Recusar convite",
+  "volunteerTeam.actions.leave": "Sair da equipa",
+  "volunteerTeam.status.invited":
+    'Foste convidade para esta equipa. Apareces em "Quem já está cá" quando aceitares.',
+  "volunteerTeam.status.accepted": "Fazes parte desta equipa.",
+  "volunteerTeam.status.pendingForPoster": "À espera de resposta de {names}",
+  "volunteerTeam.error.inviteGone": "Este convite já não está aberto.",
+  "volunteerTeam.error.closed":
+    "Esta oportunidade fechou, por isso a equipa já não recebe mais ninguém.",
+  "volunteerTeam.error.generic":
+    "Não conseguimos guardar a tua resposta. Tenta outra vez.",
 };

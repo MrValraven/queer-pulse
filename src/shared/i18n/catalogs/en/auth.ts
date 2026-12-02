@@ -983,6 +983,15 @@ export const auth: Catalog = {
   "signIn.notice.googleSetup.title": "Google sign-in needs a fix on our side",
   "signIn.notice.googleSetup.body":
     "Google refused the way we asked it to sign you in. That one's on us. Try again later.",
+  "signIn.notice.rateLimited.title": "Too many sign-in attempts",
+  "signIn.notice.rateLimited.body":
+    "Too many sign-in attempts came from this connection in a short time. Wait a few minutes and try again.",
+  "signIn.notice.platformLocked.title": "QueerPulse is paused for maintenance",
+  "signIn.notice.platformLocked.body":
+    "Our team has paused QueerPulse for maintenance, so sign-in is closed for now. Try again later.",
+  "signIn.notice.internalError.title": "Sign-in hit a problem on our side",
+  "signIn.notice.internalError.body":
+    "Our server failed while finishing your sign-in. Nothing was changed. Try again in a moment.",
   "requestInvite.codesOffSub":
     "QueerPulse grows through trust. The surest way in is a member who'll vouch for you, so if you know someone here, ask them for an invite.",
 };

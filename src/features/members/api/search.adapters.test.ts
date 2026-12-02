@@ -74,3 +74,31 @@ describe("resultToSearchItem for community rows", () => {
     expect(item.icon).toBeUndefined();
   });
 });
+
+describe("film hits", () => {
+  it("links a film hit to its Cinema page with its poster", () => {
+    const item = resultToSearchItem({
+      type: "film",
+      slug: "salt-water",
+      name: "Salt Water",
+      sub: "2025, Maria V",
+      posterUrl: "https://img/x.jpg",
+      year: 2025,
+    });
+
+    expect(item.href).toBe("/cinema/films/salt-water");
+    expect(item.posterUrl).toBe("https://img/x.jpg");
+  });
+
+  it("leaves the poster unset when the film has none", () => {
+    const item = resultToSearchItem({
+      type: "film",
+      slug: "salt-water",
+      name: "Salt Water",
+      sub: "",
+      posterUrl: null,
+    });
+
+    expect(item.posterUrl).toBeUndefined();
+  });
+});

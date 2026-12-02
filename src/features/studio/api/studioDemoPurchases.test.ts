@@ -112,6 +112,23 @@ describe("studioDemoPurchases", () => {
     ).toEqual([]);
   });
 
+  it("holds an unlinked artist's payment methods until a purchase starts", () => {
+    const pendingRelease = demoStudioOffer(
+      "release",
+      "demo-release-lua-ultimo-eletrico",
+    );
+    expect(pendingRelease.hasPaymentMethodsAfterStart).toBe(true);
+    expect(pendingRelease.paymentMethods.length).toBeGreaterThan(0);
+    const track = demoStudioOffer("track", "demo-track-lua-01");
+    if (track.viewer.state === "can_buy") {
+      expect(track.paymentMethods).toEqual([]);
+    }
+    expect(
+      demoStudioOffer("release", "demo-release-home-1")
+        .hasPaymentMethodsAfterStart,
+    ).toBe(false);
+  });
+
   it("keeps Mariana's totals equal to her confirmed rows", () => {
     const rows = collectAllPages((cursor) =>
       demoStudioSales(DEMO_ARTIST_MARIANA.id, cursor),

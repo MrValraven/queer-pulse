@@ -1,7 +1,8 @@
 /**
  * Shared popover BODY for `DatePicker`'s non-range modes (Task 8): the
  * presets row (if any), the mode-specific content (`Calendar` for
- * date/datetime, `MonthGridPopover` for month, `TimeOptionsList` for time),
+ * date, `Calendar` beside a `TimeOptionsList` for datetime, `MonthGridPopover`
+ * for month, `TimeOptionsList` for time),
  * and a "Today" footer button. This is the one place that content is
  * rendered — `DatePickerPopover` (desktop, wrapped in a non-modal
  * `role="dialog"`) and `SingleDatePicker`'s mobile `ModalSheet` branch both
@@ -27,7 +28,7 @@ import { Calendar } from "./Calendar";
 import { TimeOptionsList } from "./TimeOptionsList";
 import { MonthGridPopover } from "./MonthGridPopover";
 import { DatePickerPresets, type DatePickerPreset } from "./DatePickerPresets";
-import { datePartOf } from "./datePickerValue";
+import { datePartOf, timePartOf } from "./datePickerValue";
 import styles from "./Calendar.module.css";
 
 export interface DatePickerPopoverContentProps {
@@ -44,7 +45,7 @@ export interface DatePickerPopoverContentProps {
    *  stays free of date-math imports. Suppresses the Today footer button
    *  when true (see the file header comment for why). */
   presetHasToday?: boolean;
-  /** Minutes between rows in the `mode="time"` list. */
+  /** Minutes between rows in the `time` and `datetime` time lists. */
   timeStep?: number;
   /** A start time the `mode="time"` rows are measured against, so each row
    *  carries its span from it (see `TimeOptionsList`). */
@@ -76,6 +77,7 @@ export function DatePickerPopoverContent({
 }: DatePickerPopoverContentProps) {
   const { t } = useTranslation();
   const hasPresets = !!presets && presets.length > 0;
+  const isDatetime = mode === "datetime";
   const showToday =
     !presetHasToday &&
     (mode === "date" || mode === "datetime" || mode === "month");
@@ -85,17 +87,32 @@ export function DatePickerPopoverContent({
       {hasPresets && (
         <DatePickerPresets presets={presets} onSelect={onPresetSelect} />
       )}
-      {(mode === "date" || mode === "datetime") && (
-        <Calendar
-          value={datePartOf(mode, value)}
-          onChange={onSelectDay}
-          min={min}
-          max={max}
-          isDateUnavailable={isDateUnavailable}
-          locale={locale}
-          size={size}
-          autoFocusDate
-        />
+      {(mode === "date" || isDatetime) && (
+        <div className={isDatetime ? styles.dateTimeRow : undefined}>
+          <Calendar
+            value={datePartOf(mode, value)}
+            onChange={onSelectDay}
+            min={min}
+            max={max}
+            isDateUnavailable={isDateUnavailable}
+            locale={locale}
+            size={size}
+            autoFocusDate
+          />
+          {isDatetime && (
+            <div className={styles.dateTimeTimeColumn}>
+              <TimeOptionsList
+                value={timePartOf(mode, value)}
+                onSelect={onTimeChange}
+                locale={locale}
+                step={timeStep}
+                relativeTo={relativeTo}
+                label={t("shared:calendar.timeOptions")}
+                shouldAutoFocus={false}
+              />
+            </div>
+          )}
+        </div>
       )}
       {mode === "month" && (
         <MonthGridPopover

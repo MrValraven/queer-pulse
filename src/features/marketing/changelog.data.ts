@@ -108,6 +108,61 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
     year: "2026",
     entries: [
       {
+        id: "blocks-hold-everywhere",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "standalone-personas-stay-private",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "volunteer-teams-ask-first",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "sign-out-signs-you-out",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "removed-photos-stop-loading",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "staff-cant-review-themselves",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "patched-crash-libraries",
+        category: "infrastructure",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "pick-a-time-beside-the-calendar",
+        category: "fix",
+        date: "2 Dec 2026",
+        tag: { labelKey: "changelog:changelog.tag.events", to: routes.events },
+      },
+      {
+        id: "persona-editorial-index",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "cinema-across-queerpulse",
+        category: "feature",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.cinema",
+          to: routes.cinema,
+        },
+      },
+      {
         id: "landing-preview-editor",
         category: "improvement",
         date: "1 Dec 2026",

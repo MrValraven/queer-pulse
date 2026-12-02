@@ -7,6 +7,11 @@ import { gatheringSlugFromParam } from "../../gatherings/gatheringPaths";
 import { useDirectoryPlace } from "../../marketing/api/useDirectory";
 import type { DirectoryPlace } from "../../marketing/directoryPlaces";
 import {
+  isOwnCinemaUrl,
+  parseCinemaLink,
+  type CinemaLinkTarget,
+} from "../../cinema/share/cinemaLinkTarget";
+import {
   parseStudioLink,
   type StudioLinkTarget,
 } from "../../studio/share/studioLinkTarget";
@@ -22,6 +27,12 @@ export interface MessageLinkCardState {
    *  renders the Studio card. Every own-origin `/studio` URL (cards, artist
    *  pages, preview links) skips the OpenGraph unfurl entirely. */
   studioTarget: StudioLinkTarget | null;
+  /** Set when `url` is a Cinema film link: the caller renders the Cinema
+   *  card. Every own-origin `/cinema` URL skips the place, event and
+   *  OpenGraph paths, so none reaches `GET /link-preview`. Optional so
+   *  existing state literals keep compiling; `useMessageLinkCard` always
+   *  sets it. */
+  cinemaTarget?: CinemaLinkTarget | null;
   /** The place slug when `url` is a QueerPulse directory place link AND that
    *  place resolved; `null` for every other link, including a place link
    *  whose slug turned out not to exist (see `hasContent`'s doc). Callers
@@ -92,6 +103,12 @@ export interface MessageLinkCardState {
  * with nothing to show, so its text stays as typed. Either way the URL goes
  * to neither the place lookup nor `GET /link-preview`: a preview token is a
  * bearer secret.
+ *
+ * An own-origin `/cinema` URL (`isOwnCinemaUrl`) branches off the same way: a
+ * film link comes back as `cinemaTarget` for the Cinema card, settled at once,
+ * and any other Cinema URL settles with nothing to show. Neither reaches the
+ * place lookup, the event lookup or `GET /link-preview`, which refuses every
+ * own-origin Cinema URL.
  */
 export function useMessageLinkCard(url: string | null): MessageLinkCardState {
   // Branches before the place and OpenGraph paths, so a Studio URL is never
@@ -99,10 +116,15 @@ export function useMessageLinkCard(url: string | null): MessageLinkCardState {
   // secret).
   const isOwnStudio = url !== null && isOwnStudioUrl(url);
   const studioTarget = isOwnStudio && url ? parseStudioLink(url) : null;
-  const eventParam = url && !isOwnStudio ? internalGatheringParam(url) : null;
+  // The same for a Cinema URL: the backend refuses a preview for every own
+  // `/cinema` URL, so asking would only cost a failed request.
+  const isOwnCinema = url !== null && isOwnCinemaUrl(url);
+  const cinemaTarget = isOwnCinema && url ? parseCinemaLink(url) : null;
+  const isOwnCard = isOwnStudio || isOwnCinema;
+  const eventParam = url && !isOwnCard ? internalGatheringParam(url) : null;
   const isEventLink = eventParam !== null;
   const placeSlug =
-    url && !isOwnStudio && !isEventLink ? internalPlaceSlug(url) : null;
+    url && !isOwnCard && !isEventLink ? internalPlaceSlug(url) : null;
   const isPlaceLink = placeSlug !== null;
   const { demoMode } = useDemoMode();
   const isKnownDemoEvent =
@@ -135,13 +157,13 @@ export function useMessageLinkCard(url: string | null): MessageLinkCardState {
   const isPlaceSettled = !isPlaceLink || !placeQuery.isLoading;
   const isPlaceResolved = isPlaceLink && isPlaceSettled && !!placeQuery.place;
   const needsOgFallback =
-    !isOwnStudio &&
+    !isOwnCard &&
     !isEventLink &&
     (!isPlaceLink || (isPlaceSettled && !isPlaceResolved));
   const ogPreviewQuery = useLinkPreview(needsOgFallback ? url : null);
   const isOgResolved = hasPreviewContent(ogPreviewQuery.data);
 
-  const isLoading = isOwnStudio
+  const isLoading = isOwnCard
     ? false
     : isEventLink
       ? eventQuery.isLoading
@@ -151,6 +173,7 @@ export function useMessageLinkCard(url: string | null): MessageLinkCardState {
 
   return {
     studioTarget,
+    cinemaTarget,
     placeSlug: isPlaceResolved ? placeSlug : null,
     place: placeQuery.place,
     eventParam,
@@ -160,6 +183,7 @@ export function useMessageLinkCard(url: string | null): MessageLinkCardState {
     isLoading,
     hasContent:
       studioTarget !== null ||
+      cinemaTarget !== null ||
       isPlaceResolved ||
       isEventCardSettled ||
       (needsOgFallback && isOgResolved),

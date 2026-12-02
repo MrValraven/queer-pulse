@@ -1,0 +1,39 @@
+/* TEMPORARY design comparison (2026-12-02): the loader option switch on the
+ * first-load preview's hold mode. Fixed over the full-screen loader, which
+ * may raise itself to the room loader's layer, so this sits on the next
+ * named layer up. */
+.switch {
+  position: fixed;
+  inset-inline: var(--gap-sm);
+  inset-block-end: calc(var(--gap-sm) + env(safe-area-inset-bottom));
+  z-index: var(--z-app-launch);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-xs);
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 2 * var(--gap-sm));
+  margin-inline: auto;
+  padding: var(--gap-xs);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-e3);
+}
+
+/* The five options scroll sideways as one row when the screen is too narrow
+ * to hold them, so nothing leaves the viewport. */
+.options {
+  display: flex;
+  gap: var(--icon-gap-inline);
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.options > * {
+  flex-shrink: 0;
+}

@@ -1,4 +1,9 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query";
+import type { Paginated } from "../../../shared/contracts/contracts";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useDemoAwareMutation } from "./demoAwareMutation";
 import {
@@ -30,23 +35,43 @@ export const BAN_EVASION_ESCALATIONS_KEY = [
  * collapsed a failed fetch into an empty array would tell a moderator that
  * nobody is waiting on them, which is the one thing this screen must never say
  * by accident.
+ *
+ * Live mode reads it in pages of 25 and follows `pageInfo.nextCursor`, so a
+ * long queue is never cut off at the 25th row; `escalations` is every page
+ * read so far. Demo mode answers one page holding the whole fixture.
  */
 export function useBanEvasionEscalations(status: BanEvasionEscalationStatus) {
   const { demoMode } = useDemoMode();
-  return useQuery<BanEvasionEscalationDTO[]>({
+  const query = useInfiniteQuery<
+    Paginated<BanEvasionEscalationDTO>,
+    Error,
+    InfiniteData<Paginated<BanEvasionEscalationDTO>>,
+    readonly unknown[],
+    string | undefined
+  >({
     queryKey: [...BAN_EVASION_ESCALATIONS_KEY, demoMode, status],
     retry: false,
-    queryFn: async () => {
+    initialPageParam: undefined,
+    queryFn: async ({ pageParam }) => {
       if (demoMode) {
         const { ADMIN_BAN_EVASION_ESCALATIONS_DEMO } =
           await import("../adminBanEvasionEscalations.data");
-        return ADMIN_BAN_EVASION_ESCALATIONS_DEMO.filter(
-          (escalation) => escalation.status === status,
-        );
+        return {
+          data: ADMIN_BAN_EVASION_ESCALATIONS_DEMO.filter(
+            (escalation) => escalation.status === status,
+          ),
+          pageInfo: { nextCursor: null, hasMore: false },
+        };
       }
-      return getBanEvasionEscalations(status);
+      return getBanEvasionEscalations(status, pageParam);
     },
+    getNextPageParam: (lastPage) =>
+      lastPage.pageInfo.hasMore && lastPage.pageInfo.nextCursor
+        ? lastPage.pageInfo.nextCursor
+        : undefined,
   });
+  const escalations = query.data?.pages.flatMap((page) => page.data) ?? [];
+  return { ...query, escalations };
 }
 
 export interface ResolveEscalationVars {

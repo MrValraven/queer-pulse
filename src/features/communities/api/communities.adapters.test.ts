@@ -15,6 +15,7 @@ import {
 import { catalogs, loadNamespace } from "../../../shared/i18n/catalogs";
 import { createFormatters } from "../../../shared/i18n/format";
 import { studioShareLabelKey } from "../../studio/share/studioShareLabel";
+import { CINEMA_SHARE_LABEL_KEY } from "../../cinema/share/cinemaShareLabel";
 import type { Catalog, TFunction } from "../../../shared/i18n/types";
 import type { Post } from "../community.model";
 import type {
@@ -560,5 +561,29 @@ describe("threadHeadingFromBody with a Studio link", () => {
         translate,
       ),
     ).toBe("listen to the EP tonight");
+  });
+});
+
+describe("threadHeadingFromBody with a Cinema link", () => {
+  const filmUrl = "https://queerpulse.com/cinema/films/salt-water";
+
+  it("leaves the film link out of the heading", () => {
+    expect(
+      threadHeadingFromBody(`${filmUrl}\nSalt Water is up`, translate),
+    ).toBe("Salt Water is up");
+  });
+
+  it("names the card when the post is only the film link", () => {
+    const labelOf = ((key: string) => `label:${key}`) as TFunction;
+    expect(threadHeadingFromBody(filmUrl, labelOf)).toBe(
+      `label:${CINEMA_SHARE_LABEL_KEY}`,
+    );
+  });
+
+  it("names the card when the post is a relative film path", () => {
+    const labelOf = ((key: string) => `label:${key}`) as TFunction;
+    expect(threadHeadingFromBody("/cinema/films/salt-water", labelOf)).toBe(
+      `label:${CINEMA_SHARE_LABEL_KEY}`,
+    );
   });
 });

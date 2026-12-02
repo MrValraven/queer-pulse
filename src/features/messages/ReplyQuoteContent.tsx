@@ -1,10 +1,14 @@
 // src/features/messages/ReplyQuoteContent.tsx
 import { useState } from "react";
-import { FiFile, FiImage, FiMusic, FiSmile } from "react-icons/fi";
+import { FiFile, FiFilm, FiImage, FiMusic, FiSmile } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { MentionText } from "../../shared/mentions/MentionText";
 import { studioShareLabelKey } from "../studio/share/studioShareLabel";
-import { studioKindInQuoteSnippet } from "./internalLinkTargets";
+import { CINEMA_SHARE_LABEL_KEY } from "../cinema/share/cinemaShareLabel";
+import {
+  cinemaLinkInQuoteSnippet,
+  studioKindInQuoteSnippet,
+} from "./internalLinkTargets";
 import type { ReplyQuoteSource } from "./replyQuoteSource";
 import styles from "./MessagesPage.module.css";
 
@@ -73,14 +77,24 @@ export function ReplyQuoteContent({
     // A shared Studio link reads as its kind, with no title (that would need
     // a Studio read per quote) and no half-cut URL.
     const studioKind = studioKindInQuoteSnippet(source.text);
-    snippet = studioKind ? (
-      <>
-        <FiMusic aria-hidden className={styles.replyQuoteKindIcon} />
-        {t(studioShareLabelKey(studioKind))}
-      </>
-    ) : (
-      <MentionText text={source.text} />
-    );
+    if (studioKind) {
+      snippet = (
+        <>
+          <FiMusic aria-hidden className={styles.replyQuoteKindIcon} />
+          {t(studioShareLabelKey(studioKind))}
+        </>
+      );
+    } else if (cinemaLinkInQuoteSnippet(source.text)) {
+      // A shared Cinema film link reads as its label, never the slug.
+      snippet = (
+        <>
+          <FiFilm aria-hidden className={styles.replyQuoteKindIcon} />
+          {t(CINEMA_SHARE_LABEL_KEY)}
+        </>
+      );
+    } else {
+      snippet = <MentionText text={source.text} />;
+    }
   }
   const thumbnailUrl =
     !source.isDeleted && (isMedia || isSticker) ? source.thumbnailUrl : null;

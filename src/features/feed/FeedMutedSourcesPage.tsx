@@ -56,40 +56,49 @@ export function FeedMutedSourcesPage() {
             />
           ) : (
             <ul className={styles.list}>
-              {sources.map((source) => (
-                <li key={source.sourceId} className={styles.row}>
-                  <div className={styles.rowText}>
-                    <div className={styles.rowName}>
-                      {source.link ? (
-                        <Link to={source.link} className={styles.rowLink}>
-                          {source.name}
-                        </Link>
-                      ) : (
-                        source.name
-                      )}
+              {sources.map((source) => {
+                // A Cinema mute is labelled from this app's own catalog and
+                // always opens the Cinema hub.
+                const isCinema = source.sourceKind === "cinema";
+                const sourceName = isCinema
+                  ? t("feed:cinema.sourceName")
+                  : source.name;
+                const sourceLink = isCinema ? routes.cinema : source.link;
+                return (
+                  <li key={source.sourceId} className={styles.row}>
+                    <div className={styles.rowText}>
+                      <div className={styles.rowName}>
+                        {sourceLink ? (
+                          <Link to={sourceLink} className={styles.rowLink}>
+                            {sourceName}
+                          </Link>
+                        ) : (
+                          sourceName
+                        )}
+                      </div>
+                      <div className={styles.rowMeta}>
+                        {t(`feed:mute.kind.${source.sourceKind}`)} ·{" "}
+                        {t("feed:mute.mutedOn", {
+                          date: fmt.date(new Date(source.mutedAt)),
+                        })}
+                      </div>
                     </div>
-                    <div className={styles.rowMeta}>
-                      {t(`feed:mute.kind.${source.sourceKind}`)} ·{" "}
-                      {t("feed:mute.mutedOn", {
-                        date: fmt.date(new Date(source.mutedAt)),
-                      })}
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      unmute({
-                        sourceKind: source.sourceKind,
-                        sourceId: source.sourceId,
-                        name: source.name,
-                      })
-                    }
-                  >
-                    {t("feed:mute.unmute")}
-                  </Button>
-                </li>
-              ))}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        unmute({
+                          sourceKind: source.sourceKind,
+                          sourceId: source.sourceId,
+                          name: sourceName,
+                        })
+                      }
+                    >
+                      {t("feed:mute.unmute")}
+                    </Button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

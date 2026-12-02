@@ -1241,9 +1241,17 @@ export interface GlossaryTermResponse {
  *  `article` (PRD-107) is a published magazine piece: `title` is the headline,
  *  `summary` the dek, and `link` the piece's own path. The magazine furniture
  *  the feed card also renders (kicker, section, read minutes, lead art, byline)
- *  is the feed's alone and stays declared in `features/feed/api/feed.api.ts`. */
+ *  is the feed's alone and stays declared in `features/feed/api/feed.api.ts`.
+ *
+ *  `cinema_new_films` is one Lisbon day of newly published Cinema films (one
+ *  film or a group); its films arrive in `cinemaNewFilms` (feed.api.ts). */
 export type FeedItemType =
-  "community_post" | "forum_thread" | "gathering" | "new_member" | "article";
+  | "community_post"
+  | "forum_thread"
+  | "gathering"
+  | "new_member"
+  | "article"
+  | "cinema_new_films";
 
 /**
  * For `type: "new_member"`: `actor` is the member who joined (handle/

@@ -2788,4 +2788,14 @@ export const gatherings: Catalog = {
     "QueerPulse Music hosts this event, so only its host can copy it. Staff can add its dates from Music events in Admin.",
   "addMonth.times.endsDaysLater": "Ends {count} days later",
   "addMonth.row.time.daysLater": "ends {count} days later",
+  "cohostInviteError.eventCancelled":
+    "This event was cancelled, so it can't take new co-hosts.",
+  "cohostInviteError.eventTakenDown":
+    "Moderators took this event down, so it can't take new co-hosts.",
+  "cohostInviteError.eventEnded":
+    "This event has already happened, so it can't take new co-hosts.",
+  "cohostInviteError.inviteeIsHost": "This member is the host of this event.",
+  "cohostInviteError.alreadyCohost": "This member already co-hosts this event.",
+  "cohostInviteError.alreadyPending":
+    "You've already sent this member an invite that's waiting for an answer.",
 };

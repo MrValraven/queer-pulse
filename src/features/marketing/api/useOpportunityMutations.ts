@@ -189,6 +189,9 @@ export function useDecideSignup(slug: string) {
 
   return useMutation<void, Error, DecideSignupVars, { previous?: SignupRow[] }>(
     {
+      // The dashboard names the cause inline (`decideSignupErrorMessage`),
+      // so silence the global toast.
+      meta: { silentError: true },
       mutationFn: async ({ signupId, status }) => {
         if (demoMode) return;
         await decideSignup(slug, signupId, status);

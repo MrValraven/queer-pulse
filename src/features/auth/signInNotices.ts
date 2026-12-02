@@ -153,6 +153,29 @@ export function noticeForAuthError(code: string, t: TFunction): Notice {
         title: t("auth:signIn.notice.googleSetup.title"),
         body: t("auth:signIn.notice.googleSetup.body"),
       };
+    // Too many sign-in attempts from this connection: the throttler answered
+    // the Google callback with a 429 (ENG-734).
+    case "rate_limited":
+      return {
+        Icon: FiClock,
+        title: t("auth:signIn.notice.rateLimited.title"),
+        body: t("auth:signIn.notice.rateLimited.body"),
+      };
+    // The platform is locked for maintenance (ENG-734 backstop).
+    case "platform_locked":
+      return {
+        Icon: FiLock,
+        title: t("auth:signIn.notice.platformLocked.title"),
+        body: t("auth:signIn.notice.platformLocked.body"),
+      };
+    // Our own server failed while finishing sign-in (ENG-734). Google's own
+    // `server_error` has separate copy that names Google.
+    case "internal_error":
+      return {
+        Icon: FiCloudOff,
+        title: t("auth:signIn.notice.internalError.title"),
+        body: t("auth:signIn.notice.internalError.body"),
+      };
     case "oauth_failed":
     default:
       return {

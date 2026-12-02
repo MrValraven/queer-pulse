@@ -12,6 +12,8 @@ import { PlaceShareBubble } from "./PlaceShareBubble";
 import { EventShareBubble } from "./EventShareBubble";
 import { textWithoutStudioLink } from "../studio/share/studioLinkTarget";
 import { StudioShareBubble } from "./StudioShareBubble";
+import { CinemaShareBubble } from "./CinemaShareBubble";
+import { textWithoutCinemaLink } from "../cinema/share/cinemaLinkTarget";
 import { AttachmentCaption } from "./AttachmentCaption";
 import { MessageMeta, type MetaStatus } from "./MessageSendStatus";
 import { useBubbleMetaAlign } from "./useBubbleMetaAlign";
@@ -472,6 +474,7 @@ function TextBubble({
   // place and event hand-offs below all read it); see the hook's own doc.
   const {
     studioMatch,
+    cinemaMatch,
     cardUrl,
     linkCard,
     placeLink,
@@ -509,6 +512,21 @@ function TextBubble({
       />
     );
   }
+  if (cinemaMatch && linkCard.cinemaTarget)
+    return (
+      <CinemaShareBubble
+        message={message}
+        isSent={isSent}
+        metaStatus={metaStatus}
+        contentLabelId={contentLabelId}
+        forwardedNode={forwardedNode}
+        replyQuoteNode={replyQuoteNode}
+        target={linkCard.cinemaTarget}
+        url={cinemaMatch.url}
+        caption={textWithoutCinemaLink(message.text, cinemaMatch)}
+        showInboundSafetyCaution={showInboundSafetyCaution}
+      />
+    );
   // A resolved QueerPulse place link renders card-first, WhatsApp-photo-style:
   // the card on its own, the note (if any) in a caption bubble below it,
   // instead of tucked inside this coloured bubble surface. Every hook above

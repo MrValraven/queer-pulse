@@ -495,6 +495,23 @@ describe("review fixes: unreadable and missing fields", () => {
       updatedAt: null,
     } as unknown as StudioPaymentMethodsDTO);
     expect(sparseMethods.methods).toEqual([]);
+    expect(sparseMethods.isPersonaUnlinked).toBe(false);
+    expect(offer.hasPaymentMethodsAfterStart).toBe(false);
+  });
+
+  it("reads the unlinked persona flags on the offer and the editor list", () => {
+    expect(
+      toOfferView(offerDto({ hasPaymentMethodsAfterStart: true }))!
+        .hasPaymentMethodsAfterStart,
+    ).toBe(true);
+    expect(
+      toPaymentMethodsView({
+        methods: [],
+        hasItemsForSale: false,
+        updatedAt: null,
+        isPersonaUnlinked: true,
+      }).isPersonaUnlinked,
+    ).toBe(true);
   });
 
   it("accepts only the offer refusal codes of contract 3.1", () => {

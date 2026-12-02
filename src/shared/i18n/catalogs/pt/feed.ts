@@ -327,4 +327,19 @@ export const feed: Catalog = {
   "memberCard.tags.moreAria_one": "+1 interesse",
   "memberCard.tags.moreAria_other": "+{count} interesses",
   "memberCard.tags.less": "Menos",
+  // Cinema follow-ups: new films on the feed
+  "card.eyebrow.cinema": "Novidade no Cinema",
+  "cinema.sourceName": "Novidades do Cinema",
+  "cinema.groupTitle": "{count} filmes novos",
+  "cinema.watchCta": "Ver filme",
+  "cinema.seeAllCta": "Ver no Cinema",
+  "cinema.posterLink": "Abrir {title}",
+  "cinema.directedBy": "Realização de {names}",
+  "cinema.runtime": "{minutes} min",
+  "cinema.muteCta": "Esconder filmes novos do meu feed",
+  "cinema.unmuteCta": "Mostrar filmes novos no meu feed",
+  "cinema.mutedToast":
+    "Os filmes novos do Cinema saíram do teu feed. O Cinema, a pesquisa e os links partilhados continuam a funcionar.",
+  "cinema.unmutedToast": "Os filmes novos do Cinema voltaram ao teu feed.",
+  "mute.kind.cinema": "Cinema",
 };

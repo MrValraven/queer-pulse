@@ -20,6 +20,7 @@ import {
   type JoinRequestDTO,
 } from "../../auth/api/joinRequest.api";
 import { sourceLabelKey } from "../../auth/api/joinRequestSource";
+import { CINEMA_LANDING_JOIN_SOURCE } from "../../cinema/api/cinema.types";
 import type { AvatarTone } from "../ui";
 import { socialProfileHref } from "../socialProfileLink";
 
@@ -49,6 +50,10 @@ export interface JoinRequestView {
   /** True when the applicant came through the Studio page's artist call to
    *  action (`source === "studio_artist"`). Drives the "Studio artist" chip. */
   isStudioArtist: boolean;
+  /** True when the applicant came through the Cinema page's join call to
+   *  action (`source === CINEMA_LANDING_JOIN_SOURCE`). Drives the "Cinema"
+   *  chip. */
+  isCinemaLanding: boolean;
   /** The applicant's own answer to "Where did you hear about QueerPulse?",
    *  as plain text. Null on legacy rows that predate the question. */
   heardFrom: string | null;
@@ -81,6 +86,11 @@ export interface JoinRequestView {
   /** ISO timestamp of the latest welcome email send, or null when none went
    *  out. */
   welcomeEmailLastSentAt: string | null;
+  /** SEC-157. False when nobody proved they own `email` with an email code
+   *  (every request filed before that flow). The row then shows "Address not
+   *  confirmed" and hides "Send welcome email", which the backend refuses with
+   *  `email_not_verified`. True on a backend that predates the field. */
+  emailVerified: boolean;
   /** ISO timestamp the request was submitted — the raw value, for a history
    *  row that wants an absolute date rather than `appliedLine`'s relative one. */
   createdAt: string;
@@ -253,6 +263,7 @@ export function dtoToView(
     ageLine: ageLine(dto, t, locale),
     sourceLabel: t(sourceLabelKey(dto.source)),
     isStudioArtist: dto.source === "studio_artist",
+    isCinemaLanding: dto.source === CINEMA_LANDING_JOIN_SOURCE,
     heardFrom: dto.heardFrom ?? null,
     socialProfile: dto.socialProfile ?? null,
     socialProfileHref: socialProfileHref(dto.socialProfile ?? null),
@@ -265,6 +276,7 @@ export function dtoToView(
     inviteExpiresAt: dto.inviteExpiresAt,
     welcomeEmailSendCount: dto.welcomeEmailSendCount ?? 0,
     welcomeEmailLastSentAt: dto.welcomeEmailLastSentAt ?? null,
+    emailVerified: dto.emailVerified !== false,
     createdAt: dto.createdAt,
     reviewedAt: dto.reviewedAt,
     reviewedBy: dto.reviewedBy,

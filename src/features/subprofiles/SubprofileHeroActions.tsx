@@ -21,6 +21,7 @@ import { DEFAULT_ACCENT } from "./subprofilePresence.data";
 import { personaAddressName } from "./subprofile-kinds";
 import { skinFor } from "./subprofile-skins";
 import { isPersonaOpenToEngagement } from "./personaEngagement";
+import { PersonaCinemaPageLink } from "./PersonaCinemaPageLink";
 import { usePersonaStudioPagePath } from "./personaStudio";
 import type { PersonaAction, PersonaViewMode } from "./personaSkinRender";
 import type { PublicSubprofileView } from "./api/subprofiles.adapters";
@@ -119,6 +120,7 @@ export function SubprofileHeroActions({
         )}
         {/* The owner's own Studio page, one step from the persona. */}
         {studioPageLink}
+        <PersonaCinemaPageLink persona={view} />
         {/* Disabled on a draft, stored handle or not: that address 404s for
             everyone else until publish (PRD-429), which the banner says. */}
         <SubprofileShare view={view} />
@@ -175,6 +177,7 @@ export function SubprofileHeroActions({
             editor's docked pane leaves it out so a click never walks away
             from unsaved edits. */}
         {mode === "visitor" && studioPageLink}
+        {mode === "visitor" && <PersonaCinemaPageLink persona={view} />}
         {/* A stranger gets the overflow menu, so the owner previewing as one
             gets it too — with Share live (sharing your own persona is exactly
             what a visitor would do) and Report inert, since there is nobody to
@@ -246,6 +249,7 @@ export function SubprofileHeroActions({
       )}
       {/* The persona's Studio page, for a viewer with a Studio grant. */}
       {studioPageLink}
+      <PersonaCinemaPageLink persona={view} />
       <SubprofileMoreMenu view={view} onAction={onAction} />
       {!isAvailabilityHidden && (
         <SubprofileAvailability

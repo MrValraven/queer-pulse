@@ -197,6 +197,10 @@ export const admin: Catalog = {
 
   "verifications.requests.keyboard.hint":
     "Keyboard: J and K move focus between requests, A approves the focused one, R rejects it, and / jumps to search.",
+  "verifications.refusal.selfReview":
+    "You can't decide your own verification. Ask another moderator or admin to review it.",
+  "verifications.refusal.targetOutranksActor":
+    "Only an admin can change an admin's verification.",
 
   // ── Shared verbs, reused across many modals/drawers ───────────────────────
   "common.cancel": "Cancel",
@@ -1263,6 +1267,7 @@ export const admin: Catalog = {
   "members.role.grantConfirm.body":
     "{name} will get full admin access to the platform right away: staff and role management, moderation actions on every report, and every other admin tool. This is the highest level of access QueerPulse has. It's recorded in the audit log under your name.",
   "members.role.grantConfirm.confirmCta": "Grant admin access",
+  "members.role.failedToast": "Couldn't change the role",
 
   // ── Staff roster (/admin/staff): every admin, moderator and grant holder ─
   "staff.title": "Staff & <em>roles</em>",
@@ -1397,6 +1402,7 @@ export const admin: Catalog = {
     "At least {min} characters. Say what changed.",
   "staffRoles.confirm.grantedToast": "{role} granted.",
   "staffRoles.confirm.revokedToast": "{role} removed.",
+  "staffRoles.grantFailedToast": "Couldn't grant the role",
 
   // ── Music events: the QueerPulse-hosted music events a music manager and
   // producer creates and runs (`features/admin/musicEvents`) ─────────────────
@@ -2324,6 +2330,7 @@ export const admin: Catalog = {
   "adminListings.advance.live": "Publish live",
   "adminListings.sendBackCta": "Back to review",
   "adminListings.toast.moved": "{name} moved to {status}.",
+  "adminListings.toast.moveFailed": "Couldn't move {name}",
   "adminListings.viewCta": "View & preview",
   "adminListings.viewLiveCta": "View live",
   "adminListings.preview.sub":
@@ -2467,6 +2474,7 @@ export const admin: Catalog = {
   "media.kindFilterLabel": "Upload kind",
   "media.kinds.all": "All",
   "media.kinds.avatars": "Avatars",
+  "media.kinds.member-avatars": "Member avatars",
   "media.kinds.work": "Work images",
   "media.kinds.story-covers": "Story covers",
   "media.kinds.persona-covers": "Persona banners",
@@ -2587,6 +2595,18 @@ export const admin: Catalog = {
   "editSuggestions.unknownSubmitter": "an unknown member",
   "editSuggestions.toast.accepted": "Accepted the correction for {name}.",
   "editSuggestions.toast.dismissed": "Dismissed the correction for {name}.",
+  "editSuggestions.toast.failed": "That decision didn't save",
+  "editSuggestions.refusal.selfReview":
+    "You suggested this edit, so another reviewer has to decide it.",
+  "editSuggestions.refusal.ownListing":
+    "You run this listing, so another reviewer has to decide edits to it.",
+  "editSuggestions.refusal.alreadyDecided":
+    "This suggestion was already decided. Refresh the queue.",
+  "editSuggestions.refusal.overrideNeedsAdmin":
+    "Only an admin can type a replacement value. Accept it as filed or ask an admin.",
+  "editSuggestions.override.label": "Your replacement value (optional)",
+  "editSuggestions.override.helper":
+    "Leave it empty to save the suggestion as filed.",
 
   // ── Moderation ─────────────────────────────────────────────────────────────
   "moderation.title": "Moderation · <em>triage</em>",
@@ -5328,10 +5348,15 @@ export const admin: Catalog = {
   "landing.inline.required.blurb": "Add a blurb. Changemaker slots need one.",
   "landing.inline.tooLong.subtitle": "Keep the subtitle to {max} characters.",
   "landing.inline.tooLong.kicker": "Keep the short line to {max} characters.",
+  "landing.inline.tooLong.quote": "Keep the quote to {max} characters.",
+  "landing.inline.tooLong.cause": "Keep the cause to {max} characters.",
+  "landing.inline.tooLong.blurb": "Keep the blurb to {max} characters.",
   "landing.inline.useProfileSubtitle": "Use profile subtitle",
   "landing.tags.editCta": "Edit tags",
   "landing.tags.applyCta": "Apply tags",
   "landing.tags.editAria": "Edit tags for {name}",
+  "landing.tags.error.tooMany": "Keep it to {max} tags.",
+  "landing.tags.error.tooLong": "Keep each tag to {max} characters.",
   "landing.portrait.toolbarAria": "Photo tools for {name}",
   "landing.portrait.reposition": "Reposition",
   "landing.portrait.keepFraming": "Keep framing",
@@ -5409,6 +5434,22 @@ export const admin: Catalog = {
     "This is already on the homepage in this section.",
   "landing.errors.landing_order_mismatch":
     "The list changed while you reordered it. Reload and try again.",
+  "landing.errors.LANDING_COPY_TOO_LONG":
+    "A line is over its character limit. Shorten it and save again.",
+  "landing.errors.LANDING_COPY_TOO_MANY_TAGS":
+    "This changemaker slot has more tags than the card shows. Remove some and save again.",
+  "landing.errors.copyTooLong.quote":
+    "This quote is too long. Keep it to {maxLength} characters.",
+  "landing.errors.copyTooLong.cause":
+    "This cause is too long. Keep it to {maxLength} characters.",
+  "landing.errors.copyTooLong.blurb":
+    "This blurb is too long. Keep it to {maxLength} characters.",
+  "landing.errors.copyTooLong.tag":
+    "A tag is too long. Keep each tag to {maxLength} characters.",
+  "landing.errors.copyTooLong.unknown":
+    "This text is too long. Keep it to {maxLength} characters.",
+  "landing.errors.tooManyTags":
+    "A changemaker slot takes up to {maxCount} tags.",
 
   // ── Press kit (/admin/press-kit) ──────────────────────────────────────────
   "pressKit.header.sub":
@@ -5708,6 +5749,16 @@ export const admin: Catalog = {
     "{name} is now marked verified queer-owned.",
   "adminListings.queerOwned.toast.unverified":
     "The verified queer-owned badge was withdrawn from {name}.",
+  "adminListings.queerOwned.toast.failed":
+    "Couldn't update the queer-owned badge on {name}",
+  "adminListings.refusal.statusSelfReview":
+    "You run or suggested this listing, so another reviewer has to set its status.",
+  "adminListings.refusal.bulkStatusSelfReview_one":
+    "You run or suggested {count} of the selected listings, so another reviewer has to set its status. Nothing was moved.",
+  "adminListings.refusal.bulkStatusSelfReview_other":
+    "You run or suggested {count} of the selected listings, so another reviewer has to set their status. Nothing was moved.",
+  "adminListings.refusal.badgeSelfReview":
+    "You run or suggested this listing, so another reviewer has to decide its queer-owned badge.",
   "listingClaims.loadError.title": "The claims queue didn't load",
   "listingClaims.loadError.body":
     "This is an outage on our side, so the queue is blank because nothing arrived. Claims may still be pending. Try again.",
@@ -6018,6 +6069,7 @@ export const admin: Catalog = {
   "moderation.oldestNote_other":
     "Showing {count} open reports · the oldest landed {oldest}",
   "members.drawer.label": "{name}, member detail",
+  "members.drawer.verifyFailedToast": "Couldn't verify this member",
   "members.flagged.openReportsCta": "Open reports",
   "members.flagged.openReportsAriaLabel": "Open the reports about {handle}",
   "modPanel.members.unavailableToast":
@@ -6242,6 +6294,11 @@ export const admin: Catalog = {
   "adminDsar.toast.movedOn":
     "This request already moved on. Reload the queue to see where it went.",
   "adminDsar.toast.error": "Couldn't update that request.",
+  "adminDsar.toast.statusChanged":
+    "This request has changed since you opened it. Refresh and try again.",
+  "adminDsar.toast.outcomeNoteRequired":
+    "Add a note saying what was done before closing this request.",
+  "adminDsar.toast.notFound": "This data request no longer exists.",
   "adminDsar.empty": "No data requests in this filter.",
   "adminDsar.error": "Couldn't load data requests.",
   "adminDsar.loadMore": "Load more",
@@ -6724,6 +6781,8 @@ export const admin: Catalog = {
   "housingListings.toast.take_down": "{title} was pulled from the board.",
   "housingListings.toast.error":
     "Couldn't record that decision. Check your connection and try again.",
+  "housingListings.refusal.selfReview":
+    "Someone else on the team has to review a home you listed.",
 
   "adminResourceGuides.toast.saved": "Saved {title}.",
   "adminResourceGuides.toast.reviewed": "{title} marked reviewed.",
@@ -6832,6 +6891,7 @@ export const admin: Catalog = {
   "members.restriction.missingNoteToast":
     "Write what the member will read before lifting.",
   "members.restriction.sectionTitle": "Restriction",
+  "members.restriction.liftFailedToast": "Couldn't lift the restriction",
 
   // The returning-account signal on invite review (TS-05).
   "invites.banEvasion.accountErased": "That account has since been erased.",
@@ -6970,6 +7030,8 @@ export const admin: Catalog = {
     "The poster has been told, with your reason.",
   "groupListingQueue.toast.review": "Back in the queue.",
   "groupListingQueue.toast.error": "That decision didn't save. Try again.",
+  "groupListingQueue.refusal.selfReview":
+    "Someone else on the team has to review a group listing you posted.",
 
   // ── Landlord directory console (/admin/landlords) — LOC-19 ─────────────────
   // Two member-facing promises on one page: a suggested landlord waiting to be
@@ -7108,6 +7170,8 @@ export const admin: Catalog = {
     "Say what got in the way, and whether a different book or format would work.",
   "adminReadingGroupProposals.decline.hint":
     "This reaches the member word for word, in the app and on their phone. Write it to them.",
+  "adminReadingGroupProposals.refusal.alreadyDecided":
+    "This proposal has already been decided. Refresh to see the outcome.",
 
   // ── Appeals and ban ratification (section 1 build) ──────────────────────
   // Appeal deadlines and the awaiting/decided split (TS-11).
@@ -7425,6 +7489,8 @@ export const admin: Catalog = {
   // Partner-application queue, once OPS-04's filter can empty it (Task B).
   "partners.emptyFiltered":
     "Nothing matches this filter. Switch back to Everything to see the whole queue.",
+  "partners.refusal.selfReview":
+    "Someone else on the team has to review a partner you applied for or maintain.",
 
   // ── Account recovery: the three levers that stop an accident stranding
   // somebody permanently (PRD-06/11/13). Shown in the member drawer only when
@@ -7736,6 +7802,10 @@ export const admin: Catalog = {
     "That escalation could not be resolved.",
   "banEvasionEscalations.error.alreadyResolved":
     "Somebody has already resolved this escalation.",
+  "banEvasionEscalations.loadMore": "Load more",
+  "banEvasionEscalations.loadingMore": "Loading…",
+  "banEvasionEscalations.loadMoreError":
+    "More escalations didn't load. Try again.",
 
   // Deep-scan section 13 (the vertical surfaces), built 2026-08-31.
   // PHOTO-EVIDENCE — PHOTO-EVIDENCE. The reported gathering photo inside the moderation report drawer (AdminReportPhotoEvidence.tsx). Rendered only for an event_photo report. imageAlt is the image's accessible name and deliberately says what the image IS rather than what is in it: a moderator's screen reader is often audible to whoever is nearby, and describing the person in a photo that may be outing them is the exact harm being judged. unavailable is the honest state for a photo the uploader deleted after filing; the report stays actionable, so the wording never implies the case is over.
@@ -8867,6 +8937,8 @@ export const admin: Catalog = {
     "The server refused to send the email (status {status}) without giving a reason.",
   "emailTemplates.send.error.unreachable":
     "QueerPulse could not reach the server, so no email was sent. Check your connection and try again.",
+  "emailTemplates.send.error.email_not_verified":
+    "The applicant has not confirmed this address, so no welcome email can go to it. They need to file again with an email code first.",
   "emailTemplates.copy.htmlCopiedToast": "HTML copied.",
   "emailTemplates.copy.sampleCopiedToast": "Copied with sample values.",
   "emailTemplates.copy.failedToast":
@@ -11037,6 +11109,12 @@ export const admin: Catalog = {
     "This didn't go through and the server sent no reason. Try again",
   "moderation.refusal.reportAboutYou":
     "This report is about you or something you posted, so another staff member will open and decide it.",
+  "moderation.refusal.memberVerifySelf":
+    "You can't verify your own profile. Ask another moderator or admin to do it.",
+  "moderation.refusal.restrictionLiftSelf":
+    "You can't lift your own restriction. Appeal it and another moderator or admin will decide.",
+  "moderation.refusal.promotionTargetRestricted":
+    "This member has an active restriction. Lift it first, then grant the role.",
   "members.suspension.confirm.noteLabel": "Why you are lifting it",
   "members.suspension.confirm.notePlaceholder":
     "Say what changed. This goes into the audit trail with your name.",
@@ -11162,6 +11240,8 @@ export const admin: Catalog = {
   "cinema.status.withdrawnNote":
     "The filmmaker withdrew permission, so Restore stays closed. A new submission from them brings the film back.",
   "cinema.status.published": "Published {date}",
+  "cinema.status.previewUnavailableRemoved":
+    "Preview opens again once the film is restored.",
   "cinema.metadata.heading": "Details",
   "cinema.metadata.kind": "Kind",
   "cinema.metadata.title": "Title",
@@ -11702,4 +11782,40 @@ export const admin: Catalog = {
     "Film submission accepted",
   "governance.audit.actionType.cinema_submission_declined":
     "Film submission declined",
+  // Cinema follow-ups: film file on submissions, staff player, invite chip
+  "cinema.waiting.fromInviteChip": "From invite",
+  "members.verify.cinemaChip": "Cinema",
+  "cinema.submissions.film.heading": "Film",
+  "cinema.submissions.film.noFilm": "No film yet",
+  "cinema.submissions.film.fileAwaiting": "Waiting for the file",
+  "cinema.submissions.film.fileProcessing": "File processing",
+  "cinema.submissions.film.fileReady": "File ready",
+  "cinema.submissions.film.fileFailed": "File failed",
+  "cinema.submissions.film.fileMoved": "File moved to the draft film",
+  "cinema.submissions.film.linkOnly": "Screener link",
+  "cinema.submissions.film.runtime": "The file runs {runtime}",
+  "cinema.submissions.film.watchCta": "Watch the file",
+  "cinema.submissions.film.noFilmNotice":
+    "This submission has no film yet. Accepting it needs a ready film file or a screener link.",
+  "cinema.submissions.film.processingNotice":
+    "The film file is still uploading or processing. Decide once it is ready.",
+  "cinema.submissions.acceptLockedHint":
+    "Accept opens once there is a ready film file or a screener link.",
+  "cinema.submissions.film.movedNote":
+    "The file now belongs to the draft film.",
+  "cinema.submissions.selfReview":
+    "You sent this film, so someone else on our team has to accept or decline it.",
+  "cinema.submissionPlayer.title": "Watch {film}",
+  "cinema.submissionPlayer.note":
+    "Staff only. Watching here records no view and no progress.",
+  "cinema.submissionPlayer.mintFailed": "Playback did not start",
+  "cinema.submissionPlayer.retryCta": "Start playback again",
+  "cinema.accept.fileNeedsDraft":
+    "This submission has an uploaded film file, so accepting it creates a draft film that takes the file.",
+  "joinRequests.addressNotConfirmed.label": "Address not confirmed",
+  "joinRequests.addressNotConfirmed.hint":
+    "This request was filed before email codes, so nobody proved they own this address. No welcome email can go to it until they file again with an email code.",
+  "joinRequests.status.superseded": "Replaced by a confirmed request",
+  "quizBadges.revoke.freedGameNumber":
+    "Game {number} is free for the next game",
 };

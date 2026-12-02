@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
-import { FiExternalLink } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { routes } from "../../../../app/routeMap";
 import {
-  Button,
   DetailRows,
   ImageSlot,
   type DetailRow,
@@ -18,6 +16,7 @@ import {
   CINEMA_CAPTION_AVAILABILITY_LABEL_KEY,
   CINEMA_FORMAT_LABEL_KEY,
 } from "../cinemaAdmin.model";
+import { CinemaAdminSubmissionFilm } from "./CinemaAdminSubmissionFilm";
 import css from "./CinemaAdminQueues.module.css";
 
 const SECONDS_PER_MINUTE = 60;
@@ -68,16 +67,6 @@ function displayNameOf(
     return new Intl.DisplayNames([language], { type }).of(code) ?? code;
   } catch {
     return code;
-  }
-}
-
-/** Only an https address becomes a link. Anything else shows as text, so a
- *  `javascript:` or `http:` address never gets a clickable control. */
-function isHttpsUrl(value: string): boolean {
-  try {
-    return new URL(value).protocol === "https:";
-  } catch {
-    return false;
   }
 }
 
@@ -232,22 +221,7 @@ export function CinemaAdminSubmissionFacts({
         </div>
       </div>
       <DetailRows rows={rows} />
-      <div className={css.screener}>
-        {isHttpsUrl(submission.screenerUrl) ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            href={submission.screenerUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FiExternalLink aria-hidden />{" "}
-            {t("admin:cinema.submissions.openScreener")}
-          </Button>
-        ) : (
-          <p className={css.factsMeta}>{submission.screenerUrl}</p>
-        )}
-      </div>
+      <CinemaAdminSubmissionFilm submission={submission} />
       {submission.notes !== null && submission.notes !== "" && (
         <div>
           <h3 className={css.factHeading}>

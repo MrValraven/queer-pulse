@@ -1,0 +1,24 @@
+/* SEC-157: the "Address not confirmed" marker on a join request row and in
+   its welcome email group. Amber, like the queue's other triage signals. */
+.marker {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--amber-ink);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--ink-60);
+  max-width: 60ch;
+}

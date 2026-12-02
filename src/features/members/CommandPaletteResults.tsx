@@ -8,6 +8,7 @@ import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { memberRowAvatar } from "./searchAvatar";
+import { SearchFilmPoster } from "./SearchFilmPoster";
 import { TYPE_ICON, TYPE_LABEL_KEY, type SearchItem } from "./search.data";
 import styles from "./CommandPalette.module.css";
 
@@ -110,7 +111,7 @@ export function CommandPaletteResults({
           const avatar = memberRowAvatar(item);
           return (
             <li
-              key={`${item.t}-${item.name}`}
+              key={`${item.t}-${item.href}`}
               id={`qp-cmd-option-${i}`}
               role="option"
               aria-selected={i === activeIndex}
@@ -131,6 +132,8 @@ export function CommandPaletteResults({
                     alt={item.name}
                     size={34}
                   />
+                ) : item.t === "film" ? (
+                  <SearchFilmPoster posterUrl={item.posterUrl} size="row" />
                 ) : (
                   <span className={styles.rowIcon} aria-hidden>
                     <Icon />

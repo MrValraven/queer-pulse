@@ -10,7 +10,7 @@ import {
   ownerViewToShowcaseView,
   type SubprofileOwnerMeta,
 } from "../subprofiles/api/subprofiles.adapters";
-import { SubprofileShowcase } from "../subprofiles/SubprofileShowcase";
+import { PersonaEditorialIndex } from "../subprofiles/PersonaEditorialIndex";
 import { Section } from "./ProfileSections";
 import styles from "./ProfileSubprofilesSection.module.css";
 
@@ -19,12 +19,11 @@ import styles from "./ProfileSubprofilesSection.module.css";
  * personas only — the hook returns exactly those, so an unlinked (pseudonymous)
  * persona can never leak onto the public main profile (spec §4).
  *
- * The personas render as a featured-hero + switch list ({@link SubprofileShowcase})
- * that collapses into a filterable index once there are many. Public view with
- * none → renders nothing. Self view's dashboard link lives in the switch
- * list's own header ("Manage your personas" — `SubprofileSwitchHeader`), so
- * this section doesn't repeat a second link to the same destination. When
- * empty, shows a gentle prompt to create one.
+ * The personas render as an editorial index ({@link PersonaEditorialIndex}): a
+ * numbered contents list beside a preview panel of the active persona, stacked
+ * with a small cover per row on narrow or touch screens. Public view with none
+ * → renders nothing. Self view's dashboard link ("Manage your personas") sits
+ * under the list. When empty, shows a gentle prompt to create one.
  */
 export function ProfileSubprofilesSection({
   ownerSlug,
@@ -137,11 +136,10 @@ export function ProfileSubprofilesSection({
         subtitle={subtitle}
       >
         {hasPersonas ? (
-          <SubprofileShowcase
-            // Resets all per-owner state (activeSlug, previousIndexRef,
-            // seenSlugs) when navigating between different profiles —
-            // without this the showcase would carry a stale selection
-            // from the last profile viewed.
+          <PersonaEditorialIndex
+            // Resets all per-owner state (the active persona) when navigating
+            // between different profiles, so a stale selection from the last
+            // profile viewed never carries over.
             key={ownerSlug}
             personas={personas}
             ownerSlug={ownerSlug}

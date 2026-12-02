@@ -6,6 +6,7 @@ import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { describeErrorToast } from "../../shared/api/errorMessage";
+import { bulkListingStatusErrorToast } from "./bulkListingStatusError";
 import { useBulkListingAction } from "./api/useBulkListingAction";
 import { BulkPublishConfirmModal } from "./BulkPublishConfirmModal";
 import { BulkRemoveConfirmModal } from "./BulkRemoveConfirmModal";
@@ -111,7 +112,8 @@ export function BulkActionBar({
       onClear();
     } catch (caught) {
       showToast(
-        describeErrorToast(
+        bulkListingStatusErrorToast(
+          t,
           t("admin:adminListings.bulk.action.publish"),
           caught,
         ),
@@ -126,7 +128,8 @@ export function BulkActionBar({
       onClear();
     } catch (caught) {
       showToast(
-        describeErrorToast(
+        bulkListingStatusErrorToast(
+          t,
           t("admin:adminListings.bulk.action.sendBack"),
           caught,
         ),

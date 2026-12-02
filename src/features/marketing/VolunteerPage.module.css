@@ -220,3 +220,43 @@
   font-size: var(--text-14-5);
   color: rgba(var(--ink-rgb), 0.6);
 }
+
+/* ── Team invites waiting on the member's answer (SEC-112) ───────────────── */
+
+.teamInvites {
+  margin-top: var(--section-y-48);
+}
+
+.teamInviteList {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.teamInviteRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-12);
+}
+
+.teamInviteError {
+  flex-basis: 100%;
+}
+
+.teamInviteRole {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.teamInviteActions {
+  display: flex;
+  gap: 0.5rem;
+}

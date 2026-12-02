@@ -140,6 +140,23 @@ describe("Studio settings, Getting paid", () => {
     expect(savedLine.closest('[role="status"]')).not.toBeNull();
   });
 
+  // SEC-149: MB WAY and IBAN show a buyer who runs a Standalone persona.
+  it("warns a Standalone artist page that MB WAY shows who runs it", async () => {
+    const warning =
+      "Late Bloomers is Standalone, and MB WAY and IBAN show who runs it. Anyone who starts a purchase sees the phone number or the name on the bank account";
+    await renderAt(`/studio/settings?persona=${DEMO_ARTIST_LATE_BLOOMERS.id}`);
+    fireEvent.click(await screen.findByRole("button", { name: "MB WAY" }));
+    expect(await screen.findByText(warning)).toBeInTheDocument();
+  });
+
+  it("gives a linked artist page no Standalone warning", async () => {
+    await renderAt(MARIANA_ADDRESS);
+    await screen.findByRole("list", {
+      name: "Ways to get paid for Mariana Sol",
+    });
+    expect(screen.queryByText(/is Standalone, and MB WAY/)).toBeNull();
+  });
+
   it("stops adding at eight ways", async () => {
     await renderAt(MARIANA_ADDRESS);
     const addButton = await screen.findByRole("button", {

@@ -240,6 +240,11 @@ const PRIVATE_BREADCRUMB_PATHS = [
   "/cinema?",
   "stream.mux.com",
   "image.mux.com",
+  // Every Mux host, the direct upload hosts included: a filmmaker's upload
+  // PUT goes to a signed upload URL that carries the upload token.
+  ".mux.com/",
+  // Mux's older direct upload bucket, which also carries a signed upload URL.
+  "storage.googleapis.com/video-storage",
   "/me/saved/film:",
   "/items/film:",
 ];
@@ -268,6 +273,8 @@ const PRIVATE_BREADCRUMB_PATHS = [
  * The same two kinds are dropped on every Cultural Production page: buttons and inputs there carry idea, task and guide text.
  * The same two kinds are dropped on every VJ page: buttons and inputs there carry clip titles, pack names and overlay text.
  * Every `ui.*` breadcrumb is dropped on Cinema pages too: film titles, filters and search text sit in those buttons and inputs.
+ * A `ui.*` breadcrumb aimed inside a `data-cinema-surface` element is dropped
+ * on any page: the grouped feed card's poster links carry film titles.
  * A missing hint, a missing event or a target that is no Element (a text
  * node, the window, the document) leaves the breadcrumb to the rules above.
  * Every breadcrumb that is kept loses the text of its search parameters
@@ -284,6 +291,7 @@ export function dropStudioPlayBreadcrumb(
     (isOnStudioPage() ||
       isOnCommunityGivingTab() ||
       isFromStudioPlayerSurface(hint) ||
+      isFromCinemaSurface(hint) ||
       isFromToastDismiss(hint))
   ) {
     return null;
@@ -412,6 +420,10 @@ function isOnCommunityGivingTab(): boolean {
  *  ones included (a portal escapes the bar's own marker). */
 const STUDIO_PLAYER_SELECTOR = "[data-studio-player]";
 
+/** The marker on a Cinema surface that sits outside the Cinema pages, such as
+ *  the grouped feed card whose poster links carry film titles. */
+const CINEMA_SURFACE_SELECTOR = "[data-cinema-surface]";
+
 /** The marker on every toast's dismiss button. */
 const TOAST_DISMISS_SELECTOR = "[data-toast-dismiss]";
 
@@ -442,6 +454,28 @@ function isFromStudioPlayerSurface(hint?: Sentry.BreadcrumbHint): boolean {
   return target.closest(STUDIO_PLAYER_SELECTOR) !== null;
 }
 
+/** True when the breadcrumb's DOM event was aimed at an element inside a
+ *  Cinema surface (`data-cinema-surface`), on any page. False for a missing
+ *  hint or event and for a target that is no Element. */
+function isFromCinemaSurface(hint?: Sentry.BreadcrumbHint): boolean {
+  const domEvent: unknown = hint?.event;
+  if (typeof domEvent !== "object" || domEvent === null) return false;
+  if (!("target" in domEvent)) return false;
+  const target = domEvent.target;
+  if (typeof Element === "undefined" || !(target instanceof Element)) {
+    return false;
+  }
+  return target.closest(CINEMA_SURFACE_SELECTOR) !== null;
+}
+
+/** A percent-encoded `/cinema/` (any letter case), as it sits inside a
+ *  query string such as `?next=%2Fcinema%2Fnight-swim`. */
+const ENCODED_CINEMA_PATH = /%2fcinema%2f/i;
+
+/** A search URL asking for films (`type=film`), the Cinema search that says
+ *  what a member looks for; mirrors the backend's `isCinemaSearchRequest`. */
+const CINEMA_FILM_SEARCH_URL = /\/search\?(?:[^#]*&)?type=film(?:[&#]|$)/;
+
 /**
  * The matcher behind every privacy scrub in this module: true when a value is
  * a string naming one of the {@link PRIVATE_BREADCRUMB_PATHS}.
@@ -449,7 +483,9 @@ function isFromStudioPlayerSurface(hint?: Sentry.BreadcrumbHint): boolean {
 export function isPrivateObservabilityUrl(candidate: unknown): boolean {
   return (
     typeof candidate === "string" &&
-    PRIVATE_BREADCRUMB_PATHS.some((path) => candidate.includes(path))
+    (PRIVATE_BREADCRUMB_PATHS.some((path) => candidate.includes(path)) ||
+      CINEMA_FILM_SEARCH_URL.test(candidate) ||
+      ENCODED_CINEMA_PATH.test(candidate))
   );
 }
 

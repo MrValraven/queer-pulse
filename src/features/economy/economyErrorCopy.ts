@@ -196,6 +196,26 @@ export const BARTER_POST_STRIP_OVERRIDES: CauseErrorOverrides = {
   400: "economy:barter.postStrip.errorInvalid",
 };
 
+/**
+ * `POST /landlords`: 409 `LANDLORD_SUGGESTION_ALREADY_PENDING` is a landlord of
+ * that name this member already suggested and is still in review. A 429 (the
+ * route throttle) reads the shared rate-limit line.
+ */
+export const LANDLORD_SUGGESTION_OVERRIDES: CauseErrorOverrides = {
+  LANDLORD_SUGGESTION_ALREADY_PENDING:
+    "economy:suggestLandlord.cause.alreadyPending",
+};
+
+/**
+ * `POST /landlords/:slug/intro-requests`: 409 `LANDLORD_INTRO_ALREADY_PENDING`
+ * is an intro this member already asked for. A 429 (the route throttle) reads
+ * the shared rate-limit line.
+ */
+export const LANDLORD_INTRO_OVERRIDES: CauseErrorOverrides = {
+  LANDLORD_INTRO_ALREADY_PENDING:
+    "economy:landlordPage.intro.cause.alreadyPending",
+};
+
 /** Taking your flatmate profile down: 404 is a profile that is already gone. */
 export const FLATMATE_PROFILE_DELETE_OVERRIDES: CauseErrorOverrides = {
   404: "economy:flatmateDangerZone.cause.gone",

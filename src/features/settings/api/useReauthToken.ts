@@ -60,6 +60,18 @@ export function cacheReauthToken(token: string, expiresAt: string): void {
   sessionStorage.setItem(EXPIRES_KEY, expiresAt);
 }
 
+/** Sign-out cleanup: forgets the cached reauth token and its expiry, so the
+ * next person on the device finds none. Never throws: storage the browser
+ * blocks holds no token to clear. */
+export function clearCachedReauthToken(): void {
+  try {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(EXPIRES_KEY);
+  } catch {
+    // Blocked storage: nothing was ever cached there.
+  }
+}
+
 /** A still-valid cached reauth token, or `null` if none is cached or it has
  * expired (also clears an expired one so a stale entry doesn't linger). */
 export function getCachedReauthToken(): string | null {

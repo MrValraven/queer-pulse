@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import type { CauseErrorOverrides } from "../../shared/api/causeErrorKey";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { Translation } from "../../shared/i18n/Translation";
@@ -44,6 +45,9 @@ interface ContactRequestModalProps {
    * mentoring/company call-sites don't pass this).
    */
   onSend?: (message: string) => Promise<void>;
+  /** The send route's own cause lines (by machine `code` or status) for a
+   *  rejected `onSend`, consulted before the shared ones. */
+  errorOverrides?: CauseErrorOverrides;
   onClose: () => void;
 }
 
@@ -66,6 +70,7 @@ export function ContactRequestModal({
   sendingLabel,
   minChars = 20,
   onSend,
+  errorOverrides,
   onClose,
 }: ContactRequestModalProps) {
   const { t } = useTranslation();
@@ -95,7 +100,12 @@ export function ContactRequestModal({
       if (handlePledgeError(error, retry)) return;
       if (handleStepUpError(error, retry)) return;
       showToast(
-        failureToast(error, t, "economy:contactRequest.sendErrorTitle"),
+        failureToast(
+          error,
+          t,
+          "economy:contactRequest.sendErrorTitle",
+          errorOverrides,
+        ),
         "error",
       );
     } finally {

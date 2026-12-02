@@ -35,7 +35,9 @@ interface PendingStaffRoleChange {
  * magazine desk) layered on top of a member's account tier, listed in
  * `staffRoles.registry.ts`. One `AdminToggle` per registry entry; the
  * backend owns the real guardrails and answers 403/409 with a reason
- * (surfaced by the global mutation-error toast), so, mirroring
+ * (a failed grant is toasted by `useGrantStaffRole`, which names SEC-146's
+ * `PROMOTION_TARGET_RESTRICTED`; a failed revoke by the global
+ * mutation-error toast), so, mirroring
  * `AdminMemberRoleControl`, this only renders the two states it can know
  * locally as a disabled, explained state: a system account (no staff roles
  * at all) and an admin (who already holds every capability implicitly).

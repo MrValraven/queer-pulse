@@ -62,6 +62,12 @@ export interface TimeOptionsListProps {
   relativeTo?: string | null;
   /** Accessible name for the listbox itself. */
   label: string;
+  /**
+   * Whether the list takes keyboard focus when it mounts. On by default (the
+   * `time` popover has nothing else to focus); off when the list sits beside a
+   * calendar that owns the initial focus.
+   */
+  shouldAutoFocus?: boolean;
 }
 
 export function TimeOptionsList({
@@ -73,6 +79,7 @@ export function TimeOptionsList({
   max,
   relativeTo,
   label,
+  shouldAutoFocus = true,
 }: TimeOptionsListProps) {
   const { t } = useTranslation();
   const baseId = useId();
@@ -109,7 +116,7 @@ export function TimeOptionsList({
   // Both calls are optional-chained: jsdom and older embedded webviews
   // implement neither, and a missing scroll must never break selection.
   useEffect(() => {
-    listRef.current?.focus();
+    if (shouldAutoFocus) listRef.current?.focus();
     document
       .getElementById(optionId(activeIndex))
       ?.scrollIntoView?.({ block: "center" });

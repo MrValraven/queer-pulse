@@ -1699,7 +1699,7 @@ export const cinema: Catalog = {
   "live.submit.done.em": "com a nossa equipa",
   "live.submit.done.body":
     "Enviamos-te uma notificação quando houver uma decisão.",
-  "live.submit.done.step1": "A nossa equipa vê a tua ligação de visionamento",
+  "live.submit.done.step1": "A nossa equipa vê o teu filme",
   "live.submit.done.step2": "Recebes uma notificação com a decisão",
   "live.submit.done.step3": "Lês as notas da nossa equipa nas tuas submissões",
   "live.submit.done.mySubmissionsCta": "Ver as tuas submissões",
@@ -1836,4 +1836,103 @@ export const cinema: Catalog = {
   "live.rights.contact.contactCta": "Contactar a nossa equipa",
   "live.rights.contact.submitCta": "Submeter um filme",
   "live.rights.errorTitle": "O acordo não carregou",
+  // Cinema follow-ups: film upload, share cards, submission film panel
+  "errors.screenerUrlRequired":
+    "Adiciona um link de visionamento ao teu filme ou escolhe enviar o ficheiro do filme.",
+  "errors.videoWrongType":
+    "Aqui só podes enviar ficheiros de vídeo. Escolhe o ficheiro de vídeo do teu filme.",
+  "errors.videoTooLarge":
+    "Este ficheiro do filme tem mais de 20 GB. Exporta um ficheiro mais pequeno e envia-o de novo.",
+  "errors.videoTooLong":
+    "Este filme dura mais de 4 horas, por isso o ficheiro foi removido. Envia uma versão com 4 horas ou menos.",
+  "errors.videoUploadExpired":
+    "O envio não terminou em 24 horas. Envia de novo o ficheiro do filme.",
+  "errors.videoUploadFailed":
+    "O envio parou antes de chegar o ficheiro completo. Envia de novo o ficheiro do filme.",
+  "errors.videoProcessingFailed":
+    "O nosso fornecedor de vídeo não conseguiu ler este ficheiro. Exporta-o de novo em MP4 e envia-o.",
+  "errors.submissionVideoLocked":
+    "Esta candidatura já tem uma decisão ou foi retirada, por isso o filme já não pode mudar.",
+  "errors.submissionVideoProcessing":
+    "O ficheiro do filme ainda está a ser enviado ou processado. Decide quando estiver pronto.",
+  "errors.submissionFileNeedsDraft":
+    "Esta candidatura tem um ficheiro do filme enviado. Aceita-a com um filme em rascunho para o ficheiro passar para esse filme.",
+  "errors.submissionNoFilm":
+    "Esta candidatura ainda não tem filme. Precisa de um ficheiro do filme pronto ou de um link de visionamento antes de ser aceite.",
+  "errors.submissionVideoNotReady":
+    "Esta candidatura não tem um ficheiro do filme pronto para ver.",
+  "errors.submissionSelfReview":
+    "Foste tu que enviaste este filme, por isso outra pessoa da nossa equipa tem de o aceitar ou recusar.",
+  "share.label": "Filme do Cinema",
+  "share.teaserTitle": "Um filme no Cinema da QueerPulse",
+  "share.teaserBody":
+    "O Cinema está aberto a membros convidados pela nossa equipa.",
+  "share.requestAccessCta": "Pedir acesso ao Cinema",
+  "share.watchCta": "Ver filme",
+  "share.directedBy": "Realização de {names}",
+  "share.runtime": "{minutes} min",
+  "share.loadFailed": "Este filme não carregou",
+  "share.retryCta": "Carregar o filme de novo",
+  "share.loading": "A carregar o filme",
+  "live.submit.delivery.legend": "Como queres enviar o teu filme?",
+  "live.submit.delivery.uploadOption": "Enviar o ficheiro do filme",
+  "live.submit.delivery.uploadHint":
+    "A nossa equipa vê o ficheiro para decidir. Fica privado até a nossa equipa aceitar o teu filme.",
+  "live.submit.delivery.linkOption": "Partilhar um link de visionamento",
+  "live.submit.delivery.linkHint":
+    "Um link privado que a nossa equipa pode ver, como o Vimeo ou uma pasta na nuvem.",
+  "live.submit.delivery.chooseFileCta": "Escolher o ficheiro do filme",
+  "live.submit.delivery.changeFileCta": "Escolher outro ficheiro",
+  "live.submit.delivery.fileChosen": "{name}, {size}",
+  "live.submit.delivery.fileLimits":
+    "Um ficheiro de vídeo até 20 GB com 4 horas ou menos.",
+  "live.submit.delivery.afterSendNote":
+    "O ficheiro começa a ser enviado assim que envias a candidatura. Mantém este separador aberto até terminar.",
+  "live.submit.blocker.filmFile": "Escolhe o ficheiro de vídeo do teu filme.",
+  "live.submit.blocker.filmFileType":
+    "Aqui só podes enviar ficheiros de vídeo. Escolhe o ficheiro de vídeo do teu filme.",
+  "live.submit.blocker.filmFileSize":
+    "Este ficheiro do filme tem mais de 20 GB. Exporta um ficheiro mais pequeno e envia-o de novo.",
+  "live.submit.review.filmFile": "Ficheiro do filme",
+  "live.submit.done.uploadNote":
+    "O ficheiro do teu filme está a ser enviado aqui em baixo. Mantém este separador aberto até chegar a 100%.",
+  "live.upload.preparing": "A preparar o envio",
+  "live.upload.uploading": "A enviar o ficheiro do filme",
+  "live.upload.paused":
+    "Em pausa enquanto estás sem ligação. O envio continua quando a ligação voltar.",
+  "live.upload.finished":
+    "Envio terminado. O nosso fornecedor de vídeo está a processar o ficheiro.",
+  "live.upload.failed": "O envio parou",
+  "live.upload.cancelled":
+    "Envio cancelado. A tua candidatura fica à espera de um filme.",
+  "live.upload.retryCta": "Tentar o envio de novo",
+  "live.upload.cancelCta": "Cancelar o envio",
+  "live.upload.progressLabel": "Envio do ficheiro do filme",
+  "live.submissions.film.heading": "Filme",
+  "live.submissions.film.noFilm": "Ainda sem filme",
+  "live.submissions.film.noFilmHint":
+    "Envia o ficheiro do filme ou adiciona um link de visionamento para a nossa equipa poder ver o teu filme.",
+  "live.submissions.film.awaiting": "À espera do ficheiro do filme",
+  "live.submissions.film.processing":
+    "O nosso fornecedor de vídeo está a processar o ficheiro do filme",
+  "live.submissions.film.ready": "Ficheiro do filme pronto, dura {duration}",
+  "live.submissions.film.readyNoDuration": "Ficheiro do filme pronto",
+  "live.submissions.film.failed": "Não é possível usar o ficheiro do filme",
+  "live.submissions.film.moved":
+    "O ficheiro do filme pertence agora ao teu filme no Cinema",
+  "live.submissions.film.screenerAdded": "Link de visionamento adicionado",
+  "live.submissions.film.privateNote":
+    "Só a nossa equipa pode ver este ficheiro até aceitarmos o teu filme.",
+  "live.submissions.film.uploadCta": "Enviar o ficheiro do filme",
+  "live.submissions.film.replaceCta": "Substituir o ficheiro do filme",
+  "live.submissions.film.addScreenerCta": "Adicionar um link de visionamento",
+  "live.submissions.film.changeScreenerCta": "Alterar o link de visionamento",
+  "live.submissions.film.screenerDialogTitle": "Link de visionamento de {film}",
+  "live.submissions.film.screenerLabel": "Link de visionamento",
+  "live.submissions.film.screenerHint":
+    "Um link https que a nossa equipa consiga abrir, como o Vimeo ou uma pasta na nuvem.",
+  "live.submissions.film.screenerSaveCta": "Guardar link de visionamento",
+  "live.submissions.film.screenerSaved": "Link de visionamento guardado",
+  "live.submissions.film.screenerSaveFailed":
+    "O link de visionamento não foi guardado",
 };

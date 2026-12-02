@@ -15,11 +15,12 @@ import {
 } from "vitest";
 import { API, API_V1 } from "../../../test/msw/handlers";
 import { server } from "../../../test/msw/server";
-import type {
-  CinemaOpenCall,
-  CinemaSubmissionMine,
-  CinemaTerms,
-  CreateCinemaSubmissionBody,
+import {
+  NO_CINEMA_SUBMISSION_VIDEO,
+  type CinemaOpenCall,
+  type CinemaSubmissionMine,
+  type CinemaTerms,
+  type CreateCinemaSubmissionBody,
 } from "../api/cinema.types";
 import { findMoneyText } from "../testing/moneyText";
 
@@ -35,10 +36,28 @@ vi.mock("../CinemaShell", () => ({
   CinemaShell: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
+// The uploader has its own tests; the wizard only has to start it for the
+// created submission and show its progress on the done step.
+const uploadMocks = vi.hoisted(() => ({
+  start: vi.fn(),
+  upload: null as { submissionId: string } | null,
+}));
+vi.mock("../upload/useCinemaSubmissionUpload", () => ({
+  useStartCinemaSubmissionUpload: () => uploadMocks.start,
+  useCinemaSubmissionUpload: () => uploadMocks.upload,
+}));
+vi.mock("../upload/CinemaUploadProgress", () => ({
+  CinemaUploadProgress: ({ submissionId }: { submissionId: string }) => (
+    <div role="progressbar">{submissionId}</div>
+  ),
+}));
+
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
   server.resetHandlers();
   vi.unstubAllEnvs();
+  uploadMocks.start.mockReset();
+  uploadMocks.upload = null;
 });
 afterAll(() => server.close());
 
@@ -71,6 +90,8 @@ const CREATED: CinemaSubmissionMine = {
   createdAt: "2026-11-30T10:00:00.000Z",
   decidedAt: null,
   decisionNote: null,
+  video: NO_CINEMA_SUBMISSION_VIDEO,
+  hasScreenerLink: true,
 };
 
 interface Traffic {
@@ -142,17 +163,33 @@ async function renderSubmitPage(path = "/cinema/submit") {
   await awaitCatalog("cinema");
 }
 
-/** Fills the film step and walks to review, confirming the rights on the way. */
-async function fillAndReachReview(user: ReturnType<typeof userEvent.setup>) {
+const FILM_FILE = new File(["frames"], "film.mp4", { type: "video/mp4" });
+
+/** Fills the film step and walks to review, confirming the rights on the way.
+ * The film arrives as a screener link unless `delivery` is "upload". */
+async function fillAndReachReview(
+  user: ReturnType<typeof userEvent.setup>,
+  delivery: "link" | "upload" = "link",
+) {
   await user.type(await screen.findByLabelText(/Film title/), "My film");
   await user.type(screen.getByLabelText(/Director's name/), "Rita Sá");
   await user.type(screen.getByLabelText(/Runtime/), "18");
   await user.click(screen.getByRole("radio", { name: /Documentary/ }));
   await user.type(screen.getByLabelText(/Synopsis/), "Two sisters, one house.");
-  await user.type(
-    screen.getByLabelText(/Screener link/),
-    "https://vimeo.test/screener",
-  );
+  if (delivery === "link") {
+    await user.click(
+      screen.getByRole("radio", { name: /Share a screener link/ }),
+    );
+    await user.type(
+      await screen.findByLabelText(/Screener link/),
+      "https://vimeo.test/screener",
+    );
+  } else {
+    const fileInput =
+      document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!fileInput) throw new Error("the film file input is missing");
+    await user.upload(fileInput, FILM_FILE);
+  }
   await user.click(
     screen.getByRole("button", { name: /Continue to captions/ }),
   );
@@ -245,7 +282,10 @@ describe("LiveCinemaSubmitPage (live mode via MSW)", () => {
     await user.type(screen.getByLabelText(/Runtime/), "18");
     await user.click(screen.getByRole("radio", { name: /Documentary/ }));
     await user.type(screen.getByLabelText(/Synopsis/), "Two sisters.");
-    const screenerInput = screen.getByLabelText(/Screener link/);
+    await user.click(
+      screen.getByRole("radio", { name: /Share a screener link/ }),
+    );
+    const screenerInput = await screen.findByLabelText(/Screener link/);
     await user.type(screenerInput, "http://vimeo.test/screener");
     await user.click(
       screen.getByRole("button", { name: /Continue to captions/ }),
@@ -255,6 +295,90 @@ describe("LiveCinemaSubmitPage (live mode via MSW)", () => {
     expect(screenerInput).toHaveAttribute("aria-invalid", "true");
     // Named at the field and in the line above the nav.
     expect(screen.getAllByText(/starts with https:\/\//)).toHaveLength(2);
+  });
+
+  it("starts the upload for the created submission", async () => {
+    const traffic = serveSubmitApi(() =>
+      HttpResponse.json(CREATED, { status: 201 }),
+    );
+    await renderSubmitPage();
+    const user = userEvent.setup();
+    const submitButton = await fillAndReachReview(user, "upload");
+    expect(screen.getByText("film.mp4")).toBeInTheDocument();
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    await user.click(submitButton);
+
+    await waitFor(() => expect(uploadMocks.start).toHaveBeenCalledTimes(1));
+    expect(uploadMocks.start).toHaveBeenCalledWith(CREATED.id, FILM_FILE);
+    const postedBody = JSON.parse(
+      traffic.postedBodies[0] ?? "{}",
+    ) as Partial<CreateCinemaSubmissionBody>;
+    expect(postedBody.filmDelivery).toBe("upload");
+    expect(postedBody.screenerUrl).toBeNull();
+  });
+
+  it("sends a link submission without starting an upload", async () => {
+    const traffic = serveSubmitApi(() =>
+      HttpResponse.json(CREATED, { status: 201 }),
+    );
+    await renderSubmitPage();
+    const user = userEvent.setup();
+    const submitButton = await fillAndReachReview(user, "link");
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    await user.click(submitButton);
+
+    expect(await screen.findByText(/with our team/)).toBeInTheDocument();
+    const postedBody = JSON.parse(
+      traffic.postedBodies[0] ?? "{}",
+    ) as Partial<CreateCinemaSubmissionBody>;
+    expect(postedBody).toMatchObject({
+      filmDelivery: "link",
+      screenerUrl: "https://vimeo.test/screener",
+    });
+    expect(uploadMocks.start).not.toHaveBeenCalled();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("shows the upload progress on the done step", async () => {
+    serveSubmitApi(() => HttpResponse.json(CREATED, { status: 201 }));
+    uploadMocks.upload = { submissionId: CREATED.id };
+    await renderSubmitPage();
+    const user = userEvent.setup();
+    const submitButton = await fillAndReachReview(user, "upload");
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    await user.click(submitButton);
+
+    expect(await screen.findByRole("progressbar")).toHaveTextContent(
+      CREATED.id,
+    );
+    expect(screen.getByText(/Keep this tab open/)).toBeInTheDocument();
+  });
+
+  it("names the cause when the chosen file is not a video", async () => {
+    serveSubmitApi(() => HttpResponse.json(CREATED, { status: 201 }));
+    await renderSubmitPage();
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(/Film title/), "My film");
+    await user.type(screen.getByLabelText(/Director's name/), "Rita Sá");
+    await user.type(screen.getByLabelText(/Runtime/), "18");
+    await user.click(screen.getByRole("radio", { name: /Documentary/ }));
+    await user.type(screen.getByLabelText(/Synopsis/), "Two sisters.");
+    const fileInput =
+      document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!fileInput) throw new Error("the film file input is missing");
+    // The picker's accept filter is off so the check on the file itself runs.
+    const picker = userEvent.setup({ applyAccept: false });
+    await picker.upload(
+      fileInput,
+      new File(["x"], "poster.png", { type: "image/png" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Continue to captions/ }),
+    );
+
+    expect(
+      (await screen.findAllByText(/Only video files can be uploaded/)).length,
+    ).toBeGreaterThan(0);
   });
 
   it("shows no money", async () => {

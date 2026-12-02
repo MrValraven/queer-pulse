@@ -31,7 +31,9 @@ const EMAIL_LANGUAGES: readonly Language[] = ["en", "pt"];
  * a dialog that names the count, the address and the language, because every
  * send puts another copy in the applicant's inbox. A refusal shows as a toast
  * and an inline line, each naming the specific cause. Hidden unless the invite
- * still works.
+ * still works, and hidden while nobody confirmed the address (SEC-157: the
+ * backend refuses it with `email_not_verified`; the card around this group
+ * shows the "Address not confirmed" marker).
  */
 export function WelcomeEmailSendGroup({ item }: { item: JoinRequestView }) {
   const { t, language } = useTranslation();
@@ -51,7 +53,10 @@ export function WelcomeEmailSendGroup({ item }: { item: JoinRequestView }) {
   const [failureMessage, setFailureMessage] = useState("");
   const [isFailureShown, setIsFailureShown] = useState(false);
 
-  const isUsable = Boolean(item.inviteCode) && item.inviteStatus === "valid";
+  const isUsable =
+    Boolean(item.inviteCode) &&
+    item.inviteStatus === "valid" &&
+    item.emailVerified;
   if (!isUsable) return null;
 
   const sendRecord =

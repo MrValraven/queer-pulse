@@ -1,9 +1,9 @@
 /**
  * The public single-value date/time picker: a `DateField` (the typeable half)
  * plus a trigger button that opens a mode-specific popover (the browse half:
- * `Calendar` for date/datetime, a month grid for month, a `TimeOptionsList`
- * of selectable times for time). Composes Tasks 3-5; see spec §6 for the full
- * contract.
+ * `Calendar` for date, a `Calendar` beside a `TimeOptionsList` for datetime,
+ * a month grid for month, a `TimeOptionsList` of selectable times for time).
+ * Composes Tasks 3-5; see spec §6 for the full contract.
  *
  * This file implements the non-range modes (`date`/`datetime`/`time`/
  * `month`). `mode="range"` dispatches to `RangeDatePicker` (Task 7): a

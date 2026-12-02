@@ -24,6 +24,7 @@ import {
   type AdminReadingGroupStatusFilter,
 } from "./api/useAdminReadingGroupProposals";
 import { useAdminReadingGroupProposalMutations } from "./api/useAdminReadingGroupProposalMutations";
+import { staffActionRefusalKey } from "./staffActionRefusals";
 import type {
   AdminReadingGroupProposalDTO,
   ReadingGroupProposalDecision,
@@ -119,8 +120,16 @@ export function AdminReadingGroupProposalsPage() {
             "success",
           );
         },
-        onError: () =>
-          showToast(t("admin:adminReadingGroupProposals.toast.error"), "error"),
+        // READING_GROUP_PROPOSAL_ALREADY_DECIDED: another decision landed
+        // first. The mutation's settle refetches, so the row shows it.
+        onError: (error) =>
+          showToast(
+            t(
+              staffActionRefusalKey(error) ??
+                "admin:adminReadingGroupProposals.toast.error",
+            ),
+            "error",
+          ),
       },
     );
   };

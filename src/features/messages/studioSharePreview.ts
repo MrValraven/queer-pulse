@@ -1,10 +1,24 @@
 import type { TFunction } from "../../shared/i18n/types";
 import {
   findStudioLink,
+  isStudioLinkBoundary,
+  resolvedOwnOriginUrl,
+  type StudioLinkMatch,
   type StudioShareKind,
   textWithoutStudioLink,
 } from "../studio/share/studioLinkTarget";
-import { studioKindInQuoteSnippet } from "./internalLinkTargets";
+import {
+  findCinemaLink,
+  textWithoutCinemaLink,
+} from "../cinema/share/cinemaLinkTarget";
+import {
+  CINEMA_SHARE_LABEL_KEY,
+  cinemaShareLabelText,
+} from "../cinema/share/cinemaShareLabel";
+import {
+  cinemaLinkInQuoteSnippet,
+  studioKindInQuoteSnippet,
+} from "./internalLinkTargets";
 import {
   studioShareLabelKey,
   studioShareLabelText,
@@ -22,28 +36,234 @@ export function studioSharePreviewText(
   translate?: TFunction,
 ): string {
   const match = findStudioLink(text);
-  if (!match) return text;
-  const note = textWithoutStudioLink(text, match);
+  if (!match) return cinemaSharePreviewText(text, translate);
+  // A Cinema link beside the Studio one carries a film slug (a title); the
+  // Studio label wins, and every film link leaves the note.
+  const note = withoutEveryCinemaLink(textWithoutStudioLink(text, match));
   return joinedWithLabel(note, match.target.kind, translate);
 }
 
 /**
+ * The text with every whole Cinema film link taken out, by the same note rule
+ * as one link. A film slug carries the film's title, so no preview keeps one.
+ * Stops once nothing matches or a pass leaves the text as long as it was.
+ */
+export function withoutEveryCinemaLink(text: string): string {
+  let remaining = text;
+  for (
+    let match = findCinemaLink(remaining);
+    match !== null;
+    match = findCinemaLink(remaining)
+  ) {
+    const shorter = textWithoutCinemaLink(remaining, match);
+    if (shorter.length >= remaining.length) return remaining;
+    remaining = shorter;
+  }
+  return remaining;
+}
+
+/**
  * The same reading for a text the server cut (a search hit, a starred row, a
- * pinned banner snippet): a whole link reads as in
- * {@link studioSharePreviewText}, and a link cut at the tail still reads as
- * its kind label, so no half-cut Studio URL shows.
+ * pinned banner snippet, a quote): the first Studio link (whole, or cut at
+ * the tail) names the label, else a film link, else a Studio preview link.
+ * SEC-123: the note then drops EVERY Studio link, film link and preview
+ * link, whole ones anywhere and a Cinema or Studio link cut at the tail, so
+ * no film slug, partial slug or preview token shows. Text with none of them
+ * comes back as it is.
  */
 export function studioSnippetPreviewText(
   text: string,
   translate?: TFunction,
 ): string {
-  if (findStudioLink(text)) return studioSharePreviewText(text, translate);
+  const label = snippetLabelOf(text, translate);
+  if (label === null) return text;
+  const note = withoutCutLinkAtTail(
+    withoutEveryHiddenLink(
+      withoutEveryCinemaLink(withoutEveryStudioLink(text)),
+    ),
+  );
+  return note ? `${note} · ${label}` : label;
+}
+
+/** SEC-121: a Studio preview link's label key. */
+export const STUDIO_PREVIEW_LABEL_KEY = "shared:studioShare.preview";
+const STUDIO_PREVIEW_LABEL_FALLBACK = "Studio preview";
+
+/** Where a Studio or Cinema link candidate may start (the grammars' heads). */
+const SNIPPET_LINK_START = /https?:\/\/|\/(?:studio|cinema)\//gi;
+// Sticky: reads the non-whitespace run from `lastIndex` without slicing.
+const SNIPPET_RUN = /\S+/y;
+const SNIPPET_TRAILING: ReadonlySet<string> = new Set([...".,;:!?)]}>»'\""]);
+const SNIPPET_OPENERS: ReadonlySet<string> = new Set([..."([{<«'\""]);
+const WHITESPACE_CHARACTER = /\s/;
+/** A film page: its slug is the film's title. */
+const CINEMA_FILM_PATH = /^\/cinema\/films\//i;
+/** A preview page: its token is a bearer secret. */
+const STUDIO_PREVIEW_PATH = /^\/studio\/preview(?:\/|$)/i;
+/** A film page or a preview page, whatever the rest of the path holds. */
+const HIDDEN_LINK_PATH = /^\/(?:cinema\/films\/|studio\/preview(?:\/|$))/i;
+/** Any Cinema or Studio page, for a link the server cut at the tail. */
+const OWN_LINK_FAMILY_PATH = /^\/(?:cinema|studio)(?:\/|$)/i;
+
+interface SnippetLinkCandidate {
+  url: string;
+  index: number;
+}
+
+/** The label the snippet reads as, or null when it holds no such link. */
+function snippetLabelOf(text: string, translate?: TFunction): string | null {
   const kind = studioKindInQuoteSnippet(text);
-  if (!kind) return text;
+  if (kind) return labelOf(kind, translate);
+  const candidates = linkCandidatesOf(text);
+  if (
+    cinemaLinkInQuoteSnippet(text) ||
+    candidates.some(({ url }) => isOwnPathMatch(url, CINEMA_FILM_PATH))
+  ) {
+    return cinemaLabelOf(translate);
+  }
+  if (candidates.some(({ url }) => isOwnPathMatch(url, STUDIO_PREVIEW_PATH))) {
+    const translated = translate?.(STUDIO_PREVIEW_LABEL_KEY);
+    return translated && translated !== STUDIO_PREVIEW_LABEL_KEY
+      ? translated
+      : STUDIO_PREVIEW_LABEL_FALLBACK;
+  }
+  return null;
+}
+
+/** Every link candidate in `text`, scanned as the Studio grammar scans:
+ *  a start inside a scanned run is never a candidate of its own. */
+function linkCandidatesOf(text: string): SnippetLinkCandidate[] {
+  const candidates: SnippetLinkCandidate[] = [];
+  let scannedUntil = 0;
+  for (const start of text.matchAll(SNIPPET_LINK_START)) {
+    const startIndex = start.index;
+    if (startIndex < scannedUntil) continue;
+    if (startIndex > 0 && !isStudioLinkBoundary(text.charAt(startIndex - 1))) {
+      continue;
+    }
+    SNIPPET_RUN.lastIndex = startIndex;
+    const run = SNIPPET_RUN.exec(text)?.[0] ?? "";
+    scannedUntil = startIndex + run.length;
+    const url = withoutTrailingCharacters(run, SNIPPET_TRAILING);
+    if (url !== "") candidates.push({ url, index: startIndex });
+  }
+  return candidates;
+}
+
+/** True when `url` sits on this deployment (userinfo or not) and its path,
+ *  case-blind, decoded one pass and with repeated slashes collapsed, matches. */
+function isOwnPathMatch(url: string, pathPattern: RegExp): boolean {
+  const parsed = resolvedOwnOriginUrl(url);
+  if (!parsed) return false;
+  return [parsed.pathname, decodedOrSelf(parsed.pathname)].some((pathname) =>
+    pathPattern.test(pathname.replace(/\/{2,}/g, "/")),
+  );
+}
+
+function decodedOrSelf(pathname: string): string {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
+/** The text with every whole Studio link taken out by the note rule. */
+function withoutEveryStudioLink(text: string): string {
+  let remaining = text;
+  for (
+    let match = findStudioLink(remaining);
+    match !== null;
+    match = findStudioLink(remaining)
+  ) {
+    const shorter = textWithoutStudioLink(remaining, match);
+    if (shorter.length >= remaining.length) return remaining;
+    remaining = shorter;
+  }
+  return remaining;
+}
+
+/** The text with every film or preview link the card grammars leave alone
+ *  (userinfo, an odd spelling, a preview token) taken out by the note rule. */
+function withoutEveryHiddenLink(text: string): string {
+  let remaining = text;
+  for (
+    let candidate = firstHiddenLinkOf(remaining);
+    candidate !== undefined;
+    candidate = firstHiddenLinkOf(remaining)
+  ) {
+    const shorter = textWithoutStudioLink(remaining, noteMatchOf(candidate));
+    if (shorter.length >= remaining.length) return remaining;
+    remaining = shorter;
+  }
+  return remaining;
+}
+
+function firstHiddenLinkOf(text: string): SnippetLinkCandidate | undefined {
+  return linkCandidatesOf(text).find(({ url }) =>
+    isOwnPathMatch(url, HIDDEN_LINK_PATH),
+  );
+}
+
+/** `textWithoutStudioLink` finds the link by its url and reads nothing else,
+ *  so any url goes out by the same note rule through this match. */
+function noteMatchOf(candidate: SnippetLinkCandidate): StudioLinkMatch {
+  return {
+    target: { kind: "track", id: "", startAtSeconds: null },
+    url: candidate.url,
+  };
+}
+
+/** The text without a Cinema or Studio link the server cut at the tail
+ *  (whatever is left of its slug, id or token), and without the opener
+ *  that stood right before it. Any other text comes back trimmed. */
+function withoutCutLinkAtTail(text: string): string {
   const trimmed = text.trimEnd();
-  const lastRunStart = trimmed.search(/\S+$/);
-  const note = trimmed.slice(0, Math.max(lastRunStart, 0)).trim();
-  return joinedWithLabel(note, kind, translate);
+  let lastRunStart = trimmed.length;
+  while (
+    lastRunStart > 0 &&
+    !WHITESPACE_CHARACTER.test(trimmed.charAt(lastRunStart - 1))
+  ) {
+    lastRunStart -= 1;
+  }
+  const lastRun = trimmed.slice(lastRunStart);
+  const cutLink = linkCandidatesOf(lastRun)[0];
+  if (!cutLink) return trimmed.trim();
+  const cutText = lastRun.slice(cutLink.index);
+  if (!isOwnPathMatch(cutText, OWN_LINK_FAMILY_PATH)) return trimmed.trim();
+  const kept = trimmed.slice(0, lastRunStart + cutLink.index);
+  return withoutTrailingCharacters(kept, SNIPPET_OPENERS).trim();
+}
+
+function withoutTrailingCharacters(
+  text: string,
+  characters: ReadonlySet<string>,
+): string {
+  let endIndex = text.length;
+  while (endIndex > 0 && characters.has(text.charAt(endIndex - 1))) {
+    endIndex -= 1;
+  }
+  return text.slice(0, endIndex);
+}
+
+/** A text with a whole Cinema film link reads as the note, then the Cinema
+ *  label where the link stood; any other text comes back as it is. A second
+ *  film link leaves the note too, so its slug never shows. */
+function cinemaSharePreviewText(text: string, translate?: TFunction): string {
+  if (!findCinemaLink(text)) return text;
+  return joinedWithCinemaLabel(withoutEveryCinemaLink(text), translate);
+}
+
+function joinedWithCinemaLabel(note: string, translate?: TFunction): string {
+  const label = cinemaLabelOf(translate);
+  return note ? `${note} · ${label}` : label;
+}
+
+function cinemaLabelOf(translate?: TFunction): string {
+  const translated = translate?.(CINEMA_SHARE_LABEL_KEY);
+  return translated && translated !== CINEMA_SHARE_LABEL_KEY
+    ? translated
+    : cinemaShareLabelText();
 }
 
 function joinedWithLabel(
@@ -51,9 +271,14 @@ function joinedWithLabel(
   kind: StudioShareKind,
   translate?: TFunction,
 ): string {
+  const label = labelOf(kind, translate);
+  return note ? `${note} · ${label}` : label;
+}
+
+function labelOf(kind: StudioShareKind, translate?: TFunction): string {
   const key = studioShareLabelKey(kind);
   const translated = translate?.(key);
-  const label =
-    translated && translated !== key ? translated : studioShareLabelText(kind);
-  return note ? `${note} · ${label}` : label;
+  return translated && translated !== key
+    ? translated
+    : studioShareLabelText(kind);
 }

@@ -17,6 +17,7 @@ import { useRequestIntro } from "./api/useRequestIntro";
 import { WithdrawRecommendationDialog } from "./WithdrawRecommendationDialog";
 import { RecommendModal } from "./HousingModals";
 import { ContactRequestModal } from "./ContactRequestModal";
+import { LANDLORD_INTRO_OVERRIDES } from "./economyErrorCopy";
 import { LandlordSkeleton } from "./LandlordSkeleton";
 import { ReportListingModal } from "./ReportListingModal";
 import {
@@ -194,6 +195,7 @@ export function LandlordPage() {
           onSend={async (message) => {
             await requestIntro.mutateAsync({ name: memberName, note: message });
           }}
+          errorOverrides={LANDLORD_INTRO_OVERRIDES}
           onClose={() => setIntroducing(false)}
         />
       )}

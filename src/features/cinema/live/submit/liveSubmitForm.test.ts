@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_LIVE_SUBMIT_DRAFT,
   firstBlockedNote,
+  isHttpsScreener,
   liveSubmitBlockerKey,
   parseTimecodeRange,
   toCreateSubmissionBody,
@@ -18,11 +19,28 @@ const filledDraft: LiveSubmitDraft = {
   runtimeMinutes: "18",
   format: "documentary",
   synopsis: "Two sisters, one house, one summer.",
+  filmDelivery: "link",
   screenerUrl: "https://vimeo.test/screener",
   contentNotes: [{ topic: "", detail: "", timecode: "" }],
   captionAvailability: "have",
   captionLanguages: ["pt", "en"],
   rightsConfirmed: true,
+};
+
+/** A film file of the given type whose size reads as `size` bytes, without
+ * allocating that many. */
+function filmFileOf(size: number, type = "video/mp4"): File {
+  const file = new File([], "film.mp4", { type });
+  Object.defineProperty(file, "size", { value: size });
+  return file;
+}
+
+const GIGABYTE = 1024 * 1024 * 1024;
+const uploadDraft: LiveSubmitDraft = {
+  ...filledDraft,
+  filmDelivery: "upload",
+  filmFile: filmFileOf(10),
+  screenerUrl: "",
 };
 
 describe("parseTimecodeRange", () => {
@@ -72,6 +90,59 @@ describe("liveSubmitBlockerKey", () => {
     ).toBe("cinema:live.submit.blocker.screener");
     expect(
       liveSubmitBlockerKey(0, { ...filledDraft, screenerUrl: "vimeo" }, NOW),
+    ).toBe("cinema:live.submit.blocker.screener");
+  });
+
+  it("blocks the film step until a file is chosen for an upload", () => {
+    expect(
+      liveSubmitBlockerKey(0, { ...uploadDraft, filmFile: null }, NOW),
+    ).toBe("cinema:live.submit.blocker.filmFile");
+  });
+
+  it("blocks a file over 20 GB and a file that is not a video", () => {
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        { ...uploadDraft, filmFile: filmFileOf(20 * GIGABYTE + 1) },
+        NOW,
+      ),
+    ).toBe("cinema:live.submit.blocker.filmFileSize");
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        { ...uploadDraft, filmFile: filmFileOf(10, "image/png") },
+        NOW,
+      ),
+    ).toBe("cinema:live.submit.blocker.filmFileType");
+  });
+
+  it("lets a file of exactly 20 GB through", () => {
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        { ...uploadDraft, filmFile: filmFileOf(20 * GIGABYTE) },
+        NOW,
+      ),
+    ).toBeNull();
+  });
+
+  it("needs no screener link for an upload", () => {
+    expect(liveSubmitBlockerKey(0, uploadDraft, NOW)).toBeNull();
+  });
+
+  it("needs no file for a link", () => {
+    expect(
+      liveSubmitBlockerKey(0, { ...filledDraft, filmFile: null }, NOW),
+    ).toBeNull();
+  });
+
+  it("still needs an https screener for a link", () => {
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        { ...filledDraft, filmDelivery: "link", screenerUrl: "http://x.y" },
+        NOW,
+      ),
     ).toBe("cinema:live.submit.blocker.screener");
   });
 
@@ -145,6 +216,22 @@ describe("liveSubmitBlockerKey", () => {
   });
 });
 
+describe("isHttpsScreener", () => {
+  it("accepts an https link with a dotted host, trimmed", () => {
+    expect(isHttpsScreener("  https://vimeo.com/123456 ")).toBe(true);
+  });
+
+  it("refuses an empty, plain http, hostless or overlong link", () => {
+    expect(isHttpsScreener("")).toBe(false);
+    expect(isHttpsScreener("   ")).toBe(false);
+    expect(isHttpsScreener("http://vimeo.com/1")).toBe(false);
+    expect(isHttpsScreener("https://localhost/1")).toBe(false);
+    expect(isHttpsScreener(`https://vimeo.com/${"a".repeat(3000)}`)).toBe(
+      false,
+    );
+  });
+});
+
 describe("firstBlockedNote", () => {
   it("names the first note at fault and its field", () => {
     expect(
@@ -182,6 +269,25 @@ describe("toCreateSubmissionBody", () => {
       termsVersion: "cinema-screening-2026-11",
     });
     expect(body.captionLanguages ?? []).toEqual([]);
+  });
+
+  it("sends the delivery and no screener for an upload", () => {
+    const body = toCreateSubmissionBody(
+      { ...uploadDraft, screenerUrl: "https://left-over.test/film" },
+      { termsVersion: "cinema-screening-2026-11", openCallId: null },
+    );
+    expect(body).toMatchObject({ filmDelivery: "upload", screenerUrl: null });
+  });
+
+  it("sends the trimmed screener link for a link", () => {
+    const body = toCreateSubmissionBody(
+      { ...filledDraft, screenerUrl: " https://vimeo.test/screener " },
+      { termsVersion: "cinema-screening-2026-11", openCallId: null },
+    );
+    expect(body).toMatchObject({
+      filmDelivery: "link",
+      screenerUrl: "https://vimeo.test/screener",
+    });
   });
 
   it("trims, nulls empty optionals and converts note timecodes", () => {

@@ -327,4 +327,19 @@ export const feed: Catalog = {
   "memberCard.tags.moreAria_one": "+1 more interest",
   "memberCard.tags.moreAria_other": "+{count} more interests",
   "memberCard.tags.less": "Fewer",
+  // Cinema follow-ups: new films on the feed
+  "card.eyebrow.cinema": "New on Cinema",
+  "cinema.sourceName": "New on Cinema",
+  "cinema.groupTitle": "{count} new films",
+  "cinema.watchCta": "Watch film",
+  "cinema.seeAllCta": "See them on Cinema",
+  "cinema.posterLink": "Open {title}",
+  "cinema.directedBy": "Directed by {names}",
+  "cinema.runtime": "{minutes} min",
+  "cinema.muteCta": "Hide new films from my feed",
+  "cinema.unmuteCta": "Show new films in my feed",
+  "cinema.mutedToast":
+    "New films from Cinema are off your feed. Cinema, search and shared links keep working.",
+  "cinema.unmutedToast": "New films from Cinema are back in your feed.",
+  "mute.kind.cinema": "Cinema",
 };

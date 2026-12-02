@@ -3,10 +3,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useAuth } from "../../../app/providers/authContext";
 import {
-  causeErrorKey,
   SHARED_CAUSE_KEY,
   type CauseErrorCopy,
 } from "../../../shared/api/causeErrorKey";
+import { listingDraftCause } from "./listingDraftErrorCopy";
 import type { ListingDraft } from "./listBusiness.data";
 import {
   saveListingDraft,
@@ -208,7 +208,9 @@ export function useListingDraft(
           void queryClient.invalidateQueries({ queryKey: LISTING_DRAFTS_KEY });
           return { isSaved: true };
         } catch (error) {
-          return { isSaved: false, cause: causeErrorKey(error) };
+          // The debounced autosave drops this; "Save & finish later" shows it
+          // (a full drafts list, a draft too large to keep, offline...).
+          return { isSaved: false, cause: listingDraftCause(error) };
         }
       }
       // Neither store is on: a signed-out visitor has nowhere to keep a draft.

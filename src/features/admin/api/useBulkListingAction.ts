@@ -77,6 +77,9 @@ export function useBulkListingAction() {
     BulkStatusVars
   >({
     demoMode,
+    // `BulkActionBar` toasts the failure itself, naming the
+    // `LISTING_STATUS_SELF_REVIEW` refusal that turns the whole batch away.
+    meta: { silentError: true },
     logLabel: "admin.listing.bulkSetStatus",
     logContext: ({ refs, status }) => ({ refs, status }),
     // The per-ref registry record + cache patch IS the demo optimistic update

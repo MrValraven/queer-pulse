@@ -22,6 +22,8 @@ import { QuizshowStudioDarkStamp } from "../studio/QuizshowStudioDarkStamp";
 import { serverNow } from "../realtime/quizshowClock";
 import type { QuizshowSessionController } from "../realtime/useQuizshowSession";
 import { useQuizshowWheelClock } from "../stage/useQuizshowWheelClock";
+import { QuizshowRemoteCountGame } from "./QuizshowRemoteCountGame";
+import { isCountGameOffered } from "./quizshowCountGameOffer";
 import { endConfirmBodyKeyOf } from "./quizshowRemoteEndCopy";
 import { QuizshowRemoteFinishWheel } from "./QuizshowRemoteFinishWheel";
 import {
@@ -275,6 +277,7 @@ export function QuizshowRemoteControls({
   const { startSkip, cancelSkip, heldTarget } = useSkipHold(controller, run);
   const [isEndConfirmOpen, setIsEndConfirmOpen] = useState(false);
   const [isFinishWheelOpen, setIsFinishWheelOpen] = useState(false);
+  const [shouldCountGame, setShouldCountGame] = useState(false);
   // Re-renders the bar at the stop, so the buttons enable the moment the wheel lands.
   const { serverNowMs } = useQuizshowWheelClock(
     state.wheel?.spin ?? null,
@@ -300,8 +303,20 @@ export function QuizshowRemoteControls({
   const isOnWheel = cursor.phase === "wheel";
   if (!isOnWheel && isFinishWheelOpen) setIsFinishWheelOpen(false);
 
+  // On the podium host:next and host:end can finish the night; they carry the host's count choice.
+  const isCountOffered = isCountGameOffered(state);
+  const countChoice = isCountOffered ? { shouldCountGame } : {};
   const confirmEnd = () => {
-    void run("host:end", { phaseId }).then(() => setIsEndConfirmOpen(false));
+    void run("host:end", { phaseId, ...countChoice }).then(() =>
+      setIsEndConfirmOpen(false),
+    );
+  };
+  const activatePrimary = () => {
+    if (primary.name === "host:next") {
+      void run("host:next", { phaseId, ...countChoice });
+      return;
+    }
+    void run(primary.name, { phaseId });
   };
   const confirmFinishWheel = () => {
     void run("host:finishWheel", { phaseId }).then(() =>
@@ -333,12 +348,17 @@ export function QuizshowRemoteControls({
                 {t("quizshow:remote.restartRecovery")}
               </p>
             </Collapse>
+            <QuizshowRemoteCountGame
+              isOpen={isCountOffered}
+              shouldCountGame={shouldCountGame}
+              onChange={setShouldCountGame}
+            />
             <QuizshowRemotePrimaryButton
               primary={primary}
               isBlocked={isPrimaryBlocked}
               cursor={cursor}
               clockOffsetMs={controller.clockOffsetMs}
-              onActivate={() => void run(primary.name, { phaseId })}
+              onActivate={activatePrimary}
             />
             <QuizshowRemoteSecondaryRow
               controls={secondaryControls}

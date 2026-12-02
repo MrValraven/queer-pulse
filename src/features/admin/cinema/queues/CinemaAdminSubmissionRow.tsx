@@ -3,15 +3,17 @@ import { Button } from "../../../../shared/components/ui";
 import { useFormat } from "../../../../shared/i18n/format";
 import { Translation } from "../../../../shared/i18n/Translation";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import type {
-  AdminCinemaSubmissionRow,
-  CinemaSubmissionStatus,
+import {
+  CINEMA_SUBMISSION_OPEN_STATUSES,
+  type AdminCinemaSubmissionRow,
+  type CinemaSubmissionStatus,
 } from "../../../cinema/api/cinema.types";
 import { AdminChip, type AdminTone } from "../../ui";
 import {
   CINEMA_FORMAT_LABEL_KEY,
   CINEMA_SUBMISSION_STATUS_LABEL_KEY,
 } from "../cinemaAdmin.model";
+import { CinemaAdminSubmissionFilmChips } from "./CinemaAdminSubmissionFilmChips";
 import { CinemaAdminSubmitter } from "./CinemaAdminSubmissionFacts";
 import css from "./CinemaAdminQueues.module.css";
 
@@ -49,6 +51,9 @@ export function CinemaAdminSubmissionRow({
   const { t } = useTranslation();
   const formatters = useFormat();
   const titleId = useId();
+  const isOpen = (
+    CINEMA_SUBMISSION_OPEN_STATUSES as readonly string[]
+  ).includes(submission.status);
   return (
     <div className={css.row}>
       <div className={css.rowMain}>
@@ -97,6 +102,10 @@ export function CinemaAdminSubmissionRow({
       </div>
       <span className={css.rowChips}>
         <CinemaAdminSubmissionStatusChip status={submission.status} />
+        <CinemaAdminSubmissionFilmChips
+          row={submission}
+          shouldFlagNoFilm={isOpen}
+        />
       </span>
       <Button
         variant="ghost"

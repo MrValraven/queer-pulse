@@ -35,6 +35,16 @@ interface HostPhaseCommand {
   success: { isNoop: boolean };
 }
 
+/**
+ * `host:next` and `host:end`: on the podium they can finish the night, and
+ * `shouldCountGame` is the host's "Count this game" for an event game fewer
+ * than two members played (the server numbers it only with the flag).
+ */
+interface HostFinishingCommand {
+  payload: { phaseId: string; shouldCountGame?: boolean };
+  success: { isNoop: boolean };
+}
+
 interface HostCommand<Payload> {
   payload: Payload;
   success: { isNoop: boolean };
@@ -110,7 +120,7 @@ export interface QuizshowClientFrameMap {
     success: { serverNow: number; phaseId: string | null };
   };
   "host:start": HostPhaseCommand;
-  "host:next": HostPhaseCommand;
+  "host:next": HostFinishingCommand;
   "host:spin": HostPhaseCommand;
   "host:finishWheel": HostPhaseCommand;
   "host:pause": HostPhaseCommand;
@@ -139,7 +149,7 @@ export interface QuizshowClientFrameMap {
     payload: { teamId: string; name: string };
     success: { isNoop: boolean };
   };
-  "host:end": HostPhaseCommand;
+  "host:end": HostFinishingCommand;
   "host:setScreenMuted": {
     payload: { isMuted: boolean };
     success: { isNoop: boolean };

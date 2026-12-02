@@ -1,9 +1,18 @@
-import type { CSSProperties } from "react";
+import { useState, type ComponentType, type CSSProperties } from "react";
 import { BrandMark } from "../ui/BrandMark";
 import { usePrefersReducedMotion } from "../../hooks";
 import { useTranslation } from "../../i18n/useTranslation";
 import { Translation } from "../../i18n/Translation";
 import { useScreenLoaderHandoff } from "./screenLoaderHandoff";
+import { readScreenLoaderVariant } from "./screenLoaders/loaderVariant";
+import type {
+  ScreenLoaderVariant,
+  ScreenLoaderVariantProps,
+} from "./screenLoaders/screenLoaderTypes";
+import { SkeletonScreenLoader } from "./screenLoaders/SkeletonScreenLoader";
+import { BarScreenLoader } from "./screenLoaders/BarScreenLoader";
+import { WordmarkScreenLoader } from "./screenLoaders/WordmarkScreenLoader";
+import { MarkScreenLoader } from "./screenLoaders/MarkScreenLoader";
 import styles from "./PageLoader.module.css";
 
 export interface PageLoaderProps {
@@ -35,6 +44,21 @@ const SIZE_CLASS_NAMES: Record<PageLoaderSize, string | undefined> = {
   screen: styles.screen,
   page: styles.page,
   section: styles.section,
+};
+
+/**
+ * TEMPORARY design comparison (2026-12-02): the alternative full-screen
+ * loaders behind the `?loader=` switch (screenLoaders/loaderVariant.ts).
+ * Delete with the losing options once one is picked.
+ */
+const SCREEN_LOADER_COMPONENTS: Record<
+  Exclude<ScreenLoaderVariant, "current">,
+  ComponentType<ScreenLoaderVariantProps>
+> = {
+  skeleton: SkeletonScreenLoader,
+  bar: BarScreenLoader,
+  wordmark: WordmarkScreenLoader,
+  mark: MarkScreenLoader,
 };
 
 /** Two pulse waves half a cycle apart, timed in the stylesheet to the gather beat. */
@@ -78,6 +102,10 @@ export function PageLoader({
   const isReducedMotion = usePrefersReducedMotion();
   const isScreen = size === "screen";
   const elapsedMs = useScreenLoaderHandoff(isScreen);
+  // Read once per mount, so the option never swaps under a running wait.
+  const [screenVariant] = useState<ScreenLoaderVariant>(() =>
+    isScreen ? readScreenLoaderVariant() : "current",
+  );
   const markSize = MARK_SIZE[size];
   const stageStyle = { "--mark-size": `${markSize}px` } as CSSProperties;
   const rootStyle = isScreen
@@ -92,6 +120,16 @@ export function PageLoader({
   ]
     .filter(Boolean)
     .join(" ");
+
+  if (isScreen && screenVariant !== "current") {
+    const VariantLoader = SCREEN_LOADER_COMPONENTS[screenVariant];
+    return (
+      <VariantLoader
+        label={label ?? t("shared:loading.label")}
+        elapsedMs={elapsedMs}
+      />
+    );
+  }
 
   return (
     <div

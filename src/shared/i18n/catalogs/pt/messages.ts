@@ -1273,4 +1273,12 @@ export const messages: Catalog = {
   "attachments.gifSourceRefused": "GIF indisponível",
   "request.error.unblockFirst":
     "Desbloqueia este membro antes de enviar um pedido",
+  "message.edit.error.notAuthor":
+    "Só podes editar as mensagens que escreveste.",
+  "message.edit.error.windowClosed":
+    "O tempo para editar terminou, por isso já não podes alterar esta mensagem.",
+  "message.edit.error.unavailable":
+    "Esta mensagem já não está disponível, por isso não a podes editar.",
+  "message.edit.error.kindNotEditable":
+    "Este tipo de mensagem não pode ser editado.",
 };

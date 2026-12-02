@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useAuth } from "../../../app/providers/authContext";
-import { getOpportunity } from "./volunteering.api";
+import { getOpportunity, type MyTeamStatus } from "./volunteering.api";
 import {
   OPPORTUNITY_ANONYMOUS_VIEWER,
   opportunityKeys,
@@ -34,6 +34,11 @@ export interface OpportunityResult {
    *  named nobody (`team` is empty), so this is what offers them the "see
    *  who's in" prompt. */
   hasTeam: boolean;
+  /** SEC-112. The viewer's own place on the team (`invited`, `accepted`), or
+   *  null. Demo mode has no invites, so it is always null there. */
+  myTeamStatus: MyTeamStatus;
+  /** SEC-112. Poster-only: invited members who have not answered yet. */
+  pendingTeam: Person[];
 }
 
 /** Parse a mock "18 / 24" spots string into its two numbers. */
@@ -79,6 +84,8 @@ export function useOpportunity(slug: string | undefined) {
           poster: null,
           mySignup: false,
           hasTeam: (opp?.team.length ?? 0) > 0,
+          myTeamStatus: null,
+          pendingTeam: [],
         };
       }
       const dto = await getOpportunity(slug!);
@@ -95,6 +102,10 @@ export function useOpportunity(slug: string | undefined) {
         // A backend without `hasTeam` yet keeps the earlier rule: the prompt
         // showed under any team intro.
         hasTeam: dto.hasTeam ?? (dto.team.length > 0 || Boolean(dto.teamIntro)),
+        myTeamStatus: dto.myTeamStatus ?? null,
+        pendingTeam: (dto.pendingTeam ?? [])
+          .map((member) => memberRefToPerson(member))
+          .filter((person): person is Person => person !== null),
       };
     },
   });

@@ -10,6 +10,9 @@ export type LiveSubmitBlockedField =
   | "runtime"
   | "year"
   | "synopsis"
+  | "filmFile"
+  | "filmFileType"
+  | "filmFileSize"
   | "screener"
   | "noteTopic"
   | "noteTimecode"
@@ -25,6 +28,9 @@ export const LIVE_SUBMIT_FIELD_IDS: Record<LiveSubmitBlockedField, string> = {
   runtime: "live-submit-runtime",
   year: "live-submit-year",
   synopsis: "live-submit-synopsis",
+  filmFile: "live-submit-film-file",
+  filmFileType: "live-submit-film-file",
+  filmFileSize: "live-submit-film-file",
   screener: "live-submit-screener",
   noteTopic: "live-submit-notes",
   noteTimecode: "live-submit-notes",

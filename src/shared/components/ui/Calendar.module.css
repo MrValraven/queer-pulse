@@ -461,6 +461,37 @@
   gap: 12px;
 }
 
+/* mode="datetime": the calendar and the time list side by side. The time
+   column is sized by the calendar, never by its own ~96 rows: the list sits
+   absolutely inside it, fills its height and scrolls internally. */
+.dateTimeRow {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap-sm);
+}
+.dateTimeTimeColumn {
+  position: relative;
+  flex: none;
+  inline-size: 168px;
+}
+.dateTimeTimeColumn > [role="listbox"] {
+  position: absolute;
+  inset: 0;
+  max-block-size: none;
+}
+/* The mobile bottom sheet (`--mobile` cutover): stack the list under the
+   calendar at a fixed height, since the column is no longer beside anything
+   to match. */
+@media (--mobile) {
+  .dateTimeRow {
+    flex-direction: column;
+  }
+  .dateTimeTimeColumn {
+    inline-size: auto;
+    block-size: 200px;
+  }
+}
+
 .presets {
   display: flex;
   flex-wrap: wrap;

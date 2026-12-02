@@ -2821,4 +2821,6 @@ export const members: Catalog = {
     "This is what everyone sees. {name} asked to connect with you, so you can answer their request below.",
   "profile.accountData.stepAway.dependency.communitiesPassOn":
     "Erasing your account doesn't wait on these. When your account is erased, each community you own passes to its longest-standing co-owner, or to its longest-standing mod if it has none. A space with neither passes to the owner of its parent community, and a community nobody can take on is flagged for our team to review. To choose who takes one on, offer them ownership first.",
+  // Cinema follow-ups: film search results
+  "search.type.film": "Films",
 };

@@ -107,6 +107,10 @@ function StudioBuyDialog({ offer, onClose, onPurchased }: StudioBuySheetProps) {
   // no payment code to quote. The purchase is still created so the artist
   // confirms it.
   const isFree = typedCents === 0 && amountErrorKeyOf(price, 0) === null;
+  // An unlinked artist's methods arrive with the started purchase (SEC-149).
+  const hasMethodsAfterStart =
+    offer.hasPaymentMethodsAfterStart === true &&
+    offer.paymentMethods.length === 0;
   const showFailure = (reasonKey: string, canRequestNewCode = false) => {
     const failedKey = isFree
       ? "studio:purchase.sheet.freeCreateFailed"
@@ -201,6 +205,7 @@ function StudioBuyDialog({ offer, onClose, onPurchased }: StudioBuySheetProps) {
             onRequestNewCode={requestNewCode}
             referenceStatus={paymentReference.status}
             isSubmitting={isSubmitting}
+            isStartCta={hasMethodsAfterStart}
             onPress={() => void claimPayment()}
           />
         )
@@ -222,6 +227,7 @@ function StudioBuyDialog({ offer, onClose, onPurchased }: StudioBuySheetProps) {
                 artistName={artistName}
                 amountCents={typedCents ?? price.amountCents}
                 methods={offer.paymentMethods}
+                hasMethodsAfterStart={hasMethodsAfterStart}
                 paymentReference={paymentReference}
               />
               <StudioBuyPayerField

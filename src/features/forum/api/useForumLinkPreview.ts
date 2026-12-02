@@ -6,6 +6,7 @@ import type { LinkPreviewResponse } from "../../../shared/contracts/contracts";
 import { getLinkPreview } from "../../messages/api/link-preview.api";
 import { demoLinkPreview } from "../../messages/linkPreview.data";
 import { isOwnStudioUrl } from "../../messages/internalLinkTargets";
+import { isOwnCinemaUrl } from "../../cinema/share/cinemaLinkTarget";
 
 /**
  * Link unfurls for forum posts (PRD-171).
@@ -138,12 +139,15 @@ export function useForumLinkPreview(url: string | null) {
   // Every own Studio URL stays off `/link-preview`: a card link becomes the
   // Studio card, a `/studio/preview/<token>` link is a bearer secret, and an
   // artist page would only unfurl the app shell.
+  // Own Cinema URLs join them: a film slug carries the title, so a film URL
+  // never reaches `/link-preview/batch` either.
   const isOwnStudioLink = url !== null && isOwnStudioUrl(url);
+  const isOwnCinemaLink = url !== null && isOwnCinemaUrl(url);
   return useQuery<LinkPreviewResponse>({
     // Deliberately the SAME key the messaging hook uses, so a link shared in
     // both places is fetched once.
     queryKey: ["link-preview", url, demoMode],
-    enabled: !!url && !isOwnStudioLink,
+    enabled: !!url && !isOwnStudioLink && !isOwnCinemaLink,
     queryFn: async () => {
       const target = url as string;
       // Demo has no network at all: the prototype synthesizes its card.
@@ -179,6 +183,7 @@ export function firstLinkIn(paragraphs: string[]): string | null {
       const candidate = match[0].replace(TRAILING_PUNCTUATION, "");
       if (candidate.length > 2048) continue;
       if (isOwnStudioUrl(candidate)) continue;
+      if (isOwnCinemaUrl(candidate)) continue;
       return candidate;
     }
   }

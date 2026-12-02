@@ -22,6 +22,7 @@ import {
 } from "./api/useOpportunityMutations";
 import { VolunteerOpportunityMain } from "./VolunteerOpportunitySections";
 import { VolunteerOpportunitySidebar } from "./VolunteerOpportunitySidebar";
+import { VolunteerTeamStatusCard } from "./VolunteerTeamStatusCard";
 import {
   editedOpportunityFor,
   isEditedOpportunityCurrent,
@@ -160,6 +161,12 @@ export function VolunteerOpportunityPage() {
             ))}
           </div>
         </header>
+
+        <VolunteerTeamStatusCard
+          slug={opp.slug}
+          myTeamStatus={data?.myTeamStatus ?? null}
+          pendingTeam={data?.pendingTeam ?? []}
+        />
 
         <div className={styles.grid}>
           <VolunteerOpportunityMain

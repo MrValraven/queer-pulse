@@ -41,6 +41,48 @@ export const changelog: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} alterações de infraestrutura",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-12-02.headline":
+    "O Cinema em toda a QueerPulse, bloqueios que valem em todo o lado e personas autónomas privadas.",
+  "changelog.entries.blocks-hold-everywhere.title":
+    "Os bloqueios valem em eventos, voluntariado e comunidades",
+  "changelog.entries.blocks-hold-everywhere.body":
+    "Os bloqueios contam agora nas reservas, inscrições de voluntariado e publicações, e quem bloqueaste já não te alcança.",
+  "changelog.entries.standalone-personas-stay-private.title":
+    "As personas autónomas ficam separadas de ti",
+  "changelog.entries.standalone-personas-stay-private.body":
+    "As páginas do Studio, o Cinema e os dados de pagamento já não revelam quem gere uma persona autónoma.",
+  "changelog.entries.volunteer-teams-ask-first.title":
+    "As equipas de voluntariado pedem antes de te juntar",
+  "changelog.entries.volunteer-teams-ask-first.body":
+    "Quando alguém te põe numa equipa recebes um convite, e só apareces nela depois de aceitares.",
+  "changelog.entries.sign-out-signs-you-out.title":
+    "Terminar sessão termina mesmo a sessão",
+  "changelog.entries.sign-out-signs-you-out.body":
+    "Terminar sessão e a saída rápida limpam este dispositivo por completo, e terminar em todo o lado avisa se falhar.",
+  "changelog.entries.removed-photos-stop-loading.title":
+    "As fotos removidas deixam de carregar de imediato",
+  "changelog.entries.removed-photos-stop-loading.body":
+    "As fotos de comunidade retiradas deixam logo de aparecer, e os novos links de avatar já não incluem o id da tua conta.",
+  "changelog.entries.staff-cant-review-themselves.title":
+    "A equipa não pode aprovar os próprios pedidos",
+  "changelog.entries.staff-cant-review-themselves.body":
+    "Moderação e admins precisam de outra pessoa da equipa para rever a própria verificação, anúncio ou restrição.",
+  "changelog.entries.patched-crash-libraries.title":
+    "Corrigimos bibliotecas que podiam derrubar o servidor",
+  "changelog.entries.patched-crash-libraries.body":
+    "Atualizámos as bibliotecas de pedidos, websockets e HTTP, e os relatórios de erro já não levam cookies nem corpos de pedidos.",
+  "changelog.entries.pick-a-time-beside-the-calendar.title":
+    "Escolhe a hora e os minutos no calendário",
+  "changelog.entries.pick-a-time-beside-the-calendar.body":
+    "Os seletores de data e hora, como o início e o fim de um evento, abrem uma lista de horas ao lado dos dias.",
+  "changelog.entries.persona-editorial-index.title":
+    "As personas leem-se como o índice de uma revista",
+  "changelog.entries.persona-editorial-index.body":
+    "Uma lista numerada fica ao lado de uma pré-visualização da capa, dos detalhes e do Visitar de cada persona.",
+  "changelog.entries.cinema-across-queerpulse.title":
+    "Envia o teu filme para o Cinema e encontra filmes em toda a QueerPulse",
+  "changelog.entries.cinema-across-queerpulse.body":
+    "Quem realiza pode enviar o filme para a nossa equipa rever, e os filmes aparecem na pesquisa, no feed, nas páginas de persona e como cartões em publicações e conversas.",
   "changelog.releases.2026-12-01.headline":
     "A QueerPulse abre mais depressa, e as páginas para comunidades e artistas ficam alinhadas.",
   "changelog.entries.smaller-app-download.title":

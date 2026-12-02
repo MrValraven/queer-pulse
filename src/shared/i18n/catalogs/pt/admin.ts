@@ -206,6 +206,10 @@ export const admin: Catalog = {
 
   "verifications.requests.keyboard.hint":
     "Teclado: J e K movem o foco entre pedidos, A aprova o pedido em foco, R rejeita-o, e / salta para a pesquisa.",
+  "verifications.refusal.selfReview":
+    "Não podes decidir a tua própria verificação. Pede a outra pessoa moderadora ou admin que a reveja.",
+  "verifications.refusal.targetOutranksActor":
+    "Só um admin pode alterar a verificação de um admin.",
 
   // ── Verbos partilhados, reutilizados em vários modais/gavetas ─────────────
   "common.cancel": "Cancelar",
@@ -1304,6 +1308,7 @@ export const admin: Catalog = {
   "members.role.grantConfirm.body":
     "{name} vai ter acesso total de admin à plataforma de imediato: gestão de equipa e de papéis, ações de moderação sobre qualquer denúncia e todas as outras ferramentas de admin. Este é o nível de acesso mais alto que a QueerPulse tem. Fica registado no histórico de auditoria em teu nome.",
   "members.role.grantConfirm.confirmCta": "Conceder acesso de admin",
+  "members.role.failedToast": "Não foi possível mudar o papel",
 
   // ── Equipa (/admin/staff): admins, moderadores e titulares de atribuições
   "staff.title": "Equipa e <em>papéis</em>",
@@ -1433,6 +1438,7 @@ export const admin: Catalog = {
     "Pelo menos {min} caracteres. Diz o que mudou.",
   "staffRoles.confirm.grantedToast": "Papel {role} atribuído.",
   "staffRoles.confirm.revokedToast": "Papel {role} retirado.",
+  "staffRoles.grantFailedToast": "Não foi possível atribuir o papel",
 
   // ── Eventos de música: os eventos de música organizados pelo QueerPulse que
   // a gestão e produção musical cria e gere (`features/admin/musicEvents`) ───
@@ -2366,6 +2372,7 @@ export const admin: Catalog = {
   "adminListings.advance.live": "Publicar",
   "adminListings.sendBackCta": "Voltar a revisão",
   "adminListings.toast.moved": "{name} movido para {status}.",
+  "adminListings.toast.moveFailed": "Não foi possível mover {name}",
   "adminListings.viewCta": "Ver e pré-visualizar",
   "adminListings.viewLiveCta": "Ver página",
   "adminListings.preview.sub":
@@ -2513,6 +2520,7 @@ export const admin: Catalog = {
   "media.kindFilterLabel": "Tipo de upload",
   "media.kinds.all": "Tudo",
   "media.kinds.avatars": "Avatares",
+  "media.kinds.member-avatars": "Avatares de pessoas",
   "media.kinds.work": "Imagens de trabalho",
   "media.kinds.story-covers": "Capas de história",
   "media.kinds.persona-covers": "Banners de persona",
@@ -2628,6 +2636,18 @@ export const admin: Catalog = {
   "editSuggestions.unknownSubmitter": "um membro desconhecido",
   "editSuggestions.toast.accepted": "Correção de {name} aceite.",
   "editSuggestions.toast.dismissed": "Correção de {name} descartada.",
+  "editSuggestions.toast.failed": "Essa decisão não ficou guardada",
+  "editSuggestions.refusal.selfReview":
+    "Foste tu que sugeriste esta correção, por isso tem de ser outra pessoa da equipa a decidi-la.",
+  "editSuggestions.refusal.ownListing":
+    "Geres esta listagem, por isso tem de ser outra pessoa da equipa a decidir as correções.",
+  "editSuggestions.refusal.alreadyDecided":
+    "Esta sugestão já foi decidida. Atualiza a fila.",
+  "editSuggestions.refusal.overrideNeedsAdmin":
+    "Só um admin pode escrever um valor de substituição. Aceita a sugestão tal como está ou pede a um admin.",
+  "editSuggestions.override.label": "O teu valor de substituição (opcional)",
+  "editSuggestions.override.helper":
+    "Deixa vazio para guardar a sugestão tal como foi enviada.",
 
   // ── Moderação ──────────────────────────────────────────────────────────────
   "moderation.title": "Moderação · <em>triagem</em>",
@@ -5398,10 +5418,15 @@ export const admin: Catalog = {
     "Adiciona uma descrição. Os destaques de agentes de mudança precisam de uma.",
   "landing.inline.tooLong.subtitle": "Mantém o subtítulo até {max} caracteres.",
   "landing.inline.tooLong.kicker": "Mantém a linha curta até {max} caracteres.",
+  "landing.inline.tooLong.quote": "Mantém a citação até {max} caracteres.",
+  "landing.inline.tooLong.cause": "Mantém a causa até {max} caracteres.",
+  "landing.inline.tooLong.blurb": "Mantém a descrição até {max} caracteres.",
   "landing.inline.useProfileSubtitle": "Usar o subtítulo do perfil",
   "landing.tags.editCta": "Editar etiquetas",
   "landing.tags.applyCta": "Aplicar etiquetas",
   "landing.tags.editAria": "Editar etiquetas de {name}",
+  "landing.tags.error.tooMany": "Fica-te por {max} etiquetas.",
+  "landing.tags.error.tooLong": "Mantém cada etiqueta até {max} caracteres.",
   "landing.portrait.toolbarAria": "Ferramentas de foto para {name}",
   "landing.portrait.reposition": "Reposicionar",
   "landing.portrait.keepFraming": "Manter enquadramento",
@@ -5484,6 +5509,22 @@ export const admin: Catalog = {
     "Isto já está na página inicial nesta secção.",
   "landing.errors.landing_order_mismatch":
     "A lista mudou enquanto a reordenavas. Recarrega e tenta outra vez.",
+  "landing.errors.LANDING_COPY_TOO_LONG":
+    "Uma linha passa do limite de caracteres. Encurta-a e guarda outra vez.",
+  "landing.errors.LANDING_COPY_TOO_MANY_TAGS":
+    "Este lugar de changemaker tem mais etiquetas do que o cartão mostra. Tira algumas e guarda outra vez.",
+  "landing.errors.copyTooLong.quote":
+    "Esta citação é demasiado longa. Mantém-na até {maxLength} caracteres.",
+  "landing.errors.copyTooLong.cause":
+    "Esta causa é demasiado longa. Mantém-na até {maxLength} caracteres.",
+  "landing.errors.copyTooLong.blurb":
+    "Esta descrição é demasiado longa. Mantém-na até {maxLength} caracteres.",
+  "landing.errors.copyTooLong.tag":
+    "Uma etiqueta é demasiado longa. Mantém cada etiqueta até {maxLength} caracteres.",
+  "landing.errors.copyTooLong.unknown":
+    "Este texto é demasiado longo. Mantém-no até {maxLength} caracteres.",
+  "landing.errors.tooManyTags":
+    "Um lugar de changemaker leva até {maxCount} etiquetas.",
 
   // ── Kit de imprensa (/admin/press-kit) ────────────────────────────────────
   "pressKit.header.sub":
@@ -5790,6 +5831,16 @@ export const admin: Catalog = {
     "{name} passou a ter o selo de negócio queer verificado.",
   "adminListings.queerOwned.toast.unverified":
     "Retirámos o selo de negócio queer verificado a {name}.",
+  "adminListings.queerOwned.toast.failed":
+    "Não foi possível atualizar o selo de negócio queer de {name}",
+  "adminListings.refusal.statusSelfReview":
+    "Geres ou sugeriste esta listagem, por isso tem de ser outra pessoa da equipa a definir o estado.",
+  "adminListings.refusal.bulkStatusSelfReview_one":
+    "Geres ou sugeriste {count} das listagens selecionadas, por isso tem de ser outra pessoa da equipa a definir o estado. Nada foi movido.",
+  "adminListings.refusal.bulkStatusSelfReview_other":
+    "Geres ou sugeriste {count} das listagens selecionadas, por isso tem de ser outra pessoa da equipa a definir o estado delas. Nada foi movido.",
+  "adminListings.refusal.badgeSelfReview":
+    "Geres ou sugeriste esta listagem, por isso tem de ser outra pessoa da equipa a decidir o selo de negócio queer.",
   "listingClaims.loadError.title": "A fila de reivindicações não carregou",
   "listingClaims.loadError.body":
     "A falha é do nosso lado, por isso a fila está vazia porque nada chegou. Pode haver reivindicações pendentes. Tenta de novo.",
@@ -6088,6 +6139,7 @@ export const admin: Catalog = {
   "moderation.oldestNote_other":
     "A mostrar {count} denúncias em aberto · a mais antiga chegou {oldest}",
   "members.drawer.label": "{name}, detalhe do membro",
+  "members.drawer.verifyFailedToast": "Não foi possível verificar esta pessoa",
   "members.flagged.openReportsCta": "Ver denúncias",
   "members.flagged.openReportsAriaLabel": "Abrir as denúncias sobre {handle}",
   "modPanel.members.unavailableToast":
@@ -6321,6 +6373,11 @@ export const admin: Catalog = {
   "adminDsar.toast.movedOn":
     "Este pedido já mudou de estado. Recarrega a fila para veres onde ficou.",
   "adminDsar.toast.error": "Não conseguimos atualizar esse pedido.",
+  "adminDsar.toast.statusChanged":
+    "Este pedido mudou desde que o abriste. Atualiza e tenta outra vez.",
+  "adminDsar.toast.outcomeNoteRequired":
+    "Escreve uma nota a dizer o que foi feito antes de fechares este pedido.",
+  "adminDsar.toast.notFound": "Este pedido de dados já não existe.",
   "adminDsar.empty": "Não há pedidos de dados neste filtro.",
   "adminDsar.error": "Não conseguimos carregar os pedidos de dados.",
   "adminDsar.loadMore": "Carregar mais",
@@ -6806,6 +6863,8 @@ export const admin: Catalog = {
   "housingListings.toast.take_down": "{title} foi retirado do quadro.",
   "housingListings.toast.error":
     "Não foi possível registar essa decisão. Verifica a ligação e tenta outra vez.",
+  "housingListings.refusal.selfReview":
+    "Tem de ser outra pessoa da equipa a rever uma casa que publicaste.",
 
   "adminResourceGuides.toast.saved": "{title} guardado.",
   "adminResourceGuides.toast.reviewed": "{title} marcado como revisto.",
@@ -6918,6 +6977,8 @@ export const admin: Catalog = {
   "members.restriction.missingNoteToast":
     "Escreve o que o membro vai ler antes de levantar.",
   "members.restriction.sectionTitle": "Restrição",
+  "members.restriction.liftFailedToast":
+    "Não foi possível levantar a restrição",
 
   // The returning-account signal on invite review (TS-05).
   "invites.banEvasion.accountErased": "Essa conta foi entretanto apagada.",
@@ -7059,6 +7120,8 @@ export const admin: Catalog = {
   "groupListingQueue.toast.review": "De volta à fila.",
   "groupListingQueue.toast.error":
     "Essa decisão não ficou guardada. Tenta outra vez.",
+  "groupListingQueue.refusal.selfReview":
+    "Tem de ser outra pessoa da equipa a rever um anúncio de grupo que publicaste.",
 
   // ── Consola do diretório de senhorios (/admin/landlords) ───────────────────
   "landlords.title": "Diretório de <em>senhorios</em>",
@@ -7196,6 +7259,8 @@ export const admin: Catalog = {
     "Diz o que impediu, e se um livro ou formato diferente funcionaria.",
   "adminReadingGroupProposals.decline.hint":
     "Isto chega à pessoa palavra por palavra, na app e no telemóvel. Escreve para ela.",
+  "adminReadingGroupProposals.refusal.alreadyDecided":
+    "Esta proposta já foi decidida. Atualiza para veres o resultado.",
 
   // ── Appeals and ban ratification (section 1 build) ──────────────────────
   // Appeal deadlines and the awaiting/decided split (TS-11).
@@ -7525,6 +7590,8 @@ export const admin: Catalog = {
   // deixar vazia (tarefa B).
   "partners.emptyFiltered":
     "Nada corresponde a este filtro. Volta a Tudo para veres a fila inteira.",
+  "partners.refusal.selfReview":
+    "Tem de ser outra pessoa da equipa a rever um parceiro que candidataste ou que geres.",
 
   // ── Recuperação de conta: as três alavancas que impedem que um acidente
   // deixe alguém de fora para sempre (PRD-06/11/13). Aparecem na gaveta do
@@ -7834,6 +7901,10 @@ export const admin: Catalog = {
     "Não conseguimos resolver esse escalamento.",
   "banEvasionEscalations.error.alreadyResolved":
     "Alguém já resolveu este escalamento.",
+  "banEvasionEscalations.loadMore": "Carregar mais",
+  "banEvasionEscalations.loadingMore": "A carregar…",
+  "banEvasionEscalations.loadMoreError":
+    "Não foi possível carregar mais escalamentos. Tenta outra vez.",
 
   // Deep-scan section 13 (the vertical surfaces), built 2026-08-31.
   // PHOTO-EVIDENCE — PHOTO-EVIDENCE. The reported gathering photo inside the moderation report drawer (AdminReportPhotoEvidence.tsx). Rendered only for an event_photo report. imageAlt is the image's accessible name and deliberately says what the image IS rather than what is in it: a moderator's screen reader is often audible to whoever is nearby, and describing the person in a photo that may be outing them is the exact harm being judged. unavailable is the honest state for a photo the uploader deleted after filing; the report stays actionable, so the wording never implies the case is over.
@@ -8988,6 +9059,8 @@ export const admin: Catalog = {
     "O servidor recusou enviar o email (estado {status}) sem dar um motivo.",
   "emailTemplates.send.error.unreachable":
     "A QueerPulse não conseguiu chegar ao servidor, por isso não foi enviado nenhum email. Verifica a ligação e tenta outra vez.",
+  "emailTemplates.send.error.email_not_verified":
+    "A pessoa ainda não confirmou este endereço, por isso não pode receber nenhum email de boas-vindas. Primeiro tem de voltar a fazer o pedido com um código por email.",
   "emailTemplates.copy.htmlCopiedToast": "HTML copiado.",
   "emailTemplates.copy.sampleCopiedToast": "Copiado com valores de exemplo.",
   "emailTemplates.copy.failedToast":
@@ -11228,6 +11301,12 @@ export const admin: Catalog = {
     "Isto não seguiu e o servidor não indicou o motivo. Tenta de novo",
   "moderation.refusal.reportAboutYou":
     "Esta denúncia é sobre ti ou sobre algo que publicaste, por isso outra pessoa da equipa vai abri-la e decidir.",
+  "moderation.refusal.memberVerifySelf":
+    "Não podes verificar o teu próprio perfil. Pede a outra pessoa moderadora ou admin para o fazer.",
+  "moderation.refusal.restrictionLiftSelf":
+    "Não podes levantar a tua própria restrição. Recorre e outra pessoa moderadora ou admin vai decidir.",
+  "moderation.refusal.promotionTargetRestricted":
+    "Esta pessoa tem uma restrição ativa. Levanta-a primeiro e depois atribui o papel.",
   "members.suspension.confirm.noteLabel": "Porque é que a estás a levantar",
   "members.suspension.confirm.notePlaceholder":
     "Diz o que mudou. Isto fica no registo de auditoria com o teu nome.",
@@ -11358,6 +11437,8 @@ export const admin: Catalog = {
   "cinema.status.withdrawnNote":
     "A pessoa realizadora retirou a autorização, por isso não é possível repor o filme. Uma nova candidatura dessa pessoa traz o filme de volta.",
   "cinema.status.published": "Publicado a {date}",
+  "cinema.status.previewUnavailableRemoved":
+    "A pré-visualização volta a abrir quando restaurares o filme.",
   "cinema.metadata.heading": "Detalhes",
   "cinema.metadata.kind": "Tipo",
   "cinema.metadata.title": "Título",
@@ -11928,4 +12009,41 @@ export const admin: Catalog = {
     "Candidatura de filme aceite",
   "governance.audit.actionType.cinema_submission_declined":
     "Candidatura de filme recusada",
+  // Cinema follow-ups: film file on submissions, staff player, invite chip
+  "cinema.waiting.fromInviteChip": "Do convite",
+  "members.verify.cinemaChip": "Cinema",
+  "cinema.submissions.film.heading": "Filme",
+  "cinema.submissions.film.noFilm": "Ainda sem filme",
+  "cinema.submissions.film.fileAwaiting": "À espera do ficheiro",
+  "cinema.submissions.film.fileProcessing": "Ficheiro em processamento",
+  "cinema.submissions.film.fileReady": "Ficheiro pronto",
+  "cinema.submissions.film.fileFailed": "O ficheiro falhou",
+  "cinema.submissions.film.fileMoved":
+    "Ficheiro passou para o filme em rascunho",
+  "cinema.submissions.film.linkOnly": "Link de visionamento",
+  "cinema.submissions.film.runtime": "O ficheiro dura {runtime}",
+  "cinema.submissions.film.watchCta": "Ver o ficheiro",
+  "cinema.submissions.film.noFilmNotice":
+    "Esta candidatura ainda não tem filme. Para a aceitar, precisa de um ficheiro do filme pronto ou de um link de visionamento.",
+  "cinema.submissions.film.processingNotice":
+    "O ficheiro do filme ainda está a ser enviado ou processado. Decide quando estiver pronto.",
+  "cinema.submissions.acceptLockedHint":
+    "Aceitar fica disponível quando houver um ficheiro de filme pronto ou um link de visionamento.",
+  "cinema.submissions.film.movedNote":
+    "O ficheiro pertence agora ao filme em rascunho.",
+  "cinema.submissions.selfReview":
+    "Foste tu que enviaste este filme, por isso outra pessoa da nossa equipa tem de o aceitar ou recusar.",
+  "cinema.submissionPlayer.title": "Ver {film}",
+  "cinema.submissionPlayer.note":
+    "Só para a equipa. Ver aqui não regista visualizações nem progresso.",
+  "cinema.submissionPlayer.mintFailed": "A reprodução não começou",
+  "cinema.submissionPlayer.retryCta": "Recomeçar a reprodução",
+  "cinema.accept.fileNeedsDraft":
+    "Esta candidatura tem um ficheiro do filme enviado, por isso aceitá-la cria um filme em rascunho que fica com o ficheiro.",
+  "joinRequests.addressNotConfirmed.label": "Endereço não confirmado",
+  "joinRequests.addressNotConfirmed.hint":
+    "Este pedido foi feito antes dos códigos por email, por isso ninguém provou que este endereço é seu. Não pode receber nenhum email de boas-vindas até a pessoa voltar a fazer o pedido com um código por email.",
+  "joinRequests.status.superseded": "Substituído por um pedido confirmado",
+  "quizBadges.revoke.freedGameNumber":
+    "O jogo {number} fica livre para o próximo jogo",
 };

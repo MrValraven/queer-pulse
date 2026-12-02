@@ -8,8 +8,13 @@ import type {
 } from "./api/landingFeatures.api";
 import {
   isKickerSection,
+  LANDING_BLURB_MAX_LENGTH,
+  LANDING_CAUSE_MAX_LENGTH,
   LANDING_KICKER_MAX_LENGTH,
+  LANDING_QUOTE_MAX_LENGTH,
   LANDING_SUBTITLE_MAX_LENGTH,
+  LANDING_TAG_MAX_LENGTH,
+  LANDING_TAGS_MAX_COUNT,
 } from "./adminLandingCopyFields.utils";
 
 /**
@@ -23,8 +28,30 @@ export function landingDemoError(
   status: number,
   code: LandingErrorCode,
   message: string,
+  extras: Record<string, unknown> = {},
 ): ApiError {
-  return new ApiError(status, message, { statusCode: status, code, message });
+  return new ApiError(status, message, {
+    statusCode: status,
+    code,
+    message,
+    ...extras,
+  });
+}
+
+/** Mirrors the backend's `assertWithinLength` (ENG-715): a copy field over
+ *  its cap answers `LANDING_COPY_TOO_LONG` naming the field and the cap. */
+function assertDemoWithinLength(
+  field: "quote" | "cause" | "blurb" | "tag",
+  value: string,
+  maxLength: number,
+): void {
+  if (value.length <= maxLength) return;
+  throw landingDemoError(
+    400,
+    "LANDING_COPY_TOO_LONG",
+    `The ${field} must be ${maxLength} characters or fewer.`,
+    { field, maxLength },
+  );
 }
 
 function trimmedText(value: unknown): string {
@@ -55,6 +82,7 @@ export function validateDemoCopy(
         "Member feature requires a quote.",
       );
     }
+    assertDemoWithinLength("quote", quote, LANDING_QUOTE_MAX_LENGTH);
     const subtitle = trimmedText(copy.subtitle);
     if (subtitle.length > LANDING_SUBTITLE_MAX_LENGTH) {
       throw landingDemoError(
@@ -75,10 +103,26 @@ export function validateDemoCopy(
         "Changemaker feature requires a cause and a blurb.",
       );
     }
+    assertDemoWithinLength("cause", cause, LANDING_CAUSE_MAX_LENGTH);
+    assertDemoWithinLength("blurb", blurb, LANDING_BLURB_MAX_LENGTH);
     const tags = trimmedTags(copy.tags);
+    if (tags.length > LANDING_TAGS_MAX_COUNT) {
+      throw landingDemoError(
+        400,
+        "LANDING_COPY_TOO_MANY_TAGS",
+        `A changemaker slot takes at most ${LANDING_TAGS_MAX_COUNT} tags.`,
+        { field: "tags", maxCount: LANDING_TAGS_MAX_COUNT },
+      );
+    }
+    for (const tag of tags) {
+      assertDemoWithinLength("tag", tag, LANDING_TAG_MAX_LENGTH);
+    }
     return tags.length > 0 ? { cause, blurb, tags } : { cause, blurb };
   }
   const blurb = trimmedText(copy.blurb);
+  if (section === "community") {
+    assertDemoWithinLength("blurb", blurb, LANDING_BLURB_MAX_LENGTH);
+  }
   if (isKickerSection(section) && blurb.length > LANDING_KICKER_MAX_LENGTH) {
     throw landingDemoError(
       400,

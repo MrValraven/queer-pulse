@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import {
   Button,
@@ -22,6 +22,7 @@ import {
 import { CinemaAdminAcceptDialog } from "./CinemaAdminAcceptDialog";
 import { CinemaAdminDeclineDialog } from "./CinemaAdminDeclineDialog";
 import { CinemaAdminSubmissionFacts } from "./CinemaAdminSubmissionFacts";
+import { cinemaAdminAcceptBlockOf } from "./CinemaAdminSubmissionFilmChips";
 import { CinemaAdminSubmissionStatusChip } from "./CinemaAdminSubmissionRow";
 import css from "./CinemaAdminQueues.module.css";
 
@@ -91,7 +92,10 @@ export function CinemaAdminSubmissionSheet({
   const [statusFailureLine, setStatusFailureLine] = useState<string | null>(
     null,
   );
+  const acceptReasonId = useId();
   const submission = query.data;
+  const acceptBlock =
+    submission === undefined ? null : cinemaAdminAcceptBlockOf(submission);
   const isOpen =
     submission !== undefined &&
     (CINEMA_SUBMISSION_OPEN_STATUSES as readonly string[]).includes(
@@ -132,6 +136,11 @@ export function CinemaAdminSubmissionSheet({
                 {statusFailureLine}
               </p>
             </Collapse>
+            <Collapse isOpen={acceptBlock !== null}>
+              <p id={acceptReasonId} className={css.fieldHint}>
+                {t("admin:cinema.submissions.acceptLockedHint")}
+              </p>
+            </Collapse>
             <div className={css.sheetActions}>
               <Button
                 variant="ghost"
@@ -147,7 +156,16 @@ export function CinemaAdminSubmissionSheet({
               <Button variant="danger" onClick={() => setOpenDialog("decline")}>
                 {t("admin:cinema.submissions.declineCta")}
               </Button>
-              <Button variant="jade" onClick={() => setOpenDialog("accept")}>
+              <Button
+                variant="jade"
+                aria-disabled={acceptBlock !== null || undefined}
+                aria-describedby={
+                  acceptBlock !== null ? acceptReasonId : undefined
+                }
+                onClick={() => {
+                  if (acceptBlock === null) setOpenDialog("accept");
+                }}
+              >
                 {t("admin:cinema.submissions.acceptCta")}
               </Button>
             </div>

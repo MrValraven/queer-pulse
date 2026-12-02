@@ -7,14 +7,18 @@ import { STUDIO_ERROR_MESSAGE_KEY } from "./studioErrors.data";
 import styles from "./StudioGettingPaid.module.css";
 
 /** The empty line and the last-way warning under the rows. The warning
- *  already says the list is empty, so the empty line folds while it shows. */
+ *  already says the list is empty, so the empty line folds while it shows.
+ *  An unlinked persona with an MB WAY or IBAN row is warned that a buyer who
+ *  starts a purchase sees who runs it (SEC-149). */
 export function PaymentMethodsNotices({
   isEmpty,
   isLastWayWarned,
+  isUnlinkedRevealWarned,
   personaName,
 }: {
   isEmpty: boolean;
   isLastWayWarned: boolean;
+  isUnlinkedRevealWarned: boolean;
   personaName: string;
 }) {
   const { t } = useTranslation();
@@ -26,6 +30,13 @@ export function PaymentMethodsNotices({
       <Collapse isOpen={isLastWayWarned}>
         <p className={styles.warning}>
           {t("studio:paymentMethods.lastMethodWarning", { name: personaName })}
+        </p>
+      </Collapse>
+      <Collapse isOpen={isUnlinkedRevealWarned}>
+        <p className={styles.warning}>
+          {t("studio:paymentMethods.unlinkedRevealWarning", {
+            name: personaName,
+          })}
         </p>
       </Collapse>
     </>

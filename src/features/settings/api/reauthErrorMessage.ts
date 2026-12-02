@@ -23,6 +23,9 @@ const REAUTH_ERROR_KEYS: ReadonlyMap<string, string> = new Map([
   ["invalid_scope", "settings:reauth.completion.googleSetup"],
   ["unauthorized_client", "settings:reauth.completion.googleSetup"],
   ["unsupported_response_type", "settings:reauth.completion.googleSetup"],
+  ["rate_limited", "settings:reauth.completion.rateLimited"],
+  ["platform_locked", "settings:reauth.completion.platformLocked"],
+  ["internal_error", "settings:reauth.completion.internalError"],
 ]);
 
 const GENERAL_FAILURE_KEY = "settings:reauth.completion.failed";

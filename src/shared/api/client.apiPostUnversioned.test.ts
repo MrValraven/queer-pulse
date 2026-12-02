@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * `apiPostUnversioned` posts JSON to a `VERSION_NEUTRAL` backend path (no
- * `/v1`), reads the body on both success and failure, and keeps a refusal that
- * carries a `reason` out of the stale-CSRF retry so a refused verify is never
- * replayed.
+ * `/v1`), reads the body on both success and failure, and retries only the
+ * CsrfGuard's own 403 (`code: "CSRF_REJECTED"`), so a refused verify or join
+ * request is never replayed.
  *
  * client.ts holds module-level singletons (`csrfToken`, `refreshing`,
  * `sessionState`) plus a frozen `API_BASE_URL` from config.ts, so every test
@@ -163,10 +163,43 @@ describe("apiPostUnversioned", () => {
     expect((apiError.data as { statusUrl: string }).statusUrl).toBe(statusUrl);
   });
 
-  it("refreshes the CSRF token and retries once on a 403 without a reason", async () => {
+  it("does not retry a 403 that carries neither a reason nor the CSRF code", async () => {
+    const { apiPostUnversioned, ApiError } = await loadClient();
+    const fetchFn = stubWithPostResponses([
+      res(403, { code: "JOIN_REQUEST_REFUSED", message: "Refused" }),
+      res(200, {}),
+    ]);
+
+    const error: unknown = await apiPostUnversioned(
+      REQUEST_PATH,
+      REQUEST_BODY,
+    ).catch((caught: unknown) => caught);
+
+    expect(postCalls(fetchFn)).toHaveLength(1);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as InstanceType<typeof ApiError>).status).toBe(403);
+  });
+
+  it("does not retry a bare 403 with no code", async () => {
     const { apiPostUnversioned } = await loadClient();
     const fetchFn = stubWithPostResponses([
-      res(403, { message: "Invalid or missing CSRF token" }),
+      res(403, { message: "Forbidden" }),
+      res(200, {}),
+    ]);
+
+    await expect(
+      apiPostUnversioned(REQUEST_PATH, REQUEST_BODY),
+    ).rejects.toMatchObject({ name: "ApiError", status: 403 });
+    expect(postCalls(fetchFn)).toHaveLength(1);
+  });
+
+  it("refreshes the CSRF token and retries once on a CSRF_REJECTED 403", async () => {
+    const { apiPostUnversioned } = await loadClient();
+    const fetchFn = stubWithPostResponses([
+      res(403, {
+        code: "CSRF_REJECTED",
+        message: "Invalid or missing CSRF token",
+      }),
       res(200, { challengeId: "c2" }),
     ]);
 

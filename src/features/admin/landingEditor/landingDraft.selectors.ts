@@ -3,9 +3,7 @@ import type { LandingFeatureVM } from "../api/landingFeatures.adapters";
 import type { LandingSection } from "../api/landingFeatures.api";
 import {
   isRequiredLandingField,
-  isKickerSection,
-  LANDING_KICKER_MAX_LENGTH,
-  LANDING_SUBTITLE_MAX_LENGTH,
+  landingCopyMaxLength,
 } from "../adminLandingCopyFields.utils";
 import { isSamePhotoFraming } from "../../marketing/photoFramingGeometry";
 import type {
@@ -146,25 +144,14 @@ function errorsForDraft(
       errors.push({ field, kind: "required" });
     }
   }
-  if (
-    section === "member" &&
-    text.subtitle.trim().length > LANDING_SUBTITLE_MAX_LENGTH
-  ) {
-    errors.push({
-      field: "subtitle",
-      kind: "tooLong",
-      max: LANDING_SUBTITLE_MAX_LENGTH,
-    });
-  }
-  if (
-    isKickerSection(section) &&
-    text.blurb.trim().length > LANDING_KICKER_MAX_LENGTH
-  ) {
-    errors.push({
-      field: "blurb",
-      kind: "tooLong",
-      max: LANDING_KICKER_MAX_LENGTH,
-    });
+  // Every capped field the section carries (ENG-715): the member quote and
+  // subtitle, the changemaker cause and blurb, the community blurb and the
+  // event or story kicker.
+  for (const field of ["quote", "subtitle", "cause", "blurb"] as const) {
+    const maxLength = landingCopyMaxLength(section, field);
+    if (maxLength !== null && text[field].trim().length > maxLength) {
+      errors.push({ field, kind: "tooLong", max: maxLength });
+    }
   }
   return errors;
 }

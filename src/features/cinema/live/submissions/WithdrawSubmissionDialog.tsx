@@ -5,6 +5,7 @@ import { useTranslation } from "../../../../shared/i18n/useTranslation";
 import type { SubmissionRowView } from "../../api/cinemaListings.adapters";
 import { useWithdrawCinemaSubmission } from "../../api/useCinemaSubmissions";
 import { cinemaErrorMessageKeyOf } from "../../cinemaErrors.data";
+import { cancelCinemaSubmissionUpload } from "../../upload/cinemaSubmissionUploads";
 import styles from "../cinemaLiveLists.module.css";
 
 /** The line naming why a withdraw failed, folded in and out. It holds the last
@@ -41,9 +42,12 @@ export function WithdrawSubmissionDialog({
 
   // The toast and the close run on the promise, so they still fire if the
   // dialog unmounts mid-request. Dismissing is blocked while it is in flight.
+  // A withdrawn submission takes no film, so a file still uploading in this
+  // tab stops sending.
   const withdraw = () => {
     mutateAsync(view.id).then(
       () => {
+        cancelCinemaSubmissionUpload(view.id);
         showToast(t("cinema:live.submissions.withdrawnToast"), "success");
         onClose();
       },

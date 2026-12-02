@@ -31,6 +31,9 @@ import { eventKeys } from "./eventKeys";
 import type { AttendeesResult } from "./useAttendees";
 import type { EventResult } from "./useEvent";
 import { useEventHostScope } from "../eventHostScope";
+import { useToast } from "../../../shared/components/feedback/useToast";
+import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { cohostInviteErrorMessage } from "../cohostInviteErrors";
 import { MUSIC_ADMIN_LIST_KEY_ROOT } from "./eventApiTarget";
 
 /** Rollback context carried from onMutate → onError for the attendee-count optimism. */
@@ -412,10 +415,19 @@ export function useRemoveCohost(slug: string) {
 /** POST /events/:slug/cohost-invites: send a cohost invite (manage to cohost composer). */
 export function useSendCohostInvite(slug: string) {
   const { demoMode } = useDemoMode();
+  const { t } = useTranslation();
+  const { showToast } = useToast();
   return useMutation<void, Error, CreateCohostInviteDto>({
+    // The refusal is named here (`cohostInviteErrors.ts`), so the shared
+    // mutation toast stays quiet. Hook level, so it still shows after the
+    // composer has closed.
+    meta: { silentError: true },
     mutationFn: async (dto) => {
       if (demoMode) return;
       await createCohostInvite(slug, dto);
+    },
+    onError: (error) => {
+      showToast(cohostInviteErrorMessage(error, t), "error");
     },
   });
 }
@@ -423,9 +435,15 @@ export function useSendCohostInvite(slug: string) {
 /** PATCH /event-cohost-invites/:id: accept / decline an incoming cohost invite. */
 export function useRespondCohostInvite() {
   const { demoMode } = useDemoMode();
+  const { t } = useTranslation();
+  const { showToast } = useToast();
   const queryClient = useQueryClient();
   return useMutation<void, Error, { id: string; action: "accept" | "decline" }>(
     {
+      meta: { silentError: true },
+      onError: (error) => {
+        showToast(cohostInviteErrorMessage(error, t), "error");
+      },
       mutationFn: async ({ id, action }) => {
         if (demoMode) return;
         await respondCohostInvite(id, action);

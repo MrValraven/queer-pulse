@@ -917,6 +917,8 @@ export const economy: Catalog = {
   "suggestLandlord.error":
     "Não foi possível enviar, importas-te de tentar outra vez?",
   "suggestLandlord.errorTitle": "Não conseguimos enviar a tua sugestão",
+  "suggestLandlord.cause.alreadyPending":
+    "Já sugeriste esta pessoa senhoria. Está à espera de revisão.",
 
   // ── HousingListingPage (+ secções) ─────────────────────────────────────
   "housingListing.back": "Quadro de habitação",
@@ -1355,6 +1357,8 @@ export const economy: Catalog = {
     "A tua nota está com a equipa de habitação da QueerPulse, que trata das apresentações a <strong>{firstName}</strong>. Vais receber aqui uma notificação assim que a equipa a tiver visto.",
   "landlordPage.intro.sendLabel": "Pedir apresentação",
   "landlordPage.intro.fallbackName": "Uma pessoa da comunidade",
+  "landlordPage.intro.cause.alreadyPending":
+    "Já pediste uma apresentação a esta pessoa senhoria. Vamos entrar em contacto.",
   "landlordPage.save": "Guardar",
   "landlordPage.saved": "Guardado",
   "landlordPage.savedToast": "Guardaste {name}",

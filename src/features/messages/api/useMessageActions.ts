@@ -32,6 +32,7 @@ import {
   DemoActionRefusedError,
 } from "./demoActionGuards";
 import { ensureDemoThreadStore } from "./demoThreadCache";
+import { demoEditRefusalKey, editMessageCause } from "./messageErrorCopy";
 import { messageReactorsQueryKey } from "./useMessageReactors";
 
 /**
@@ -126,12 +127,19 @@ export function useDeleteMessage(conversationId: string | null) {
       }
       await deleteMessage(conversationId, messageId);
     },
-    // The app-wide mutation error toast is silent in demo mode, so a demo
-    // refusal surfaces the same forbidden copy here.
+    // ENG-706: the toast names the real cause. Live, the backend's reason code
+    // picks the line (`EDIT_MESSAGE_CAUSE_OVERRIDES`); an unknown code falls
+    // back to the shared cause lines. `silentError` keeps the app-wide handler
+    // from stacking its generic line on top. A demo refusal reads the same
+    // lines through its own reason.
+    meta: { silentError: true },
     onError: (error) => {
       if (error instanceof DemoActionRefusedError) {
-        showToast(t("shared:apiError.forbidden"), "error");
+        showToast(t(demoEditRefusalKey(error.reason)), "error");
+        return;
       }
+      const cause = editMessageCause(error);
+      showToast(t(cause.key, cause.values), "error");
     },
     // Patch the tombstone in place (keeps the slot, blanks body/reactions);
     // live still invalidates the inbox, whose last-message preview may change.

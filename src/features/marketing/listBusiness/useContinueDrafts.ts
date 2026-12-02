@@ -8,6 +8,7 @@ import {
 } from "../../../shared/api/causeErrorKey";
 import { prefersReducedMotionNow } from "../../../shared/hooks/usePrefersReducedMotion";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { listingDraftCause } from "./listingDraftErrorCopy";
 import type { ListingDraft } from "./listBusiness.data";
 import type { StoredDraft } from "./useListingDraft";
 import type { ContinueDraftItem } from "./ContinueDraftsScreen";
@@ -176,7 +177,7 @@ export function useLiveContinueDrafts() {
   }
 
   const causeLine = (error: unknown) => {
-    const cause = causeErrorKey(error);
+    const cause = listingDraftCause(error);
     return t(cause.key, cause.values);
   };
   const startAction = (id: string) => {

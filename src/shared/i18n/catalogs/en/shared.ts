@@ -964,6 +964,7 @@ export const shared: Catalog = {
   "studioShare.playlist": "Studio playlist",
   "studioShare.lyric": "Studio lyric",
   "studioShare.milestone": "Studio milestone",
+  "studioShare.preview": "Studio preview",
   "studioShare.unavailable": "Not available",
   "apiError.quizshowAdultsRounds":
     "This event's live game has adults rounds. Change their label in the Live game tab first, then turn off 18+",
@@ -1016,6 +1017,30 @@ export const shared: Catalog = {
     "This save includes too many photos at once. Remove a few and try again.",
   "apiError.uploadNotPublicPhoto":
     "That upload came from a chat, an event or a menu, so it can't be shown publicly. Upload the photo again or choose another one.",
+  "apiError.uploadNotYours":
+    "That photo was uploaded by someone else. Upload it from your device and save again.",
+  "apiError.bodyUnsupportedEncoding":
+    "Your app sent this in a compressed format we can't open. Update the app or try another browser",
+  "apiError.bodyUnsupportedCharset":
+    "Your app sent this in a text encoding we can't read. Update the app or try another browser",
+  "apiError.bodyAborted":
+    "The connection dropped while sending. Check your connection and try again",
+  "apiError.bodySizeMismatch":
+    "Part of what you sent got lost on the way. Try again",
+  "apiError.bodyMalformed":
+    "What you sent arrived garbled, so we couldn't read it. Reload the page and try again",
+  "apiError.bodyNestedTooDeep":
+    "This form has more levels of detail than we accept. Simplify it and try again",
+  "apiError.bodyTooManyParameters":
+    "This form has more fields than we accept. Remove some and try again",
+  "apiError.bodyDecompressionFailed":
+    "What you sent arrived corrupted on the way. Try again",
+  "apiError.bodyRejected":
+    "We couldn't read what you sent. Reload the page and try again",
+  "apiError.idInvalid":
+    "This link points to something with a broken id. Check the link or go back and open it again",
+  "apiError.inputFormatInvalid":
+    "One of the values you sent isn't in a format we accept. Check what you entered and try again",
   "consent.storage.sharedDeviceSafety.purpose":
     "Which member last signed in on this device, so the next person never inherits their drafts or searches, and a note to clear saved messages at the next launch after a quick exit.",
 
@@ -1028,4 +1053,6 @@ export const shared: Catalog = {
     "Sharing did not work. You can still download the image.",
   // Cinema v1: console
   "adminNav.items.cinema": "Cinema",
+  // Cinema follow-ups: shared film label
+  "cinemaShare.film": "Cinema film",
 };

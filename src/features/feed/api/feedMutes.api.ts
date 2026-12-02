@@ -10,7 +10,11 @@ import { apiDelete, apiGet, apiPost } from "../../../shared/api/client";
 /** What a member can turn down. A person is deliberately absent: muting a
  *  PERSON already exists as `SocialProvider`'s mute, and giving the same
  *  relationship two stores would make them disagree. */
-export type FeedSourceKind = "community" | "forum_thread";
+export type FeedSourceKind = "community" | "forum_thread" | "cinema";
+
+/** The id a Cinema mute is stored under. The source is Cinema as a whole, so
+ *  it holds the nil uuid (mirrors the backend's `feed-source-mute.entity.ts`). */
+export const CINEMA_FEED_SOURCE_ID = "00000000-0000-0000-0000-000000000000";
 
 export interface FeedMutedSource {
   sourceKind: FeedSourceKind;

@@ -2817,4 +2817,15 @@ export const gatherings: Catalog = {
     "A QueerPulse Música organiza este evento, por isso só quem o organiza o pode copiar. A equipa pode adicionar as datas em Eventos de música na Administração.",
   "addMonth.times.endsDaysLater": "Termina {count} dias depois",
   "addMonth.row.time.daysLater": "termina {count} dias depois",
+  "cohostInviteError.eventCancelled":
+    "Este evento foi cancelado, por isso não pode receber novas pessoas coanfitriãs.",
+  "cohostInviteError.eventTakenDown":
+    "A moderação retirou este evento, por isso não pode receber novas pessoas coanfitriãs.",
+  "cohostInviteError.eventEnded":
+    "Este evento já aconteceu, por isso não pode receber novas pessoas coanfitriãs.",
+  "cohostInviteError.inviteeIsHost": "Esta pessoa é quem organiza este evento.",
+  "cohostInviteError.alreadyCohost":
+    "Esta pessoa já é coanfitriã deste evento.",
+  "cohostInviteError.alreadyPending":
+    "Já enviaste um convite a esta pessoa e ainda está à espera de resposta.",
 };

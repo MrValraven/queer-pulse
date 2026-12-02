@@ -42,6 +42,7 @@ export type ResultType =
   | "resource"
   | "subprofile"
   | "topic"
+  | "film"
   | "page"
   | "board";
 
@@ -59,6 +60,8 @@ export interface SearchItem {
   slug?: string;
   /** Live member avatar URL (member rows only). Demo rows resolve avatars from the local registry. */
   avatarUrl?: string;
+  /** Poster URL (film rows only). Without one the row shows the film icon. */
+  posterUrl?: string;
 }
 
 /**
@@ -582,6 +585,7 @@ export const TYPE_BG: Record<ResultType, string> = {
   subprofile: "rgba(122,82,184,.1)",
   board: "rgba(122,82,184,.1)",
   topic: "rgba(232,119,90,.1)",
+  film: "rgba(var(--plum-rgb), 0.1)",
   page: "rgba(74,140,111,.1)",
 };
 export const TYPE_ICON: Record<ResultType, IconType> = {
@@ -598,6 +602,7 @@ export const TYPE_ICON: Record<ResultType, IconType> = {
   subprofile: FiLayers,
   board: FiClipboard,
   topic: FiHash,
+  film: FiFilm,
   page: FiLayers,
 };
 /** Category labels are catalog keys, not raw strings: a small, closed set of
@@ -617,6 +622,7 @@ export const TYPE_LABEL_KEY: Record<ResultType, string> = {
   subprofile: "members:search.type.subprofile",
   board: "members:search.type.board",
   topic: "members:search.type.topic",
+  film: "members:search.type.film",
   page: "members:search.type.page",
 };
 export const RECENTS = [
@@ -648,6 +654,7 @@ export const TABS: SearchTab[] = [
   { id: "housing", labelKey: "members:search.type.housing" },
   { id: "resource", labelKey: "members:search.type.resource" },
   { id: "subprofile", labelKey: "members:search.type.subprofile" },
+  { id: "film", labelKey: "members:search.type.film" },
   { id: "topic", labelKey: "members:search.type.topic" },
   { id: "page", labelKey: "members:search.type.page" },
 ];
@@ -683,12 +690,27 @@ export const NO_LIVE_SEARCH_TYPES = new Set<ResultType>(["page", "board"]);
  */
 export function visibleSearchTabs(
   launchedTypes: readonly ResultType[] | null,
+  options: { hasCinemaAccess?: boolean } = {},
 ): SearchTab[] {
   return TABS.filter((tabOption) => {
     if (tabOption.id === "all") return true;
+    // Films answer only a member with a Cinema grant, launched or not.
+    if (tabOption.id === "film" && options.hasCinemaAccess !== true) {
+      return false;
+    }
     if (NO_LIVE_SEARCH_TYPES.has(tabOption.id)) return true;
     return launchedTypes !== null && launchedTypes.includes(tabOption.id);
   });
+}
+
+/** The demo strip: every tab, minus Films when there is no Cinema grant. */
+export function cinemaGatedTabs(
+  tabs: SearchTab[],
+  hasCinemaAccess: boolean,
+): SearchTab[] {
+  return hasCinemaAccess
+    ? tabs
+    : tabs.filter((tabOption) => tabOption.id !== "film");
 }
 
 /** Mirrors the backend's `PER_TYPE_LIMIT` (`search.service.ts`) — the number

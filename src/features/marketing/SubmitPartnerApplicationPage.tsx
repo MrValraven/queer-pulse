@@ -9,7 +9,10 @@ import {
 } from "../../shared/components/ui";
 import { PageShell } from "../../shared/components/layout";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { describeErrorToast } from "../../shared/api/errorMessage";
+import {
+  describedFailureToast,
+  PARTNER_APPLICATION_OVERRIDES,
+} from "./marketingErrorCopy";
 import { routes } from "../../app/routeMap";
 import { useAuth } from "../../app/providers/authContext";
 import { useSubmitPartnerForm } from "./useSubmitPartnerForm";
@@ -51,7 +54,12 @@ export function SubmitPartnerApplicationPage() {
       onSuccess: () => window.scrollTo({ top: 0, behavior: "smooth" }),
       onError: (error) =>
         showToast(
-          describeErrorToast(t("marketing:submitPartner.errorFrame"), error),
+          describedFailureToast(
+            error,
+            t,
+            "marketing:submitPartner.errorFrame",
+            PARTNER_APPLICATION_OVERRIDES,
+          ),
           "error",
         ),
     });

@@ -196,6 +196,11 @@
 .listSwitch .cardReveal {
   animation-duration: 0.25s;
 }
+/* A card that renders nothing (the Cinema card without a grant) leaves its
+   reveal wrapper empty; hiding it drops the extra grid gap on phones. */
+.grid > .cardReveal:empty {
+  display: none;
+}
 /* Height wrapper for the tab-content list. Eases between the outgoing and
    incoming content heights so a tab swap (e.g. populated → empty) doesn't snap.
    Height is driven imperatively by useSequencedTabSwap and is `auto` at rest. */

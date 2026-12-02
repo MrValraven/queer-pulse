@@ -3,8 +3,7 @@ import type { LandingFeatureVM } from "../api/landingFeatures.adapters";
 import type { LandingSection } from "../api/landingFeatures.api";
 import {
   isKickerSection,
-  LANDING_KICKER_MAX_LENGTH,
-  LANDING_SUBTITLE_MAX_LENGTH,
+  landingCopyMaxLength,
 } from "../adminLandingCopyFields.utils";
 import type { LandingDraftFieldError } from "./landingDraft.types";
 
@@ -52,6 +51,9 @@ const REQUIRED_KEY: Partial<Record<LandingLabelField, string>> = {
 const TOO_LONG_KEY: Partial<Record<LandingLabelField, string>> = {
   subtitle: "admin:landing.inline.tooLong.subtitle",
   kicker: "admin:landing.inline.tooLong.kicker",
+  quote: "admin:landing.inline.tooLong.quote",
+  cause: "admin:landing.inline.tooLong.cause",
+  blurb: "admin:landing.inline.tooLong.blurb",
 };
 
 /** The slot's display name, or null while its target is still loading. */
@@ -78,15 +80,13 @@ export function textPlaceholderKey(
   return PLACEHOLDER_KEY[labelFieldOf(section, field)];
 }
 
-/** The character limit the save checks, or null for a field without one. */
+/** The character limit the save checks, or null for a field without one.
+ *  The same caps the backend holds the copy to (ENG-715). */
 export function textFieldMaxLength(
   section: LandingSection,
   field: LandingTextField,
 ): number | null {
-  const labelField = labelFieldOf(section, field);
-  if (labelField === "kicker") return LANDING_KICKER_MAX_LENGTH;
-  if (labelField === "subtitle") return LANDING_SUBTITLE_MAX_LENGTH;
-  return null;
+  return landingCopyMaxLength(section, field);
 }
 
 /** Plain Enter keeps the change on one-line fields; quotes and blurbs take new lines. */

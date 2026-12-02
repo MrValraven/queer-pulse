@@ -100,6 +100,14 @@ export const DEMO_PAYMENT_METHODS: Record<string, DemoMethodSeed[]> = {
   [DEMO_ARTIST_LATE_BLOOMERS.id]: [],
 };
 
+/** Unlinked artist personas: a buyer sees their payment methods once a
+ *  purchase starts, and their Getting paid editor warns about MB WAY and
+ *  IBAN (SEC-149). */
+export const DEMO_UNLINKED_ARTIST_IDS: ReadonlySet<string> = new Set([
+  LUA_ID,
+  DEMO_ARTIST_LATE_BLOOMERS.id,
+]);
+
 /** One purchase as the demo store keeps it. */
 export interface DemoPurchaseRow {
   id: string;

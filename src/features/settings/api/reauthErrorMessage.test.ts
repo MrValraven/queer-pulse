@@ -13,6 +13,9 @@ describe("reauthErrorKey (PRD-502)", () => {
     ["no_email", "settings:reauth.completion.noEmail"],
     ["email_unverified", "settings:reauth.completion.emailUnverified"],
     ["unauthorized_client", "settings:reauth.completion.googleSetup"],
+    ["rate_limited", "settings:reauth.completion.rateLimited"],
+    ["platform_locked", "settings:reauth.completion.platformLocked"],
+    ["internal_error", "settings:reauth.completion.internalError"],
   ])("names the cause behind %s", (code, key) => {
     expect(reauthErrorKey(code)).toBe(key);
   });

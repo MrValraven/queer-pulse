@@ -854,6 +854,8 @@ export const settings: Catalog = {
     "We couldn't sign that session out. Try again.",
   "sessions.error.notFound":
     "That session is already gone, so there's nothing left to sign out. Refresh to see your current sessions.",
+  "sessions.error.sessionUnidentified":
+    "We couldn't tell which device you're on, so no other device was signed out. Reload the page and try again.",
   "sessions.toast.signedOutAll": "All other sessions signed out",
   "sessions.toast.signedOutAllError":
     "We couldn't sign the others out. Try again.",
@@ -1323,6 +1325,10 @@ export const settings: Catalog = {
     "You've requested the most exports we allow in an hour. Try again in an hour.",
   "accountAction.error.dsarRateLimited":
     "You've sent the most data requests we allow in an hour. Try again in an hour.",
+  "accountAction.error.exportCategoryUnknown":
+    "This version of the app asked for a kind of data we can't export, so no export started. Reload the page and pick your categories again.",
+  "accountAction.error.accountNotFound":
+    "We couldn't find your account to make this change, so nothing changed. Sign in again and retry.",
   "destructiveFlow.confirm.notNow": "Not now",
   "destructiveFlow.deactivate.eyebrow": "Deactivate account",
   "destructiveFlow.deactivate.title": "Hide your profile <em>for now?</em>",
@@ -1454,9 +1460,17 @@ export const settings: Catalog = {
   "sessions.everywhere.confirmBody":
     "This ends every session on your account, this device included, so you will be signed out here as soon as you confirm. Sign back in whenever you are ready. Nothing on your account is deleted.",
   "sessions.everywhere.confirmCta": "Sign out everywhere",
+  "sessions.everywhere.error.notRevoked":
+    "We couldn't sign out your other devices, so they may still be signed in. Nothing was signed out and you're still signed in here. Try again.",
+  "sessions.everywhere.error.noAnswer":
+    "We got no answer, so we can't confirm any device was signed out. Check your connection and try again.",
+  "sessions.everywhere.error.sessionEnded":
+    "Your session on this device had already ended, so we couldn't sign out the others from here. Sign in again and retry.",
+  "sessions.everywhere.error.serverFault":
+    "Our server hit an error ({status}) before confirming, so your other devices may still be signed in. Try again.",
+  "sessions.everywhere.error.refused":
+    "The server refused the request ({status}), so your other devices may still be signed in. Try again in a moment.",
   "sessions.toast.signedOutEverywhere": "Signed out on every device",
-  "sessions.toast.signedOutEverywhereError":
-    "We could not sign you out everywhere just now. You are still signed in, so try again.",
 
   // Go together.
   "dataExport.type.goTogether.label": "Go together answers",
@@ -1502,4 +1516,10 @@ export const settings: Catalog = {
     "That Google account's email isn't verified yet, so we couldn't confirm it's you.",
   "reauth.completion.googleSetup":
     "Google refused the way we asked. That one's on us. Try again later.",
+  "reauth.completion.rateLimited":
+    "Too many sign-in attempts from this connection. Wait a few minutes and try again.",
+  "reauth.completion.platformLocked":
+    "QueerPulse is paused for maintenance. Try again later.",
+  "reauth.completion.internalError":
+    "Our server failed while confirming it's you. Nothing was changed. Try again in a moment.",
 };

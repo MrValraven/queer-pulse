@@ -161,6 +161,8 @@ export const community: Catalog = {
     "You can't nominate yourself. Nominate someone else who is changing things for our community.",
   "changemakers.nominate.errorMemberGone":
     "We couldn't find that member, so the nomination wasn't sent. Search again or type their name instead.",
+  "changemakers.nominate.errorAlreadyPending":
+    "You already nominated this person. Our team is looking at it.",
 
   // ── Change Maker story page (ChangemakerStoryPage.tsx) ────────────────────
   "changemakerStory.backCta": "Change Makers",

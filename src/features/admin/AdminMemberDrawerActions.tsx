@@ -1,9 +1,11 @@
 import { Button } from "../../shared/components/ui";
 import { routes } from "../../app/routeMap";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useAuth } from "../../app/providers/authContext";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useVerifyMember } from "./api/useAdminMembers";
+import { useStaffActionErrorToast } from "./useStaffActionErrorToast";
 import { type AdminMember } from "./adminMembers.data";
 import styles from "./AdminMembersPage.module.css";
 
@@ -41,6 +43,11 @@ export function AdminMemberDrawerActions({
   const { showToast } = useToast();
   const { t } = useTranslation();
   const verifyMutation = useVerifyMember();
+  const showStaffActionError = useStaffActionErrorToast();
+  // SEC-146: the backend refuses verifying your own profile
+  // (`MEMBER_VERIFY_SELF`), so your own drawer says so up front.
+  const { user } = useAuth();
+  const isSelf = user?.id === member.id;
 
   return (
     <div className={styles.dFoot}>
@@ -57,7 +64,10 @@ export function AdminMemberDrawerActions({
         // `member` is re-resolved from the roster each render, so once the
         // verify lands and the list refetches this button stays disabled
         // instead of inviting a second, duplicate call.
-        disabled={verifyMutation.isPending || member.verified}
+        disabled={verifyMutation.isPending || member.verified || isSelf}
+        title={
+          isSelf ? t("admin:moderation.refusal.memberVerifySelf") : undefined
+        }
         onClick={() =>
           verifyMutation.mutate(
             { memberId: member.id, slug: member.slug },
@@ -68,6 +78,11 @@ export function AdminMemberDrawerActions({
                     name: member.name,
                   }),
                   "success",
+                ),
+              onError: (error) =>
+                showStaffActionError(
+                  t("admin:members.drawer.verifyFailedToast"),
+                  error,
                 ),
             },
           )

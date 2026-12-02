@@ -858,6 +858,8 @@ export const settings: Catalog = {
     "Não conseguimos terminar essa sessão. Tenta novamente.",
   "sessions.error.notFound":
     "Essa sessão já não existe, por isso não há nada para terminar. Atualiza para ver as tuas sessões atuais.",
+  "sessions.error.sessionUnidentified":
+    "Não conseguimos perceber em que dispositivo estás, por isso nenhum outro dispositivo saiu da sessão. Recarrega a página e tenta outra vez.",
   "sessions.toast.signedOutAll":
     "Sessão terminada em todos os outros dispositivos",
   "sessions.toast.signedOutAllError":
@@ -1316,6 +1318,10 @@ export const settings: Catalog = {
     "Já pediste o máximo de exportações que permitimos numa hora. Tenta outra vez daqui a uma hora.",
   "accountAction.error.dsarRateLimited":
     "Já enviaste o máximo de pedidos de dados que permitimos numa hora. Tenta outra vez daqui a uma hora.",
+  "accountAction.error.exportCategoryUnknown":
+    "Esta versão da app pediu um tipo de dados que não conseguimos exportar, por isso nenhuma exportação começou. Recarrega a página e escolhe as categorias outra vez.",
+  "accountAction.error.accountNotFound":
+    "Não encontrámos a tua conta para fazer esta alteração, por isso nada mudou. Volta a entrar e tenta de novo.",
   "destructiveFlow.confirm.notNow": "Agora não",
   "destructiveFlow.deactivate.eyebrow": "Desativar conta",
   "destructiveFlow.deactivate.title":
@@ -1445,10 +1451,18 @@ export const settings: Catalog = {
   "sessions.everywhere.confirmBody":
     "Isto termina todas as sessões da tua conta, incluindo a deste dispositivo, por isso a tua sessão aqui termina assim que confirmares. Volta a iniciar sessão quando quiseres. Não se apaga nada da tua conta.",
   "sessions.everywhere.confirmCta": "Terminar sessão em todo o lado",
+  "sessions.everywhere.error.notRevoked":
+    "Não conseguimos terminar a sessão nos teus outros dispositivos, por isso podem continuar com a sessão iniciada. Nada foi terminado e continuas com a sessão iniciada aqui. Tenta outra vez.",
+  "sessions.everywhere.error.noAnswer":
+    "Não recebemos resposta, por isso não conseguimos confirmar que algum dispositivo saiu da sessão. Verifica a tua ligação e tenta outra vez.",
+  "sessions.everywhere.error.sessionEnded":
+    "A tua sessão neste dispositivo já tinha terminado, por isso não conseguimos terminar as outras a partir daqui. Volta a entrar e tenta de novo.",
+  "sessions.everywhere.error.serverFault":
+    "O nosso servidor teve um erro ({status}) antes de confirmar, por isso os teus outros dispositivos podem continuar com a sessão iniciada. Tenta outra vez.",
+  "sessions.everywhere.error.refused":
+    "O servidor recusou o pedido ({status}), por isso os teus outros dispositivos podem continuar com a sessão iniciada. Tenta outra vez daqui a pouco.",
   "sessions.toast.signedOutEverywhere":
     "Sessão terminada em todos os dispositivos",
-  "sessions.toast.signedOutEverywhereError":
-    "Não conseguimos terminar a sessão em todo o lado neste momento. Continuas com sessão iniciada, por isso tenta novamente.",
 
   // Go together.
   "dataExport.type.goTogether.label": "Respostas do Vamos juntes",
@@ -1496,4 +1510,10 @@ export const settings: Catalog = {
     "O email dessa conta Google ainda não está verificado, por isso não conseguimos confirmar que és tu.",
   "reauth.completion.googleSetup":
     "A Google recusou a forma como pedimos. Isso é connosco. Tenta outra vez mais tarde.",
+  "reauth.completion.rateLimited":
+    "Demasiadas tentativas de entrar a partir desta ligação. Espera uns minutos e tenta outra vez.",
+  "reauth.completion.platformLocked":
+    "A QueerPulse está em pausa para manutenção. Tenta mais tarde.",
+  "reauth.completion.internalError":
+    "O nosso servidor falhou ao confirmar que és tu. Nada foi alterado. Tenta outra vez daqui a pouco.",
 };

@@ -138,9 +138,9 @@ export function useGatheringRsvp(
     gathering.viewerIsOrganizer !== true;
 
   const revert = () => setStatus(gathering.myRsvpStatus ?? null);
-  // A refusal (barred, blocked in either direction, cancelled, already over)
-  // is surfaced as a plain sentence rather than a silent no-op that leaves the
-  // button looking broken. It never names who decided it — see `rsvpErrors.ts`.
+  // A refusal (barred, cancelled, already over, or gone, which is also how a
+  // host block answers) is surfaced as a plain sentence, so the button never
+  // looks broken. It never names who decided it: see `rsvpErrors.ts`.
   const onError = (error: unknown) => {
     revert();
     showToast(rsvpErrorMessage(error, t, language), "error");

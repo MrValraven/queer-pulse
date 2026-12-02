@@ -321,6 +321,11 @@ export type NotificationKind =
   // status, like `concern_update`. Payload carries `status`
   // (`accepted`/`declined`) selecting the copy, plus `opportunitySlug`.
   | "volunteer_application_decided"
+  // SEC-112. Sent to a member a poster named on a volunteering opportunity's
+  // team (`AddVolunteerTeamInviteNotificationType1841520100000`). Carries the
+  // poster as the actor, plus `opportunitySlug` for the deep link to the
+  // opportunity page, where the invitee accepts or declines.
+  | "volunteer_team_invite"
   // Sent to the nominator when an admin approves or dismisses their Change
   // Makers nomination (mirrors the backend `notifications_type_enum`
   // additions in `AddChangemakerNominationTriage1792500100000`, COM-17:
@@ -810,6 +815,7 @@ const KIND_CATEGORY: Record<NotificationKind, NotifType> = {
   // same tab as writer_application_approved/declined.
   volunteer_application_received: "platform",
   volunteer_application_decided: "platform",
+  volunteer_team_invite: "platform",
   // An admin's decision on a Change Makers nomination is the platform's word
   // on your own submission — same tab as writer_application_approved/declined.
   changemaker_nomination_approved: "platform",

@@ -20,8 +20,9 @@ import { isAccountRestricted } from "./errorMessage";
  *  3. Causes the backend identifies on any endpoint, which a feature's status
  *     override must not hide: a moderation restriction (`ACCOUNT_RESTRICTED`),
  *     an inactive membership (`ACTIVE_MEMBERSHIP_REQUIRED`), a refused
- *     security check (`CSRF_REJECTED`) and the upload refusals
- *     (`UPLOAD_CAUSE_KEY_BY_CODE`).
+ *     security check (`CSRF_REJECTED`), the upload refusals
+ *     (`UPLOAD_CAUSE_KEY_BY_CODE`) and the request refusals
+ *     (`REQUEST_CAUSE_KEY_BY_CODE`).
  *  4. `overrides[status]`, the feature's own line for an uncoded status.
  *  5. The shared line for the status, ending in `refused` with `{status}`.
  *
@@ -68,6 +69,18 @@ export const SHARED_CAUSE_KEY = {
   uploadKeyNotConfirmable: "shared:apiError.uploadKeyNotConfirmable",
   uploadTooManyReferences: "shared:apiError.uploadTooManyReferences",
   uploadNotPublicPhoto: "shared:apiError.uploadNotPublicPhoto",
+  uploadNotYours: "shared:apiError.uploadNotYours",
+  bodyUnsupportedEncoding: "shared:apiError.bodyUnsupportedEncoding",
+  bodyUnsupportedCharset: "shared:apiError.bodyUnsupportedCharset",
+  bodyAborted: "shared:apiError.bodyAborted",
+  bodySizeMismatch: "shared:apiError.bodySizeMismatch",
+  bodyMalformed: "shared:apiError.bodyMalformed",
+  bodyNestedTooDeep: "shared:apiError.bodyNestedTooDeep",
+  bodyTooManyParameters: "shared:apiError.bodyTooManyParameters",
+  bodyDecompressionFailed: "shared:apiError.bodyDecompressionFailed",
+  bodyRejected: "shared:apiError.bodyRejected",
+  idInvalid: "shared:apiError.idInvalid",
+  inputFormatInvalid: "shared:apiError.inputFormatInvalid",
 } as const;
 
 /**
@@ -120,6 +133,28 @@ export const UPLOAD_CAUSE_KEY_BY_CODE: Readonly<Record<string, string>> = {
   UPLOAD_KEY_NOT_CONFIRMABLE: SHARED_CAUSE_KEY.uploadKeyNotConfirmable,
   UPLOAD_TOO_MANY_REFERENCES: SHARED_CAUSE_KEY.uploadTooManyReferences,
   UPLOAD_NOT_PUBLIC_PHOTO: SHARED_CAUSE_KEY.uploadNotPublicPhoto,
+  UPLOAD_NOT_YOURS: SHARED_CAUSE_KEY.uploadNotYours,
+};
+
+/**
+ * The machine codes queerpulse-backend `common/all-exceptions.filter.ts` puts
+ * on a request it could not read: a body the parser refused (`BODY_*`), a
+ * route id that does not parse (`ID_INVALID`) or a value in a format the
+ * route does not accept (`INPUT_FORMAT_INVALID`). Each has its own shared
+ * line. `PAYLOAD_TOO_LARGE` keeps the 413 status line.
+ */
+export const REQUEST_CAUSE_KEY_BY_CODE: Readonly<Record<string, string>> = {
+  BODY_UNSUPPORTED_ENCODING: SHARED_CAUSE_KEY.bodyUnsupportedEncoding,
+  BODY_UNSUPPORTED_CHARSET: SHARED_CAUSE_KEY.bodyUnsupportedCharset,
+  BODY_ABORTED: SHARED_CAUSE_KEY.bodyAborted,
+  BODY_SIZE_MISMATCH: SHARED_CAUSE_KEY.bodySizeMismatch,
+  BODY_MALFORMED: SHARED_CAUSE_KEY.bodyMalformed,
+  BODY_NESTED_TOO_DEEP: SHARED_CAUSE_KEY.bodyNestedTooDeep,
+  BODY_TOO_MANY_PARAMETERS: SHARED_CAUSE_KEY.bodyTooManyParameters,
+  BODY_DECOMPRESSION_FAILED: SHARED_CAUSE_KEY.bodyDecompressionFailed,
+  BODY_REJECTED: SHARED_CAUSE_KEY.bodyRejected,
+  ID_INVALID: SHARED_CAUSE_KEY.idInvalid,
+  INPUT_FORMAT_INVALID: SHARED_CAUSE_KEY.inputFormatInvalid,
 };
 
 /** The machine `code` on an `ApiError`'s parsed body, or null when it has none. */
@@ -221,5 +256,10 @@ export function causeErrorKey(
       ? UPLOAD_CAUSE_KEY_BY_CODE[code]
       : undefined;
   if (uploadCauseKey) return { key: uploadCauseKey };
+  const requestCauseKey =
+    code !== null && Object.hasOwn(REQUEST_CAUSE_KEY_BY_CODE, code)
+      ? REQUEST_CAUSE_KEY_BY_CODE[code]
+      : undefined;
+  if (requestCauseKey) return { key: requestCauseKey };
   return causeErrorKeyForStatus(error.status, overrides);
 }

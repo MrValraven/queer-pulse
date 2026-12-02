@@ -17,6 +17,9 @@ import {
 import { SubprofileItemTile } from "./SubprofileItemTile";
 import { PersonaStudioPlaylists } from "./PersonaStudioPlaylists";
 import { PersonaStudioReleases } from "./PersonaStudioReleases";
+import { PersonaCinemaFilms } from "./PersonaCinemaFilms";
+import { PersonaCinemaSection } from "./PersonaCinemaSection";
+import { cinemaHostSectionFor, usePersonaCinema } from "./personaCinema";
 import { studioSectionFor, usePersonaStudio } from "./personaStudio";
 import type {
   PublicSubprofileView,
@@ -265,6 +268,9 @@ export function SubprofileSections({
   const studio = usePersonaStudio(persona);
   const hasStudioContent =
     studio.releases.length > 0 || studio.playlists.length > 0;
+  const cinema = usePersonaCinema(persona);
+  const cinemaHost = cinemaHostSectionFor(persona.kind);
+  const cinemaProps = { films: cinema.films, isInteractive: interactive };
   // Only the owner sees a poems section before it has any poems in it, and
   // on a Poster page an events (or nights) section before the first event.
   const sections = isOwner
@@ -319,7 +325,10 @@ export function SubprofileSections({
             />
           );
         }
-        if (items.length === 0 && !isStudioSection) return null;
+        const isCinemaSection =
+          section.section === cinemaHost && cinema.films.length > 0;
+        if (items.length === 0 && !isStudioSection && !isCinemaSection)
+          return null;
         const shape = sectionShape(section.section, skin, items);
         return (
           <section
@@ -347,6 +356,7 @@ export function SubprofileSections({
                 />
               </>
             )}
+            {isCinemaSection && <PersonaCinemaFilms {...cinemaProps} />}
             {items.length > 0 && (
               <SectionBody
                 shape={shape}
@@ -386,6 +396,9 @@ export function SubprofileSections({
             isInteractive={interactive}
           />
         </section>
+      )}
+      {!sections.some((section) => section.section === cinemaHost) && (
+        <PersonaCinemaSection {...cinemaProps} />
       )}
     </>
   );

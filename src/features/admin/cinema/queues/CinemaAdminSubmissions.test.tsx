@@ -209,7 +209,53 @@ describe("Cinema console: submissions (demo)", () => {
       await within(dialog).findByText(/could not be copied/),
     ).toBeVisible();
   });
+});
 
+describe("Cinema console: accepting a submission without a ready film (demo)", () => {
+  it("blocks Accept while the file is processing and says why", async () => {
+    await renderTab();
+    const sheet = await openSheetOf("Soft Machines");
+    const accept = await within(sheet).findByRole("button", {
+      name: "Accept submission",
+    });
+    expect(accept).toHaveAttribute("aria-disabled", "true");
+    const reasonId = accept.getAttribute("aria-describedby");
+    expect(reasonId).not.toBeNull();
+    expect(document.getElementById(reasonId ?? "")).toHaveTextContent(
+      "Accept opens once there is a ready film file",
+    );
+    fireEvent.click(accept);
+    expect(
+      screen.queryByRole("dialog", { name: /Accept Soft Machines/ }),
+    ).toBeNull();
+  });
+
+  it("blocks Accept with the no film reason when nothing was delivered", async () => {
+    const submission = demoSubmissionTitled("Soft Machines");
+    submission.video = { ...submission.video, status: "none" };
+    await renderTab();
+    const sheet = await openSheetOf("Soft Machines");
+    const accept = await within(sheet).findByRole("button", {
+      name: "Accept submission",
+    });
+    expect(accept).toHaveAttribute("aria-disabled", "true");
+    expect(
+      document.getElementById(accept.getAttribute("aria-describedby") ?? ""),
+    ).toHaveTextContent("ready film file or a screener link");
+  });
+
+  it("leaves Accept open for a screener link", async () => {
+    await renderTab();
+    const sheet = await openSheetOf("Cinderblock Summer");
+    const accept = await within(sheet).findByRole("button", {
+      name: "Accept submission",
+    });
+    expect(accept).not.toHaveAttribute("aria-disabled");
+    expect(accept).not.toHaveAttribute("aria-describedby");
+  });
+});
+
+describe("Cinema console: submission sheet details (demo)", () => {
   it("shows Member without a profile link when the submitter is gone", async () => {
     const submission = demoSubmissionTitled("Soft Machines");
     submission.submitter = {

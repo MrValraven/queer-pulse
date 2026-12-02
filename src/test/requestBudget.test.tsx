@@ -240,9 +240,9 @@ const SESSION_REQUEST_BUDGET = [
   // The Studio route gate (AppRoutes) and the nav's being-built marker read
   // the member's Studio access once per session (`useStudioAccess()`).
   "/v1/studio/me",
-  // The Cinema route gate and the nav read the member's Cinema access once
-  // per session (`useCinemaAccess()`).
-  "/v1/cinema/me",
+  // `/v1/cinema/me` is absent on purpose: `useCinemaAccess()` reads it from
+  // the nav (in `AppChrome`, which this harness does not mount) and from the
+  // `/cinema` route gate, so none of these route renders fire it.
   // AnnouncementBanner (in both PageShell and AppShell) → usePlatformStatus().
   "/v1/platform-status",
   // The nav's bell (`useUnreadCount`) and DM (`useUnreadMessages`) badges used
@@ -661,8 +661,6 @@ describe("request budget (live mode)", () => {
       //     badge reads eligibility only, so it no longer subscribes to
       //     GET /me/public-profile: the stored preference is fetched when the
       //     modal that shows it opens.
-      //   - SubprofileShowcase → SubprofileAffiliations → useEndorsers() →
-      //     GET /subprofiles/{id}/endorsements for the rendered persona.
       //   - ProfileHero/HeroVouchRow → useVouch() → useGivenVouches() →
       //     GET /me/vouches/given
       //   - ProfileSubprofilesSection → useProfileSubprofiles(selfSlug) →
@@ -754,7 +752,6 @@ describe("request budget (live mode)", () => {
           `/v1/profiles/${SLUG}/events`,
           `/v1/profiles/${SLUG}/subprofiles`,
           "/v1/subprofiles/mine",
-          "/v1/subprofiles/sp-tiago-draft/endorsements",
         ].sort(),
       );
     },

@@ -355,10 +355,13 @@ export const VERIFICATION_BULK_ACTION_CAP = 50;
  *  succeeded and which didn't. An illegal transition or unknown id is a
  *  per-item failure (it lands in `failed` without aborting the rest of the
  *  batch, each with its own `reason`); a genuine server error instead throws
- *  and the whole request fails. Mirrors the backend's bulk-decide result. */
+ *  and the whole request fails. Mirrors the backend's bulk-decide result.
+ *  `code` (SEC-141) rides on a refusal with its own copy:
+ *  `VERIFICATION_SELF_REVIEW` or `VERIFICATION_TARGET_OUTRANKS_ACTOR`
+ *  (`staffActionRefusals.ts`). A missing id or illegal transition has none. */
 export interface BulkDecideVerificationRequestsResultDTO {
   succeeded: string[];
-  failed: { id: string; reason: string }[];
+  failed: { id: string; reason: string; code?: string }[];
 }
 
 /** Bulk decide many requests in one server-side pass (cap

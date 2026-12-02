@@ -214,6 +214,8 @@ export const culture: Catalog = {
     "If they want to move forward, the introduction happens as a QueerPulse message.",
   "commissionInterest.success.step3":
     "No pressure either way. Collaborations here are always a yes from both sides.",
+  "commissionInterest.cause.alreadyPending":
+    "You already told us you're interested in this commission.",
 
   // ── Chip options (looking-for / mediums / vibes) ────────────────────────
   "options.lookingFor.writer": "Writer",

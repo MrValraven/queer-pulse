@@ -400,50 +400,141 @@ export interface UnversionedPostOptions {
 }
 
 /**
- * POST to an UNVERSIONED backend path — i.e. one whose controller is
- * `@Version(VERSION_NEUTRAL)` and therefore answers at `/auth/...` rather than
- * `/v1/auth/...`. The only mutating caller is `logout`, and it MUST be
- * unversioned: the refresh-token cookie is scoped to `path=/auth`, so the
- * browser attaches it only to requests under `/auth`. Hitting the versioned
- * `/v1/auth/logout` would send no refresh cookie, so the backend's
+ * How an unversioned POST ended. `status: null` means no answer at all (a
+ * network fault, the request deadline, a blocked fetch). `code` is the error
+ * body's machine `code` when the backend sent one, so a caller can name the
+ * real cause of a refusal.
+ */
+export type UnversionedPostResult =
+  { ok: true } | { ok: false; status: number | null; code: string | null };
+
+const UNVERSIONED_POST_NO_ANSWER: UnversionedPostResult = {
+  ok: false,
+  status: null,
+  code: null,
+};
+
+/** The code the backend CsrfGuard puts on its 403 (`PLATFORM_ERROR_CODE`). */
+const CSRF_REJECTED_CODE = "CSRF_REJECTED";
+
+/** A parsed error body's machine `code`, or null when it carries none. */
+function errorCodeOf(data: unknown): string | null {
+  if (typeof data !== "object" || data === null) return null;
+  const code = (data as { code?: unknown }).code;
+  return typeof code === "string" ? code : null;
+}
+
+/** Whether a parsed 403 body is the CsrfGuard refusing a stale token. */
+function isCsrfRejection(data: unknown): boolean {
+  return errorCodeOf(data) === CSRF_REJECTED_CODE;
+}
+
+/** The `code` of a failed response's JSON body, or null for any other body. */
+async function readResponseErrorCode(
+  response: Response,
+): Promise<string | null> {
+  try {
+    return errorCodeOf(await response.json());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sends one prepared unversioned POST. With `isKeepalive` it first asks for a
+ * request that outlives the page; an engine that refuses that throws a
+ * TypeError before anything is sent, and gets one plain attempt.
+ */
+async function sendUnversionedPost(
+  url: string,
+  init: RequestInit,
+  isKeepalive: boolean,
+): Promise<Response> {
+  if (isKeepalive) {
+    try {
+      return await timedFetch(url, { ...init, keepalive: true });
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+    }
+  }
+  return timedFetch(url, init);
+}
+
+/** One unversioned POST with the CSRF token this tab holds now. Throws on a
+ *  network fault; any answer from the server resolves. */
+async function attemptUnversionedPost(
+  path: string,
+  options: UnversionedPostOptions,
+): Promise<UnversionedPostResult> {
+  await ensureCsrf();
+  const headers: Record<string, string> = csrfToken
+    ? { "X-CSRF-Token": csrfToken }
+    : {};
+  const hasBody = options.body !== undefined;
+  if (hasBody) headers["Content-Type"] = "application/json";
+  const init: RequestInit = {
+    method: "POST",
+    credentials: "include",
+    headers,
+    body: hasBody ? JSON.stringify(options.body) : undefined,
+  };
+  const response = await sendUnversionedPost(
+    `${API_BASE_URL}${path}`,
+    init,
+    options.keepalive === true,
+  );
+  if (response.ok) return { ok: true };
+  return {
+    ok: false,
+    status: response.status,
+    code: await readResponseErrorCode(response),
+  };
+}
+
+/**
+ * POST to an UNVERSIONED backend path, i.e. one whose controller is
+ * `@Version(VERSION_NEUTRAL)` and therefore answers at `/auth/...` with no
+ * `/v1` prefix. The mutating callers are `logout` and `logout-all`, and they
+ * MUST be unversioned: the refresh-token cookie is scoped to `path=/auth`, so
+ * the browser attaches it only to requests under `/auth`. Hitting the
+ * versioned `/v1/auth/logout` would send no refresh cookie, so the backend's
  * revoke-row + force-disconnect-sockets step silently no-ops. Mirrors
  * `runRefresh`'s direct fetch: credentials included, CSRF header attached, no
- * version prefix. Resolves true on a 2xx. Best-effort — never throws.
+ * version prefix, and the same self-heal on a stale CSRF token: a 403 whose
+ * body carries `code: "CSRF_REJECTED"` came from the guard before the
+ * controller ran, so the cached token is evicted, a fresh one fetched and the
+ * POST retried ONCE (keepalive kept). Every other refusal comes straight back.
+ * Never throws: a request that got no answer resolves `status: null`.
+ */
+export async function postUnversionedResult(
+  path: string,
+  options: UnversionedPostOptions = {},
+): Promise<UnversionedPostResult> {
+  try {
+    const firstResult = await attemptUnversionedPost(path, options);
+    const isStaleCsrf =
+      !firstResult.ok &&
+      firstResult.status === 403 &&
+      firstResult.code === CSRF_REJECTED_CODE;
+    if (!isStaleCsrf) return firstResult;
+    csrfToken = null;
+    await ensureCsrf();
+    return await attemptUnversionedPost(path, options);
+  } catch {
+    return UNVERSIONED_POST_NO_ANSWER;
+  }
+}
+
+/**
+ * `postUnversionedResult` for a caller that only needs to know whether the
+ * POST landed: resolves true on a 2xx. Best-effort, never throws.
  */
 export async function postUnversioned(
   path: string,
   options: UnversionedPostOptions = {},
 ): Promise<boolean> {
-  try {
-    await ensureCsrf();
-    const headers: Record<string, string> = csrfToken
-      ? { "X-CSRF-Token": csrfToken }
-      : {};
-    const hasBody = options.body !== undefined;
-    if (hasBody) headers["Content-Type"] = "application/json";
-    const init: RequestInit = {
-      method: "POST",
-      credentials: "include",
-      headers,
-      body: hasBody ? JSON.stringify(options.body) : undefined,
-    };
-    const url = `${API_BASE_URL}${path}`;
-    if (options.keepalive) {
-      try {
-        const keepaliveResponse = await timedFetch(url, {
-          ...init,
-          keepalive: true,
-        });
-        return keepaliveResponse.ok;
-      } catch (error) {
-        if (!(error instanceof TypeError)) return false;
-      }
-    }
-    const res = await timedFetch(url, init);
-    return res.ok;
-  } catch {
-    return false;
-  }
+  const result = await postUnversionedResult(path, options);
+  return result.ok;
 }
 
 /** Whether a thrown fetch error is the abort fired by `timedFetch`'s deadline. */
@@ -472,15 +563,6 @@ async function readErrorBody(
     /* non-JSON error body */
   }
   return { message, data };
-}
-
-/** Whether a parsed error body names a specific refusal through `reason`. */
-function hasReason(data: unknown): boolean {
-  return (
-    typeof data === "object" &&
-    data !== null &&
-    typeof (data as { reason?: unknown }).reason === "string"
-  );
 }
 
 async function sendUnversionedJson(
@@ -531,11 +613,13 @@ async function postUnversionedJsonAttempt<T>(
 
   if (!res.ok) {
     const { message, data } = await readErrorBody(res);
-    // A 403 with no `reason` is the CsrfGuard rejecting a stale token before
-    // the controller ran, so a single retry with a fresh token is safe. A 403
-    // that names a `reason` is the controller's own answer and goes straight
-    // back to the caller.
-    if (res.status === 403 && isFirstAttempt && !hasReason(data)) {
+    // Only a 403 whose body carries `code: "CSRF_REJECTED"` is the CsrfGuard
+    // refusing a stale token before the controller ran, so a single retry
+    // with a fresh token is safe. Every other 403 is the controller's own
+    // answer (a signup `reason`, a join-request refusal) and goes straight
+    // back to the caller: replaying it would spend a second hit on the verify
+    // throttle and rotate the CSRF cookie under the other open tabs.
+    if (res.status === 403 && isFirstAttempt && isCsrfRejection(data)) {
       csrfToken = null;
       await ensureCsrf();
       return postUnversionedJsonAttempt<T>(path, body, validate, false);
@@ -564,7 +648,7 @@ async function postUnversionedJsonAttempt<T>(
  * - `requestMeta` always prefixes `/v1`, and these routes live outside it.
  * - `requestMeta` retries ANY 403 on a mutation once with a fresh CSRF token,
  *   which would replay a verify the backend refused with a signup `reason`.
- *   Here only a 403 whose body carries no string `reason` gets that retry.
+ *   Here only a 403 whose body carries `code: "CSRF_REJECTED"` gets that retry.
  *
  * Keeps the rest of the client's contract: CSRF header, cookies, the 15 s
  * timeout as `ApiError(408)`, one session refresh on a 401, and the optional

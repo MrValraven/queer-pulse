@@ -152,20 +152,11 @@ export const subprofiles: Catalog = {
   "alsoAs.subtitleSelf": "As personas profissionais que ligaste aqui.",
   "alsoAs.subtitleEmpty": "Outra persona do teu trabalho pode viver aqui.",
   "alsoAs.viewPersona": "Visitar",
-  "alsoAs.switchLabel": "Mais personas",
-  "alsoAs.previewLabel": "Ver outra persona",
-  "alsoAs.count_one": "{count} persona",
-  "alsoAs.count_other": "{count} personas",
-  "alsoAs.announce": "A mostrar {name}",
+  "alsoAs.previewLabel": "Pré-visualização da persona",
   "alsoAs.featuredEyebrow": "Destaque",
   "alsoAs.addAnother": "Adicionar outra persona",
   "alsoAs.manage": "Gerir as tuas personas",
   "alsoAs.edit": "Editar",
-  "alsoAs.expandCard": "Ver detalhes",
-  "alsoAs.filterLabel": "Filtrar por ofício",
-  "alsoAs.filterAll": "Todas",
-  "alsoAs.showAll": "Ver todas (mais {count})",
-  "alsoAs.showFewer": "Ver menos",
   "alsoAs.empty.title": "Mostra mais do que <em>fazes</em>",
   "alsoAs.empty.description":
     "A tua música, o teu código, a tua escrita, ligado aqui ou por si só.",
@@ -3352,6 +3343,8 @@ export const subprofiles: Catalog = {
     "Essa secção não pode receber episódios. Escolhe outra.",
   "feedImport.error.invalidAddress":
     "Esse endereço não é um que consigamos ler como feed. Confirma o link e tenta outra vez.",
+  "feedImport.error.portNotAllowed":
+    "Esse endereço usa uma porta de onde não conseguimos ler feeds. Usa o endereço normal do feed, sem número de porta.",
   "feedImport.error.connectRejected":
     "Não conseguimos ligar isso. Confirma o endereço e para onde vão os episódios, e tenta outra vez.",
   "feedImport.error.editConflict":
@@ -4053,4 +4046,13 @@ export const subprofiles: Catalog = {
     "Esta persona é autónoma, por isso as pessoas que creditas aqui ficam fora da página pública. As personas creditadas continuam a aparecer.",
   "itemEditor.collaboratorsOwnerCreditRefused":
     "Uma persona autónoma não pode creditar-te a ti nem a quem a gere contigo pelo nome de membro. Tira esse crédito e guarda outra vez.",
+  // Cinema follow-ups: films on persona pages
+  "section.cinemaFilms": "Filmes",
+  "hero.openCinemaPage": "Abrir a página de realizador no Cinema",
+  "cinema.filmMeta": "{year} · {roles}",
+  "cinema.filmsAria": "Filmes no Cinema",
+  "cinema.panelTitle": "Os teus filmes do Cinema aparecem aqui automaticamente",
+  "cinema.panelBody":
+    "Os filmes do Cinema que creditam esta persona aparecem por cima dos itens que adicionas aqui.",
+  "cinema.panelCta": "Abrir os meus créditos no Cinema",
 };

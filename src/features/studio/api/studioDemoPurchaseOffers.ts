@@ -14,7 +14,10 @@ import {
   ownedPersonaOf,
   type DemoCatalogueItem,
 } from "./studioDemoPurchaseStore";
-import type { DemoPurchaseRow } from "./studioDemoPurchases.data";
+import {
+  DEMO_UNLINKED_ARTIST_IDS,
+  type DemoPurchaseRow,
+} from "./studioDemoPurchases.data";
 import { buyerPurchaseDto } from "./studioDemoPurchaseViews";
 
 export function demoStudioPaymentMethods(
@@ -28,6 +31,7 @@ export function demoStudioPaymentMethods(
     hasItemsForSale: hasItemsForSale(subprofileId),
     updatedAt:
       stored.length > 0 ? (methodsUpdatedAt.get(subprofileId) ?? null) : null,
+    isPersonaUnlinked: DEMO_UNLINKED_ARTIST_IDS.has(subprofileId),
   };
 }
 
@@ -125,7 +129,13 @@ export function demoStudioOffer(
     throw studioRefusal(404, "studio_purchase_item_not_found");
   const viewer = viewerStateOf(kind, itemId, found);
   const methods = demoPurchaseStore().methods.get(found.artist.id) ?? [];
-  const isWaiting = viewer.state === "can_buy" || viewer.state === "pending";
+  // An unlinked persona's methods wait for a started purchase (SEC-149).
+  const hasPaymentMethodsAfterStart = DEMO_UNLINKED_ARTIST_IDS.has(
+    found.artist.id,
+  );
+  const isWaiting =
+    viewer.state === "pending" ||
+    (viewer.state === "can_buy" && !hasPaymentMethodsAfterStart);
   return {
     item: found.item,
     artist: found.artist,
@@ -137,6 +147,7 @@ export function demoStudioOffer(
       ownedPurchase: viewer.owned ? buyerPurchaseDto(viewer.owned) : null,
     },
     paymentMethods: isWaiting ? methods : [],
+    hasPaymentMethodsAfterStart,
     identityOptions: viewer.state === "can_buy" ? optionsOfViewer() : [],
     ...(kind === "release" ? { trackOffers: trackOffersOf(found) } : {}),
   };

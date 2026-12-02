@@ -24,51 +24,67 @@ type FailedSlot = Extract<StudioBuyReferenceSlot, { status: "failed" }>;
  *  (links open in a new tab, MB WAY and IBAN copy in one tap), each note
  *  under its row, then the payment code to add to the payment note.
  *  `reference` null leaves the slot out (the pending state shows its code
- *  above the disclosure). */
+ *  above the disclosure). An unlinked artist's methods arrive once the
+ *  purchase starts, so a line says so in their place. */
 export function StudioBuyPaymentMethods({
   artistName,
   amountCents,
   methods,
   reference,
+  hasMethodsAfterStart = false,
 }: {
   artistName: string;
   amountCents: number;
   methods: StudioPaymentMethodView[];
   reference: StudioBuyReferenceSlot | null;
+  hasMethodsAfterStart?: boolean;
 }) {
   const { t } = useTranslation();
   const headingId = useId();
+  const isAfterStartLineShown = hasMethodsAfterStart && methods.length === 0;
   return (
     <section className={styles.section} aria-labelledby={headingId}>
       <h3 id={headingId} className={styles.sectionHeading}>
         {t("studio:purchase.sheet.payHeading", { artist: artistName })}
       </h3>
-      <p className={styles.payIntro}>
-        <Translation
-          i18nKey="studio:purchase.sheet.payIntro"
-          slots={{ amount: <StudioEuroAmount value={amountCents / 100} /> }}
-        />
-      </p>
-      <ul
-        className={styles.methods}
-        aria-label={t("studio:purchase.sheet.methodsLabel", {
-          artist: artistName,
-        })}
-      >
-        {methods.map((method) => {
-          const note = method.note?.trim() ?? "";
-          return (
-            <li key={method.id} className={styles.method}>
-              {method.kind === "link" ? (
-                <GivingLinkRow method={method} />
-              ) : (
-                <GivingCopyRow method={method} />
-              )}
-              {note && <p className={styles.methodNote}>{note}</p>}
-            </li>
-          );
-        })}
-      </ul>
+      {isAfterStartLineShown ? (
+        <p className={styles.payIntro}>
+          {t("studio:purchase.sheet.methodsAfterStart", {
+            artist: artistName,
+          })}
+        </p>
+      ) : (
+        <>
+          <p className={styles.payIntro}>
+            <Translation
+              i18nKey="studio:purchase.sheet.payIntro"
+              slots={{
+                amount: <StudioEuroAmount value={amountCents / 100} />,
+              }}
+            />
+          </p>
+          <ul
+            className={styles.methods}
+            aria-label={t("studio:purchase.sheet.methodsLabel", {
+              artist: artistName,
+            })}
+          >
+            {methods.map((method) => {
+              const note = method.note?.trim() ?? "";
+              return (
+                <li key={method.id} className={styles.method}>
+                  {method.kind === "link" ? (
+                    <GivingLinkRow method={method} />
+                  ) : (
+                    <GivingCopyRow method={method} />
+                  )}
+                  {note && <p className={styles.methodNote}>{note}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       <Collapse isOpen={reference !== null}>
         <StudioBuyReferenceStates
           artistName={artistName}

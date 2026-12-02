@@ -13,11 +13,18 @@ import { communityCause } from "../communities/communityErrors";
  * The nomination route refuses a self-nomination and an unknown member as
  * plain 400 strings with no `code` (`changemaker-nominations.service.ts`),
  * so those two are matched by their exact sentence, a documented exception.
+ * A nomination of someone this member already nominated, still in review,
+ * answers 409 `CHANGEMAKER_NOMINATION_ALREADY_PENDING`; a 429 (the route
+ * throttle) reads the shared rate-limit line.
  */
 
 /** The cause for a failed change-maker nomination. */
 export function nominationCause(error: unknown): CauseErrorCopy {
   return causeErrorKeyWithSentences(error, {
+    overrides: {
+      CHANGEMAKER_NOMINATION_ALREADY_PENDING:
+        "community:changemakers.nominate.errorAlreadyPending",
+    },
     sentences: [
       {
         pattern: /^you cannot nominate yourself/i,

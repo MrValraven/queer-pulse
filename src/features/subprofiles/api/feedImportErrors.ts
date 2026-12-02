@@ -18,6 +18,8 @@ export const FEED_LIMIT_CODE = "FEED_LIMIT";
 export const SECTION_FULL_CODE = "SECTION_FULL";
 /** A manual check inside the 5-minute cooldown (429, with `retryAfterSeconds`). */
 export const SYNC_TOO_SOON_CODE = "SYNC_TOO_SOON";
+/** A feed address that names a port other than 80 or 443 (400, SEC-126). */
+export const FEED_URL_PORT_NOT_ALLOWED_CODE = "FEED_URL_PORT_NOT_ALLOWED";
 
 const FEED_ERROR_CODES: readonly FeedErrorCode[] = [
   "unreachable",
@@ -77,6 +79,8 @@ export function feedErrorMessageKey(
       return "subprofiles:feedImport.error.sectionFull";
     case SYNC_TOO_SOON_CODE:
       return "subprofiles:feedImport.error.tooSoon";
+    case FEED_URL_PORT_NOT_ALLOWED_CODE:
+      return "subprofiles:feedImport.error.portNotAllowed";
     default:
       break;
   }

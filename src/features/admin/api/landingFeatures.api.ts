@@ -35,6 +35,12 @@ export type LandingErrorCode =
   | "landing_changemaker_copy_required"
   | "landing_kicker_too_long"
   | "landing_subtitle_too_long"
+  // ENG-715: any other public copy field over its cap; the body carries
+  // `field` (quote, cause, blurb or tag) and `maxLength`.
+  | "LANDING_COPY_TOO_LONG"
+  // ENG-715: a changemaker slot with more tags than the card shows; the body
+  // carries `maxCount`.
+  | "LANDING_COPY_TOO_MANY_TAGS"
   | "landing_photo_consent_required"
   | "landing_photo_not_yours"
   | "landing_photo_upload_missing"

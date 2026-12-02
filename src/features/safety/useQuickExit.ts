@@ -8,7 +8,12 @@ import {
   wipeMemberLocalData,
   wipeMemberSessionCaches,
 } from "../../app/providers/wipeMemberLocalData";
+import { announceSignedOut } from "../../app/providers/crossTabSignOut";
 import { setSessionState } from "../../shared/api/client";
+import {
+  markLogoutPending,
+  settleLogoutPending,
+} from "../../shared/api/pendingLogout";
 import { markQuickExitPending } from "../../shared/api/queryPersistence/messagingCachePersistence";
 import { markQuickExiting } from "../../shared/hooks/useUnsavedChangesGuard";
 import { safeStorage } from "../../shared/storage/safeStorage";
@@ -55,15 +60,24 @@ interface QuickExitSession {
  * browser-side push detach (unsubscribe, shown notifications, badge) runs
  * best effort. Demo flips the stored mock session flag. Neither touches React
  * state, so no route gate re-renders while the page is leaving.
+ *
+ * Live, the pending-logout marker is set before the request goes out, and
+ * only the server's 2xx clears it. Nothing waits for that answer: a request
+ * still in flight when the page leaves keeps the marker, and the next app
+ * load sends the logout again before it trusts `/auth/me` (SEC-154). Every
+ * other open tab of the app is told to sign itself out (SEC-129).
  */
 function signOutNow({ demoMode, isSignedIn }: QuickExitSession): void {
   if (demoMode) {
     if (isSignedIn) safeStorage.set(AUTH_STORAGE_KEY, "false");
     return;
   }
+  markLogoutPending();
   const logoutRequest = postLogout(readThisDevicePushEndpoint() ?? undefined);
   setSessionState("none");
+  void logoutRequest.then(settleLogoutPending);
   void logoutAndDetachPush(() => logoutRequest);
+  announceSignedOut();
 }
 
 /**

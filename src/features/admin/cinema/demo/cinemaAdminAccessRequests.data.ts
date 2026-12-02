@@ -82,6 +82,7 @@ export const DEMO_CINEMA_ACCESS_REQUESTS: AdminCinemaAccessRequest[] =
       requestedAt: new Date(
         OLDEST_REQUEST_AT + position * HOURS_BETWEEN_REQUESTS * 3_600_000,
       ).toISOString(),
+      isFromInvite: position % 3 === 0,
     };
   });
 

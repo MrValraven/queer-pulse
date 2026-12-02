@@ -5,6 +5,8 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { declineReasonLabelKey } from "../auth/api/joinRequestDeclineReason";
 import type { JoinRequestView } from "./api/useJoinRequests";
 import { joinRequestInviteState } from "./joinRequestInviteState";
+import { joinRequestStatusChip } from "./joinRequestStatusChip";
+import { JoinRequestAddressNotConfirmed } from "./JoinRequestAddressNotConfirmed";
 import { JoinRequestCopyEmailButton } from "./JoinRequestCopyEmailButton";
 import { JoinRequestDecidedApplication } from "./JoinRequestDecidedApplication";
 import { JoinRequestDecidedApprovalReason } from "./JoinRequestDecidedApprovalReason";
@@ -87,6 +89,8 @@ export function JoinRequestDecidedRow({
   }
 
   const isApproved = item.status === "approved";
+  const isDeclined = item.status === "declined";
+  const statusChip = joinRequestStatusChip(item.status);
   const inviteState = joinRequestInviteState(item, t);
 
   return (
@@ -114,10 +118,8 @@ export function JoinRequestDecidedRow({
                 <span className={rowStyles.rowName}>{item.name}</span>
               </button>
               <span id={statusId} className={styles.summaryChips}>
-                <AdminChip tone={isApproved ? "jade" : "ghost"} dot>
-                  {t(
-                    `admin:members.verify.status.${isApproved ? "approved" : "declined"}`,
-                  )}
+                <AdminChip tone={statusChip.tone} dot>
+                  {t(statusChip.labelKey)}
                 </AdminChip>
                 {isApproved && inviteState && (
                   <AdminChip tone={inviteState.chipTone}>
@@ -132,6 +134,7 @@ export function JoinRequestDecidedRow({
               </span>
               <JoinRequestCopyEmailButton name={item.name} email={item.email} />
             </div>
+            {!item.emailVerified && <JoinRequestAddressNotConfirmed />}
             <JoinRequestDecidedDates
               id={datesId}
               item={item}
@@ -151,7 +154,7 @@ export function JoinRequestDecidedRow({
         >
           <Collapse isOpen={isOpen}>
             <JoinRequestDecidedApplication item={item} />
-            {!isApproved && (
+            {isDeclined && (
               <>
                 <div className={rowStyles.rowNote}>
                   {t("admin:members.verify.decided.declineReasonLine", {

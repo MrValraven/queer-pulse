@@ -15,54 +15,14 @@ import {
   type AdminCinemaSubmission,
   type CinemaTitleKind,
 } from "../../../cinema/api/cinema.types";
-import { adminCinemaFilmPath } from "../../../cinema/cinemaPaths";
-import { AdminNotice } from "../../ui";
 import {
   CINEMA_TITLE_KIND_LABEL_KEY,
   cinemaFailureLine,
   defaultKindForRuntime,
 } from "../cinemaAdmin.model";
 import { useAcceptCinemaAdminSubmission } from "../hooks/useCinemaAdminSubmissions";
-import { useCinemaAdminTitle } from "../hooks/useCinemaAdminTitles";
+import { CinemaAdminAcceptedDraftPanel } from "./CinemaAdminAcceptedDraftPanel";
 import css from "./CinemaAdminQueues.module.css";
-
-/** What the dialog shows once the submission is accepted with a draft film.
- *  A submitted poster that did not reach the draft (the draft's cover is
- *  null) is named plainly, and the link then leads to the film editor to
- *  upload a cover. */
-function AcceptedDraftPanel({
-  submission,
-  createdTitleId,
-}: {
-  submission: AdminCinemaSubmission;
-  createdTitleId: string;
-}) {
-  const { t } = useTranslation();
-  const draft = useCinemaAdminTitle(createdTitleId);
-  const isCoverMissing =
-    submission.posterUrl !== null &&
-    draft.data !== undefined &&
-    draft.data.coverImageUrl === null;
-  return (
-    <div className={css.acceptedPanel}>
-      <p className={css.factText}>{t("admin:cinema.accept.accepted")}</p>
-      <Collapse isOpen={isCoverMissing}>
-        <AdminNotice tone="warn">
-          {t("admin:cinema.accept.noCover")}
-        </AdminNotice>
-      </Collapse>
-      <div>
-        <Button variant="primary" to={adminCinemaFilmPath(createdTitleId)}>
-          {t(
-            isCoverMissing
-              ? "admin:cinema.accept.uploadCoverCta"
-              : "admin:cinema.submissions.openDraft",
-          )}
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 /** Accept a submission, with a draft film made from it when asked. The note
  *  is optional and reaches the filmmaker. */
@@ -78,7 +38,11 @@ export function CinemaAdminAcceptDialog({
   const accept = useAcceptCinemaAdminSubmission();
   const kindLabelId = useId();
   const noteId = useId();
-  const [isDraftCreated, setIsDraftCreated] = useState(true);
+  // A ready file can only go on to a draft film, so the draft is locked on.
+  const isDraftLocked =
+    submission.video.status === "ready" && !submission.video.hasMovedToFilm;
+  const [isDraftChosen, setIsDraftChosen] = useState(true);
+  const isDraftCreated = isDraftLocked || isDraftChosen;
   const [kind, setKind] = useState<CinemaTitleKind>(
     defaultKindForRuntime(submission.runtimeMinutes),
   );
@@ -141,17 +105,25 @@ export function CinemaAdminAcceptDialog({
       }
     >
       {acceptedTitleId !== null ? (
-        <AcceptedDraftPanel
+        <CinemaAdminAcceptedDraftPanel
           submission={submission}
           createdTitleId={acceptedTitleId}
         />
       ) : (
         <div className={css.dialogForm}>
-          <CheckLine
-            checked={isDraftCreated}
-            onChange={setIsDraftCreated}
-            title={t("admin:cinema.accept.createDraft")}
-          />
+          {/* A disabled fieldset disables the CheckLine button inside it. */}
+          <fieldset className={css.lockedField} disabled={isDraftLocked}>
+            <CheckLine
+              checked={isDraftCreated}
+              onChange={setIsDraftChosen}
+              title={t("admin:cinema.accept.createDraft")}
+            />
+          </fieldset>
+          <Collapse isOpen={isDraftLocked}>
+            <p className={css.fieldHint}>
+              {t("admin:cinema.accept.fileNeedsDraft")}
+            </p>
+          </Collapse>
           <Collapse isOpen={isDraftCreated}>
             <span id={kindLabelId} className={css.fieldLabel}>
               {t("admin:cinema.accept.kind")}

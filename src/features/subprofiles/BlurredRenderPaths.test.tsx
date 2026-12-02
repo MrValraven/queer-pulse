@@ -3,16 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import { TestProviders } from "../../test/TestProviders";
 import { SubprofileSpotlight } from "./SubprofileSpotlight";
-import { SubprofileFeaturedStrip } from "./SubprofileFeaturedStrip";
 import { StudioLightbox } from "./skins/StudioLightbox";
 import { resetPhotoReveals } from "./photoReveal";
 import type { SubprofileItemView } from "./api/subprofiles.adapters";
 
 /**
  * Every shared render path wraps a blurred tattoo photo in `BlurredPhoto`:
- * the spotlight and the studio lightbox offer Show photo, the profile feature
- * strip (inside a link) keeps a static blur, and one reveal holds across
- * paths because the reveal store is keyed by the image URL.
+ * the spotlight and the studio lightbox offer Show photo, and one reveal holds
+ * across paths because the reveal store is keyed by the image URL.
  */
 const SCAR_WORK_ITEM = {
   id: "item-scar-work",
@@ -145,19 +143,6 @@ describe("blurred photos on the shared render paths", () => {
       screen.getByRole("img", { name: SCAR_WORK_ITEM.title }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Show photo" })).toBeNull();
-  });
-
-  it("blurs the feature strip thumbnail with no button", async () => {
-    const { container } = renderWithProviders(
-      <SubprofileFeaturedStrip
-        item={{ ...SCAR_WORK_ITEM, url: "https://example.com/scar-work" }}
-        accent="coral"
-      />,
-    );
-
-    expect(await screen.findByText(SCAR_WORK_ITEM.title)).toBeInTheDocument();
-    expect(container.querySelector("[data-concealed]")).not.toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("leaves a flash spotlight sharp", async () => {

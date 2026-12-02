@@ -11,12 +11,15 @@ import {
   OPPORTUNITY_EDIT_OVERRIDES,
   REVIEW_EDIT_OVERRIDES,
   REVIEW_REPLY_OVERRIDES,
+  PARTNER_APPLICATION_OVERRIDES,
   ROADMAP_IDEA_OVERRIDES,
+  describedFailureToast,
   directoryClaimCause,
   directoryClaimToast,
   directoryReviewSubmitCause,
   directoryReviewSubmitToast,
   failureToast,
+  operatingStateFailureLine,
   ownerOfferAnswerCause,
   toastForCause,
 } from "./marketingErrorCopy";
@@ -64,6 +67,14 @@ describe("directory review submit", () => {
     expect(
       directoryReviewSubmitCause(new ApiError(400, "stars must be 1 to 5")).key,
     ).toBe("marketing:directory.detail.review.cause.incomplete");
+  });
+
+  it("reads the REVIEW_OWN_LISTING code before any sentence", () => {
+    expect(
+      directoryReviewSubmitCause(
+        new ApiError(400, "Reworded refusal", { code: "REVIEW_OWN_LISTING" }),
+      ).key,
+    ).toBe("marketing:directory.detail.review.cause.ownListing");
   });
 
   it("names a second review on a 409", () => {
@@ -246,6 +257,69 @@ describe("status override maps", () => {
     expect(
       causeErrorKey(new ApiError(429, "x"), OPPORTUNITY_EDIT_OVERRIDES).key,
     ).toBe("shared:apiError.reasonRateLimited");
+  });
+});
+
+describe("operatingStateFailureLine", () => {
+  it("names each successor-listing refusal by its code", () => {
+    expect(
+      operatingStateFailureLine(
+        new ApiError(400, "x", { code: "MOVED_TO_LISTING_NOT_YOURS" }),
+        echoTranslate,
+      ),
+    ).toBe("marketing:listBusiness.trading.cause.movedToListingNotYours");
+    expect(
+      operatingStateFailureLine(
+        new ApiError(400, "x", { code: "MOVED_TO_LISTING_NOT_LIVE" }),
+        echoTranslate,
+      ),
+    ).toBe("marketing:listBusiness.trading.cause.movedToListingNotLive");
+  });
+
+  it("names a moderation restriction and keeps an uncoded sentence", () => {
+    expect(
+      operatingStateFailureLine(
+        new ApiError(403, "Restricted", { code: "ACCOUNT_RESTRICTED" }),
+        echoTranslate,
+      ),
+    ).toBe("shared:apiError.accountRestricted");
+    expect(
+      operatingStateFailureLine(
+        new ApiError(400, "A moved listing needs a destination"),
+        echoTranslate,
+      ),
+    ).toBe("A moved listing needs a destination");
+  });
+});
+
+describe("describedFailureToast", () => {
+  it("names a pending partner application and a rate limit", () => {
+    expect(
+      describedFailureToast(
+        new ApiError(409, "x", { code: "PARTNER_APPLICATION_ALREADY_PENDING" }),
+        echoTranslate,
+        "marketing:submitPartner.errorFrame",
+        PARTNER_APPLICATION_OVERRIDES,
+      ).detail,
+    ).toBe("marketing:submitPartner.cause.alreadyPending");
+    expect(
+      describedFailureToast(
+        new ApiError(429, "Too Many Requests"),
+        echoTranslate,
+        "marketing:submitPartner.errorFrame",
+        PARTNER_APPLICATION_OVERRIDES,
+      ).detail,
+    ).toBe("shared:apiError.reasonRateLimited");
+  });
+
+  it("names a moderation restriction on the partner profile editor", () => {
+    expect(
+      describedFailureToast(
+        new ApiError(403, "Restricted", { code: "ACCOUNT_RESTRICTED" }),
+        echoTranslate,
+        "marketing:partnerProfileEdit.errorToast",
+      ).detail,
+    ).toBe("shared:apiError.accountRestricted");
   });
 });
 

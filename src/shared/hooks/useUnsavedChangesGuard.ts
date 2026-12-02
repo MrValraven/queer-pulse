@@ -75,6 +75,12 @@ export function markQuickExiting(): void {
   isQuickExiting = true;
 }
 
+/** True once Quick Exit started leaving the site, so a guard outside this
+ *  module (the Cinema upload leave guard) stands down too. */
+export function hasQuickExitStarted(): boolean {
+  return isQuickExiting;
+}
+
 // A page restored from the back/forward cache after Quick Exit is a live
 // page again: its guards must work, so the flag clears.
 if (typeof window !== "undefined") {

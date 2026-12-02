@@ -3,6 +3,7 @@ import { FiHome } from "react-icons/fi";
 import { Button, EmptyState, SkeletonLine } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { staffActionRefusalKey } from "./staffActionRefusals";
 import type {
   AdminHousingListingDTO,
   HousingListingDecisionAction,
@@ -86,8 +87,15 @@ export function AdminHousingListingsQueue({
             action === "approve" ? "success" : "info",
           );
         },
-        onError: () =>
-          showToast(t("admin:housingListings.toast.error"), "error"),
+        // A home the reviewer listed answers HOUSING_LISTING_SELF_REVIEW.
+        onError: (error) =>
+          showToast(
+            t(
+              staffActionRefusalKey(error) ??
+                "admin:housingListings.toast.error",
+            ),
+            "error",
+          ),
       },
     );
   }

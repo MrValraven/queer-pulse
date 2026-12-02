@@ -7,31 +7,46 @@ import {
   vi,
   type Mock,
 } from "vitest";
+import type { UnversionedPostResult } from "../../shared/api/client";
+import { isLogoutPending } from "../../shared/api/pendingLogout";
 
 /**
  * Quick Exit in live mode (SEC-48): the logout always goes out, with this
  * device's push endpoint, the persisted messaging cache is purged and marked
  * for the next launch, and the exit happens even when a wipe step throws.
  * The network and storage edges are mocked; `leaveNow` itself is real.
+ * SEC-154: the pending-logout marker is set before the logout goes out and
+ * cleared only on a 2xx, and nothing waits on that answer before the exit.
+ * SEC-129: the other tabs are told.
  */
 interface QuickExitLiveMocks {
-  postLogout: Mock<(pushEndpoint?: string) => Promise<boolean>>;
+  postLogout: Mock<(pushEndpoint?: string) => Promise<UnversionedPostResult>>;
   setSessionState: Mock<(next: string) => void>;
   purgeMessagingCache: Mock<() => Promise<void>>;
   markQuickExitPending: Mock<() => void>;
   wipeMemberLocalData: Mock<(scopeId: string | null) => void>;
   logoutAndDetachPush: Mock<
-    (logout: () => Promise<boolean>) => Promise<boolean>
+    (
+      logout: () => Promise<UnversionedPostResult>,
+    ) => Promise<UnversionedPostResult>
   >;
+  announceSignedOut: Mock<() => void>;
+  isMarkerSetAtLogout: boolean[];
 }
 
 const mocks = vi.hoisted<QuickExitLiveMocks>(() => ({
-  postLogout: vi.fn(() => Promise.resolve(true)),
+  postLogout: vi.fn(() => Promise.resolve({ ok: true as const })),
   setSessionState: vi.fn(),
   purgeMessagingCache: vi.fn(() => Promise.resolve()),
   markQuickExitPending: vi.fn(),
   wipeMemberLocalData: vi.fn(),
-  logoutAndDetachPush: vi.fn(() => Promise.resolve(true)),
+  logoutAndDetachPush: vi.fn(() => Promise.resolve({ ok: true as const })),
+  announceSignedOut: vi.fn(),
+  isMarkerSetAtLogout: [],
+}));
+
+vi.mock("../../app/providers/crossTabSignOut", () => ({
+  announceSignedOut: mocks.announceSignedOut,
 }));
 
 vi.mock("../auth/api/auth.api", async (importOriginal) => ({
@@ -92,7 +107,13 @@ function spyOnReplace() {
 }
 
 beforeEach(() => {
-  mocks.postLogout.mockClear();
+  mocks.postLogout.mockReset();
+  mocks.isMarkerSetAtLogout = [];
+  mocks.postLogout.mockImplementation(() => {
+    mocks.isMarkerSetAtLogout.push(isLogoutPending());
+    return Promise.resolve({ ok: true });
+  });
+  mocks.announceSignedOut.mockClear();
   mocks.setSessionState.mockClear();
   mocks.purgeMessagingCache.mockClear();
   mocks.markQuickExitPending.mockClear();
@@ -101,6 +122,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  window.localStorage.clear();
   stopQuickExitStillHereWatchForTests();
   Object.defineProperty(window, "location", {
     configurable: true,
@@ -122,6 +144,46 @@ describe("leaveNow in live mode", () => {
     expect(mocks.purgeMessagingCache).toHaveBeenCalled();
     expect(mocks.markQuickExitPending).toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith(SAFE_DESTINATION);
+  });
+
+  it("marks the logout pending before it goes out and clears it on a 2xx", async () => {
+    spyOnReplace();
+
+    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+
+    expect(mocks.isMarkerSetAtLogout).toEqual([true]);
+    await vi.waitFor(() => expect(isLogoutPending()).toBe(false));
+  });
+
+  it("leaves at once and keeps the marker while the logout has not landed", () => {
+    const replace = spyOnReplace();
+    mocks.postLogout.mockImplementation(
+      () => new Promise<UnversionedPostResult>(() => undefined),
+    );
+
+    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+
+    expect(replace).toHaveBeenCalledWith(SAFE_DESTINATION);
+    expect(isLogoutPending()).toBe(true);
+  });
+
+  it("keeps the marker when the logout fails", async () => {
+    spyOnReplace();
+    mocks.postLogout.mockResolvedValue({ ok: false, status: 503, code: null });
+
+    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(isLogoutPending()).toBe(true);
+  });
+
+  it("tells the other tabs of the app", () => {
+    spyOnReplace();
+
+    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+
+    expect(mocks.announceSignedOut).toHaveBeenCalledTimes(1);
   });
 
   it("signs out before the wipe and still leaves when a wipe step throws", () => {

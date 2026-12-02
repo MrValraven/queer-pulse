@@ -6,6 +6,7 @@ import type { JoinRequestView } from "./api/useJoinRequests";
 import { joinRequestInviteState } from "./joinRequestInviteState";
 import { inviteFullUrlFor, inviteUrlFor } from "../../shared/lib/inviteUrl";
 import { WelcomeEmailSendGroup } from "./emailTemplates/WelcomeEmailSendGroup";
+import { JoinRequestAddressNotConfirmed } from "./JoinRequestAddressNotConfirmed";
 import styles from "./AdminMembersPage.module.css";
 import decidedStyles from "./AdminVerifyDecided.module.css";
 
@@ -86,7 +87,11 @@ export function JoinRequestApprovedCard({ item }: { item: JoinRequestView }) {
         </p>
       )}
 
-      <WelcomeEmailSendGroup item={item} />
+      {item.emailVerified ? (
+        <WelcomeEmailSendGroup item={item} />
+      ) : (
+        <JoinRequestAddressNotConfirmed />
+      )}
     </div>
   );
 }

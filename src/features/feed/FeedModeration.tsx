@@ -46,6 +46,9 @@ interface MoreMenuProps {
    * exactly the person-scoped one it always was.
    */
   muteTarget?: FeedMuteTarget;
+  /** Replaces the "show less" / "show again" label for a source with its own
+   *  wording (Cinema's "Hide new films from my feed"). */
+  muteLabels?: { mute: string; unmute: string };
 }
 
 /** Keyboard-accessible three-dot moderation menu (Report / Show less /
@@ -55,6 +58,7 @@ export function MoreMenu({
   slug,
   onReport,
   muteTarget,
+  muteLabels,
 }: MoreMenuProps) {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -111,10 +115,12 @@ export function MoreMenu({
       ? [
           {
             id: "muteSource" as const,
-            label: t(
-              isSourceMuted ? "feed:mute.showAgain" : "feed:mute.showLess",
-              { name: muteTarget.name },
-            ),
+            label: muteLabels
+              ? muteLabels[isSourceMuted ? "unmute" : "mute"]
+              : t(
+                  isSourceMuted ? "feed:mute.showAgain" : "feed:mute.showLess",
+                  { name: muteTarget.name },
+                ),
             icon: <FiEyeOff />,
           },
         ]

@@ -22,6 +22,7 @@ import {
   CINEMA_MADE_BY_VALUES,
   CINEMA_MOODS,
   CINEMA_TERMS_VERSION_CURRENT,
+  NO_CINEMA_SUBMISSION_VIDEO,
   type CinemaBrowseFacets,
   type CinemaCollection,
   type CinemaCollectionCard,
@@ -692,6 +693,13 @@ export const DEMO_CINEMA_SUBMISSIONS: CinemaSubmissionMine[] = [
     createdAt: "2026-06-02T10:00:00.000Z",
     decidedAt: null,
     decisionNote: null,
+    video: {
+      status: "ready",
+      failureReason: null,
+      durationSeconds: 5520,
+      hasMovedToFilm: false,
+    },
+    hasScreenerLink: false,
   },
   {
     id: "demo-submission-2",
@@ -705,6 +713,8 @@ export const DEMO_CINEMA_SUBMISSIONS: CinemaSubmissionMine[] = [
     decidedAt: "2026-04-28T15:00:00.000Z",
     decisionNote:
       "Thank you for sending Quarto 12. Our team loved the opening scene, and we could not place the film in this season's programme. Please send us your next one.",
+    video: NO_CINEMA_SUBMISSION_VIDEO,
+    hasScreenerLink: true,
   },
 ];
 

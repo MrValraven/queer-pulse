@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { StrictMode, type ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
 import { MotionProvider } from "../../../../app/providers/MotionProvider";
 import { TestProviders } from "../../../../test/TestProviders";
@@ -15,6 +15,7 @@ import {
   resetCinemaAdminDemoStateForTests,
 } from "../demo/cinemaAdminDemoStore";
 import { CinemaAdminFilmEditorPage } from "./CinemaAdminFilmEditorPage";
+import { CinemaAdminPreviewDialog } from "./CinemaAdminPreviewDialog";
 
 // Copy keys read as themselves until the catalog task lands.
 vi.mock("../../../../shared/i18n/useTranslation", () => ({
@@ -185,5 +186,27 @@ describe("Cinema film editor (demo)", () => {
       ).not.toBeNull(),
     );
     expect(dialog.querySelector("video")).toBeNull();
+  });
+
+  it("leaves the preview skeleton under StrictMode's double mount", async () => {
+    render(
+      <StrictMode>
+        <TestProviders>
+          <MotionProvider>
+            <CinemaAdminPreviewDialog
+              title={demoTitle(THUNDER)}
+              onClose={() => undefined}
+            />
+          </MotionProvider>
+        </TestProviders>
+      </StrictMode>,
+    );
+    const dialog = await screen.findByRole("dialog");
+    const posterUrl = demoTitle(THUNDER).coverImageUrl;
+    await waitFor(() =>
+      expect(
+        dialog.querySelector(`img[src="${posterUrl ?? ""}"]`),
+      ).not.toBeNull(),
+    );
   });
 });

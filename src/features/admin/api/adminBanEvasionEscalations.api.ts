@@ -1,5 +1,6 @@
 import { ApiError, apiGet, apiPatch } from "../../../shared/api/client";
 import type { MemberRefDTO } from "../../../shared/api/refs";
+import type { Paginated } from "../../../shared/contracts/contracts";
 import type { BanEvasionAssessmentDTO } from "./adminInvites.api";
 
 /**
@@ -54,13 +55,24 @@ export interface BanEvasionEscalationDTO {
 /** The server's cap on a resolution note. */
 export const MAX_ESCALATION_RESOLUTION_NOTE_LENGTH = 2000;
 
-/** GET /admin/ban-evasion/escalations. Newest first. Defaults to the open
- *  queue, which is the thing staff are actually on shift for. */
+/** How many escalations one page of the queue asks for. */
+export const BAN_EVASION_ESCALATIONS_PAGE_SIZE = 25;
+
+/** GET /admin/ban-evasion/escalations?status=&limit=&cursor=. Newest first.
+ *  With `limit` (always sent here) the backend answers one page,
+ *  `{ data, pageInfo: { nextCursor, hasMore } }`; without it, a bare array
+ *  capped at 25, which would hide everything past the 25th row. */
 export function getBanEvasionEscalations(
   status: BanEvasionEscalationStatus,
-): Promise<BanEvasionEscalationDTO[]> {
-  return apiGet<BanEvasionEscalationDTO[]>(
-    `/admin/ban-evasion/escalations?status=${status}`,
+  cursor?: string,
+): Promise<Paginated<BanEvasionEscalationDTO>> {
+  const searchParams = new URLSearchParams({
+    status,
+    limit: String(BAN_EVASION_ESCALATIONS_PAGE_SIZE),
+  });
+  if (cursor) searchParams.set("cursor", cursor);
+  return apiGet<Paginated<BanEvasionEscalationDTO>>(
+    `/admin/ban-evasion/escalations?${searchParams.toString()}`,
   );
 }
 

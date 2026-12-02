@@ -10,7 +10,7 @@
 
 import type { FieldMode } from "./DateField";
 import type { DatePickerBaseProps } from "./DatePicker";
-import { combineDatetimeValue } from "./datePickerValue";
+import { combineDatetimeValue, combineTimeWithDate } from "./datePickerValue";
 import { formatIsoDate, formatIsoMonth, todayPlain } from "./plainDate";
 
 interface SingleDatePickerSelectionOptions {
@@ -36,8 +36,8 @@ export function useSingleDatePickerSelection({
       return;
     }
     // datetime: keep whatever time was already there (or default midnight)
-    // and stay open, so the day and the segmented time can both be set from
-    // the same popover visit.
+    // and stay open, so the time can be picked from the list beside the
+    // calendar in the same popover visit.
     onChange(combineDatetimeValue(isoDate, value));
   };
 
@@ -48,8 +48,8 @@ export function useSingleDatePickerSelection({
 
   // Reuses `handleSelectDay`/`handleSelectMonth` so it shares their close and
   // stay-open behavior: `date` and `month` close on pick, and `datetime`
-  // stays open so the segmented time field is still reachable (mirrors
-  // picking a day from the grid). `time` has no case: a bare time-of-day
+  // stays open so the time list beside the calendar is still reachable
+  // (mirrors picking a day from the grid). `time` has no case: a bare time-of-day
   // value has no "today", and the button never renders for that mode (see
   // `DatePickerPopoverContent`).
   const handleToday = () => {
@@ -64,9 +64,17 @@ export function useSingleDatePickerSelection({
   // day from the calendar grid does. The popover used to hold a second copy of
   // the segmented field, which had no "picked" moment to close on; a list row
   // does, and leaving it open after a click would strand the popover over the
-  // field the host is trying to read back.
+  // field the host is trying to read back. In `datetime` the row carries only
+  // the time, so it is merged into the day already chosen (today when none
+  // was) before committing.
   const handleSelectTime = (isoTime: string | null) => {
-    onChange(isoTime);
+    if (mode === "datetime" && isoTime !== null) {
+      onChange(
+        combineTimeWithDate(isoTime, value, formatIsoDate(todayPlain())),
+      );
+    } else {
+      onChange(isoTime);
+    }
     close();
   };
 

@@ -15,6 +15,7 @@ import { PageMeta } from "../../shared/seo";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useCreateCommissionInterest } from "./api/useCreateCommissionInterest";
+import { commissionInterestCauseLine } from "./commissionInterestErrors";
 import {
   COMMISSION_CATS,
   COMMISSION_CAT_LABEL_KEY,
@@ -211,7 +212,7 @@ export function CommissionInterestPage() {
                       {t("culture:commissionInterestPage.error.title")}
                     </p>
                     <p className={styles.errorBody}>
-                      {t("culture:commissionInterestPage.error.body")}
+                      {commissionInterestCauseLine(mutation.error, t)}
                     </p>
                   </div>
                 </div>

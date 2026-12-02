@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button, FadeIn } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -11,11 +12,15 @@ import {
   type AvatarTone,
 } from "./ui";
 import { useResolveEditSuggestion } from "./api/useResolveEditSuggestion";
-import type {
-  EditSuggestionDTO,
-  EditSuggestionField,
-  EditSuggestionStatus,
+import {
+  isOverridableSuggestionField,
+  type EditSuggestionDTO,
+  type EditSuggestionField,
+  type EditSuggestionStatus,
 } from "./api/editSuggestions.api";
+import { EditSuggestionOverrideField } from "./EditSuggestionOverrideField";
+import { useTeamRole } from "./adminRole";
+import { useStaffActionErrorToast } from "./useStaffActionErrorToast";
 import styles from "./EditSuggestions.module.css";
 
 const STATUS_TONE: Record<EditSuggestionStatus, AdminTone> = {
@@ -67,13 +72,29 @@ function EditSuggestionRow({
 }) {
   const { t, language } = useTranslation();
   const { showToast } = useToast();
+  const showStaffActionError = useStaffActionErrorToast();
   const resolve = useResolveEditSuggestion();
+  const { role } = useTeamRole();
+  const [overrideValue, setOverrideValue] = useState("");
   const submitter = memberRefToPerson(suggestion.submittedBy);
+  const isPending = suggestion.status === "pending";
+  // SEC-143: a typed replacement is the Admin-only listing write, so the
+  // field shows to admins alone, and only where a column takes the value.
+  const isOverrideShown =
+    isPending &&
+    role === "admin" &&
+    isOverridableSuggestionField(suggestion.field);
 
   function decide(status: "accepted" | "dismissed") {
     resolve.mutate(
-      { suggestion, status },
       {
+        suggestion,
+        status,
+        value: isOverrideShown ? overrideValue : undefined,
+      },
+      {
+        onError: (error) =>
+          showStaffActionError(t("admin:editSuggestions.toast.failed"), error),
         onSuccess: () => {
           onResolved(suggestion.id, status);
           showToast(
@@ -120,8 +141,16 @@ function EditSuggestionRow({
             })}
           </span>
         </div>
+        {isOverrideShown && (
+          <EditSuggestionOverrideField
+            value={overrideValue}
+            proposedValue={suggestion.proposedValue ?? null}
+            isDisabled={resolve.isPending}
+            onChange={setOverrideValue}
+          />
+        )}
       </div>
-      {suggestion.status === "pending" && (
+      {isPending && (
         <AdminRowActions className={styles.rowActions}>
           <Button
             variant="jade"

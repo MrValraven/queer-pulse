@@ -12,6 +12,7 @@ import type { CinemaFormat } from "../../api/cinema.types";
 import { FbHead, FieldLabel, RadioGrid } from "../../CinemaSubmitParts";
 import { ContentNotesBuilder } from "../../CinemaSubmitWidgets";
 import styles from "../../CinemaSubmitPage.module.css";
+import { LiveSubmitFilmDelivery } from "./LiveSubmitFilmDelivery";
 import { LiveSubmitPersonaCreate } from "./LiveSubmitPersonaCreate";
 import {
   LIVE_COUNTRY_OPTIONS,
@@ -301,21 +302,7 @@ function LiveFilmStoryFields({ form, blockerKey }: LiveSubmitStepProps) {
           buttonClassName={styles.uploadButtonHit}
         />
       </FormField>
-      <FormField
-        label={t("cinema:submit.form.step1.screener.label")}
-        required
-        error={errorFor("screener")}
-      >
-        <input
-          id={LIVE_SUBMIT_FIELD_IDS.screener}
-          type="url"
-          inputMode="url"
-          maxLength={CINEMA_LIMITS.submissionScreenerUrlMax}
-          placeholder={t("cinema:submit.form.step1.screener.placeholder")}
-          value={draft.screenerUrl}
-          onChange={(event) => set("screenerUrl", event.target.value)}
-        />
-      </FormField>
+      <LiveSubmitFilmDelivery form={form} blockerKey={blockerKey} />
       <FormField
         label={
           <FieldLabel opt={optionalLabel}>

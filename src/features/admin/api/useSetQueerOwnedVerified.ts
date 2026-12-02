@@ -30,7 +30,9 @@ interface SetQueerOwnedVerifiedContext {
  * status move, verification never changes which status tab a row belongs to,
  * so there's no per-ref demo-mutation registry to keep in sync (mirrors
  * `useSetListingStatus`'s doc comment on why that registry exists at all).
- * Live mode PATCHes `/admin/listings/:ref/queer-owned-verified`.
+ * Live mode PATCHes `/admin/listings/:ref/queer-owned-verified`. The caller
+ * (`useQueerOwnedToggle`) names the failure itself, including the 403
+ * `LISTING_BADGE_SELF_REVIEW` refusal, so the global error toast is silenced.
  */
 export function useSetQueerOwnedVerified() {
   const { demoMode } = useDemoMode();
@@ -42,6 +44,7 @@ export function useSetQueerOwnedVerified() {
     SetQueerOwnedVerifiedContext
   >({
     demoMode,
+    meta: { silentError: true },
     demoResult: ({ row, verified }) => ({
       ...row,
       detail: { ...row.detail, queerOwnedVerified: verified },

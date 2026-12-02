@@ -3,6 +3,7 @@ import { ApiError } from "../../../shared/api/client";
 import {
   FEED_ALREADY_CONNECTED_CODE,
   FEED_LIMIT_CODE,
+  FEED_URL_PORT_NOT_ALLOWED_CODE,
   SECTION_FULL_CODE,
   SYNC_TOO_SOON_CODE,
   feedErrorCode,
@@ -39,6 +40,17 @@ describe("feedErrorMessageKey", () => {
     expect(feedErrorMessageKey(refused(422, SECTION_FULL_CODE))).toBe(
       "subprofiles:feedImport.error.sectionFull",
     );
+  });
+
+  it("names a feed address on a port other than 80 or 443 on every call", () => {
+    for (const context of ["generic", "preview", "connect"] as const) {
+      expect(
+        feedErrorMessageKey(
+          refused(400, FEED_URL_PORT_NOT_ALLOWED_CODE),
+          context,
+        ),
+      ).toBe("subprofiles:feedImport.error.portNotAllowed");
+    }
   });
 
   it("maps a persona edit conflict", () => {
@@ -133,6 +145,7 @@ describe("feedLastErrorKey", () => {
       "connectRejected",
       "editConflict",
       "tooSoon",
+      "portNotAllowed",
       "rateLimited",
       "generic",
     ].map((name) => `feedImport.error.${name}`);

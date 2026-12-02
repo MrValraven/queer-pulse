@@ -1,4 +1,10 @@
-import { apiDelete, apiGet, apiPost, apiPut } from "../../../shared/api/client";
+import {
+  apiDelete,
+  apiGet,
+  apiPatch,
+  apiPost,
+  apiPut,
+} from "../../../shared/api/client";
 import {
   toTitlesSearchParams,
   type CinemaBrowseQuery,
@@ -11,12 +17,15 @@ import type {
   CinemaFilmmaker,
   CinemaHome,
   CinemaMadeHere,
+  CinemaMuxUpload,
   CinemaMyCredit,
   CinemaOpenCall,
+  CinemaPersonaFilms,
   CinemaPlaybackSession,
   CinemaProgressBody,
   CinemaProgressResult,
   CinemaSubmissionMine,
+  CinemaSubmissionVideoUploadBody,
   CinemaTerms,
   CinemaTitleCard,
   CinemaTitleDetail,
@@ -24,6 +33,7 @@ import type {
   CreateCinemaSubmissionBody,
   Paginated,
   SetCinemaIdentityTagsBody,
+  UpdateCinemaSubmissionScreenerBody,
 } from "./cinema.types";
 
 /**
@@ -150,6 +160,36 @@ export const getMyCinemaSubmissions = (signal?: AbortSignal) =>
 export const withdrawCinemaSubmission = (id: string) =>
   apiPost<CinemaSubmissionMine>(
     `/cinema/submissions/${encodeURIComponent(id)}/withdraw`,
+  );
+
+/** POST /cinema/submissions/:id/video-upload (follow-ups contract section 4) */
+export const createCinemaSubmissionVideoUpload = (
+  submissionId: string,
+  body: CinemaSubmissionVideoUploadBody,
+) =>
+  apiPost<CinemaMuxUpload>(
+    `/cinema/submissions/${encodeURIComponent(submissionId)}/video-upload`,
+    body,
+  );
+
+/** PATCH /cinema/submissions/:id/screener (follow-ups contract section 4) */
+export const setCinemaSubmissionScreener = (
+  submissionId: string,
+  body: UpdateCinemaSubmissionScreenerBody,
+) =>
+  apiPatch<CinemaSubmissionMine>(
+    `/cinema/submissions/${encodeURIComponent(submissionId)}/screener`,
+    body,
+  );
+
+/** GET /cinema/personas/:subprofileId/films (follow-ups contract section 4) */
+export const getCinemaPersonaFilms = (
+  subprofileId: string,
+  signal?: AbortSignal,
+) =>
+  getJson<CinemaPersonaFilms>(
+    `/cinema/personas/${encodeURIComponent(subprofileId)}/films`,
+    signal,
   );
 
 /** GET /cinema/credits/mine */

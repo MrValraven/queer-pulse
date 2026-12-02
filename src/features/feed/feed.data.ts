@@ -260,6 +260,9 @@ export interface FeedPost {
   /** Mapped from the feed API's `FeedItem.studioLink`. Demo posts omit it,
    *  and `CommunityPostCard` then reads their full mock body for a link. */
   studioLink?: string | null;
+  /** Mapped from the feed API's `FeedItem.cinemaLink`: the path of the first
+   *  Cinema link in the full body. Demo posts omit it. */
+  cinemaLink?: string | null;
 }
 
 export const FEED_POST: FeedPost = {

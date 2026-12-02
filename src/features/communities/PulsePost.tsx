@@ -4,6 +4,8 @@ import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MarkdownLite } from "../../shared/markdown";
 import { splitStudioPostText } from "../studio/share/studioPostText";
 import { StudioPostCard } from "../studio/share/StudioPostCard";
+import { CinemaPostCard } from "../cinema/share/CinemaPostCard";
+import { splitCinemaPostText } from "../cinema/share/cinemaPostText";
 import type { Post, PostReply, Reaction, ReactionKey } from "./community.model";
 import type { Person } from "./communityDetails";
 import type { roleLookup } from "./communityPeople";
@@ -77,7 +79,10 @@ function PulsePostBody({
   // One card per post: the first Studio link, out of the words and under
   // them, after any photo (the forum's order for its link card). The body is
   // markdown-lite, so a markdown link around the Studio URL stays whole.
-  const { target, visibleText } = splitStudioPostText(body);
+  const { target, visibleText: studioVisibleText } = splitStudioPostText(body);
+  // The Cinema link comes out of the words the Studio split left.
+  const cinemaText = splitCinemaPostText(studioVisibleText);
+  const visibleText = cinemaText.visibleText;
   return (
     <>
       {visibleText && (
@@ -97,6 +102,9 @@ function PulsePostBody({
         </div>
       )}
       {target && <StudioPostCard target={target} />}
+      {cinemaText.target && cinemaText.url && (
+        <CinemaPostCard target={cinemaText.target} url={cinemaText.url} />
+      )}
     </>
   );
 }

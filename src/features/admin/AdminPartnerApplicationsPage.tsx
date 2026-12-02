@@ -4,6 +4,7 @@ import { FiInbox } from "react-icons/fi";
 import { FadeIn, SkeletonLine } from "../../shared/components/ui";
 import { AdminShell } from "../../shared/components/layout/AdminShell";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { staffActionRefusalKey } from "./staffActionRefusals";
 import { Translation } from "../../shared/i18n/Translation";
 import { AdminEmptyState, AdminNotice, AdminPageHeader } from "./ui";
 import { useToast } from "../../shared/components/feedback/useToast";
@@ -96,11 +97,14 @@ export function AdminPartnerApplicationsPage() {
             action === "approve" ? "success" : "info",
           );
         },
-        onError: () => {
+        onError: (triageError) => {
           window.clearTimeout(resolveTimer);
           setLeaving((current) => idSetWith(current, view.id, false));
           setResolved((current) => idSetWith(current, view.id, false));
-          showToast(t("admin:partners.errorToast"), "error");
+          // A partner the reviewer applied for or maintains answers
+          // PARTNER_SELF_REVIEW.
+          const refusalKey = staffActionRefusalKey(triageError);
+          showToast(t(refusalKey ?? "admin:partners.errorToast"), "error");
         },
       },
     );

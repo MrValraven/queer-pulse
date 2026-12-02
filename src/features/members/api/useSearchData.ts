@@ -22,6 +22,7 @@ import {
 import { searchApi, type LiveResultType } from "./search.api";
 import { getTopics } from "../../topics/api/topics.api";
 import { localizedResultToSearchItem } from "./search.adapters";
+import { DEMO_SEARCH_FILM_ROWS } from "../searchFilms.data";
 import { readRecents } from "../searchRecents";
 
 export interface SearchDataResult {
@@ -129,9 +130,11 @@ function useLocalizedStaticRows(
     () => [
       ...pageItems,
       ...demoTopicSearchItems(describeTopicPosts),
+      // Films answer only a member with a Cinema grant.
+      ...(hasCinemaAccess ? DEMO_SEARCH_FILM_ROWS : []),
       ...SEARCH_DATA,
     ],
-    [pageItems, describeTopicPosts],
+    [pageItems, describeTopicPosts, hasCinemaAccess],
   );
   return { pageItems, describeTopicPosts, demoData };
 }
@@ -258,6 +261,8 @@ export function useSearchData(
   const serverHits = needle
     ? (searchQuery.data?.results ?? [])
         .map(localizedResultToSearchItem(describeTopicPosts))
+        // No grant, no film: a title never reaches a member without Cinema.
+        .filter((item) => hasCinemaAccess || item.t !== "film")
         .map((item) => ({
           ...item,
           kw: `${item.kw} ${answeredQuery}`,

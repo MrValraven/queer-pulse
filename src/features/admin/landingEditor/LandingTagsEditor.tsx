@@ -7,6 +7,7 @@ import {
   type LandingTagsEditorProps,
 } from "../../homepage/landingEdit/landingEditContext";
 import type { LandingFeatureVM } from "../api/landingFeatures.adapters";
+import { landingTagsProblemCopy } from "../adminLandingCopyFields.utils";
 import { LandingPopover } from "./LandingPopover";
 import { ToolbarFold } from "./LandingToolbarFold";
 import { slotNameOf } from "./landingEditLabels";
@@ -71,6 +72,12 @@ export function LandingTagsEditor({
   const headingId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [tagsText, setTagsText] = useState("");
+  const [isProblemShown, setIsProblemShown] = useState(false);
+  // The card takes at most 5 tags of at most 40 characters (ENG-715); Apply
+  // names the cap it breaks and keeps the popover open.
+  const tagsProblem = isProblemShown
+    ? landingTagsProblemCopy(parseTags(tagsText))
+    : null;
   const isActiveSlot = landingEdit?.activeFeatureId === featureId;
   const name = slotNameOf(featuresById.get(featureId));
   // Without a name the visible "Edit tags" text is the label.
@@ -86,12 +93,18 @@ export function LandingTagsEditor({
     setTagsText(
       shownTagsOf(rowRef.current, featuresById.get(featureId)).join(", "),
     );
+    setIsProblemShown(false);
     setIsOpen(true);
   }
 
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    draft.setTags(featureId, parseTags(tagsText));
+    const tags = parseTags(tagsText);
+    if (landingTagsProblemCopy(tags)) {
+      setIsProblemShown(true);
+      return;
+    }
+    draft.setTags(featureId, tags);
     triggerRef.current?.focus({ preventScroll: true });
     setIsOpen(false);
   }
@@ -124,7 +137,12 @@ export function LandingTagsEditor({
           <p id={headingId} className={styles.tagsHeading}>
             {t("admin:landing.tags.editCta")}
           </p>
-          <FormField helper={t("admin:landing.editor.tagsHelper")}>
+          <FormField
+            helper={t("admin:landing.editor.tagsHelper")}
+            error={
+              tagsProblem ? t(tagsProblem.key, tagsProblem.values) : undefined
+            }
+          >
             <input
               type="text"
               value={tagsText}

@@ -1,17 +1,13 @@
-import { FiCheckCircle, FiClock, FiFlag, FiMusic } from "react-icons/fi";
+import { FiCheckCircle, FiFlag } from "react-icons/fi";
 import { AdminBanEvasionFlag } from "./AdminBanEvasionFlag";
+import { JoinRequestAddressNotConfirmed } from "./JoinRequestAddressNotConfirmed";
 import { JoinRequestDecisionActions } from "./JoinRequestDecisionActions";
 import { JoinRequestFacts } from "./JoinRequestFacts";
 import { JoinRequestFollowUp } from "./JoinRequestFollowUp";
-import { JoinRequestSelectCheckbox } from "./JoinRequestSelectCheckbox";
+import { JoinRequestCardHead } from "./JoinRequestCardHead";
 import { JoinRequestUnvouchedPrompt } from "./JoinRequestUnvouchedPrompt";
 import type { BanEvasionAssessmentDTO } from "./api/adminInvites.api";
-import {
-  QueueAssignmentControl,
-  QueueOverdueChip,
-} from "./QueueAssignmentControls";
-import { queueRowUrgency } from "./queueClock";
-import { AdminAvatar } from "./ui";
+import { QueueAssignmentControl } from "./QueueAssignmentControls";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { JoinRequestView } from "./api/useJoinRequests";
 import styles from "./AdminMembersPage.module.css";
@@ -72,59 +68,18 @@ export function JoinRequestCard({
   onRelease: () => void;
 }) {
   const { t } = useTranslation();
-  const urgency = queueRowUrgency(item.dueAt);
   const isSelectedPending = stage === "pending" && selected;
   return (
     <div
       className={`${styles.queueCard} ${leaving ? styles.queueCardLeaving : ""} ${isSelectedPending ? styles.queueCardSelected : ""}`}
     >
-      <div className={styles.queueHead}>
-        {/* Initials only, never a photo: an applicant has no account and so
-            no avatar of their own, and the demo portrait registry is keyed by
-            name, so it would put a stranger's face on the record a reviewer is
-            deciding about. */}
-        <AdminAvatar initials={item.initials} tone={item.tone} size="md" />
-        <div className={styles.queueHeadText}>
-          <div className={styles.queueName}>{item.name}</div>
-          <div className={styles.queueApplied}>{item.appliedLine}</div>
-          {item.isStudioArtist && (
-            <span className={styles.queueStudioArtist}>
-              <FiMusic aria-hidden />
-              {t("admin:members.verify.studioArtistChip")}
-            </span>
-          )}
-          {/* OPS-04. The stored due date speaks only once it matters: a row
-              past due shows the red chip alone, since it already says how
-              late; a row in its last day shows the amber wait; any other row
-              lets the "Applied" line above carry the age. A request with no
-              stored clock reads neutral and shows nothing here. */}
-          {urgency !== "neutral" && (
-            <div className={styles.queueStatusRow}>
-              {urgency === "overdue" ? (
-                <QueueOverdueChip dueAt={item.dueAt} />
-              ) : (
-                <span
-                  className={`${styles.queueWaiting} ${styles["queueWaiting--approaching"]}`}
-                >
-                  <FiClock aria-hidden />
-                  {t("admin:members.verify.waitingDays", {
-                    count: item.daysWaiting,
-                  })}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-        {stage === "pending" && (
-          <JoinRequestSelectCheckbox
-            applicantName={item.name}
-            requestId={item.id}
-            isSelected={selected}
-            isDisabled={disableSelect}
-            onToggleSelect={onToggleSelect}
-          />
-        )}
-      </div>
+      <JoinRequestCardHead
+        item={item}
+        stage={stage}
+        selected={selected}
+        disableSelect={disableSelect}
+        onToggleSelect={onToggleSelect}
+      />
 
       {/* OPS-04. Sits directly under the applicant's name, above the triage
           signals, because "who is already on this" is the first thing a second
@@ -149,6 +104,7 @@ export function JoinRequestCard({
       {item.priorDeclineLine && (
         <div className={styles.queueHistory}>{item.priorDeclineLine}</div>
       )}
+      {!item.emailVerified && <JoinRequestAddressNotConfirmed />}
       {/* Sits with the other triage signals, above the facts a reviewer reads
           to make the call, so it frames the reading rather than arriving
           after it as a verdict. */}
@@ -182,13 +138,21 @@ export function JoinRequestCard({
         onWaitlist={stage === "pending" ? onWaitlist : undefined}
       />
 
-      <JoinRequestDecisionActions
-        stage={stage}
-        isBusy={isBusy}
-        onApprove={onApprove}
-        onDecline={onDecline}
-        onWaitlist={onWaitlist}
-      />
+      {/* SEC-157: a superseded request was closed by the applicant's
+          confirmed filing, so nothing is left to review. */}
+      {item.status === "superseded" ? (
+        <p className={styles.queueHistory}>
+          {t("admin:joinRequests.status.superseded")}
+        </p>
+      ) : (
+        <JoinRequestDecisionActions
+          stage={stage}
+          isBusy={isBusy}
+          onApprove={onApprove}
+          onDecline={onDecline}
+          onWaitlist={onWaitlist}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { ApiError } from "../../../shared/api/client";
 import {
+  apiErrorCode,
   causeErrorKeyForStatus,
   type CauseErrorCopy,
 } from "../../../shared/api/causeErrorKey";
@@ -20,11 +21,13 @@ import {
   type CinemaMood,
   type CinemaOpenCallType,
   type CinemaSubmissionStatus,
+  type CinemaSubmissionVideo,
   type CinemaTakedownReason,
   type CinemaTitleKind,
 } from "../../cinema/api/cinema.types";
 import { cinemaErrorMessageKeyOf } from "../../cinema/cinemaErrors.data";
 import type { CinemaCaptionFileProblem } from "../api/cinemaCaptionUpload";
+import type { AdminTone } from "../ui";
 
 // Labels and pure rules the Cinema staff console shares. No demo data lives
 // here, so the console's live chunk carries none.
@@ -170,6 +173,58 @@ export const CINEMA_SUBMISSION_STATUS_LABEL_KEY: Record<
   withdrawn: "admin:cinema.vocab.submissionStatus.withdrawn",
 };
 
+// Submission film file
+
+/** The state a submission's uploaded film file shows as one chip. */
+export type CinemaAdminSubmissionFilmState =
+  | "fileAwaiting"
+  | "fileProcessing"
+  | "fileReady"
+  | "fileMoved"
+  | "fileFailed"
+  | null;
+
+/** `null` when the submission has no uploaded file (a screener link or
+ *  nothing). A ready file that already moved to a film reads as moved. */
+export function adminSubmissionFilmState(
+  video: CinemaSubmissionVideo,
+): CinemaAdminSubmissionFilmState {
+  switch (video.status) {
+    case "none":
+      return null;
+    case "awaiting_upload":
+      return "fileAwaiting";
+    case "processing":
+      return "fileProcessing";
+    case "ready":
+      return video.hasMovedToFilm ? "fileMoved" : "fileReady";
+    case "failed":
+      return "fileFailed";
+  }
+}
+
+export const CINEMA_ADMIN_FILM_STATE_LABEL_KEY: Record<
+  Exclude<CinemaAdminSubmissionFilmState, null>,
+  string
+> = {
+  fileAwaiting: "admin:cinema.submissions.film.fileAwaiting",
+  fileProcessing: "admin:cinema.submissions.film.fileProcessing",
+  fileReady: "admin:cinema.submissions.film.fileReady",
+  fileMoved: "admin:cinema.submissions.film.fileMoved",
+  fileFailed: "admin:cinema.submissions.film.fileFailed",
+};
+
+export const CINEMA_ADMIN_FILM_STATE_TONE: Record<
+  Exclude<CinemaAdminSubmissionFilmState, null>,
+  AdminTone
+> = {
+  fileAwaiting: "amber",
+  fileProcessing: "violet",
+  fileReady: "jade",
+  fileMoved: "ghost",
+  fileFailed: "danger",
+};
+
 export const CINEMA_OPEN_CALL_TYPE_LABEL_KEY: Record<
   CinemaOpenCallType,
   string
@@ -309,6 +364,10 @@ export function cinemaFailureCopyOf(error: unknown): CauseErrorCopy {
   }
   const status = bareStatusOf(error);
   if (status !== null) return causeErrorKeyForStatus(status);
+  // A staff-only refusal (SEC-145): the member Cinema code list never meets it.
+  if (apiErrorCode(error) === "cinema_submission_self_review") {
+    return { key: "admin:cinema.submissions.selfReview" };
+  }
   return cinemaErrorMessageKeyOf(error);
 }
 

@@ -1,0 +1,222 @@
+/* The film card's fixed box: one height in every state on each surface, so a
+   chat's scroll anchor and a post never move when the card resolves. The lazy
+   fallback paints this same box. Sized in rem, so a larger reader font grows
+   the box and the text together and nothing clips. */
+.frame {
+  --share-card-pad: 0.75rem;
+  /* A 2:3 poster standing in the frame's inner height. */
+  --share-card-poster-height: 7.5rem;
+  --share-card-poster-width: 5rem;
+  container: cinema-share-card / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  block-size: 9rem;
+  inline-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* A bubble column is a shrink-to-fit box: the same cap the Studio and place
+   cards use. */
+.chat {
+  inline-size: min(320px, 100%);
+}
+
+.post {
+  max-inline-size: 480px;
+}
+
+/* Every state is a layer over the frame; layers crossfade (opacity only), so
+   the frame keeps its box while the content changes. */
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.body {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--share-card-pad);
+  block-size: 100%;
+  padding: var(--share-card-pad);
+}
+
+/* The poster stays upright and level; the cover fills its 2:3 box. */
+.poster {
+  position: relative;
+  flex: none;
+  inline-size: var(--share-card-poster-width);
+  block-size: var(--share-card-poster-height);
+  border-radius: var(--radius-8);
+  overflow: hidden;
+  background: var(--wash);
+}
+.poster img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.posterInitials {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  font-size: var(--text-20);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  flex: 1;
+  min-inline-size: 0;
+  line-height: 1.3;
+}
+
+.eyebrow {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.title {
+  display: block;
+  max-inline-size: 100%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.meta {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-12);
+  color: var(--ink-60);
+}
+
+/* Never wider than the text column, so a narrow card keeps its button whole
+   inside the frame. */
+.cta {
+  margin-block-start: 6px;
+  flex: none;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A narrow card (a large reader font against the chat's px cap) takes a
+   smaller 2:3 poster, so the title and the Watch button keep their room. */
+@container cinema-share-card (inline-size < 20rem) {
+  .body {
+    --share-card-poster-height: 5.25rem;
+    --share-card-poster-width: 3.5rem;
+  }
+}
+
+/* Teaser and error: a mark and a short text column. */
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--text-strong);
+}
+
+/* Scoped under .body so it outranks a post body's paragraph rules. Three lines
+   at most, so no copy can push past the frame. */
+.body .notice {
+  display: -webkit-box;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: var(--text-13);
+  line-height: 1.3;
+  text-align: start;
+  color: var(--ink-60);
+}
+.body .noticeTitle {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 100%;
+  font-size: var(--text-14);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* The plain link: the address, wrapped inside the frame. */
+.plainLink {
+  display: -webkit-box;
+  min-inline-size: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow-wrap: anywhere;
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--text-strong);
+  text-decoration: underline;
+}
+
+/* The loading shapes: a poster and lines in the film body's positions. The
+   loading layer and the lazy fallback both paint these. */
+.placeholderLines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+.placeholderLines span {
+  display: block;
+  block-size: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--wash);
+}
+.placeholderLines span:nth-child(2) {
+  inline-size: 60%;
+}
+.placeholderLines span:last-child {
+  inline-size: 40%;
+}
+
+/* Under the post's words, with the same rhythm as a post photo. */
+.postRoot {
+  margin-top: 12px;
+  max-width: 100%;
+}
+
+/* A non-interactive preview (inert) mutes the buttons so they stop reading as
+   pressable. */
+.postRoot[data-share-card-preview] a {
+  opacity: 0.45;
+}

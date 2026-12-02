@@ -100,3 +100,9 @@
   justify-content: center;
   margin-block-start: 20px;
 }
+
+/* The admin's typed replacement value (SEC-143), under the submitter line. */
+.overrideField {
+  margin-top: 12px;
+  max-width: 420px;
+}

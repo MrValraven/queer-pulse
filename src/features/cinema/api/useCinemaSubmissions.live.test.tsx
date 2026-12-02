@@ -13,10 +13,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../test/msw/server";
 import { API, API_V1 } from "../../../test/msw/handlers";
-import type {
-  CinemaSubmissionMine,
-  CinemaTerms,
-  CreateCinemaSubmissionBody,
+import {
+  NO_CINEMA_SUBMISSION_VIDEO,
+  type CinemaSubmissionMine,
+  type CinemaTerms,
+  type CreateCinemaSubmissionBody,
 } from "./cinema.types";
 
 /**
@@ -57,6 +58,8 @@ function submissionRow(
     createdAt: "2026-11-01T10:00:00.000Z",
     decidedAt: null,
     decisionNote: null,
+    video: NO_CINEMA_SUBMISSION_VIDEO,
+    hasScreenerLink: true,
     ...overrides,
   };
 }
@@ -176,6 +179,74 @@ describe("cinema submissions hooks (live mode via MSW)", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ["cinema", "made-here", false],
     });
+  });
+
+  it("saves a screener link and updates the cached row", async () => {
+    const client = makeClient();
+    let sentBody: unknown = null;
+    server.use(
+      http.patch(
+        `${API_V1}/cinema/submissions/:id/screener`,
+        async ({ request }) => {
+          sentBody = await request.json();
+          return HttpResponse.json(submissionRow({ hasScreenerLink: true }));
+        },
+      ),
+    );
+    const { hooks, wrapper } = await loadLive(client);
+    client.setQueryData(
+      ["cinema", "submissions", "mine", false],
+      [submissionRow({ hasScreenerLink: false })],
+    );
+    const { result } = renderHook(
+      () => hooks.useSetCinemaSubmissionScreener(),
+      { wrapper },
+    );
+    await act(() =>
+      result.current.mutateAsync({
+        submissionId: "s1",
+        screenerUrl: "https://example.test/screener",
+      }),
+    );
+    expect(sentBody).toEqual({ screenerUrl: "https://example.test/screener" });
+    const cached = client.getQueryData<CinemaSubmissionMine[]>([
+      "cinema",
+      "submissions",
+      "mine",
+      false,
+    ]);
+    expect(cached?.[0]?.hasScreenerLink).toBe(true);
+  });
+
+  it("polls the list while a film file is processing", async () => {
+    const client = makeClient();
+    let readCount = 0;
+    server.use(
+      http.get(`${API_V1}/cinema/submissions/mine`, () => {
+        readCount += 1;
+        return HttpResponse.json([
+          submissionRow({
+            video: { ...NO_CINEMA_SUBMISSION_VIDEO, status: "processing" },
+          }),
+        ]);
+      }),
+    );
+    const { hooks, wrapper } = await loadLive(client);
+    const { result } = renderHook(() => hooks.useMyCinemaSubmissions(), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+    const query = client
+      .getQueryCache()
+      .find({ queryKey: ["cinema", "submissions", "mine", false] });
+    const refetchInterval = (
+      query?.observers[0]?.options as { refetchInterval?: unknown }
+    ).refetchInterval;
+    expect(typeof refetchInterval).toBe("function");
+    expect((refetchInterval as (current: typeof query) => unknown)(query)).toBe(
+      15_000,
+    );
+    expect(readCount).toBe(1);
   });
 });
 

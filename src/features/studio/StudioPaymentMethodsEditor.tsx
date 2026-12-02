@@ -68,6 +68,9 @@ export function StudioPaymentMethodsEditor({
   const isDirty = isGivingDraftDirty(draft, savedDraft ?? initialDraft);
   const isLastWayWarned =
     paymentMethods.hasItemsForSale && draft.rows.length === 0;
+  const isUnlinkedRevealWarned =
+    paymentMethods.isPersonaUnlinked === true &&
+    draft.rows.some((row) => row.kind === "mbway" || row.kind === "iban");
   const isSavedShown = savedDraft !== null && savedDraft === draft;
   const isFailureShown = saveFailure?.draft === draft && !isSavedShown;
 
@@ -170,6 +173,7 @@ export function StudioPaymentMethodsEditor({
       <PaymentMethodsNotices
         isEmpty={draft.rows.length === 0}
         isLastWayWarned={isLastWayWarned}
+        isUnlinkedRevealWarned={isUnlinkedRevealWarned}
         personaName={persona.name}
       />
       <PaymentMethodsAddArea

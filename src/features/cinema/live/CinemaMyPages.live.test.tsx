@@ -16,7 +16,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../test/msw/server";
 import { API, API_V1 } from "../../../test/msw/handlers";
-import type { CinemaMyCredit, CinemaSubmissionMine } from "../api/cinema.types";
+import {
+  NO_CINEMA_SUBMISSION_VIDEO,
+  type CinemaMyCredit,
+  type CinemaSubmissionMine,
+} from "../api/cinema.types";
 import { findMoneyText } from "../testing/moneyText";
 
 /** My submissions and My credits in live mode through MSW. */
@@ -73,6 +77,8 @@ function submission(
     createdAt: "2026-11-01T10:00:00.000Z",
     decidedAt: "2026-11-10T10:00:00.000Z",
     decisionNote: null,
+    video: NO_CINEMA_SUBMISSION_VIDEO,
+    hasScreenerLink: true,
     ...overrides,
   };
 }

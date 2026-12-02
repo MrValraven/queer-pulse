@@ -165,20 +165,11 @@ export const subprofiles: Catalog = {
   "alsoAs.subtitleSelf": "The professional personas you've linked here.",
   "alsoAs.subtitleEmpty": "Another persona for your work can live here.",
   "alsoAs.viewPersona": "Visit",
-  "alsoAs.switchLabel": "More personas",
-  "alsoAs.previewLabel": "See another persona",
-  "alsoAs.count_one": "{count} persona",
-  "alsoAs.count_other": "{count} personas",
-  "alsoAs.announce": "Now showing {name}",
+  "alsoAs.previewLabel": "Persona preview",
   "alsoAs.featuredEyebrow": "Featured",
   "alsoAs.addAnother": "Add another persona",
   "alsoAs.manage": "Manage your personas",
   "alsoAs.edit": "Edit",
-  "alsoAs.expandCard": "Show details",
-  "alsoAs.filterLabel": "Filter by craft",
-  "alsoAs.filterAll": "All",
-  "alsoAs.showAll": "Show all ({count} more)",
-  "alsoAs.showFewer": "Show fewer",
   "alsoAs.empty.title": "Show more of what you <em>make</em>",
   "alsoAs.empty.description":
     "Your music, your code, your writing, linked here or standing on its own.",
@@ -3275,6 +3266,8 @@ export const subprofiles: Catalog = {
     "That section can't take episodes. Pick another one.",
   "feedImport.error.invalidAddress":
     "That address isn't one we can read as a feed. Check the link and try again.",
+  "feedImport.error.portNotAllowed":
+    "That address uses a port we can't read feeds from. Use the feed's regular web address, without a port number.",
   "feedImport.error.connectRejected":
     "We couldn't connect that. Check the address and where the episodes go, then try again.",
   "feedImport.error.editConflict":
@@ -3958,4 +3951,13 @@ export const subprofiles: Catalog = {
     "This persona is Unlinked, so the people you credit here stay off its public page. Credited personas still show.",
   "itemEditor.collaboratorsOwnerCreditRefused":
     "An Unlinked persona can't credit you or a co-owner by your member handle. Remove that credit and save again.",
+  // Cinema follow-ups: films on persona pages
+  "section.cinemaFilms": "Films",
+  "hero.openCinemaPage": "Open filmmaker page on Cinema",
+  "cinema.filmMeta": "{year} · {roles}",
+  "cinema.filmsAria": "Films on Cinema",
+  "cinema.panelTitle": "Your Cinema films appear here by themselves",
+  "cinema.panelBody":
+    "Films on Cinema that credit this persona show above the items you add here.",
+  "cinema.panelCta": "Open my Cinema credits",
 };

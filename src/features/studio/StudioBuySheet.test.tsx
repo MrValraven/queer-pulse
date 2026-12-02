@@ -77,9 +77,11 @@ const iban = (value: string) => method("iban", value);
 function offerWith({
   methods = [mbway("912345678")],
   price = { mode: "fixed", amountCents: 300 },
+  hasPaymentMethodsAfterStart = false,
 }: {
   methods?: StudioPaymentMethodDTO[];
   price?: StudioPriceDTO;
+  hasPaymentMethodsAfterStart?: boolean;
 }): StudioOfferView {
   const offer = toOfferView({
     item: {
@@ -106,6 +108,7 @@ function offerWith({
       ownedPurchase: null,
     },
     paymentMethods: methods,
+    hasPaymentMethodsAfterStart,
     identityOptions: [
       { shownAsSubprofileId: null, identity: ACCOUNT },
       { shownAsSubprofileId: "sp-late-bloomers", identity: LATE_BLOOMERS },
@@ -255,6 +258,32 @@ describe("StudioBuySheet, pay step and wall", () => {
         "You pay Rita Ferreira directly. QueerPulse never handles this money, and any refund is between you and Rita Ferreira",
       ),
     ).toBeInTheDocument();
+  });
+
+  // SEC-149: an unlinked artist's methods arrive with the started purchase.
+  it("says an unlinked artist's ways to pay come once the purchase starts, and starts it", async () => {
+    await renderSheet(
+      offerWith({ methods: [], hasPaymentMethodsAfterStart: true }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Buy Água-forte",
+    });
+    expect(
+      within(dialog).getByText(
+        "How to pay Rita Ferreira shows once you start the purchase",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("list", {
+        name: "Ways to pay Rita Ferreira",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Start purchase" }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("button", { name: "I've paid" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the payment code in the pay step before I've paid, with its copy row and line", async () => {

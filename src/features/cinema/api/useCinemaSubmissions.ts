@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import {
   useMutation,
   useQuery,
@@ -7,17 +8,24 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import type {
-  CinemaSubmissionMine,
-  CinemaTerms,
-  CreateCinemaSubmissionBody,
+import {
+  NO_CINEMA_SUBMISSION_VIDEO,
+  type CinemaSubmissionMine,
+  type CinemaTerms,
+  type CreateCinemaSubmissionBody,
 } from "./cinema.types";
 import {
   createCinemaSubmission,
   getCinemaSubmissionTerms,
   getMyCinemaSubmissions,
+  setCinemaSubmissionScreener,
   withdrawCinemaSubmission,
 } from "./cinema.api";
+import { cinemaSubmissionPollMs } from "../upload/cinemaSubmissionPolling";
+import {
+  finishedCinemaSubmissionUploadIds,
+  subscribeCinemaSubmissionUploads,
+} from "../upload/cinemaSubmissionUploads";
 import {
   DEMO_CINEMA_OPEN_CALLS,
   DEMO_CINEMA_SUBMISSIONS,
@@ -56,11 +64,18 @@ export function useCinemaSubmissionTerms(): UseQueryResult<CinemaTerms> {
 /**
  * The member's own submissions, newest first (GET /cinema/submissions/mine).
  * Demo keeps what the mutations wrote to the cache, so it never goes stale.
+ * Live reads it again every 15 seconds while a film file is processing, or
+ * while a file this tab finished sending still waits for the provider
+ * (`cinemaSubmissionPollMs`); demo never polls.
  */
 export function useMyCinemaSubmissions(): UseQueryResult<
   CinemaSubmissionMine[]
 > {
   const { demoMode } = useDemoMode();
+  const finishedUploadIds = useSyncExternalStore(
+    subscribeCinemaSubmissionUploads,
+    finishedCinemaSubmissionUploadIds,
+  );
   return useQuery({
     queryKey: cinemaQueryKeys.submissionsMine(demoMode),
     queryFn: ({ signal }) =>
@@ -68,6 +83,9 @@ export function useMyCinemaSubmissions(): UseQueryResult<
         ? Promise.resolve(DEMO_CINEMA_SUBMISSIONS)
         : getMyCinemaSubmissions(signal),
     staleTime: demoMode ? Infinity : undefined,
+    refetchInterval: demoMode
+      ? false
+      : (query) => cinemaSubmissionPollMs(query.state.data, finishedUploadIds),
     retry: retryUnlessNotFound,
     meta: INLINE_ERROR_READ_META,
   });
@@ -93,6 +111,11 @@ function demoSubmissionOf(
     createdAt: new Date().toISOString(),
     decidedAt: null,
     decisionNote: null,
+    video: {
+      ...NO_CINEMA_SUBMISSION_VIDEO,
+      status: body.filmDelivery === "upload" ? "awaiting_upload" : "none",
+    },
+    hasScreenerLink: Boolean(body.screenerUrl),
   };
 }
 
@@ -180,6 +203,48 @@ export function useWithdrawCinemaSubmission(): UseMutationResult<
       void queryClient.invalidateQueries({
         queryKey: cinemaQueryKeys.madeHere(demoMode),
       });
+    },
+  });
+}
+
+/**
+ * Sets or replaces a submission's screener link
+ * (PATCH /cinema/submissions/:id/screener). The answered row replaces the
+ * cached one. The submit page and the submissions list show a refusal's named
+ * cause next to the field, so the global toast stays off. Demo marks the
+ * cached row as having a link and sends nothing.
+ */
+export function useSetCinemaSubmissionScreener(): UseMutationResult<
+  CinemaSubmissionMine,
+  Error,
+  { submissionId: string; screenerUrl: string }
+> {
+  const { demoMode } = useDemoMode();
+  const queryClient = useQueryClient();
+  return useMutation<
+    CinemaSubmissionMine,
+    Error,
+    { submissionId: string; screenerUrl: string }
+  >({
+    meta: SILENT,
+    mutationFn: ({ submissionId, screenerUrl }) =>
+      demoMode
+        ? Promise.resolve({
+            ...demoSubmissionById(queryClient, submissionId),
+            hasScreenerLink: true,
+          })
+        : setCinemaSubmissionScreener(submissionId, { screenerUrl }),
+    onSuccess: (updated) => {
+      const replaceRow = (row: CinemaSubmissionMine) =>
+        row.id === updated.id ? updated : row;
+      queryClient.setQueryData<CinemaSubmissionMine[]>(
+        cinemaQueryKeys.submissionsMine(demoMode),
+        (current) => {
+          if (current) return current.map(replaceRow);
+          // Demo never fetches, so an unread list starts from the fixtures.
+          return demoMode ? DEMO_CINEMA_SUBMISSIONS.map(replaceRow) : current;
+        },
+      );
     },
   });
 }

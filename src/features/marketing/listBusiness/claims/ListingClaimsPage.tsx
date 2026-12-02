@@ -68,9 +68,8 @@ export function ListingClaimsPage() {
             Populating a live region at mount announces nothing (there is no
             change for the browser to report), so the loading label below is
             ordinary on-screen text and this line stays blank until it has
-            something new to say. Matches `SubprofileShowcase`'s always-mounted
-            visually-hidden announcer rather than a region that appears with
-            its text already in it. */}
+            something new to say. It stays mounted and visually hidden rather
+            than appearing with its text already in it. */}
         <p className="visuallyHidden" role="status">
           {isError || isLoading
             ? ""

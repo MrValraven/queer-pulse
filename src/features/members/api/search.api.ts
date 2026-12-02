@@ -13,7 +13,8 @@ export type LiveResultType =
   | "housing"
   | "resource"
   | "subprofile"
-  | "topic";
+  | "topic"
+  | "film";
 
 /** Every `type` token `GET /search` can put on a result row. Exported so
  *  `searchTypes.api.ts` can validate `GET /search/types` against the same
@@ -31,6 +32,7 @@ export const LIVE_RESULT_TYPES: readonly LiveResultType[] = [
   "resource",
   "subprofile",
   "topic",
+  "film",
 ];
 
 export interface SearchResultDTO {
@@ -46,6 +48,10 @@ export interface SearchResultDTO {
   /** A community row's kind (community rows only). An older backend omits it,
    *  and a missing kind reads as a community. */
   kind?: CommunityKind;
+  /** A film row's poster URL (film rows only); null when the film has none. */
+  posterUrl?: string | null;
+  /** A film row's release year (film rows only). */
+  year?: number | null;
 }
 
 export interface SearchResponseDTO {

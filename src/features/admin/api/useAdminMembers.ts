@@ -35,6 +35,7 @@ import {
   type AdminStaffRosterRowDTO,
 } from "./adminStaffRoster.api";
 import { ADMIN_STAFF_ROSTER_ROWS_KEY } from "./useAdminStaffRoster";
+import { useStaffActionErrorToast } from "../useStaffActionErrorToast";
 import {
   cardDtoToMember,
   detailDtoToMember,
@@ -393,9 +394,10 @@ export function useAdminMemberCard(memberId: string | null) {
  * data is regenerated on every render from `MEMBERS`, so there is nothing to
  * persist). Live mode calls `PATCH /admin/members/:id/role`, where the backend
  * enforces every guardrail (no self-change, no house account, never the last
- * admin) and answers 403/409 with a specific reason — surfaced by the global
- * mutation-error toast (`handleMutationError`), so failures are never silent
- * and never faked into success.
+ * admin) and answers 403/409 with a specific reason. This hook owns the error
+ * toast (`useStaffActionErrorToast`): `PROMOTION_TARGET_RESTRICTED` (SEC-146)
+ * reads as its own line, anything else keeps the backend's reason, so failures
+ * are never silent and never faked into success.
  *
  * On success both the roster (`useAdminMembers`) and the open drawer
  * (`useAdminMember`) are invalidated via the shared `["admin-members"]` key
@@ -404,6 +406,8 @@ export function useAdminMemberCard(memberId: string | null) {
 export function useUpdateMemberRole() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  const showStaffActionError = useStaffActionErrorToast();
   return useDemoAwareMutation<
     AdminMemberRoleDTO,
     unknown,
@@ -412,6 +416,9 @@ export function useUpdateMemberRole() {
     demoMode,
     demoLatencyMs: 0,
     mutationKey: ["admin-members", "update-role"],
+    meta: { silentError: true },
+    onLiveError: (error) =>
+      showStaffActionError(t("admin:members.role.failedToast"), error),
     demoResult: ({ memberId, slug, role, isSystem }) => ({
       id: memberId,
       slug,
@@ -521,6 +528,8 @@ export function useMemberRestriction(memberId: string) {
 export function useLiftRestriction() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  const showStaffActionError = useStaffActionErrorToast();
   return useDemoAwareMutation<
     MemberRestrictionDTO,
     unknown,
@@ -529,6 +538,13 @@ export function useLiftRestriction() {
     demoMode,
     demoLatencyMs: 0,
     mutationKey: ["admin-members", "lift-restriction"],
+    // SEC-146: `RESTRICTION_LIFT_SELF` names its own cause.
+    meta: { silentError: true },
+    onLiveError: (error) =>
+      showStaffActionError(
+        t("admin:members.restriction.liftFailedToast"),
+        error,
+      ),
     demoResult: ({ memberId }) => ({
       id: memberId,
       restricted: false,
@@ -549,8 +565,9 @@ export function useLiftRestriction() {
  * data is regenerated from `MEMBERS` on every render, so there's nothing to
  * persist). Live mode calls `POST /admin/members/:id/verify` (idempotent) and,
  * on success, invalidates the shared `["admin-members"]` prefix so the roster
- * row and the open drawer both re-read the member as verified. Failures surface
- * through the global mutation-error toast — never faked into success.
+ * row and the open drawer both re-read the member as verified. Each caller owns
+ * the error toast (`meta.silentError`), so `MEMBER_VERIFY_SELF` (SEC-146)
+ * reads as its own line; failures are never faked into success.
  */
 export function useVerifyMember() {
   const { demoMode } = useDemoMode();
@@ -563,6 +580,7 @@ export function useVerifyMember() {
     demoMode,
     demoLatencyMs: 0,
     mutationKey: ["admin-members", "verify"],
+    meta: { silentError: true },
     demoResult: ({ memberId, slug }) => ({
       id: memberId,
       slug,
@@ -868,6 +886,8 @@ interface StaffRoleMutationVars {
 export function useGrantStaffRole() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  const showStaffActionError = useStaffActionErrorToast();
   return useDemoAwareMutation<
     AdminStaffRolesDTO,
     unknown,
@@ -877,6 +897,10 @@ export function useGrantStaffRole() {
     demoMode,
     demoLatencyMs: 0,
     mutationKey: ["admin-members", "grant-staff-role"],
+    // SEC-146: `PROMOTION_TARGET_RESTRICTED` names its own cause.
+    meta: { silentError: true },
+    onLiveError: (error) =>
+      showStaffActionError(t("admin:staffRoles.grantFailedToast"), error),
     demoResult: ({ memberId, slug, role }) => ({
       userId: memberId,
       slug,

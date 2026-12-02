@@ -77,6 +77,8 @@ export interface StudioPaymentMethodsView {
   methods: StudioPaymentMethodView[];
   hasItemsForSale: boolean;
   updatedAt: Date | null;
+  /** MB WAY and IBAN show a buyer who runs an unlinked persona. */
+  isPersonaUnlinked?: boolean;
 }
 
 export interface StudioPurchaseItemView {
@@ -153,6 +155,9 @@ export interface StudioOfferView {
   price: StudioPriceView | null;
   viewer: StudioOfferViewerView;
   paymentMethods: StudioPaymentMethodView[];
+  /** An unlinked artist persona: the methods arrive with the started
+   *  purchase, so the buy sheet says so in their place. */
+  hasPaymentMethodsAfterStart?: boolean;
   identityOptions: StudioSupporterOptionView[];
   trackOffers: StudioTrackOfferView[];
 }
@@ -275,6 +280,7 @@ export function toPaymentMethodsView(
     ),
     hasItemsForSale: dto.hasItemsForSale,
     updatedAt: dto.updatedAt ? parsedDate(dto.updatedAt) : null,
+    isPersonaUnlinked: dto.isPersonaUnlinked === true,
   };
 }
 
@@ -462,6 +468,7 @@ export function toOfferView(dto: StudioOfferDTO): StudioOfferView | null {
     paymentMethods: (dto.paymentMethods ?? []).flatMap(
       (method) => toPaymentMethodView(method) ?? [],
     ),
+    hasPaymentMethodsAfterStart: dto.hasPaymentMethodsAfterStart === true,
     identityOptions: toIdentityOptionViews(dto.identityOptions),
     trackOffers: (dto.trackOffers ?? []).flatMap(
       (trackOffer) => toTrackOfferView(trackOffer) ?? [],

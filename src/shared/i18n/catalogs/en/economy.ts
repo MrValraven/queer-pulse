@@ -915,6 +915,8 @@ export const economy: Catalog = {
     "A moderator will look over <strong>{name}</strong> before adding them to the board. We'll let you know if we need anything else.",
   "suggestLandlord.error": "Couldn't send that. Mind trying again?",
   "suggestLandlord.errorTitle": "We couldn't send your suggestion",
+  "suggestLandlord.cause.alreadyPending":
+    "You already suggested this landlord. It's waiting for review.",
 
   // ── HousingListingPage (+ sections) ────────────────────────────────────
   "housingListing.back": "Housing board",
@@ -1364,6 +1366,8 @@ export const economy: Catalog = {
     "Your note is with the QueerPulse housing team, who arrange introductions to <strong>{firstName}</strong>. You'll get a notification here once they've looked at it.",
   "landlordPage.intro.sendLabel": "Request introduction",
   "landlordPage.intro.fallbackName": "A member",
+  "landlordPage.intro.cause.alreadyPending":
+    "You already asked for an intro to this landlord. We'll be in touch.",
   "landlordPage.save": "Save",
   "landlordPage.saved": "Saved",
   "landlordPage.savedToast": "Saved {name}",

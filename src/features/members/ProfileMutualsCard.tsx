@@ -5,6 +5,7 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { initialsFromParts } from "../../shared/lib/initials";
 import { tintForSlug } from "../../shared/api/refs";
 import { useProfileMutuals } from "./api/useProfileMutuals";
+import { useIsNamedNetworkReadable } from "./useIsNamedNetworkReadable";
 import styles from "./ProfileMutualsCard.module.css";
 
 /**
@@ -20,6 +21,9 @@ import styles from "./ProfileMutualsCard.module.css";
  * warm-intro request flow (messaging a third party about an intro) that
  * doesn't exist anywhere in this codebase. Building one is out of scope here;
  * the card states the mutual connection and stops.
+ *
+ * A viewer held to the member's limited card (SEC-138) gets no card and no
+ * request: the named mutuals belong to the full profile.
  */
 export function ProfileMutualsCard({
   slug,
@@ -30,7 +34,9 @@ export function ProfileMutualsCard({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const { data } = useProfileMutuals(slug);
+  // Only mounted on someone else's profile, so this is never the owner.
+  const isNamedNetworkReadable = useIsNamedNetworkReadable(slug, false);
+  const { data } = useProfileMutuals(isNamedNetworkReadable ? slug : undefined);
   if (!data || data.count === 0 || data.members.length === 0) return null;
 
   const [first, second] = data.members;

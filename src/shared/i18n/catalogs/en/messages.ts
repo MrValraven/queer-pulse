@@ -1280,4 +1280,10 @@ export const messages: Catalog = {
     "Not delivered · Pick this GIF from the GIF picker",
   "attachments.gifSourceRefused": "GIF unavailable",
   "request.error.unblockFirst": "Unblock this member before sending a request",
+  "message.edit.error.notAuthor": "You can only edit messages you wrote.",
+  "message.edit.error.windowClosed":
+    "The edit window closed, so this message can't be changed anymore.",
+  "message.edit.error.unavailable":
+    "This message isn't available anymore, so it can't be edited.",
+  "message.edit.error.kindNotEditable": "This kind of message can't be edited.",
 };

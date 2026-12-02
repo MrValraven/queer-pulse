@@ -97,7 +97,10 @@ export function StudioOfferPending({
   const { t } = useTranslation();
   const codeLineId = useId();
   const methodsId = useId();
-  const [isWaysOpen, setIsWaysOpen] = useState(false);
+  // An unlinked artist's methods first arrive here, so they start open.
+  const [isWaysOpen, setIsWaysOpen] = useState(
+    offer.hasPaymentMethodsAfterStart === true,
+  );
   const artistName = offer.artist.name;
   return (
     <div className={styles.block}>

@@ -1,0 +1,118 @@
+/* "New on Cinema" feed card. The shell, head and action row come from
+   FeedCard.module.css; this file holds the poster frame and the two bodies.
+   Posters stay upright and level in every state. */
+
+/* The card's root. It carries `data-cinema-surface` (Sentry drops click
+   breadcrumbs aimed inside it) and takes no box of its own, so the shell
+   keeps laying out as the feed's direct child. */
+.surface {
+  display: contents;
+}
+
+/* ── Plum poster frame ──
+   The frame is the plum fill showing around the poster as a mat, matching the
+   plum frame of the Cinema pages. A fill keeps it clear of the plum-border
+   rule in check-css-scale. */
+.posterFrame {
+  display: block;
+  flex: none;
+  padding: 4px;
+  background: var(--plum);
+  border-radius: var(--radius-10);
+}
+/* --plum does not flip in dark mode, so the mat lifts to the plum tint. */
+:global([data-theme="dark"]) .posterFrame {
+  background: rgba(var(--plum-tint-rgb), 0.4);
+}
+.poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-6);
+}
+
+/* ── Single film ── */
+.single {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.single .posterFrame {
+  width: 104px;
+}
+.singleText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.filmTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: var(--text-18);
+  line-height: 1.2;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* The feed card body rule: DM Sans 15px. */
+.filmMeta {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-15);
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* ── Grouped day ── */
+.groupTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: var(--text-18);
+  line-height: 1.2;
+  color: var(--ink);
+  text-wrap: balance;
+}
+/* One row. A short day keeps each poster at a readable width by counting at
+   least four columns (`--poster-columns`, set by the component). */
+.posterRow {
+  display: grid;
+  grid-template-columns: repeat(var(--poster-columns, 4), minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.posterRow .posterFrame {
+  padding: 3px;
+  border-radius: var(--radius-8);
+}
+.posterRow .poster {
+  border-radius: var(--radius-5);
+}
+.posterLink {
+  display: block;
+  border-radius: var(--radius-8);
+  transition: transform var(--dur-base) var(--ease);
+}
+@media (hover: hover) {
+  .posterLink:hover {
+    transform: translateY(-2px);
+  }
+}
+.posterLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+@media (prefers-reduced-motion: reduce) {
+  .posterLink {
+    transition: none;
+  }
+  .posterLink:hover {
+    transform: none;
+  }
+}

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api/client";
 import {
   conversationClaimCause,
+  demoEditRefusalKey,
+  editMessageCause,
   firstFailureCause,
   identityBlockCause,
   identityEnquiryCause,
@@ -157,5 +159,42 @@ describe("firstFailureCause", () => {
 
   it("reads an empty batch as no answer at all", () => {
     expect(firstFailureCause([]).key).toBe("shared:apiError.noConnection");
+  });
+});
+
+describe("editMessageCause", () => {
+  it.each([
+    ["MESSAGE_EDIT_NOT_AUTHOR", "messages:message.edit.error.notAuthor"],
+    ["MESSAGE_EDIT_WINDOW_EXPIRED", "messages:message.edit.error.windowClosed"],
+    ["MESSAGE_EDIT_UNAVAILABLE", "messages:message.edit.error.unavailable"],
+    [
+      "MESSAGE_KIND_NOT_EDITABLE",
+      "messages:message.edit.error.kindNotEditable",
+    ],
+    ["SYSTEM_MESSAGE_IMMUTABLE", "messages:message.edit.error.kindNotEditable"],
+  ])("gives %s its own line", (code, key) => {
+    expect(editMessageCause(coded(403, code))).toEqual({ key });
+  });
+
+  it("falls back to the shared forbidden line for a bare 403", () => {
+    expect(editMessageCause(new ApiError(403, "x")).key).toBe(
+      "shared:apiError.forbidden",
+    );
+  });
+
+  it("falls back to the shared lines for offline and server faults", () => {
+    expect(editMessageCause(OFFLINE).key).toBe("shared:apiError.noConnection");
+    expect(editMessageCause(new ApiError(500, "x")).key).toBe(
+      "shared:apiError.serverFault",
+    );
+  });
+
+  it("maps each demo refusal reason to the line its live code uses", () => {
+    expect(demoEditRefusalKey("editWindowClosed")).toBe(
+      "messages:message.edit.error.windowClosed",
+    );
+    expect(demoEditRefusalKey("notPermitted")).toBe(
+      "messages:message.edit.error.notAuthor",
+    );
   });
 });

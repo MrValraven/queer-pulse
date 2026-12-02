@@ -23,8 +23,9 @@ const firstName = (full: string) => full.split(" ")[0];
 /**
  * The drawer's role-management section: grant or revoke `moderator` / `admin`
  * on one member. The backend owns every guardrail (no self-change, no house
- * account, never the last admin) and answers 403/409 with a specific reason —
- * surfaced by the global mutation-error toast — so this component only mirrors
+ * account, never the last admin, no promotion while restricted) and answers
+ * 403/409 with a specific reason, toasted by `useUpdateMemberRole`, so this
+ * component only mirrors
  * the two guardrails it can know locally (self, house account) as a disabled,
  * explained state, and confirms the one destructive move (removing admin).
  */

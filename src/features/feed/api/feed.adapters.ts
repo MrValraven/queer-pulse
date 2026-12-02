@@ -66,5 +66,6 @@ export function feedItemToPost(
     link: item.link,
     avatarUrl: actor?.avatarUrl ?? null,
     studioLink: item.studioLink,
+    cinemaLink: item.cinemaLink,
   };
 }

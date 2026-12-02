@@ -4,6 +4,7 @@ import type {
   FeedItem as ContractFeedItem,
   Paginated,
 } from "../../../shared/contracts/contracts";
+import type { CinemaTitleCard } from "../../cinema/api/cinema.types";
 import type { CommunityKind } from "../../communities/api/communities.api";
 import type { FeedTab } from "../feed.data";
 
@@ -39,7 +40,9 @@ export type FeedReason = "membership" | "connection" | "topic" | "recent";
 /** A source the member can turn down in their own feed (SOC-18). Muting it
  *  never touches membership: it quiets that source in this one member's feed. */
 export interface FeedItemSource {
-  kind: "community" | "forum_thread";
+  /** `cinema` is Cinema as a whole, on a `cinema_new_films` item, with the id
+   *  `CINEMA_FEED_SOURCE_ID`. */
+  kind: "community" | "forum_thread" | "cinema";
   id: string;
   name: string;
   /** For a community source that is a space (subcommunity): its parent's
@@ -60,6 +63,16 @@ export interface FeedArticleByline {
   name: string;
   slug: string;
   avatarUrl: string | null;
+}
+
+/** `cinema_new_films` only: one Lisbon calendar day of newly published films
+ *  this viewer can see. `filmCount` counts every film of that day; `films`
+ *  carries up to `CINEMA_LIMITS.feedNewFilmsMax`, newest first. */
+export interface CinemaNewFilmsFeedPayload {
+  /** The Lisbon calendar day, `YYYY-MM-DD`. */
+  day: string;
+  filmCount: number;
+  films: CinemaTitleCard[];
 }
 
 /** The feed's own item type, re-exported from the shared contract so the cards
@@ -137,6 +150,12 @@ export interface FeedItem extends ContractFeedItem {
    *  none or was blanked (tombstone, moderation hide, removal); absent from
    *  an older backend, which the card reads as "look in `summary`". */
   studioLink?: string | null;
+  /** `community_post` only: the canonical path of the first Cinema film link
+   *  in the post's body (`/cinema/films/<slug>`). Null when the body has none
+   *  or was blanked; absent from an older backend. */
+  cinemaLink?: string | null;
+  /** `cinema_new_films` only: the day's films. */
+  cinemaNewFilms?: CinemaNewFilmsFeedPayload;
   // PRD-167's `excerpt` (a `forum_thread`'s opening post) is inherited from the
   // shared contract, which is where it is documented.
 }

@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { isDsarTransitionConflict } from "./api/adminDsar.api";
+import { dsarUpdateErrorKey } from "./api/adminDsar.api";
 import { useUpdateAdminDsarRequest } from "./api/useAdminDsar";
 import type {
   AdminDsarRequestDTO,
@@ -47,12 +47,7 @@ export function AdminDsarOutcomeForm({
           showToast(t(`admin:adminDsar.toast.${status}`), "success");
         },
         onError: (error) => {
-          showToast(
-            isDsarTransitionConflict(error)
-              ? t("admin:adminDsar.toast.movedOn")
-              : t("admin:adminDsar.toast.error"),
-            "error",
-          );
+          showToast(t(dsarUpdateErrorKey(error)), "error");
         },
       },
     );

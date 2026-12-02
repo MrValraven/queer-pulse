@@ -25,6 +25,7 @@ import { LIVE_SUBMIT_STEPS } from "./submit/liveSubmit.data";
 import {
   liveSubmitBlockerKey,
   toCreateSubmissionBody,
+  useLiveFilmUpload,
   useLiveSubmitForm,
   type LiveSubmitForm,
 } from "./submit/liveSubmitForm";
@@ -186,6 +187,7 @@ export function LiveCinemaSubmitPage() {
   const terms = useCinemaSubmissionTerms();
   const submission = useCreateCinemaSubmission();
   const form = useLiveSubmitForm();
+  const filmUpload = useLiveFilmUpload();
   const { draft } = form;
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
@@ -252,7 +254,8 @@ export function LiveCinemaSubmitPage() {
       openCallId,
     });
     submission.mutate(body, {
-      onSuccess: () => {
+      onSuccess: (created) => {
+        filmUpload.begin(created.id, draft);
         setIsDone(true);
         scrollUp();
       },
@@ -301,7 +304,10 @@ export function LiveCinemaSubmitPage() {
         <section className={submitStyles.subBody}>
           <div className={`wrap ${submitStyles.sbInner}`}>
             {isDone ? (
-              <LiveSubmitDone onAnother={startAnother} />
+              <LiveSubmitDone
+                onAnother={startAnother}
+                uploadSubmissionId={filmUpload.submissionId}
+              />
             ) : (
               <>
                 <div>

@@ -4,6 +4,7 @@ import { Button, Collapse } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
+import { useAuth } from "../../app/providers/authContext";
 import { AdminModal } from "./ui";
 import {
   useLiftRestriction,
@@ -191,6 +192,10 @@ function RestrictionSection({ member }: { member: AdminMember }) {
   const { showToast } = useToast();
   const { data: restriction } = useMemberRestriction(member.id);
   const lift = useLiftRestriction();
+  // SEC-146: the backend refuses lifting your own restriction
+  // (`RESTRICTION_LIFT_SELF`), so your own drawer says so up front.
+  const { user } = useAuth();
+  const isSelf = user?.id === member.id;
   const [confirming, setConfirming] = useState(false);
   const [note, setNote] = useState("");
   const [isNoteMissing, setIsNoteMissing] = useState(false);
@@ -245,16 +250,22 @@ function RestrictionSection({ member }: { member: AdminMember }) {
           ? t("admin:members.restriction.descriptionUntil", { date: until })
           : t("admin:members.restriction.description")}
       </p>
-      <div className={styles.roleActions}>
-        <Button
-          variant="jade"
-          size="md"
-          disabled={lift.isPending}
-          onClick={() => setConfirming(true)}
-        >
-          {t("admin:members.restriction.liftCta")}
-        </Button>
-      </div>
+      {isSelf ? (
+        <p className={styles.dHint}>
+          {t("admin:moderation.refusal.restrictionLiftSelf")}
+        </p>
+      ) : (
+        <div className={styles.roleActions}>
+          <Button
+            variant="jade"
+            size="md"
+            disabled={lift.isPending}
+            onClick={() => setConfirming(true)}
+          >
+            {t("admin:members.restriction.liftCta")}
+          </Button>
+        </div>
+      )}
 
       {confirming && (
         <AdminModal

@@ -241,6 +241,32 @@
   line-height: 1.2;
   color: rgba(var(--list-ink-rgb), 0.88);
 }
+/* The film panel of a submission: the same flat block as the note, with the
+   file state, the screener note and the film actions under its title. */
+.film {
+  display: grid;
+  gap: var(--icon-gap-inline);
+  margin-top: var(--gap-xs);
+  padding-top: var(--gap-sm);
+  border-top: 1px solid rgba(var(--list-line-rgb), 0.14);
+}
+.filmState {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: rgba(var(--list-ink-rgb), 0.88);
+}
+.filmStateFailed {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--list-accent-on-wash);
+}
+/* The real file input stays out of sight; a Button opens it. */
+.fileInput {
+  display: none;
+}
 .quietLine {
   margin: 0;
   font-size: var(--text-body-sm);

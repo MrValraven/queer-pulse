@@ -277,7 +277,9 @@ function useRevealLine(cutoffAt: string | null): string {
 
 /** The pair line under the reveal time, or nothing when going solo. The
  *  pending line is for the member who sent the invite; an invite they
- *  received shows its own Accept and Decline panel instead. */
+ *  received shows its own Accept and Decline panel. SEC-118: the sent line
+ *  reads the same whatever the friend's RSVP, since the invite waits for
+ *  them until they can join Go together for this event. */
 function usePairLine(card: GoTogetherCardDTO): string | undefined {
   const { t } = useTranslation();
   if (!card.pair) return undefined;
@@ -285,7 +287,7 @@ function usePairLine(card: GoTogetherCardDTO): string | undefined {
   if (card.pair.status === "accepted")
     return t("goTogether:card.waiting.pairAccepted", { name });
   return card.pair.direction === "sent"
-    ? t("goTogether:card.waiting.pairPending", { name })
+    ? t("goTogether:card.waiting.pairInviteSent", { name })
     : undefined;
 }
 

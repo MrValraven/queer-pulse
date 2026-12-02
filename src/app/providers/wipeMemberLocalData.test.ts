@@ -1,14 +1,42 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   readOwnPhotoFramingOverride,
   recordOwnPhotoFraming,
 } from "../../features/members/ownPhotoFramingStore";
+import { queryClient } from "../../shared/api/queryClient";
 import {
   adoptConfirmedMember,
+  wipeAfterConfirmedSessionLoss,
   wipeEveryScopeMessagingDrafts,
   wipeFixedKeyMemberStores,
   wipeMemberLocalData,
 } from "./wipeMemberLocalData";
+
+const wipeMocks = vi.hoisted(() => ({
+  clearCinemaSubmissionUploads: vi.fn(),
+  purgeMessagingCache: vi.fn(() => Promise.resolve()),
+}));
+
+// SEC-131: the Cinema upload store is module-level; the wipe only has to
+// call its clear step, which the Cinema module's own spec covers.
+vi.mock(
+  "../../features/cinema/upload/cinemaSubmissionUploads",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("../../features/cinema/upload/cinemaSubmissionUploads")
+    >()),
+    clearCinemaSubmissionUploads: wipeMocks.clearCinemaSubmissionUploads,
+  }),
+);
+vi.mock(
+  "../../shared/api/queryPersistence/messagingCachePersistence",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("../../shared/api/queryPersistence/messagingCachePersistence")
+    >()),
+    purgeMessagingCache: wipeMocks.purgeMessagingCache,
+  }),
+);
 
 /** SEC-46/49/51 and the I-5/I-9 rulings: what each wipe forgets. */
 const LAST_MEMBER_KEY = "qp.auth.last-member";
@@ -39,6 +67,9 @@ function seed(keys: ReadonlyArray<string>): void {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
+  wipeMocks.clearCinemaSubmissionUploads.mockReset();
+  wipeMocks.purgeMessagingCache.mockClear();
 });
 
 describe("wipeMemberLocalData", () => {
@@ -55,6 +86,25 @@ describe("wipeMemberLocalData", () => {
     expect(window.localStorage.getItem("qp-employer-affiliation")).toBe(
       '"demo"',
     );
+  });
+
+  it("cancels and clears the Cinema uploads (SEC-131)", () => {
+    wipeMemberLocalData("member-a");
+
+    expect(wipeMocks.clearCinemaSubmissionUploads).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets the cached step-up token and its expiry (SEC-132)", () => {
+    window.sessionStorage.setItem("qp_reauth_token", "token-1");
+    window.sessionStorage.setItem(
+      "qp_reauth_expires_at",
+      "2099-01-01T00:00:00.000Z",
+    );
+
+    wipeMemberLocalData("member-a");
+
+    expect(window.sessionStorage.getItem("qp_reauth_token")).toBeNull();
+    expect(window.sessionStorage.getItem("qp_reauth_expires_at")).toBeNull();
   });
 
   it("leaves another scope's DM drafts to the bucket match", () => {
@@ -78,6 +128,24 @@ describe("wipeFixedKeyMemberStores", () => {
       expect(window.localStorage.getItem(key)).toBeNull();
     }
     expect(window.localStorage.getItem("qp.drafts.v1")).toBe('"kept"');
+  });
+});
+
+describe("wipeAfterConfirmedSessionLoss (SEC-130)", () => {
+  it("forgets the fixed-key stores and every cached query, keeping scoped drafts", () => {
+    seed([...FIXED_TEXT_KEYS, "qp.drafts.v1.u.member-a"]);
+    queryClient.setQueryData(["session-bootstrap", "member-a"], { id: 1 });
+
+    wipeAfterConfirmedSessionLoss();
+
+    for (const key of FIXED_TEXT_KEYS) {
+      expect(window.localStorage.getItem(key)).toBeNull();
+    }
+    expect(window.localStorage.getItem("qp.drafts.v1.u.member-a")).toBe(
+      '"kept"',
+    );
+    expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+    expect(wipeMocks.purgeMessagingCache).toHaveBeenCalledTimes(1);
   });
 });
 

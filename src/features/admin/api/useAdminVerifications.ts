@@ -27,6 +27,7 @@ import {
   filterDemoVerificationRequests,
 } from "../verificationRequests.data";
 import { DEMO_LATENCY_MS, useDemoAwareMutation } from "./demoAwareMutation";
+import { bulkRefusalLines } from "../staffActionRefusals";
 import {
   bulkDecideVerificationRequests,
   decideVerificationRequest,
@@ -140,6 +141,9 @@ export function useApplyVerificationLevel() {
   >({
     mutationFn: ({ userId, level, reason }) =>
       overrideVerification(userId, level, reason),
+    // The drawer owns the error toast, so a SEC-141 refusal reads as its own
+    // line and the global toast does not repeat it.
+    meta: { silentError: true },
     onSuccess: (_updated, variables) => {
       // Override only ever runs live (demo disables the control), so these
       // invalidations target the live ("demoMode: false") cache entries the
@@ -492,11 +496,15 @@ export function useBulkDecideVerificationRequests() {
 
   function reportOutcome(result: BulkDecideVerificationRequestsResultDTO) {
     if (result.failed.length > 0) {
+      const refusalLines = bulkRefusalLines(result.failed).map((key) => t(key));
       showToast(
-        t("admin:verifications.requests.bulk.toast.partial", {
-          succeeded: result.succeeded.length,
-          failed: result.failed.length,
-        }),
+        {
+          title: t("admin:verifications.requests.bulk.toast.partial", {
+            succeeded: result.succeeded.length,
+            failed: result.failed.length,
+          }),
+          detail: refusalLines.length > 0 ? refusalLines.join(" ") : undefined,
+        },
         "warning",
       );
       return;

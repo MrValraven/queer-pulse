@@ -117,6 +117,7 @@ export function useDecideHousingListing() {
     { previousQueues: [readonly unknown[], QueueCache][] }
   >({
     demoMode,
+    meta: { silentError: true }, // the queue toasts locally, refusals included
     demoResult: ({ listing, decision, reason }) => ({
       ...listing,
       status: DECISION_STATUS[decision],
