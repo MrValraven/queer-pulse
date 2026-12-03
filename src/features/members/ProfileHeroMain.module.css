@@ -53,10 +53,6 @@
   letter-spacing: -0.025em;
   line-height: 0.98;
 }
-.name em {
-  font-style: italic;
-}
-
 /* Role, pronouns and the staff badge form one "who this person is" cluster,
    so they share a line. Wrapping drops the badge below the text on narrow
    columns rather than breaking the role itself. */

@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft, FiUserPlus } from "react-icons/fi";
 import { PageShell } from "../../shared/components/layout";
@@ -29,10 +28,7 @@ export function CoHostInvitePage() {
   // An old link to a renamed event moves to its current slug.
   const isRedirecting = useEventSlugRedirect(invite?.event.slug);
   const respondInvite = useRespondCohostInvite();
-  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-  useEffect(() => () => clearTimeout(redirectTimerRef.current), []);
+  const isResponding = respondInvite.isPending;
 
   if (isPending || isRedirecting) {
     return (
@@ -88,30 +84,38 @@ export function CoHostInvitePage() {
     );
   }
 
+  // The toast and the move happen once the server says yes. A refusal keeps
+  // the member here: the hook shows the line named by the refusal's code.
   const accept = () => {
-    if (!inviteId) return;
-    respondInvite.mutate({ id: inviteId, action: "accept" });
-    showToast(
-      t("gatherings:cohostInvite.acceptedToast", { host: hostName }),
-      "success",
-      3500,
-    );
-    redirectTimerRef.current = setTimeout(
-      () => void navigate(manageGatheringPath(invite.event.slug)),
-      1300,
+    if (!inviteId || isResponding) return;
+    respondInvite.mutate(
+      { id: inviteId, action: "accept" },
+      {
+        onSuccess: () => {
+          showToast(
+            t("gatherings:cohostInvite.acceptedToast", { host: hostName }),
+            "success",
+            3500,
+          );
+          void navigate(manageGatheringPath(invite.event.slug));
+        },
+      },
     );
   };
   const decline = () => {
-    if (!inviteId) return;
-    respondInvite.mutate({ id: inviteId, action: "decline" });
-    showToast(
-      t("gatherings:cohostInvite.declinedToast", { host: hostName }),
-      "info",
-      3000,
-    );
-    redirectTimerRef.current = setTimeout(
-      () => void navigate(NOTIFICATIONS),
-      1300,
+    if (!inviteId || isResponding) return;
+    respondInvite.mutate(
+      { id: inviteId, action: "decline" },
+      {
+        onSuccess: () => {
+          showToast(
+            t("gatherings:cohostInvite.declinedToast", { host: hostName }),
+            "info",
+            3000,
+          );
+          void navigate(NOTIFICATIONS);
+        },
+      },
     );
   };
 
@@ -150,10 +154,10 @@ export function CoHostInvitePage() {
 
         <div className={styles.actions}>
           <div className={styles.actionsRight}>
-            <Button variant="ghost" onClick={decline}>
+            <Button variant="ghost" onClick={decline} disabled={isResponding}>
               {t("gatherings:cohostInvite.declineCta")}
             </Button>
-            <Button variant="primary" onClick={accept}>
+            <Button variant="primary" onClick={accept} disabled={isResponding}>
               {t("gatherings:cohostInvite.acceptCta", { host: hostName })}
             </Button>
           </div>

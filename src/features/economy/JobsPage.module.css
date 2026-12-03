@@ -97,7 +97,6 @@
   max-width: 15ch;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }

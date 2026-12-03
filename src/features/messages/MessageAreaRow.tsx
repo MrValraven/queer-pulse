@@ -34,7 +34,7 @@ export interface MessageAreaRowProps {
   counterpartDeliveredAt: string | null;
   groupSeenByCount: number;
   onOpenSeenBy?: () => void;
-  onReactionToggle: (
+  onReactionToggle?: (
     message: ChatMessage,
     key: MessageReactionKey,
     mine: boolean,

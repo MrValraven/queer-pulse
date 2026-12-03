@@ -10,6 +10,7 @@ import type {
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useReactionKeysInFlight } from "./api/useMessageActions";
 import { useMessageReactors } from "./api/useMessageReactors";
+import { isNotStaffError } from "./mailboxes/mailboxScope";
 import { REACTION_ORDER } from "./reactionKeys";
 import { useCachedThreadMessages } from "./useCachedThreadMessages";
 import { useWhoReactedFocusRecovery } from "./useWhoReactedFocusRecovery";
@@ -24,8 +25,10 @@ interface WhoReactedSurfaceProps {
   /** The open thread's real server id; null for a demo thread. */
   conversationId: string | null;
   /** The thread's existing reaction toggle, reused to remove the viewer's
-   *  own reaction (no second reaction path). */
-  onReactionToggle: (
+   *  own reaction (no second reaction path). Left out where the viewer may
+   *  not react in this thread (ENG-767, `canReactInThread`): the sheet then
+   *  opens read-only, with no remove button. */
+  onReactionToggle?: (
     message: ChatMessage,
     key: MessageReactionKey,
     mine: boolean,
@@ -91,13 +94,18 @@ export function WhoReactedSurface({
       isLoading={reactorsQuery.isPending}
       // A failed background refetch keeps showing the list it already has.
       isError={reactorsQuery.isError && !reactorsQuery.data}
+      isSeatLost={isNotStaffError(reactorsQuery.error)}
       onRetry={() => void reactorsQuery.refetch()}
       pendingRemovalKeys={pendingRemovalKeys}
-      onRemove={(key) => {
-        if (pendingRemovalKeys.includes(key)) return;
-        setRequestedRemovalKeys([...requestedRemovalKeys, key]);
-        onReactionToggle(message, key, true);
-      }}
+      onRemove={
+        onReactionToggle
+          ? (key) => {
+              if (pendingRemovalKeys.includes(key)) return;
+              setRequestedRemovalKeys([...requestedRemovalKeys, key]);
+              onReactionToggle(message, key, true);
+            }
+          : undefined
+      }
       onClose={onClose}
     />
   );
@@ -109,12 +117,15 @@ interface WhoReactedSheetProps {
   reactors: MessageReactor[];
   isLoading: boolean;
   isError: boolean;
+  /** ENG-768: the read was refused for a mailbox seat the member left. */
+  isSeatLost?: boolean;
   onRetry: () => void;
   /** Own reaction keys whose removal is still settling; their remove button
    *  stays focusable but inert. */
   pendingRemovalKeys: MessageReactionKey[];
-  /** Removes the viewer's own reaction with `key`. */
-  onRemove: (key: MessageReactionKey) => void;
+  /** Removes the viewer's own reaction with `key`; left out for a read-only
+   *  sheet (see `WhoReactedSurface`). */
+  onRemove?: (key: MessageReactionKey) => void;
   onClose: () => void;
 }
 
@@ -127,6 +138,7 @@ export function WhoReactedSheet({
   reactors,
   isLoading,
   isError,
+  isSeatLost,
   onRetry,
   pendingRemovalKeys,
   onRemove,
@@ -178,6 +190,7 @@ export function WhoReactedSheet({
           reactors={visibleReactors}
           isLoading={isLoading}
           isError={isError}
+          isSeatLost={isSeatLost}
           onRetry={onRetry}
           pendingRemovalKeys={pendingRemovalKeys}
           onRemove={onRemove}

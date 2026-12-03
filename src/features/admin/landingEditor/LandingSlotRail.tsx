@@ -118,6 +118,7 @@ export function LandingSlotRail({
             onAdded={onAdded}
             triggerVariant="primary"
             align="start"
+            alignEdgeRef={railRef}
           />
         }
       />
@@ -168,7 +169,11 @@ export function LandingSlotRail({
         <h2 id={headingId} className={styles.heading}>
           {t("admin:landing.rail.heading")}
         </h2>
-        <LandingAddSlotPopover section={section} onAdded={onAdded} />
+        <LandingAddSlotPopover
+          section={section}
+          onAdded={onAdded}
+          alignEdgeRef={railRef}
+        />
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <m.div

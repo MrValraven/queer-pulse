@@ -13,8 +13,9 @@ import {
   CINEMA_UPLOAD_KIND,
 } from "./cinema.types";
 
-// Contract section 5 and its cross-plan handoff codes, plus the 12 follow-up codes.
-const EXPECTED_ERROR_CODE_COUNT = 69;
+// Contract section 5 and its cross-plan handoff codes, plus the 12 follow-up codes
+// and the SEC-145 self-review code, plus the device-only not-a-video code.
+const EXPECTED_ERROR_CODE_COUNT = 72;
 
 describe("cinema.types vocabularies", () => {
   it("mirrors the contract's made-by values", () => {

@@ -235,7 +235,6 @@
 .contextEdge {
   margin: 0 0 8px;
   font-size: var(--text-12);
-  font-style: italic;
   color: var(--ink-40);
 }
 
@@ -281,7 +280,6 @@
 
 .contextSenderFormer {
   font-size: var(--text-13);
-  font-style: italic;
   color: var(--ink-40);
 }
 
@@ -339,7 +337,6 @@
 .contextBodyMuted {
   margin: 0;
   font-size: var(--text-13);
-  font-style: italic;
   color: var(--ink-40);
 }
 

@@ -109,6 +109,9 @@ export type DemoMessageSeed = Omit<
 export interface DemoThreadViewer {
   /** False once the viewer has left or been removed from a group. */
   isViewerActiveParticipant: boolean;
+  /** ENG-763: the viewer answers this thread as a persona moderation
+   *  removed, so its mailbox is read-only and Pin stays off. */
+  isViewerSeatRemovedPersona?: boolean;
 }
 
 const ACTIVE_VIEWER: DemoThreadViewer = { isViewerActiveParticipant: true };
@@ -119,7 +122,8 @@ const ACTIVE_VIEWER: DemoThreadViewer = { isViewerActiveParticipant: true };
  * role, and a business reply a colleague typed (`isSentByViewer: false`) sits
  * on the viewer's side while staying someone else's message: the viewer may
  * report it, and Edit and Delete stay off it.
- * - canPin: not deleted, and the viewer is an active participant.
+ * - canPin: not deleted, the viewer is an active participant, and the seat
+ *   they answer as is no persona moderation removed (ENG-763).
  * - canEdit: not deleted, not a system pill, an editable kind (ENG-405:
  *   every kind except GIF and sticker), the viewer authored it, inside
  *   `EDIT_WINDOW_MS`, and the viewer is an active participant.
@@ -135,7 +139,10 @@ const ACTIVE_VIEWER: DemoThreadViewer = { isViewerActiveParticipant: true };
  */
 function serverFlags(
   seed: DemoMessageSeed,
-  { isViewerActiveParticipant }: DemoThreadViewer,
+  {
+    isViewerActiveParticipant,
+    isViewerSeatRemovedPersona = false,
+  }: DemoThreadViewer,
 ): Pick<ChatMessage, "canEdit" | "canDelete" | "canReport" | "canPin"> {
   const isDeleted = !!seed.deletedAt;
   const isSystemMessage = seed.kind === "system";
@@ -145,7 +152,8 @@ function serverFlags(
   const isWithinEditWindow =
     DEMO_ANCHOR_MS - new Date(seed.at).getTime() <= EDIT_WINDOW_MS;
   return {
-    canPin: !isDeleted && isViewerActiveParticipant,
+    canPin:
+      !isDeleted && isViewerActiveParticipant && !isViewerSeatRemovedPersona,
     canEdit:
       !isDeleted &&
       !isSystemMessage &&

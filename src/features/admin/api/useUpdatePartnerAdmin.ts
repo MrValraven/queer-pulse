@@ -14,8 +14,8 @@ export interface UpdatePartnerAdminVars {
 }
 
 /** Admin sets a partner's featured flag + testimonial. No-op in demo mode;
- *  live PATCHes and invalidates the admin list plus the public partner +
- *  featured-partner queries so all surfaces refresh. */
+ *  live PATCHes and invalidates the admin list plus the partner and
+ *  featured-partner queries (members only reads) so all surfaces refresh. */
 export function useUpdatePartnerAdmin() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();

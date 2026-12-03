@@ -122,7 +122,6 @@
 }
 .title em {
   color: var(--accent);
-  font-style: italic;
 }
 .sub {
   font-size: var(--text-14);
@@ -203,7 +202,6 @@
 }
 .successTitle em {
   color: var(--accent);
-  font-style: italic;
 }
 .successSub {
   font-size: var(--text-14-5);

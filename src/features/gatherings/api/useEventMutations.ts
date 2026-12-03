@@ -443,6 +443,11 @@ export function useRespondCohostInvite() {
       meta: { silentError: true },
       onError: (error) => {
         showToast(cohostInviteErrorMessage(error, t), "error");
+        // A refusal can mean the invite changed under the member (answered,
+        // withdrawn, event gone); reload it so the page shows where it stands.
+        void queryClient.invalidateQueries({
+          queryKey: eventKeys.cohostInviteRoot,
+        });
       },
       mutationFn: async ({ id, action }) => {
         if (demoMode) return;

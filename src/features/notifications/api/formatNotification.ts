@@ -326,6 +326,12 @@ export type NotificationKind =
   // poster as the actor, plus `opportunitySlug` for the deep link to the
   // opportunity page, where the invitee accepts or declines.
   | "volunteer_team_invite"
+  // ENG-740. Sent to the poster when someone they named on the team accepts,
+  // declines or leaves (`AddVolunteerTeamAnswerNotificationTypes1841740100000`).
+  // Carries the invitee as the actor, plus `opportunitySlug` for the link.
+  | "volunteer_team_accepted"
+  | "volunteer_team_declined"
+  | "volunteer_team_left"
   // Sent to the nominator when an admin approves or dismisses their Change
   // Makers nomination (mirrors the backend `notifications_type_enum`
   // additions in `AddChangemakerNominationTriage1792500100000`, COM-17:
@@ -816,6 +822,9 @@ const KIND_CATEGORY: Record<NotificationKind, NotifType> = {
   volunteer_application_received: "platform",
   volunteer_application_decided: "platform",
   volunteer_team_invite: "platform",
+  volunteer_team_accepted: "platform",
+  volunteer_team_declined: "platform",
+  volunteer_team_left: "platform",
   // An admin's decision on a Change Makers nomination is the platform's word
   // on your own submission — same tab as writer_application_approved/declined.
   changemaker_nomination_approved: "platform",
@@ -1898,6 +1907,41 @@ function goTogetherUnmatchedIsFinal(payload: unknown): boolean {
 }
 
 /**
+ * Whether a `go_together_pair_invite` row is a woken invite: one sent when the
+ * invite was made earlier and only now reaches its partner, carrying
+ * `isWokenInvite: true` (`GoTogetherPairInviteNoticeService`). It is a plain
+ * boolean, so it never survives `interpolationTokens` and is read directly.
+ * Exported for the adapter, which picks the matching `textNamedEarlier` key.
+ */
+export function goTogetherPairInviteIsWoken(payload: unknown): boolean {
+  return (
+    (payload as { isWokenInvite?: unknown } | null)?.isWokenInvite === true
+  );
+}
+
+/**
+ * The copy of a woken `go_together_pair_invite` row: it says the invite was
+ * made earlier, so a member reading it hours later knows it is not new. Null
+ * for every other row, which keeps the ordinary `key` path below.
+ */
+function goTogetherWokenInviteCopy(
+  type: string,
+  payload: unknown,
+  t: TFunction,
+): FormattedNotification | null {
+  if (type !== "go_together_pair_invite") return null;
+  if (!goTogetherPairInviteIsWoken(payload)) return null;
+  const tokens = interpolationTokens(payload);
+  return {
+    text: t("notifications:type.go_together_pair_invite.textEarlier", tokens),
+    meta: t("notifications:type.go_together_pair_invite.meta", tokens),
+    category: "events",
+    kind: "go_together_pair_invite",
+    textValues: tokens,
+  };
+}
+
+/**
  * The `go_together_unmatched` text variant. `reason: "hostSwitchedOff"` is
  * the notice a waiting member gets when the host switches Go together off
  * (`GoTogetherHostService.notifySwitchedOff`), so it names that cause. Any
@@ -2095,6 +2139,8 @@ export function formatNotification(
   // false`) and once more when it gives up for this event (`isFinal: true`);
   // the two are different news and read differently, so `textFinal` is
   // written as its own calmer, more conclusive sentence.
+  const wokenInviteCopy = goTogetherWokenInviteCopy(type, payload, t);
+  if (wokenInviteCopy) return wokenInviteCopy;
   if (type === "go_together_unmatched") {
     const tokens = interpolationTokens(payload);
     const variant = goTogetherUnmatchedVariant(payload);

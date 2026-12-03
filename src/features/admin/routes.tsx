@@ -230,6 +230,10 @@ const AdminPressKitPage = lazyNamed(
   () => import("./AdminPressKitPage"),
   "AdminPressKitPage",
 );
+const AdminMarketingMessagesPage = lazyNamed(
+  () => import("./marketingMessages/AdminMarketingMessagesPage"),
+  "AdminMarketingMessagesPage",
+);
 const AdminCommunityModPage = lazyNamed(
   () => import("./AdminCommunityModPage"),
   "AdminCommunityModPage",
@@ -362,6 +366,10 @@ function publicFaceRoutes() {
     <>
       <Route path={routes.adminLanding} element={<AdminLandingPage />} />
       <Route path={routes.adminPressKit} element={<AdminPressKitPage />} />
+      <Route
+        path={routes.adminMarketingMessages}
+        element={<AdminMarketingMessagesPage />}
+      />
       <Route
         path={routes.adminMarketingVideos}
         element={<AdminMarketingVideosPage />}

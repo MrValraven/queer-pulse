@@ -32,7 +32,12 @@ import {
   DemoActionRefusedError,
 } from "./demoActionGuards";
 import { ensureDemoThreadStore } from "./demoThreadCache";
-import { demoEditRefusalKey, editMessageCause } from "./messageErrorCopy";
+import { messageActionErrorMessage } from "./groupErrorMessages";
+import {
+  deleteMessageCause,
+  demoEditRefusalKey,
+  EDIT_MESSAGE_ACTION_CAUSE_OVERRIDES,
+} from "./messageErrorCopy";
 import { messageReactorsQueryKey } from "./useMessageReactors";
 
 /**
@@ -56,10 +61,18 @@ export interface ToggleReactionInput {
  *  still in flight (see `useReactionKeysInFlight`). */
 const TOGGLE_REACTION_MUTATION_KEY = "toggleReaction";
 
-/** POST/DELETE /conversations/:id/messages/:messageId/reactions[/:key]. */
+/** POST/DELETE /conversations/:id/messages/:messageId/reactions[/:key].
+ *  ENG-762 and ENG-763: a live refusal toasts here through
+ *  `messageActionErrorMessage`, so a member who left or was removed reads
+ *  `GROUP_MEMBERSHIP_ENDED`'s line and a mailbox seat reads
+ *  `IDENTITY_REMOVED` or `IDENTITY_NOT_STAFF`, in their own language.
+ *  `meta.silentError` keeps the app-wide handler from adding a second toast.
+ *  Demo mode never fails. */
 export function useToggleReaction(conversationId: string | null) {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const { t } = useTranslation();
   return useMutation<void, Error, ToggleReactionInput>({
     mutationKey: [TOGGLE_REACTION_MUTATION_KEY, conversationId],
     mutationFn: async ({ messageId, key, mine }) => {
@@ -73,6 +86,11 @@ export function useToggleReaction(conversationId: string | null) {
       } else {
         await addMessageReaction(conversationId, messageId, key);
       }
+    },
+    meta: { silentError: true },
+    onError: (error) => {
+      if (demoMode) return;
+      showToast(messageActionErrorMessage(error, t), "error");
     },
     // Patch the single chip in place — we know the delta (`mine` is the prior
     // state, so the new state is its inverse) — instead of refetching the page.
@@ -128,17 +146,18 @@ export function useDeleteMessage(conversationId: string | null) {
       await deleteMessage(conversationId, messageId);
     },
     // ENG-706: the toast names the real cause. Live, the backend's reason code
-    // picks the line (`EDIT_MESSAGE_CAUSE_OVERRIDES`); an unknown code falls
-    // back to the shared cause lines. `silentError` keeps the app-wide handler
-    // from stacking its generic line on top. A demo refusal reads the same
-    // lines through its own reason.
+    // picks the line (`DELETE_MESSAGE_CAUSE_OVERRIDES`: the edit lines, plus
+    // the seat line a member who left the mailbox's team reads, ENG-768); an
+    // unknown code falls back to the shared cause lines. `silentError` keeps
+    // the app-wide handler from stacking its generic line on top. A demo
+    // refusal reads the same lines through its own reason.
     meta: { silentError: true },
     onError: (error) => {
       if (error instanceof DemoActionRefusedError) {
         showToast(t(demoEditRefusalKey(error.reason)), "error");
         return;
       }
-      const cause = editMessageCause(error);
+      const cause = deleteMessageCause(error);
       showToast(t(cause.key, cause.values), "error");
     },
     // Patch the tombstone in place (keeps the slot, blanks body/reactions);
@@ -213,12 +232,30 @@ export function useEditMessage(conversationId: string | null) {
       }
       return editMessage(conversationId, messageId, body);
     },
-    // The app-wide mutation error toast is silent in demo mode, so a demo
-    // refusal surfaces the same forbidden copy here.
+    // ENG-766: a live refusal toasts here, its backend code mapped through
+    // `messageActionErrorMessage` with `EDIT_MESSAGE_ACTION_CAUSE_OVERRIDES`:
+    // a closed 15-minute window, someone else's message, a sticker or system
+    // pill, a message no longer available, a member who left or was removed
+    // from the group, and a mailbox seat that lost the right to speak each
+    // name their cause in the reader's language. `silentError` keeps the
+    // app-wide handler from adding a second toast. ENG-769: a demo refusal
+    // (the window closed, someone else's message, a system pill) reads the
+    // line its demo reason names, the same one the delete hook shows.
+    meta: { silentError: true },
     onError: (error) => {
       if (error instanceof DemoActionRefusedError) {
-        showToast(t("shared:apiError.forbidden"), "error");
+        showToast(t(demoEditRefusalKey(error.reason)), "error");
+        return;
       }
+      if (demoMode) return;
+      showToast(
+        messageActionErrorMessage(
+          error,
+          t,
+          EDIT_MESSAGE_ACTION_CAUSE_OVERRIDES,
+        ),
+        "error",
+      );
     },
     // Patch the new body + edited stamp in place; still invalidate the inbox,
     // whose last-message preview may now show the edited text. Prefer the

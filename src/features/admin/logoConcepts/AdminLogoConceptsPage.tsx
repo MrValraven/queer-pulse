@@ -42,7 +42,7 @@ export function AdminLogoConceptsPage() {
     >
       <FadeIn>
         <AdminPageHeader
-          eyebrow={t("shared:adminNav.sections.site")}
+          eyebrow={t("shared:adminNav.sections.marketing")}
           title={
             <Translation
               i18nKey="admin:logoConcepts.header.title"

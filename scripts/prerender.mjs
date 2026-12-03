@@ -183,6 +183,49 @@ function assertCleanRootElement(publicPath, html) {
   }
 }
 
+/**
+ * `/files/*` key prefixes a signed-out visitor may load: scoped copies whose
+ * keys name nobody. Mirrors SIGNED_OUT_READABLE_KEY_PREFIXES in
+ * src/shared/lib/publicFileUrl.ts; change both together.
+ */
+const SIGNED_OUT_READABLE_KEY_PREFIXES = [
+  "homepage-landing/",
+  "studio-landing/",
+  "public-copies/",
+];
+
+/**
+ * Picks out every `/files/` key anywhere in a baked page: attributes of any
+ * name (src, srcset, poster, href, content, data-*, inline style), nested
+ * JSON-LD at any depth, CSS `url(...)` and plain text alike. The key runs up
+ * to the first character that cannot sit inside one in serialised HTML:
+ * whitespace, a quote or backtick, a comma (srcset), `?` or `#`, `)` (CSS
+ * url()), `<` or `>`, `&` (an entity such as `&quot;`) or `\` (a JSON escape).
+ */
+const FILES_KEY_PATTERN = /\/files\/([^\s"'`,?#)<>&\\]+)/g;
+
+/**
+ * Fail the build when a baked page references a members-only `/files/*`
+ * object. The baked HTML is what every signed-out visitor and crawler gets
+ * first, so a member's upload there is a request that 401s (a broken image)
+ * and a key that names someone, written into a public file. Only the scoped
+ * signed-out copies above may appear.
+ */
+function assertSignedOutReadableFileSources(publicPath, html) {
+  const blockedKeys = new Set();
+  for (const [, key] of html.matchAll(FILES_KEY_PATTERN)) {
+    const isSignedOutReadable = SIGNED_OUT_READABLE_KEY_PREFIXES.some(
+      (prefix) => key.startsWith(prefix),
+    );
+    if (!isSignedOutReadable) blockedKeys.add(key);
+  }
+  if (blockedKeys.size > 0) {
+    throw new Error(
+      `[prerender] ${publicPath}: the baked HTML references ${blockedKeys.size} members-only /files/ object(s) a signed-out visitor cannot load: ${[...blockedKeys].join(", ")}. Only ${SIGNED_OUT_READABLE_KEY_PREFIXES.join(", ")} keys may be baked into a public page.`,
+    );
+  }
+}
+
 async function assertFallbackRewrite() {
   const config = JSON.parse(await readFile("vercel.json", "utf8"));
   const catchAll = (config.rewrites ?? []).find(
@@ -525,6 +568,7 @@ try {
       });
       const html = await page.content();
       assertCleanRootElement(publicPath, html);
+      assertSignedOutReadableFileSources(publicPath, html);
       const outputPath = outputPathFor(publicPath);
       await mkdir(join(outputPath, ".."), { recursive: true });
       await writeFile(outputPath, html, "utf8");
@@ -557,6 +601,7 @@ try {
       assertShareCard(publicPath, collectedTags, readShellTitle(shellText));
       const html = bakeShareCardHead(shellText, collectedTags);
       assertEmptyShareCardRoot(publicPath, html);
+      assertSignedOutReadableFileSources(publicPath, html);
       const outputPath = outputPathFor(publicPath);
       await mkdir(join(outputPath, ".."), { recursive: true });
       await writeFile(outputPath, html, "utf8");

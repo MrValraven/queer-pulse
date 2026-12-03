@@ -12,29 +12,20 @@ import {
 } from "../../../shared/storyShare/storyCoverLoader";
 import {
   canvasFont,
-  drawStoryWordmark,
   drawText,
   drawUrlText,
   loadStoryFonts,
   rgba,
-  storyWordmarkFontSpecs,
 } from "../../../shared/storyShare/storyDraw";
 import { wrapTitleLines } from "../../../shared/storyShare/storyTextFit";
 import { drawStoryCoverImage } from "./storyCover";
-import {
-  STORY_ORBS,
-  STORY_TEXT,
-  STORY_TITLE_LAYOUT,
-  STORY_WORDMARK,
-} from "./storyImage.data";
+import { storyCoverFontSpecs } from "./storyCoverLayout";
+import { STORY_ORBS, STORY_TEXT, STORY_TITLE_LAYOUT } from "./storyImage.data";
 
 /** Everything the story image prints, already translated and formatted. */
 export interface StoryImageContent {
   /** The event's cover photo. Absent or null draws the plum card. */
   coverImageUrl?: string | null;
-  /** The brand name (STORY_BRAND_NAME). The image paints it as the
-   *  lockup, from STORY_WORDMARK_RUNS. */
-  brandName: string;
   formatName: string;
   dayNumber: string;
   weekday: string;
@@ -72,7 +63,6 @@ export function drawStoryImage(
   palette: StoryPalette,
 ) {
   drawGround(context, palette);
-  drawStoryWordmark(context, { ...STORY_WORDMARK, palette });
   drawText(context, content.formatName, STORY_TEXT.formatName, palette);
   drawText(context, content.dayNumber, STORY_TEXT.dayNumber, palette);
   drawText(context, content.weekday, STORY_TEXT.weekday, palette);
@@ -147,7 +137,7 @@ export async function renderStoryImageBlob(
   const palette = readStoryPalette();
   await loadStoryFonts(palette, [
     ...Object.values(STORY_TEXT),
-    ...storyWordmarkFontSpecs(STORY_WORDMARK.size),
+    ...storyCoverFontSpecs(),
   ]);
   if (content.coverImageUrl) {
     try {

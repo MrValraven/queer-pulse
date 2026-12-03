@@ -8,7 +8,7 @@ import {
 import { DIRECTORY_KEY } from "./directoryQueryKey";
 
 /** Prefix of every partners query, so an admin mutation can invalidate the
- *  public row in both modes at once. */
+ *  partners row in both modes at once. */
 export const DIRECTORY_PARTNERS_QUERY_ROOT = [
   DIRECTORY_KEY,
   "partners",
@@ -28,10 +28,11 @@ export interface DirectoryPartnersResult {
 const NO_PARTNERS: DirectoryPartnerPlace[] = [];
 
 /**
- * The public "Businesses we partner with" row. Live, it reads
- * `GET /directory/partners`; demo, it reads the shared demo store the admin
- * Partners tab writes to. A failed read stays quiet (`silentError`): the row
- * keeps closed and the directory below carries on.
+ * The "Businesses we partner with" row, shown to members only. Live, it reads
+ * `GET /directory/partners` (`ActiveMemberGuard`, answered with
+ * `Cache-Control: private, no-store`); demo, it reads the shared demo store
+ * the admin Partners tab writes to. A failed read stays quiet (`silentError`):
+ * the row keeps closed and the directory below carries on.
  */
 export function useDirectoryPartners(): DirectoryPartnersResult {
   const { demoMode } = useDemoMode();

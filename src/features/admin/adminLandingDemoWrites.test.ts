@@ -6,10 +6,13 @@ import type {
   LandingFeaturePhotoPayload,
 } from "./api/landingFeatures.api";
 import {
+  DEMO_ELIGIBLE,
+  ensureDemoLandingRegistry,
   getDemoLandingFeatures,
   resetDemoLandingRegistry,
 } from "./adminLanding.data";
 import {
+  createDemoLandingFeature,
   reorderDemoLandingFeatures,
   updateDemoLandingFeature,
 } from "./adminLandingDemoWrites";
@@ -43,6 +46,42 @@ const SECOND_FRAMING: PhotoFraming = { focusX: 0.6, focusY: 0.3, zoom: 2 };
 
 afterEach(() => {
   resetDemoLandingRegistry();
+});
+
+/** Swaps the first member slot for a copy whose member hides their photo;
+ *  the seed objects stay untouched. */
+function hideFirstMemberPhoto(): AdminLandingFeatureDTO {
+  const memberFeatures = ensureDemoLandingRegistry().member;
+  const feature = memberFeatures[0];
+  if (!feature?.memberOverrides) throw new Error("No member slot to hide");
+  const hiddenFeature: AdminLandingFeatureDTO = {
+    ...feature,
+    memberOverrides: { ...feature.memberOverrides, isProfilePhotoHidden: true },
+  };
+  memberFeatures[0] = hiddenFeature;
+  return hiddenFeature;
+}
+
+describe("createDemoLandingFeature", () => {
+  it("starts a member slot on one copy of the profile photo", () => {
+    const eligibleMember = DEMO_ELIGIBLE.member.find(
+      (entity) => entity.avatarUrl !== null,
+    );
+    if (!eligibleMember) throw new Error("No eligible member with a photo");
+
+    const createdFeature = createDemoLandingFeature(
+      "member",
+      eligibleMember.targetId,
+      { quote: "Glad to be here" },
+    );
+
+    expect(createdFeature.memberOverrides).toMatchObject({
+      profileAvatarUrl: eligibleMember.avatarUrl,
+      hasLandingPhoto: true,
+      landingPhotoUrl: eligibleMember.avatarUrl,
+      photoSource: "avatar",
+    });
+  });
 });
 
 describe("updateDemoLandingFeature", () => {
@@ -134,6 +173,40 @@ describe("updateDemoLandingFeature", () => {
       photoUrl: "blob:third-photo",
       photoFraming: SECOND_FRAMING,
     });
+  });
+
+  it("puts the profile photo copy back on photo null", () => {
+    const member = firstFeatureOf("member");
+    const profileAvatarUrl = member.memberOverrides?.profileAvatarUrl ?? null;
+    updateDemoLandingFeature(member.id, {
+      photo: { imageKey: "blob:staff-photo", consent: true },
+    });
+
+    const restoredFeature = updateDemoLandingFeature(member.id, {
+      photo: null,
+    });
+
+    expect(restoredFeature.memberOverrides).toMatchObject({
+      hasLandingPhoto: profileAvatarUrl !== null,
+      landingPhotoUrl: profileAvatarUrl,
+      photoSource: profileAvatarUrl === null ? null : "avatar",
+    });
+  });
+
+  it("keeps hasLandingPhoto on photo null while the member hides their photo", () => {
+    const member = hideFirstMemberPhoto();
+    expect(member.memberOverrides?.profileAvatarUrl).not.toBeNull();
+
+    const restoredFeature = updateDemoLandingFeature(member.id, {
+      photo: null,
+    });
+
+    expect(restoredFeature.memberOverrides).toMatchObject({
+      hasLandingPhoto: true,
+      landingPhotoUrl: null,
+      photoSource: "avatar",
+    });
+    expect(readDemoMemberOverride(member.targetId)?.photoUrl).toBeNull();
   });
 
   it("refuses a photo or a framing on a non-member slot", () => {

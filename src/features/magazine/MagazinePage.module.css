@@ -79,7 +79,6 @@
   margin-bottom: 12px;
 }
 .csTitle em {
-  font-style: italic;
   font-weight: 400;
 }
 .csByline {
@@ -152,7 +151,6 @@
   letter-spacing: -0.015em;
 }
 .asTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .asSeeAll {
@@ -202,9 +200,6 @@
   color: var(--text-strong);
   line-height: 1.18;
   letter-spacing: -0.01em;
-}
-.acTitle em {
-  font-style: italic;
 }
 .acExcerpt {
   font-size: var(--text-13-5);
@@ -277,10 +272,6 @@
   line-height: 1.15;
   letter-spacing: -0.015em;
 }
-.ecTitle em {
-  font-style: italic;
-}
-
 .featured {
   background: var(--plum);
   border-radius: var(--radius-card);
@@ -309,7 +300,6 @@
   margin-bottom: 14px;
 }
 .feTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .feByline {
@@ -340,7 +330,6 @@
   line-height: 1.28;
   letter-spacing: -0.015em;
   opacity: 0.72;
-  font-style: italic;
 }
 
 .featuredDeck {
@@ -367,7 +356,6 @@
   margin: 14px 0 10px;
 }
 .fdTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -387,7 +375,6 @@
   border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
 }
 .lsHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .letter {
@@ -401,7 +388,6 @@
   font-size: var(--text-14);
   color: var(--ink-60);
   line-height: 1.7;
-  font-style: italic;
 }
 /* The attribution dash is decoration, so it lives in CSS rather than in the
    data string a screen reader would read out as "em dash" (FE-CNT-19). */
@@ -436,7 +422,6 @@
 }
 .aiCoverTitle {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13);
   color: rgba(var(--cream-rgb), 0.7);
   line-height: 1.3;
@@ -476,7 +461,6 @@
   margin-bottom: 9px;
 }
 .ssBody h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .ssBody p {

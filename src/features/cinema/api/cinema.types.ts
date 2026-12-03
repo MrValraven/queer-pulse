@@ -169,6 +169,8 @@ export type CinemaFilmDelivery = (typeof CINEMA_FILM_DELIVERIES)[number];
 /** Why an uploaded film file failed; each is also an error code. */
 export const CINEMA_VIDEO_FAILURE_REASONS = [
   "cinema_video_too_long",
+  // The file Mux processed has no video track, such as an audio-only file.
+  "cinema_video_no_picture",
   "cinema_video_upload_expired",
   "cinema_video_upload_failed",
   "cinema_video_processing_failed",
@@ -999,6 +1001,8 @@ export const CINEMA_ERROR_CODES = [
   "cinema_rights_not_confirmed",
   "cinema_not_persona_owner",
   "cinema_submission_persona_kind",
+  // A submission sent with no film or video persona to credit (HTTP 422).
+  "cinema_submission_persona_required",
   "cinema_submission_not_open",
   "cinema_submission_not_withdrawable",
   // Cross-plan handoff (backend plan 1): a takedown that names a report.
@@ -1011,8 +1015,12 @@ export const CINEMA_ERROR_CODES = [
   // Follow-ups contract section 5, in table order.
   "cinema_screener_url_required",
   "cinema_video_wrong_type",
+  // Device only: the file's leading bytes are no known video container. The
+  // server never sends it; it shares this union so its copy stays exhaustive.
+  "cinema_video_not_a_video",
   "cinema_video_too_large",
   "cinema_video_too_long",
+  "cinema_video_no_picture",
   "cinema_video_upload_expired",
   "cinema_video_upload_failed",
   "cinema_video_processing_failed",

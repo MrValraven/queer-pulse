@@ -5,7 +5,9 @@
  * value of its vocabulary, so a 0 is a real answer.
  *
  * Open now is not here: the browser works it out on each place's own clock,
- * and this read is CDN-cached (see `isPlaceOpenNow`).
+ * because a count baked in by the server would go stale while the member keeps
+ * the page open (see `isPlaceOpenNow`). This read is members only and
+ * `private, no-store`.
  */
 export interface DirectoryFacetCountsDTO {
   /** Per category chip of the request's vocabulary, on the primary category. */

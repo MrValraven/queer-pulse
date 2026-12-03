@@ -178,7 +178,6 @@
    sits a step quieter and in italic, set apart from a saved name. */
 .secondaryNameEmpty {
   color: var(--ink-40);
-  font-style: italic;
 }
 
 .secondaryNameInput {

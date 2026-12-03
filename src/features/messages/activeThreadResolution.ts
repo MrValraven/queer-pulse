@@ -1,5 +1,6 @@
 import { ApiError } from "../../shared/api/client";
 import type { Conversation } from "./data";
+import { isNotStaffError } from "./mailboxes/mailboxScope";
 import {
   isServerConversationId,
   realConversationId,
@@ -18,12 +19,16 @@ import {
  *   demo mode holds no such thread in the active mailbox.
  * - `"failed"`: the by-id read failed for a transient reason (a 5xx, a
  *   timeout, no connection), so a retry may well succeed.
+ * - `"notStaff"` (ENG-768): the by-id read answered 403 `IDENTITY_NOT_STAFF`,
+ *   so the member's seat in it belonged to a mailbox team they left. Wins
+ *   over a listed row: nothing in that thread can go through any more.
  */
 export type ActiveThreadStatus =
-  "none" | "ready" | "loading" | "unavailable" | "failed";
+  "none" | "ready" | "loading" | "unavailable" | "failed" | "notStaff";
 
 /** Where the by-id read for a thread outside the loaded pages stands. */
-export type RequestedReadState = "pending" | "refused" | "failed" | "settled";
+export type RequestedReadState =
+  "pending" | "refused" | "notStaff" | "failed" | "settled";
 
 export interface ActiveThreadResolution<Thread extends Conversation> {
   thread: Thread | null;
@@ -69,6 +74,9 @@ export function resolveActiveThread<Thread extends Conversation>({
   if (!activeId) {
     return { thread: null, status: isDeepLinkPending ? "loading" : "none" };
   }
+  if (!demoMode && requestedReadState === "notStaff") {
+    return { thread: null, status: "notStaff" };
+  }
   const listedThread = allThreads.find((thread) => thread.id === activeId);
   if (listedThread) return { thread: listedThread, status: "ready" };
   if (!demoMode && requestedThread?.id === activeId) {
@@ -109,7 +117,8 @@ interface RequestedReadQuery {
  * Where the by-id read stands, from its react-query flags. A read that
  * failed transiently and is fetching again (a retry, a focus refetch) counts
  * as pending, so the pane shows its loading state for the retry. A refused
- * read stays refused while it refetches.
+ * read stays refused while it refetches, and a departed mailbox seat
+ * (`IDENTITY_NOT_STAFF`, ENG-768) stays `notStaff`.
  */
 export function describeRequestedRead({
   isPending,
@@ -118,10 +127,33 @@ export function describeRequestedRead({
   error,
 }: RequestedReadQuery): RequestedReadState {
   if (isError) {
+    if (isNotStaffError(error)) return "notStaff";
     if (isRefusedRead(error)) return "refused";
     return isFetching ? "pending" : "failed";
   }
   return isPending ? "pending" : "settled";
+}
+
+/**
+ * Why a `?c=` deep link's by-id read failed (ENG-771), split the way
+ * {@link describeRequestedRead} splits the thread pane, so the two surfaces
+ * name the same cause:
+ *
+ * - `"notStaff"`: 403 `IDENTITY_NOT_STAFF`, the member left the team of the
+ *   thread's mailbox.
+ * - `"refused"`: any other 403 or 404 (a stranger, a group the member left,
+ *   a deleted thread, a block: all answer alike, so nothing is revealed).
+ * - `"transient"`: everything else (the client's 408 timeout, a 5xx, a
+ *   network fault), where reading the link again may well succeed.
+ */
+export type DeepLinkReadFailure = "notStaff" | "refused" | "transient";
+
+export function classifyDeepLinkReadFailure(
+  error: unknown,
+): DeepLinkReadFailure {
+  if (isNotStaffError(error)) return "notStaff";
+  if (isRefusedRead(error)) return "refused";
+  return "transient";
 }
 
 /**

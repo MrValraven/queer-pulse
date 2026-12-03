@@ -77,9 +77,6 @@
   letter-spacing: 0.04em;
   margin-bottom: 6px;
 }
-.artNum em {
-  font-style: italic;
-}
 .art h2 {
   font-family: var(--serif);
   font-weight: 400;
@@ -91,7 +88,6 @@
   max-width: 22ch;
 }
 .art h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .clause {
@@ -102,7 +98,6 @@
   text-wrap: pretty;
 }
 .clause em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .clause strong {

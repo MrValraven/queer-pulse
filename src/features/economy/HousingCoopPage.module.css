@@ -65,7 +65,6 @@
   line-height: 0.94;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -76,7 +75,6 @@
   margin-top: 18px;
 }
 .sub em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .statsCard {
@@ -115,7 +113,6 @@
   letter-spacing: -0.01em;
 }
 .statRow .v em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -133,7 +130,6 @@
 }
 .sectionHead h2 em,
 .actHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sectionHead p {
@@ -174,7 +170,6 @@
   color: rgba(var(--ink-rgb), 0.16);
   letter-spacing: -0.02em;
   line-height: 1;
-  font-style: italic;
 }
 .phaseName {
   font-family: var(--serif);
@@ -185,14 +180,12 @@
   letter-spacing: -0.01em;
 }
 .phaseName em {
-  font-style: italic;
   color: var(--accent);
 }
 .phaseTime {
   font-size: var(--text-11-5);
   color: var(--ink-40);
   font-family: var(--serif);
-  font-style: italic;
 }
 .phaseDesc {
   font-size: var(--text-13);
@@ -258,7 +251,6 @@
   letter-spacing: -0.012em;
 }
 .ccTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .ccPhase {
@@ -274,7 +266,6 @@
 }
 .ccLoc {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13);
   color: var(--ink-40);
   margin-top: 4px;
@@ -324,7 +315,6 @@
   white-space: nowrap;
 }
 .ccStepLabel em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 600;
 }
@@ -348,7 +338,6 @@
   flex-wrap: wrap;
 }
 .ccMeta em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 600;
 }
@@ -461,7 +450,6 @@
   max-width: 34ch;
 }
 .coopEmptyTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .coopEmptyBody {
@@ -533,14 +521,12 @@
   line-height: 1.2;
 }
 .tpName em {
-  font-style: italic;
   color: var(--accent);
 }
 .tpMeta {
   font-size: var(--text-11-5);
   color: var(--ink-40);
   font-family: var(--serif);
-  font-style: italic;
 }
 .tpCta {
   font-size: var(--text-12);
@@ -605,7 +591,6 @@
   line-height: 1.04;
 }
 .scText h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .scText p {
@@ -616,7 +601,6 @@
   max-width: 46ch;
 }
 .scText p em {
-  font-style: italic;
   color: var(--accent);
 }
 .scActs {
@@ -669,7 +653,6 @@
   color: rgba(var(--cream-rgb), 0.8);
 }
 .srLabel em {
-  font-style: italic;
   color: var(--accent);
 }
 .srMeta {

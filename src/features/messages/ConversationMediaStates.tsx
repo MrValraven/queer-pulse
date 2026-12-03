@@ -51,16 +51,31 @@ export function ConversationMediaSkeleton({
   );
 }
 
-export function ConversationMediaError({ onRetry }: { onRetry: () => void }) {
+/** The failed first page, with Retry. ENG-768: a mailbox seat the member no
+ *  longer holds names that cause and offers no Retry, since a retry meets
+ *  the same refusal. */
+export function ConversationMediaError({
+  onRetry,
+  isSeatLost = false,
+}: {
+  onRetry: () => void;
+  isSeatLost?: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <div className={styles.errorState}>
       <p className={styles.statusText} role="alert">
-        {t("messages:mediaGallery.error")}
+        {t(
+          isSeatLost
+            ? "messages:mailbox.actionError.notStaff"
+            : "messages:mediaGallery.error",
+        )}
       </p>
-      <Button variant="ghost" size="sm" onClick={onRetry}>
-        {t("common:error.retry")}
-      </Button>
+      {!isSeatLost && (
+        <Button variant="ghost" size="sm" onClick={onRetry}>
+          {t("common:error.retry")}
+        </Button>
+      )}
     </div>
   );
 }

@@ -40,7 +40,6 @@
   line-height: 1.02;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .lede {
@@ -52,7 +51,6 @@
 }
 .lede em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 /* ── Section ── */
@@ -78,7 +76,6 @@
   margin-bottom: 18px;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .sec p {
@@ -114,7 +111,6 @@
   max-width: 56ch;
 }
 .pull em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -225,7 +221,6 @@
   margin: 0;
 }
 .tierC p em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .tierC.hi p em {
@@ -233,7 +228,6 @@
 }
 .tierFoot {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-15);
   color: var(--s-text-60);
   line-height: 1.6;
@@ -284,7 +278,6 @@
   margin: 0;
 }
 .sk p em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 1);
 }
 
@@ -306,7 +299,6 @@
   line-height: 1.05;
 }
 .cta h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .cta p {

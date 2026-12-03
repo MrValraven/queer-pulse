@@ -3,7 +3,7 @@ import type { TFunction } from "../../../shared/i18n/types";
 import type { HostSpace } from "../hostPage.data";
 import type { PartnerSpaceDTO } from "./hostSpaces.api";
 
-// Map the public `PartnerSpaceDTO` onto the `HostSpace` view model the sidebar
+// Map the `PartnerSpaceDTO` onto the `HostSpace` view model the sidebar
 // renders. i18n scope: `spaceType` and `hostNote` are real business data (a
 // venue's own description), left untranslated like the demo fixture's `note`;
 // only the "up to N" capacity connector is chrome this adapter authors, so it

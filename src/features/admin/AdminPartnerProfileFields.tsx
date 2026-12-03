@@ -25,8 +25,8 @@ export interface AdminPartnerProfileDraft {
  * written once from the application form's DEFAULTS and then frozen. The
  * visible consequence was that every partner in the directory carried the same
  * "Community partner" tier, and that a partner whose phone number or address
- * changed kept the wrong one on a public page until somebody edited the row by
- * hand.
+ * changed kept the wrong one on its partner page until somebody edited the
+ * row by hand.
  *
  * `tier`, `since`, `eyebrow` and `name` are staff-only for good: they are
  * claims about the RELATIONSHIP and about the identity the approval was

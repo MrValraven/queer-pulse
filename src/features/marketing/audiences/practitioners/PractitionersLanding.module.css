@@ -25,7 +25,6 @@
   margin: 0;
   font-family: var(--serif);
   font-size: var(--text-18);
-  font-style: italic;
   line-height: 1.5;
   color: var(--ink-60);
 }

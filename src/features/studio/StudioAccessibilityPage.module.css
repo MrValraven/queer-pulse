@@ -35,7 +35,6 @@
   line-height: 1.02;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .lede {
@@ -47,7 +46,6 @@
 }
 .lede em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 /* ── Statement ── */
@@ -68,7 +66,6 @@
   margin-top: 16px;
 }
 .statement p em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -85,7 +82,6 @@
   line-height: 1.15;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
@@ -151,7 +147,6 @@
 }
 .ai h3 em,
 .ai h4 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .ai p {
@@ -161,7 +156,6 @@
   margin-top: 6px;
 }
 .ai p em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 0.85);
 }
 
@@ -234,7 +228,6 @@
   letter-spacing: -0.02em;
 }
 .contact h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .contact p {

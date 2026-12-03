@@ -219,7 +219,6 @@
 /* The member's own words (a thread opener, a community post) read as a quote. */
 .excerpt.isQuoted {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-14);
 }
 

@@ -38,11 +38,6 @@ export const SAFE_SPACE_FLAG_WITHDRAW_CAUSE_OVERRIDES: CauseErrorOverrides = {
   404: "safety:flag.error.nothingToWithdraw",
 };
 
-/** `POST /safe-space-nominations`: 8 nominations per minute, then a 429. */
-export const SAFE_SPACE_NOMINATION_CAUSE_OVERRIDES: CauseErrorOverrides = {
-  429: "safety:spaces.nominate.error.rateLimited",
-};
-
 export function safeSpaceVouchCause(error: unknown): CauseErrorCopy {
   return causeErrorKey(error, SAFE_SPACE_VOUCH_CAUSE_OVERRIDES);
 }
@@ -53,8 +48,4 @@ export function safeSpaceFlagCause(error: unknown): CauseErrorCopy {
 
 export function safeSpaceFlagWithdrawCause(error: unknown): CauseErrorCopy {
   return causeErrorKey(error, SAFE_SPACE_FLAG_WITHDRAW_CAUSE_OVERRIDES);
-}
-
-export function safeSpaceNominationCause(error: unknown): CauseErrorCopy {
-  return causeErrorKey(error, SAFE_SPACE_NOMINATION_CAUSE_OVERRIDES);
 }

@@ -26,7 +26,6 @@
 
 .title em {
   color: var(--accent);
-  font-style: italic;
 }
 
 .subtitle {
@@ -221,7 +220,6 @@
   margin: 0;
   font-size: var(--text-13);
   color: var(--ink-60);
-  font-style: italic;
 }
 
 /* ── Paid vs. volunteer split ─────────────────────────────────────────── */

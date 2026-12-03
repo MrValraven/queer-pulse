@@ -20,7 +20,7 @@ export const DEFAULT_REGION_LABEL_KEY: Record<Region, string> = {
 
 /**
  * Curated tag vocabulary for the apply form's chip picker. Stored value === the
- * displayed label (English, shown as-is on the public card like every other
+ * displayed label (English, shown as-is on the partner card like every other
  * partner tag — tags are content, not a translated enum, so they are never run
  * through i18n). Grounded in the tags real partners already use.
  */

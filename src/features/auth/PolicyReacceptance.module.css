@@ -67,7 +67,6 @@
   margin: 0;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .lede {

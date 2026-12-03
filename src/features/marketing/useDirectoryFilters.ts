@@ -578,8 +578,9 @@ function useActiveFilters(params: DirectoryFilterParams): ActiveFilter[] {
  * live, and is ALSO applied here as a cheap, harmless no-op safety net, so
  * the demo fixture answers the same filters with no backend at all and the
  * member-only 18+ list (read with `q` alone) is narrowed by the rest.
- * `open` only ever applies here, because the grid is CDN-cached and a
- * server-computed open state would go stale in the dangerous direction. The
+ * `open` only ever applies here: the browser keeps the loaded list in its
+ * query cache while the page stays open, and a server-computed open state
+ * would go stale in the dangerous direction, saying open when shut. The
  * attribute and fact filters apply here in demo mode only (live, the server
  * narrowed them, and the list is shown as it came back). The chip counts come
  * from `useDirectoryFacetCounts`.

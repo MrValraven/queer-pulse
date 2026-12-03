@@ -87,7 +87,6 @@
 .pitch {
   margin: 3mm 0 0;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-17);
 }
 

@@ -55,7 +55,6 @@
   position: relative;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -156,7 +155,6 @@
   line-height: 1.05;
 }
 .incH em {
-  font-style: italic;
   color: var(--accent);
 }
 .incP {
@@ -218,7 +216,6 @@
   margin-bottom: 24px;
 }
 .colH em {
-  font-style: italic;
   color: var(--accent);
 }
 .incTimeline {
@@ -373,7 +370,6 @@
   letter-spacing: -0.02em;
 }
 .econH em {
-  font-style: italic;
   color: var(--accent);
 }
 .econSub {
@@ -454,7 +450,6 @@
   margin-bottom: 20px;
 }
 .rateH em {
-  font-style: italic;
   color: var(--accent);
 }
 .rateCalc {

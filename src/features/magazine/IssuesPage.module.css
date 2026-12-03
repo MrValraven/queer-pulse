@@ -47,7 +47,6 @@
   max-width: 14ch;
 }
 .h1 em {
-  font-style: italic;
   font-weight: 400;
   color: var(--accent);
 }
@@ -76,7 +75,6 @@
   margin-bottom: 4px;
 }
 .metaRow b em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -148,7 +146,6 @@
   margin-bottom: 4px;
 }
 .curNum em {
-  font-style: italic;
   color: var(--accent);
 }
 .curH {
@@ -161,7 +158,6 @@
   margin-bottom: 16px;
 }
 .curH em {
-  font-style: italic;
   color: var(--accent);
 }
 .curDek {
@@ -209,7 +205,6 @@
   line-height: 1;
 }
 .archH h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .grid {
@@ -297,7 +292,6 @@
   margin-bottom: 6px;
 }
 .tileH em {
-  font-style: italic;
   color: var(--accent);
 }
 .tileDate {
@@ -347,7 +341,6 @@
   line-height: 1;
 }
 .listNum em {
-  font-style: italic;
   color: var(--accent);
 }
 .listH {
@@ -360,7 +353,6 @@
   transition: color 0.2s var(--ease);
 }
 .listH em {
-  font-style: italic;
   color: var(--accent);
 }
 .listDek {

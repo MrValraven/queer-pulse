@@ -1,5 +1,8 @@
 import type { PhotoFraming } from "../../../shared/contracts/contracts";
-import type { LandingFeatureVM } from "../api/landingFeatures.adapters";
+import type {
+  LandingFeatureVM,
+  LandingMemberOverridesVM,
+} from "../api/landingFeatures.adapters";
 import type { LandingSection } from "../api/landingFeatures.api";
 import {
   isRequiredLandingField,
@@ -20,6 +23,16 @@ function textOf(value: unknown): string {
 /** Tags as the save would send them: trimmed, blanks dropped. */
 export function cleanLandingTags(tags: string[]): string[] {
   return tags.map((tag) => tag.trim()).filter(Boolean);
+}
+
+/** True when the slot's homepage photo is a staff upload, stored or waiting
+ *  in the draft: the case "use profile photo" (`photo: null`) undoes. A
+ *  stored photo from a response without `photoSource` is a staff upload. */
+export function isStaffLandingPhoto(
+  overrides: LandingMemberOverridesVM,
+): boolean {
+  if (overrides.photoSource === "staff") return true;
+  return overrides.photoSource == null && overrides.hasLandingPhoto;
 }
 
 /** The slot as the server holds it: the starting point every edit is measured from. */
@@ -102,24 +115,57 @@ function applyDraftToFeature(
   if (feature.section !== "member" || !memberOverrides) {
     return { ...feature, copy };
   }
-  const { photo } = draft;
-  const hasPhotoChange = photo.kind !== "saved";
   return {
     ...feature,
     copy,
     memberOverrides: {
       ...memberOverrides,
+      ...draftedPhotoOf(memberOverrides, draft),
       subtitle: text.subtitle.trim() === "" ? null : text.subtitle.trim(),
       photoFraming: draft.photoFraming,
-      hasLandingPhoto: hasPhotoChange
-        ? photo.kind === "replaced"
-        : memberOverrides.hasLandingPhoto,
-      landingPhotoUrl: hasPhotoChange
-        ? photo.kind === "replaced"
-          ? photo.previewUrl
-          : null
-        : memberOverrides.landingPhotoUrl,
     },
+  };
+}
+
+/** The photo fields once the drafted photo change lands. A cleared photo
+ *  previews as the server will save it: on `photo: null` the server copies
+ *  the member's profile photo in, hidden or shown, so the slot stores an
+ *  `avatar` copy and `hasLandingPhoto` is true. While the member hides
+ *  photos the homepage shows none, so `landingPhotoUrl` is null. Only a
+ *  member with no profile photo at all leaves the slot empty. The view model
+ *  cannot tell a hidden photo from a hidden member with none
+ *  (`profileAvatarUrl` is null for both), so a hidden member previews as
+ *  holding a stored copy, the reading the API doc gives for that case. */
+function draftedPhotoOf(
+  overrides: LandingMemberOverridesVM,
+  draft: LandingSlotDraft,
+): Pick<
+  LandingMemberOverridesVM,
+  "hasLandingPhoto" | "landingPhotoUrl" | "photoSource"
+> {
+  const { photo } = draft;
+  if (photo.kind === "replaced") {
+    return {
+      hasLandingPhoto: true,
+      landingPhotoUrl: photo.previewUrl,
+      photoSource: "staff",
+    };
+  }
+  if (photo.kind === "cleared") {
+    const hasProfilePhotoCopy =
+      overrides.isProfilePhotoHidden || overrides.profileAvatarUrl !== null;
+    return {
+      hasLandingPhoto: hasProfilePhotoCopy,
+      landingPhotoUrl: overrides.isProfilePhotoHidden
+        ? null
+        : overrides.profileAvatarUrl,
+      photoSource: hasProfilePhotoCopy ? "avatar" : null,
+    };
+  }
+  return {
+    hasLandingPhoto: overrides.hasLandingPhoto,
+    landingPhotoUrl: overrides.landingPhotoUrl,
+    photoSource: overrides.photoSource ?? null,
   };
 }
 

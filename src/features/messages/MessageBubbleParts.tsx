@@ -191,7 +191,9 @@ export function BubbleReactionStrip({
   isNewReaction,
 }: {
   reactions: NonNullable<ChatMessage["reactions"]>;
-  onToggle: (key: MessageReactionKey, mine: boolean) => void;
+  /** Absent where the member may not react: the chips show the counts and
+   *  toggle nothing. */
+  onToggle?: (key: MessageReactionKey, mine: boolean) => void;
   isNewReaction: (key: MessageReactionKey) => boolean;
 }) {
   const hasVisibleReactions = reactions.some((reaction) => reaction.count > 0);

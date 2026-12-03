@@ -50,7 +50,6 @@
 
 .previewText[data-empty="true"] {
   color: var(--ink-40);
-  font-style: italic;
 }
 
 /* Pushes both actions to the right edge of the modal footer. */

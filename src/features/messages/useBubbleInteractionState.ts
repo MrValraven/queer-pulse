@@ -4,6 +4,7 @@ import type { MessageReactionKey } from "../../shared/contracts/contracts";
 import type { LongPressOrigin } from "./useLongPress";
 import { useBubbleGestures } from "./useBubbleGestures";
 import { useFocusFollowsMessageRemount } from "./messageFocusRestore";
+import { findReactionMine } from "./reactionKeys";
 import type { ChatMessage } from "./data";
 
 /** True when a "deleted for everyone" tombstone is still within the server's
@@ -52,8 +53,23 @@ export function useBubbleInteractionState({
   // guaranteed keyboard entry point (Enter), mirroring long-press / right-click.
   const canOpenOverlay = !!message.id;
   const canInteract = canOpenOverlay && !message.deletedAt;
+  // ENG-762: the thread hands no reaction toggle down when its member may
+  // not react (`canReactInThread`: a group they left, a removed persona's
+  // mailbox), so the React button, the chips' toggle and double tap to love
+  // all stay off there.
+  const canReact = canInteract && !!onReactionToggle;
   const canReportThisTombstone = isReportableTombstone(message);
   const reactions = message.reactions ?? [];
+  // The hover bar's React pick reads the reaction's actual prior state, so
+  // re-picking a reaction you already hold toggles it off.
+  const reactFromBar = canReact
+    ? (key: MessageReactionKey) =>
+        onReactionToggle?.(message, key, findReactionMine(reactions, key))
+    : undefined;
+  const toggleChip = canReact
+    ? (key: MessageReactionKey, mine: boolean) =>
+        onReactionToggle?.(message, key, mine)
+    : undefined;
 
   function openOverlayFromBubble() {
     const node = wrapRef.current;
@@ -100,6 +116,8 @@ export function useBubbleInteractionState({
   return {
     canOpenOverlay,
     canInteract,
+    reactFromBar,
+    toggleChip,
     canReportThisTombstone,
     reactions,
     gestures,

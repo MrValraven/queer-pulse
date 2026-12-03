@@ -24,7 +24,7 @@ import css from "./AdminDirectoryPartners.module.css";
 
 /** One partner: the cover (the drag handle), its position, name,
  *  neighbourhood, note (or an Add a note link), a "Not showing" chip while
- *  the public row leaves it out, and four icon actions. The whole row takes
+ *  the members' row leaves it out, and four icon actions. The whole row takes
  *  the drop. */
 export function AdminDirectoryPartnerRow({
   partner,

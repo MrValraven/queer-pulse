@@ -1,6 +1,6 @@
 ---
 name: mobile-interface-best-practices
-description: Use when building or changing any QueerPulse UI that will be used on a phone — the installable PWA or the mobile website (one React 19 SPA). Covers navigation & one-handed reach (bottom bar, sheets, back), gestures & touch (swipe, long-press, pull-to-refresh, 44px targets, touch-action), viewport/keyboard/safe-areas (svh/dvh, visualViewport, notch insets), speed on real phones (code-split the entry chunk, 60fps, virtualized lists, images), and PWA install/offline. Grounds decisions in current best practice (Apple HIG, Material 3, web.dev, MDN, NN/g, WCAG) AND in this repo's real primitives (BottomTabBar, useSwipe, useInstallPrompt, useDisplayMode, standalone.css, safe-area tokens). Use BEFORE you build the mobile experience, not only after.
+description: Use when building or changing any QueerPulse UI that will be used on a phone — the installable PWA or the mobile website (one React 19 SPA). Covers navigation & one-handed reach (bottom bar, sheets, back), gestures & touch (swipe, long-press, pull-to-refresh, 44px targets, touch-action), viewport/keyboard/safe-areas (svh/dvh, visualViewport, notch insets), speed on real phones (code-split the entry chunk, 60fps, virtualized lists, images), and PWA install/offline. Grounds decisions in current best practice (Apple HIG, Material 3, web.dev, MDN, NN/g, WCAG) AND in this repo's real primitives (BottomTabBar, useVerticalSwipe, useInstallPrompt, useDisplayMode, standalone.css, safe-area tokens). Use BEFORE you build the mobile experience, not only after.
 user-invocable: true
 ---
 
@@ -34,8 +34,6 @@ Companions — enforce your side, don't duplicate theirs:
 
 ## The checklist
 
-Create a todo per section when applying this to real work.
-
 ### 1. Navigation & one-handed reach
 
 - **Primary navigation is 3–5 peer destinations in a bottom bar; primary actions live in the lower thumb arc.** _Top corners are the hardest one-handed reach; roughly half of use is one-thumbed._ (QueerPulse: `BottomTabBar`, installed + `≤860px`; browser tab keeps the `Navbar` hamburger + `MobileNavDrawer`.)
@@ -48,20 +46,20 @@ Create a todo per section when applying this to real work.
 
 - **Touch targets ≥44px (ship 44–48) with ~8px spacing; 24px is the never-cross WCAG floor.** _Below that even careful users mis-tap; enlarge the hit area, not the ink._
 - **Declare gesture intent with `touch-action`: `manipulation` on tappable controls (kills the 300ms delay), `pan-y` on a horizontal swipe surface, `none` only on surfaces you fully drive.** _Prevents scroll-vs-gesture conflict without hijacking pinch-zoom._
-- **Handle drags with Pointer Events + `setPointerCapture`, and always reset on `pointercancel`.** _One path for mouse/pen/touch; the system can steal a gesture — reuse `useSwipe()`._
+- **Handle drags with Pointer Events + `setPointerCapture`, and always reset on `pointercancel`.** _One path for mouse/pen/touch; the system can steal a gesture — reuse `useVerticalSwipe()` or a feature swipe hook._
 - **Every gesture has a visible non-gesture equivalent; give pressed feedback within ~100ms.** _Gestures are hidden; a button/menu item must reach the same outcome._
 - **No hover-only affordances — gate `:hover` behind `@media (hover: hover) and (pointer: fine)`; no destructive action without confirm/undo; `overscroll-behavior: contain` on sheets/scrollers.** _Touch has no hover; mis-fires are common; stops scroll-chaining and stray pull-to-refresh._ → `gestures-and-touch.md`
 
 ### 3. Viewport, keyboard & safe areas
 
 - **Never `100vh` on a full-height layout — use `min-height: 100svh` then `100dvh`.** _`vh` = large viewport, so it overflows under the address bar._
-- **A fixed composer/input that the keyboard can cover uses the `visualViewport` handler (translate up by the overlap).** _The keyboard shrinks the visual, not the layout, viewport, so `fixed; bottom:0` hides behind it. `visualViewport` is unused in the repo today._
+- **A fixed composer/input that the keyboard can cover uses the `visualViewport` handler (translate up by the overlap).** _The keyboard shrinks the visual, not the layout, viewport, so `fixed; bottom:0` hides behind it. Use `useVisualViewportKeyboard()`._
 - **Every new fixed/sticky top or bottom element pads with `env(safe-area-inset-*)` via `max(<base>, env(...))`, and clears the tab bar with `--bottom-inset` in standalone.** _Otherwise it's clipped by the notch/home indicator._ (`viewport-fit=cover` is already set.)
 - **Inputs are `font-size: 16px`+ with the right `type`/`inputmode`/`enterkeyhint`/`autocomplete`; never `user-scalable=no`.** _Under 16px iOS zooms on focus; disabling zoom fails WCAG 1.4.4._ → `viewport-keyboard-safe-areas.md`
 
 ### 4. Speed & smoothness on real phones
 
-- **Code-split heavy routes/features with `React.lazy` + `Suspense` to keep them off the ~2.77 MB entry chunk.** _Shipping less JS is the biggest lever; the chunk currently overflows Workbox's 2 MiB precache. Keep `maplibre-gl`/`visx`/Studio/Cinema out of the initial bundle._
+- **Code-split heavy routes/features with `React.lazy` + `Suspense` to keep them off the entry chunk.** _Shipping less JS is the biggest lever. Keep `maplibre-gl`/`visx`/Studio/Cinema out of the initial bundle._
 - **Hit Core Web Vitals at p75: LCP ≤2.5s, INP ≤200ms, CLS ≤0.1.** _INP replaced FID in 2024; preload (don't lazy-load) the LCP image, break up long tasks, reserve image space._
 - **Virtualize long feeds/lists; animate only `transform`/`opacity`; `content-visibility: auto` offscreen; passive scroll listeners.** _Thousands of nodes kill scroll and memory; compositor-only props stay at 60fps._
 - **Responsive images (`srcset`/`sizes`, WebP/AVIF, `loading="lazy"`, `aspect-ratio`); skeletons over spinners; optimistic UI.** _Right bytes per screen, no CLS, a wait that feels shorter._ → `performance-on-mobile.md`
@@ -87,7 +85,7 @@ Reach for what exists before inventing.
 | Installed / standalone detection | `useDisplayMode()` → `isInstalled`; `data-display-mode` on `<html>`                                          | `app/providers/`, `styles/standalone.css`                   |
 | Installed bottom navigation      | `BottomTabBar` (installed + `≤860px`, `<nav>`/`aria-current`)                                                | `shared/components/layout`                                  |
 | Browser-tab mobile nav           | `Navbar` hamburger + `MobileNavDrawer` (`useNavDrawer`)                                                      | `shared/components/layout`                                  |
-| Swipe gesture                    | `useSwipe()` (Pointer Events, touch-only, axis-guarded)                                                      | `shared/hooks/useSwipe.ts`                                  |
+| Swipe gesture                    | `useVerticalSwipe()` (sheet drag-to-dismiss); horizontal swipes are feature hooks such as `useSwipeTrack`    | `shared/hooks/useVerticalSwipe.ts`                          |
 | Install prompt / platform        | `useInstallPrompt()` → `{ canInstall, promptInstall }`; `detectPlatform()`                                   | `shared/hooks/useInstallPrompt.ts`                          |
 | Media query / reduced motion     | `useMediaQuery()`, `usePrefersReducedMotion()`                                                               | `shared/hooks`                                              |
 | Tab-bar clearance / safe area    | `--tab-bar-h`, `--bottom-inset`, `env(safe-area-inset-*)` (horizontal insets already on the content wrapper) | `styles/tokens`, `styles/base.css`, `styles/standalone.css` |

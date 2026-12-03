@@ -22,12 +22,14 @@ interface Props {
  * The aside's trailing footer affordances. Three distinct paths, deliberately
  * kept separate:
  *
- * - "Report this listing" (`ReportSubjectControl`) — the generic safety report,
- *   open to ANYONE signed in or not, mirroring the housing/economy report
- *   triggers. Restored after the contest control below briefly subsumed it:
- *   a public queer-venue directory must let a logged-out visitor flag a
- *   harmful/miscategorised listing.
- * - "Suggest an edit or claim this listing" (`DirectoryContestControl`) — the
+ * - "Report this listing" (`ReportSubjectControl`): the generic safety report,
+ *   mirroring the housing/economy report triggers. It checks no sign-in state
+ *   itself, and `POST /reports` (`@Public()`) still accepts a signed-out
+ *   filer. Every directory read is members only now (`ActiveMemberGuard`), so
+ *   the viewers who reach this footer are signed-in active members. Restored
+ *   after the contest control below briefly subsumed it: a directory must let
+ *   a viewer flag a harmful/miscategorised listing.
+ * - "Suggest an edit or claim this listing" (`DirectoryContestControl`): the
  *   member-only constructive/ownership paths (suggest an edit, ownership
  *   dispute with owner-notify, claim), which each require an account.
  * - "See the claims you've filed" (a plain link) is the way back to a claim
@@ -84,8 +86,9 @@ export function DirectoryAsideFooter({
           name: place.name,
         })}
       />
-      {/* Member-only, and self-gated: renders nothing for a signed-out visitor,
-          who still gets the report path above. The "Claim this listing" link
+      {/* Member-only, and self-gated: `DirectoryContestControl` renders nothing
+          without a signed-in user, a case the members-only directory reads no
+          longer let reach this footer. The "Claim this listing" link
           the owner card used to carry is deliberately gone: this control opens
           the same `DirectoryClaimModal`, so restoring it would be a duplicate
           entry to one flow. */}

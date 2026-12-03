@@ -10,7 +10,7 @@ import {
   revokePreviewUrl,
   settleSavedDraft,
 } from "./landingDraft.previews";
-import { baselineDraftOf } from "./landingDraft.selectors";
+import { baselineDraftOf, isStaffLandingPhoto } from "./landingDraft.selectors";
 import type {
   LandingDraftAction,
   LandingDraftApi,
@@ -122,12 +122,26 @@ export function useLandingDraftActions(
   const clearPhoto = useCallback(
     (featureId: string) => {
       revokePreviewUrl(pendingPreviewUrl(draftsRef.current[featureId]));
-      sendForFeature(featureId, (baseline, feature) => ({
-        type: "clearPhoto",
-        featureId,
-        baseline,
-        hasStoredPhoto: feature.memberOverrides?.hasLandingPhoto === true,
-      }));
+      // `photo: null` goes out for a stored staff upload, and for an empty
+      // slot when the member has a visible profile photo (the server copies it
+      // in). "Use profile photo" needs that visible photo: a member who hides
+      // it stays off the homepage, so the slot stays as it was (its baseline).
+      sendForFeature(featureId, (baseline, feature) => {
+        const overrides = feature.memberOverrides;
+        const shouldCopyProfilePhoto =
+          overrides !== null &&
+          !overrides.hasLandingPhoto &&
+          overrides.profileAvatarUrl !== null &&
+          !overrides.isProfilePhotoHidden;
+        return {
+          type: "clearPhoto",
+          featureId,
+          baseline,
+          hasStoredPhoto:
+            (overrides !== null && isStaffLandingPhoto(overrides)) ||
+            shouldCopyProfilePhoto,
+        };
+      });
     },
     [draftsRef, sendForFeature],
   );

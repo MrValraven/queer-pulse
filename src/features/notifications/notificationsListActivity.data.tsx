@@ -23,6 +23,11 @@ const UNIT_MS = {
   week: 604_800_000,
 } as const;
 
+/** The photo the demo event reminder (id 6) leads with: a group around a
+ * table, already the cover of a demo gathering. */
+const THEORY_THURSDAYS_COVER_URL =
+  "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=240&h=300&auto=format&fit=crop";
+
 /** The ISO timestamp behind a demo row's relative `time` label. See
  * `agoIso` in `notificationsList.data.tsx` for the canonical doc comment. */
 function agoIso(amount: number, unit: keyof typeof UNIT_MS): string {
@@ -110,6 +115,14 @@ export function buildUnreadActivityNotifications(
         Glyph: FiClock,
         background: "rgba(var(--jade-rgb), .1)",
         tone: "violet",
+      },
+      // The reminder leads with the meetup's photo and its clock badge, as a
+      // live `event_reminder` does with its event's cover. The photo is the
+      // demo "Skills Exchange: Intro Session" cover (gatherings/data.ts),
+      // cropped to the lead's portrait.
+      picture: {
+        src: THEORY_THURSDAYS_COVER_URL,
+        badge: "clock",
       },
       text: (
         <Translation

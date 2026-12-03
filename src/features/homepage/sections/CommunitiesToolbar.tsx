@@ -83,6 +83,7 @@ export function CommunitiesToolbar({
       </div>
 
       <Select
+        className={styles.toolPick}
         size="sm"
         label={t("homepage:communities.toolbar.langAriaLabel")}
         value={state.lang}
@@ -97,6 +98,7 @@ export function CommunitiesToolbar({
       />
 
       <Select
+        className={styles.toolPick}
         size="sm"
         label={t("homepage:communities.toolbar.hoodAriaLabel")}
         value={state.hood}
@@ -127,6 +129,7 @@ export function CommunitiesToolbar({
       <span className={styles.toolSort}>
         {t("homepage:communities.toolbar.sortLabel")}
         <Select
+          className={styles.toolPick}
           size="sm"
           label={t("homepage:communities.toolbar.sortAriaLabel")}
           value={state.sort}

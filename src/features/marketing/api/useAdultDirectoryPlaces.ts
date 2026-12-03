@@ -20,8 +20,9 @@ export interface AdultDirectoryPlacesResult {
 
 /**
  * The 18+ listings for the Online tab's "Show 18+ shops" chip. Live, it reads
- * the member-only `GET /directory/adult` (uncached, so it never lands in the
- * CDN copy every visitor gets); demo, the one 18+ fixture, searched locally.
+ * the member-only `GET /directory/adult` (`ActiveMemberGuard`, answered with
+ * `Cache-Control: private, no-store` like every `/directory` read, so no
+ * shared cache keeps it); demo, the one 18+ fixture, searched locally.
  * Off (`isEnabled` false) it reads nothing and returns no places: the caller
  * enables it only for a signed-in member with the chip on, and the hook also
  * stays off for a signed-out viewer whoever calls it.

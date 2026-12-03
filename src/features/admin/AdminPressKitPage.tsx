@@ -38,7 +38,7 @@ export function AdminPressKitPage() {
     >
       <FadeIn>
         <AdminPageHeader
-          eyebrow={t("shared:adminNav.sections.site")}
+          eyebrow={t("shared:adminNav.sections.marketing")}
           title={
             <Translation
               i18nKey="admin:pressKit.header.title"

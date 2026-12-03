@@ -19,7 +19,7 @@ function toTone(tint: AvatarTint): AvatarTone {
 
 /**
  * One partner application in the admin triage queue. Approve surfaces the org on
- * the public partners page; "Set aside" reveals an optional note the applicant
+ * the members' partners page; "Set aside" reveals an optional note the applicant
  * reads, then rejects. Purely presentational — the page owns the mutation.
  */
 export function AdminPartnerApplicationCard({

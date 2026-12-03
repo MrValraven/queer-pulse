@@ -37,10 +37,10 @@ function loadDemoStore() {
 
 /**
  * The partner list cache. Every write answers with the full new list, which
- * replaces the cached one, and the public row query is invalidated in both
- * modes, so this browser reads the row again. In live the public read sits
- * behind a CDN cache of up to a minute (s-maxage=60), so visitors can see
- * the old row for up to that minute after a change.
+ * replaces the cached one, and the partners row query is invalidated in both
+ * modes, so this browser reads the row again. In live that read
+ * (`GET /directory/partners`) is members only and answers `private, no-store`,
+ * so every member's next fetch returns the new row.
  */
 function usePartnerListCache() {
   const { demoMode } = useDemoMode();

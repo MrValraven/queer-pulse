@@ -61,7 +61,6 @@
   position: relative;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -93,7 +92,6 @@
   letter-spacing: -0.02em;
 }
 .secHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .secHead .sub {
@@ -247,7 +245,6 @@
 }
 .coQuote {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-15);
   color: var(--ink-60);
   line-height: 1.55;
@@ -306,7 +303,6 @@
   letter-spacing: -0.01em;
 }
 .verifyHead h3 em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .verifyGrid {
@@ -356,7 +352,6 @@
   line-height: 1.04;
 }
 .writeBox h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .writeBox p {
@@ -434,7 +429,6 @@
 }
 .coReviewText {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-14-5);
   color: var(--ink);
   line-height: 1.55;

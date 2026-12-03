@@ -28,7 +28,6 @@
   line-height: 1;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .hero p {
@@ -58,7 +57,6 @@
   letter-spacing: -0.02em;
 }
 .section h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -117,7 +115,6 @@
   letter-spacing: -0.015em;
 }
 .formBox h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .formBox > div > p {

@@ -33,7 +33,7 @@ consequences**:
 ## Reduced motion — use the repo's flag, not motion's
 
 ```tsx
-import { useMotionPrefs } from "../../app/providers/MotionProvider";
+import { useMotionPrefs } from "../../app/providers/motionPrefs";
 const { reducedMotion } = useMotionPrefs();
 ```
 

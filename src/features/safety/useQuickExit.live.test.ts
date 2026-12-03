@@ -8,7 +8,10 @@ import {
   type Mock,
 } from "vitest";
 import type { UnversionedPostResult } from "../../shared/api/client";
-import { isLogoutPending } from "../../shared/api/pendingLogout";
+import {
+  isLogoutPending,
+  readLogoutPending,
+} from "../../shared/api/pendingLogout";
 
 /**
  * Quick Exit in live mode (SEC-48): the logout always goes out, with this
@@ -20,7 +23,12 @@ import { isLogoutPending } from "../../shared/api/pendingLogout";
  * SEC-129: the other tabs are told.
  */
 interface QuickExitLiveMocks {
-  postLogout: Mock<(pushEndpoint?: string) => Promise<UnversionedPostResult>>;
+  postLogout: Mock<
+    (
+      pushEndpoint?: string,
+      sessionId?: string | null,
+    ) => Promise<UnversionedPostResult>
+  >;
   setSessionState: Mock<(next: string) => void>;
   purgeMessagingCache: Mock<() => Promise<void>>;
   markQuickExitPending: Mock<() => void>;
@@ -131,25 +139,54 @@ afterEach(() => {
   });
 });
 
+/** A confirmed live member whose session `GET /auth/me` named. */
+const SIGNED_IN = {
+  demoMode: false,
+  isSignedIn: true,
+  memberId: "m-1",
+  sessionId: "session-1",
+};
+
 describe("leaveNow in live mode", () => {
   it("logs out with this device's push endpoint even while the session is unconfirmed", () => {
     const replace = spyOnReplace();
 
-    leaveNow({ demoMode: false, isSignedIn: false, memberId: null }, vi.fn());
+    leaveNow(
+      { demoMode: false, isSignedIn: false, memberId: null, sessionId: null },
+      vi.fn(),
+    );
 
     expect(mocks.postLogout).toHaveBeenCalledWith(
       "https://push.example/device-1",
+      null,
     );
+    // No session known, so the marker is unbound.
+    expect(readLogoutPending()).toEqual({ sessionId: null });
     expect(mocks.setSessionState).toHaveBeenCalledWith("none");
     expect(mocks.purgeMessagingCache).toHaveBeenCalled();
     expect(mocks.markQuickExitPending).toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith(SAFE_DESTINATION);
   });
 
+  it("binds the marker and the logout to the signed-in session (ENG-741)", () => {
+    spyOnReplace();
+    mocks.postLogout.mockImplementation(
+      () => new Promise<UnversionedPostResult>(() => undefined),
+    );
+
+    leaveNow(SIGNED_IN, vi.fn());
+
+    expect(mocks.postLogout).toHaveBeenCalledWith(
+      "https://push.example/device-1",
+      "session-1",
+    );
+    expect(readLogoutPending()).toEqual({ sessionId: "session-1" });
+  });
+
   it("marks the logout pending before it goes out and clears it on a 2xx", async () => {
     spyOnReplace();
 
-    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+    leaveNow(SIGNED_IN, vi.fn());
 
     expect(mocks.isMarkerSetAtLogout).toEqual([true]);
     await vi.waitFor(() => expect(isLogoutPending()).toBe(false));
@@ -161,7 +198,7 @@ describe("leaveNow in live mode", () => {
       () => new Promise<UnversionedPostResult>(() => undefined),
     );
 
-    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+    leaveNow(SIGNED_IN, vi.fn());
 
     expect(replace).toHaveBeenCalledWith(SAFE_DESTINATION);
     expect(isLogoutPending()).toBe(true);
@@ -171,7 +208,7 @@ describe("leaveNow in live mode", () => {
     spyOnReplace();
     mocks.postLogout.mockResolvedValue({ ok: false, status: 503, code: null });
 
-    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+    leaveNow(SIGNED_IN, vi.fn());
     await Promise.resolve();
     await Promise.resolve();
 
@@ -181,7 +218,7 @@ describe("leaveNow in live mode", () => {
   it("tells the other tabs of the app", () => {
     spyOnReplace();
 
-    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+    leaveNow(SIGNED_IN, vi.fn());
 
     expect(mocks.announceSignedOut).toHaveBeenCalledTimes(1);
   });
@@ -192,7 +229,7 @@ describe("leaveNow in live mode", () => {
       throw new Error("storage blocked");
     });
 
-    leaveNow({ demoMode: false, isSignedIn: true, memberId: "m-1" }, vi.fn());
+    leaveNow(SIGNED_IN, vi.fn());
 
     expect(mocks.postLogout).toHaveBeenCalledTimes(1);
     expect(mocks.postLogout.mock.invocationCallOrder[0]).toBeLessThan(
@@ -206,10 +243,7 @@ describe("leaveNow in live mode", () => {
     spyOnReplace();
     const onStillHere = vi.fn();
 
-    leaveNow(
-      { demoMode: false, isSignedIn: true, memberId: "m-1" },
-      onStillHere,
-    );
+    leaveNow(SIGNED_IN, onStillHere);
     window.dispatchEvent(
       new PageTransitionEvent("pageshow", { persisted: true }),
     );
@@ -221,10 +255,7 @@ describe("leaveNow in live mode", () => {
     spyOnReplace();
     const onStillHere = vi.fn();
 
-    leaveNow(
-      { demoMode: false, isSignedIn: true, memberId: "m-1" },
-      onStillHere,
-    );
+    leaveNow(SIGNED_IN, onStillHere);
     window.dispatchEvent(
       new PageTransitionEvent("pageshow", { persisted: false }),
     );
@@ -238,10 +269,7 @@ describe("leaveNow in live mode", () => {
       spyOnReplace();
       const onStillHere = vi.fn();
 
-      leaveNow(
-        { demoMode: false, isSignedIn: true, memberId: "m-1" },
-        onStillHere,
-      );
+      leaveNow(SIGNED_IN, onStillHere);
       expect(onStillHere).not.toHaveBeenCalled();
       // A slow redirect still pending after one second keeps its way out.
       vi.advanceTimersByTime(1_000);

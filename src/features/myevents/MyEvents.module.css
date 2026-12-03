@@ -417,7 +417,6 @@
   position: relative;
 }
 .ins-stat em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -1676,7 +1675,6 @@
   margin-bottom: 9px;
 }
 .empty-h em {
-  font-style: italic;
   color: var(--accent);
 }
 .empty-sub {
@@ -2084,7 +2082,6 @@
   line-height: 1.08;
 }
 .modal-title em {
-  font-style: italic;
   color: var(--accent);
 }
 .modal-evname {
@@ -2401,7 +2398,6 @@
   z-index: 1;
 }
 .confirm-h em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }

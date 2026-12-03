@@ -68,7 +68,12 @@ export type LandingDraftAction =
       type: "clearPhoto";
       featureId: string;
       baseline: LandingSlotDraft;
-      /** The slot has a stored landing photo to remove; false restores the baseline. */
+      /** True when the save must send `photo: null` so the server copies
+       *  the member's profile photo in: the slot holds a stored staff upload
+       *  to replace, or it is empty and takes a fresh copy of the profile
+       *  photo. False when the slot already shows its profile photo copy, or
+       *  has nothing to copy; the slot then goes back to its baseline and
+       *  drops any pending upload. */
       hasStoredPhoto: boolean;
     }
   | {

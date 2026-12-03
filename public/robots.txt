@@ -1,7 +1,7 @@
 # QueerPulse robots policy
 #
 # Posture: DELIBERATELY QUIET. Only the public-service surface is indexed:
-# resources, safety, about/governance, policies and the local safe-spaces guide.
+# resources, safety, about/governance and policies.
 # The magazine, cinema, activism, archive and sustainer surfaces are
 # intentionally NOT indexed; they rely on word-of-mouth and direct sharing.
 # The Studio landing (/studio) is the one exception and is indexed.
@@ -80,13 +80,11 @@ Disallow: /magazine/apply-to-write
 Disallow: /magazine/editor
 Disallow: /magazine/writer
 Disallow: /magazine/pitches
-# Organiser-side volunteer surfaces. The listing (/about/volunteer) and each
-# opportunity's detail page stay public; posting, editing and triaging do not.
-# The `*` in the edit rule is the widely supported wildcard extension: a crawler
-# without it simply matches nothing, which is the behaviour before this line.
-Disallow: /about/volunteer/post
-Disallow: /about/volunteer/manage
-Disallow: /about/volunteer/opportunity/*/edit
+# Partners and volunteering are for members only: the partner directory, each
+# partner page and the application, the volunteer listing, each opportunity,
+# the activism guide and the organiser-side pages.
+Disallow: /about/partners
+Disallow: /about/volunteer
 # Block & mute is account settings living under the public /safety prefix.
 Disallow: /safety/block-mute
 # The one-time onboarding wizard and its legacy alias.
@@ -219,11 +217,9 @@ Disallow: /changemakers
 Disallow: /parents
 Disallow: /caregivers
 Disallow: /qr-scanner
-# Organiser-side volunteer surfaces (the listing and each opportunity's detail
-# page stay public).
-Disallow: /about/volunteer/post
-Disallow: /about/volunteer/manage
-Disallow: /about/volunteer/opportunity/*/edit
+# Partners and volunteering are for members only.
+Disallow: /about/partners
+Disallow: /about/volunteer
 # Block & mute is account settings living under the public /safety prefix.
 Disallow: /safety/block-mute
 # The one-time onboarding wizard and its legacy alias.

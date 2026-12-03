@@ -197,11 +197,13 @@ function FullSpotlight({ community: d }: { community: FullCommunity }) {
                   </span>
                 )}
               </span>
-              <Translation
-                i18nKey="homepage:communities.spotlight.keptBy"
-                values={{ name: d.host.name, extra: d.host.extra }}
-                components={{ b: <b /> }}
-              />
+              <span className={styles.hostText}>
+                <Translation
+                  i18nKey="homepage:communities.spotlight.keptBy"
+                  values={{ name: d.host.name, extra: d.host.extra }}
+                  components={{ b: <b /> }}
+                />
+              </span>
             </span>
 
             <div className={styles.cmeta}>

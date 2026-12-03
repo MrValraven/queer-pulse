@@ -306,7 +306,6 @@
   position: relative;
 }
 .successTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .successSub {

@@ -13,9 +13,9 @@ export const MY_PARTNERS_KEY = "my-partners";
  * The partner profiles the signed-in member MAINTAINS (PRD-263).
  *
  * Until this existed an approved partner could not change one character of its
- * own public page: staff could reach the featured flag and a testimonial, and
+ * own partner page: staff could reach the featured flag and a testimonial, and
  * nothing else, so a partner whose phone number or address changed kept the
- * wrong one on a public support page until an engineer edited the row by hand.
+ * wrong one on its support page until an engineer edited the row by hand.
  *
  * NOT collapsed into an empty state on failure. "You maintain no partner
  * profile" and "we could not reach the server" are opposite answers, and an
@@ -48,8 +48,8 @@ export interface UpdateMyPartnerVars {
 /**
  * A partner saving its own profile. No network in demo mode (the editor still
  * runs its full save/success path against the mock), and in live mode the
- * public partner queries are invalidated alongside the owner's own, because
- * the edit changes the page a visitor sees, which is the whole point of it.
+ * partner queries are invalidated alongside the owner's own, because the
+ * edit changes the page members see, which is the whole point of it.
  */
 export function useUpdateMyPartner() {
   const { demoMode } = useDemoMode();

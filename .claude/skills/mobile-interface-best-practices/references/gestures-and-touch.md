@@ -3,10 +3,9 @@
 Building touch interaction on the mobile web (PWA + mobile site). Each rule is
 one line, then a short _why_.
 
-**In QueerPulse:** reuse `useSwipe()` (`src/shared/hooks/`) for horizontal
-swipes — it's Pointer Events, ignores mouse pointers, requires a threshold, and
-only fires when the drag is more horizontal than vertical, so vertical scroll is
-never hijacked. `usePrefersReducedMotion()` and `useMediaQuery()` exist too. The
+**In QueerPulse:** reuse `useVerticalSwipe()` (`src/shared/hooks/`) for
+sheet-style vertical swipes and the feature hooks (`useSwipeTrack` in messages)
+as the model for horizontal ones. `usePrefersReducedMotion()` and `useMediaQuery()` exist too. The
 messaging long-press overlay and swipe-to-reply already live under
 `messaging-craft` — this reference is the general vocabulary.
 
@@ -48,11 +47,11 @@ Three numbers, three purposes — don't conflate them.
 
 ## Pointer Events over Touch Events
 
-- **Handle input with Pointer Events, not Touch Events.** _One model for mouse, pen, and touch; `PointerEvent` extends `MouseEvent`, so one code path covers all — this is what `useSwipe` does._
+- **Handle input with Pointer Events, not Touch Events.** _One model for mouse, pen, and touch; `PointerEvent` extends `MouseEvent`, so one code path covers all — this is what `useVerticalSwipe` does._
 - **Use `pointerdown`/`pointermove`/`pointerup`; branch on `event.pointerType`** (`"mouse" | "pen" | "touch"`) _only when a device genuinely needs different treatment._
 - **Call `setPointerCapture(event.pointerId)` on drag start.** _Retargets later moves to your element even when the finger slides outside it; capture auto-releases on `pointerup`/`pointercancel`._
 - **Don't mix pointer logic with `click`, and never run both.** _Browsers still emit compatibility mouse/click events after touch; debounce or cancel so an action doesn't fire twice._
-- **Always handle `pointercancel`.** _The system can steal a gesture (incoming call, scroll takeover); reset drag state or it hangs — `useSwipe` drops its start point on cancel for exactly this._
+- **Always handle `pointercancel`.** _The system can steal a gesture (incoming call, scroll takeover); reset drag state or it hangs — `useVerticalSwipe` drops its start point on cancel for exactly this._
 
 ```js
 function onPointerDown(pointerEvent) {

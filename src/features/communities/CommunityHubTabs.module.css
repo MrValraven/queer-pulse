@@ -239,7 +239,6 @@
   color: var(--ink-60);
   line-height: 1.5;
   margin-top: 3px;
-  font-style: italic;
 }
 .modMeta {
   font-size: var(--text-12);

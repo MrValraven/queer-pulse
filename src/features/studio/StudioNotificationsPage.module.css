@@ -35,7 +35,6 @@
   line-height: 1;
 }
 .pageH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
@@ -47,7 +46,6 @@
 }
 .dek em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 /* Feed wrapper */
@@ -183,12 +181,10 @@
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .ntBody h4 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .reply {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13-5);
   color: rgba(var(--studio-ink-rgb), 0.82);
   line-height: 1.5;
@@ -231,6 +227,5 @@
   margin-top: 8px;
 }
 .empty em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }

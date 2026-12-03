@@ -26,8 +26,6 @@ Four companions — enforce your side, don't duplicate theirs:
 
 ## The checklist
 
-Create a todo per section when applying this to real work.
-
 ### 1. Layout & spacing
 
 - **Spacing comes from one scale, never arbitrary px.** Use the spacing/gap tokens (`src/styles/tokens/spacing.css`); compose with `clamp()`/`calc()` from tokens rather than hardcoding `13px`. _One source of truth; consistent rhythm; global retuning stays trivial._
@@ -42,7 +40,7 @@ Create a todo per section when applying this to real work.
 ### 2. Visual hierarchy & type
 
 - **Build hierarchy from size + weight + colour + space _together_, not size alone.** Several gentle signals read more clearly than one loud jump. _Avoids cartoonish size leaps; more refined emphasis._
-- **De-emphasize with lighter colour or smaller size — not lighter font-weight.** Use ~2–3 text tiers (primary ink, `--ink-60`, `--ink-40`). On the plum panel, dim by moving text toward the background (`rgba(247,243,238,.8)` → `.5`), not toward grey. _Sub-400 weights get illegible; colour/size lowers emphasis while staying readable._
+- **De-emphasize with lighter colour or smaller size, keeping font-weight at 400 or above.** Use ~2–3 text tiers (primary ink, `--ink-60`, `--ink-40`). On the plum panel, dim by moving text toward the background (`rgba(var(--cream-rgb), .8)` → `.5`), away from grey. _Sub-400 weights get illegible; colour/size lowers emphasis while staying readable._
 - **One clear focal point per view** (the primary action or headline), then a deliberate 2nd and 3rd tier. Front-load what matters for F/Z scanning; lead with the conclusion. _Users scan, not read; guide "where do I look first / next."_
 - **Emphasize sparingly — if everything is bold, nothing is.** Match the house emphasis rule: display emphasis is a Fraunces italic `<em>` in coral, never bold. _Overusing emphasis destroys the contrast that creates focus._
 - **Keep the type system small:** Fraunces (display) + DM Sans (UI/body), ~2 weights each, ~3–5 distinct sizes from the existing scale. Reuse the same style for the same role everywhere. _Fewer variables → coherent system, meaningful contrast._
@@ -102,7 +100,7 @@ Reach for what exists before inventing. Tokens live in `src/styles/tokens/` and 
 | Page frame                                | `PageShell` (marketing) / `AppShell` (logged-in)                              | `src/shared/components/layout`       |
 | Motion primitives                         | `Reveal`, `FadeIn`, `Skeleton*`, scroll/reduced-motion hooks                  | `src/shared/components/ui` + `hooks` |
 
-**Patterns that are house law (see STYLE-RULES):** page/section background is `--cream`, never pure white; `--paper` only for small/medium cards with `1px solid rgba(45,27,61,.09)`; success/confirmation = the **plum panel** (plum bg, cream text, serif title with coral `<em>`, jade icon, `ghost-dark` buttons), never a big empty white card; decorative colour = low-opacity radial orbs, never solid blocks.
+**Patterns that are house law (see STYLE-RULES):** page/section background is always `--cream`; `--paper` is reserved for small/medium cards with `1px solid rgba(var(--line-rgb), .09)` (raw channel triples fail `scripts/check-design-tokens.mjs`); success/confirmation always uses the **plum panel** (plum bg, cream text, serif title with coral `<em>`, jade icon, `ghost-dark` buttons); decorative colour = low-opacity radial orbs.
 
 ## Quick self-review
 

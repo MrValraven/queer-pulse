@@ -7,6 +7,9 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { useToast } from "../../../shared/components/feedback/useToast";
+import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { forumErrorText } from "../forumErrors";
 import {
   deletePost,
   deleteThread,
@@ -242,7 +245,9 @@ interface VoteContext {
  * the OP card in every mounted `["forum-threads", …]` query (found by
  * `opPostId`) and the post in every mounted `["forum-thread-posts", …]` query
  * (found by `id`). In LIVE mode it then POSTs the vote and rolls both caches
- * back to their snapshots on error.
+ * back to their snapshots on error, then toasts the cause through
+ * `forumErrorText` (ENG-751: a vote in an archived community names the
+ * archive, with `FORUM_COMMUNITY_ARCHIVED`), so this write owns its error UI.
  *
  * DEMO patches only — no API call, no rollback. The demo THREAD LIST *is* cached
  * (its `queryFn` returns the mock as a single page) and its mock cards now carry
@@ -257,6 +262,8 @@ interface VoteContext {
 export function useVotePost() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const { t } = useTranslation();
   // Number of vote mutations currently in flight. Rapid toggles overlap, and
   // each `onError` rolls back to the snapshot it captured in `onMutate` — which,
   // for a later toggle, is an already-optimistically-patched state. That can
@@ -271,6 +278,8 @@ export function useVotePost() {
     { postId: string; value: 0 | 1 },
     VoteContext
   >({
+    // The cause toast below owns this write's error UI.
+    meta: { silentError: true },
     onMutate: ({ postId, value }) => {
       inFlightVotes.current += 1;
       // Deliberately NOT `cancelQueries`: both keys are prefix filters over
@@ -320,7 +329,7 @@ export function useVotePost() {
         refetchType: "none",
       });
     },
-    onError: (_error, _variables, context) => {
+    onError: (error, _variables, context) => {
       hasFailedVote.current = true;
       context?.threads.forEach(([key, data]) =>
         queryClient.setQueryData(key, data),
@@ -328,6 +337,7 @@ export function useVotePost() {
       context?.posts.forEach(([key, data]) =>
         queryClient.setQueryData(key, data),
       );
+      showToast(forumErrorText(t, error), "error");
     },
     onSettled: () => {
       inFlightVotes.current = Math.max(0, inFlightVotes.current - 1);

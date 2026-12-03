@@ -139,7 +139,6 @@
 
 .title::placeholder {
   color: var(--qs-text-mute);
-  font-style: italic;
   font-weight: 500;
 }
 

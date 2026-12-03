@@ -576,3 +576,26 @@ describe("the Studio discovery console grant", () => {
     expect(requiredRole("/admin/studio")).toBe("mod");
   });
 });
+
+describe("partners and volunteering gates", () => {
+  it("keeps the partner directory, partner pages and the application for signed-in members", () => {
+    expect(isGatedPath("/about/partners")).toBe(true);
+    expect(isGatedPath("/about/partners/rainbow-legal")).toBe(true);
+    expect(isGatedPath("/about/partners/apply")).toBe(true);
+  });
+  it("keeps the volunteer listing, opportunities, the guide and the organiser pages for signed-in members", () => {
+    expect(isGatedPath("/about/volunteer")).toBe(true);
+    expect(isGatedPath("/about/volunteer/opportunity/food-bank")).toBe(true);
+    expect(isGatedPath("/about/volunteer/opportunity/food-bank/edit")).toBe(
+      true,
+    );
+    expect(isGatedPath("/about/volunteer/guide")).toBe(true);
+    expect(isGatedPath("/about/volunteer/post")).toBe(true);
+    expect(isGatedPath("/about/volunteer/manage")).toBe(true);
+  });
+  it("leaves the other about pages open to signed-out visitors", () => {
+    expect(isGatedPath("/about")).toBe(false);
+    expect(isGatedPath("/about/for-organisations")).toBe(false);
+    expect(isGatedPath("/about/press-kit")).toBe(false);
+  });
+});

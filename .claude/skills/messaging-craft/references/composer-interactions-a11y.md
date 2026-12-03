@@ -16,11 +16,11 @@ The composer is the single most-used control in the feature. It should get out o
 
 **Optimistic send is instantaneous.** On send: generate the client message ID, clear the input, and render the pending bubble **in the same frame** — do not wait for the server round-trip. Restore the text into the composer if the send ultimately fails (so the user doesn't lose what they typed). See realtime-delivery-and-reliability.md for the outbox mechanics.
 
-**Draft preservation.** Keep the draft while the reply-preview banner is open or the user switches focus within the thread. Consider persisting per-conversation drafts across reloads (a known gap — WhatsApp/Telegram keep drafts; QueerPulse currently loses them on reload). If you add draft persistence, key by conversation ID and honor dual-mode.
+**Draft preservation.** Keep the draft while the reply-preview banner is open or the user switches focus within the thread. QueerPulse already keeps per-conversation drafts across reloads and devices (`drafts.ts` locally, synced to the participant's `draft` column from `1794720000000-AddConversationParticipantArchiveAndDraft`); extend that path, keyed by conversation ID and honoring dual-mode.
 
 **Severed states.** For official/announcement threads or blocked counterparts, the composer is replaced by a clear notice bar (already handled) — the user should understand _why_ they can't type, in EN/PT.
 
-**Attachments (a current gap).** QueerPulse messaging is text-only today. When media is added, the composer grows an attach affordance; picked media shows as removable previews _above_ the input before send; each attachment sends as its own message part with its own delivery state; uploads show progress and are cancelable and retryable. Reuse the repo's existing storage/upload paths (S3/Mux exist elsewhere) rather than inventing a messaging-only uploader — coordinate with **nestjs-expert** for the backend slice.
+**Attachments.** The composer already has an attach affordance (`ComposerAttachButton`, `AttachmentPendingStrip`, `AttachmentUploadProgress`) for images, GIFs, documents and stickers: picked media shows as removable previews _above_ the input before send; each attachment sends as its own message part with its own delivery state; uploads show progress and are cancelable and retryable. Extend these and the repo's existing storage/upload paths; coordinate with **nestjs-expert** for the backend slice.
 
 ## Reactions
 

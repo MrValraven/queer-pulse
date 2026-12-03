@@ -1060,7 +1060,6 @@ button.tile:active:not([aria-disabled="true"]) {
 .podiumHold {
   font-family: var(--serif);
   font-size: var(--stage-main);
-  font-style: italic;
   font-weight: 500;
   line-height: 1.15;
   text-wrap: balance;

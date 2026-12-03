@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Package manager is **pnpm** (`pnpm-lock.yaml`).
 
 - `pnpm dev` — Vite dev server with HMR
-- `pnpm build` — typecheck then build (`tsc -b && vite build`)
+- `pnpm build`: build gates (`scripts/build-gates.mjs`), then `vite build`, then prerender
+- `pnpm typecheck`: `tsc -b --noEmit`
 - `pnpm lint` — ESLint over the repo (`eslint .`)
 - `pnpm preview` — serve the production build
 
@@ -28,7 +29,7 @@ A large React app for QueerPulse (a queer community platform), running in **demo
 
 ### Feature-first structure
 
-Code lives in `src/features/<domain>/` (e.g. `gatherings`, `magazine`, `cinema`, `studio`, `marketing`, `resources`, `communities`, `members`). There are ~140 page components. A typical page folder contains:
+Code lives in `src/features/<domain>/` (e.g. `gatherings`, `magazine`, `cinema`, `studio`, `marketing`, `resources`, `communities`, `members`), with several hundred page components. A typical page folder contains:
 
 - `XPage.tsx` — the route component (named export, registered in `src/app/routes.tsx`)
 - `XPage.module.css` — its styles
@@ -42,7 +43,7 @@ Code lives in `src/features/<domain>/` (e.g. `gatherings`, `magazine`, `cinema`,
 
 ### Routing
 
-`src/app/routes.tsx` eagerly registers every page. Crucially, pages do **not** hardcode paths — they call `linkToPath()` from `src/app/routeMap.ts`, which translates the original design-prototype hrefs (`"QueerPulse Cinema.html"`, `"#discovery"`) into clean router slugs (`/cinema`, `/#discovery`). When adding links between pages, use `linkToPath(...)`.
+`src/app/routes.tsx` registers every page as a lazy chunk through `lazyNamed` / `loadRouteChunk` (`src/app/routeHelpers`). Pages call `linkToPath()` from `src/app/routeMap.ts` for every path; it translates the original design-prototype hrefs (`"QueerPulse Cinema.html"`, `"#discovery"`) into clean router slugs (`/cinema`, `/#discovery`). When adding links between pages, use `linkToPath(...)`.
 
 ### Page shells
 
@@ -53,10 +54,10 @@ Every page wraps itself in one of two frames (don't hand-roll nav/footer):
 
 ### App composition
 
-`src/app/App.tsx` nests providers: `ThemeProvider` → `I18nProvider` → `ToastProvider` → `BrowserRouter` → `ScrollManager` → `AppRoutes`.
+`src/app/App.tsx` composes the providers (`RootProviders` for theme, demo mode, i18n and toasts, then `BrowserRouter`, `ShellFrameProvider`, `DataProviders` and the navigation providers around `AppRoutes`). Read it for the current nesting before adding a provider.
 
 - Toasts: `useToast()` from `src/shared/components/feedback/useToast` → `const { showToast } = useToast()`.
-- i18n: `useTranslation()` (`src/shared/i18n`), strings in `strings.en.ts`.
+- i18n: `useTranslation()` (`src/shared/i18n`), strings in the catalogs under `src/shared/i18n/catalogs/en/` and `catalogs/pt/`.
 
 ### Shared layer
 
@@ -96,8 +97,9 @@ To find the file for a route, reverse `linkToPath`: a page named `QueerPulse <Ti
 
 - **Design tokens only** (`var(--plum)`, `--accent`, `--cream`, `--jade`, `--ink`, …) — never hardcode hex.
 - **Page/section backgrounds are `--cream`. Never a pure-white page background.** `--paper` (#FFFFFF) is only for small/medium card surfaces on cream, with the standard `1px solid rgba(var(--line-rgb), .09)` border. **Never write the raw channels `rgba(45,27,61,…)` in a CSS Module** — `scripts/check-design-tokens.mjs` fails the build on it. Hairlines and borders use `--line-rgb`, which flips to cream in dark mode; backgrounds and drop shadows use `--plum-rgb`, which does not.
-- **Success / confirmation surfaces use the plum-panel pattern**: `background: var(--plum)`, cream text, serif title with an italic `<em>` in coral, jade success icon, `ghost-dark` buttons. Never a big empty white card. Inside a `<Modal>` the success state is flat (`SuccessPanel` does this itself through `IsInsideModalContext`); never a card inside the dialog.
-- Type: Fraunces serif for display/headings/pull-quotes (italic `<em>` = coral emphasis); DM Sans for body/UI/buttons. No monospace.
+- **Success / confirmation surfaces use the plum-panel pattern**: `background: var(--plum)`, cream text, serif title with an upright `<em>` in coral, jade success icon, `ghost-dark` buttons. Never a big empty white card. Inside a `<Modal>` the success state is flat (`SuccessPanel` does this itself through `IsInsideModalContext`); never a card inside the dialog.
+- Type: Fraunces serif for display/headings/pull-quotes (upright `<em>` = coral emphasis); DM Sans for body/UI/buttons. No monospace.
+- **No italic type (2026-12-02).** Never add `font-style: italic`. `src/styles/base.css` resets `em`/`i` to upright. Only two things stay italic: the "Queer*Pulse*" wordmark (its own explicit rules) and text a person typed formatting into, marked with `data-member-text`.
 - Buttons: always the `<Button>` component (`variant="primary|ghost|ghost-dark|jade"`, `size`, polymorphic via `to`/`href`) — never `class="btn btn-*"` or ad-hoc `<button>`.
 - Never nest a `<button>` inside a router `<Link>`; use `<span role="button" tabIndex={0}>` with `onClick` (preventDefault + stopPropagation) + `onKeyDown`.
 - Respect `prefers-reduced-motion`; standard easing is `var(--ease)`.

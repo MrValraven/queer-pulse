@@ -1726,13 +1726,18 @@
   animation: msgBubbleIn var(--dur-fast) var(--ease) both;
 }
 @media (hover: hover) {
-  .reactionChip:hover {
+  .reactionChip:not([aria-disabled="true"]):hover {
     background: rgba(var(--plum-rgb), 0.06);
     transform: translateY(-1px);
   }
 }
-.reactionChip:active {
+.reactionChip:not([aria-disabled="true"]):active {
   transform: scale(0.94);
+}
+/* ENG-762: a chip on a thread the member may no longer react in shows its
+   count and toggles nothing. */
+.reactionChip[aria-disabled="true"] {
+  cursor: default;
 }
 @media (prefers-reduced-motion: reduce) {
   .reactionChipEnter {
@@ -2806,7 +2811,6 @@
   max-width: min(80%, 46ch);
   padding: 8px 14px;
   font-size: var(--text-14);
-  font-style: italic;
   color: var(--ink-40);
 }
 /* A tombstone the server marks `canReport: true` (evidence-hold window) is
@@ -3539,7 +3543,6 @@
 .forwardedLabel {
   display: block;
   font-size: var(--text-11);
-  font-style: italic;
   font-weight: 600;
   opacity: 0.7;
   margin-bottom: 2px;

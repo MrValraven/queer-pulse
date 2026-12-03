@@ -91,7 +91,6 @@
 }
 .note {
   margin: 0;
-  font-style: italic;
   overflow-wrap: anywhere;
   max-width: 70ch;
 }

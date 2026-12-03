@@ -42,7 +42,6 @@
 }
 
 .heading em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -126,7 +125,6 @@
 }
 
 .cardTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -384,7 +382,6 @@
 }
 
 .incTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 

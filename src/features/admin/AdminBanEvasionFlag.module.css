@@ -92,7 +92,6 @@
 .note {
   margin: 9px 0 0;
   font-size: var(--text-12-5);
-  font-style: italic;
   color: var(--ink-60);
   line-height: 1.55;
 }

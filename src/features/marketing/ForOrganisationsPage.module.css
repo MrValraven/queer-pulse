@@ -73,7 +73,6 @@
   margin-bottom: 8px;
 }
 .doH2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .doSub {
@@ -132,7 +131,6 @@
   line-height: 1.1;
 }
 .tierName em {
-  font-style: italic;
   color: var(--accent);
 }
 .tierFeatured .tierName {
@@ -147,7 +145,6 @@
   line-height: 1;
 }
 .tierPrice em {
-  font-style: italic;
   color: var(--accent);
 }
 .tierFeatured .tierPrice {
@@ -276,9 +273,6 @@
   line-height: 1;
   margin-bottom: 8px;
 }
-.procN em {
-  font-style: italic;
-}
 .proc h4 {
   font-family: var(--serif);
   font-weight: 500;
@@ -294,7 +288,6 @@
   margin: 0;
 }
 .proc p em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .proc p b {
@@ -321,7 +314,6 @@
   margin-bottom: 6px;
 }
 .proof h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .proofSub {
@@ -401,9 +393,6 @@
   color: var(--text-strong);
   letter-spacing: -0.01em;
 }
-.partnerName em {
-  font-style: italic;
-}
 .partnerSince {
   font-size: var(--text-12-5);
   color: var(--ink-40);
@@ -430,7 +419,6 @@
 .quoteCard p {
   font-family: var(--serif);
   font-weight: 300;
-  font-style: italic;
   font-size: var(--text-24);
   color: var(--text-strong);
   letter-spacing: -0.01em;
@@ -522,7 +510,6 @@
   max-width: 14ch;
 }
 .ctaSection h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .ctaSection p {

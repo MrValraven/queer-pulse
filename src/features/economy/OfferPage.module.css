@@ -58,7 +58,6 @@
   max-width: 20ch;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .body {
@@ -153,7 +152,6 @@
   margin-bottom: 28px;
 }
 .other h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .offerList {

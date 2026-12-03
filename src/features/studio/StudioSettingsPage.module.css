@@ -26,12 +26,10 @@
   margin-bottom: 10px;
 }
 .pageH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-14);
   color: var(--studio-text-muted);
   line-height: 1.6;
@@ -70,12 +68,10 @@
   margin-bottom: 6px;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .secDek {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13-5);
   color: var(--studio-text-muted);
   line-height: 1.6;
@@ -164,12 +160,10 @@
   margin-bottom: 3px;
 }
 .ot h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .ot p {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13);
   color: var(--studio-text-muted);
   line-height: 1.55;
@@ -244,7 +238,6 @@
 }
 .rcardSub {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-12-5);
   color: var(--studio-text-muted);
   line-height: 1.5;
@@ -277,7 +270,6 @@
 }
 .eraseNote {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-12);
   color: var(--studio-text-faint);
   margin-top: 2px;

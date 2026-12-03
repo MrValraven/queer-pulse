@@ -113,7 +113,8 @@ export interface ListingPhotoFramingResponse {
 }
 
 /**
- * A directory grid card from the public `GET /directory` endpoint. Mirrors the
+ * A directory grid card from the member-only `GET /directory` endpoint
+ * (`ActiveMemberGuard`, `Cache-Control: private, no-store`). Mirrors the
  * backend's `DirectoryCardDTO`. `tint`/`av` are presentation primitives; the
  * category label and badge copy are resolved on the frontend. `memberFirst` is
  * non-null only when the listing is linked to its owner's member profile.
@@ -282,7 +283,8 @@ function setOwnedParam(
   if (owned && owned.length > 0) search.set("owned", owned.join(","));
 }
 
-/** GET /directory: every live directory listing (public), optionally
+/** GET /directory: every live directory listing, for an active member only
+ * (`ActiveMemberGuard`, `Cache-Control: private, no-store`), optionally
  * filtered. Always the bare, `DEFAULT_LIST_LIMIT`-capped array shape, for
  * whole-catalog callers that need the full working set client-side as one
  * list (the gatherings venue picker, @mention suggestions,
@@ -316,7 +318,7 @@ export function getDirectory(params?: {
 /**
  * GET /directory/adult: the live 18+ listings, for a signed-in active member
  * only (`ActiveMemberGuard`, `Cache-Control: private, no-store`). A bare card
- * array, capped at 100 by the server, in the default order. The public
+ * array, capped at 100 by the server, in the default order. The other
  * `/directory` reads never return these, so the Online tab merges this list
  * in when a member turns on "Show 18+ shops".
  */
@@ -453,7 +455,7 @@ export interface DirectoryDetailDTO extends DirectoryCardDTO {
   /** What the business sells and what it costs, in the owner's own words
    * ("from 25 EUR", "sliding scale"). Empty when it prices nothing. */
   services?: ListingServiceOffering[];
-  /** Which priced list the public page shows. Absent reads as `"services"`. */
+  /** Which priced list the listing page shows. Absent reads as `"services"`. */
   pricingMode?: ListingPricingMode;
   /** The menu, with `file.url` already resolved to a fetchable URL. Absent
    * when the listing has none. */
@@ -541,8 +543,9 @@ export interface DirectoryDetailDTO extends DirectoryCardDTO {
 
 /**
  * GET /directory/by-member/:slug: a member's publicly-live directory listings
- * (public, no auth). Returns `[]` for unknown members. Same redacted card DTO
- * the public grid uses, so visitors can see the places a member runs.
+ * (active members only: `ActiveMemberGuard`, `Cache-Control: private,
+ * no-store`). Returns `[]` for unknown members. Same redacted card DTO the
+ * directory grid uses, so members can see the places another member runs.
  */
 export const getListingsByMember = (slug: string) =>
   apiGet<DirectoryCardDTO[]>(
@@ -551,7 +554,8 @@ export const getListingsByMember = (slug: string) =>
     validateDirectoryList,
   );
 
-/** GET /directory/:slug: one live directory listing by slug (public). */
+/** GET /directory/:slug: one live directory listing by slug (active members
+ * only, `Cache-Control: private, no-store`). */
 export const getDirectorySpace = (slug: string) =>
   apiGet<DirectoryDetailDTO>(
     `/directory/${slug}`,
@@ -594,10 +598,10 @@ export const editReview = (
 ) => apiPatch<Review>(`/directory/${slug}/reviews/${reviewId}`, input);
 
 /**
- * The answer to a helpful-vote mutation. This is the ONLY place a member's own
- * vote state (`hasVoted`) is ever revealed: the public reads are CDN-cached,
- * so carrying it there would hand one member's vote to the next reader. See
- * `useReviewHelpful` for how the control is built around that.
+ * The answer to a helpful-vote mutation: the review's new count and the
+ * member's own vote state after the press. The detail read carries the same
+ * per-reader `hasVoted` on each review, so this answer keeps the cached copy
+ * in step. See `useReviewHelpful` for the cache patch.
  */
 export interface ReviewHelpfulResponse {
   reviewId: string;

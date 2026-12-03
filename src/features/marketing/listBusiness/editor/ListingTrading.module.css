@@ -117,6 +117,14 @@
   color: var(--ink-40);
 }
 
+/* The quiet line the successor picker shows when it has nothing to offer. */
+.movedToNote {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
 /* ── The permanent-closure confirmation's consequence list ───── */
 
 .consequences {

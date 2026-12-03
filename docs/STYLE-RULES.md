@@ -29,7 +29,7 @@ Confirmation / success / "you're done" surfaces use the **plum panel** pattern, 
 emphasis treatment as the manifesto/gatherings/outro and the create-gathering success:
 
 - `background: var(--plum)`, `color: var(--cream)`, rounded.
-- Serif title (Fraunces) with an italic `<em>` in **coral** accent.
+- Serif title (Fraunces) with an upright `<em>` in **coral** accent.
 - Tinted success icon (jade), body text in `rgba(247,243,238,.8)`, meta in `~.5`.
 - Buttons on plum use `variant="ghost-dark"` (or primary coral).
 
@@ -41,7 +41,7 @@ Inside a `<Modal>` the success state is flat: the dialog is already the surface,
 
 ## Type
 
-- Display/H1–H3, pull quotes → **Fraunces** serif, weight 300–500, italic `<em>` = coral.
+- Display/H1–H3, pull quotes → **Fraunces** serif, weight 300–500, upright `<em>` = coral. No italic anywhere except the wordmark and member-typed formatting (`data-member-text`).
 - Body, UI, buttons, labels, nav → **DM Sans**. No monospace anywhere.
 - **Never write a px `font-size`.** Reach for a role name first (`--text-body`,
   `--text-body-lg`, `--text-body-sm`, `--text-caption`, `--text-label`, `--text-eyebrow`)

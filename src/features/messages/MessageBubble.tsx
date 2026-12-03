@@ -13,10 +13,7 @@ import {
   BubbleTrailingMarks,
 } from "./MessageBubbleParts";
 import { useBubbleLabelIds } from "./bubbleLabelIds";
-import {
-  findReactionMine,
-  myReactionKeys as heldReactionKeys,
-} from "./reactionKeys";
+import { myReactionKeys as heldReactionKeys } from "./reactionKeys";
 import { InlineEditField } from "./InlineEditField";
 import { MessageBubbleBody } from "./MessageBubbleBody";
 import type { MetaStatus } from "./MessageSendStatus";
@@ -104,6 +101,8 @@ function MessageBubbleImpl({
   const {
     canOpenOverlay,
     canInteract,
+    reactFromBar,
+    toggleChip,
     canReportThisTombstone,
     reactions,
     gestures,
@@ -221,16 +220,8 @@ function MessageBubbleImpl({
           .join(" ")}
       >
         <MessageActions
-          onReact={(reactionKey) =>
-            // Reads the reaction's actual prior state, so re-picking a
-            // reaction you already have toggles it off instead of "adding"
-            // it again.
-            onReactionToggle?.(
-              message,
-              reactionKey,
-              findReactionMine(reactions, reactionKey),
-            )
-          }
+          // Absent where the member may not react (`useBubbleInteractionState`).
+          onReact={reactFromBar}
           // Same gate as swipe-to-reply: only a server-acked, non-deleted
           // message can be quoted, so the button hides until then.
           onReply={canInteract && onReply ? () => onReply(message) : undefined}
@@ -240,9 +231,7 @@ function MessageBubbleImpl({
       </div>
       <BubbleReactionStrip
         reactions={reactions}
-        onToggle={(reactionKey, mine) =>
-          onReactionToggle?.(message, reactionKey, mine)
-        }
+        onToggle={toggleChip}
         isNewReaction={(reactionKey) =>
           isNewReaction?.(message, reactionKey) ?? false
         }

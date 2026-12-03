@@ -59,7 +59,6 @@
   max-width: 22ch;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -69,7 +68,6 @@
   max-width: 58ch;
 }
 .sub em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 
@@ -181,7 +179,6 @@
   margin-bottom: 4px;
 }
 .eventInfo h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .eventMeta {
@@ -209,7 +206,6 @@
   border-radius: var(--radius-8);
   font-family: var(--serif);
   font-weight: 300;
-  font-style: italic;
   font-size: var(--text-16);
   color: var(--ink);
   line-height: 1.6;
@@ -239,7 +235,6 @@
 }
 .roleCard h3 em,
 .commitCard h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .roleRow {

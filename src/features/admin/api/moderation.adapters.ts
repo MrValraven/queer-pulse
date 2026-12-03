@@ -440,7 +440,7 @@ function reportedMessageFrom(
       fileName: stringOrNull(facts.fileName),
       mimeType: stringOrNull(facts.mimeType),
       sizeBytes: typeof facts.sizeBytes === "number" ? facts.sizeBytes : null,
-      hasStoredFile: stringOrNull(facts.storageKey) !== null,
+      hasStoredFile: facts.hasStoredFile === true,
     };
   }
   return {

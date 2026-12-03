@@ -82,19 +82,23 @@ const homepageStories = [featureStory, ...storyCards].map((story, index) => ({
   image: story.image ?? null,
 }));
 
-/** A member slot's starting overrides: the profile's own tagline and photo,
- *  nothing overridden yet. Shared by the seed and `createDemoLandingFeature`. */
+/** A member slot's starting overrides: the profile's own tagline, and its
+ *  photo standing in as the landing photo copy the server makes at
+ *  activation, so the demo preview shows it. Shared by the seed and
+ *  `createDemoLandingFeature`. */
 export function demoMemberOverridesFor(member: {
   role?: string | null;
   photo?: string | null;
 }): AdminLandingMemberOverridesDTO {
+  const photoUrl = member.photo ?? null;
   return {
     profileTagline: member.role ?? null,
-    profileAvatarUrl: member.photo ?? null,
+    profileAvatarUrl: photoUrl,
     isProfilePhotoHidden: false,
     subtitle: null,
-    hasLandingPhoto: false,
-    landingPhotoUrl: null,
+    hasLandingPhoto: photoUrl !== null,
+    landingPhotoUrl: photoUrl,
+    photoSource: photoUrl === null ? null : "avatar",
     photoFraming: null,
   };
 }

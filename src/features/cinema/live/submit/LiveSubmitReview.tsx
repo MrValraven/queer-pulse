@@ -103,9 +103,7 @@ export function LiveSubmitReview({
     {
       rowId: "persona",
       fieldLabel: t("cinema:live.submit.field.persona.label"),
-      value: persona
-        ? persona.displayName
-        : t("cinema:live.submit.field.persona.none"),
+      value: persona ? persona.displayName : "",
       onEdit: editFilm,
     },
     {

@@ -5,7 +5,6 @@ import { eventZoneFormat } from "../eventTimezone";
 import { formatLabel } from "../gatheringCatalog";
 import { COST_KIND_LABEL_KEYS } from "../gatheringExtras";
 import { publicPlaceLine } from "../gatheringShareMessage";
-import { STORY_BRAND_NAME } from "./storyImage.data";
 import type { StoryImageContent } from "./storyImage";
 
 const DETAIL_SEPARATOR = " · ";
@@ -66,7 +65,6 @@ export function buildStoryContentFromDetail(
     publicPlaceLine(gathering, t) ||
     t("gatherings:create.v2.success.storyPlaceFallback");
   return {
-    brandName: STORY_BRAND_NAME,
     formatName: formatLabel(t, gathering.type).toLocaleUpperCase(),
     dayNumber: fmt.date(gathering.date, {
       day: "numeric",

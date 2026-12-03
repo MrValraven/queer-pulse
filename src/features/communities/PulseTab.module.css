@@ -253,13 +253,9 @@
   color: var(--ink-40);
   white-space: nowrap;
 }
-.rEdited {
-  font-style: italic;
-}
 .rSending {
   flex: none;
   font-size: var(--text-11-5);
-  font-style: italic;
   color: var(--ink-40);
   white-space: nowrap;
 }
@@ -273,7 +269,6 @@
 }
 .rTombstone {
   font-size: var(--text-13);
-  font-style: italic;
   color: var(--ink-40);
   margin-top: 2px;
 }

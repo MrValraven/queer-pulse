@@ -27,13 +27,14 @@ export interface MemberListingsResult {
 }
 
 /**
- * The public places a member runs, for the visitor view of `PlacesSection`.
+ * The places a member runs, for the visitor view of `PlacesSection`.
  *
  * Demo mode resolves against the static `DIRECTORY_PLACES` registry (mock
- * member slugs only) and never hits the network. Live mode fetches the public
- * `GET /directory/by-member/:slug` and maps each redacted card DTO onto the
- * `MemberPlace` view model — so a real member's places show for visitors too,
- * not just for the owner (whose own listings come from `GET /listings/mine`).
+ * member slugs only) and never hits the network. Live mode fetches
+ * `GET /directory/by-member/:slug` (members only, `private, no-store`) and
+ * maps each redacted card DTO onto the `MemberPlace` view model, so a real
+ * member's places show for visitors as well as for the owner (whose own
+ * listings come from `GET /listings/mine`).
  *
  * Returns the places alongside an `isError`/`refetch` pair: an outage must not
  * render as "this member runs nothing" (DES-22).

@@ -54,7 +54,6 @@
   letter-spacing: -0.01em;
 }
 .title em {
-  font-style: italic;
   color: var(--accent-text);
 }
 .section[data-tone="plum"] .title em {

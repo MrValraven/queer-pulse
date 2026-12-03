@@ -121,7 +121,6 @@
   margin-bottom: 6px;
 }
 .name em {
-  font-style: italic;
   color: var(--accent);
 }
 .role {
@@ -134,7 +133,6 @@
   font-weight: 300;
   font-size: var(--text-18);
   color: var(--ink);
-  font-style: italic;
   line-height: 1.55;
   border-left: 3px solid var(--accent);
   padding: 2px 0 2px 16px;
@@ -191,7 +189,6 @@
   margin-bottom: 14px;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sec p {
@@ -250,9 +247,6 @@
   font-weight: 400;
   font-size: var(--text-22);
   color: var(--accent);
-}
-.procNum em {
-  font-style: italic;
 }
 .procRow b {
   display: block;

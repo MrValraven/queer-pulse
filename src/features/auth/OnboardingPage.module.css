@@ -151,7 +151,6 @@
   margin-bottom: 14px;
 }
 .h em {
-  font-style: italic;
   color: var(--accent);
 }
 .p {
@@ -267,7 +266,6 @@
   font-size: var(--text-13-5);
   color: var(--ink-60);
   line-height: 1.6;
-  font-style: italic;
   margin-top: 8px;
 }
 

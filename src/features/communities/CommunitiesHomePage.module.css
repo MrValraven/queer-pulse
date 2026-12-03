@@ -41,7 +41,6 @@
 }
 .digestLbl {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-24);
   color: rgb(var(--cream-rgb));
   letter-spacing: -0.01em;

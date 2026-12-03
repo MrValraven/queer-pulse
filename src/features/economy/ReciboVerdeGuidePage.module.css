@@ -32,7 +32,6 @@
   max-width: 14ch;
 }
 .heroTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -68,7 +67,6 @@
   margin-bottom: 20px;
 }
 .blockTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -88,9 +86,6 @@
 .blockBody strong {
   color: var(--ink);
   font-weight: 600;
-}
-.blockBody em {
-  font-style: italic;
 }
 .blockBody ul {
   list-style: none;
@@ -131,7 +126,6 @@
   margin-bottom: 10px;
 }
 .ctaTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -195,7 +189,6 @@
   position: relative;
 }
 .disclaimerTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }

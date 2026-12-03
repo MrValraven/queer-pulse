@@ -13,6 +13,7 @@ const NOW = new Date("2026-11-30T12:00:00Z");
 
 const filledDraft: LiveSubmitDraft = {
   ...EMPTY_LIVE_SUBMIT_DRAFT,
+  personaId: "persona-filmmaker",
   title: "  My film ",
   directorName: "Rita Sá",
   year: "2025",
@@ -40,6 +41,7 @@ const uploadDraft: LiveSubmitDraft = {
   ...filledDraft,
   filmDelivery: "upload",
   filmFile: filmFileOf(10),
+  filmFileSignature: "video",
   screenerUrl: "",
 };
 
@@ -147,6 +149,16 @@ describe("liveSubmitBlockerKey", () => {
   });
 
   it("names each missing film field in order", () => {
+    expect(
+      liveSubmitBlockerKey(0, { ...filledDraft, personaId: null }, NOW),
+    ).toBe("cinema:live.submit.blocker.persona");
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        { ...filledDraft, personaId: null, title: " " },
+        NOW,
+      ),
+    ).toBe("cinema:live.submit.blocker.persona");
     expect(liveSubmitBlockerKey(0, { ...filledDraft, title: " " }, NOW)).toBe(
       "cinema:live.submit.blocker.title",
     );
@@ -213,6 +225,80 @@ describe("liveSubmitBlockerKey", () => {
     expect(
       liveSubmitBlockerKey(2, { ...filledDraft, rightsConfirmed: false }, NOW),
     ).toBe("cinema:live.submit.blocker.rights");
+  });
+});
+
+describe("liveSubmitBlockerKey film file bytes", () => {
+  it("blocks a file whose bytes are not a video", () => {
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        { ...uploadDraft, filmFileSignature: "not_video" },
+        NOW,
+      ),
+    ).toBe("cinema:live.submit.blocker.filmFileNotVideo");
+  });
+
+  it("names the wrong type ahead of the bytes, and the bytes ahead of the size", () => {
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        {
+          ...uploadDraft,
+          filmFile: filmFileOf(10, "image/png"),
+          filmFileSignature: "not_video",
+        },
+        NOW,
+      ),
+    ).toBe("cinema:live.submit.blocker.filmFileType");
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        {
+          ...uploadDraft,
+          filmFile: filmFileOf(20 * GIGABYTE + 1),
+          filmFileSignature: "not_video",
+        },
+        NOW,
+      ),
+    ).toBe("cinema:live.submit.blocker.filmFileNotVideo");
+  });
+
+  it("waits while the file's bytes are being read", () => {
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        { ...uploadDraft, filmFileSignature: "checking" },
+        NOW,
+      ),
+    ).toBe("cinema:live.submit.blocker.filmFileChecking");
+    expect(
+      liveSubmitBlockerKey(0, { ...uploadDraft, filmFileSignature: null }, NOW),
+    ).toBe("cinema:live.submit.blocker.filmFileChecking");
+  });
+
+  it("lets a file through when its bytes could not be read", () => {
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        { ...uploadDraft, filmFileSignature: "unreadable" },
+        NOW,
+      ),
+    ).toBeNull();
+  });
+
+  it("needs no byte check for a link", () => {
+    expect(
+      liveSubmitBlockerKey(
+        0,
+        {
+          ...filledDraft,
+          filmFile: filmFileOf(10),
+          filmFileSignature: "not_video",
+        },
+        NOW,
+      ),
+    ).toBeNull();
   });
 });
 
@@ -305,6 +391,7 @@ describe("toCreateSubmissionBody", () => {
       { termsVersion: "cinema-screening-2026-11", openCallId: "call-1" },
     );
     expect(body).toMatchObject({
+      personaId: "persona-filmmaker",
       title: "My film",
       language: null,
       country: "PT",

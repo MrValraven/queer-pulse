@@ -35,7 +35,6 @@
   margin-bottom: 16px;
 }
 .proseH em {
-  font-style: italic;
   color: var(--accent);
 }
 .section {
@@ -260,7 +259,6 @@
   margin-bottom: 8px;
 }
 .sidebarCard h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sidebarCard p {

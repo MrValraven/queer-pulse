@@ -41,7 +41,6 @@
   max-width: 16ch;
 }
 .heroH em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -88,7 +87,6 @@
   margin-bottom: 18px;
 }
 .proseH em {
-  font-style: italic;
   color: var(--accent);
 }
 .prose {
@@ -263,7 +261,6 @@
   margin-bottom: 8px;
 }
 .reportCard h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .reportCard p {

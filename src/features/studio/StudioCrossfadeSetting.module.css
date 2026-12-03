@@ -13,7 +13,6 @@
 }
 .text p {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13);
   color: var(--studio-text-muted);
   line-height: 1.55;

@@ -60,9 +60,14 @@ import { reasonLeadKeyOf } from "./notificationReason";
 import type { AvatarTint } from "../../../shared/components/ui/Avatar";
 import type { Language, TFunction } from "../../../shared/i18n/types";
 import type { Formatters } from "../../../shared/i18n/format";
-import type { Notification, NotifType } from "../notifications.types";
+import type {
+  Notification,
+  NotificationPicture,
+  NotifType,
+} from "../notifications.types";
 import {
   formatNotification,
+  goTogetherPairInviteIsWoken,
   type NotificationKind,
 } from "./formatNotification";
 import type {
@@ -346,6 +351,10 @@ const PERSONALIZED_KINDS = new Set<NotificationKind>([
   "event_lineup_invite",
   // SEC-112. The poster who invited the member onto their team.
   "volunteer_team_invite",
+  // ENG-740. The invitee who answered the poster's team invite.
+  "volunteer_team_accepted",
+  "volunteer_team_declined",
+  "volunteer_team_left",
   "event_lineup_accepted",
   "event_lineup_declined",
   "event_community_invite",
@@ -644,6 +653,39 @@ function overrideIconFor(
   );
 }
 
+/**
+ * The photo an event reminder leads with: the event's cover from the
+ * payload's `eventCoverUrl`, wearing the clock badge that says the event is
+ * almost here. `undefined` for every other kind, and for a reminder whose
+ * event has no cover or whose backend predates the field, which keeps the
+ * clock tile.
+ */
+function eventReminderPictureFor(
+  kind: NotificationKind | null,
+  payload: Record<string, unknown> | null | undefined,
+): NotificationPicture | undefined {
+  if (kind !== "event_reminder") return undefined;
+  const eventCoverUrl = payload?.eventCoverUrl;
+  if (typeof eventCoverUrl !== "string") return undefined;
+  const trimmedCoverUrl = eventCoverUrl.trim();
+  if (!trimmedCoverUrl) return undefined;
+  return { src: trimmedCoverUrl, badge: "clock" };
+}
+
+/**
+ * The suffix of a personalized row's copy key. A woken Go together invite
+ * says it was made earlier (ENG-750); every other row keeps `textNamed`.
+ */
+function namedTextVariantOf(
+  kind: NotificationKind | null,
+  payload: unknown,
+): "textNamed" | "textNamedEarlier" {
+  return kind === "go_together_pair_invite" &&
+    goTogetherPairInviteIsWoken(payload)
+    ? "textNamedEarlier"
+    : "textNamed";
+}
+
 export function notificationDtoToView(
   dto: NotificationDTO,
   t: TFunction,
@@ -742,11 +784,15 @@ export function notificationDtoToView(
                 : kind;
     view.actorSlug = hasProfile ? dto.actor.slug : undefined;
     const isPersonalized = Boolean(kind && PERSONALIZED_KINDS.has(kind));
+    const namedVariant = namedTextVariantOf(kind, dto.payload);
     view.actor = {
       name,
       href,
       textKey: isPersonalized
-        ? kindCopyKey(`notifications:type.${namedKey}.textNamed`, communityKind)
+        ? kindCopyKey(
+            `notifications:type.${namedKey}.${namedVariant}`,
+            communityKind,
+          )
         : undefined,
       textValues: isPersonalized ? textValues : undefined,
     };
@@ -767,6 +813,11 @@ export function notificationDtoToView(
   // `icon` for an actor-bearing row, so each override is the last word.
   const overrideIcon = overrideIconFor(kind, dto.payload);
   if (overrideIcon) view.icon = overrideIcon;
+
+  // An event reminder leads with the event's cover when the payload carries
+  // one. `icon` stays set, so a photo that fails to load shows the clock tile.
+  const picture = eventReminderPictureFor(kind, dto.payload);
+  if (picture) view.picture = picture;
 
   // PRD-15. "Someone wants to connect" carries the two answers themselves,
   // through the exact mechanism `subprofile_credit` below proved out: a
@@ -1023,7 +1074,7 @@ function appealSubmitHref(payload: Record<string, unknown>): string {
  * Where a safe-space review row goes (DES-417). Staff open the safe-space
  * console, where the overdue queue is worked. Everyone else opens the venue
  * the review is about, and a row with no venue (an early nomination step, or
- * a flag on a listing since deleted) opens the public safe-spaces page. A
+ * a flag on a listing since deleted) opens the local directory. A
  * legacy row carries no `audience`, so its overdue action marks it as staff.
  */
 function safeSpaceSourceHref(payload: Record<string, unknown>): string {
@@ -1036,7 +1087,7 @@ function safeSpaceSourceHref(payload: Record<string, unknown>): string {
   const listingSlug = payload.listingSlug;
   return typeof listingSlug === "string" && listingSlug
     ? businessPath(listingSlug)
-    : routes.safeSpaces;
+    : routes.directory;
 }
 
 /**

@@ -1,10 +1,11 @@
-import { apiGet, apiPost } from "../../../shared/api/client";
+import { apiGet } from "../../../shared/api/client";
 import type { Category } from "../safeSpaces";
 
 /**
- * A verified safe-space grid card from `GET /directory/safe-spaces`. Mirrors
- * the backend's `SafeSpaceCardDTO`. `reviews` is the raw count — the FE
- * composes the "N reviews" string at the adapter boundary so it can localize.
+ * The card fields of a verified safe space, the base of
+ * `SafeSpaceDetailDTO`. Mirrors the backend's `SafeSpaceCardDTO`. `reviews` is
+ * the raw count: the FE composes the "N reviews" string at the adapter
+ * boundary so it can localize.
  */
 export interface SafeSpaceCardDTO {
   /**
@@ -54,8 +55,8 @@ export interface SafeSpaceCardDTO {
 }
 
 /**
- * A removed-space grid card from `GET /directory/safe-spaces`. Mirrors the
- * backend's `RemovedSpaceCardDTO`.
+ * The card fields of a removed safe space, the base of
+ * `RemovedSpaceDetailDTO`. Mirrors the backend's `RemovedSpaceCardDTO`.
  */
 export interface RemovedSpaceCardDTO {
   status: "removed";
@@ -68,24 +69,6 @@ export interface RemovedSpaceCardDTO {
   removedDate: string;
   listedSince: string;
   flags: number;
-}
-
-/** Payload of `GET /directory/safe-spaces` — the safe-spaces directory page. */
-export interface SafeSpaceListDTO {
-  verified: SafeSpaceCardDTO[];
-  removed: RemovedSpaceCardDTO[];
-  stats: {
-    verified: number;
-    reviews: number;
-    /** Safe spaces standing in the REMOVED state right now. The backend
-     *  applies no date filter, so this is never "removals this year" and the
-     *  hub's copy no longer says it is. */
-    removed: number;
-    /** Newest `YYYY-MM-DD` badge date across the verified spaces on the page,
-     *  or null when no badge carries one. Optional so an older payload (and
-     *  the fixtures in this repo's tests) still typecheck. */
-    lastReVerifiedAt?: string | null;
-  };
 }
 
 /**
@@ -125,41 +108,8 @@ export interface RemovedSpaceDetailDTO extends RemovedSpaceCardDTO {
 /** Discriminated union returned by `GET /directory/safe-spaces/:slug`. */
 export type AnySafeSpaceDetailDTO = SafeSpaceDetailDTO | RemovedSpaceDetailDTO;
 
-/** GET /directory/safe-spaces — the safe-spaces directory grid + stats. */
-export const getSafeSpaces = () =>
-  apiGet<SafeSpaceListDTO>("/directory/safe-spaces");
-
 /** GET /directory/safe-spaces/:slug — one safe space by slug, verified or removed. */
 export const getSafeSpace = (slug: string) =>
   apiGet<AnySafeSpaceDetailDTO>(
     `/directory/safe-spaces/${encodeURIComponent(slug)}`,
   );
-
-/** Body of `POST /safe-space-nominations`. Only `placeName` is required. */
-export interface CreateSafeSpaceNominationBody {
-  placeName: string;
-  address?: string;
-  placeType?: string;
-  listingRef?: string;
-  reason?: string;
-}
-
-/** The recorded nomination echoed back by `POST /safe-space-nominations`. */
-export interface SafeSpaceNominationDTO {
-  id: string;
-  placeName: string;
-  address: string | null;
-  placeType: string | null;
-  listingRef: string | null;
-  reason: string | null;
-  status: string;
-  createdAt: string;
-}
-
-/**
- * POST /safe-space-nominations — suggest a place be reviewed for the safe-space
- * badge. Lands in the moderation queue as `pending`; nothing surfaces publicly.
- */
-export const submitSafeSpaceNomination = (
-  body: CreateSafeSpaceNominationBody,
-) => apiPost<SafeSpaceNominationDTO>("/safe-space-nominations", body);

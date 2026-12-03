@@ -154,7 +154,11 @@ export const LEGACY_REDIRECTS: [string, string][] = [
   // because `routes.event` no longer exists.
   ["/event", routes.events],
   // Local / Lisbon
-  ["/safe-spaces", routes.safeSpaces],
+  // The retired safe-spaces hub. Its links (the Instagram bio among them) reach
+  // mostly logged-out visitors, and the directory is members-only, so both
+  // paths open the public homepage.
+  ["/safe-spaces", routes.homepage],
+  ["/local/safe-spaces", routes.homepage],
   ["/visas", routes.visas],
   ["/arriving", routes.arriving],
   ["/map", routes.map],

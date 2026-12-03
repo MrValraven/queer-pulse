@@ -283,13 +283,11 @@
   max-width: 24ch;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--studio-jade-text);
   font-weight: 400;
 }
 .hero .sub {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-17);
   color: var(--s-text-60);
   margin-top: 14px;
@@ -351,7 +349,6 @@
   letter-spacing: -0.012em;
 }
 .cardH h3 em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .cardH .sub {
@@ -391,7 +388,6 @@
   font-size: var(--text-12);
   color: var(--s-text-60);
   font-family: var(--serif);
-  font-style: italic;
   flex-wrap: wrap;
   gap: 10px;
 }
@@ -431,7 +427,6 @@
   line-height: 1.4;
 }
 .rowWhat em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .rowWho {
@@ -443,14 +438,12 @@
   font-size: var(--text-11-5);
   color: var(--s-text-40);
   font-family: var(--serif);
-  font-style: italic;
   white-space: nowrap;
 }
 
 .hint {
   font-size: var(--text-12);
   color: var(--s-text-40);
-  font-style: italic;
   font-family: var(--serif);
   margin-bottom: 16px;
 }
@@ -567,7 +560,6 @@
   margin-bottom: 10px;
 }
 .sideCard h4 em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .sideCard p {
@@ -577,7 +569,6 @@
 }
 .sideCard p em {
   color: var(--studio-accent-text);
-  font-style: italic;
 }
 .sideList {
   list-style: none;
@@ -721,7 +712,6 @@
   letter-spacing: -0.015em;
 }
 .dropzone h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dropzone p {
@@ -749,7 +739,6 @@
   margin-bottom: 12px;
 }
 .uploaded h4 em {
-  font-style: italic;
   color: var(--studio-jade-text);
   font-size: var(--text-13);
 }
@@ -795,7 +784,6 @@
 }
 .warnCard em {
   color: var(--studio-accent-text);
-  font-style: italic;
 }
 .warnCard a {
   color: var(--studio-accent-text);
@@ -849,7 +837,6 @@
 }
 .splitRole {
   font-family: var(--serif);
-  font-style: italic;
 }
 .splitWho .nm {
   font-weight: 600;
@@ -888,7 +875,6 @@
 .splitFoot .total {
   font-size: var(--text-12-5);
   color: var(--s-text-40);
-  font-style: italic;
   font-family: var(--serif);
 }
 .splitFoot .total em {
@@ -953,7 +939,6 @@
 }
 .loudExplainer em {
   color: var(--studio-accent-text);
-  font-style: italic;
 }
 
 /* Add-collaborator inline form */
@@ -1023,7 +1008,6 @@
   margin-bottom: 12px;
 }
 .submitted h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .submitted p {
@@ -1065,7 +1049,6 @@
 .splitTotal {
   font-size: var(--text-12-5);
   color: var(--s-text-40);
-  font-style: italic;
   font-family: var(--serif);
 }
 

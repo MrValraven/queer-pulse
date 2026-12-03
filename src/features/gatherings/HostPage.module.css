@@ -55,7 +55,6 @@
   position: relative;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -152,7 +151,6 @@
   margin-bottom: 12px;
 }
 .stepContent h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .stepContent p {

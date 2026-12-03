@@ -205,7 +205,6 @@
   overflow-wrap: break-word;
 }
 .name em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -222,7 +221,6 @@
   font-family: var(--serif);
   font-size: var(--text-17);
   color: rgba(var(--cream-rgb), 0.72);
-  font-style: italic;
   margin-top: 10px;
 }
 .identity {
@@ -253,7 +251,6 @@
   margin-top: 22px;
 }
 .bio em {
-  font-style: italic;
   color: var(--accent);
 }
 @media (--lg) {
@@ -320,7 +317,6 @@
   margin-top: 4px;
 }
 .stat .v em {
-  font-style: italic;
   color: var(--accent);
 }
 @media (--lg) {
@@ -403,7 +399,6 @@
   letter-spacing: -0.015em;
 }
 .sb h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sbAll {
@@ -497,9 +492,6 @@ a.sbAll:hover {
   line-height: 1.16;
   letter-spacing: -0.01em;
 }
-.fgTitle em {
-  font-style: italic;
-}
 .fgMeta {
   font-size: var(--text-13);
   line-height: 1.45;
@@ -546,7 +538,6 @@ a.sbAll:hover {
   letter-spacing: -0.01em;
 }
 .festName em {
-  font-style: italic;
   color: var(--accent);
 }
 .festDetail {
@@ -554,7 +545,6 @@ a.sbAll:hover {
   color: rgba(var(--cream-rgb), 0.7);
   margin-top: 4px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .festAward {
   padding: 4px 10px;
@@ -643,9 +633,6 @@ a.sbAll:hover {
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
-.evMain h4 em {
-  font-style: italic;
-}
 .evSub {
   font-size: var(--text-12-5);
   color: rgba(var(--cream-rgb), 0.78);
@@ -723,7 +710,6 @@ a.sbAll:hover {
   line-height: 1.55;
   margin-bottom: 14px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .tjChips {
   display: flex;
@@ -774,7 +760,6 @@ a.sbAll:hover {
   color: rgba(var(--cream-rgb), 0.7);
   text-align: center;
   font-family: var(--serif);
-  font-style: italic;
 }
 .tjNote strong {
   color: var(--accent-ink);

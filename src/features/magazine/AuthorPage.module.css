@@ -56,14 +56,12 @@
   flex-wrap: wrap;
 }
 .name em {
-  font-style: italic;
   font-weight: 400;
   color: var(--accent);
 }
 .role {
   font-size: var(--text-18);
   color: var(--ink-60);
-  font-style: italic;
   font-family: var(--serif);
   font-weight: 300;
   margin-bottom: 22px;
@@ -75,7 +73,6 @@
   max-width: 55ch;
 }
 .bio em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .metaRow {
@@ -163,7 +160,6 @@
   margin-bottom: 6px;
 }
 .stat b em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -211,7 +207,6 @@
   letter-spacing: -0.015em;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sec a {
@@ -257,7 +252,6 @@
   margin-bottom: 12px;
 }
 .featTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .featTitle a {
@@ -321,9 +315,6 @@
   letter-spacing: -0.01em;
   line-height: 1.22;
 }
-.artTitle em {
-  font-style: italic;
-}
 .artDek {
   font-size: var(--text-14);
   color: var(--ink-60);
@@ -356,7 +347,6 @@
   margin-bottom: 10px;
 }
 .readlist h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .readlist p {
@@ -379,7 +369,6 @@
 }
 .readlist ol li em {
   color: var(--accent);
-  font-style: italic;
 }
 .readlist ol li span {
   font-size: var(--text-13);

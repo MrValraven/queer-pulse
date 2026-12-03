@@ -82,6 +82,9 @@ export function PublicProfileBySlug({ slug }: { slug: string }) {
         })}
         description={description}
         canonical={`${routes.publicProfile}/${profile.slug}`}
+        // useDocumentMeta swaps a members-only `/files/*` photo for the
+        // default card (a link preview fetches signed out); an external photo
+        // or a signed-out-readable copy stays the share image.
         image={profile.avatarUrl ?? undefined}
         type="profile"
       />

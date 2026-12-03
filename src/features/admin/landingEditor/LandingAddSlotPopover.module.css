@@ -105,27 +105,35 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap-sm);
+  padding: 8px 8px 4px;
 }
 
 .copyHead {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 2px 2px 0;
+  gap: 14px;
+  padding: 4px 4px 0;
 }
 
 .copyHeading {
   margin: 0;
-  font-size: var(--text-14);
+  font-size: var(--text-15);
   font-weight: 600;
   line-height: 1.35;
   color: var(--text-strong);
 }
 
-/* Copy fields stack in one column inside the narrow panel. */
+/* Copy fields fill the wide copy step, one per row. */
 .copyStep textarea,
 .copyStep input[type="text"] {
   width: 100%;
+}
+
+/* The quote grows with its text up to half the viewport, then scrolls. */
+.copyStep textarea {
+  field-sizing: content;
+  min-height: 7.5em;
+  max-height: 50vh;
 }
 
 .error {
@@ -143,7 +151,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 2px;
+  padding-top: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

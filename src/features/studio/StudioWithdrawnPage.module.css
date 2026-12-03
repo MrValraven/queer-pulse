@@ -91,7 +91,6 @@
   line-height: 1.02;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .sub {
@@ -102,7 +101,6 @@
   margin: 18px auto 0;
 }
 .sub em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 
@@ -124,7 +122,6 @@
   margin-bottom: 12px;
 }
 .card h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .card p {
@@ -155,7 +152,6 @@
   line-height: 1.55;
 }
 .jadeLine span em {
-  font-style: italic;
   color: var(--studio-jade-chip-text);
 }
 
@@ -185,7 +181,6 @@
   line-height: 1.05;
 }
 .rowH h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .rowH .subLine {
@@ -286,7 +281,6 @@
   font-size: var(--text-11);
   color: var(--s-text-40);
   font-family: var(--serif);
-  font-style: italic;
 }
 .tcard h3 {
   font-family: var(--serif);
@@ -297,7 +291,6 @@
   letter-spacing: -0.01em;
 }
 .tcard h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .meta {

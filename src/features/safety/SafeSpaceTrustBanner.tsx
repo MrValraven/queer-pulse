@@ -2,7 +2,7 @@ import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { SafeSpaceBadgeStatus } from "./SafeSpaceBadgeStatus";
 import { SafeSpaceTickIcon } from "./SafeSpaceTickIcon";
-import styles from "./SafeSpaceDetailPage.module.css";
+import styles from "./SafeSpaceTrust.module.css";
 
 interface Props {
   /** Trust tier as a number; the label is composed at render so it localizes.

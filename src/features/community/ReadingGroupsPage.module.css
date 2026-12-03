@@ -53,7 +53,6 @@
   position: relative;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -443,7 +442,6 @@
   font-family: var(--serif);
   font-size: var(--text-19);
   color: var(--ink-40);
-  font-style: italic;
 }
 
 /* Waitlist confirmation — plum success panel */
@@ -473,7 +471,6 @@
   color: rgba(var(--cream-rgb), 1);
 }
 .wpHead h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .wpSub {

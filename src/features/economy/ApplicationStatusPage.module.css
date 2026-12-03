@@ -32,7 +32,6 @@
   max-width: 18ch;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -51,7 +50,6 @@
   line-height: 1;
 }
 .counter em {
-  font-style: italic;
   color: var(--accent);
 }
 .counterSent {

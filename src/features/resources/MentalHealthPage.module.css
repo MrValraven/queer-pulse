@@ -20,7 +20,6 @@
   line-height: 1.04;
 }
 .secHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .secHead p {
@@ -155,7 +154,6 @@
   font-size: var(--text-14);
   color: var(--ink-60);
   line-height: 1.65;
-  font-style: italic;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -276,7 +274,6 @@
   letter-spacing: -0.015em;
 }
 .peerStrip h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .peerStrip p {

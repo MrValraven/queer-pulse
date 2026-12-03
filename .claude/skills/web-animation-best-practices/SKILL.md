@@ -23,8 +23,6 @@ Two companions, don't duplicate them:
 
 ## The checklist
 
-Create a todo per section when applying this to real work.
-
 ### 1. Purpose first — motion that means something
 
 - **Every animation communicates one of:** _where something came from / went_ (entrance, exit, navigation), _what changed_ (a value updated, an item was added/removed), _what's possible_ (hover/focus affordance), or _that the system is working_ (loading). Decorative-only motion is the exception, not the default, and is always the first thing to drop under reduced motion.
@@ -36,7 +34,7 @@ Create a todo per section when applying this to real work.
 - **Animate `transform` and `opacity`. Nothing else, almost ever.** These are composited on the GPU and don't trigger layout or paint. Animating `width`, `height`, `top`/`left`/`right`/`bottom`, `margin`, `padding`, `font-size` forces reflow ("layout thrash") and drops frames. Need a size/position change? Do it with `transform: scale()` / `translate()`, or use the FLIP technique (§7).
 - **`will-change` is a scalpel, not a default.** Add it only to an element that is _about_ to animate, and prefer letting it live in the animating class so it's scoped to when motion actually runs (our `FadeIn` does this). Slapping `will-change` on many elements wastes memory and backfires.
 - **Never drive animation with `setInterval`/`setTimeout` frames or scroll-event listeners.** Use CSS animations/transitions, `IntersectionObserver` (see `useScrollReveal`), or `requestAnimationFrame` if you must do JS animation. When you do read/write the DOM in JS, batch all reads then all writes — never interleave.
-- **Prefer CSS over JS** for entrances, hovers, and simple transitions; reach for JS/a library only for orchestration CSS can't express. This repo has **no animation library** — CSS + the primitives are the toolkit.
+- **Prefer CSS over JS** for entrances, hovers, and simple transitions. Interactions that need drag, layout/FLIP, presence or springs use the `motion` package under `<LazyMotion strict>`; that is the `motion-react` skill and the `motion-animator` agent.
 
 ### 3. Timing & easing
 

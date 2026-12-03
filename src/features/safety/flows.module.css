@@ -96,7 +96,6 @@
   margin-bottom: 10px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -164,7 +163,6 @@
   color: var(--text-strong);
 }
 .cardHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .cardSub {
@@ -703,7 +701,6 @@
 }
 .pausedReturnVal {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-20);
   color: var(--accent);
 }

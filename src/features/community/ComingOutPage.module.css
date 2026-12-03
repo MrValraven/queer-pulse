@@ -30,7 +30,6 @@
   max-width: 16ch;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -58,7 +57,6 @@
   color: var(--text-strong);
 }
 .h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .leadP {
@@ -108,7 +106,6 @@
 }
 .stepN {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-30);
   color: var(--accent);
   flex: none;

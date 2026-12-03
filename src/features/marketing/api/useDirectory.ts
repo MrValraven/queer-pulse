@@ -53,10 +53,11 @@ export { DIRECTORY_KEY };
  * match against locally.
  *
  * Demo mode returns the prototype's own `DIRECTORY_PLACES` registry and never
- * hits the network. Live mode fetches the public `GET /directory` (every live
- * listing, capped at the backend's `DEFAULT_LIST_LIMIT`) and adapts each card,
- * so with "Populate platform" OFF these surfaces work against real
- * businesses, and the fabricated fixture only appears in demo.
+ * hits the network. Live mode fetches the members-only `GET /directory` (every
+ * live listing, capped at the backend's `DEFAULT_LIST_LIMIT`; the read is
+ * `private, no-store`) and adapts each card, so with "Populate platform" OFF
+ * these surfaces work against real businesses, and the fabricated fixture only
+ * appears in demo.
  *
  * Returns a plain array (callers keep their own loading UI), so this stays a
  * drop-in for the previous synchronous read point.
@@ -298,7 +299,7 @@ export function useDirectoryPlacesPage(
  * falls back to the member's own submitted-listings overlay (so a demo
  * user's wizard-created listing is viewable and its owner-only affordances,
  * "Edit this listing" and replying to reviews, are reachable); live fetches the
- * public `GET /directory/:slug` and adapts it.
+ * members-only `GET /directory/:slug` (`private, no-store`) and adapts it.
  *
  * Returns `{ place, isLoading, isError, error, refetch }` as a whole object:
  * the live fetch is async, so the detail page must distinguish "still

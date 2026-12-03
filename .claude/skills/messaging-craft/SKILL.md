@@ -27,7 +27,7 @@ The standard for building QueerPulse's messaging feature at the level of WhatsAp
 | Message list, bubbles, grouping, date separators, virtualization, scroll anchoring, jump-to-bottom, history-load-without-jump, unread divider                                                                      | [references/message-list-and-scroll.md](references/message-list-and-scroll.md)                     |
 | Composer, send/Enter behavior, reply/quote, reactions, edit/delete, long-press overlay, swipe-to-reply, micro-animations, haptics, screen-reader/keyboard a11y, empty states                                       | [references/composer-interactions-a11y.md](references/composer-interactions-a11y.md)               |
 | Socket transport, message ordering, client-generated IDs, idempotency/dedup, delivery vs read receipts, presence/typing signal design, offline outbox, reconnect + history sync, push notifications, rate limiting | [references/realtime-delivery-and-reliability.md](references/realtime-delivery-and-reliability.md) |
-| Where the actual code lives, what exists vs. what's missing, the prioritized upgrade roadmap, migration/dual-mode rules                                                                                            | [references/queerpulse-messaging-map.md](references/queerpulse-messaging-map.md)                   |
+| Where the actual code lives, what is already built, the open items, migration/dual-mode rules                                                                                                                      | [references/queerpulse-messaging-map.md](references/queerpulse-messaging-map.md)                   |
 
 ## The checklist — the eight dimensions of great chat
 
@@ -35,7 +35,7 @@ Every messaging change is judged on these. Not all apply to every task; the ones
 
 ### 1. Correct delivery state, always visible
 
-A message has exactly one truthful status at any moment: **pending** (client-only, not yet acked) → **sent** (server has it) → **read** (counterpart's watermark passed it) → or **failed** (retryable). Render it only on the current user's own outgoing bubbles, as the last thing in the bubble's meta row. Never show "sent" for a message the server hasn't acknowledged, and never let a failed message look sent. QueerPulse today conflates "sent" and "delivered" — if you touch send status, keep the states distinct and honest. See message-list ref (status ticks) and realtime ref (receipts).
+A message has exactly one truthful status at any moment: **pending** (client-only, not yet acked) → **sent** (server has it) → **delivered** (the recipient's device acked it) → **read** (counterpart's watermark passed it) → or **failed** (retryable). Render it only on the current user's own outgoing bubbles, as the last thing in the bubble's meta row. Never show "sent" for a message the server hasn't acknowledged, and never let a failed message look sent. The backend records delivery separately (`1785000800000-AddMessageDelivery`, `deliveredAt` in `message-response.ts`); keep the states distinct and honest when you touch send status. See message-list ref (status ticks) and realtime ref (receipts).
 
 ### 2. The scroll never betrays the reader
 

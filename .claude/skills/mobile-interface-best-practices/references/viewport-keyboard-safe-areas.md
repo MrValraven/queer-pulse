@@ -4,12 +4,11 @@ Mobile browser chrome (address bar, keyboard, notch) makes the "viewport" a
 moving target. `100vh`, `position: fixed`, and untagged inputs all break in
 predictable ways. Each rule is one line, then a short _why_.
 
-**In QueerPulse:** `index.html` already ships `viewport-fit=cover` and the
+**In QueerPulse:** `index.html` already ships `viewport-fit=cover`, `interactive-widget=resizes-content` and the
 `apple-mobile-web-app-*` meta; horizontal safe-area insets live once on the
 shared content wrapper (`base.css`); `standalone.css` reserves the bottom bar via
-`--tab-bar-h` + `--bottom-inset`. **Two real gaps this reference closes:** the
-viewport meta has **no `interactive-widget`** value, and **`visualViewport` is
-used nowhere** — so a fixed composer can sit behind the on-screen keyboard.
+`--tab-bar-h` + `--bottom-inset`; `useVisualViewportKeyboard()` (`src/shared/hooks`)
+keeps a fixed composer above the on-screen keyboard. Reuse these.
 
 ## Viewport units: stop using `100vh`
 

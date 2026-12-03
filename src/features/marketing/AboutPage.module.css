@@ -135,7 +135,6 @@
   margin-bottom: 8px;
 }
 .csText h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .csText p {
@@ -261,7 +260,6 @@
 }
 .standPrincipleTitle {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-19);
   color: var(--text-strong);
   margin-bottom: 8px;

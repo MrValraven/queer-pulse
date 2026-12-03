@@ -89,7 +89,6 @@
 
 .noGrants {
   font-size: var(--text-13);
-  font-style: italic;
   color: var(--ink-40);
 }
 

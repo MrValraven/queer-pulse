@@ -21,8 +21,10 @@ export function MentionExcerpt({ content }: { content: ReactNode }) {
     );
   }
   // Older rows still hold the raw Studio URL; read it as its kind label.
+  // The excerpt quotes what a member wrote, so any emphasis in it is theirs
+  // and keeps its italic (global `data-member-text` rule in base.css).
   return (
-    <div className={styles.content}>
+    <div className={styles.content} data-member-text="">
       {typeof content === "string"
         ? studioSnippetPreviewText(content, t)
         : content}

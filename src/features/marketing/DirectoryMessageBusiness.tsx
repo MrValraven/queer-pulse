@@ -134,8 +134,8 @@ export function DirectoryMessageBusiness({
 
   if (preview || ownerRef) return null;
 
-  // Member-gated route, same as leaving a review: a
-  // logged-out visitor gets the sign-in path rather than a button that 401s.
+  // Member-gated route, same as leaving a review: a viewer with no session
+  // gets the sign-in path, so no button ever 401s.
   if (!user) {
     return (
       <div className={styles.block}>

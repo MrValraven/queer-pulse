@@ -7,6 +7,7 @@ import {
   useSensors,
   type Announcements,
   type DragEndEvent,
+  type Modifier,
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
@@ -26,6 +27,27 @@ import type { LandingSection } from "../api/landingFeatures.api";
 const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 4 } };
 const KEYBOARD_SENSOR_OPTIONS = {
   coordinateGetter: sortableKeyboardCoordinates,
+};
+
+/** Keeps a dragged row inside the rail's list so auto-scroll has no edge to chase. */
+const restrictToRailList: Modifier = ({
+  transform,
+  draggingNodeRect: draggingRect,
+  containerNodeRect: listRect,
+}) => {
+  if (draggingRect === null || listRect === null) return transform;
+  const clampedTransform = { ...transform };
+  if (draggingRect.top + transform.y <= listRect.top) {
+    clampedTransform.y = listRect.top - draggingRect.top;
+  } else if (draggingRect.bottom + transform.y >= listRect.bottom) {
+    clampedTransform.y = listRect.bottom - draggingRect.bottom;
+  }
+  if (draggingRect.left + transform.x <= listRect.left) {
+    clampedTransform.x = listRect.left - draggingRect.left;
+  } else if (draggingRect.right + transform.x >= listRect.right) {
+    clampedTransform.x = listRect.right - draggingRect.right;
+  }
+  return clampedTransform;
 };
 
 /** The two step moves in each row's overflow menu, beside drag. */
@@ -56,13 +78,14 @@ export function railSnippetOf(feature: LandingFeatureVM): string | null {
   return snippet === "" ? null : snippet;
 }
 
-/** The photo the homepage shows for the slot: a member's landing photo or
- *  profile photo (none while they hide photos), else the target's own. */
+/** The photo the homepage shows for the slot: a member's landing photo alone
+ *  (none while they hide photos or before a copy exists), else the target's
+ *  own. */
 export function railAvatarOf(feature: LandingFeatureVM): string | undefined {
   const overrides = feature.memberOverrides;
   if (overrides === null) return feature.target?.avatarUrl ?? undefined;
   if (overrides.isProfilePhotoHidden) return undefined;
-  return overrides.landingPhotoUrl ?? overrides.profileAvatarUrl ?? undefined;
+  return overrides.landingPhotoUrl ?? undefined;
 }
 
 /** `features` laid out in `orderedIds` order; ids the order does not know
@@ -185,6 +208,7 @@ export function useLandingRailReorder(
     dndContextProps: {
       sensors,
       collisionDetection: closestCenter,
+      modifiers: [restrictToRailList],
       onDragEnd: handleDragEnd,
       accessibility: { announcements, screenReaderInstructions },
     },

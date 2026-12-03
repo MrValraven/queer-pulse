@@ -44,7 +44,6 @@
   line-height: 0.94;
 }
 .headTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -56,7 +55,6 @@
   margin-top: 20px;
 }
 .headSub em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -100,7 +98,6 @@
   letter-spacing: -0.012em;
 }
 .shortV em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -220,7 +217,6 @@
   line-height: 1.04;
 }
 .ccTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .ccPoints {
@@ -267,7 +263,6 @@
   border-bottom: 1px solid rgba(var(--cream-rgb), 0.14);
 }
 .faqHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .faqItem {
@@ -329,7 +324,6 @@
   max-width: 68ch;
 }
 .faqA em {
-  font-style: italic;
   color: var(--accent);
 }
 .faqA strong {
@@ -367,7 +361,6 @@
   margin-bottom: 12px;
 }
 .contactTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .contactBody {

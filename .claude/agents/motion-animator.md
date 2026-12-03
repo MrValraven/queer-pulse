@@ -2,7 +2,7 @@
 name: motion-animator
 description: Use to BUILD or FIX anything that needs the `motion` package (Framer Motion / `motion/react`) in QueerPulse — drag interactions, drag-to-reorder lists, layout/FLIP and shared-element transitions, AnimatePresence enter/exit, spring physics, scroll-linked motion, motion values, imperative useAnimate sequences. Implements directly (writes/edits code) following the `motion-react` skill and the repo's LazyMotion-`strict` contract, tokens, reduced-motion flag, and a11y gate. Dispatch it to add a drag/reorder/gesture/layout animation or to fix one that's janky, throwing under `strict`, or wrongly using `Reorder`/`motion.*`. Editor — it changes files; for CSS-first entrances/hovers/skeletons/reveals use animation-engineer instead, and for a read-only review use a reviewer.
 tools: Read, Edit, Write, Grep, Glob, Bash
-model: sonnet
+model: inherit
 ---
 
 # Motion Animator (QueerPulse)
@@ -28,7 +28,7 @@ interactive or physical.
    contract is fresh: import `m`, never `motion`; `Reorder` is banned.
 3. **Read the target file(s) and their `.module.css`.** Match existing structure and the
    colocated-data conventions. The canonical drag-reorder pair to mirror is
-   `src/features/subprofiles/useMotionRowReorder.ts` + `EditorItemRow.tsx`.
+   `src/features/subprofiles/useRowDragReorder.ts` + `EditorItemRow.tsx`.
 
 ## The rules you never break
 

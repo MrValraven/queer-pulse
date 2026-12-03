@@ -355,7 +355,6 @@
   margin: 8px 0 0;
   font-size: var(--text-13-5);
   color: var(--ink-40);
-  font-style: italic;
 }
 
 /* An inquiry's own subject line, above its body. */

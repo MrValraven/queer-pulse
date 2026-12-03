@@ -52,7 +52,6 @@
   margin-bottom: 10px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -230,7 +229,6 @@
 .epNote {
   font-size: var(--text-13);
   color: var(--ink-60);
-  font-style: italic;
   margin-bottom: 10px;
   line-height: 1.6;
 }
@@ -429,7 +427,6 @@
   margin-bottom: 10px;
 }
 .readyHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .readySub {
@@ -635,7 +632,6 @@
   margin-bottom: 8px;
 }
 .sentHead em {
-  font-style: italic;
   color: var(--jade);
 }
 .sentSub {
@@ -845,7 +841,6 @@
   letter-spacing: -0.02em;
 }
 .previewHeroTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .previewHeroExplainer {

@@ -73,11 +73,11 @@ function readPatternList(sourceText, listName, routeMapText) {
  * The mirror's matcher supports exact paths and `/prefix/*` only, with no
  * `:param` support, and no consumer ever emits a `:slug` path (see the
  * "Dynamic :slug routes are excluded" note on QUIET_PUBLIC_PATHS), so a
- * parameterised pattern has nothing to match against on this side.
+ * parameterised pattern has nothing to match against on this side. Empty
+ * since 2026-12-02: the `/about/volunteer/*` splat now covers the opportunity
+ * edit page that was the one entry.
  */
-const PATTERNS_THE_MIRROR_CANNOT_EXPRESS = [
-  "/about/volunteer/opportunity/:slug/edit",
-];
+const PATTERNS_THE_MIRROR_CANNOT_EXPRESS = [];
 
 describe("publicPaths", () => {
   it("marks known gated paths as gated", () => {
@@ -85,6 +85,17 @@ describe("publicPaths", () => {
     expect(isGatedPath("/messages")).toBe(true);
     expect(isGatedPath("/members/some-person")).toBe(true);
     expect(isGatedPath("/studio/dashboard")).toBe(true);
+  });
+
+  it("gates partners and volunteering and keeps them out of the sitemap", () => {
+    expect(isGatedPath("/about/partners")).toBe(true);
+    expect(isGatedPath("/about/partners/apply")).toBe(true);
+    expect(isGatedPath("/about/volunteer")).toBe(true);
+    expect(isGatedPath("/about/volunteer/opportunity/food-bank/edit")).toBe(
+      true,
+    );
+    expect(QUIET_PUBLIC_PATHS).not.toContain("/about/partners");
+    expect(QUIET_PUBLIC_PATHS).not.toContain("/about/volunteer");
   });
 
   it("marks the quiet public surface as not gated", () => {

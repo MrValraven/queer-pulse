@@ -120,7 +120,6 @@
 .cardNoBio {
   font-size: var(--text-13);
   color: var(--ink-40);
-  font-style: italic;
   line-height: 1.55;
   margin-top: 6px;
 }

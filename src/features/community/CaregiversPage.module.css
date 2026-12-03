@@ -42,7 +42,6 @@
   line-height: 0.94;
 }
 .heroH em {
-  font-style: italic;
   color: var(--accent);
 }
 .heroSub {
@@ -53,7 +52,6 @@
   margin-top: 22px;
 }
 .heroSub em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .whoRow {
@@ -99,7 +97,6 @@
   letter-spacing: -0.018em;
 }
 .sHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sHead p {
@@ -110,7 +107,6 @@
   max-width: 54ch;
 }
 .sHead p em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -163,9 +159,6 @@
   line-height: 1;
   margin-bottom: 10px;
 }
-.lessonN em {
-  font-style: italic;
-}
 .lesson h3 {
   font-family: var(--serif);
   font-weight: 400;
@@ -175,7 +168,6 @@
   line-height: 1.18;
 }
 .lesson h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lesson p {
@@ -185,7 +177,6 @@
   margin-top: 8px;
 }
 .lesson p em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -223,7 +214,6 @@
   gap: 16px;
 }
 .qQ em {
-  font-style: italic;
   color: var(--accent);
 }
 @media (hover: hover) {
@@ -254,7 +244,6 @@
   border-top: 1px solid rgba(var(--line-rgb), 0.07);
 }
 .qA em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .qA strong {
@@ -304,7 +293,6 @@
   letter-spacing: -0.022em;
 }
 .dontInner h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .dLead {
@@ -333,7 +321,6 @@
   letter-spacing: -0.01em;
 }
 .compareD h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .compareD ul {
@@ -352,6 +339,5 @@
   border-bottom: none;
 }
 .compareD li em {
-  font-style: italic;
   color: var(--accent);
 }

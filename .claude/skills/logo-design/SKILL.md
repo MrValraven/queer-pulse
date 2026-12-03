@@ -19,8 +19,6 @@ practices` owns layout around the mark; `web-animation-best-practices` and
 `motion-react` own motion mechanics (this skill only says what the mark may do);
 `queer-community-copywriting` owns the words beside it.
 
-Create a todo per numbered section when applying this to real work.
-
 ---
 
 ## 1. First, decide whether you need a new mark at all
@@ -150,10 +148,9 @@ src/shared/components/layout/Navbar.tsx         ◄─ .pulseDot + wordmark (the
   script's `APP_ICON_SOURCE`, or installed apps keep the cached icon.
 - Verify the maskable icon visually (DevTools safe-area toggle or maskable.app);
   Lighthouse only checks the manifest string.
-- History, so nobody reintroduces it: the press script used to derive the mono
-  mark by grabbing the first `<path d>` of favicon.svg, and the splash used to
-  inline favicon.svg as a data URI (no theming, wordmark in Georgia). Both were
-  replaced on 2026-09-03 by the shared builder above.
+- Build every mark output (mono press mark, splash, OG) through the shared
+  builder in `scripts/brand-mark-svg.mjs`; a path lifted out of `favicon.svg` or
+  a favicon inlined as a data URI loses theming and the real Fraunces wordmark.
 
 ---
 

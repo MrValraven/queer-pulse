@@ -15,7 +15,6 @@
   margin-bottom: 6px;
 }
 .head h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .head p {
@@ -143,7 +142,6 @@
   margin-bottom: 18px;
 }
 .why h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .why p {
@@ -176,7 +174,6 @@
   letter-spacing: -0.015em;
 }
 .become h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .become p {

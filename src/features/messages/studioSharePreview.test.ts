@@ -64,6 +64,73 @@ describe("studioSharePreviewText", () => {
       studioSharePreviewText(`${FILM_URL}\n${SECOND_FILM_URL}`, cinemaT),
     ).toBe("Cinema film");
   });
+
+  // SEC-163: the preview token is a bearer secret, so no inbox row, overlay
+  // or forward preview shows a preview link.
+  it("reads a Studio preview link alone as the preview label", () => {
+    const preview = studioSharePreviewText(PREVIEW_URL, echoT);
+    expect(preview).toBe("Studio preview");
+    expect(preview).not.toMatch(/tok3nSecret/);
+  });
+
+  it("puts the preview label after the note", () => {
+    const preview = studioSharePreviewText(`ouve isto\n${PREVIEW_URL}`, echoT);
+    expect(preview).toBe("ouve isto · Studio preview");
+    expect(preview).not.toMatch(/tok3nSecret/);
+  });
+
+  it("uses the translator for the inbox preview label when it resolves", () => {
+    const previewT: TFunction = (key) =>
+      key === STUDIO_PREVIEW_LABEL_KEY ? "Pré-visualização do Studio" : key;
+    expect(studioSharePreviewText(PREVIEW_URL, previewT)).toBe(
+      "Pré-visualização do Studio",
+    );
+  });
+
+  it("drops a preview link and a second Studio link beside a Studio track link", () => {
+    const preview = studioSharePreviewText(
+      `ouve ${TRACK_URL} e ${PREVIEW_URL} e ${SECOND_TRACK_URL}`,
+      echoT,
+    );
+    expect(preview).toBe("ouve e e · Studio track");
+    expect(preview).not.toMatch(/tok3nSecret|studio\/track/);
+  });
+
+  it("drops a preview link beside a film link under the Cinema label", () => {
+    const preview = studioSharePreviewText(
+      `vê ${FILM_URL} e ${PREVIEW_URL}`,
+      cinemaT,
+    );
+    expect(preview).toBe("vê e · Cinema film");
+    expect(preview).not.toMatch(/salt-water|tok3nSecret/);
+  });
+
+  it("drops a preview link with userinfo and odd casing on an own origin", () => {
+    const preview = studioSharePreviewText(
+      "ouve https://guest@QueerPulse.com/Studio/Preview/tok3nSecret hoje",
+      echoT,
+    );
+    expect(preview).toBe("ouve hoje · Studio preview");
+    expect(preview).not.toMatch(/tok3nSecret/);
+  });
+
+  it("drops a root-relative preview link", () => {
+    const preview = studioSharePreviewText(
+      "ouve /studio/preview/tok3nSecret",
+      echoT,
+    );
+    expect(preview).toBe("ouve · Studio preview");
+    expect(preview).not.toMatch(/tok3nSecret/);
+  });
+
+  it("reads a film link with userinfo as the Cinema label", () => {
+    const preview = studioSharePreviewText(
+      "vê https://guest@queerpulse.com/cinema/films/salt-water hoje",
+      cinemaT,
+    );
+    expect(preview).toBe("vê hoje · Cinema film");
+    expect(preview).not.toMatch(/salt-water/);
+  });
 });
 
 describe("withoutEveryCinemaLink", () => {

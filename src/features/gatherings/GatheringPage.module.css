@@ -436,7 +436,6 @@
   letter-spacing: -0.01em;
 }
 .rsvpConfirmHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .rsvpConfirmIcon {
@@ -494,7 +493,6 @@
   margin-bottom: 28px;
 }
 .other h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .cards {

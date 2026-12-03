@@ -18,7 +18,7 @@ vi.mock("./api/useCohostInvite", () => ({
   useCohostInvite: () => queryState,
 }));
 vi.mock("./api/useEventMutations", () => ({
-  useRespondCohostInvite: () => ({ mutate }),
+  useRespondCohostInvite: () => ({ mutate, isPending: false }),
 }));
 
 const PENDING_INVITE = {
@@ -90,7 +90,24 @@ describe("CoHostInvitePage", () => {
     });
     fireEvent.click(acceptButton);
 
-    expect(mutate).toHaveBeenCalledWith({ id: "inv-1", action: "accept" });
+    expect(mutate).toHaveBeenCalledWith(
+      { id: "inv-1", action: "accept" },
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    );
+  });
+
+  it("stays on the invite until the server accepts", async () => {
+    queryState.data = PENDING_INVITE;
+    renderPage();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Yes, co-host with Anika/i }),
+    );
+
+    // No answer yet (or a refusal): the invite stays on screen.
+    expect(
+      screen.getByRole("button", { name: /Yes, co-host with Anika/i }),
+    ).toBeInTheDocument();
   });
 
   it("calls decline with the invite id", async () => {
@@ -103,7 +120,10 @@ describe("CoHostInvitePage", () => {
     fireEvent.click(declineButton);
 
     await waitFor(() =>
-      expect(mutate).toHaveBeenCalledWith({ id: "inv-1", action: "decline" }),
+      expect(mutate).toHaveBeenCalledWith(
+        { id: "inv-1", action: "decline" },
+        expect.objectContaining({ onSuccess: expect.any(Function) }),
+      ),
     );
   });
 

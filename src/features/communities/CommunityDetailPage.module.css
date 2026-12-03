@@ -246,7 +246,6 @@
 }
 .heroReadingLead strong {
   font-weight: 500;
-  font-style: italic;
   color: rgba(var(--cream-rgb), 0.96);
 }
 .heroMeta {
@@ -1231,7 +1230,6 @@
 .tombstone {
   color: var(--text-strong);
   opacity: 0.6;
-  font-style: italic;
 }
 .inlineEdit {
   margin: 6px 0;

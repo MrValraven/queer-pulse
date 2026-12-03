@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { resolveAvatarSrc } from "../../shared/lib/avatarUrl";
+import { leadingInitials } from "../../shared/lib/initials";
+import { useFallbackImage } from "../../shared/lib/publicFileUrl";
 import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
@@ -14,8 +16,64 @@ const HERO_AV: Record<Tint, { background: string; color: string }> = {
     color: "var(--accent-soft)",
   },
   jade: { background: "rgba(var(--jade-rgb),.22)", color: "var(--jade-soft)" },
-  plum: { background: "rgba(247,243,238,.18)", color: "rgba(247,243,238,.8)" },
+  plum: {
+    background: "rgba(var(--cream-rgb), 0.18)",
+    color: "rgba(var(--cream-rgb), 0.8)",
+  },
 };
+
+/** The community's own mark beside the hero title, or the generated initial
+ *  the founding wizard's card preview shows when there is no mark, when the
+ *  viewer may not load it, or when it fails to load. */
+export function CommunityHeroMark({
+  name,
+  avatarImageUrl,
+}: {
+  name: string;
+  avatarImageUrl: string | null | undefined;
+}) {
+  const { imageSrc, handleImageError } = useFallbackImage(avatarImageUrl);
+  return imageSrc ? (
+    <img
+      className={styles.heroMarkImg}
+      src={imageSrc}
+      alt=""
+      referrerPolicy="no-referrer"
+      onError={handleImageError}
+    />
+  ) : (
+    leadingInitials(name, { fallback: "•", shouldSkipConnectors: true })
+  );
+}
+
+/** One face in the hero strip: the member's photo, or their initials on the
+ *  tint when there is no photo, the viewer may not load it, or it fails. */
+function HeroFace({
+  member,
+  photo,
+}: {
+  member: Person;
+  photo: string | undefined;
+}) {
+  const { imageSrc, handleImageError } = useFallbackImage(photo);
+  return (
+    <span className={styles.sav} style={HERO_AV[member.tint]}>
+      {imageSrc ? (
+        <img
+          src={resolveAvatarSrc(imageSrc)}
+          // The name is already shown as visible text in the adjacent
+          // .heroAvTip label (and names the wrapping link), so the image is
+          // decorative: alt="" avoids axe image-redundant-alt.
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={handleImageError}
+        />
+      ) : (
+        member.initials
+      )}
+    </span>
+  );
+}
 
 /** The overlapping face strip + "and N more" note in the community hero. */
 export function CommunityHeroAvatars({
@@ -37,24 +95,10 @@ export function CommunityHeroAvatars({
     <div style={{ display: "flex", alignItems: "center" }}>
       <div className={styles.avStrip}>
         {faces.map((m, i) => {
-          const photo = photoOf(m, demoMode);
           const inner = (
             <>
               <span className={styles.heroAvTip}>{m.name}</span>
-              <span className={styles.sav} style={HERO_AV[m.tint]}>
-                {photo ? (
-                  <img
-                    src={resolveAvatarSrc(photo)}
-                    // The name is already shown as visible text in the adjacent
-                    // .heroAvTip label (and names the wrapping link), so the
-                    // image is decorative — alt="" avoids axe image-redundant-alt.
-                    alt=""
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  m.initials
-                )}
-              </span>
+              <HeroFace member={m} photo={photoOf(m, demoMode)} />
             </>
           );
           return m.slug ? (

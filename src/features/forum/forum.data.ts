@@ -392,6 +392,11 @@ export interface Thread {
    *  its author (by link) and a moderator, and splits into two states with
    *  `reviewState`/`publishedAt`: scheduled, or awaiting review. */
   isPublished?: boolean;
+  /** ENG-770: the thread's community is archived and the archive holds this
+   *  thread back until the community is unarchived, whatever `publishedAt`
+   *  says (`isPublished` is then `false`). Its author can still delete it.
+   *  Absent on demo threads and an older backend, which reads as not held. */
+  isHeldByArchive?: boolean;
   /** 'pending' / 'approved' / 'rejected', or null for the threads nobody ever
    *  submitted for review, which is most of them. */
   reviewState?: string | null;

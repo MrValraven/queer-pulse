@@ -1,7 +1,7 @@
 import type { DirectoryPartnerPublicState } from "./api/directoryPartners.api";
 
 /** One demo pick: the directory place it points at, the admin's note, and
- *  whether the public row shows it. */
+ *  whether the partners row shows it. */
 export interface DemoDirectoryPartnerSeed {
   slug: string;
   note: string | null;
@@ -10,7 +10,7 @@ export interface DemoDirectoryPartnerSeed {
 
 /**
  * The demo partners row as it opens. Three picks show; the fourth is closed
- * for good, so the admin tab's "Not showing" line and the public row's drop
+ * for good, so the admin tab's "Not showing" line and the partners row's drop
  * rule both have something to render in demo.
  */
 export const DEMO_DIRECTORY_PARTNER_SEED: readonly DemoDirectoryPartnerSeed[] =

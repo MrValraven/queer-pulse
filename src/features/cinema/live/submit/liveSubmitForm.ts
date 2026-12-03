@@ -10,14 +10,26 @@ import { CINEMA_LIMITS } from "../../api/cinema.types";
 import type { Language, TFunction } from "../../../../shared/i18n/types";
 import { countryName, languageName } from "../../cinemaLabels";
 import type { ContentNoteFields } from "../../CinemaSubmitWidgets";
-import { cinemaVideoFileProblem } from "../../upload/cinemaUploadFile";
+import {
+  cinemaVideoFileProblem,
+  cinemaVideoFileProblemWithSignature,
+  type CinemaVideoFileProblem,
+} from "../../upload/cinemaUploadFile";
 import { useStartCinemaSubmissionUpload } from "../../upload/useCinemaSubmissionUpload";
+import {
+  readVideoSignature,
+  type VideoSignatureVerdict,
+} from "../../upload/videoSignature";
 import {
   LIVE_COUNTRY_OTHER,
   LIVE_LANGUAGE_OTHER,
   MAX_CAPTION_LANGUAGES,
   MAX_CONTENT_NOTES,
 } from "./liveSubmit.data";
+
+/** What the chosen film file's leading bytes said: "checking" while they are
+ *  read, null when no file is chosen. */
+export type LiveFilmFileSignature = VideoSignatureVerdict | "checking" | null;
 
 /**
  * The live wizard's answers. Held in memory only: the screener link and the
@@ -41,6 +53,7 @@ export interface LiveSubmitDraft {
   posterKey: string | null;
   filmDelivery: CinemaFilmDelivery;
   filmFile: File | null;
+  filmFileSignature: LiveFilmFileSignature;
   screenerUrl: string;
   notesForTeam: string;
   captionAvailability: CinemaCaptionAvailability;
@@ -66,6 +79,7 @@ export const EMPTY_LIVE_SUBMIT_DRAFT: LiveSubmitDraft = {
   posterKey: null,
   filmDelivery: "upload",
   filmFile: null,
+  filmFileSignature: null,
   screenerUrl: "",
   notesForTeam: "",
   captionAvailability: "have",
@@ -94,12 +108,21 @@ function clipNotePatch(
   return clipped;
 }
 
+/** Draft fields `set` may change; the film file and its verdict change
+ *  together through `chooseFilmFile`. */
+type LiveSubmitSettableKey = Exclude<
+  keyof LiveSubmitDraft,
+  "filmFile" | "filmFileSignature"
+>;
+
 export interface LiveSubmitForm {
   draft: LiveSubmitDraft;
-  set: <K extends keyof LiveSubmitDraft>(
+  set: <K extends LiveSubmitSettableKey>(
     key: K,
     value: LiveSubmitDraft[K],
   ) => void;
+  /** Holds the chosen film file and reads its leading bytes on the device. */
+  chooseFilmFile: (file: File | null) => void;
   toggleCaptionLanguage: (code: string) => void;
   setNote: (index: number, patch: Partial<ContentNoteFields>) => void;
   addNote: () => void;
@@ -112,10 +135,26 @@ export function useLiveSubmitForm(): LiveSubmitForm {
   const [draft, setDraft] = useState<LiveSubmitDraft>(freshDraft);
 
   const set = useCallback(
-    <K extends keyof LiveSubmitDraft>(key: K, value: LiveSubmitDraft[K]) =>
+    <K extends LiveSubmitSettableKey>(key: K, value: LiveSubmitDraft[K]) =>
       setDraft((current) => ({ ...current, [key]: value })),
     [],
   );
+  const chooseFilmFile = useCallback((file: File | null) => {
+    setDraft((current) => ({
+      ...current,
+      filmFile: file,
+      filmFileSignature: file === null ? null : "checking",
+    }));
+    if (file === null) return;
+    void readVideoSignature(file).then((signature) =>
+      // A verdict for a file the member has since swapped or cleared is dropped.
+      setDraft((current) =>
+        current.filmFile === file
+          ? { ...current, filmFileSignature: signature }
+          : current,
+      ),
+    );
+  }, []);
   const toggleCaptionLanguage = useCallback((code: string) => {
     setDraft((current) => {
       const isSelected = current.captionLanguages.includes(code);
@@ -177,13 +216,23 @@ export function useLiveSubmitForm(): LiveSubmitForm {
     () => ({
       draft,
       set,
+      chooseFilmFile,
       toggleCaptionLanguage,
       setNote,
       addNote,
       removeNote,
       reset,
     }),
-    [draft, set, toggleCaptionLanguage, setNote, addNote, removeNote, reset],
+    [
+      draft,
+      set,
+      chooseFilmFile,
+      toggleCaptionLanguage,
+      setNote,
+      addNote,
+      removeNote,
+      reset,
+    ],
   );
 }
 
@@ -299,6 +348,8 @@ export function firstBlockedNote(
 }
 
 function filmStepBlocker(draft: LiveSubmitDraft, now: Date): string | null {
+  // A film is always credited to one of the member's film or video personas.
+  if (draft.personaId === null) return "persona";
   if (!isWithin(draft.title, 1, CINEMA_LIMITS.submissionTitleMax))
     return "title";
   if (!isWithin(draft.directorName, 1, CINEMA_LIMITS.submissionDirectorNameMax))
@@ -313,16 +364,40 @@ function filmStepBlocker(draft: LiveSubmitDraft, now: Date): string | null {
   return firstBlockedNote(draft.contentNotes)?.field ?? null;
 }
 
+/** The blocker naming each device refusal of a chosen film file. */
+const FILM_FILE_PROBLEM_BLOCKERS: Record<CinemaVideoFileProblem, string> = {
+  cinema_video_wrong_type: "filmFileType",
+  cinema_video_not_a_video: "filmFileNotVideo",
+  cinema_video_too_large: "filmFileSize",
+};
+
+/**
+ * What stops a chosen film file, in the order the member fixes it: no file,
+ * a type that is not video, bytes still being read, bytes that are no video,
+ * a file over 20 GB. Bytes that could not be read pass (the video service
+ * still refuses a bad file), so a read glitch never blocks a real film.
+ */
+export function liveFilmFileBlocker(draft: LiveSubmitDraft): string | null {
+  if (draft.filmFile === null) return "filmFile";
+  const signature = draft.filmFileSignature;
+  const typeProblem = cinemaVideoFileProblem(draft.filmFile);
+  if (typeProblem === "cinema_video_wrong_type")
+    return FILM_FILE_PROBLEM_BLOCKERS[typeProblem];
+  // No verdict yet: the file waits until its bytes are read.
+  if (signature === null || signature === "checking") return "filmFileChecking";
+  const problem = cinemaVideoFileProblemWithSignature(
+    draft.filmFile,
+    signature,
+  );
+  return problem === null ? null : FILM_FILE_PROBLEM_BLOCKERS[problem];
+}
+
 /** What stops the film's delivery: an upload needs a video file within the
  * limits, a link needs an https screener. */
 function filmDeliveryBlocker(draft: LiveSubmitDraft): string | null {
   if (draft.filmDelivery === "link")
     return isHttpsScreener(draft.screenerUrl) ? null : "screener";
-  if (draft.filmFile === null) return "filmFile";
-  const problem = cinemaVideoFileProblem(draft.filmFile);
-  if (problem === "cinema_video_wrong_type") return "filmFileType";
-  if (problem === "cinema_video_too_large") return "filmFileSize";
-  return null;
+  return liveFilmFileBlocker(draft);
 }
 
 /**

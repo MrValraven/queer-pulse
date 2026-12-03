@@ -21,7 +21,6 @@
   max-width: 16ch;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .hero p {
@@ -101,7 +100,6 @@
   margin-bottom: 20px;
 }
 .secH em {
-  font-style: italic;
   color: var(--accent);
 }
 .prose p {

@@ -36,7 +36,6 @@
   line-height: 1;
 }
 .pageH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
@@ -216,7 +215,6 @@
   letter-spacing: -0.01em;
 }
 .catHeading em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .catBlurb {
@@ -241,7 +239,6 @@
   margin-bottom: 18px;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -311,7 +308,6 @@
   max-width: 66ch;
 }
 .faqAInner em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .faqAInner strong {
@@ -365,7 +361,6 @@
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .cc h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .ccJade h3 em {
@@ -378,7 +373,6 @@
   margin: 8px 0 16px;
 }
 .cc p em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 

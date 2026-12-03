@@ -17,7 +17,6 @@
 }
 .notMeasured {
   display: inline-block;
-  font-style: italic;
   font-size: var(--text-19);
   line-height: 1.45;
   color: var(--ink-60);

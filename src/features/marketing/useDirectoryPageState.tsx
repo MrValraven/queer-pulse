@@ -30,7 +30,7 @@ import { useMapFallbackShownAt } from "./useMapFallbackShownAt";
 
 /** The picked categories the results use. The 18+ category only means
  *  something while the 18+ shops are shown: a `?cat=intimacy` left in the
- *  URL would otherwise empty the Online tab's public pool. */
+ *  URL would otherwise empty the Online tab's main pool. */
 function useShownCategories(
   categories: string[],
   shouldDropAdult: boolean,
@@ -48,7 +48,7 @@ function useShownCategories(
 
 /** The 18+ shops as local places, and how many of them the member's refine
  *  filters keep, for the header's total (the server's `total` already
- *  answers the same filters for the public pool). */
+ *  answers the same filters for the main pool). */
 function useAdultLocals(
   adultPlaces: DirectoryPlace[],
   demoMode: boolean,
@@ -182,9 +182,9 @@ export function useDirectoryPageState() {
   // reorders this pool.
   //
   // The 18+ shops: an active member's own opt-in on the Online tab, read from
-  // the member-only endpoint (`ActiveMemberGuard`) and merged after the public
-  // pool. Signed out, or signed in to an account that is not active,
-  // `?adult=1` does nothing.
+  // their own endpoint (`GET /directory/adult`, which no other read returns)
+  // and merged after the main pool. Signed out, or signed in to an account
+  // that is not active, `?adult=1` does nothing.
   const adultDirectory = useAdultDirectoryPlaces({
     query,
     isEnabled: isAdultShown,

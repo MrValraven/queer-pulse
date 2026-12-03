@@ -295,6 +295,9 @@ export const NOTIFICATION_KIND_ICONS: Record<NotificationKind, IconType> = {
   volunteer_application_received: LuHandHeart,
   volunteer_application_decided: LuHandHeart,
   volunteer_team_invite: LuHandHeart,
+  volunteer_team_accepted: LuHandHeart,
+  volunteer_team_declined: LuHandHeart,
+  volunteer_team_left: LuHandHeart,
   funding_deadline_soon: LuCoins,
   funding_deadline_changed: LuCoins,
 
@@ -519,6 +522,9 @@ export const NOTIFICATION_KIND_TONES: Record<
   volunteer_application_received: "jade",
   volunteer_application_decided: "jade",
   volunteer_team_invite: "jade",
+  volunteer_team_accepted: "jade",
+  volunteer_team_declined: "jade",
+  volunteer_team_left: "jade",
   funding_deadline_soon: "jade",
   funding_deadline_changed: "jade",
 
@@ -564,6 +570,7 @@ const ALWAYS_CELEBRATED_KINDS: ReadonlySet<NotificationKind> =
     "promoted_to_member",
     "event_invite_accepted",
     "event_lineup_accepted",
+    "volunteer_team_accepted",
     "waitlist_promoted",
     "join_request_approved",
     "invite_accepted",

@@ -2,7 +2,7 @@
 name: react-engineer
 description: Use to BUILD or FIX React/TSX in QueerPulse at a senior level — create or refactor a page, component, modal, hook, provider, or data file; extract a reusable component or custom hook; design a component's prop API; fix a re-render/effect/keys/state bug; decompose an oversized or hard-to-read component; optimize a slow list or heavy route; or wire a feature to the demo/live dual-mode. Implements directly (writes/edits code) as a master of modern React (React 19, composition & headless patterns, performance, TypeScript, accessibility) following the react-best-practices skill and this repo's real primitives (Button, FormField, useWizardForm, the providers, the enforced lint rules). Editor — it changes files; for a read-only audit dispatch react-reviewer.
 tools: Read, Edit, Write, Grep, Glob, Bash, Skill
-model: sonnet
+model: inherit
 ---
 
 # React Engineer (QueerPulse)

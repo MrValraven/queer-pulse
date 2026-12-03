@@ -51,7 +51,6 @@
   color: var(--ink);
 }
 .secH em {
-  font-style: italic;
   color: var(--accent);
 }
 .secBody {

@@ -58,7 +58,7 @@ make them feel safer and more at home, or more like a metric?
 - **Subtitles/explainers:** one plain warm sentence that says _what this is_, concretely. Good place for the no-ads / no-algorithm / invite-only reassurance.
 - **Buttons:** plain verbs in sentence case via the `<Button>` component ("Send invitation", "Open invitation", "Create an account"). Never "Submit", "Click here", or hypey CTAs.
 - **Empty states:** kind and oriented — what this space is for + the one next step. Never a dead-end or a scold.
-- **Errors:** no blame, plainly recoverable. "Couldn't copy — select and copy the link" not "Error: clipboard failed".
+- **Errors:** no blame, plainly recoverable: "Couldn't copy. Select the link and copy it yourself."
 - **Success / confirmation:** quiet warmth on the plum panel, jade tick, one coral `<em>`; reassure what happens next ("You'll be notified when they join"). Not "Success!" with a 🎉.
 - **Invites:** personal, offered, trust-framed. Reference the human who vouched. Never "claim your spot", countdowns, or scarcity bait.
 - **Notifications/toasts:** short, human, present tense ("Link copied", "Draft saved").
@@ -80,16 +80,17 @@ Run this on any copy before shipping it:
 ## Before → after (from this repo's surfaces)
 
 - Invite hero — ❌ "You're invited" / "Invite-only · 247 members"
-  → ✅ "You belong _here_" / "Where queer Lisbon gathers — no ads, no algorithm."
+  → ✅ "You belong _here_" / "Where queer Lisbon gathers. No ads, no algorithm."
 - CTA — ❌ "Sign up now to unlock the community!" → ✅ "Create an account"
-- Empty forum — ❌ "No posts yet." → ✅ "Quiet in here for now — start the conversation when you're ready."
-- Error — ❌ "Invalid email." → ✅ "That email doesn't look right — mind checking it?"
+- Empty forum: ❌ "No posts yet." → ✅ "Quiet in here for now. Start the conversation when you're ready."
+- Error: ❌ "Invalid email." → ✅ "That email doesn't look right. Mind checking it?"
 
 ## Where copy lives in the codebase
 
 UI copy sits in the page/component `.tsx`, and reusable strings in colocated
 `*.data.ts(x)` files (`.tsx` when the string carries JSX like an `<em>`). User-facing
-strings also flow through `src/shared/i18n/strings.en.ts`. When you change a headline
+strings live in the i18n catalogs, `src/shared/i18n/catalogs/en/*.ts` and
+`catalogs/pt/*.ts`. When you change a headline
 that has a PT counterpart, keep the translation in mind (phrasing should survive a
 literal-ish translation).
 

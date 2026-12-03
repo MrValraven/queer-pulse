@@ -54,7 +54,6 @@
   max-width: 14ch;
 }
 .heroH em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -225,7 +224,6 @@
   letter-spacing: -0.015em;
 }
 .subHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .threadList {
@@ -481,7 +479,6 @@
 }
 .curatorTitle em {
   color: var(--accent);
-  font-style: italic;
 }
 .curatedBy {
   font-size: var(--text-15);
@@ -493,7 +490,6 @@
   color: rgba(var(--cream-rgb), 0.5);
   line-height: 1.7;
   max-width: 42ch;
-  font-style: italic;
 }
 .curatorLinks {
   margin-top: 28px;

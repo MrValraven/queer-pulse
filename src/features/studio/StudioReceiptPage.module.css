@@ -45,7 +45,6 @@
   line-height: 1.05;
 }
 .thank h1 em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .thank .sub {
@@ -55,7 +54,6 @@
   margin-top: 14px;
 }
 .thank .sub em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -109,9 +107,6 @@
   letter-spacing: -0.01em;
   line-height: 1.1;
 }
-.info h2 em {
-  font-style: italic;
-}
 .by {
   font-size: var(--text-13);
   color: var(--s-text-60);
@@ -124,9 +119,6 @@
 }
 .by a:hover {
   border-bottom-color: var(--accent);
-}
-.by em {
-  font-style: italic;
 }
 .amount {
   font-family: var(--serif);
@@ -181,7 +173,6 @@
   line-height: 1.45;
 }
 .rcd .v em {
-  font-style: italic;
   color: var(--s-text-40);
 }
 .rcd .v code {
@@ -207,7 +198,6 @@
 .quote {
   font-family: var(--serif);
   font-size: var(--text-18);
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 1);
   line-height: 1.5;
 }
@@ -242,14 +232,12 @@
   font-weight: 600;
 }
 .who em {
-  font-style: italic;
   font-weight: 400;
   color: var(--s-text-40);
 }
 .replyText {
   font-family: var(--serif);
   font-size: var(--text-15);
-  font-style: italic;
   color: var(--s-text);
   line-height: 1.5;
   margin-top: 5px;
@@ -314,7 +302,6 @@
   margin: 0 auto;
 }
 .privNote em {
-  font-style: italic;
   color: var(--s-text-60);
 }
 .privNote a {

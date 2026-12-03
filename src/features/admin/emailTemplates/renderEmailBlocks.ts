@@ -269,7 +269,7 @@ function signatureHtml(
   const { theme, values } = context;
   const { colors } = theme;
   const noteHtml = hasText(block.note)
-    ? `<p style="margin:0 0 16px;font-family:${theme.fonts.serif};font-size:18px;line-height:1.5;font-style:italic;color:${colors.ink};">${inlineMarkupToHtml(block.note, values, colors.link)}</p>`
+    ? `<p style="margin:0 0 16px;font-family:${theme.fonts.serif};font-size:18px;line-height:1.5;color:${colors.ink};">${inlineMarkupToHtml(block.note, values, colors.link)}</p>`
     : "";
   const nameHtml = hasText(block.name)
     ? `<p style="margin:0;${sansCss(theme)}font-size:${theme.bodySizePx}px;line-height:1.4;font-weight:600;color:${colors.heading};">${filledHtml(block.name, values)}</p>`

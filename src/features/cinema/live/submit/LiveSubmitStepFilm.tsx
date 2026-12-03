@@ -2,18 +2,12 @@ import { FormField, Select } from "../../../../shared/components/ui";
 import { Translation } from "../../../../shared/i18n/Translation";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
 import { ImageUploadField } from "../../../subprofiles/ImageUploadField";
-import { useSubprofiles } from "../../../subprofiles/api/useSubprofiles";
-import {
-  CINEMA_LIMITS,
-  CINEMA_UPLOAD_KIND,
-  isCinemaSubmissionPersonaKind,
-} from "../../api/cinema.types";
+import { CINEMA_LIMITS, CINEMA_UPLOAD_KIND } from "../../api/cinema.types";
 import type { CinemaFormat } from "../../api/cinema.types";
 import { FbHead, FieldLabel, RadioGrid } from "../../CinemaSubmitParts";
 import { ContentNotesBuilder } from "../../CinemaSubmitWidgets";
 import styles from "../../CinemaSubmitPage.module.css";
 import { LiveSubmitFilmDelivery } from "./LiveSubmitFilmDelivery";
-import { LiveSubmitPersonaCreate } from "./LiveSubmitPersonaCreate";
 import {
   LIVE_COUNTRY_OPTIONS,
   LIVE_FORMAT_OPTIONS,
@@ -30,9 +24,7 @@ import {
   LIVE_SUBMIT_FIELD_IDS,
   type LiveSubmitBlockedField,
 } from "./useBlockedField";
-
-/** The "No persona" answer in the persona picker. */
-const NO_PERSONA = "";
+import { useFilmPersonas } from "./useFilmPersonas";
 
 interface LiveSubmitStepProps {
   form: LiveSubmitForm;
@@ -76,31 +68,28 @@ function LiveFilmDetailsFields({ form, blockerKey }: LiveSubmitStepProps) {
   const { t, language } = useTranslation();
   const errorFor = useFieldError(blockerKey);
   const { draft, set } = form;
-  const personas = useSubprofiles();
-  // Only film and video personas can be credited on a film.
-  const filmPersonas = (personas.data ?? []).filter((persona) =>
-    isCinemaSubmissionPersonaKind(persona.kind),
-  );
-  const personaOptions = [
-    { value: NO_PERSONA, label: t("cinema:live.submit.field.persona.none") },
-    ...filmPersonas.map((persona) => ({
-      value: persona.id,
-      label: persona.displayName,
-    })),
-  ];
+  // Only film and video personas can be credited on a film, and every film
+  // credits one: the persona gate keeps the wizard away until one exists.
+  const { personas, filmPersonas } = useFilmPersonas();
+  const personaOptions = filmPersonas.map((persona) => ({
+    value: persona.id,
+    label: persona.displayName,
+  }));
   return (
     <>
-      <FormField label={t("cinema:live.submit.field.persona.label")}>
+      <FormField
+        label={t("cinema:live.submit.field.persona.label")}
+        required
+        error={errorFor("persona")}
+      >
         <Select
-          value={draft.personaId ?? NO_PERSONA}
-          onChange={(value) => set("personaId", value ? value : null)}
+          id={LIVE_SUBMIT_FIELD_IDS.persona}
+          value={draft.personaId}
+          onChange={(value) => set("personaId", value ?? draft.personaId)}
           options={personaOptions}
           loading={personas.isPending}
         />
       </FormField>
-      <LiveSubmitPersonaCreate
-        onCreated={(personaId) => set("personaId", personaId)}
-      />
       <FormField
         label={t("cinema:submit.form.step1.title.label")}
         required

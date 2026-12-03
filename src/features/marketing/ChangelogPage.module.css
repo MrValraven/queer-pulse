@@ -26,7 +26,6 @@
   margin-bottom: 16px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -86,7 +85,6 @@
   border-bottom: 2px solid var(--line-strong);
 }
 .year em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -337,7 +335,6 @@
    note beside the entry. The linked tags keep the bold weight and arrow. */
 span.tag {
   font-weight: 500;
-  font-style: italic;
 }
 @media (hover: hover) {
   /* Only the linked tag reacts: a staff-tool tag renders as a plain label. */

@@ -4,6 +4,7 @@ import { Tag, TagRow } from "../../../shared/components/ui";
 import { cx } from "../../../shared/lib/cx";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useAuth } from "../../../app/providers/authContext";
+import { JoinCta } from "../../auth/JoinCta";
 import { EditableText } from "../landingEdit/EditableText";
 import { useLandingEdit } from "../landingEdit/landingEditContext";
 import type { SpotlightView } from "./spotlightView";
@@ -30,6 +31,7 @@ function MosaicQuoteSlide({
   const { t } = useTranslation();
   const { loggedIn: isLoggedIn } = useAuth();
   const isEditing = useLandingEdit() !== null;
+  const firstName = view.name.split(" ")[0] ?? view.name;
   const roleLine =
     view.role && (view.hood ? `${view.role} · ${view.hood}` : view.role);
   const nameHeading = <h3 className={styles.name}>{view.name}</h3>;
@@ -78,11 +80,19 @@ function MosaicQuoteSlide({
           <p>{view.quote}</p>
         </EditableText>
       </blockquote>
-      {isLoggedIn && (
+      {isLoggedIn ? (
         <Link to={view.to} className={styles.profileLink}>
           {t("homepage:discovery.viewProfile")}
           <FiArrowRight aria-hidden />
         </Link>
+      ) : (
+        <div className={styles.joinAction}>
+          <JoinCta
+            source="homepage_faces"
+            labelValues={{ name: firstName }}
+            size="md"
+          />
+        </div>
       )}
     </figure>
   );

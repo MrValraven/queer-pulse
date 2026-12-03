@@ -51,9 +51,6 @@
   color: var(--now-ink);
 }
 /* A member's own words, set apart from the shared vocabulary the presets use. */
-.chipCustom {
-  font-style: italic;
-}
 .chipAction {
   font: inherit;
   font-size: var(--text-13);
@@ -63,9 +60,6 @@
   transition:
     border-color 160ms var(--ease),
     background 160ms var(--ease);
-}
-.chipCustom.chipAction {
-  font-style: italic;
 }
 @media (hover: hover) {
   .chipAction:not(:disabled):hover {

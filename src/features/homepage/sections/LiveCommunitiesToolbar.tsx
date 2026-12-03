@@ -38,7 +38,7 @@ export function LiveCommunitiesToolbar({ state, patch }: LiveToolbarProps) {
   const { t } = useTranslation();
 
   return (
-    <div className={styles.tools}>
+    <div className={[styles.tools, styles.toolsLive].join(" ")}>
       <div className={styles.toolSearch}>
         <FiSearch aria-hidden />
         <input
@@ -83,6 +83,7 @@ export function LiveCommunitiesToolbar({ state, patch }: LiveToolbarProps) {
       <span className={styles.toolSort}>
         {t("homepage:communities.toolbar.sortLabel")}
         <Select
+          className={styles.toolPick}
           size="sm"
           label={t("homepage:communities.toolbar.sortAriaLabel")}
           value={state.sort}

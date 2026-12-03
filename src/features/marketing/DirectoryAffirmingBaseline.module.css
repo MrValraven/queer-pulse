@@ -43,7 +43,6 @@
   text-wrap: pretty;
 }
 .lead em {
-  font-style: italic;
   color: var(--accent);
 }
 .detail {

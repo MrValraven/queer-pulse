@@ -4,6 +4,7 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
 import { API_BASE_URL } from "../../shared/api/config";
 import type { ReportedPhoto } from "./adminModeration.data";
+import { useEvidenceUnavailableKey } from "./reportEvidenceRefusal";
 import styles from "./AdminReportPhotoEvidence.module.css";
 
 /**
@@ -40,6 +41,9 @@ import styles from "./AdminReportPhotoEvidence.module.css";
  * fully actionable either way: a photo disappearing minutes after it was reported
  * is not the same as nothing having happened, and the caption, the upload time
  * and the gathering are all still on the drawer.
+ *
+ * A file the server withholds because its bytes failed the magic-byte check
+ * gets its own line (see `reportEvidenceRefusal.ts`).
  */
 export function ReportedPhotoEvidence({
   reportId,
@@ -56,6 +60,11 @@ export function ReportedPhotoEvidence({
 
   const photoSource = `${API_BASE_URL}/mod/report-photo-evidence/${reportId}`;
   const isUnavailable = loadState === "unavailable";
+  const unavailableKey = useEvidenceUnavailableKey(
+    photoSource,
+    isUnavailable,
+    "admin:moderation.reportDrawer.photoEvidence.unavailable",
+  );
 
   return (
     <section className={styles.section}>
@@ -66,9 +75,7 @@ export function ReportedPhotoEvidence({
       {isUnavailable ? (
         <p className={styles.unavailable}>
           <FiSlash aria-hidden />
-          <span>
-            {t("admin:moderation.reportDrawer.photoEvidence.unavailable")}
-          </span>
+          <span>{unavailableKey && t(unavailableKey)}</span>
         </p>
       ) : (
         <div className={styles.frame}>

@@ -18,6 +18,19 @@ export type NotifType = "events" | "community" | "platform";
 export type NotificationIconTone =
   "coral" | "violet" | "rose" | "jade" | "amber" | "plum";
 
+/**
+ * The mark a `Notification.picture` wears on its corner. `clock` is the
+ * event reminder's: the event is almost here.
+ */
+export type NotificationPictureBadge = "clock";
+
+/** A row's leading photo and the badge on its corner. */
+export interface NotificationPicture {
+  /** An absolute, ready-to-use image URL. */
+  src: string;
+  badge: NotificationPictureBadge;
+}
+
 export interface NotifAction {
   label: string;
   variant: "primary" | "ghost";
@@ -85,6 +98,15 @@ export interface Notification {
    *  icon with a background. */
   avatar?: { initials: string; tint: AvatarTint; src?: string };
   icon?: { Glyph: IconType; background: string; tone?: NotificationIconTone };
+  /**
+   * A photo that leads the row in place of the icon tile, with a small badge
+   * pinned to its bottom-right corner. Set on an `event_reminder` row whose
+   * payload carries the event's cover (`eventCoverUrl`), where the clock
+   * badge says the event is almost here. `icon` stays set alongside it, so a
+   * photo that fails to load falls back to the kind's tile. An avatar wins
+   * over it. Absent on every other row.
+   */
+  picture?: NotificationPicture;
   /**
    * The row is good news for the reader (approved, accepted, earned, live,
    * joined). The lead then celebrates: an icon tile turns into the warm

@@ -415,7 +415,6 @@
 .tipRole {
   margin-top: 3px;
   font-family: var(--serif);
-  font-style: italic;
   color: rgba(var(--cream-rgb), 0.78);
   line-height: 1.4;
 }

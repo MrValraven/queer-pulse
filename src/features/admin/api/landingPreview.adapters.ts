@@ -62,12 +62,13 @@ export function previewMemberDTOs(
     const slug = slugOf(feature);
     const enrich = enrichBySlug.get(slug);
     const overrides = feature.memberOverrides;
-    // A member slot with overrides never reads `target.avatarUrl`: that field
-    // can carry a photo the member hid, so the override block decides.
+    // A member slot with overrides shows its landing photo alone, as the
+    // homepage does: the profile photo and `target.avatarUrl` stay off the
+    // preview, so a slot without a homepage copy previews with initials.
     const avatarUrl = overrides
       ? overrides.isProfilePhotoHidden
         ? null
-        : (overrides.landingPhotoUrl ?? overrides.profileAvatarUrl)
+        : overrides.landingPhotoUrl
       : (feature.target?.avatarUrl ?? enrich?.avatarUrl ?? null);
     return {
       id: feature.id,

@@ -53,7 +53,6 @@
   line-height: 1.05;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {

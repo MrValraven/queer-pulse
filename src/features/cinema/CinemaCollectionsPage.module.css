@@ -45,7 +45,6 @@
   line-height: 0.94;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -70,7 +69,6 @@
   letter-spacing: -0.006em;
 }
 .quoteText em {
-  font-style: italic;
   color: var(--accent);
 }
 .quoteAttr {
@@ -220,7 +218,6 @@
   z-index: 2;
   padding: 20px 26px;
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 300;
   font-size: var(--text-64);
   color: rgba(var(--cream-rgb), 0.94);
@@ -259,7 +256,6 @@
   line-height: 1.04;
 }
 .featTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .featBody {
@@ -366,7 +362,6 @@
   bottom: 12px;
   left: 18px;
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 300;
   font-size: var(--text-42);
   color: rgba(var(--cream-rgb), 0.94);
@@ -397,7 +392,6 @@
   letter-spacing: -0.01em;
 }
 .cardTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .cardDesc {
@@ -442,7 +436,6 @@
   border-top: 1px solid rgba(var(--cream-rgb), 0.09);
 }
 .cardFooter em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 600;
 }
@@ -501,7 +494,6 @@
   line-height: 1.04;
 }
 .proposeTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .proposeBody {
@@ -551,7 +543,6 @@
   flex: none;
 }
 .step em {
-  font-style: italic;
   color: var(--accent);
 }
 

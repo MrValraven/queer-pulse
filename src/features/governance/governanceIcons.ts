@@ -38,8 +38,25 @@ export function principleIcon(iconKey: string): IconType {
   return PRINCIPLE_ICON_BY_KEY[iconKey] ?? FALLBACK_PRINCIPLE_ICON;
 }
 
+/**
+ * The plum seat's disc has to flip in dark mode the way `Avatar`'s `.plum`
+ * does (plum at 10% in light, cream at 14% in dark), and an inline style
+ * cannot carry a theme selector. `--line-rgb` is the theme-switched channel
+ * (plum in light, cream in dark), so the top layer is that channel at 10%.
+ * The cream base layer at 4.5% is invisible on the light page and paper, and
+ * on dark it lifts the stack to 1 - 0.9 * 0.955 = 0.14 cream.
+ */
+const PLUM_SEAT_GROUND =
+  "linear-gradient(rgba(var(--line-rgb), 0.1), rgba(var(--line-rgb), 0.1)), rgba(var(--cream-rgb), 0.045)";
+
 export const COUNCIL_TINT_BY_KEY = {
-  jade: { background: "rgba(74,140,111,.15)", color: "var(--jade)" },
-  violet: { background: "rgba(122,82,184,.12)", color: "var(--violet)" },
-  plum: { background: "rgba(45,27,61,.1)", color: "var(--plum)" },
+  jade: {
+    background: "rgba(var(--jade-rgb), 0.15)",
+    color: "var(--jade-text)",
+  },
+  violet: {
+    background: "rgba(var(--violet-rgb), 0.12)",
+    color: "var(--violet)",
+  },
+  plum: { background: PLUM_SEAT_GROUND, color: "var(--text-strong)" },
 } satisfies Record<string, { background: string; color: string }>;

@@ -98,8 +98,13 @@ export interface ForumThreadResponse extends BaseForumThreadResponse {
    *  server applies, so the composer's success screen and an author's drafts
    *  view tell the three states apart without re-implementing the gate:
    *  published (`true`), scheduled (`false` + a future `publishedAt`), or
-   *  awaiting review (`false` + `reviewState` 'pending'). */
+   *  awaiting review (`false` + `reviewState` 'pending'). A thread its
+   *  community's archive holds is `false` too, with `isHeldByArchive`. */
   isPublished: boolean;
+  /** ENG-770 (decision 8): the community is archived and holds this
+   *  unannounced thread back until it is unarchived, before and after its
+   *  `publishedAt`. Optional so an older backend reads as not held. */
+  isHeldByArchive?: boolean;
   /** A community thread its author also carried out to the town square. */
   crossPosted: boolean;
   /** The part of the city the thread is about, or null for nowhere in

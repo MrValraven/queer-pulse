@@ -94,7 +94,7 @@ export function DirectoryTeamPortraitCard({
 
   if (entry.kind === "member") {
     const { member } = entry;
-    // `/members/:slug` is members only; a signed-out visitor gets the
+    // `/members/:slug` is members only; a viewer with no session gets the
     // addressable public profile, the only one the server lists for them.
     const memberHref = loggedIn
       ? member.href

@@ -77,7 +77,6 @@
 .tagline {
   font-family: var(--serif);
   font-weight: 300;
-  font-style: italic;
   font-size: var(--text-16);
   color: var(--ink-60);
   line-height: 1.45;
@@ -243,7 +242,6 @@
    because it is a description of an absence rather than somebody speaking. */
 .recNameGone {
   font-weight: 500;
-  font-style: italic;
   color: var(--ink-40);
 }
 

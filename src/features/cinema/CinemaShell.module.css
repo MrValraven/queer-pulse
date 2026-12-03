@@ -81,6 +81,57 @@
   flex: none;
 }
 
+/* The way back to the main platform leads the pill: an arrow and the word
+   QueerPulse, a hairline, then the Cinema brand. The negative margin lets
+   its hover pill sit as far in from the edge as the toggle on the right. */
+.brandGroup {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(var(--tap-min) - 8px);
+  min-width: calc(var(--tap-min) - 8px);
+  justify-content: center;
+  margin-left: -12px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  font-size: var(--text-13-5);
+  font-weight: 500;
+  color: rgba(var(--cream-rgb), 0.72);
+  transition:
+    color var(--dur-base) var(--ease),
+    background-color var(--dur-base) var(--ease);
+}
+.backLink svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .backLink:hover {
+    color: rgba(var(--cream-rgb), 1);
+    background: rgba(var(--cream-rgb), 0.06);
+  }
+}
+.backLink:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.brandDivider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: rgba(var(--cream-rgb), 0.16);
+}
+
 /* The links sit in pills of their own: the current page is a filled pill
    with a hairline edge, so it reads by shape as well as by colour. The side
    padding eases off as the row narrows toward the compact cutover. */
@@ -340,6 +391,61 @@
   }
   .navDemo .menuToggle {
     display: block;
+  }
+}
+
+/* Where the full link row is tight, the back link shows only its arrow (its
+   aria-label keeps the name) and the row trims its gaps and link padding.
+   Measured: the live row fits the word from 1150px; the demo row, capped at
+   the pill's max width with the price button, never has room for it. */
+@media (min-width: 1000px) and (max-width: 1149px) {
+  .nav:not(.navDemo) {
+    gap: 12px;
+  }
+  .nav:not(.navDemo) .backLabel {
+    display: none;
+  }
+  .nav:not(.navDemo) .backLink {
+    padding: 0;
+  }
+  .nav:not(.navDemo) .link {
+    padding: 0 8px;
+  }
+}
+@media (min-width: 1240px) {
+  .navDemo {
+    gap: 12px;
+  }
+  .navDemo .backLabel {
+    display: none;
+  }
+  .navDemo .backLink {
+    padding: 0;
+  }
+  .navDemo .link {
+    padding: 0 8px;
+  }
+}
+/* Phones: brand, tag, arrow and toggle share one short row. */
+@media (--sm) {
+  .backLabel {
+    display: none;
+  }
+  .backLink {
+    padding: 0;
+  }
+}
+/* The narrowest phones (320px) drop the decorative dot and tighten the gaps
+   so the row still fits without the tag or the arrow leaving it. */
+@media (max-width: 359px) {
+  .nav {
+    gap: 8px;
+  }
+  .brandGroup {
+    gap: 4px;
+  }
+  .nav .pulseDot {
+    display: none;
   }
 }
 

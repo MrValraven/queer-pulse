@@ -18,7 +18,6 @@
   line-height: 1;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .hero p {
@@ -308,7 +307,6 @@
 }
 .riverLabel {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13);
   fill: rgba(var(--plum-rgb), 0.45);
   text-anchor: middle;
@@ -467,7 +465,6 @@
   color: var(--ink);
   line-height: 1.6;
   margin: 10px 0;
-  font-style: italic;
   font-family: var(--serif);
 }
 .vcBeenRow {

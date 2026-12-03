@@ -21,6 +21,7 @@ import {
   ReportedGroupRoomEvidence,
   ReportedHomeEvidence,
 } from "./AdminReportHousingEvidence";
+import { useEvidenceUnavailableKey } from "./reportEvidenceRefusal";
 import styles from "./AdminReportEvidence.module.css";
 import photoStyles from "./AdminReportPhotoEvidence.module.css";
 
@@ -210,6 +211,11 @@ function ReportedMessageAttachment({
     "loading" | "loaded" | "unavailable"
   >("loading");
   const fileSource = `${API_BASE_URL}/mod/report-message-attachment/${reportId}`;
+  const unavailableKey = useEvidenceUnavailableKey(
+    fileSource,
+    loadState === "unavailable",
+    "admin:moderation.reportDrawer.messageEvidence.attachmentUnavailable",
+  );
   const isImage =
     kind === "image" || (attachment.mimeType?.startsWith("image/") ?? false);
   const label =
@@ -279,11 +285,7 @@ function ReportedMessageAttachment({
     return (
       <p className={photoStyles.unavailable}>
         <FiSlash aria-hidden />
-        <span>
-          {t(
-            "admin:moderation.reportDrawer.messageEvidence.attachmentUnavailable",
-          )}
-        </span>
+        <span>{unavailableKey && t(unavailableKey)}</span>
       </p>
     );
   }

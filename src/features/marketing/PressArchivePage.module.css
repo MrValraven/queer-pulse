@@ -32,7 +32,6 @@
   margin-bottom: 14px;
 }
 .h1 em {
-  font-style: italic;
   font-weight: 400;
   color: var(--accent);
 }
@@ -41,9 +40,6 @@
   color: var(--ink-60);
   line-height: 1.6;
   max-width: 50ch;
-}
-.sub em {
-  font-style: italic;
 }
 .stats {
   display: flex;
@@ -63,7 +59,6 @@
   margin-bottom: 4px;
 }
 .stats b em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -141,9 +136,6 @@
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
 }
-.year em {
-  font-style: italic;
-}
 .year:first-of-type {
   margin-top: 0;
 }
@@ -194,7 +186,6 @@
   min-width: 88px;
 }
 .date em {
-  font-style: italic;
   color: var(--accent);
 }
 .date span {
@@ -231,9 +222,6 @@
   transition: color 0.2s var(--ease);
   max-width: 55ch;
 }
-.title em {
-  font-style: italic;
-}
 .meta {
   font-size: var(--text-12);
   color: var(--ink-40);
@@ -266,7 +254,6 @@
 .end {
   font-size: var(--text-13-5);
   color: var(--ink-40);
-  font-style: italic;
 }
 .empty {
   padding: 40px 4px;

@@ -303,7 +303,7 @@ function signatureHtml(
 ): string {
   const { values } = context;
   const noteHtml = hasText(block.note)
-    ? `<p style="margin:0 0 10px;${SERIF}font-size:22px;line-height:1.3;font-style:italic;letter-spacing:-0.01em;color:${COLORS.plum};">${inlineMarkupToHtml(block.note, values, COLORS.accentText)}</p>`
+    ? `<p style="margin:0 0 10px;${SERIF}font-size:22px;line-height:1.3;letter-spacing:-0.01em;color:${COLORS.plum};">${inlineMarkupToHtml(block.note, values, COLORS.accentText)}</p>`
     : "";
   const nameHtml = hasText(block.name)
     ? `<p style="margin:0;${SANS}font-size:15px;line-height:1.4;font-weight:700;color:${COLORS.plum};">${filledHtml(block.name, values)}</p>`

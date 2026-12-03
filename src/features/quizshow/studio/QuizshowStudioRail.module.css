@@ -455,7 +455,6 @@
 
 .prompt[data-empty] {
   color: var(--qs-text-mute);
-  font-style: italic;
   font-weight: 500;
 }
 

@@ -23,7 +23,6 @@
   margin-bottom: 8px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .sub {

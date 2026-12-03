@@ -68,7 +68,6 @@
   color: rgba(var(--cream-rgb), 1);
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -219,5 +218,21 @@
 @media (--md) {
   .sectionTightTopOnPhone {
     padding-top: var(--section-y-56);
+  }
+}
+
+/* Modifier for LiveCommunities only: the same head rhythm as the demo
+   Communities section on phones and small tablets (eyebrow, title, sub and
+   the "How communities work" button sit closer together). */
+@media (--mobile) {
+  .headCompact {
+    gap: 18px;
+    margin-bottom: var(--gap-grid);
+  }
+  .headCompact .eyebrow {
+    margin-bottom: 10px;
+  }
+  .headCompact .sub {
+    margin-top: 10px;
   }
 }

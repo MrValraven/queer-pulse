@@ -52,7 +52,6 @@
   position: relative;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .hero p {
@@ -290,7 +289,6 @@
   position: relative;
 }
 .nominate h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .nominate p {

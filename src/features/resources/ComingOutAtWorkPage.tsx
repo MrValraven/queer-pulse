@@ -26,10 +26,7 @@ function PeerVoices() {
     <div style={{ marginTop: 32 }}>
       {VOICES.map((voice) => (
         <Reveal key={voice.text} className={styles.qaItem}>
-          <div
-            className={styles.qaQ}
-            style={{ fontStyle: "italic", fontWeight: 400 }}
-          >
+          <div className={styles.qaQ} style={{ fontWeight: 400 }}>
             "{voice.text}"
           </div>
           <div className={styles.archiveMeta}>{voice.who}</div>
@@ -167,9 +164,7 @@ export function ComingOutAtWorkPage() {
             {SCRIPTS.map((s) => (
               <Reveal key={s.contextKey} className={styles.qaItem}>
                 <div className={styles.qaQ}>{t(s.contextKey)}</div>
-                <div className={styles.qaA} style={{ fontStyle: "italic" }}>
-                  {t(s.lineKey)}
-                </div>
+                <div className={styles.qaA}>{t(s.lineKey)}</div>
               </Reveal>
             ))}
           </div>

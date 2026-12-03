@@ -71,7 +71,6 @@
 .titleCardTitle {
   font-family: var(--serif);
   font-size: var(--text-32);
-  font-style: italic;
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: var(--ls-heading);
@@ -136,7 +135,6 @@
   padding: 8px 12px 10px;
   font-family: var(--serif);
   font-size: var(--text-18);
-  font-style: italic;
   line-height: 1.2;
 }
 

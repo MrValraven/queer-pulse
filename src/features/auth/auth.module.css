@@ -135,7 +135,6 @@
   margin-bottom: 8px;
 }
 .card h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {

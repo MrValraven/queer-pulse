@@ -47,7 +47,6 @@
   line-height: 1;
 }
 .prH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .sub {
@@ -59,7 +58,6 @@
 }
 .sub em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 .prHSide {
   display: flex;
@@ -196,7 +194,6 @@
   line-height: 1.05;
 }
 .coverBody h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .coverBy {
@@ -214,7 +211,6 @@
   border-left: 2px solid rgba(var(--accent-rgb), 0.55);
 }
 .coverNote em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .coverActions {
@@ -305,7 +301,6 @@
   text-overflow: ellipsis;
 }
 .trackTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .trackWho {
@@ -334,7 +329,6 @@
 }
 .noteField::placeholder {
   color: var(--s-text-40);
-  font-style: italic;
 }
 .noteField:hover {
   border-bottom-color: var(--s-line);
@@ -438,7 +432,6 @@
   letter-spacing: -0.01em;
 }
 .collTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .collSub {
@@ -527,7 +520,6 @@
   letter-spacing: -0.01em;
 }
 .bcastTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .bcastSub {
@@ -581,7 +573,6 @@
   letter-spacing: -0.015em;
 }
 .inboxHead h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .triageLink {
@@ -603,7 +594,6 @@
   border-bottom: 1px solid var(--s-line);
 }
 .inboxTip em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .subCards {
@@ -643,7 +633,6 @@
   letter-spacing: -0.01em;
 }
 .subTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .subWho {
@@ -654,7 +643,6 @@
 .subQuote {
   font-family: var(--serif);
   font-size: var(--text-13);
-  font-style: italic;
   color: var(--studio-text-muted);
   line-height: 1.5;
   margin: 11px 0 13px;

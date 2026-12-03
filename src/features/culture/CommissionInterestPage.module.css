@@ -28,7 +28,6 @@
   margin: 0 0 14px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .intro {

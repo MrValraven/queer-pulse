@@ -137,9 +137,6 @@
   color: rgba(var(--cream-rgb), 1);
   line-height: 1.16;
 }
-.title em {
-  font-style: italic;
-}
 .left {
   font-size: var(--text-13-5);
   color: rgba(var(--cream-rgb), 0.7);

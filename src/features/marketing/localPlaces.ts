@@ -397,8 +397,11 @@ export function placeMatchesOwnedBy(
  * - an online-only listing, which has no hours to be open in.
  * - a "By appointment only" listing, which keeps no hours.
  *
- * Computed client-side on purpose: the grid is CDN-cached, so a server-baked
- * open state would go stale in the dangerous direction, saying open when shut.
+ * Computed client-side on purpose: the browser keeps the loaded list in its
+ * query cache and does not refetch it on window focus, so a page left open
+ * keeps showing the same places. Each place's open state depends on its own
+ * clock and timezone, so a server-baked value would go stale in the dangerous
+ * direction, saying open when shut.
  */
 export function isPlaceOpenNow(place: LocalPlace): boolean {
   if (place.kind !== "business") return false;

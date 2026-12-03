@@ -4,6 +4,7 @@ import {
   type CauseErrorOverrides,
 } from "../../../shared/api/causeErrorKey";
 import type { DemoActionRefusalReason } from "./demoActionGuards";
+import { MESSAGE_ACTION_CAUSE_OVERRIDES } from "./groupErrorMessages";
 
 /**
  * The words a failed messaging action says, one override map per action. Each
@@ -94,8 +95,39 @@ export const EDIT_MESSAGE_CAUSE_OVERRIDES: CauseErrorOverrides = {
   404: "messages:message.edit.error.unavailable",
 };
 
+/**
+ * ENG-766: what `useEditMessage` reads through `messageActionErrorMessage`,
+ * which answers `GROUP_MEMBERSHIP_ENDED` (a member who left or was removed)
+ * with its group line and `IDENTITY_REMOVED` / `IDENTITY_NOT_STAFF` with the
+ * seat lines. On top of the codes above, an edit runs `assertMaySendAs` on
+ * the mailbox the message was sent as, which answers
+ * `IDENTITY_NOT_IN_CONVERSATION` once that mailbox has no seat left in the
+ * thread.
+ */
+export const EDIT_MESSAGE_ACTION_CAUSE_OVERRIDES: CauseErrorOverrides = {
+  ...EDIT_MESSAGE_CAUSE_OVERRIDES,
+  IDENTITY_NOT_IN_CONVERSATION:
+    "messages:message.edit.error.mailboxNotInConversation",
+};
+
 export function editMessageCause(error: unknown): CauseErrorCopy {
   return causeErrorKey(error, EDIT_MESSAGE_CAUSE_OVERRIDES);
+}
+
+/**
+ * ENG-768: what `useDeleteMessage` reads. A delete runs `assertMaySendAs` on
+ * the mailbox seat the message was sent as, and the participant check refuses
+ * a departed mailbox staff seat, so a member who left that mailbox's team
+ * reads `IDENTITY_NOT_STAFF`'s seat line (`MESSAGE_ACTION_CAUSE_OVERRIDES`).
+ * The edit lines sit on top, as before.
+ */
+export const DELETE_MESSAGE_CAUSE_OVERRIDES: CauseErrorOverrides = {
+  ...MESSAGE_ACTION_CAUSE_OVERRIDES,
+  ...EDIT_MESSAGE_CAUSE_OVERRIDES,
+};
+
+export function deleteMessageCause(error: unknown): CauseErrorCopy {
+  return causeErrorKey(error, DELETE_MESSAGE_CAUSE_OVERRIDES);
 }
 
 /** The demo guard's refusal reasons (`demoActionGuards.ts`) read the same
@@ -133,10 +165,12 @@ export function identityBlockCause(error: unknown): CauseErrorCopy {
  * The cause of a send that fanned out to several conversations (a share or a
  * forward) and failed for some of them. Every failure of one fan-out usually
  * has the same cause (offline, signed out, a rate limit), so the first failure
- * speaks for the batch. An empty list reads as no answer at all.
+ * speaks for the batch. An empty list reads as no answer at all. ENG-768: a
+ * forward sent as a mailbox seat the member no longer holds reads the seat
+ * line (`IDENTITY_NOT_STAFF`, `IDENTITY_REMOVED`).
  */
 export function firstFailureCause(
   failures: readonly unknown[],
 ): CauseErrorCopy {
-  return causeErrorKey(failures[0]);
+  return causeErrorKey(failures[0], MESSAGE_ACTION_CAUSE_OVERRIDES);
 }

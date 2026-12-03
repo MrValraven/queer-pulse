@@ -67,7 +67,6 @@
   margin-top: 7px;
 }
 .hdTitle em {
-  font-style: italic;
   color: var(--violet);
 }
 .hdLvl1 {
@@ -146,7 +145,6 @@
   margin: 14px 0 0;
 }
 .heroTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -182,7 +180,6 @@
   font-variant-numeric: tabular-nums;
 }
 .statNum em {
-  font-style: italic;
   color: var(--accent);
   font-size: 0.62em;
 }
@@ -303,7 +300,6 @@
 }
 .dialName {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-21);
   color: var(--accent);
 }
@@ -1059,7 +1055,6 @@
 }
 .bcDate {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13);
   color: var(--tint2);
 }
@@ -1075,7 +1070,6 @@
 }
 .bcStory {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-12-5);
   color: var(--ink-60);
   line-height: 1.45;
@@ -1145,7 +1139,6 @@
   line-height: 1.05;
 }
 .caseEmpty h3 em {
-  font-style: italic;
   color: var(--violet);
 }
 .caseEmpty p {
@@ -1369,7 +1362,6 @@
 }
 .beyond b {
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 400;
   font-size: var(--text-19);
   color: rgba(var(--cream-rgb), 1);
@@ -1462,7 +1454,6 @@
   font-size: var(--text-11-5);
   color: var(--ink-40);
   margin-top: 3px;
-  font-style: italic;
   font-family: var(--serif);
 }
 .lgMore {
@@ -1491,7 +1482,6 @@
 .lgEmpty b {
   display: block;
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 400;
   font-size: var(--text-22);
   color: var(--text-strong);
@@ -1719,7 +1709,6 @@
   width: 100%;
   font-family: var(--serif);
   font-size: var(--text-15);
-  font-style: italic;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid rgba(var(--line-rgb), 0.12);
@@ -1731,7 +1720,6 @@
 }
 .storyBox::placeholder {
   color: var(--ink-40);
-  font-style: italic;
 }
 .drFoot {
   display: flex;
@@ -1809,7 +1797,6 @@
   line-height: 1.06;
 }
 .earnCard h3 em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -1885,7 +1872,6 @@
 .ccEmpty {
   grid-column: 1 / -1;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-16);
   color: rgba(var(--cream-rgb), 0.6);
 }
@@ -1930,7 +1916,6 @@
   margin-top: 10px;
 }
 .simpleTitle em {
-  font-style: italic;
   color: var(--violet);
 }
 

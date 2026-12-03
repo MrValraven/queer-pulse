@@ -47,6 +47,12 @@ interface QuickExitSession {
   demoMode: boolean;
   isSignedIn: boolean;
   memberId: string | null;
+  /**
+   * The session this exit ends (`AuthUser.sessionId`), null when unknown.
+   * The marker and the logout carry it, so neither can end a session created
+   * after it (ENG-741).
+   */
+  sessionId: string | null;
 }
 
 /**
@@ -67,15 +73,23 @@ interface QuickExitSession {
  * load sends the logout again before it trusts `/auth/me` (SEC-154). Every
  * other open tab of the app is told to sign itself out (SEC-129).
  */
-function signOutNow({ demoMode, isSignedIn }: QuickExitSession): void {
+function signOutNow({
+  demoMode,
+  isSignedIn,
+  sessionId,
+}: QuickExitSession): void {
   if (demoMode) {
     if (isSignedIn) safeStorage.set(AUTH_STORAGE_KEY, "false");
     return;
   }
-  markLogoutPending();
-  const logoutRequest = postLogout(readThisDevicePushEndpoint() ?? undefined);
+  const logoutMark = markLogoutPending(sessionId);
+  const logoutRequest = postLogout(
+    readThisDevicePushEndpoint() ?? undefined,
+    sessionId,
+  );
   setSessionState("none");
-  void logoutRequest.then(settleLogoutPending);
+  // ENG-749: the answer settles this exit's own marker only.
+  void logoutRequest.then((result) => settleLogoutPending(result, logoutMark));
   void logoutAndDetachPush(() => logoutRequest);
   announceSignedOut();
 }
@@ -177,12 +191,13 @@ export function useQuickExit(): () => void {
   const { loggedIn, user, signOut } = useAuth();
   const navigate = useNavigate();
   const memberId = user?.id ?? null;
+  const sessionId = user?.sessionId ?? null;
   return useCallback(() => {
-    leaveNow({ demoMode, isSignedIn: loggedIn, memberId }, () => {
+    leaveNow({ demoMode, isSignedIn: loggedIn, memberId, sessionId }, () => {
       // The tab's own sign-out: clears the user and the session in React
       // state (repeating the wipe and the logout harmlessly), then home.
       signOut();
       void navigate("/", { replace: true });
     });
-  }, [demoMode, loggedIn, memberId, signOut, navigate]);
+  }, [demoMode, loggedIn, memberId, sessionId, signOut, navigate]);
 }

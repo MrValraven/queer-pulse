@@ -7,7 +7,10 @@ import { ReactionPicker } from "./ReactionPicker";
 import styles from "./MessagesPage.module.css";
 
 export interface MessageActionsProps {
-  onReact: (key: MessageReactionKey) => void;
+  /** Adds or removes a reaction. Omitted where the member may not react (a
+   *  group they left, a removed persona's mailbox, an unsent message), which
+   *  hides the React button. */
+  onReact?: (key: MessageReactionKey) => void;
   /** Quotes this message in the composer — the same action the overlay's
    *  "Reply" item and swipe-to-reply run. Omitted when the message can't be
    *  replied to (optimistic/not-yet-acked or deleted), which hides the button. */
@@ -79,16 +82,18 @@ export function MessageActions({
           <FiCornerUpLeft aria-hidden />
         </button>
       )}
-      <button
-        type="button"
-        className={styles.messageActionBtn}
-        aria-haspopup="menu"
-        aria-expanded={pickerOpen}
-        aria-label={t("messages:actions.react")}
-        onClick={() => setPickerOpen((open) => !open)}
-      >
-        <FiSmile aria-hidden />
-      </button>
+      {onReact && (
+        <button
+          type="button"
+          className={styles.messageActionBtn}
+          aria-haspopup="menu"
+          aria-expanded={pickerOpen}
+          aria-label={t("messages:actions.react")}
+          onClick={() => setPickerOpen((open) => !open)}
+        >
+          <FiSmile aria-hidden />
+        </button>
+      )}
       <button
         type="button"
         className={styles.messageActionBtn}
@@ -102,7 +107,7 @@ export function MessageActions({
         <FiMoreHorizontal aria-hidden />
       </button>
 
-      {pickerOpen && (
+      {pickerOpen && onReact && (
         <div className={styles.reactionPickerPopover}>
           <ReactionPicker
             onPick={(key) => {

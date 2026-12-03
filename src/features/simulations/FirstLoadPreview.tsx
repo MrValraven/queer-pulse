@@ -1,15 +1,9 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { routes } from "../../app/routeMap";
 import { loadRouteChunk } from "../../app/routeHelpers";
 import { PageLoader } from "../../shared/components/feedback/PageLoader";
 import { RouteFallback } from "../../shared/components/feedback/RouteFallback";
-import {
-  readScreenLoaderVariant,
-  writeScreenLoaderVariant,
-} from "../../shared/components/feedback/screenLoaders/loaderVariant";
-import type { ScreenLoaderVariant } from "../../shared/components/feedback/screenLoaders/screenLoaderTypes";
-import { LoaderVariantSwitch } from "./LoaderVariantSwitch";
 
 const DEFAULT_SESSION_MS = 1200;
 const DEFAULT_CHUNK_MS = 1400;
@@ -64,29 +58,17 @@ function warmFeedChunk(): void {
  * Demo mode skips the session check, so this is the only place the handoff
  * can be watched.
  *
- * TEMPORARY design comparison (2026-12-02): with `hold=1` the page stays on
- * the session-stage loader with no timers and shows LoaderVariantSwitch, so
- * the full-screen loader options can be compared at rest. Picking one
- * remounts the loader; "Play through to feed" reloads this URL without
- * `hold`, a true cold start that keeps the chosen option. Delete the hold
- * mode with the losing options once one is picked.
- *
  * The timings come from the URL (see `firstLoadPreviewPath`
  * in ./simulations.data.ts) and are read once, so the page is unaffected by
  * the router moving on to the feed. Only registered on the dev server (see
  * ./routes.tsx).
  */
 export function FirstLoadPreview() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const [timings] = useState<FirstLoadTimings>(() => ({
     sessionMs: readStageMs(searchParams.get("sessionMs"), DEFAULT_SESSION_MS),
     chunkMs: readStageMs(searchParams.get("chunkMs"), DEFAULT_CHUNK_MS),
   }));
-  const [isHolding] = useState(() => searchParams.get("hold") === "1");
-  const [variant, setVariant] = useState<ScreenLoaderVariant>(
-    readScreenLoaderVariant,
-  );
   const [stage, setStage] = useState<FirstLoadStage>("session");
   const navigate = useNavigate();
   const openFeed = useEffectEvent(() => {
@@ -94,7 +76,6 @@ export function FirstLoadPreview() {
   });
 
   useEffect(() => {
-    if (isHolding) return;
     warmFeedChunk();
     const chunkStageTimer = window.setTimeout(
       () => setStage("chunk"),
@@ -108,38 +89,7 @@ export function FirstLoadPreview() {
       window.clearTimeout(chunkStageTimer);
       window.clearTimeout(doneTimer);
     };
-  }, [timings, isHolding]);
+  }, [timings]);
 
-  if (!isHolding) {
-    return stage === "session" ? (
-      <PageLoader size="screen" />
-    ) : (
-      <RouteFallback />
-    );
-  }
-
-  // Store the choice before the URL changes, then key the loader by it, so
-  // the remounted PageLoader reads the new option.
-  const selectVariant = (nextVariant: ScreenLoaderVariant) => {
-    writeScreenLoaderVariant(nextVariant);
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set("loader", nextVariant);
-    setSearchParams(nextParams, { replace: true });
-    setVariant(nextVariant);
-  };
-  const playThroughParams = new URLSearchParams(searchParams);
-  playThroughParams.delete("hold");
-  playThroughParams.set("loader", variant);
-  const playThroughHref = `${location.pathname}?${playThroughParams.toString()}`;
-
-  return (
-    <>
-      <PageLoader key={variant} size="screen" />
-      <LoaderVariantSwitch
-        selectedVariant={variant}
-        onSelectVariant={selectVariant}
-        playThroughHref={playThroughHref}
-      />
-    </>
-  );
+  return stage === "session" ? <PageLoader size="screen" /> : <RouteFallback />;
 }

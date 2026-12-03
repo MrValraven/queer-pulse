@@ -3,7 +3,8 @@ import { toItemsPage } from "../../../shared/api/pagination";
 import type { MemberRefDTO, Paginated } from "../../../shared/api/refs";
 
 // ── Backend DTOs ─────────────────────────────────────────────────────────────
-// Shapes the NestJS partners domain returns. The public listing/detail endpoints
+// Shapes the NestJS partners domain returns. The listing/detail endpoints
+// (members only: `ActiveMemberGuard`, `Cache-Control: private, no-store`)
 // only ever surface APPROVED partners; a non-approved slug 404s (partners are
 // hidden until triaged). Prototype-only display fields (avatar tint, org
 // initials) aren't part of the API and are derived / defaulted in
@@ -179,8 +180,8 @@ export interface UpdatePartnerAdminDto extends UpdatePartnerProfileDto {
   testimonialRole?: string | null;
 }
 
-/** GET /my-partners — a partner profile this member maintains. The public
- *  detail (that is what is being edited) plus the id the PATCH addresses and
+/** GET /my-partners: a partner profile this member maintains. The detail
+ *  (that is what is being edited) plus the id the PATCH addresses and
  *  the status the editor states plainly. */
 export interface OwnedPartnerDTO extends PartnerDetailDTO {
   id: string;
@@ -256,7 +257,7 @@ export const updatePartnerAdmin = (id: string, dto: UpdatePartnerAdminDto) =>
  */
 export const getMyPartners = () => apiGet<OwnedPartnerDTO[]>("/my-partners");
 
-/** PATCH /my-partners/:id — a partner updating its own public profile. 404s
+/** PATCH /my-partners/:id: a partner updating its own profile. 404s
  *  for a partner this member does not own (deliberately not a 403, which
  *  would confirm the id exists). */
 export const updateMyPartner = (id: string, dto: UpdatePartnerProfileDto) =>

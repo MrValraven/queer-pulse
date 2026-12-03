@@ -202,7 +202,7 @@ function featureListHtml(
   return `${listHtml}\n${letterSpacerHtml(36)}`;
 }
 
-/** Where the signature block sits: the note large and italic, then the
+/** Where the signature block sits: the note large, then the
  *  name. A signer with a photo also gets the byline at the top. */
 function signOffHtml(
   block: LetterBlockOf<"signature">,
@@ -218,7 +218,7 @@ function signOffHtml(
   return joinHtml([
     letterSpacerHtml(12),
     hasText(block.note)
-      ? `<p style="margin:0 0 18px;font-family:${SERIF};font-size:26px;line-height:1.3;font-style:italic;letter-spacing:-0.01em;color:${PALETTE.plum};">${inlineMarkupToHtml(block.note, values, PALETTE.accentText)}</p>`
+      ? `<p style="margin:0 0 18px;font-family:${SERIF};font-size:26px;line-height:1.3;letter-spacing:-0.01em;color:${PALETTE.plum};">${inlineMarkupToHtml(block.note, values, PALETTE.accentText)}</p>`
       : "",
     presentationTable(`<tr>${colorCellHtml(PALETTE.coral, 24, 2, "1px")}</tr>`),
     letterSpacerHtml(14),

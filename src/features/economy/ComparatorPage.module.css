@@ -213,7 +213,6 @@
   margin: 0;
 }
 .diffValue em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -241,7 +240,6 @@
   margin: 0 0 18px;
 }
 .costsTitle em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 

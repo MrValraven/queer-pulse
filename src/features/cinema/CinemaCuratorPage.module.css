@@ -198,7 +198,6 @@
   overflow-wrap: break-word;
 }
 .name em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -215,7 +214,6 @@
   font-family: var(--serif);
   font-size: var(--text-17);
   color: rgba(var(--cream-rgb), 0.72);
-  font-style: italic;
   margin-top: 10px;
 }
 .identity {
@@ -241,7 +239,6 @@
   margin-top: 22px;
 }
 .bio em {
-  font-style: italic;
   color: var(--accent);
 }
 @media (--lg) {
@@ -267,7 +264,6 @@
   letter-spacing: -0.005em;
 }
 .pull p em {
-  font-style: italic;
   color: var(--accent);
 }
 .stats {
@@ -295,7 +291,6 @@
   margin-top: 4px;
 }
 .stat .v em {
-  font-style: italic;
   color: var(--accent);
 }
 .links {
@@ -367,7 +362,6 @@
   letter-spacing: -0.012em;
 }
 .s3 h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sAll {
@@ -461,9 +455,6 @@
   line-height: 1.14;
   letter-spacing: -0.01em;
 }
-.piTitle em {
-  font-style: italic;
-}
 .piMeta {
   font-size: var(--text-13);
   line-height: 1.45;
@@ -483,7 +474,6 @@
   max-width: 62ch;
 }
 .piNote em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -531,7 +521,6 @@
   margin-top: 6px;
 }
 .ctTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .ctFoot {
@@ -589,7 +578,6 @@
   letter-spacing: -0.005em;
 }
 .nbQuote em {
-  font-style: italic;
   color: var(--accent);
 }
 .nbFoot {

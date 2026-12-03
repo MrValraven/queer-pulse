@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api/client";
 import {
   conversationClaimCause,
+  deleteMessageCause,
   demoEditRefusalKey,
   editMessageCause,
   firstFailureCause,
@@ -159,6 +160,33 @@ describe("firstFailureCause", () => {
 
   it("reads an empty batch as no answer at all", () => {
     expect(firstFailureCause([]).key).toBe("shared:apiError.noConnection");
+  });
+
+  it.each([
+    ["IDENTITY_NOT_STAFF", "messages:mailbox.actionError.notStaff"],
+    ["IDENTITY_REMOVED", "messages:mailbox.claim.error.removed"],
+  ])(
+    "names a forward refused with %s by its seat line (ENG-768)",
+    (code, key) => {
+      expect(firstFailureCause([coded(403, code)])).toEqual({ key });
+    },
+  );
+});
+
+describe("deleteMessageCause (ENG-768)", () => {
+  it("names a mailbox team the member left", () => {
+    expect(deleteMessageCause(coded(403, "IDENTITY_NOT_STAFF"))).toEqual({
+      key: "messages:mailbox.actionError.notStaff",
+    });
+  });
+
+  it("keeps the edit lines and the shared forbidden line", () => {
+    expect(deleteMessageCause(coded(403, "MESSAGE_EDIT_NOT_AUTHOR"))).toEqual({
+      key: "messages:message.edit.error.notAuthor",
+    });
+    expect(deleteMessageCause(new ApiError(403, "x")).key).toBe(
+      "shared:apiError.forbidden",
+    );
   });
 });
 

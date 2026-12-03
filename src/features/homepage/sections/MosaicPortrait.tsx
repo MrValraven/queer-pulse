@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import type { AvatarTint } from "../../../shared/components/ui";
 import { cx } from "../../../shared/lib/cx";
+import { useFallbackImage } from "../../../shared/lib/publicFileUrl";
 import { portraitFramingStyle } from "../../members/memberPhotoFraming";
 import type { SpotlightView } from "./spotlightView";
 import styles from "./FacesMosaic.module.css";
@@ -25,7 +26,8 @@ interface MosaicPortraitProps {
 /**
  * A portrait or, when there is none, the member's initials on their tint. A
  * framed hero portrait carries the framing custom properties and
- * `data-framed`; an unframed one keeps no style and no extra attribute.
+ * `data-framed`; an unframed one keeps no style and no extra attribute. A
+ * photo the viewer may not load, or one that fails, shows the initials too.
  */
 export function MosaicPortrait({
   view,
@@ -33,7 +35,8 @@ export function MosaicPortrait({
   shouldApplyFraming = false,
   imageRef,
 }: MosaicPortraitProps) {
-  if (!view.photoUrl) {
+  const { imageSrc, handleImageError } = useFallbackImage(view.photoUrl);
+  if (!imageSrc) {
     return (
       <span
         className={cx(className, styles.initials, tintClass[view.tint])}
@@ -48,7 +51,7 @@ export function MosaicPortrait({
     <img
       ref={imageRef}
       className={className}
-      src={view.photoUrl}
+      src={imageSrc}
       alt=""
       width={640}
       height={800}
@@ -57,6 +60,7 @@ export function MosaicPortrait({
       referrerPolicy="no-referrer"
       style={framing ? portraitFramingStyle(framing) : undefined}
       data-framed={framing ? "" : undefined}
+      onError={handleImageError}
     />
   );
 }

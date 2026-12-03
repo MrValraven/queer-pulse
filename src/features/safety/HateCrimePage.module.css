@@ -39,7 +39,6 @@
   position: relative;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -237,7 +236,6 @@
   border-bottom: 2px solid rgba(var(--line-rgb), 0.08);
 }
 .sectionHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .note {

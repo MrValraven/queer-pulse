@@ -161,14 +161,18 @@ export const estudioNorteDanielConversation: Conversation = demoConversation({
   preview: danielLine,
   unread: false,
   claimedBy: null,
-  messages: demoThread([
-    {
-      id: "demo-msg-estudio-norte-daniel-001",
-      from: "them",
-      text: danielLine,
-      at: daysAgoAt(1, 10, 0),
-    },
-  ]),
+  messages: demoThread(
+    [
+      {
+        id: "demo-msg-estudio-norte-daniel-001",
+        from: "them",
+        text: danielLine,
+        at: daysAgoAt(1, 10, 0),
+      },
+    ],
+    // ENG-763: the server offers no Pin on a removed persona's thread.
+    { isViewerActiveParticipant: true, isViewerSeatRemovedPersona: true },
+  ),
 });
 
 const livrariaReplyLine =

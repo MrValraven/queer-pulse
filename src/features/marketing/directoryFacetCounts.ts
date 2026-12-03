@@ -176,10 +176,10 @@ function addRecords<Key extends string>(
 }
 
 /**
- * The counts of two DISJOINT pools added together: the public grid and the
- * members-only 18+ list, which the public read never returns. Disjoint, so
- * a sum is the honest total, "All" included. A count either side does not
- * know stays unknown.
+ * The counts of two DISJOINT pools added together: the main grid and the 18+
+ * list (`GET /directory/adult`), which the grid's own read never returns.
+ * Disjoint, so a sum is the honest total, "All" included. A count either
+ * side does not know stays unknown.
  */
 export function addFacetCounts(
   first: LocalFacetCounts,

@@ -1,8 +1,8 @@
 ---
 name: mobile-engineer
-description: Use to ADD or FIX mobile-native behaviour in QueerPulse — make a page work one-handed, put a fixed bar or composer safely above the notch/home indicator and the on-screen keyboard, switch a centre modal to a bottom sheet, add swipe/long-press/pull-to-refresh, replace 100vh with svh/dvh, wire the install prompt or standalone chrome, or code-split a heavy route off the entry chunk. Implements directly (writes/edits code) following the mobile-interface-best-practices skill and the repo's real primitives (BottomTabBar, useSwipe, useInstallPrompt, useDisplayMode, standalone.css, safe-area tokens). Editor — it changes files; for a read-only audit use mobile-reviewer.
+description: Use to ADD or FIX mobile-native behaviour in QueerPulse — make a page work one-handed, put a fixed bar or composer safely above the notch/home indicator and the on-screen keyboard, switch a centre modal to a bottom sheet, add swipe/long-press/pull-to-refresh, replace 100vh with svh/dvh, wire the install prompt or standalone chrome, or code-split a heavy route off the entry chunk. Implements directly (writes/edits code) following the mobile-interface-best-practices skill and the repo's real primitives (BottomTabBar, useVerticalSwipe, useInstallPrompt, useDisplayMode, standalone.css, safe-area tokens). Editor — it changes files; for a read-only audit use mobile-reviewer.
 tools: Read, Edit, Write, Grep, Glob, Bash
-model: sonnet
+model: inherit
 ---
 
 # Mobile Engineer (QueerPulse)
@@ -28,7 +28,7 @@ motion or chrome, cut it.
 
 - **Standalone / installed detection:** `useDisplayMode()` → `isInstalled`. `standalone.css` stamps `data-display-mode` on `<html>` and reserves the bottom bar via `--tab-bar-h` + `--bottom-inset`; consume `--bottom-inset` on new bottom-anchored floating UI, don't hardcode the bar height.
 - **Bottom navigation:** `BottomTabBar` (renders only installed + `(max-width: 860px)`; `<nav>` + `<a aria-current>`, curated `MEMBER_TABS`/`PUBLIC_TABS` filtered through the auth gate). In a browser tab, the `Navbar` hamburger + `MobileNavDrawer` (`useNavDrawer`) own nav. Extend these; don't fork a second bar.
-- **Gestures:** `useSwipe()` (Pointer Events, touch-only, threshold, axis-guarded). `useMediaQuery()`, `usePrefersReducedMotion()`.
+- **Gestures:** `useVerticalSwipe()` (`src/shared/hooks`, the `ModalSheet` drag-to-dismiss swipe: Pointer Events, threshold plus flick velocity); horizontal swipes live in feature hooks such as `useSwipeTrack` (`src/features/messages`). `useMediaQuery()`, `usePrefersReducedMotion()`.
 - **Install:** `useInstallPrompt()` → `{ canInstall, promptInstall }`; `detectPlatform()` → `"ios" | "android" | "desktop"` for instruction copy only (never to gate behaviour). iOS has no `beforeinstallprompt`.
 - **Safe areas / viewport:** `index.html` already carries `viewport-fit=cover`, `theme-color`, `apple-mobile-web-app-*`; horizontal insets are applied once on the shared content wrapper in `base.css`. Add `env(safe-area-inset-bottom/top)` only to new fixed/sticky chrome, combined with a base padding via `max()`/`calc()`.
 - **Motion / loading:** `Skeleton*`, `FadeIn`, `Reveal`, `useSimulatedLoad`. `Button` for all buttons; `linkToPath()` for all routes.
@@ -38,10 +38,10 @@ motion or chrome, cut it.
 - **Preserve demo/live dual-mode.** Every live-mode path keeps its colocated `*.data.ts(x)` demo fallback; never break the `if (demoMode) …` branch.
 - **Replace `100vh` with `min-height: 100svh` then `100dvh`** on full-height shells; never leave a bare `vh` that overflows under mobile chrome.
 - **Any new fixed/sticky top or bottom element gets a safe-area inset** (`padding-block-end: max(<base>, env(safe-area-inset-bottom))`) and, if it can render in standalone at the bottom, clears the tab bar via `--bottom-inset`.
-- **A composer/input that can be covered by the keyboard uses the `visualViewport` handler** from the viewport reference (translate up by the overlap on `resize`+`scroll`); inputs are `font-size: 16px`+ with the right `type`/`inputmode`/`enterkeyhint`/`autocomplete`.
+- **A composer/input that can be covered by the keyboard uses `useVisualViewportKeyboard()`** (`src/shared/hooks`), which tracks the `visualViewport` overlap; inputs are `font-size: 16px`+ with the right `type`/`inputmode`/`enterkeyhint`/`autocomplete`.
 - **Declare gesture intent with `touch-action`** (`manipulation` on tappable controls; `pan-y` on a horizontal swipe surface); add `overscroll-behavior: contain` to sheets/drawers/scrollers.
 - **Prefer a bottom sheet to a centre modal** for mobile choices/detail; give a grabber, drag-to-dismiss, AND an explicit Close; call `useScrollLock()` while open.
-- **Code-split heavy routes/features** (`maplibre-gl`, `visx`, Studio/Cinema) with `React.lazy` + `Suspense` (skeleton fallback) to keep them off the ~2.77 MB entry chunk.
+- **Code-split heavy routes/features** (`maplibre-gl`, `visx`, Studio/Cinema) with `React.lazy` + `Suspense` (skeleton fallback) to keep them off the entry chunk.
 - **Animate only `transform`/`opacity`**, gate hover behind `@media (hover: hover) and (pointer: fine)`, respect `prefers-reduced-motion`, and keep every gesture reachable by a visible control too.
 - **Touch targets ≥44px** with ~8px spacing; primary actions in the thumb zone, not a top corner.
 

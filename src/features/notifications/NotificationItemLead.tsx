@@ -1,8 +1,15 @@
+import { useState } from "react";
+import { FiClock } from "react-icons/fi";
+import type { IconType } from "react-icons";
 import { Link } from "react-router-dom";
 import { Avatar } from "../../shared/components/ui";
 import { linkToPath } from "../../app/routeMap";
 import type { Notification } from "./data";
-import type { NotificationIconTone } from "./notifications.types";
+import type {
+  NotificationIconTone,
+  NotificationPicture,
+  NotificationPictureBadge,
+} from "./notifications.types";
 import { NotificationCelebrationBadge } from "./NotificationCelebrationBadge";
 import styles from "./NotificationsPage.module.css";
 
@@ -24,6 +31,25 @@ const AVATAR_SIZE_BY_SHAPE = {
   round: 40,
   rect: 80,
 } as const satisfies Record<NotificationLeadShape, number>;
+
+/**
+ * The drawn size of a leading photo in each shape, which its <img> also
+ * declares so the row never shifts while the photo loads. The compact round
+ * lead draws at 36px, as its avatar does.
+ */
+const PHOTO_SIZE_BY_SHAPE = {
+  round: { width: 40, height: 40 },
+  rect: { width: 64, height: 80 },
+} as const satisfies Record<
+  NotificationLeadShape,
+  { width: number; height: number }
+>;
+const COMPACT_ROUND_PHOTO_SIZE = 36;
+
+/** The glyph each picture badge draws on its coral disc. */
+const BADGE_GLYPH_BY_BADGE: Record<NotificationPictureBadge, IconType> = {
+  clock: FiClock,
+};
 
 /** The CSS-module class that draws the larger portrait shape. */
 const SHAPE_CLASS_BY_SHAPE: Record<NotificationLeadShape, string | undefined> =
@@ -94,7 +120,11 @@ export function NotificationItemLead({
   );
 }
 
-/** The avatar, avatar link or icon tile itself, with no decoration. */
+/**
+ * The avatar, avatar link, photo or icon tile itself. Only a photo carries
+ * its own decoration (the badge on its corner), since the badge has to go
+ * when the photo fails and the tile takes its place.
+ */
 function NotificationLeadPicture({
   notification,
   isCompact,
@@ -107,7 +137,6 @@ function NotificationLeadPicture({
   const avatarSize =
     isCompact && shape === "round" ? 36 : AVATAR_SIZE_BY_SHAPE[shape];
   const shapeClass = SHAPE_CLASS_BY_SHAPE[shape];
-  const isCelebrationTile = Boolean(notification.isCelebration);
 
   // An actor with an empty href (a matched Go together chat's mention) has no
   // profile to open, so their avatar falls through to the bare branch below.
@@ -141,6 +170,86 @@ function NotificationLeadPicture({
     );
   }
 
+  if (notification.picture) {
+    return (
+      <NotificationLeadPhoto
+        // A new photo gets a fresh try, even after the last one failed.
+        key={notification.picture.src}
+        notification={notification}
+        picture={notification.picture}
+        isCompact={isCompact}
+        shape={shape}
+      />
+    );
+  }
+
+  return <NotificationLeadIconTile notification={notification} shape={shape} />;
+}
+
+/**
+ * A row's leading photo (an event reminder's event cover), filling the lead
+ * shape, with its badge pinned to the bottom-right corner: a coral disc ringed
+ * in the page colour, like the celebration star. The row's sentence names the
+ * event, so the photo is decorative (`alt=""`) and the badge is hidden from
+ * assistive technology. A photo that fails to load gives way to the kind's
+ * icon tile, badge and all.
+ */
+function NotificationLeadPhoto({
+  notification,
+  picture,
+  isCompact,
+  shape,
+}: {
+  notification: Notification;
+  picture: NotificationPicture;
+  isCompact: boolean;
+  shape: NotificationLeadShape;
+}) {
+  const [hasFailedToLoad, setHasFailedToLoad] = useState(false);
+  if (hasFailedToLoad) {
+    return (
+      <NotificationLeadIconTile notification={notification} shape={shape} />
+    );
+  }
+
+  const isCompactRound = isCompact && shape === "round";
+  const photoSize = isCompactRound
+    ? { width: COMPACT_ROUND_PHOTO_SIZE, height: COMPACT_ROUND_PHOTO_SIZE }
+    : PHOTO_SIZE_BY_SHAPE[shape];
+  const BadgeGlyph = BADGE_GLYPH_BY_BADGE[picture.badge];
+  return (
+    <span className={joinClasses(styles.leadPhotoFrame, styles.lead)}>
+      <img
+        className={joinClasses(
+          styles.leadPhoto,
+          SHAPE_CLASS_BY_SHAPE[shape],
+          isCompactRound && styles.leadPhotoCompact,
+        )}
+        src={picture.src}
+        alt=""
+        width={photoSize.width}
+        height={photoSize.height}
+        loading="lazy"
+        decoding="async"
+        onError={() => setHasFailedToLoad(true)}
+      />
+      <span className={styles.leadPhotoBadge} aria-hidden>
+        <BadgeGlyph />
+      </span>
+    </span>
+  );
+}
+
+/** The kind's icon tile: toned, celebrating, or on the kind's own tint. */
+function NotificationLeadIconTile({
+  notification,
+  shape,
+}: {
+  notification: Notification;
+  shape: NotificationLeadShape;
+}) {
+  const shapeClass = SHAPE_CLASS_BY_SHAPE[shape];
+  const isCelebrationTile = Boolean(notification.isCelebration);
   // The celebration tile paints its own coral-to-amber ground through
   // `.celebrationTile`, and a toned tile its own wash through `.toned`, so
   // the kind's inline tint is only the ground of an untoned tile.

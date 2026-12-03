@@ -61,8 +61,8 @@ interface Props {
  * Share and Save survive every state: the page remains a record worth passing
  * on, and stripping Save would strand anybody who had already saved the place.
  * The shared message carries the state too, so a closed or moved business
- * reaches the recipient as one. A signed-out visitor keeps Save, routed to
- * sign-in.
+ * reaches the recipient as one. A viewer with no session keeps Save, routed
+ * to sign-in.
  *
  * Preview handling: the admin moderation drawer reuses this whole page body
  * (`DirectorySpaceView`) to show what a listing looks like live. None of
@@ -172,10 +172,11 @@ export function DirectoryActionBar({ place, preview = false }: Props) {
           </IconButton>
         </Tooltip>
       ) : (
-        // Signed-out visitors still see Save. Activating it routes them to
-        // sign-in (there is no local session to save into), which keeps both
-        // the affordance and the sign-in nudge on the page. A router link
-        // again, so `Button variant="icon"` carries the label itself.
+        // A viewer with no session still sees Save. Activating it routes
+        // them to sign-in (there is no local session to save into), which
+        // keeps both the affordance and the sign-in nudge on the page. A
+        // router link again, so `Button variant="icon"` carries the label
+        // itself.
         <Tooltip label={saveLabel} placement="bottom">
           <Button
             variant="icon"

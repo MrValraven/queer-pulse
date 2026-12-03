@@ -48,7 +48,6 @@
   margin-bottom: 16px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .meta {

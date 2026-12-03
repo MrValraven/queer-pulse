@@ -26,13 +26,12 @@ interface Props {
 /**
  * "Members found this helpful": a real button with the real count.
  *
- * The public reads are CDN-cached and therefore carry no `hasVoted` (one
- * member's vote must never be served to the next reader), so this control
- * assumes nothing: it opens un-voted, moves optimistically on the press, and
- * then takes the mutation response as the truth for both the count and the
- * vote state. Both endpoints are idempotent, so a member who had already voted
- * in an earlier session simply gets their real count back and the optimistic
- * step is corrected in place.
+ * The directory reads are members only and never cached for another reader,
+ * so each review carries the reading member's own `hasVoted`. The control
+ * opens in that state, moves optimistically on the press, and then takes the
+ * mutation response as the truth for both the count and the vote state. A
+ * failed press puts both back. Until the member presses, the prop drives the
+ * state, so a refetch shows what the server sent.
  */
 export function DirectoryReviewHelpful({
   review,
@@ -45,9 +44,10 @@ export function DirectoryReviewHelpful({
   const { user } = useAuth();
   const { showToast } = useToast();
   const helpfulVote = useReviewHelpful(slug);
-  const [hasVoted, setHasVoted] = useState(false);
+  const [localHasVoted, setLocalHasVoted] = useState<boolean | null>(null);
   const [localHelpful, setLocalHelpful] = useState<number | null>(null);
 
+  const hasVoted = localHasVoted ?? review.hasVoted ?? false;
   const count = localHelpful ?? review.helpful;
   const label = t("marketing:directory.detail.reviews.helpfulCta");
   // The accessible name opens with the visible label, then says what the
@@ -69,8 +69,8 @@ export function DirectoryReviewHelpful({
     return <span className={s.helpfulStatic}>{face}</span>;
   }
 
-  // Logged-out visitors read the page, and the count, exactly as members do.
-  // Pressing routes them to sign in, matching how Save already behaves here.
+  // A viewer with no session sees the count exactly as members do. Pressing
+  // routes them to sign in, matching how Save already behaves here.
   if (!user) {
     return (
       <Link
@@ -87,17 +87,17 @@ export function DirectoryReviewHelpful({
     if (helpfulVote.isPending) return;
     const isVoting = !hasVoted;
     const previousCount = count;
-    setHasVoted(isVoting);
+    setLocalHasVoted(isVoting);
     setLocalHelpful(Math.max(0, previousCount + (isVoting ? 1 : -1)));
     helpfulVote.mutate(
       { reviewId: review.id, isVoting, currentHelpful: previousCount },
       {
         onSuccess: (response) => {
-          setHasVoted(response.hasVoted);
+          setLocalHasVoted(response.hasVoted);
           setLocalHelpful(response.helpful);
         },
         onError: (error) => {
-          setHasVoted(!isVoting);
+          setLocalHasVoted(!isVoting);
           setLocalHelpful(previousCount);
           showToast(
             failureToast(

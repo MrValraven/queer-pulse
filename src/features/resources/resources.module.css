@@ -51,7 +51,6 @@
   position: relative;
 }
 .title em {
-  font-style: italic;
   color: var(--hero-em, var(--accent));
 }
 .lead {
@@ -67,7 +66,6 @@
   font-weight: 600;
 }
 .lead em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .heroNav {
@@ -175,7 +173,6 @@
   margin-bottom: 12px;
 }
 .section h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .leadP {
@@ -402,7 +399,6 @@
   line-height: 1.1;
 }
 .plumStrip h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .plumStrip p {
@@ -466,7 +462,6 @@
   letter-spacing: -0.015em;
 }
 .emergencyStrip h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .emergencyStrip p {

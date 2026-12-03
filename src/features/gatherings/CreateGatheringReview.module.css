@@ -103,7 +103,6 @@
   white-space: pre-line;
 }
 .missing {
-  font-style: italic;
   font-weight: 400;
   color: var(--ink-60);
 }

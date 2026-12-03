@@ -21,7 +21,7 @@ export const CHANGELOG_RELEASE_NOTES: Record<
       "blocks-hold-everywhere",
       "standalone-personas-stay-private",
     ],
-    pushes: 1,
+    pushes: 21,
   },
   "1 Dec 2026": { highlights: [], pushes: 2 },
   "30 Nov 2026": {

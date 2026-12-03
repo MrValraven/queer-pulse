@@ -32,7 +32,6 @@
   margin-bottom: 22px;
 }
 .routeLabel em {
-  font-style: italic;
   color: var(--accent);
 }
 /*
@@ -186,7 +185,6 @@
   line-height: 1.04;
 }
 .tabHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .tabHead p {
@@ -363,7 +361,6 @@
   letter-spacing: -0.02em;
 }
 .secHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .secHeadSub {

@@ -7,6 +7,7 @@ import {
   TagRow,
 } from "../../../shared/components/ui";
 import { cx } from "../../../shared/lib/cx";
+import { useFallbackImage } from "../../../shared/lib/publicFileUrl";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useAuth } from "../../../app/providers/authContext";
 import { JoinCta } from "../../auth/JoinCta";
@@ -36,10 +37,12 @@ interface DeckPhotoProps {
  * The card photo, or the member's initials on their tint when there is none.
  * A framed photo, or any photo in edit mode, sits in a clipping frame so the
  * zoom stays inside the card; an unframed public photo stays a bare <img>.
+ * A photo the viewer may not load, or one that fails, shows the initials.
  */
 function DeckPhoto({ view, isEager, imageRef }: DeckPhotoProps) {
   const isEditing = useLandingEdit() !== null;
-  if (!view.photoUrl) {
+  const { imageSrc, handleImageError } = useFallbackImage(view.photoUrl);
+  if (!imageSrc) {
     return (
       <span
         className={cx(styles.photo, styles.initials, tintClass[view.tint])}
@@ -54,7 +57,7 @@ function DeckPhoto({ view, isEager, imageRef }: DeckPhotoProps) {
     <img
       ref={imageRef}
       className={styles.photo}
-      src={view.photoUrl}
+      src={imageSrc}
       alt=""
       width={640}
       height={800}
@@ -63,6 +66,7 @@ function DeckPhoto({ view, isEager, imageRef }: DeckPhotoProps) {
       referrerPolicy="no-referrer"
       style={framing ? portraitFramingStyle(framing) : undefined}
       data-framed={framing ? "" : undefined}
+      onError={handleImageError}
     />
   );
   if (!framing && !isEditing) return image;

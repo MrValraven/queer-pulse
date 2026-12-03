@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { resolveAvatarSrc } from "../../shared/lib/avatarUrl";
+import { useFallbackImage } from "../../shared/lib/publicFileUrl";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { CardVerdictBanner } from "./CardVerdictBanner";
@@ -29,10 +30,13 @@ export function CardVerifyResult({
   // of this page carries the time it was taken, which is the whole point.
   const checkedAt = useMemo(() => format.time(new Date()), [format]);
 
-  const photoSrc = resolveAvatarSrc(
-    verification.holderPhotoUrl ?? undefined,
-    480,
+  // A signed-out checker gets no photo URL from the server; if one ever
+  // arrives that this viewer may not load, or the file fails, the page falls
+  // back to the written instruction below.
+  const { imageSrc, handleImageError } = useFallbackImage(
+    verification.holderPhotoUrl,
   );
+  const photoSrc = resolveAvatarSrc(imageSrc, 480);
 
   return (
     <>
@@ -111,6 +115,7 @@ export function CardVerifyResult({
               referrerPolicy="no-referrer"
               width={172}
               height={229}
+              onError={handleImageError}
             />
             <figcaption className={styles.faceCaption}>
               {t("cards:verify.face.caption")}

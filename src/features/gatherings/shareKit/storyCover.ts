@@ -2,7 +2,6 @@ import {
   STORY_CANVAS_HEIGHT,
   STORY_CANVAS_WIDTH,
   type StoryPalette,
-  type StoryTextSpec,
 } from "../../../shared/storyShare/storyCanvas";
 import {
   closeStoryCoverSource,
@@ -11,19 +10,16 @@ import {
 } from "../../../shared/storyShare/storyCoverLoader";
 import {
   canvasFont,
-  drawStoryWordmark,
   drawText,
   drawUrlText,
   rgba,
 } from "../../../shared/storyShare/storyDraw";
-import { wrapTitleLines } from "../../../shared/storyShare/storyTextFit";
 import {
   STORY_COVER_DAY_GAP,
   STORY_COVER_LAYOUT,
   STORY_COVER_TEXT,
-  STORY_COVER_TITLE_LAYOUT,
-  STORY_COVER_WORDMARK,
 } from "./storyCover.data";
+import { fitCoverTitle, layoutCoverTextBlock } from "./storyCoverLayout";
 import type { StoryImageContent } from "./storyImage";
 
 function drawCoverPhoto(
@@ -56,7 +52,8 @@ function drawCoverPhoto(
   );
 }
 
-/** The plum scrim at the top and the plum fade at the foot of the photo. */
+/** The light plum scrim at the top and the plum fade at the foot of the
+ *  photo. */
 function drawCoverShading(
   context: CanvasRenderingContext2D,
   palette: StoryPalette,
@@ -67,6 +64,8 @@ function drawCoverShading(
     topScrimMidAlpha,
     fadeStartY,
     fadeEndY,
+    fadeMidStop,
+    fadeMidAlpha,
   } = STORY_COVER_LAYOUT;
   const scrim = context.createLinearGradient(0, 0, 0, topScrimHeight);
   scrim.addColorStop(0, rgba(palette.plum, topScrimStartAlpha));
@@ -77,6 +76,7 @@ function drawCoverShading(
 
   const fade = context.createLinearGradient(0, fadeStartY, 0, fadeEndY);
   fade.addColorStop(0, rgba(palette.plum, 0));
+  fade.addColorStop(fadeMidStop, rgba(palette.plum, fadeMidAlpha));
   fade.addColorStop(1, rgba(palette.plum, 1));
   context.fillStyle = fade;
   context.fillRect(0, fadeStartY, STORY_CANVAS_WIDTH, fadeEndY - fadeStartY);
@@ -87,20 +87,23 @@ function drawCoverText(
   content: StoryImageContent,
   palette: StoryPalette,
 ) {
-  context.font = canvasFont(STORY_COVER_TEXT.title, palette);
-  const titleLines = wrapTitleLines(
-    content.title,
-    STORY_COVER_TITLE_LAYOUT.maxWidth,
-    (line) => context.measureText(line).width,
-    STORY_COVER_TITLE_LAYOUT.maxLines,
-  );
-  // A short title leaves lines free; the block under the photo moves down by
-  // half of them, so the free space is shared above and below it.
-  const blockShiftY =
-    ((STORY_COVER_TITLE_LAYOUT.maxLines - Math.max(titleLines.length, 1)) *
-      STORY_COVER_TITLE_LAYOUT.lineHeight) /
-    2;
-  const shifted = (spec: StoryTextSpec) => spec.y + blockShiftY;
+  // The title takes the largest size that keeps it whole, and the block's
+  // gaps then stretch or shrink around the lines it ends up with.
+  const titleFit = fitCoverTitle(content.title, (line, size) => {
+    context.font = canvasFont({ ...STORY_COVER_TEXT.title, size }, palette);
+    return context.measureText(line).width;
+  });
+  const titleSpec = { ...STORY_COVER_TEXT.title, size: titleFit.size };
+  const layout = layoutCoverTextBlock({
+    titleLineCount: titleFit.lines.length,
+    titleSize: titleFit.size,
+    hasFormatName: Boolean(content.formatName),
+    hasDate: Boolean(
+      content.dayNumber || content.weekday || content.monthAndTime,
+    ),
+    hasPlace: Boolean(content.place),
+    hasDetails: Boolean(content.details),
+  });
 
   // The weekday and the month line start a fixed gap after the day number,
   // so a one-digit day leaves no hole.
@@ -116,61 +119,51 @@ function drawCoverText(
     content.formatName,
     STORY_COVER_TEXT.formatName,
     palette,
-    shifted(STORY_COVER_TEXT.formatName),
+    layout.formatNameBaseline,
   );
   drawText(
     context,
     content.dayNumber,
     STORY_COVER_TEXT.dayNumber,
     palette,
-    shifted(STORY_COVER_TEXT.dayNumber),
+    layout.dayBaseline,
   );
   drawText(
     context,
     content.weekday,
     { ...STORY_COVER_TEXT.weekday, x: weekdayX },
     palette,
-    shifted(STORY_COVER_TEXT.weekday),
+    layout.weekdayBaseline,
   );
   drawText(
     context,
     content.monthAndTime,
     { ...STORY_COVER_TEXT.monthAndTime, x: weekdayX },
     palette,
-    shifted(STORY_COVER_TEXT.monthAndTime),
+    layout.monthBaseline,
   );
-
-  const firstTitleBaseline = shifted(STORY_COVER_TEXT.title);
-  titleLines.forEach((line, index) =>
-    drawText(
-      context,
-      line,
-      STORY_COVER_TEXT.title,
-      palette,
-      firstTitleBaseline + index * STORY_COVER_TITLE_LAYOUT.lineHeight,
-    ),
+  titleFit.lines.forEach((line, index) =>
+    drawText(context, line, titleSpec, palette, layout.titleBaselines[index]),
   );
-  const lastTitleBaseline =
-    firstTitleBaseline +
-    Math.max(titleLines.length - 1, 0) * STORY_COVER_TITLE_LAYOUT.lineHeight;
   drawText(
     context,
     content.place,
     STORY_COVER_TEXT.place,
     palette,
-    lastTitleBaseline + STORY_COVER_TITLE_LAYOUT.placeOffsetY,
+    layout.placeBaseline,
   );
   drawText(
     context,
     content.details,
     STORY_COVER_TEXT.details,
     palette,
-    lastTitleBaseline + STORY_COVER_TITLE_LAYOUT.detailsOffsetY,
+    layout.detailsBaseline,
   );
   drawUrlText(context, content.displayUrl, STORY_COVER_TEXT.url, palette);
 }
 
-/** Paint the cover variant of the story image onto a 1080x1920 context. */
+/** Paint the cover variant of the story image onto a 1080x1920 context: the
+ *  photo with its shading, then the text block that flows under it. */
 export function drawStoryCoverImage(
   context: CanvasRenderingContext2D,
   content: StoryImageContent,
@@ -185,6 +178,5 @@ export function drawStoryCoverImage(
     closeStoryCoverSource(cover);
   }
   drawCoverShading(context, palette);
-  drawStoryWordmark(context, { ...STORY_COVER_WORDMARK, palette });
   drawCoverText(context, content, palette);
 }

@@ -93,14 +93,13 @@ export const GATED_PATTERNS = [
   "/caregivers",
   "/magazine/submit-story",
   "/magazine/apply-to-write",
-  // Organiser-side volunteer surfaces. The listing (/about/volunteer) and each
-  // opportunity's detail page stay public; posting, editing and triaging do not.
-  "/about/volunteer/post",
-  "/about/volunteer/manage",
-  // (authGate also gates /about/volunteer/opportunity/:slug/edit; this matcher
-  // has no :param support, and no :slug path is ever emitted here — see the
-  // "Dynamic :slug routes are excluded" note on QUIET_PUBLIC_PATHS. The
-  // opportunity DETAIL page stays public either way.)
+  // Partners and volunteering are for members only (2026-12-02). The splats
+  // cover every page under each, the organiser-side post, edit and manage
+  // pages and the activism guide included. Mirrors authGate.ts.
+  "/about/partners",
+  "/about/partners/*",
+  "/about/volunteer",
+  "/about/volunteer/*",
   // The old member pitch tracker, now a legacy redirect into the writer
   // workspace's Submissions tab. Kept signed-in-only so a signed-out visitor
   // goes to sign-in first; the `magazine_writer` gate applies on arrival.
@@ -182,7 +181,7 @@ export function isGatedPath(pathname) {
  * The Studio landing (/studio) is the one indexed exception since 2026-10-28;
  * every /studio/* sub-route stays gated and disallowed.
  * The resources surface is likewise excluded from prerender + sitemap: it is
- * served as normal SPA routes. The safety pages and the safe-spaces guide are the front door.
+ * served as normal SPA routes. The safety pages are the front door.
  *
  * Two hard rules for anything added here:
  *   1. It must not be gated (assertNoGatedPaths enforces this).
@@ -194,10 +193,10 @@ export function isGatedPath(pathname) {
  *      whatever it gets (including an empty-state fallback if the build machine
  *      cannot reach the API). With VITE_DEMO=1 it bakes fixture data as though
  *      it were real. Both are ways to ship a misleading page to crawlers.
- *      Known API-backed paths in this list: /about/partners, /about/volunteer,
- *      /safety, /safety/legal. They are kept because their content is
- *      genuinely worth indexing, but the build machine MUST be able to reach
- *      the API. Audit any new path against this before adding it.
+ *      Known API-backed paths in this list: /safety, /safety/legal. They are
+ *      kept because their content is genuinely worth indexing, but the build
+ *      machine MUST be able to reach the API. Audit any new path against this
+ *      before adding it.
  *      /studio is listed here for the sitemap and baked HEAD-ONLY (see
  *      SHARE_CARD_PATHS): /studio is also Studio home for a member with a
  *      Studio grant, so a baked visitor body would flash on every member's
@@ -214,11 +213,9 @@ export const QUIET_PUBLIC_PATHS = [
   "/about",
   "/about/governance",
   "/about/contact",
-  "/about/partners",
   "/about/press-kit",
   "/about/for-organisations",
   "/about/help",
-  "/about/volunteer",
 
   // ── Policies ─────────────────────────────────────────────────────────────
   "/policies/privacy",
@@ -233,16 +230,10 @@ export const QUIET_PUBLIC_PATHS = [
   // LG-01.
   "/policies/accessibility",
 
-  // ── Local: the safe-space guide ──────────────────────────────────────────
-  // Directory and map are gated, and so are the arriving and visa guides,
-  // which are admin-only for now.
-  "/local/safe-spaces",
-
   // ── Safety & crisis, and the coming-out guide: the indexed front door
   // (PRD-331). /safety and /safety/legal render through ManagedGuide
-  // (useManagedGuide), so they are API-backed the same way /about/partners
-  // and /about/volunteer are above: the build machine must be able to reach
-  // the API for their content to be current. /safety/hate-crime,
+  // (useManagedGuide), so they are API-backed: the build machine must be able
+  // to reach the API for their content to be current. /safety/hate-crime,
   // /safety/report and /coming-out are static pages with no such dependency.
   // Block & mute (/safety/block-mute) stays out of this list: it is a gated
   // account-settings surface hosted under the public /safety prefix.

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { AvatarTint } from "../../../shared/components/ui";
 import { cx } from "../../../shared/lib/cx";
+import { useFallbackImage } from "../../../shared/lib/publicFileUrl";
 import { usePrefersReducedMotion } from "../../../shared/hooks";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { DeckCard } from "./FacesMosaicDeckCard";
@@ -28,6 +29,41 @@ function faceThumbSrc(photoUrl: string): string {
   url.searchParams.set("w", FACE_THUMB_SIZE);
   url.searchParams.set("h", FACE_THUMB_SIZE);
   return url.toString();
+}
+
+/**
+ * One face in the strip: the photo, or the initials on the member's tint
+ * when there is none, the viewer may not load it, or it fails to load.
+ */
+function FaceThumb({ view }: { view: SpotlightView }) {
+  const { imageSrc, handleImageError } = useFallbackImage(view.photoUrl);
+  if (!imageSrc) {
+    return (
+      <span
+        className={cx(
+          styles.faceImage,
+          styles.faceInitials,
+          tintClass[view.tint],
+        )}
+        aria-hidden
+      >
+        {view.initials}
+      </span>
+    );
+  }
+  return (
+    <img
+      className={styles.faceImage}
+      src={faceThumbSrc(imageSrc)}
+      alt=""
+      width={44}
+      height={44}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={handleImageError}
+    />
+  );
 }
 
 interface FaceStripProps {
@@ -83,29 +119,7 @@ function FaceStrip({
             })}
             onClick={() => onSelect(index)}
           >
-            {view.photoUrl ? (
-              <img
-                className={styles.faceImage}
-                src={faceThumbSrc(view.photoUrl)}
-                alt=""
-                width={44}
-                height={44}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <span
-                className={cx(
-                  styles.faceImage,
-                  styles.faceInitials,
-                  tintClass[view.tint],
-                )}
-                aria-hidden
-              >
-                {view.initials}
-              </span>
-            )}
+            <FaceThumb view={view} />
           </button>
         ))}
       </div>

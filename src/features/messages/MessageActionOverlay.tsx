@@ -49,7 +49,8 @@ export interface MessageActionOverlayProps {
   canStar: boolean;
   /** Viewer has privately starred it. */
   starred: boolean;
-  onReact: (key: MessageReactionKey) => void;
+  /** Absent where the member may not react, which hides the reaction row. */
+  onReact?: (key: MessageReactionKey) => void;
   onReply: () => void;
   onForward: () => void;
   onTogglePin: () => void;
@@ -188,7 +189,7 @@ export function MessageActionOverlay({
         aria-label={t("messages:actions.overlayLabel")}
       >
         {/* A tombstone never had a reaction to begin with. */}
-        {!isTombstone && (
+        {!isTombstone && onReact && (
           <div className={styles.overlayReactions}>
             <ReactionPicker
               onPick={(key) => runThenClose(() => onReact(key))()}

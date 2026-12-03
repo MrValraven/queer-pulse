@@ -374,9 +374,10 @@ export function getSimilarListings(
 
 /** GET /directory/attributes: the attribute vocabulary (groups and their
  *  scopes, the premises-only and sensitive sets, the inclusion practices,
- *  the language codes). Public and CDN cached. Typed `unknown` on purpose:
- *  read it through `normalizeAttributeVocabulary`, which falls back to the
- *  local copy for anything it cannot read. */
+ *  the language codes). Members only (`ActiveMemberGuard`), answered with
+ *  `Cache-Control: private, no-store`. Typed `unknown` on purpose: read it
+ *  through `normalizeAttributeVocabulary`, which falls back to the local copy
+ *  for anything it cannot read. */
 export const getListingAttributeVocabulary = () =>
   apiGet<unknown>("/directory/attributes");
 

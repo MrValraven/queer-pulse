@@ -45,7 +45,6 @@
   letter-spacing: -0.02em;
 }
 .h em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -368,7 +367,6 @@
   margin-bottom: 20px;
 }
 .subHead em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -442,7 +440,6 @@
   margin-bottom: 12px;
 }
 .hivBanner h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .hivBanner p {
@@ -592,7 +589,6 @@
   letter-spacing: -0.015em;
 }
 .anonDoneTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .anonDoneBody {

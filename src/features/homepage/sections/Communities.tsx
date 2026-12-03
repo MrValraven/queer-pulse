@@ -59,7 +59,11 @@ export function Communities() {
               <p className={styles.sub}>{t("homepage:communities.sub")}</p>
             </div>
             <div className={styles.headRight}>
-              <Button variant="ghost" onClick={openModal}>
+              <Button
+                variant="ghost"
+                className={styles.headCta}
+                onClick={openModal}
+              >
                 {t("homepage:communities.howCommunitiesWorkCta")}{" "}
                 <FiArrowRight aria-hidden />
               </Button>

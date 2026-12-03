@@ -184,7 +184,6 @@
 .headerGiving {
   margin: 4px 0 0 46px;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-12);
   line-height: 1.5;
   /* Muted holds 4.5:1 on the dark panel at this size. */

@@ -236,7 +236,6 @@
 }
 
 .tagline em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -280,7 +279,6 @@
 
 .per {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-24);
   color: var(--cream-60);
 }

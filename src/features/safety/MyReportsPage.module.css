@@ -41,7 +41,6 @@
   margin-bottom: 12px;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {

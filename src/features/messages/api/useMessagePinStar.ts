@@ -10,7 +10,7 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useDebouncedValue } from "../../../shared/hooks/useDebouncedValue";
-// TEMPORARY — see ../scrollTrace.ts's revert instructions.
+// TEMPORARY: see ../scrollTrace.ts's revert instructions.
 import {
   isScrollTraceLiveSimulationEnabled,
   useScrollTraceSimulatedPinnedMessages,
@@ -46,6 +46,7 @@ import {
   findDemoConversationIdForMessage,
   readDemoThread,
 } from "./demoThreadCache";
+import { messageActionErrorMessage } from "./groupErrorMessages";
 import {
   getPinnedMessages,
   getStarredMessages,
@@ -369,7 +370,7 @@ export function useStarredMessages(
 
 export interface PinInput {
   messageId: string;
-  /** Whether the message is currently pinned — decides pin vs. unpin. */
+  /** Whether the message is currently pinned: decides pin or unpin. */
   pinned: boolean;
 }
 
@@ -380,11 +381,21 @@ export interface PinInput {
  *  shares this one hook, so the toast fires exactly once per toggle no
  *  matter which entry point triggered it. The toast doubles as the
  *  screen-reader announcement, since `ToastProvider` already renders a live
- *  region for it. A failed toggle is already toasted by the app-wide
- *  mutation-error handler (`handleMutationError` in
- *  `shared/api/errorHandling.ts`); this only adds the success side, keeping
- *  exactly one toast per outcome. That handler is silent in demo mode, so a
- *  demo pin the server would refuse (`demoActionGuards.ts`) toasts here. */
+ *  region for it. The failure side is toasted here too, and
+ *  `meta.silentError` keeps the app-wide mutation-error handler
+ *  (`handleMutationError` in `shared/api/errorHandling.ts`) quiet, so each
+ *  outcome still shows exactly one toast. ENG-760: a live refusal reads
+ *  through `groupErrorMessage`, the same mapping every other group action
+ *  uses, so a coded refusal names its cause in the member's language:
+ *  `GROUP_ROLE_REQUIRED` when the viewer lost the owner or admin seat after
+ *  the control rendered, `PIN_LIMIT_REACHED` once the chat holds the most
+ *  pins it can. ENG-762 and ENG-763 (`messageActionErrorMessage`): a member
+ *  who left or was removed reads `GROUP_MEMBERSHIP_ENDED`'s line, and a
+ *  mailbox seat reads `IDENTITY_REMOVED` (moderation removed the persona) or
+ *  `IDENTITY_NOT_STAFF` (the caller left the team). Any other failure reads
+ *  the shared cause line (offline, a restriction, a rate limit, a server
+ *  fault). A demo pin the server would refuse (`demoActionGuards.ts`) reads
+ *  the shared forbidden line. */
 export function useTogglePin(conversationId: string | null) {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
@@ -408,8 +419,12 @@ export function useTogglePin(conversationId: string | null) {
     onError: (error) => {
       if (error instanceof DemoActionRefusedError) {
         showToast(t("shared:apiError.forbidden"), "error");
+        return;
       }
+      if (demoMode) return;
+      showToast(messageActionErrorMessage(error, t), "error");
     },
+    meta: { silentError: true },
     onSuccess: (_result, { messageId, pinned }) => {
       const target = targetConversationId(messageId);
       if (!target) return;
@@ -433,15 +448,18 @@ export function useTogglePin(conversationId: string | null) {
 
 export interface StarInput {
   messageId: string;
-  /** Whether the message is currently starred — decides star vs. unstar. */
+  /** Whether the message is currently starred: decides star or unstar. */
   starred: boolean;
 }
 
 /** Star/unstar a message (PRIVATE). Patches the owner-only indicator on
  *  success and refreshes the starred-messages list. No socket: stars stay on
  *  the caller's device. Toasts on success (DES-211); see `useTogglePin`'s
- *  doc for why this is the one place that does, and why errors aren't
- *  toasted again here. */
+ *  doc for why this is the one place that does. ENG-762: a star from a
+ *  member who left or was removed answers `GROUP_MEMBERSHIP_ENDED`, so a
+ *  live failure toasts here through `messageActionErrorMessage` and
+ *  `meta.silentError` keeps the app-wide handler quiet; every other failure
+ *  reads the shared cause line. */
 export function useToggleStar(conversationId: string | null) {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
@@ -463,13 +481,17 @@ export function useToggleStar(conversationId: string | null) {
       if (starred) await unstarMessage(target, messageId);
       else await starMessage(target, messageId);
     },
-    // The app-wide mutation error toast is silent in demo mode, so a demo
-    // star the server would refuse (`demoActionGuards.ts`) toasts here.
+    // A demo star the server would refuse (`demoActionGuards.ts`) reads the
+    // shared forbidden line; other demo failures stay silent, as before.
     onError: (error) => {
       if (error instanceof DemoActionRefusedError) {
         showToast(t("shared:apiError.forbidden"), "error");
+        return;
       }
+      if (demoMode) return;
+      showToast(messageActionErrorMessage(error, t), "error");
     },
+    meta: { silentError: true },
     onSuccess: (_result, { messageId, starred }) => {
       const target = targetConversationId(messageId);
       if (!target) return;

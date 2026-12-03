@@ -93,7 +93,7 @@ export function LiveCommunities() {
     <section className={styles.section} id="communities">
       <div className="wrap">
         <Reveal>
-          <div className={styles.head}>
+          <div className={[styles.head, styles.headCompact].join(" ")}>
             <div className={styles.headText}>
               <div className={styles.eyebrow}>
                 {t("homepage:communities.eyebrow")}
@@ -106,8 +106,12 @@ export function LiveCommunities() {
               </h2>
               <p className={styles.sub}>{t("homepage:liveCommunities.sub")}</p>
             </div>
-            <div>
-              <Button variant="ghost" onClick={openModal}>
+            <div className={spot.headRight}>
+              <Button
+                variant="ghost"
+                className={spot.headCta}
+                onClick={openModal}
+              >
                 {t("homepage:communities.howCommunitiesWorkCta")}{" "}
                 <FiArrowRight aria-hidden />
               </Button>

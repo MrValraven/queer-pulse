@@ -49,10 +49,6 @@
   margin-top: 6px;
   line-height: 1.5;
 }
-.rangeNote em {
-  font-style: italic;
-}
-
 .focusCaption {
   font-size: var(--text-11-5);
   color: var(--ink-40);

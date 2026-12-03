@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { NavigationType, useNavigationType, useParams } from "react-router-dom";
+import {
+  NavigationType,
+  useLocation,
+  useNavigationType,
+  useParams,
+} from "react-router-dom";
 import { FiMapPin } from "react-icons/fi";
 import { PageShell } from "../../shared/components/layout";
 import { EmptyState, LoadErrorState } from "../../shared/components/ui";
@@ -9,6 +14,7 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDirectoryPlace } from "./api/useDirectory";
 import { useDirectoryListings } from "./listBusiness/api/useDirectoryListings";
 import { routes } from "../../app/routeMap";
+import { isInitialHistoryEntry } from "../../app/initialHistoryEntry";
 import { galleryImageSources, galleryShotsOf } from "./directoryGalleryShots";
 import { DirectorySpaceDetail } from "./DirectorySpaceDetail";
 import { DirectorySpaceSkeleton } from "./DirectorySpaceSkeleton";
@@ -56,8 +62,8 @@ export function DirectorySpacePage() {
   // `PlacesSection` reads (the session overlay in demo, overlay + GET
   // /listings/mine deduped in live). `useAllMyListings` is hook-disabled in
   // demo mode (`enabled: !demoMode`) and so left `owned` permanently undefined
-  // there; this one resolves in both modes. Logged-out
-  // visitors simply never match (an empty `submitted`), same as before.
+  // there; this one resolves in both modes. A viewer with no session simply
+  // never matches (an empty `submitted`), same as before.
   const { submitted } = useDirectoryListings();
   const owned = submitted.find((listing) => listing.slug === slug);
 
@@ -79,7 +85,12 @@ export function DirectorySpacePage() {
   // Back/forward skips the photo hold. ScrollManager restores the saved offset
   // once, on the first render, so the full page has to be there to land on;
   // the photos were seen on the way out and come from the browser cache.
-  const isHistoryReturn = useNavigationType() === NavigationType.Pop;
+  // react-router reports the first load and every refresh as POP too, so only
+  // a POP to an entry other than the one the app opened on counts as a return.
+  const navigationType = useNavigationType();
+  const { key: historyKey } = useLocation();
+  const isHistoryReturn =
+    navigationType === NavigationType.Pop && !isInitialHistoryEntry(historyKey);
   const isWaitingForPhotos =
     Boolean(place) && !arePhotosReady && !isHistoryReturn;
   const isWaitingForPage = isLoading || isWaitingForPhotos;

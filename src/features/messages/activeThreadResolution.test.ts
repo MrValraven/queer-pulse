@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../shared/api/client";
 import type { Conversation } from "./data";
 import {
+  classifyDeepLinkReadFailure,
   describeRequestedRead,
   requestedDetailConversationId,
   resolveActiveThread,
@@ -77,6 +78,24 @@ describe("resolveActiveThread", () => {
   it("shows the retryable failed state for a transient read failure", () => {
     const result = resolveLive({ requestedReadState: "failed" });
     expect(result).toEqual({ thread: null, status: "failed" });
+  });
+
+  it("names a departed mailbox seat, for a listed thread too (ENG-768)", () => {
+    expect(resolveLive({ requestedReadState: "notStaff" })).toEqual({
+      thread: null,
+      status: "notStaff",
+    });
+    expect(
+      resolveLive({ activeId: SECOND_ID, requestedReadState: "notStaff" }),
+    ).toEqual({ thread: null, status: "notStaff" });
+  });
+
+  it("keeps a listed thread open when its by-id read is refused uncoded", () => {
+    const result = resolveLive({
+      activeId: SECOND_ID,
+      requestedReadState: "refused",
+    });
+    expect(result.status).toBe("ready");
   });
 
   it("never resolves to the first inbox row for an unknown id", () => {
@@ -165,6 +184,21 @@ describe("describeRequestedRead", () => {
     }
   });
 
+  it("reads 403 IDENTITY_NOT_STAFF as notStaff, even while it refetches (ENG-768)", () => {
+    const error = new ApiError(403, "refused", { code: "IDENTITY_NOT_STAFF" });
+    expect(describeRequestedRead({ ...idle, isError: true, error })).toBe(
+      "notStaff",
+    );
+    expect(
+      describeRequestedRead({
+        ...idle,
+        isError: true,
+        isFetching: true,
+        error,
+      }),
+    ).toBe("notStaff");
+  });
+
   it("reads a 5xx or a network fault as failed, and its retry as pending", () => {
     for (const error of [
       new ApiError(503, "Unavailable"),
@@ -226,5 +260,60 @@ describe("requestedDetailConversationId", () => {
   it("stays null in demo mode and when nothing is requested", () => {
     expect(requestedDetailConversationId(OLDER_ID, undefined, true)).toBeNull();
     expect(requestedDetailConversationId("", undefined, false)).toBeNull();
+  });
+});
+
+describe("classifyDeepLinkReadFailure (ENG-771)", () => {
+  it("reads 403 IDENTITY_NOT_STAFF as notStaff", () => {
+    expect(
+      classifyDeepLinkReadFailure(
+        new ApiError(403, "Not staff", { code: "IDENTITY_NOT_STAFF" }),
+      ),
+    ).toBe("notStaff");
+  });
+
+  it.each([
+    ["an uncoded 403", new ApiError(403, "You are not a participant")],
+    ["a 404", new ApiError(404, "Conversation not found")],
+    [
+      "a 403 with another code",
+      new ApiError(403, "Restricted", { code: "ACCOUNT_RESTRICTED" }),
+    ],
+  ])("reads %s as refused", (_label, error) => {
+    expect(classifyDeepLinkReadFailure(error)).toBe("refused");
+  });
+
+  it.each([
+    ["the client's 408 timeout", new ApiError(408, "Request timed out")],
+    ["a 500", new ApiError(500, "Internal server error")],
+    ["a 502", new ApiError(502, "Bad gateway")],
+    ["a network fault", new TypeError("Failed to fetch")],
+    ["an unknown throw", "offline"],
+  ])("reads %s as transient", (_label, error) => {
+    expect(classifyDeepLinkReadFailure(error)).toBe("transient");
+  });
+
+  it("names the same cause as the thread pane for each error", () => {
+    const errors = [
+      new ApiError(403, "Not staff", { code: "IDENTITY_NOT_STAFF" }),
+      new ApiError(403, "You are not a participant"),
+      new ApiError(404, "Conversation not found"),
+      new ApiError(500, "Internal server error"),
+    ];
+    const paneStates = errors.map((error) =>
+      describeRequestedRead({
+        isPending: false,
+        isFetching: false,
+        isError: true,
+        error,
+      }),
+    );
+    expect(errors.map(classifyDeepLinkReadFailure)).toEqual([
+      "notStaff",
+      "refused",
+      "refused",
+      "transient",
+    ]);
+    expect(paneStates).toEqual(["notStaff", "refused", "refused", "failed"]);
   });
 });

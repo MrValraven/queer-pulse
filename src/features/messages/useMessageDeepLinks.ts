@@ -1,5 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
+import {
+  onlineManager,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useToast } from "../../shared/components/feedback/useToast";
@@ -16,6 +26,10 @@ import {
 } from "./api/messages.adapters";
 import { isServerConversationId } from "./useMessagesController.helpers";
 import {
+  classifyDeepLinkReadFailure,
+  type DeepLinkReadFailure,
+} from "./activeThreadResolution";
+import {
   MAILBOX_PARAM,
   useActiveMailbox,
   type ActiveMailbox,
@@ -23,14 +37,14 @@ import {
 
 interface DeepLinksDeps {
   allThreads: Conversation[];
-  /** From the navigation sub-hook — opens (and marks read) an existing thread. */
+  /** From the navigation sub-hook: opens (and marks read) an existing thread. */
   openThread: (id: string) => void;
-  /** From the navigation sub-hook — opens a thread and arms a scroll-to +
+  /** From the navigation sub-hook: opens a thread and arms a scroll-to +
    *  highlight of one of its messages (the same mechanism a cross-inbox
    *  search/starred pick uses). Falls back to a plain `openThread` when no
    *  message id is present. */
   openThreadAtMessage: (conversationId: string, messageId?: string) => void;
-  /** From the thread-creation sub-hook — find-or-creates a thread for a
+  /** From the thread-creation sub-hook: find-or-creates a thread for a
    *  recipient. */
   startThread: (recipient: Conversation) => void;
 }
@@ -45,22 +59,30 @@ interface ThreadMailbox {
  *  same `["conversation-detail", id, demoMode]` entry `useConversationDetail`
  *  fills.
  *
- *  - `null`: the thread is simply unknown (demo only, an id no seed owns).
- *  - `"refused"` (live only): the read itself failed. Most often the member
- *    staffed this thread's mailbox and lost the seat since the link was
- *    made (moderation, or leaving the team), so `requireParticipant` on the
- *    backend no longer recognizes them at all and the detail read 404s
- *    outright. The ordinary customer case (a ?c= into a business's thread
- *    the member merely reads as a customer) still answers fine, resolves as
- *    a `ThreadMailbox` below, and keeps falling back to the personal
- *    mailbox the same way it always has.
+ *  - `null`: the thread is simply unknown (demo only, an id no seed owns; or
+ *    a live id that is no server id).
+ *  - A failed live read (ENG-771) answers `classifyDeepLinkReadFailure`'s
+ *    cause: `"notStaff"` for 403 `IDENTITY_NOT_STAFF` (the member left the
+ *    team of the thread's mailbox), `"refused"` for any other 403 or 404 (a
+ *    stranger, a group they left, a deleted thread, a block, all alike), and
+ *    `"transient"` for the 408 timeout, a 5xx or a network fault.
+ *  - The ordinary customer case (a ?c= into a business's thread the member
+ *    merely reads as a customer) answers fine, resolves as a `ThreadMailbox`,
+ *    and keeps falling back to the personal mailbox as it always has.
+ *
+ *  The read carries `meta.silentError`: the caller words every failure in its
+ *  own toast, so a 5xx or a network fault never adds the app-wide
+ *  server-error toast. The meta lives on the shared entry only until the
+ *  next observer fetch: `useConversationDetail` passes its own options on
+ *  mount, on every render and on every fetch it starts, which replaces them,
+ *  so the thread pane's own reads still report as usual.
  */
 export async function resolveThreadMailbox(
   conversationId: string,
   demoMode: boolean,
   queryClient: QueryClient,
   t: TFunction,
-): Promise<ThreadMailbox | "refused" | null> {
+): Promise<ThreadMailbox | DeepLinkReadFailure | null> {
   if (demoMode) {
     const conversation = findDemoConversation(conversationId);
     return conversation
@@ -73,23 +95,75 @@ export async function resolveThreadMailbox(
       queryKey: ["conversation-detail", conversationId, demoMode],
       queryFn: async () =>
         conversationToView(await getConversation(conversationId), t),
+      meta: { silentError: true },
     });
     return { mailboxIdentityId: detail.mailboxIdentityId };
-  } catch {
-    return "refused";
+  } catch (error) {
+    return classifyDeepLinkReadFailure(error);
   }
+}
+
+/** How many reads one `?c=` link gets while they fail transiently (a 408,
+ *  a 5xx, no connection) before the link is dropped (ENG-771). */
+export const DEEP_LINK_READ_ATTEMPTS = 3;
+
+/** The wait before the next read of a link whose read failed transiently.
+ *  A reconnect reads it again sooner. */
+export const DEEP_LINK_RETRY_DELAY_MS = 5_000;
+
+/**
+ * Arms one more read of a `?c=` link after a transient failure (ENG-771):
+ * on the next reconnect (react-query's `onlineManager`) or after
+ * `DEEP_LINK_RETRY_DELAY_MS`, whichever comes first. Firing releases the
+ * once-guard and bumps `retryRound`, which the resolve effect depends on.
+ * The timer and the listener end when it fires or the hook unmounts.
+ */
+function useDeepLinkRetry(resolvedKeyRef: MutableRefObject<string | null>) {
+  const [isRetryArmed, setIsRetryArmed] = useState(false);
+  const [retryRound, setRetryRound] = useState(0);
+  useEffect(() => {
+    if (!isRetryArmed) return;
+    let hasFired = false;
+    const retry = () => {
+      if (hasFired) return;
+      hasFired = true;
+      resolvedKeyRef.current = null;
+      setIsRetryArmed(false);
+      setRetryRound((round) => round + 1);
+    };
+    const timer = window.setTimeout(retry, DEEP_LINK_RETRY_DELAY_MS);
+    const unsubscribe = onlineManager.subscribe((isOnline) => {
+      if (isOnline) retry();
+    });
+    return () => {
+      window.clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [isRetryArmed, resolvedKeyRef]);
+  const armRetry = useCallback(() => setIsRetryArmed(true), []);
+  return { retryRound, armRetry };
 }
 
 /**
  * A push opens `/messages?c=<id>` with no `?as=` (the backend's deep link
  * carries no mailbox). When `c` is not in the scoped list, read the thread's
  * mailbox and switch to it, keeping `c` and `m`. A thread of a mailbox the
- * member does not staff is personal. A thread the member cannot read at all
- * any more (`resolveThreadMailbox` returning `"refused"`, most often a
- * mailbox they were staffing and lost) clears the dangling `c`/`m`, says so,
- * and leaves the currently active mailbox alone. An id nothing can resolve
- * clears `c`/`m` too. Each `c` is resolved once per active mailbox; a
- * cleared one resolves afresh if a later link brings it back.
+ * member does not staff is personal. A failed read (ENG-771) has three
+ * outcomes, all leaving the active mailbox alone:
+ *
+ * - 403 `IDENTITY_NOT_STAFF` (a mailbox team the member left) clears the
+ *   dangling `c`/`m` and shows `mailbox.lostAccess`.
+ * - Any other 403 or 404 clears `c`/`m` and shows the unavailable line
+ *   (`conversation.unavailableTitle`), worded the same for a block.
+ * - A 408, a 5xx or a network fault shows `conversation.loadFailedTitle`
+ *   once and KEEPS `c`/`m`, so the controller's hold stays and the link is
+ *   read again (`useDeepLinkRetry`: on reconnect or after a short wait). The
+ *   attempts are bounded: after `DEEP_LINK_READ_ATTEMPTS` transient failures
+ *   `c`/`m` are cleared, so the hold always ends.
+ *
+ * An id nothing can resolve clears `c`/`m` too. Each `c` is resolved once
+ * per active mailbox (and once per retry round); a cleared one resolves
+ * afresh if a later link brings it back.
  *
  * Returns the `c` that is readable in the mailbox now active (ENG-403), so
  * the open effect below opens a thread past the loaded inbox pages without
@@ -113,6 +187,11 @@ function useCrossMailboxDeepLink(
   const { t } = useTranslation();
   const { showToast } = useToast();
   const resolvedConversationIdRef = useRef<string | null>(null);
+  /** Transient failures so far for one resolve key (ENG-771). */
+  const transientFailuresRef = useRef<{ key: string; count: number } | null>(
+    null,
+  );
+  const { retryRound, armRetry } = useDeepLinkRetry(resolvedConversationIdRef);
   const conversationId = searchParams.get("c");
   const {
     scope,
@@ -151,6 +230,8 @@ function useCrossMailboxDeepLink(
   // lands on the personal mailbox, or a seat was lost between the switch and
   // the open) resolves afresh, so its hold ends. The read is cached, and a
   // resolve in the target mailbox never switches again, so this cannot loop.
+  // A transient failure (ENG-771) releases the guard only through
+  // `useDeepLinkRetry`, at most `DEEP_LINK_READ_ATTEMPTS` reads per key.
   const resolveKey = `${conversationId ?? ""}@${active?.identityId ?? ""}`;
   useEffect(() => {
     if (!conversationId || !scope || isInScopedList) return;
@@ -158,10 +239,42 @@ function useCrossMailboxDeepLink(
     resolvedConversationIdRef.current = resolveKey;
     void resolveThreadMailbox(conversationId, demoMode, queryClient, t).then(
       (threadMailbox) => {
-        if (threadMailbox === "refused") {
+        if (threadMailbox === "transient") {
+          const previousFailures = transientFailuresRef.current;
+          const failureCount =
+            previousFailures?.key === resolveKey
+              ? previousFailures.count + 1
+              : 1;
+          transientFailuresRef.current = {
+            key: resolveKey,
+            count: failureCount,
+          };
+          if (failureCount === 1) {
+            showToast(t("messages:conversation.loadFailedTitle"), "error");
+          }
+          if (failureCount < DEEP_LINK_READ_ATTEMPTS) {
+            armRetry();
+            return;
+          }
+          // Out of attempts: drop the link so the hold on the default
+          // select ends. The member already read the line above.
+          transientFailuresRef.current = null;
           resolvedConversationIdRef.current = null;
           clearDeepLinkParams();
-          showToast(t("messages:mailbox.lostAccess"), "info");
+          return;
+        }
+        transientFailuresRef.current = null;
+        if (threadMailbox === "notStaff" || threadMailbox === "refused") {
+          resolvedConversationIdRef.current = null;
+          clearDeepLinkParams();
+          showToast(
+            t(
+              threadMailbox === "notStaff"
+                ? "messages:mailbox.lostAccess"
+                : "messages:conversation.unavailableTitle",
+            ),
+            "info",
+          );
           return;
         }
         if (!threadMailbox) {
@@ -189,6 +302,8 @@ function useCrossMailboxDeepLink(
   }, [
     conversationId,
     resolveKey,
+    retryRound,
+    armRetry,
     scope,
     isInScopedList,
     demoMode,
@@ -251,8 +366,8 @@ export function useMessageDeepLinks({
   // that slug, or seed+start a new one. Clear the state so back/refresh doesn't
   // re-fire. Works in both modes; live also find-or-creates via startThread.
   // An optional `text` (e.g. "invite a friend to this gathering") seeds the
-  // composer's draft rather than sending automatically, so the inviter can
-  // still edit or add a note before hitting send.
+  // composer's draft and sends nothing by itself, so the inviter can still
+  // edit or add a note before hitting send.
   useEffect(() => {
     if (!pendingRecipient || !isMailboxSettled) return;
     if (!isOnPersonalMailbox) {
@@ -294,9 +409,9 @@ export function useMessageDeepLinks({
   // Notification tap deep-link: the service worker's notificationclick opens
   // `/messages?c=<conversationId>`. Wait until the inbox actually contains
   // that conversation (it may still be loading), then open it the same way a
-  // normal thread-row tap does — on mobile the thread pane is gated on
+  // normal thread-row tap does (on mobile the thread pane is gated on
   // `view === "thread"`, so just setting `activeId` selects the conversation
-  // without ever showing it — and clear the param so it can't re-fire on a
+  // without ever showing it), and clear the param so it can't re-fire on a
   // later manual thread switch. Coexists with the pendingRecipient effect
   // above: that one deep-links to a person (existing-or-new thread via slug),
   // this one deep-links to an existing conversation by id.
@@ -311,7 +426,7 @@ export function useMessageDeepLinks({
     if (!exists && readableConversationId !== conversationId) return;
     // One-shot notification-tap deep-link; the `c` (and optional `m`) params
     // are cleared right after. `m` is the server message id to scroll to +
-    // highlight — e.g. a mention notification's href — once the thread is
+    // highlight (a mention notification's href, for example) once the thread is
     // open; omitted, this behaves exactly like the plain `c`-only tap it
     // always has. Only `c` and `m` are cleared, so `?as=` (the active
     // mailbox) and every other view param stay, and so does the entry's

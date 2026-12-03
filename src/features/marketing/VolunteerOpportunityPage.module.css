@@ -63,7 +63,6 @@
   margin-bottom: 14px;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -80,7 +79,6 @@
   font-weight: 600;
 }
 .sub em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .meta {
@@ -104,7 +102,6 @@
   letter-spacing: -0.01em;
 }
 .meta b em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -131,7 +128,6 @@
   margin-bottom: 14px;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sec p {
@@ -146,7 +142,6 @@
   white-space: pre-wrap;
 }
 .sec p em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .sec p b {
@@ -405,7 +400,6 @@
   line-height: 1.55;
 }
 .partnerText em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .partnerLink {
@@ -469,7 +463,6 @@
   margin-bottom: 10px;
 }
 .appliedTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .appliedText {

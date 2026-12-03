@@ -30,8 +30,9 @@ export function mobileAreaLineText(
 
 /**
  * The street address as the page's "Copy address" pastes it: the street
- * line, then the neighbourhood and city it does not already carry. A listing
- * on the directory is public, so its address travels with the message.
+ * line, then the neighbourhood and city it does not already carry. The
+ * directory page shows the address to every member, so it travels with the
+ * message.
  */
 function fullAddress(place: DirectoryPlace, t: TFunction): string {
   return [placeStreetLine(place), ...placeAreaParts(place, t)]

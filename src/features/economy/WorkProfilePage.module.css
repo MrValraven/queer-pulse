@@ -29,7 +29,6 @@
   line-height: 1.02;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -61,7 +60,6 @@
   letter-spacing: -0.015em;
 }
 .sectionTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .sectionSub {
@@ -356,7 +354,6 @@
   line-height: 1.05;
 }
 .successTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .successSub {

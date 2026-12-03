@@ -164,7 +164,6 @@
   line-height: 1.25;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .title a {
@@ -348,7 +347,6 @@
   line-height: 1.6;
 }
 .note em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .note b {
@@ -360,7 +358,6 @@
   font-size: var(--text-13-5);
   color: var(--ink-60);
   line-height: 1.65;
-  font-style: italic;
   font-family: var(--serif);
   font-weight: 300;
 }

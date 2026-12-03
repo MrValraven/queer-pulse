@@ -603,13 +603,11 @@
   margin-bottom: 12px;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .tagline {
   font-size: var(--text-17);
   color: var(--ink-60);
-  font-style: italic;
   font-family: var(--serif);
   font-weight: 300;
   margin-bottom: 22px;
@@ -790,7 +788,6 @@
   margin-bottom: 8px;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .subLine {
@@ -2209,14 +2206,6 @@
   display: none;
 }
 
-/* Quiet footnote under the trust block: the badge here is the same standard
-   applied everywhere, with a way out to the full explanation. */
-.trustHowLine {
-  margin-top: 24px;
-  font-size: var(--text-13-5);
-  line-height: 1.6;
-  color: var(--ink-40);
-}
 /* The live badge panel has no bottom margin of its own (the legacy
    `.trustBanner` it replaced did), so without this the grid's first card butts
    into the panel's "Raise it with us" row at every width. */
@@ -2227,7 +2216,7 @@
    The rail ends with the report links, which carry no bottom margin, so the
    divider above the section gets the same air the main column's sections
    leave (`.sec`). And the last vouch section drops its bottom margin so the
-   footnote sits with the vouches it qualifies. Element selectors reach into
+   trust block ends flush with the section. Element selectors reach into
    the safety module's own markup, as `.sideFooter` does. */
 @media (--mobile) {
   .trustSection {
@@ -2240,19 +2229,6 @@
     margin-bottom: 0;
   }
 }
-.trustHowLink {
-  color: var(--accent-ink);
-  font-weight: 500;
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.25s var(--ease);
-}
-@media (hover: hover) {
-  .trustHowLink:hover {
-    border-bottom-color: currentColor;
-  }
-}
-
 /* ── "More like this" related places row ─────────────────────────────────── */
 .related {
   max-width: var(--maxw-nav);

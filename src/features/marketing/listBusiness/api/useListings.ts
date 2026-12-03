@@ -139,7 +139,7 @@ export function useListingMutations() {
         predicate: (query) =>
           !(query.queryKey[1] === "detail" && query.queryKey[2] === ref),
       });
-      // A deleted live listing leaves the public directory and map too.
+      // A deleted live listing leaves the directory and map too.
       void queryClient.invalidateQueries({ queryKey: [DIRECTORY_KEY] });
     },
   });
@@ -216,7 +216,7 @@ export function useUpdateListing() {
       void queryClient.invalidateQueries({
         queryKey: ["listings", "detail", variables.ref],
       });
-      // Refresh the public directory + map so a moved/cleared pin updates.
+      // Refresh the directory + map so a moved/cleared pin updates.
       void queryClient.invalidateQueries({ queryKey: [DIRECTORY_KEY] });
     },
   });

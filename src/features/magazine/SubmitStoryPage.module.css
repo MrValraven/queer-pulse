@@ -36,7 +36,6 @@
   margin: 16px 0 0;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -167,7 +166,6 @@
   letter-spacing: -0.01em;
 }
 .metaTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .fieldLabel {
@@ -575,7 +573,6 @@
   letter-spacing: -0.02em;
 }
 .panelTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .panelSub {

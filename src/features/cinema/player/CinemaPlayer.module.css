@@ -81,7 +81,6 @@
 }
 
 .gateHeading em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -118,7 +117,6 @@
 
 .gateRange {
   font-family: var(--serif);
-  font-style: italic;
   font-variant-numeric: tabular-nums;
   color: rgba(var(--cream-rgb), 0.6);
 }
@@ -200,7 +198,6 @@
 .statusLine {
   margin: 10px 0;
   font-size: var(--text-13);
-  font-style: italic;
   color: rgba(var(--cream-rgb), 0.72);
 }
 

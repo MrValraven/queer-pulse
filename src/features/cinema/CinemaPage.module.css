@@ -66,7 +66,6 @@
   font-size: var(--text-18);
   color: rgba(var(--cream-rgb), 0.74);
   margin-top: 8px;
-  font-style: italic;
   max-width: 36ch;
   text-align: right;
   line-height: 1.36;
@@ -235,13 +234,11 @@
   line-height: 0.96;
 }
 .cvTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
 .cvMetaLine {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-17);
   color: rgba(var(--cream-rgb), 0.6);
   margin-top: 18px;
@@ -269,7 +266,6 @@
   max-width: 60ch;
 }
 .cvCurator .cbody em {
-  font-style: italic;
   color: var(--accent);
 }
 .cvActions {
@@ -284,7 +280,6 @@
   color: rgba(var(--cream-rgb), 0.68);
   max-width: 50ch;
   font-family: var(--serif);
-  font-style: italic;
 }
 .cvSplit strong {
   color: var(--accent);
@@ -326,7 +321,6 @@
   line-height: 1.05;
 }
 .secH h2 em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -455,9 +449,6 @@
   line-height: 1.14;
   letter-spacing: -0.01em;
 }
-.fTitle em {
-  font-style: italic;
-}
 /* Director, country and running time under a film card: sans at 14px so
    it stays readable at phone size (7.6:1 on plum). */
 .fMeta {
@@ -494,7 +485,6 @@
   line-height: 1.4;
 }
 .noteTag em {
-  font-style: italic;
   color: var(--accent);
 }
 .nq {
@@ -506,7 +496,6 @@
   max-width: 56ch;
 }
 .nq em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -515,7 +504,6 @@
   color: rgba(var(--cream-rgb), 0.68);
   margin-top: 22px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .sig a {
   color: var(--accent);
@@ -566,7 +554,6 @@
   max-width: 24ch;
 }
 .coll h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .coll p {
@@ -595,7 +582,6 @@
   justify-content: space-between;
 }
 .collCount em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 600;
 }
@@ -639,9 +625,6 @@
   font-size: var(--text-18);
   color: rgba(var(--cream-rgb), 1);
   line-height: 1.2;
-}
-.short h4 em {
-  font-style: italic;
 }
 .short p {
   font-size: var(--text-13-5);
@@ -707,7 +690,6 @@
   line-height: 1.16;
 }
 .liveMain h4 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lmSub {
@@ -779,7 +761,6 @@
   line-height: 1.04;
 }
 .ledgerText h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .ledgerText p {
@@ -877,7 +858,6 @@
   line-height: 1.06;
 }
 .aboutStripText h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .aboutStripText p {
@@ -935,7 +915,6 @@
   line-height: 1.06;
 }
 .openCallsText h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .openCallsText p {
@@ -945,7 +924,6 @@
   margin-top: 14px;
 }
 .openCallsText p em {
-  font-style: italic;
   color: var(--accent);
 }
 @media (--md) {

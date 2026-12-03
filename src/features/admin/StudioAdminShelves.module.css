@@ -211,7 +211,6 @@
   border-left: 2px solid rgba(var(--accent-rgb), 0.5);
   font-family: var(--serif);
   font-size: var(--text-17);
-  font-style: italic;
   line-height: 1.45;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -553,7 +552,6 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   font-family: var(--serif);
-  font-style: italic;
   color: var(--ink);
   overflow-wrap: anywhere;
 }

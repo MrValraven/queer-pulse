@@ -589,7 +589,7 @@ const PROFILES: CompanyProfile[] = [
     logoText: "rgb(var(--cream-rgb))",
     name: (
       <>
-        Queer<em>Pulse</em>
+        Queer<em style={{ fontStyle: "italic" }}>Pulse</em>
       </>
     ),
     nameText: "QueerPulse",

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { FiPlus } from "react-icons/fi";
 import { useMotionPrefs } from "../../../app/providers/motionPrefs";
@@ -14,8 +14,10 @@ import { LandingPopover } from "./LandingPopover";
 import { RAIL_ADD_TRIGGER_ATTRIBUTE } from "./useLandingRailSlotActions";
 import styles from "./LandingAddSlotPopover.module.css";
 
-/** The rail's own width, so the panel reads as part of the rail. */
-const POPOVER_WIDTH = 320;
+/** The rail's own width, so the search reads as part of the rail. */
+const SEARCH_STEP_WIDTH = 320;
+/** Room for the copy fields; the panel grows over the preview. */
+const COPY_STEP_WIDTH = 480;
 const STEP_FADE_SECONDS = 0.16;
 const STEP_VARIANTS = { hidden: { opacity: 0 }, visible: { opacity: 1 } };
 const TABBABLE_SELECTOR = "input, textarea, button:not(:disabled)";
@@ -27,6 +29,9 @@ export interface LandingAddSlotPopoverProps {
   triggerVariant?: ButtonVariant;
   /** `end` over the rail from its head; `start` from the empty state. */
   align?: "start" | "end";
+  /** The rail, whose left edge the panel starts from. When given, the panel
+   *  is start-aligned to it and grows to the right for the copy step. */
+  alignEdgeRef?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -40,6 +45,7 @@ export function LandingAddSlotPopover({
   onAdded,
   triggerVariant = "soft",
   align = "end",
+  alignEdgeRef,
 }: LandingAddSlotPopoverProps) {
   const { t } = useTranslation();
   const { reducedMotion } = useMotionPrefs();
@@ -99,8 +105,9 @@ export function LandingAddSlotPopover({
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         labelledBy={headingId}
-        width={POPOVER_WIDTH}
-        align={align}
+        width={picked === null ? SEARCH_STEP_WIDTH : COPY_STEP_WIDTH}
+        align={alignEdgeRef === undefined ? align : "start"}
+        startEdgeRef={alignEdgeRef}
       >
         <AnimatePresence mode="wait" initial={false}>
           <m.div

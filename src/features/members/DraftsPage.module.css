@@ -37,7 +37,6 @@
   margin-bottom: 12px;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -47,7 +46,6 @@
   max-width: 54ch;
 }
 .lead em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 
@@ -526,7 +524,6 @@
   }
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .title:focus-visible {
@@ -542,7 +539,6 @@
   display: block;
 }
 .sub em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 
@@ -804,7 +800,6 @@
   font-weight: 700;
 }
 .dangerBlock em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 

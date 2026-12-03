@@ -136,7 +136,6 @@
   margin-bottom: 8px;
 }
 .h em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -248,7 +247,6 @@
   font-size: var(--text-14);
   color: var(--ink-60);
   line-height: 1.65;
-  font-style: italic;
 }
 
 .calLabel {
@@ -321,7 +319,6 @@
   line-height: 1.1;
 }
 .cocTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .cocItems {

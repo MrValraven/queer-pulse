@@ -63,7 +63,6 @@ export function ActivismPage() {
                 className="n"
                 style={{
                   fontFamily: "var(--serif)",
-                  fontStyle: "italic",
                   fontSize: 26,
                   color: "var(--accent)",
                   marginBottom: 6,

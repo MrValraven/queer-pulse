@@ -118,7 +118,6 @@
   margin-bottom: 12px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -254,7 +253,6 @@
   margin-bottom: 12px;
 }
 .successTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .successSub {

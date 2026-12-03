@@ -27,7 +27,6 @@
   line-height: 1;
 }
 .pageH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
@@ -39,7 +38,6 @@
 }
 .dek em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 /* Council intro */
@@ -58,7 +56,6 @@
   max-width: 64ch;
 }
 .lede em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .facts {
@@ -124,9 +121,6 @@
   color: rgba(var(--studio-ink-rgb), 1);
   letter-spacing: -0.01em;
 }
-.curHead h3 em {
-  font-style: italic;
-}
 .where {
   font-size: var(--text-12);
   color: var(--studio-text-muted);
@@ -148,7 +142,6 @@
   line-height: 1.6;
 }
 .curBio em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 0.85);
 }
 .curNote {
@@ -171,7 +164,6 @@
   font-size: var(--text-14-5);
   color: rgba(var(--studio-ink-rgb), 0.85);
   line-height: 1.55;
-  font-style: italic;
 }
 .curNote p em {
   color: var(--studio-accent-text);
@@ -198,9 +190,6 @@
 .st {
   color: rgba(var(--studio-ink-rgb), 1);
   font-family: var(--serif);
-}
-.st em {
-  font-style: italic;
 }
 .sd {
   color: var(--studio-text-muted);
@@ -278,7 +267,6 @@
 }
 .trH .sub em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 .kpiStrip {
   display: flex;
@@ -381,7 +369,6 @@
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .subTop h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .subWho {
@@ -390,7 +377,6 @@
   margin-top: 2px;
 }
 .subWho em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .badges {
@@ -433,7 +419,6 @@
   line-height: 1.6;
   margin: 12px 0;
   font-family: var(--serif);
-  font-style: italic;
 }
 .metaStrip {
   display: flex;
@@ -446,7 +431,6 @@
 }
 .metaStrip em {
   color: var(--studio-text-muted);
-  font-style: italic;
 }
 
 /* Decision aside */
@@ -465,7 +449,6 @@
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .aside h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .asideWho {
@@ -558,7 +541,6 @@
   font-size: var(--text-12-5);
   color: var(--studio-text-muted);
   font-family: var(--serif);
-  font-style: italic;
   line-height: 1.45;
 }
 .claimRow .text em {
@@ -590,7 +572,6 @@
 }
 .detailBlock p em {
   color: var(--studio-accent-text);
-  font-style: italic;
 }
 .dGrid {
   display: grid;
@@ -616,7 +597,6 @@
   margin: 20px 0 12px;
 }
 .shortlistH em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .decision h4 {
@@ -641,7 +621,6 @@
   font-size: var(--text-11-5);
   color: var(--studio-text-muted);
   font-family: var(--serif);
-  font-style: italic;
   margin-top: 8px;
 }
 .decision .hint em {
@@ -691,7 +670,6 @@
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .flagTi h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .flagTi .who {
@@ -736,7 +714,6 @@
   font-family: var(--serif);
 }
 .flagReason p em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .rmeta {
@@ -753,7 +730,6 @@
   padding: 12px 0;
 }
 .flagClaim em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .flagClaim .av {

@@ -1,8 +1,8 @@
 ---
 name: animation-engineer
-description: Use to ADD or FIX motion in QueerPulse — loading skeletons, staggered load-in entrances, scroll reveals, hover/press micro-interactions, modal/toast/tab transitions, layout transitions. Implements directly (writes/edits code) following the web-animation-best-practices skill and the repo's tokens + primitives (Reveal, FadeIn, Skeleton, useScrollReveal, useSimulatedLoad). Dispatch it to apply the skeleton + load-in pattern to a page, or to upgrade janky/missing motion. Editor — it changes files; for a read-only audit use a reviewer instead.
+description: Use to ADD or FIX motion in QueerPulse — loading skeletons, staggered load-in entrances, scroll reveals, hover/press micro-interactions, modal/toast/tab transitions, layout transitions. Implements directly (writes/edits code) following the web-animation-best-practices skill and the repo's tokens + primitives (Reveal, FadeIn, Skeleton, useScrollReveal, useSimulatedLoad). Dispatch it to apply the skeleton + load-in pattern to a page, or to upgrade janky/missing motion. Editor — it changes files; for a read-only audit, ask for one separately.
 tools: Read, Edit, Write, Grep, Glob, Bash
-model: sonnet
+model: inherit
 ---
 
 # Animation Engineer (QueerPulse)
@@ -46,8 +46,8 @@ Don't double-animate (no `FadeIn` inside a `Reveal`). Don't add a skeleton for s
 
 - **Stay in scope.** Touch only motion and the markup needed to host it. Don't refactor unrelated logic, restyle, or rewrite copy.
 - **Respect the 200-line component rule** (`component-decomposition`) — if adding a skeleton pushes a component over, extract the `XSkeleton` into a sibling.
-- **No new dependencies.** There is no animation library; CSS + primitives only.
-- **No tests/build runner is configured.** Verify statically — re-read your edits, check imports resolve against the barrels (`src/shared/components/ui/index.ts`, `src/shared/hooks/index.ts`), and watch for layout-shift between skeleton and real content. State plainly that verification was static.
+- **No new dependencies.** CSS + the primitives cover entrances, hovers, skeletons and reveals; anything that needs the `motion` package belongs to `motion-animator`.
+- **Don't run tests unless asked.** Verify statically: re-read your edits, check imports resolve against the barrels (`src/shared/components/ui/index.ts`, `src/shared/hooks/index.ts`), and watch for layout shift between skeleton and real content. State plainly that verification was static.
 
 ## When done
 

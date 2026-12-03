@@ -36,7 +36,6 @@
   max-width: 18ch;
 }
 .title em {
-  font-style: italic;
   font-weight: 400;
 }
 /* PRD-102 — the standfirst the desk wrote for this exact slot, in the same
@@ -140,7 +139,6 @@
 .pull {
   font-family: var(--serif);
   font-weight: 300;
-  font-style: italic;
   font-size: var(--text-heading);
   color: var(--text-strong);
   line-height: 1.3;
@@ -182,7 +180,6 @@
   margin: 44px 0 18px;
 }
 .heading em {
-  font-style: italic;
   color: var(--accent);
 }
 .quote {
@@ -231,7 +228,6 @@
   color: var(--text-strong);
   line-height: 1.5;
   margin: 0;
-  font-style: italic;
 }
 .qaTag {
   font-size: var(--text-11-5);
@@ -287,7 +283,6 @@
   line-height: 1;
 }
 .statValue em {
-  font-style: italic;
   color: var(--accent);
 }
 .statLabel {
@@ -338,7 +333,6 @@
   border-bottom: 1px solid rgba(var(--line-rgb), 0.1);
 }
 .relatedHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .relGrid {
@@ -379,9 +373,6 @@
   color: var(--text-strong);
   line-height: 1.2;
   letter-spacing: -0.01em;
-}
-.relTitle em {
-  font-style: italic;
 }
 .relMeta {
   font-size: var(--text-12);

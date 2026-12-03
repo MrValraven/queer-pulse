@@ -358,7 +358,6 @@ describe("drawStoryImage", () => {
   }
 
   const longContent: StoryImageContent = {
-    brandName: "QueerPulse",
     formatName: "COMMUNITY POTLUCK AND BOARD GAMES EVENING",
     dayNumber: "12",
     weekday: "Wednesday",

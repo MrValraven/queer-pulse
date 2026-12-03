@@ -15,8 +15,10 @@ import styles from "./MessagesPage.module.css";
 export interface ReactionChipsProps {
   reactions: ReactionSummary[];
   /** Called with the chip's key and whether the signed-in member already had
-   *  it (`mine`) — the caller decides add vs. remove. */
-  onToggle: (key: MessageReactionKey, mine: boolean) => void;
+   *  it (`mine`); the caller decides add or remove. Absent where the member
+   *  may not react (ENG-762): each chip still shows its count and "who
+   *  reacted" gesture, and reads as unavailable (`aria-disabled`). */
+  onToggle?: (key: MessageReactionKey, mine: boolean) => void;
   /** True only for a reaction key that's genuinely new on this message (never
    *  for one already visible when the thread opened, and never re-true once a
    *  chip has mounted) — gates the chip's `msgBubbleIn` pop. Absent → chips
@@ -35,7 +37,7 @@ function ReactionChip({
 }: {
   reaction: ReactionSummary;
   isNew: boolean;
-  onToggle: (key: MessageReactionKey, mine: boolean) => void;
+  onToggle?: (key: MessageReactionKey, mine: boolean) => void;
 }) {
   const { t } = useTranslation();
   const fmt = useFormat();
@@ -66,7 +68,10 @@ function ReactionChip({
         .join(" ")}
       aria-pressed={reaction.mine}
       aria-label={label}
-      onClick={() => onToggle(reaction.key, reaction.mine)}
+      aria-disabled={onToggle ? undefined : true}
+      onClick={
+        onToggle ? () => onToggle(reaction.key, reaction.mine) : undefined
+      }
     >
       <span aria-hidden>{REACTION_EMOJI[reaction.key]}</span>
       <span>

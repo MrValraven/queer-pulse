@@ -231,7 +231,6 @@
 /* An author whose account is gone reads as a note about the entry. */
 .historyActorErased {
   font-weight: 500;
-  font-style: italic;
   color: var(--ink-60);
 }
 

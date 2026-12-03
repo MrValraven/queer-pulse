@@ -73,7 +73,6 @@
   line-height: 1.05;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .secNum {
@@ -92,7 +91,6 @@
   text-wrap: pretty;
 }
 .sec p em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .sec p b {
@@ -143,7 +141,6 @@
   text-wrap: pretty;
 }
 .boilerText em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .boilerText b {
@@ -355,13 +352,20 @@
   border-radius: 50%;
   object-fit: cover;
 }
-.phJade {
+/* Scoped under `.teamCard` so they match `.teamCard .ph` above and win by
+   source order; a bare `.phJade` lost to it and every card stayed coral. */
+.teamCard .phJade {
   background: rgba(var(--jade-rgb), 0.16);
-  color: var(--jade);
+  color: var(--jade-text);
 }
-.phPlum {
+.teamCard .phPlum {
   background: rgba(var(--plum-rgb), 0.1);
   color: var(--text-strong);
+}
+/* --plum-rgb does not flip, so on dark paper the plum disc swaps to the
+   cream channels, the same swap as Avatar's `.plum`. */
+:global([data-theme="dark"]) .teamCard .phPlum {
+  background: rgba(var(--cream-rgb), 0.12);
 }
 .teamCard h4 {
   font-family: var(--serif);
@@ -372,7 +376,6 @@
   margin-bottom: 3px;
 }
 .teamCard h4 em {
-  font-style: italic;
   color: var(--accent);
 }
 .teamRole {
@@ -437,7 +440,6 @@
   margin-bottom: 5px;
 }
 .fact b em {
-  font-style: italic;
   color: var(--accent);
 }
 .fact span {
@@ -496,9 +498,6 @@
   line-height: 1.25;
   transition: color 0.2s var(--ease);
 }
-.covTitle em {
-  font-style: italic;
-}
 .covMeta {
   font-size: var(--text-12-5);
   color: var(--ink-40);
@@ -512,7 +511,6 @@
   white-space: nowrap;
 }
 .covDate em {
-  font-style: italic;
   color: var(--accent);
 }
 

@@ -487,9 +487,10 @@ export const ONLINE_DIRECTORY_PLACES: DirectoryPlace[] = [
 /**
  * Demo-only: one 18+ listing, so the "Show 18+ shops" chip, the 18+ detail
  * page and its `noindex` all run in demo. Kept out of `DIRECTORY_PLACES` (and
- * so out of every whole-catalogue reader) because no public read ever returns
- * one; `useAdultDirectoryPlaces` and the signed-in detail read are its only
- * ways in. Its copy is safe for work, as the category's rules require.
+ * so out of every whole-catalogue reader) because no directory browse read
+ * returns one; `useAdultDirectoryPlaces` and the signed-in detail read are
+ * its only ways in. Its copy is safe for work, as the category's rules
+ * require.
  */
 export const ADULT_ONLINE_DIRECTORY_PLACES: DirectoryPlace[] = [
   {

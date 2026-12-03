@@ -4,6 +4,7 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { apiErrorCode } from "../../../shared/api/causeErrorKey";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import type { Paginated } from "../../../shared/contracts/contracts";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -15,6 +16,10 @@ import {
   type ForumReviewDecision,
 } from "./adminForumReview.api";
 import { useDemoAwareMutation } from "./demoAwareMutation";
+
+/** The backend's code for an approval refused because the thread's community
+ *  is archived (ENG-764). Declining stays open, so the row stays in the queue. */
+const FORUM_COMMUNITY_ARCHIVED_CODE = "FORUM_COMMUNITY_ARCHIVED";
 
 /** Prefix for the queue query; the full key also carries `demoMode`. */
 const FORUM_REVIEW_QUERY_KEY = "admin-forum-review";
@@ -77,8 +82,9 @@ export interface ReviewForumThreadVariables {
  *
  * The row leaves the cache only once the decision succeeds, in both modes. A
  * 409 means another moderator decided first: it gets its own toast, and the
- * live settle refetches the queue so the stale row disappears. Live mode also
- * refreshes the triage console's counts.
+ * live settle refetches the queue so the stale row disappears. An approval in
+ * an archived community gets a toast that says declining still works. Live
+ * mode also refreshes the triage console's counts.
  */
 export function useReviewForumThread() {
   const { demoMode } = useDemoMode();
@@ -127,14 +133,7 @@ export function useReviewForumThread() {
       );
     },
     onError: (error) => {
-      showToast(
-        t(
-          isForumReviewConflict(error)
-            ? "admin:adminForumReview.toast.conflict"
-            : "admin:adminForumReview.toast.error",
-        ),
-        "error",
-      );
+      showToast(t(reviewErrorKey(error)), "error");
     },
     onLiveSettled: () => {
       void queryClient.invalidateQueries({
@@ -148,4 +147,16 @@ export function useReviewForumThread() {
   });
 
   return { review: mutation.mutate, isPending: mutation.isPending };
+}
+
+/** The toast line for a failed decision: someone decided first, the
+ *  community is archived, or the generic retry line. */
+function reviewErrorKey(error: unknown): string {
+  if (isForumReviewConflict(error)) {
+    return "admin:adminForumReview.toast.conflict";
+  }
+  if (apiErrorCode(error) === FORUM_COMMUNITY_ARCHIVED_CODE) {
+    return "admin:adminForumReview.toast.communityArchived";
+  }
+  return "admin:adminForumReview.toast.error";
 }

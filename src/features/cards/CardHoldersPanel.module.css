@@ -125,7 +125,6 @@
   margin: 4px 0 0;
   font-size: var(--text-label);
   color: var(--ink-60);
-  font-style: italic;
 }
 
 /* One quiet line under the serial: how often this card has been checked. It

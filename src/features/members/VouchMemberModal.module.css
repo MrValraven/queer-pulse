@@ -103,7 +103,6 @@
   margin-bottom: 12px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -391,7 +390,6 @@
   animation: vmRise 0.5s var(--ease) 0.6s both;
 }
 .successTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .successSub {

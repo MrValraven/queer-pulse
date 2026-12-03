@@ -3,12 +3,8 @@ import type { AdoptedOwnAvatar } from "./authContext";
 import { AuthContext, type AuthErrorCode } from "./authContext";
 import { PreparingContext } from "./preparingContext";
 import { useDemoMode } from "./DemoModeProvider";
+import { clearUnboundLogoutPending } from "../../shared/api/pendingLogout";
 import {
-  clearLogoutPending,
-  isLogoutPending,
-} from "../../shared/api/pendingLogout";
-import {
-  postLogout,
   redirectToGoogle,
   type AuthUser,
   type GoogleRedirectOptions,
@@ -129,11 +125,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPreparing(true);
         return;
       }
-      // An older sign-out the server never confirmed goes out once more
-      // (keepalive, so it outlives the redirect), and then a sign-in starting
-      // here is never ended by that marker on the next load (SEC-154).
-      if (isLogoutPending()) void postLogout().catch(() => undefined);
-      clearLogoutPending();
+      // No logout is ever sent during a sign-in (ENG-741). A marker bound to
+      // an older session stays: the next load ends that session and keeps the
+      // new one. An unbound marker could end the new session, so it goes.
+      clearUnboundLogoutPending();
       markSignInPending();
       redirectToGoogle(redirectTo, options);
     },
@@ -146,6 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOutInput = {
     demoMode,
     memberId: user?.id ?? null,
+    sessionId: user?.sessionId ?? null,
     setPreparing,
     setLoggedIn,
     setUser,

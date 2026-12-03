@@ -22,12 +22,14 @@ export const DIRECTORY_PARTNER_NOTE_MAX = 140;
 /** The backend's name for the card tint; the frontend calls it `Tint`. */
 export type DirectoryTint = Tint;
 
-/** One card of the public `GET /directory/partners` read, in position order. */
+/** One card of the member-only `GET /directory/partners` read
+ *  (`ActiveMemberGuard`, `Cache-Control: private, no-store`), in position
+ *  order. */
 export interface DirectoryPartnerCardDTO extends DirectoryCardDTO {
   partnerNote: string | null;
 }
 
-/** Why a pick shows on the public row or stays off it. The first matching
+/** Why a pick shows on the partners row or stays off it. The first matching
  *  reason in this order wins on the server. */
 export type DirectoryPartnerPublicState =
   | "showing"
@@ -109,7 +111,7 @@ export function directoryPartnerRefusalOf(
   return isDirectoryPartnerRefusalReason(reason) ? reason : null;
 }
 
-/** A partner as the public row renders it: the adapted card plus its note. */
+/** A partner as the partners row renders it: the adapted card plus its note. */
 export interface DirectoryPartnerPlace {
   place: DirectoryPlace;
   note: string | null;
@@ -121,7 +123,9 @@ const validateDirectoryPartnerList: ResponseValidator<
   DirectoryPartnerCardDTO[]
 > = (data) => validateDirectoryList(data) as DirectoryPartnerCardDTO[];
 
-/** GET /directory/partners: the public partners row, ordered by position. */
+/** GET /directory/partners: the partners row for an active member only
+ *  (`ActiveMemberGuard`, `Cache-Control: private, no-store`), ordered by
+ *  position. */
 export function getDirectoryPartners(
   signal?: AbortSignal,
 ): Promise<DirectoryPartnerCardDTO[]> {

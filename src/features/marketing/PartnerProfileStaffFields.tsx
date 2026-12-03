@@ -4,11 +4,11 @@ import type { OwnedPartnerDTO } from "./api/partners.api";
 import styles from "./PartnerProfileEditPage.module.css";
 
 /**
- * The four fields on a partner's public page that the partner does not set
+ * The four fields on a partner's page that the partner does not set
  * (PRD-263), shown READ-ONLY rather than left out.
  *
  * Hiding them would be the worse choice twice over: a partner who sees its
- * tier printed on the public card and cannot find it in its own editor
+ * tier printed on the partner card and cannot find it in its own editor
  * concludes the editor is broken, and a partner who never sees the boundary
  * has no way to know there is somebody to ask.
  *

@@ -8,7 +8,7 @@ import type { CommunityParentRef } from "./api/communities.api";
 import { CommunityHeroActions } from "./CommunityHeroActions";
 import { CommunityHeroSecondaryActions } from "./CommunityHeroSecondaryActions";
 import { SpaceBreadcrumb } from "./SpaceBreadcrumb";
-import { leadingInitials } from "../../shared/lib/initials";
+import { CommunityHeroMark } from "./CommunityHeroAvatars";
 import { isBookClub } from "./communityKind";
 import { useCommunityCopy } from "./useCommunityCopy";
 import styles from "./CommunityDetailPage.module.css";
@@ -132,19 +132,10 @@ export function CommunityDetailHero({
               screen reader. A community with no mark keeps the generated
               initial the founding wizard's card preview already shows. */}
           <span className={styles.heroMark} aria-hidden>
-            {avatarImageUrl ? (
-              <img
-                className={styles.heroMarkImg}
-                src={avatarImageUrl}
-                alt=""
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              leadingInitials(community.name, {
-                fallback: "•",
-                shouldSkipConnectors: true,
-              })
-            )}
+            <CommunityHeroMark
+              name={community.name}
+              avatarImageUrl={avatarImageUrl}
+            />
           </span>
           <h1 className={styles.h1}>{community.name}</h1>
         </div>

@@ -36,6 +36,11 @@ import {
 /** Funding contract codes to their existing refusal sentences. */
 export const FORUM_CODE_OVERRIDES: CauseErrorOverrides = {
   ...FUNDING_ERROR_MESSAGE_KEYS,
+  // A write in an archived community: a reply or poll vote (SEC-166), a post
+  // vote, a post or thread edit, an accepted answer or a follow (ENG-751), a
+  // restore (ENG-759), a reply or thread delete (ENG-761), and a lock,
+  // unlock, pin, official byline or an author's co-author retraction (ENG-764).
+  FORUM_COMMUNITY_ARCHIVED: "forum:error.communityArchived",
 };
 
 /** Refusals the thread, post and poll routes send as an English sentence only. */

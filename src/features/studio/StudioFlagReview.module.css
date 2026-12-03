@@ -23,7 +23,6 @@
   color: var(--studio-text);
 }
 .pageH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {

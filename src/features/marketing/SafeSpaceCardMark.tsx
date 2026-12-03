@@ -31,11 +31,11 @@ const LABEL_KEYS: Record<SafeSpaceCardBadgeState, string> = {
  *   The mark changes outright, because "verified" has stopped being true.
  *
  * The paused wording is a statement about the BADGE, never about the venue:
- * this is a real business on a real street, and a card in a public grid is the
- * last place to imply a finding nobody has made yet. It also carries no flag
- * count and names no one, for the same reason the badge-state endpoint refuses
- * to publish a tally: a public count would turn a safety mechanism into a
- * pillory and make flagging unsafe for the person who did it.
+ * this is a real business on a real street, and a card in the directory grid
+ * is the last place to imply a finding nobody has made yet. It also carries
+ * no flag count and names no one, for the same reason the badge-state
+ * endpoint refuses to publish a tally: a public count would turn a safety
+ * mechanism into a pillory and make flagging unsafe for the person who did it.
  *
  * Renders nothing for a place with no badge to speak of (never reviewed, or
  * removed).

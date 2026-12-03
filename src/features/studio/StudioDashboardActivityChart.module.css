@@ -65,7 +65,6 @@
   text-align: left;
   padding-bottom: 6px;
   font-family: var(--serif);
-  font-style: italic;
   color: var(--studio-text-muted);
 }
 
@@ -111,7 +110,6 @@
 
 /* The "since last month" delta inside a stat tile's hint. */
 .trendUp {
-  font-style: italic;
   font-weight: 600;
   color: var(--studio-jade-text);
 }

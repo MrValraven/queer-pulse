@@ -27,7 +27,7 @@ const SKELETON_THUMB_STYLE = { flex: "none", borderRadius: "var(--radius-12)" };
 
 /**
  * The Partners tab of the directory admin page (Admin only): the businesses
- * shown in the "Businesses we partner with" row at the top of the public
+ * shown in the "Businesses we partner with" row at the top of the members'
  * directory, in order. A list that is already on screen stays there when a
  * background read fails.
  */

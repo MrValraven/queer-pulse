@@ -359,8 +359,8 @@ export const LISTING_FIELD_PLACEMENTS: Record<AnchorId, ListingPlacementRule> =
           ? notShown("hoursByAppointment")
           : fullPage("hoursExceptions"),
     [ANCHOR.social]: fullPage("social"),
-    // The card's photo band is public: everyone browsing the directory sees
-    // the cover, whatever the owner's name visibility.
+    // The card's photo band shows the cover to every member browsing the
+    // directory, whatever the owner's name visibility.
     [ANCHOR.cover]: preview("cover", "photo"),
     // With a cover, the gallery only fills the full page; without one, its
     // first photo is the card's photo too.

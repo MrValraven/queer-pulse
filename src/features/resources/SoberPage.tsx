@@ -23,7 +23,7 @@ import {
 import { SoberGatheringsSection } from "./SoberGatheringsSection";
 import { SoberHostModal } from "./SoberHostModal";
 
-const SAFE_SPACES = routes.safeSpaces;
+const DIRECTORY = routes.directory;
 const COMMUNITIES = routes.communities;
 const WELLBEING = routes.wellbeing;
 const MENTORSHIP = routes.mentorship;
@@ -99,7 +99,7 @@ export function SoberPage() {
 
       <SoberGatheringsSection onHost={() => setHostOpen(true)} />
 
-      {demoMode && <SoberVenuesSection safeSpacesPath={SAFE_SPACES} />}
+      {demoMode && <SoberVenuesSection directoryPath={DIRECTORY} />}
       {demoMode && <SoberVoicesSection />}
       <SoberRecoverySection linkMap={LINK_MAP} />
 
@@ -112,7 +112,7 @@ export function SoberPage() {
         }
         sub={t("resources:sober.outro.sub")}
       >
-        <Button to={SAFE_SPACES} variant="primary" size="lg">
+        <Button to={DIRECTORY} variant="primary" size="lg">
           {t("resources:sober.outro.findSpacesCta")}
         </Button>
         <Button to={COMMUNITIES} variant="ghost-dark" size="lg">

@@ -96,6 +96,9 @@ export const routes = {
   adminQuizshowEventBadges: "/admin/quizshow/events/:eventId/badges",
   adminLanding: "/admin/landing",
   adminPressKit: "/admin/press-kit",
+  /** Outreach copy library (pitch, group intros, artist invitations). Same
+   *  editorial + cultural_producer access as the press kit (`authGate.ts`). */
+  adminMarketingMessages: "/admin/marketing-messages",
   adminMarketingVideos: "/admin/marketing-videos",
   adminLogoConcepts: "/admin/logo-concepts",
   adminMembers: "/admin/members",
@@ -486,7 +489,6 @@ export const routes = {
   report: "/safety/report",
   reporting: "/safety/reporting",
   resources: "/resources",
-  safeSpaces: "/local/safe-spaces",
   safety: "/safety",
   search: "/search",
   security: "/account/security",

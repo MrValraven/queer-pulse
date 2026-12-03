@@ -4,7 +4,6 @@ import { formatLabel, OTHER_FORMAT_KEY } from "../gatheringCatalog";
 import { gatheringOccurrences } from "../gatheringOccurrences";
 import type { GatheringForm } from "../useGatheringForm";
 import { gatheringPlaceLabel, gatheringSpotsAndCostLine } from "./shareText";
-import { STORY_BRAND_NAME } from "./storyImage.data";
 import type { StoryImageContent } from "./storyImage";
 
 function capitalizeFirst(text: string): string {
@@ -30,7 +29,6 @@ export function buildStoryContent(
       })
     : "";
   return {
-    brandName: STORY_BRAND_NAME,
     formatName: formatLabel(t, storedFormat).toLocaleUpperCase(),
     dayNumber: startAt ? String(startAt.getDate()) : "",
     weekday: startAt

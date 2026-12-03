@@ -40,7 +40,6 @@
 }
 .title em {
   color: var(--accent);
-  font-style: italic;
 }
 
 .body {

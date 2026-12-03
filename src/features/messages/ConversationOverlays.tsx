@@ -19,6 +19,11 @@ import { useMessageReceipts } from "./useMessageReceipts";
 import { realConversationId } from "./useMessagesController.helpers";
 import { WhoReactedSurface } from "./WhoReactedSheet";
 import { canShowMessageReactors } from "./whoReacted";
+import {
+  canReactInThread,
+  canStarInThread,
+  hasLeftGroupThread,
+} from "./threadMessageActions";
 import { useConversationSheetTargets } from "./useConversationSheetTargets";
 import type { SeenByEntry } from "./groupReceipts";
 import type { ChatMessage, Conversation } from "./data";
@@ -162,7 +167,8 @@ export function ConversationOverlays({
           onClose={onClosePhoto}
           onReply={onSetReply}
           onForward={onForwardPhoto}
-          onToggleStar={onToggleStar}
+          // ENG-762: a member who left the group stars nothing new here.
+          onToggleStar={hasLeftGroupThread(active) ? undefined : onToggleStar}
         />
       )}
       {deleteTarget && (
@@ -214,7 +220,11 @@ export function ConversationOverlays({
         <WhoReactedSurface
           messageId={reactionsTargetId}
           conversationId={realConversationId(active)}
-          onReactionToggle={onReactionToggle}
+          // ENG-767: read-only where the viewer may not react, so a departed
+          // member or a removed persona's seat is never offered a removal.
+          onReactionToggle={
+            canReactInThread(active) ? onReactionToggle : undefined
+          }
           onClose={() => setReactionsTargetId(null)}
         />
       )}
@@ -244,7 +254,8 @@ export function ConversationOverlays({
             // which already guards the mutations the same way).
             canPin: !!message.canPin && !!message.id,
             pinned: !!message.pinnedAt,
-            canStar: !!message.id,
+            // ENG-762: a member who left the group keeps Unstar only.
+            canStar: !!message.id && canStarInThread(active, !!message.starred),
             starred: !!message.starred,
             // Feeds `MessageContextMenu`'s `ReactionPicker` so its pressed
             // state (and roving-focus start) reflects the viewer's actual
@@ -255,12 +266,16 @@ export function ConversationOverlays({
             // never hardcode `false`, or re-picking a reaction you already
             // have would "add" it again instead of toggling it off (see
             // findReactionMine).
-            onReact: (key: MessageReactionKey) =>
-              onReactionToggle(
-                message,
-                key,
-                findReactionMine(message.reactions, key),
-              ),
+            // ENG-762 and ENG-763: no reaction row where the member may not
+            // react (`canReactInThread`).
+            onReact: canReactInThread(active)
+              ? (key: MessageReactionKey) =>
+                  onReactionToggle(
+                    message,
+                    key,
+                    findReactionMine(message.reactions, key),
+                  )
+              : undefined,
             onReply: () => onSetReply?.(message),
             onForward: () => onForward(message),
             onTogglePin: () => onTogglePin(message),

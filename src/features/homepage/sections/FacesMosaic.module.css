@@ -64,12 +64,11 @@
   line-height: 1.04;
   letter-spacing: -0.02em;
   color: var(--text-strong);
-  max-width: 16ch;
-  text-wrap: balance;
+  /* One line on tablet and desktop; the phone rule lets it wrap. */
+  white-space: nowrap;
   margin: 0;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -186,6 +185,13 @@
   );
   pointer-events: none;
   z-index: 1;
+  /* Fades in step with the layer crossfade so it never pops. */
+  transition: opacity 700ms var(--ease);
+}
+/* The shade only grounds a photo; over the featured member's initials on
+   their tint it muddies the light theme, so it clears while they show. */
+.hero:has(.layerActive .initials) .heroShade {
+  opacity: 0;
 }
 
 /* ── Quote tile ── */
@@ -254,6 +260,7 @@
   color: var(--text-strong);
   max-width: 46ch;
   text-wrap: pretty;
+  white-space: pre-line;
 }
 .signature {
   margin: 0;
@@ -337,6 +344,13 @@
     gap: 10px;
   }
 }
+.joinAction {
+  display: flex;
+  align-self: flex-start;
+  /* Sits at the foot of the card, whatever the quote's length. */
+  margin-top: auto;
+  padding-top: 20px;
+}
 
 /* ── Member tiles ── */
 .tiles {
@@ -406,6 +420,10 @@
 .tileActive::after {
   opacity: 0;
 }
+/* The veil only softens photos; initials keep their full contrast. */
+.tile:has(.initials)::after {
+  display: none;
+}
 .tile:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -473,20 +491,28 @@
   color: var(--tile-foreground);
   background: var(--tile-background);
 }
+/* The hero's own plum wash would darken the tint under the initials, so they
+   sit on the page colour with one coat of tint, matching the tiles. */
 .hero .initials {
   font-size: var(--text-hero);
+  background:
+    linear-gradient(var(--tile-background), var(--tile-background)),
+    var(--cream);
 }
+/* The tile already paints the tint, so the initials add none of their own and
+   the tint stays a single coat. */
 .tile .initials {
   font-size: var(--text-40);
   padding-bottom: 40px;
+  background: none;
 }
 .tintCoral {
   --tile-background: rgba(var(--accent-rgb), 0.14);
-  --tile-foreground: var(--accent-ink);
+  --tile-foreground: var(--accent-text);
 }
 .tintJade {
   --tile-background: rgba(var(--jade-rgb), 0.16);
-  --tile-foreground: var(--jade);
+  --tile-foreground: var(--jade-text);
 }
 .tintPlum {
   --tile-background: rgba(var(--plum-rgb), 0.09);
@@ -525,7 +551,8 @@
   }
 }
 
-/* ── Phone: title, the swipe deck, then the action ── */
+/* ── Phone: title, the swipe deck, then the action centred under the face
+   strip and kept close so it reads as part of it ── */
 @container faces (max-width: 640px) {
   .layout {
     /* The phone gutter from spacing.css, restated here so a narrow admin
@@ -538,9 +565,15 @@
       "mosaic"
       "action";
   }
+  .title {
+    max-width: 16ch;
+    white-space: normal;
+    text-wrap: balance;
+  }
   .action {
+    justify-self: center;
     padding-bottom: 0;
-    margin-top: 28px;
+    margin-top: 20px;
   }
   .mosaicReveal {
     min-width: 0;
@@ -571,7 +604,7 @@
   background: rgba(var(--cream-rgb), 0.06);
 }
 :global([data-theme="dark"]) .tintCoral {
-  --tile-background: rgba(var(--accent-rgb), 0.2);
+  --tile-background: rgba(var(--accent-rgb), 0.18);
   --tile-foreground: var(--accent);
 }
 :global([data-theme="dark"]) .tintJade {

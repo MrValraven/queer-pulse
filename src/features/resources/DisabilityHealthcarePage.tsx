@@ -31,10 +31,7 @@ function PeerTips() {
         <div>
           {TIPS.map((tip) => (
             <Reveal key={tip.who} className={styles.qaItem}>
-              <div
-                className={styles.qaQ}
-                style={{ fontStyle: "italic", fontWeight: 400 }}
-              >
+              <div className={styles.qaQ} style={{ fontWeight: 400 }}>
                 "{tip.text}"
               </div>
               <div className={styles.archiveMeta}>{tip.who}</div>

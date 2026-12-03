@@ -55,7 +55,7 @@ Reach for these before writing an effect. Building a second scroll-lock / media-
 | `useIncrementalList` (`IncrementalList`)                     | "Load more" pagination over an array                                                                  |
 | `useFocusOnMount`                                            | Move focus to an element on mount (dialogs, step changes)                                             |
 | `useUnsavedChangesGuard`                                     | Dirty-form navigation guard (edit flows)                                                              |
-| `useSwipe`                                                   | Pointer-event swipe (touch-only, axis-guarded)                                                        |
+| `useVerticalSwipe`                                           | Pointer-event vertical swipe (sheet drag-to-dismiss); horizontal swipes are feature hooks (`useSwipeTrack` in messages) |
 | `useVisualViewportKeyboard`                                  | Keep an input above the on-screen keyboard                                                            |
 | `useInstallPrompt` / `detectPlatform`                        | PWA install                                                                                           |
 | `useSubmitFlow` (`FlowStatus`)                               | `idle → sending → done` submit lifecycle                                                              |
@@ -88,10 +88,10 @@ Know the real gates; the skill's rules mirror them. Type-aware linting is on
 - `local/no-emoji` — use `react-icons/fi`, not emoji glyphs (narrow per-file exemptions exist).
 - `@typescript-eslint/no-unused-vars` — `^_`-prefixed args/vars/catches are intentional throwaways.
 - `react-hooks` recommended set (rules-of-hooks, exhaustive-deps as configured).
+- `max-lines-per-function` max **200** (the component-size rule; `routes.tsx` exempt).
 
 **Warnings (surfaced, not gated — but don't add new ones):**
 
-- `max-lines-per-function` max **200** (the component-size rule; `routes.tsx` exempt).
 - `jsx-a11y` recommended (all forced to warn; tail is small — treat as real).
 - `react-hooks/set-state-in-effect` (only intentional guarded timer/animation patterns remain).
 - `no-explicit-any` is **off**, but the `no-unsafe-*` family (access/call/assign/return/argument through an `any`) is **warn** — don't pipe `any` through.

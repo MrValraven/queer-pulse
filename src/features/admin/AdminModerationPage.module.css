@@ -94,7 +94,6 @@
 }
 .emergTitle em {
   color: var(--danger);
-  font-style: italic;
 }
 .emergTitleSub {
   font-family: var(--sans);
@@ -274,7 +273,6 @@ button.reportMain:focus-visible {
 }
 .reportTitle em {
   color: var(--accent-ink);
-  font-style: italic;
 }
 .reportPreview {
   display: block;
@@ -546,7 +544,6 @@ button.reportMain:focus-visible {
 }
 .caughtTitle em {
   color: var(--accent);
-  font-style: italic;
 }
 .caughtSub {
   margin: 0 auto 26px;
@@ -595,7 +592,6 @@ button.reportMain:focus-visible {
 }
 .dTitle em {
   color: var(--accent-ink);
-  font-style: italic;
 }
 .dAssignment {
   display: flex;
@@ -666,7 +662,6 @@ button.reportMain:focus-visible {
   background: rgba(var(--danger-rgb), 0.05);
   font-family: var(--serif);
   font-size: var(--text-15-5);
-  font-style: italic;
   line-height: 1.55;
   color: var(--text-strong);
 }
@@ -1042,7 +1037,6 @@ button.reportMain:focus-visible {
 }
 .appealsIntro em {
   color: var(--accent-ink);
-  font-style: italic;
 }
 
 .appealBy {
@@ -1078,7 +1072,6 @@ button.reportMain:focus-visible {
 .appealOrigReason {
   margin: 0 0 12px;
   font-size: var(--text-13-5);
-  font-style: italic;
   line-height: 1.55;
   color: var(--ink-60);
 }
@@ -1109,7 +1102,6 @@ button.reportMain:focus-visible {
   background: rgba(var(--accent-rgb), 0.07);
   font-family: var(--serif);
   font-size: var(--text-15-5);
-  font-style: italic;
   line-height: 1.6;
   color: var(--text-strong);
 }

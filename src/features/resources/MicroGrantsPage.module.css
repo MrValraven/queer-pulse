@@ -53,7 +53,6 @@
   position: relative;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -216,7 +215,6 @@
   margin-bottom: 8px;
 }
 .rcTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .rcDesc {
@@ -289,7 +287,6 @@
   border-bottom: 2px solid rgba(var(--line-rgb), 0.08);
 }
 .gsHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .grantsGrid {
@@ -441,7 +438,6 @@
   margin-bottom: 9px;
 }
 .csText h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .csText p {
@@ -618,7 +614,6 @@
   margin-bottom: 6px;
 }
 .stepTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .stepSub {
@@ -934,7 +929,6 @@
   margin-bottom: 12px;
 }
 .successTitle em {
-  font-style: italic;
   color: var(--jade);
 }
 .successSub {

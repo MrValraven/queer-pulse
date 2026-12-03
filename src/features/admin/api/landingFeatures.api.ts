@@ -50,19 +50,31 @@ export type LandingErrorCode =
   | "landing_target_already_featured"
   | "landing_order_mismatch";
 
+/** Where a member slot's stored homepage photo came from: `staff` is a photo
+ *  staff uploaded in the landing editor, `avatar` is the homepage copy of the
+ *  member's own profile photo the server makes and keeps in step. */
+export type LandingPhotoSource = "staff" | "avatar";
+
 /** What a member slot overrides on the homepage, read from the admin list. */
 export interface AdminLandingMemberOverridesDTO {
   /** The member's own profile tagline. */
   profileTagline: string | null;
-  /** The profile photo; null when the member hid their photo. */
+  /** The profile photo, for staff eyes only (the homepage never shows it
+   *  directly); null when the member hid their photo. */
   profileAvatarUrl: string | null;
   isProfilePhotoHidden: boolean;
   /** The homepage-only subtitle, or null. */
   subtitle: string | null;
-  /** A landing photo is stored (true even while the member hides photos). */
+  /** A landing photo is stored, a staff upload or the profile photo copy
+   *  (true even while the member hides photos). */
   hasLandingPhoto: boolean;
-  /** The landing photo URL; null when none or when the member hid photos. */
+  /** The landing photo URL, the only photo the homepage shows; null when
+   *  none or when the member hid photos. */
   landingPhotoUrl: string | null;
+  /** Where the stored landing photo came from. Null or absent when none is
+   *  stored or the response predates the field; a stored photo without it
+   *  is a staff upload. */
+  photoSource?: LandingPhotoSource | null;
   /** Effective framing; null when none or when no photo renders. */
   photoFraming: PhotoFraming | null;
 }
@@ -222,8 +234,10 @@ export interface LandingFeaturePhotoPayload {
   consent: true;
 }
 
-/** `PATCH /admin/landing/features/:id`. Absent keeps; `null` clears a photo or
- *  framing. `copy` carries text fields only. */
+/** `PATCH /admin/landing/features/:id`. Absent keeps. `photo: null` drops a
+ *  staff upload and makes the member's profile photo the homepage photo
+ *  again (the server copies it); `photoFraming: null` clears the framing.
+ *  `copy` carries text fields only. */
 export interface UpdateLandingFeatureBody {
   copy?: Record<string, unknown>;
   active?: boolean;

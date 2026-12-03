@@ -44,5 +44,8 @@ describe("cinemaSubmissionFilm", () => {
     expect(cinemaVideoFailureMessageKey("cinema_video_too_long")).toBe(
       "cinema:errors.videoTooLong",
     );
+    expect(cinemaVideoFailureMessageKey("cinema_video_no_picture")).toBe(
+      "cinema:errors.videoNoPicture",
+    );
   });
 });

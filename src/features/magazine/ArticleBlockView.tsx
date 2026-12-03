@@ -22,6 +22,9 @@ function toImageSlotTint(tint: ArticleImageTint): ImageSlotTint {
  * raw. Plain-string fields (`cite`, `credit`, `who`, stat `value`/`label`)
  * are rendered as text as usual, no sanitization needed.
  *
+ * Every element carrying that html is marked `data-member-text`: the writer
+ * typed its <em>/<i>, so it keeps its italic (global rule in base.css).
+ *
  * No editing affordances here — that's `desk/editor/ArticleBlockEditor.tsx`.
  * Visuals port the design's `.blk-*` classes (`ArticleBlockView.module.css`).
  */
@@ -60,6 +63,7 @@ export function ArticleBlockView({ block }: { block: ArticleBlock }) {
         <p
           className={block.lead ? `${styles.p} ${styles.lead}` : styles.p}
           ref={inAppLinkRegionRef}
+          data-member-text=""
           dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
         />
       );
@@ -72,6 +76,7 @@ export function ArticleBlockView({ block }: { block: ArticleBlock }) {
           id={articleHeadingAnchorId(block.id)}
           className={styles.h}
           ref={inAppLinkRegionRef}
+          data-member-text=""
           dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
         />
       );
@@ -81,6 +86,7 @@ export function ArticleBlockView({ block }: { block: ArticleBlock }) {
         <blockquote
           className={styles.pull}
           ref={inAppLinkRegionRef}
+          data-member-text=""
           dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
         />
       );
@@ -90,6 +96,7 @@ export function ArticleBlockView({ block }: { block: ArticleBlock }) {
         <blockquote className={styles.quote}>
           <p
             ref={inAppLinkRegionRef}
+            data-member-text=""
             dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
           />
           {/* DES-100: the cite is the speaker's name on its own. The
@@ -115,6 +122,7 @@ export function ArticleBlockView({ block }: { block: ArticleBlock }) {
               {block.caption && (
                 <span
                   ref={inAppLinkRegionRef}
+                  data-member-text=""
                   dangerouslySetInnerHTML={{ __html: sanitizedCaption }}
                 />
               )}
@@ -132,6 +140,7 @@ export function ArticleBlockView({ block }: { block: ArticleBlock }) {
           <p
             className={styles.q}
             ref={inAppLinkRegionRef}
+            data-member-text=""
             dangerouslySetInnerHTML={{ __html: sanitizedQuestion }}
           />
           <div className={styles.a}>
@@ -145,6 +154,7 @@ export function ArticleBlockView({ block }: { block: ArticleBlock }) {
               <p
                 className={styles.answer}
                 ref={inAppLinkRegionRef}
+                data-member-text=""
                 dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
               />
             </div>

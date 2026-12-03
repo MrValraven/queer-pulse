@@ -4,6 +4,7 @@ import { useClipboard } from "../../shared/hooks";
 import { Translation } from "../../shared/i18n/Translation";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useFallbackImage } from "../../shared/lib/publicFileUrl";
 import {
   buildBoiler,
   buildDownloads,
@@ -225,6 +226,29 @@ function teamInitials(name: string): string {
     .join("");
 }
 
+/**
+ * A press contact's photo, or their initials when there is none, the viewer
+ * may not load it, or it fails to load.
+ */
+function TeamPortrait({
+  name,
+  avatarUrl,
+}: {
+  name: string;
+  avatarUrl: string | null | undefined;
+}) {
+  const { imageSrc, handleImageError } = useFallbackImage(avatarUrl);
+  if (!imageSrc) return <>{teamInitials(name)}</>;
+  return (
+    <img
+      className={styles.phImg}
+      src={imageSrc}
+      alt=""
+      onError={handleImageError}
+    />
+  );
+}
+
 export function TeamSection() {
   const { contacts, isError, refetch } = usePressKit();
   // DES-22: an unpublished section and a failed read both arrive as an empty
@@ -259,15 +283,10 @@ export function TeamSection() {
                   .filter(Boolean)
                   .join(" ")}
               >
-                {contact.avatarUrl ? (
-                  <img
-                    className={styles.phImg}
-                    src={contact.avatarUrl}
-                    alt=""
-                  />
-                ) : (
-                  teamInitials(contact.name)
-                )}
+                <TeamPortrait
+                  name={contact.name}
+                  avatarUrl={contact.avatarUrl}
+                />
               </div>
               <h4>{contact.name}</h4>
               <div className={styles.teamRole}>{contact.role}</div>

@@ -33,7 +33,6 @@
   outline: none;
 }
 .lead em {
-  font-style: italic;
   color: var(--accent);
 }
 

@@ -28,10 +28,10 @@
  * Wired into `scripts/build-gates.mjs` beside the sitemap generator, which is
  * the other consumer of the same mirror.
  *
- * ONE KNOWN BLIND SPOT: `publicPaths.mjs` carries no `:param` patterns (its
- * matcher has no param support, and it emits no `:slug` path), so the gated
- * `/about/volunteer/opportunity/:slug/edit` is not machine-checked here. Its
- * Disallow line in robots.txt is hand-written.
+ * `publicPaths.mjs` carries no `:param` patterns (its matcher has no param
+ * support, and it emits no `:slug` path). A gated `:slug` route is checked
+ * through the gated prefix splat that covers it: the volunteer opportunity
+ * editor sits under `/about/volunteer/*`, which the GATED check asserts.
  */
 
 import { readFileSync } from "node:fs";
@@ -107,10 +107,6 @@ const ACCEPTED_EXTRA_DISALLOWS = new Map([
   [
     "/spa.html",
     "Not a route: the contentless SPA shell scripts/prerender.mjs writes for vercel.json's catch-all rewrite. It returns 200 with an empty #root, so it is worth keeping out of an index even though nothing links to it.",
-  ],
-  [
-    "/about/volunteer/opportunity/*/edit",
-    "Gated per authGate (routes.editVolunteer), but carries a :slug so publicPaths.mjs cannot express it. Hand-written on purpose.",
   ],
 ]);
 

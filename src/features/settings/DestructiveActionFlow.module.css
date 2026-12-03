@@ -64,7 +64,6 @@
   line-height: 1.12;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .body {
@@ -150,7 +149,6 @@
   position: relative;
 }
 .resultTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .resultBody {

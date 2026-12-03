@@ -269,6 +269,9 @@ export function threadToCard(
     // Absent on an older backend reads as published, so a stale response can
     // never hang a "scheduled" notice on a thread that is plainly live.
     isPublished: dto.isPublished ?? true,
+    // ENG-770: the archive hold, so the author's notice says the thread waits
+    // for an unarchive. Absent on an older backend reads as not held.
+    isHeldByArchive: dto.isHeldByArchive ?? false,
     reviewState: dto.reviewState ?? null,
     publishedAt: dto.publishedAt,
     // Funding & Grants. Both pass through as served: the call and fundraiser

@@ -37,7 +37,6 @@
   line-height: 1;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
@@ -49,7 +48,6 @@
 }
 .dek em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 .sec {
@@ -64,7 +62,6 @@
   margin-bottom: 8px;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .secDek {
@@ -76,7 +73,6 @@
 }
 .secDek em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 .mini .l {
@@ -142,7 +138,6 @@
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .flowItem .k em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .flowItem .d {
@@ -206,9 +201,6 @@
 .diName {
   min-width: 0;
 }
-.di h5 em {
-  font-style: italic;
-}
 .di p {
   font-size: var(--text-12-5);
   color: var(--studio-text-muted);
@@ -271,7 +263,6 @@
   letter-spacing: -0.02em;
 }
 .apply h2 em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .apply p {
@@ -281,7 +272,6 @@
   margin-top: 8px;
 }
 .apply p em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .acts {
@@ -464,7 +454,6 @@
   letter-spacing: -0.012em;
 }
 .callMain h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .brief {
@@ -474,7 +463,6 @@
   margin-top: 8px;
 }
 .brief em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 0.85);
 }
 .callAmt {
@@ -513,7 +501,6 @@
   flex-wrap: wrap;
 }
 .callMeta em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .callMeta .dot {
@@ -571,9 +558,6 @@
   font-weight: 600;
   color: rgba(var(--studio-ink-rgb), 1);
 }
-.trk h5 em {
-  font-style: italic;
-}
 .trk p {
   font-size: var(--text-11);
   color: var(--studio-text-muted);
@@ -601,7 +585,6 @@
 .singleNote {
   font-size: var(--text-12);
   color: var(--studio-text-muted);
-  font-style: italic;
   font-family: var(--serif);
 }
 .singleNote em {
@@ -709,7 +692,6 @@
   text-transform: none;
   letter-spacing: 0;
   font-family: var(--serif);
-  font-style: italic;
 }
 .paste {
   width: 100%;
@@ -733,7 +715,6 @@
 }
 .pasteHint em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 .matcher {
   margin-top: 14px;
@@ -764,9 +745,6 @@
   color: rgba(var(--studio-ink-rgb), 1);
   font-family: var(--serif);
 }
-.mtRow h5 em {
-  font-style: italic;
-}
 .mtRow p {
   font-size: var(--text-11-5);
   color: var(--studio-text-muted);
@@ -774,7 +752,6 @@
 }
 .mtRow p em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 .st {
   display: inline-flex;
@@ -810,7 +787,6 @@
   margin-bottom: 14px;
 }
 .djCard h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .field {
@@ -878,7 +854,6 @@
 }
 .holdNote em {
   color: var(--studio-accent-text);
-  font-style: italic;
 }
 
 .logNote {
@@ -887,7 +862,6 @@
   font-size: var(--text-12-5);
   color: var(--studio-text-muted);
   font-family: var(--serif);
-  font-style: italic;
 }
 .logNote a,
 .logNote button {

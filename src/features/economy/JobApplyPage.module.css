@@ -48,7 +48,6 @@
   margin: 0 0 14px;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .meta {
@@ -84,7 +83,6 @@
   line-height: 1;
 }
 .progPct em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .progLbl {

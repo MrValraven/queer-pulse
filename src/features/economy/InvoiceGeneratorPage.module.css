@@ -211,7 +211,6 @@
 }
 .docLabel {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-18);
   color: var(--accent);
 }
@@ -307,7 +306,6 @@
 .docNotesLegal {
   margin-top: 24px;
   font-size: var(--text-13);
-  font-style: italic;
   color: var(--ink-60);
 }
 .docNotesLegal > div {

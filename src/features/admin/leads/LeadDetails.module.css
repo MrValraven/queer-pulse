@@ -103,7 +103,6 @@
 }
 
 .notAdded {
-  font-style: italic;
   color: var(--ink-60);
 }
 
@@ -279,7 +278,6 @@
 
 /* A closed lead's old date reads quietly, with no icon. */
 .followUpDate[data-past] {
-  font-style: italic;
   color: var(--ink-60);
 }
 

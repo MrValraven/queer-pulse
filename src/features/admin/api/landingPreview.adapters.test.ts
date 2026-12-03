@@ -80,10 +80,11 @@ describe("previewMemberDTOs", () => {
     expect(preview?.photoFraming).toEqual(FRAMING);
   });
 
-  it("falls back to the profile photo and never reads the target avatar", () => {
+  it("shows initials with no landing photo and reads neither the profile photo nor the target avatar", () => {
     const feature = makeFeature({ memberOverrides: makeOverrides({}) });
     const [preview] = previewMemberDTOs([feature], NO_MEMBER_ENRICHMENT);
-    expect(preview?.avatarUrl).toBe("/files/profile.jpg");
+    expect(preview?.avatarUrl).toBeNull();
+    expect(preview?.photoFraming).toBeNull();
   });
 
   it("uses the subtitle as the tagline, then the profile tagline", () => {

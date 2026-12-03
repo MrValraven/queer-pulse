@@ -40,7 +40,6 @@
   line-height: 1.05;
 }
 .honest h2 em {
-  font-style: italic;
   color: var(--jade);
 }
 .honest p {
@@ -97,7 +96,6 @@
   letter-spacing: -0.02em;
 }
 .h em {
-  font-style: italic;
   color: var(--jade);
 }
 .sub {
@@ -339,7 +337,6 @@
 }
 .voiceQuote {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-17);
   color: var(--text-strong);
   line-height: 1.5;
@@ -391,7 +388,6 @@
   margin-bottom: 12px;
 }
 .recoveryBox h3 em {
-  font-style: italic;
   color: var(--jade);
 }
 .recoveryBox p {

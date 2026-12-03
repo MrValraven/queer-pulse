@@ -21,17 +21,14 @@ export interface ReviewHelpfulVariables {
 /**
  * Cast or withdraw a "this was helpful" vote on a review.
  *
- * `hasVoted` is deliberately absent from every public read: those responses
- * are CDN-cached, so carrying a member's own vote state in them would serve
- * one member's vote to the next reader. A member therefore only ever learns
- * their vote state from their OWN mutation response, which is what this hook
- * returns. `DirectoryReviewHelpful` builds on that: it starts un-voted, moves
- * optimistically, and then takes whatever the response says as the truth.
+ * The directory reads are members only and sent `private, no-store`, so each
+ * review in the detail read carries the reading member's own `hasVoted`.
+ * `DirectoryReviewHelpful` opens in that state, moves optimistically on the
+ * press, and then takes the mutation response as the truth.
  *
- * The count is patched into the cached detail rather than invalidated: a
- * refetch would replace the row with the CDN's (possibly stale) number and
- * cannot restore the vote state anyway, so patching is both cheaper and more
- * accurate here. Demo mode never hits the network and answers locally.
+ * The response's count and vote state are both patched into the cached detail,
+ * so a remount of the review shows the member's vote without a refetch. Demo
+ * mode never hits the network and answers locally.
  */
 export function useReviewHelpful(slug: string) {
   const { demoMode } = useDemoMode();
@@ -62,7 +59,11 @@ export function useReviewHelpful(slug: string) {
                 ...place,
                 reviews: place.reviews.map((review) =>
                   review.id === response.reviewId
-                    ? { ...review, helpful: response.helpful }
+                    ? {
+                        ...review,
+                        helpful: response.helpful,
+                        hasVoted: response.hasVoted,
+                      }
                     : review,
                 ),
               }

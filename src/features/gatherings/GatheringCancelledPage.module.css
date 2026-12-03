@@ -152,9 +152,6 @@
   text-decoration: line-through;
   text-decoration-color: rgba(var(--accent-rgb), 0.6);
 }
-.eventInfo h2 em {
-  font-style: italic;
-}
 .eventMeta {
   font-size: var(--text-13-5);
   color: var(--ink-40);
@@ -187,7 +184,6 @@
   max-width: 60ch;
 }
 .explainer p em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .explainer p b {
@@ -248,7 +244,6 @@
   margin-bottom: 18px;
 }
 .info h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .infoRow {
@@ -335,7 +330,6 @@
   line-height: 1.3;
 }
 .noteCard h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .noteCard p {
@@ -422,9 +416,6 @@
   font-size: var(--text-17);
   color: var(--text-strong);
   letter-spacing: -0.01em;
-}
-.altTitle em {
-  font-style: italic;
 }
 .altMeta {
   font-size: var(--text-12-5);

@@ -94,7 +94,8 @@ function studioReleaseHrefOf(
 /**
  * SEC-112. A team invite opens the opportunity page, where the invitee
  * accepts or declines it. Without a slug, the volunteer page lists every
- * pending invite.
+ * pending invite. ENG-740: the poster's answer rows open the same page,
+ * where "Who's already in" shows the team as it stands now.
  */
 function volunteerTeamInviteHref(
   payload: Record<string, unknown> | null | undefined,
@@ -106,6 +107,14 @@ function volunteerTeamInviteHref(
       : routes.volunteer,
   };
 }
+
+/** The volunteering team kinds, all opening the opportunity page. */
+const VOLUNTEER_TEAM_KINDS: ReadonlySet<string> = new Set([
+  "volunteer_team_invite",
+  "volunteer_team_accepted",
+  "volunteer_team_declined",
+  "volunteer_team_left",
+]);
 
 /**
  * ENG-409. The destinations of the kinds in `notificationKindCopy.ts` whose
@@ -125,7 +134,7 @@ export function lifecycleSourceHref(
   type: string,
   payload: Record<string, unknown> | null | undefined,
 ): { href: string | undefined } | null {
-  if (type === "volunteer_team_invite") return volunteerTeamInviteHref(payload);
+  if (VOLUNTEER_TEAM_KINDS.has(type)) return volunteerTeamInviteHref(payload);
   switch (type) {
     // A host's announcement. Newer rows carry `source: "event"` and would
     // resolve through the generic event branch too; rows stored before the

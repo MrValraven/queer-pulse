@@ -55,7 +55,6 @@
   position: relative;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--jade);
   font-weight: 400;
 }
@@ -104,7 +103,6 @@
   letter-spacing: -0.02em;
 }
 .secHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .secHead .sub {

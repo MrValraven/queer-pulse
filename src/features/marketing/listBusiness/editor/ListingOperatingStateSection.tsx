@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "../../../../shared/components/ui";
+import { Button, Collapse } from "../../../../shared/components/ui";
 import { useToast } from "../../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
 import { useFormat } from "../../../../shared/i18n/format";
@@ -13,6 +13,8 @@ import { ANCHOR } from "../listBusiness.data";
 import { listingKindOf } from "../listingMobile.data";
 import { ListingOperatingStateFields } from "./ListingOperatingStateFields";
 import { ListingPermanentClosureDialog } from "./ListingPermanentClosureDialog";
+import { MovedToListingPicker } from "./MovedToListingPicker";
+import { useMovedToListingChoice } from "./useMovedToListingChoice";
 import { OPERATING_STATE_LABEL_KEYS } from "./listingOperatingState.data";
 import { operatingStateFailureLine } from "../../marketingErrorCopy";
 import styles from "./ListingTrading.module.css";
@@ -47,7 +49,7 @@ export function ListingOperatingStateSection({
   // own save landing, or a refetch): React's documented "adjust state while
   // rendering" pattern, so there is no extra committed frame showing the value
   // that was just replaced.
-  const serverSignature = `${current.state}|${current.note ?? ""}|${current.movedToAddress ?? ""}`;
+  const serverSignature = `${current.state}|${current.note ?? ""}|${current.movedToAddress ?? ""}|${listing.movedToListingId ?? ""}`;
   const [appliedSignature, setAppliedSignature] = useState(serverSignature);
   const [chosenState, setChosenState] = useState<ListingOperatingState>(
     current.state,
@@ -58,6 +60,12 @@ export function ListingOperatingStateSection({
   );
   const [isConfirmingClosure, setIsConfirmingClosure] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const isMovedChosen = chosenState === "moved";
+  const movedToListing = useMovedToListingChoice(
+    listing,
+    serverSignature,
+    isMovedChosen,
+  );
 
   if (appliedSignature !== serverSignature) {
     setAppliedSignature(serverSignature);
@@ -72,8 +80,9 @@ export function ListingOperatingStateSection({
   const isChanged =
     chosenState !== current.state ||
     (chosenState !== "open" && trimmedNote !== (current.note ?? "")) ||
-    (chosenState === "moved" &&
-      trimmedAddress !== (current.movedToAddress ?? ""));
+    (isMovedChosen &&
+      (trimmedAddress !== (current.movedToAddress ?? "") ||
+        movedToListing.isChanged));
   // A "we moved" banner with no destination tells a reader nothing, and the
   // server refuses it, so the button stays out of reach until there is one.
   const isMissingAddress = chosenState === "moved" && trimmedAddress === "";
@@ -90,7 +99,12 @@ export function ListingOperatingStateSection({
       {
         state: chosenState,
         note: chosenState === "open" ? undefined : trimmedNote || undefined,
-        movedToAddress: chosenState === "moved" ? trimmedAddress : undefined,
+        movedToAddress: isMovedChosen ? trimmedAddress : undefined,
+        // Sent on every "moved" save: the server reads a missing value as
+        // null, so leaving it out would drop a successor already set.
+        movedToListingId: isMovedChosen
+          ? movedToListing.shownListingId
+          : undefined,
       },
       {
         onSuccess: () => {
@@ -145,6 +159,10 @@ export function ListingOperatingStateSection({
         onChangeMovedToAddress={setMovedToAddress}
         isMovedOffered={isMovedOffered}
       />
+
+      <Collapse isOpen={isMovedChosen}>
+        <MovedToListingPicker choice={movedToListing} />
+      </Collapse>
 
       {failure && (
         <p role="alert" className={styles.failure}>

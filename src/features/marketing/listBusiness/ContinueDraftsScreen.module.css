@@ -103,7 +103,6 @@
 
 /* A blank name shows the catalog's "Untitled listing", set as a placeholder. */
 .nameUntitled {
-  font-style: italic;
   font-weight: 400;
   color: var(--ink-60);
 }

@@ -9,7 +9,7 @@
 > discipline: **no optimization without a measurement.**
 >
 > In QueerPulse specifically: heavy routes/deps (`maplibre-gl`, `visx`, Studio/
-> Cinema) are already meant to be `React.lazy`-split off the ~2.77 MB entry chunk
+> Cinema) are already meant to be `React.lazy`-split off the entry chunk
 > (see the mobile-engineer notes); the design system already does structural
 > sharing via React Query. Reach for the levers below only against a _measured_
 > symptom.

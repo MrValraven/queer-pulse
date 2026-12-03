@@ -695,7 +695,6 @@
   letter-spacing: -0.02em;
 }
 .outroTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }

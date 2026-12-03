@@ -6,6 +6,7 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
+import { useFallbackImage } from "../../../shared/lib/publicFileUrl";
 import { FACE_TINT } from "./communityClasses";
 import type { CommunitySpotlightFace } from "./communitySpotlightView";
 import spot from "./Communities.module.css";
@@ -22,19 +23,22 @@ const FEATURE_META: Record<string, { icon: IconType; label: string }> = {
   library: { icon: FiBook, label: "Resources" },
 };
 
+/** A face's photo, or its initials when the viewer may not load it or it fails. */
 export function Face({ face }: { face: CommunitySpotlightFace }) {
+  const { imageSrc, handleImageError } = useFallbackImage(face.avatarUrl);
   return (
     <span
       className={[spot.face, FACE_TINT[face.tint]].filter(Boolean).join(" ")}
       title={face.name}
     >
-      {face.avatarUrl ? (
+      {imageSrc ? (
         <img
           className={styles.faceImg}
-          src={face.avatarUrl}
+          src={imageSrc}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
+          onError={handleImageError}
         />
       ) : (
         face.initials

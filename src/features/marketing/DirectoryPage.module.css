@@ -31,7 +31,6 @@
 .count b {
   font-family: var(--serif);
   font-weight: 400;
-  font-style: italic;
   font-size: var(--text-20);
   letter-spacing: -0.005em;
   color: var(--accent);
@@ -354,7 +353,6 @@
    card's overall height. */
 .desc {
   font-size: var(--text-13-5);
-  font-style: italic;
   color: var(--ink-60);
   line-height: 1.6;
   display: -webkit-box;
@@ -587,7 +585,6 @@
   letter-spacing: -0.015em;
 }
 .submitStrip h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .submitStrip p {

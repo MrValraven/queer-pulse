@@ -123,6 +123,9 @@ export interface Review {
   stars: number;
   text: string;
   helpful: number;
+  /** True when the reading member has a helpful vote on this review. Sent per
+   * reader on the members-only detail read; absent means false. */
+  hasVoted?: boolean;
   /** ISO-8601 timestamp of when the review was posted. Live payloads always
    * carry it; the demo fixture has none, so every display path must treat an
    * absent value as "no date to show" and never render an Invalid Date. */
@@ -502,6 +505,7 @@ export const DIRECTORY_PLACES: DirectoryPlace[] = [
         stars: 5,
         text: "Inês rebuilt my studio identity and somehow made it feel more like me than my old one did. Patient, fast, honest about what wasn't working.",
         helpful: 12,
+        hasVoted: true,
       },
       {
         id: "atelier-pulso-review-2",

@@ -30,16 +30,20 @@ import {
  * The label names the kind only, because a title would need a Studio read per
  * row. A translator that echoes the key (a namespace still loading, or the
  * live-patch path, which has none) falls back to the eager `shared` catalog.
+ * The text is the whole message (never cut by the server), so no tail step.
  */
 export function studioSharePreviewText(
   text: string,
   translate?: TFunction,
 ): string {
   const match = findStudioLink(text);
-  if (!match) return cinemaSharePreviewText(text, translate);
-  // A Cinema link beside the Studio one carries a film slug (a title); the
-  // Studio label wins, and every film link leaves the note.
-  const note = withoutEveryCinemaLink(textWithoutStudioLink(text, match));
+  if (!match) return hiddenLinkPreviewText(text, translate);
+  // A Cinema link beside the Studio one carries a film slug (a title), and a
+  // preview link carries a bearer token; the first Studio link names the
+  // label, and every Studio, film and preview link leaves the note (SEC-163).
+  const note = withoutEveryHiddenLink(
+    withoutEveryCinemaLink(withoutEveryStudioLink(text)),
+  );
   return joinedWithLabel(note, match.target.kind, translate);
 }
 
@@ -122,12 +126,17 @@ function snippetLabelOf(text: string, translate?: TFunction): string | null {
     return cinemaLabelOf(translate);
   }
   if (candidates.some(({ url }) => isOwnPathMatch(url, STUDIO_PREVIEW_PATH))) {
-    const translated = translate?.(STUDIO_PREVIEW_LABEL_KEY);
-    return translated && translated !== STUDIO_PREVIEW_LABEL_KEY
-      ? translated
-      : STUDIO_PREVIEW_LABEL_FALLBACK;
+    return previewLabelOf(translate);
   }
   return null;
+}
+
+/** The Studio preview label, translated when the translator resolves it. */
+function previewLabelOf(translate?: TFunction): string {
+  const translated = translate?.(STUDIO_PREVIEW_LABEL_KEY);
+  return translated && translated !== STUDIO_PREVIEW_LABEL_KEY
+    ? translated
+    : STUDIO_PREVIEW_LABEL_FALLBACK;
 }
 
 /** Every link candidate in `text`, scanned as the Studio grammar scans:
@@ -246,16 +255,34 @@ function withoutTrailingCharacters(
   return text.slice(0, endIndex);
 }
 
-/** A text with a whole Cinema film link reads as the note, then the Cinema
- *  label where the link stood; any other text comes back as it is. A second
- *  film link leaves the note too, so its slug never shows. */
-function cinemaSharePreviewText(text: string, translate?: TFunction): string {
-  if (!findCinemaLink(text)) return text;
-  return joinedWithCinemaLabel(withoutEveryCinemaLink(text), translate);
+/** A whole message with no Studio card link. A film link (whole, or one the
+ *  Cinema grammar leaves alone, such as userinfo) reads as the note, then the
+ *  Cinema label where the link stood; else a Studio preview link reads as the
+ *  note, then the preview label (SEC-163). Either way every film and preview
+ *  link leaves the note, so no slug or token shows. Any other text comes back
+ *  as it is. */
+function hiddenLinkPreviewText(text: string, translate?: TFunction): string {
+  const candidates = linkCandidatesOf(text);
+  const hasFilmLink =
+    findCinemaLink(text) !== null ||
+    candidates.some(({ url }) => isOwnPathMatch(url, CINEMA_FILM_PATH));
+  if (hasFilmLink) {
+    const note = withoutEveryHiddenLink(withoutEveryCinemaLink(text));
+    return joinedWithNoteLabel(note, cinemaLabelOf(translate));
+  }
+  const hasPreviewLink = candidates.some(({ url }) =>
+    isOwnPathMatch(url, STUDIO_PREVIEW_PATH),
+  );
+  if (hasPreviewLink) {
+    return joinedWithNoteLabel(
+      withoutEveryHiddenLink(text),
+      previewLabelOf(translate),
+    );
+  }
+  return text;
 }
 
-function joinedWithCinemaLabel(note: string, translate?: TFunction): string {
-  const label = cinemaLabelOf(translate);
+function joinedWithNoteLabel(note: string, label: string): string {
   return note ? `${note} · ${label}` : label;
 }
 

@@ -189,7 +189,6 @@
   background: rgba(var(--accent-rgb), 0.06);
   border-radius: 0 var(--radius-12) var(--radius-12) 0;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-15-5);
   line-height: 1.5;
   color: var(--ink);

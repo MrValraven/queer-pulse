@@ -6,8 +6,9 @@ import styles from "./MessagesPage.module.css";
 
 interface MessagesEmptyPanelProps {
   /** Why no conversation is showing (ENG-403): nothing requested yet, a
-   *  requested thread still loading by id, one the member cannot read, or
-   *  one whose read failed for a transient reason. */
+   *  requested thread still loading by id, one the member cannot read, one
+   *  whose mailbox team they left (ENG-768), or one whose read failed for a
+   *  transient reason. */
   status?: ActiveThreadStatus;
   /** Mobile only: returns to the conversation list. */
   onBack?: () => void;
@@ -59,13 +60,19 @@ export function MessagesEmptyPanel({
       </div>
     );
   }
-  if (status === "unavailable") {
+  if (status === "unavailable" || status === "notStaff") {
+    // ENG-768: a seat in a mailbox team the member left names that cause;
+    // every other refusal (a block among them) keeps the general line.
+    const descriptionKey =
+      status === "notStaff"
+        ? "messages:conversation.notStaffBody"
+        : "messages:conversation.unavailableBody";
     return (
       <div className={styles.emptyPanel}>
         <EmptyState
           icon={<FiLock />}
           title={t("messages:conversation.unavailableTitle")}
-          description={t("messages:conversation.unavailableBody")}
+          description={t(descriptionKey)}
           action={backAction}
         />
       </div>

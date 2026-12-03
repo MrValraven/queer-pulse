@@ -34,7 +34,6 @@
   line-height: 1;
 }
 .pageH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
@@ -82,7 +81,6 @@
   margin-bottom: 8px;
 }
 .p h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .p p {
@@ -91,7 +89,6 @@
   line-height: 1.6;
 }
 .p p em {
-  font-style: italic;
   color: var(--s-text);
 }
 
@@ -114,7 +111,6 @@
   letter-spacing: -0.02em;
 }
 .secH h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .secH .sub {
@@ -149,7 +145,6 @@
   letter-spacing: -0.01em;
 }
 .ri h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .rm {
@@ -231,7 +226,6 @@
   margin-bottom: 10px;
 }
 .foot h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .foot p {
@@ -241,7 +235,6 @@
   max-width: 72ch;
 }
 .foot p em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .foot a {
@@ -264,7 +257,6 @@
   margin-top: 4px;
 }
 .modalTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .modalMeta {
@@ -279,7 +271,6 @@
   margin-top: 14px;
 }
 .modalBody em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .keep {
@@ -292,7 +283,6 @@
 .keep p {
   font-family: var(--serif);
   font-size: var(--text-14);
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 0.85);
   line-height: 1.55;
 }
@@ -370,7 +360,6 @@
   margin-bottom: 8px;
 }
 .liveSec h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .liveSec p {

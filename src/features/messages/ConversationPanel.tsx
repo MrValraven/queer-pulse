@@ -19,6 +19,7 @@ import { realConversationId } from "./useMessagesController.helpers";
 import type { ThreadHistory } from "./useOlderPageAnchor";
 import { useWallpaper } from "./wallpaper";
 import { type ChatMessage, type Conversation } from "./data";
+import { canReactInThread } from "./threadMessageActions";
 import type { GifAttachment } from "../../shared/api/gifs";
 import type { DocumentAttachment } from "../../shared/api/documentAttachment";
 import type { StickerResponse } from "../../shared/contracts/contracts";
@@ -249,7 +250,11 @@ export function ConversationPanel({
               onRetry={onRetry}
               counterpartLastReadAt={counterpartLastReadAt}
               counterpartDeliveredAt={counterpartDeliveredAt}
-              onReactionToggle={actionMenu.handleReactionToggle}
+              onReactionToggle={
+                canReactInThread(active)
+                  ? actionMenu.handleReactionToggle
+                  : undefined
+              }
               onReply={onSetReply}
               onOpenActions={actionMenu.openActions}
               editingMessageId={actionMenu.editingMessageId}

@@ -260,7 +260,6 @@ export function StudioLiveNow({ onTip }: { onTip: () => void }) {
                     <em
                       style={{
                         color: "var(--studio-accent-text)",
-                        fontStyle: "italic",
                       }}
                     >
                       {copyText(t, setRow.payEmLabel)}

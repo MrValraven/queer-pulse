@@ -3,7 +3,6 @@ import { ApiError } from "../../../shared/api/client";
 import {
   safeSpaceFlagCause,
   safeSpaceFlagWithdrawCause,
-  safeSpaceNominationCause,
   safeSpaceVouchCause,
 } from "./safeSpaceErrorCopy";
 
@@ -76,29 +75,6 @@ describe("safeSpaceFlagWithdrawCause", () => {
     );
     expect(safeSpaceFlagWithdrawCause(new ApiError(429, "x")).key).toBe(
       "shared:apiError.reasonRateLimited",
-    );
-  });
-});
-
-describe("safeSpaceNominationCause", () => {
-  it("names the nomination throttle for a 429", () => {
-    expect(safeSpaceNominationCause(new ApiError(429, "x"))).toEqual({
-      key: "safety:spaces.nominate.error.rateLimited",
-    });
-  });
-
-  it("falls back to the shared causes", () => {
-    expect(safeSpaceNominationCause(new ApiError(400, "x")).key).toBe(
-      "shared:apiError.reasonInvalid",
-    );
-    expect(safeSpaceNominationCause(new ApiError(409, "x")).key).toBe(
-      "shared:apiError.reasonConflict",
-    );
-    expect(safeSpaceNominationCause(OFFLINE).key).toBe(
-      "shared:apiError.noConnection",
-    );
-    expect(safeSpaceNominationCause(RESTRICTED).key).toBe(
-      "shared:apiError.accountRestricted",
     );
   });
 });

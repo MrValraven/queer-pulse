@@ -52,7 +52,6 @@
   line-height: 1;
 }
 .num em {
-  font-style: italic;
   color: var(--accent);
 }
 .numL {
@@ -82,7 +81,6 @@
   margin-bottom: 24px;
 }
 .h1 em {
-  font-style: italic;
   font-weight: 400;
   color: var(--accent);
 }
@@ -94,7 +92,6 @@
   margin-bottom: 24px;
 }
 .dek em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .stats {
@@ -138,7 +135,6 @@
   max-width: 24ch;
 }
 .letter h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .letter p {
@@ -149,7 +145,6 @@
   max-width: 60ch;
 }
 .letter p em {
-  font-style: italic;
   color: var(--accent);
 }
 .sign {
@@ -195,7 +190,6 @@
   line-height: 1;
 }
 .tocHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .tocHead .meta {
@@ -269,9 +263,6 @@
   line-height: 1.2;
   transition: color 0.2s;
 }
-.entryTitle em {
-  font-style: italic;
-}
 .entryDek {
   font-size: var(--text-15);
   color: var(--ink-60);
@@ -326,7 +317,6 @@
   margin-bottom: 6px;
 }
 .contrib h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .contribSub {
@@ -409,7 +399,6 @@
   max-width: 18ch;
 }
 .poH em {
-  font-style: italic;
   color: var(--accent);
 }
 .poD {

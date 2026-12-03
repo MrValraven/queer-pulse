@@ -55,7 +55,6 @@
   position: relative;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -413,7 +412,6 @@
   margin-bottom: 9px;
 }
 .rsText h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .rsText p {

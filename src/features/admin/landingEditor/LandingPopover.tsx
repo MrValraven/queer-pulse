@@ -22,6 +22,9 @@ const DEFAULT_POPOVER_WIDTH = 288;
 /** Entrance and exit slide, in px. Reduced motion fades only. */
 const POPOVER_SLIDE_PX = 4;
 const POPOVER_FADE_SECONDS = 0.14;
+/** How long a width change takes, so a step that needs more room grows. */
+const POPOVER_RESIZE_SECONDS = 0.22;
+const POPOVER_RESIZE_EASE = [0.22, 1, 0.36, 1] as const;
 /** Room kept between a start-aligned panel and the viewport edge, in px. */
 const VIEWPORT_MARGIN = 12;
 const TABBABLE_SELECTOR =
@@ -56,6 +59,9 @@ export interface LandingPopoverProps {
    *  `start` lines up the left edges, so a panel opened from a sidebar
    *  grows away from whatever sits to its left. Both stay on screen. */
   align?: "start" | "end";
+  /** For `start` alignment: the element whose left edge the panel lines up
+   *  with; the anchor when omitted. */
+  startEdgeRef?: RefObject<HTMLElement | null>;
 }
 
 /** The anchor's left edge in the viewport, kept current through resizes and
@@ -87,8 +93,9 @@ function useAnchorLeft(
   return anchorLeft;
 }
 
-/** The shared placement with its left edge on the anchor's left edge,
- *  clamped once so the whole panel stays on screen. */
+/** The shared placement pinned by its left edge to the anchor's left edge,
+ *  clamped once so the whole panel stays on screen. Pinning the left edge
+ *  lets a width change grow the panel to the right. */
 function startAlignedStyle(
   style: CSSProperties,
   anchorLeft: number,
@@ -96,7 +103,7 @@ function startAlignedStyle(
 ): CSSProperties {
   const largestLeft = window.innerWidth - panelWidth - VIEWPORT_MARGIN;
   const left = Math.max(Math.min(anchorLeft, largestLeft), VIEWPORT_MARGIN);
-  return { ...style, right: window.innerWidth - panelWidth - left };
+  return { ...style, right: "auto", left };
 }
 
 type PopoverPanelProps = Omit<LandingPopoverProps, "isOpen">;
@@ -110,12 +117,13 @@ function PopoverPanel({
   role = "dialog",
   onKeyDown,
   align = "end",
+  startEdgeRef,
 }: PopoverPanelProps) {
   const { reducedMotion } = useMotionPrefs();
   const panelRef = useRef<HTMLDivElement>(null);
   const placement = useAnchoredPopover(anchorRef, panelRef, true);
   const isStartAligned = align === "start";
-  const anchorLeft = useAnchorLeft(anchorRef, isStartAligned);
+  const anchorLeft = useAnchorLeft(startEdgeRef ?? anchorRef, isStartAligned);
   // A panel on its way out hears no key and no press, so a second close never
   // fires and Escape reaches whatever is underneath.
   const isPresent = useIsPresent();
@@ -156,6 +164,10 @@ function PopoverPanel({
   const slideOffset = reducedMotion ? 0 : POPOVER_SLIDE_PX;
   const motionTransition = {
     duration: reducedMotion ? 0 : POPOVER_FADE_SECONDS,
+    width: {
+      duration: reducedMotion ? 0 : POPOVER_RESIZE_SECONDS,
+      ease: POPOVER_RESIZE_EASE,
+    },
   };
 
   return (
@@ -167,12 +179,11 @@ function PopoverPanel({
       className={styles.panel}
       style={{
         ...placedStyle,
-        width,
         // Hidden through pointer-events until the first measurement lands.
         pointerEvents: isPlaced ? undefined : "none",
       }}
-      initial={{ opacity: 0, y: slideOffset }}
-      animate={{ opacity: isPlaced ? 1 : 0, y: 0 }}
+      initial={{ opacity: 0, y: slideOffset, width }}
+      animate={{ opacity: isPlaced ? 1 : 0, y: 0, width }}
       exit={{ opacity: 0, y: slideOffset }}
       transition={motionTransition}
       onKeyDown={onPanelKeyDown}

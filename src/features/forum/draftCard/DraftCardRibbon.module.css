@@ -198,11 +198,6 @@
   color: var(--text-strong);
 }
 
-.titleFromBody,
-.titleUntitled {
-  font-style: italic;
-}
-
 .titleUntitled {
   color: var(--ink-60);
 }
@@ -224,10 +219,6 @@
     left center / 1px 14px no-repeat;
   font-size: var(--text-14);
   color: var(--ink-60);
-}
-
-.excerptEmpty {
-  font-style: italic;
 }
 
 /* ── Chips ── */

@@ -86,7 +86,6 @@
   margin: 0 0 14px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -256,7 +255,6 @@
   margin: 0;
 }
 .success h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .success p {

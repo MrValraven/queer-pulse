@@ -236,7 +236,6 @@
   margin: 0 0 10px;
 }
 .emptyTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .emptyBody {

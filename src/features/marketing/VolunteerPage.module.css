@@ -45,7 +45,6 @@
   margin: 8px 0 0;
 }
 .guideTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .guideBody {
@@ -171,7 +170,6 @@
 .time {
   font-size: var(--text-12-5);
   color: var(--ink-40);
-  font-style: italic;
   font-family: var(--serif);
 }
 .express {

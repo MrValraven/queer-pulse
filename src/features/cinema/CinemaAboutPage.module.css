@@ -57,7 +57,6 @@
   line-height: 0.94;
 }
 .heroTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -69,7 +68,6 @@
   margin-top: 28px;
 }
 .heroSub em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -93,7 +91,6 @@
   line-height: 1.4;
 }
 .deedLabel em {
-  font-style: italic;
   color: var(--accent);
 }
 .deedText p {
@@ -109,7 +106,6 @@
   margin-bottom: 0;
 }
 .deedText p em {
-  font-style: italic;
   color: var(--accent);
 }
 .deedText p strong {
@@ -146,7 +142,6 @@
   line-height: 1.04;
 }
 .prHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .prList {
@@ -180,7 +175,6 @@
   margin-bottom: 10px;
 }
 .prTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .prBody {
@@ -190,7 +184,6 @@
   max-width: 58ch;
 }
 .prBody em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -214,7 +207,6 @@
   margin-bottom: 16px;
 }
 .svText h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .svText p {
@@ -225,7 +217,6 @@
   margin-bottom: 14px;
 }
 .svText p em {
-  font-style: italic;
   color: var(--accent);
 }
 .svLink {
@@ -302,7 +293,6 @@
   color: rgba(var(--cream-rgb), 0.68);
   margin-top: 16px;
   font-family: var(--serif);
-  font-style: italic;
 }
 
 /* ── Curators' council ── */
@@ -319,7 +309,6 @@
   margin-bottom: 8px;
 }
 .council h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .councilSub {
@@ -392,14 +381,10 @@
   color: rgba(var(--cream-rgb), 1);
   letter-spacing: -0.01em;
 }
-.ccName em {
-  font-style: italic;
-}
 .ccRole {
   font-size: var(--text-12-5);
   color: rgba(var(--cream-rgb), 0.7);
   font-family: var(--serif);
-  font-style: italic;
   margin-top: 2px;
 }
 .ccPron {
@@ -444,7 +429,6 @@
   margin-bottom: 16px;
 }
 .govBlock h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .govRow {
@@ -471,7 +455,6 @@
   white-space: nowrap;
 }
 .govRow .v em {
-  font-style: italic;
   color: var(--accent);
 }
 .govAction {

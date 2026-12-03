@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { imagePixelRatio, resolveAvatarSrc } from "../../shared/lib/avatarUrl";
+import { useViewerSafeImage } from "../../shared/lib/publicFileUrl";
 import type { CouncilSeatView } from "./api/useGovernanceOverview";
 import styles from "./GovernancePage.module.css";
 
@@ -22,13 +23,20 @@ import styles from "./GovernancePage.module.css";
  * `alt=""` on purpose. The seat-holder's name is rendered beside this circle,
  * so a screen reader that also announced the image would read the same person
  * twice.
+ *
+ * The governance page is open to signed-out visitors, so the photo goes
+ * through `useViewerSafeImage`: a members-only `/files/*` URL paints the
+ * monogram for them before any request is made.
  */
 export function CouncilSeatAvatar({ seat }: { seat: CouncilSeatView }) {
-  const [isPhotoBroken, setIsPhotoBroken] = useState(false);
+  const viewerSrc = useViewerSafeImage(seat.avatarUrl);
+  // Keyed by the source that failed, so a new photo gets a fresh attempt.
+  const [brokenSrc, setBrokenSrc] = useState<string | undefined>(undefined);
+  const isPhotoBroken = viewerSrc !== undefined && viewerSrc === brokenSrc;
   // 44px is `.acAv`'s design size; the em-based rule scales it with the
   // reader's font size, and this only decides which crop to ask the host for.
   const photoSrc = resolveAvatarSrc(
-    seat.avatarUrl ?? undefined,
+    viewerSrc,
     Math.round(44 * imagePixelRatio()),
     { isFaceCrop: true },
   );
@@ -44,7 +52,7 @@ export function CouncilSeatAvatar({ seat }: { seat: CouncilSeatView }) {
           src={photoSrc}
           alt=""
           referrerPolicy="no-referrer"
-          onError={() => setIsPhotoBroken(true)}
+          onError={() => setBrokenSrc(viewerSrc)}
         />
       ) : (
         seat.initials

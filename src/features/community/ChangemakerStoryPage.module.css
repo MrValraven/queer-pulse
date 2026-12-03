@@ -155,7 +155,6 @@
   text-wrap: pretty;
 }
 .lead em {
-  font-style: italic;
   color: var(--accent);
 }
 .meta {
@@ -194,7 +193,6 @@
   font-weight: 600;
 }
 .body p em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .body > p:first-of-type::first-letter {

@@ -19,15 +19,15 @@ export interface LandingPortraitToolbarProps {
   name: string;
   /** Only the active slot's tools show and take input. */
   isActiveSlot: boolean;
-  /** A photo shows in the frame (a landing photo, a pending one or the profile's). */
+  /** A landing photo shows in the frame (stored or waiting in the draft). */
   hasPhoto: boolean;
   /** The photo on screen is the one a framing would apply to. */
   canReposition: boolean;
-  /** The member has a profile photo to fall back to. */
+  /** The member has a profile photo the homepage can switch back to. */
   hasProfilePhoto: boolean;
   isPhotoHidden: boolean;
-  /** A landing photo is stored or waits in the draft. */
-  hasLandingPhoto: boolean;
+  /** The homepage photo is a staff upload, stored or waiting in the draft. */
+  hasStaffPhoto: boolean;
   isRepositioning: boolean;
   /** The framing on screen, shared with the frame. */
   framing: PhotoFraming;
@@ -38,6 +38,7 @@ export interface LandingPortraitToolbarProps {
   onToggleReposition: () => void;
   onResetFraming: () => void;
   onReplace: () => void;
+  /** Sends `photo: null`; the server copies the profile photo in. */
   onUseProfilePhoto: () => void;
 }
 
@@ -52,7 +53,7 @@ function keepPointerInToolbar(event: PointerEvent<HTMLDivElement>) {
  * fade in on hover and when a tool has focus, and stay pinned while
  * repositioning, with the zoom slider under the buttons; any other slot's
  * tools stay hidden and inert. A member who hid their photo gets a note in
- * their place, with "Remove homepage photo" when a landing photo is stored.
+ * their place, with "Remove uploaded photo" when a staff upload is stored.
  */
 export function LandingPortraitToolbar({
   name,
@@ -61,7 +62,7 @@ export function LandingPortraitToolbar({
   canReposition,
   hasProfilePhoto,
   isPhotoHidden,
-  hasLandingPhoto,
+  hasStaffPhoto,
   isRepositioning,
   framing,
   isFramed,
@@ -96,7 +97,7 @@ export function LandingPortraitToolbar({
           <FiEyeOff className={styles.noteIcon} aria-hidden="true" />
           {t("admin:landing.portrait.hiddenNote", { name })}
         </p>
-        <ToolbarFold isShown={hasLandingPhoto}>
+        <ToolbarFold isShown={hasStaffPhoto}>
           <span className={styles.actions}>
             <Button
               variant="quiet"
@@ -107,7 +108,7 @@ export function LandingPortraitToolbar({
                 noteRef.current?.focus({ preventScroll: true });
               }}
             >
-              {t("admin:landing.portrait.removeHomepagePhoto")}
+              {t("admin:landing.portrait.removeUploadedPhoto")}
             </Button>
           </span>
         </ToolbarFold>
@@ -124,6 +125,7 @@ export function LandingPortraitToolbar({
     onUseProfilePhoto();
     replaceButtonRef.current?.focus({ preventScroll: true });
   }
+  const isProfilePhotoOffered = hasStaffPhoto || (!hasPhoto && hasProfilePhoto);
 
   return (
     <div
@@ -171,12 +173,12 @@ export function LandingPortraitToolbar({
               : t("admin:landing.portrait.add")}
           </Button>
         </ToolbarFold>
-        <ToolbarFold isShown={!isRepositioning && hasLandingPhoto}>
+        <ToolbarFold isShown={!isRepositioning && isProfilePhotoOffered}>
           <Button variant="quiet" size="sm" onClick={switchToProfilePhoto}>
             <FiUser aria-hidden="true" />
             {hasProfilePhoto
               ? t("admin:landing.portrait.useProfile")
-              : t("admin:landing.portrait.removeHomepagePhoto")}
+              : t("admin:landing.portrait.removeUploadedPhoto")}
           </Button>
         </ToolbarFold>
       </div>

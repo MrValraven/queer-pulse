@@ -13,7 +13,8 @@ import {
 } from "./ForumContentWarning";
 import { useContentWarningReveal } from "./forumWarnings.helpers";
 import { ThreadOpCardHead } from "./ThreadOpCardHead";
-import { ThreadOpMeta, ThreadStateNotice } from "./ThreadOpNotices";
+import { ThreadOpMeta } from "./ThreadOpNotices";
+import { ThreadStateNotice } from "./ThreadStateNotice";
 import { ThreadPollCard } from "./ThreadPollCard";
 import { useInViewOnce } from "./api/useForumLinkPreview";
 import { forumPostLink } from "./forumPostLink";

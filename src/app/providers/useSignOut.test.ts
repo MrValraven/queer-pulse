@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   isLogoutPending,
   markLogoutPending,
+  readLogoutPending,
 } from "../../shared/api/pendingLogout";
 import { useCrossTabSignOut, useSignOut } from "./useSignOut";
 
@@ -46,6 +47,7 @@ function signOutInput(demoMode: boolean) {
   return {
     demoMode,
     memberId: demoMode ? null : "member-1",
+    sessionId: demoMode ? null : "session-1",
     setPreparing: vi.fn(),
     setLoggedIn: vi.fn(),
     setUser: vi.fn(),
@@ -84,6 +86,22 @@ describe("useSignOut (live)", () => {
     expect(mocks.wipeMemberSessionCaches).toHaveBeenCalledTimes(1);
   });
 
+  it("binds the marker and the logout to the signed-in session (ENG-741)", async () => {
+    mocks.postLogout.mockImplementation(() => {
+      mocks.markerAtLogout.push(readLogoutPending()?.sessionId === "session-1");
+      return Promise.resolve({ ok: false, status: 503, code: null });
+    });
+    const { result } = renderHook(() => useSignOut(signOutInput(false)));
+
+    act(() => result.current());
+
+    await waitFor(() => expect(mocks.postLogout).toHaveBeenCalledTimes(1));
+    expect(mocks.postLogout).toHaveBeenCalledWith(undefined, "session-1");
+    expect(mocks.markerAtLogout).toEqual([true]);
+    await Promise.resolve();
+    expect(readLogoutPending()).toEqual({ sessionId: "session-1" });
+  });
+
   it("keeps the marker when the logout fails", async () => {
     mocks.postLogout.mockResolvedValue({ ok: false, status: 503, code: null });
     const { result } = renderHook(() => useSignOut(signOutInput(false)));
@@ -93,6 +111,26 @@ describe("useSignOut (live)", () => {
     await waitFor(() => expect(mocks.postLogout).toHaveBeenCalledTimes(1));
     await Promise.resolve();
     expect(isLogoutPending()).toBe(true);
+  });
+
+  it("a late 2xx keeps the marker a later sign-out wrote for another session (ENG-749)", async () => {
+    let answerLogout: (result: { ok: true }) => void = () => {};
+    mocks.postLogout.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answerLogout = resolve;
+        }),
+    );
+    const { result } = renderHook(() => useSignOut(signOutInput(false)));
+
+    act(() => result.current());
+    await waitFor(() => expect(mocks.postLogout).toHaveBeenCalledTimes(1));
+    markLogoutPending("session-2");
+    answerLogout({ ok: true });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(readLogoutPending()).toEqual({ sessionId: "session-2" });
   });
 
   it("tells the other tabs", () => {
@@ -119,7 +157,7 @@ describe("useSignOut (demo)", () => {
 
 describe("useCrossTabSignOut", () => {
   it("signs this tab out locally with no logout request when another tab signs out", () => {
-    markLogoutPending();
+    markLogoutPending("session-1");
     const input = signOutInput(false);
     renderHook(() => useCrossTabSignOut(input));
 

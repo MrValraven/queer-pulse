@@ -108,6 +108,297 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
     year: "2026",
     entries: [
       {
+        id: "member-photos-members-only",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "place-photos-hold-on-first-load",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "loading-screen-shows-the-new-logo",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "event-stories-cleaner-layout",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.gatherings",
+          to: routes.events,
+        },
+      },
+      {
+        id: "marketing-messages-library",
+        category: "feature",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "event-reminders-show-the-event-photo",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.notifications",
+          to: routes.notifications,
+        },
+      },
+      {
+        id: "message-links-say-why-a-chat-wont-open",
+        category: "fix",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.messages",
+          to: routes.messages,
+        },
+      },
+      {
+        id: "mailbox-team-exits-say-why",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.messages",
+          to: routes.messages,
+        },
+      },
+      {
+        id: "held-threads-tell-their-author",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "community-mentions-follow-the-community-page",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "scheduled-threads-wait-while-archived",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "message-edits-say-why-they-failed",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.messages",
+          to: routes.messages,
+        },
+      },
+      {
+        id: "who-reacted-removes-only-where-you-can-react",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "mentions-name-only-what-you-can-open",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "group-chats-say-why-an-action-failed",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.messages",
+          to: routes.messages,
+        },
+      },
+      {
+        id: "older-photos-keep-uploader-private",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "sign-in-shows-the-constellation",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "sign-in-loader-ends-with-a-check",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "tidier-homepage-on-phones",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "upright-type-everywhere",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "landing-add-panel-roomier",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "landing-rail-drag-stays-in-the-list",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "safe-spaces-move-to-the-directory",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.directory",
+          to: routes.directory,
+        },
+      },
+      {
+        id: "anonymous-post-photos-stay-unlinked",
+        category: "fix",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.forum",
+          to: routes.forum,
+        },
+      },
+      {
+        id: "pin-errors-say-why",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.messages",
+          to: routes.messages,
+        },
+      },
+      {
+        id: "space-staff-see-gated-feed",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "mentions-keep-closed-threads-private",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "one-clear-button-on-faces",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "closed-community-threads-stay-off-feed",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "archived-threads-stay-as-they-are",
+        category: "fix",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.forum",
+          to: routes.forum,
+        },
+      },
+      {
+        id: "profile-photo-change-keeps-reused-ones",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "more-group-messages-say-why",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.messages",
+          to: routes.messages,
+        },
+      },
+      {
+        id: "volunteer-decisions-save-cleanly",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "cinema-back-to-queerpulse",
+        category: "fix",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.cinema",
+          to: routes.cinema,
+        },
+      },
+      {
+        id: "cinema-film-file-checked-on-pick",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.cinema",
+          to: routes.cinema,
+        },
+      },
+      {
+        id: "cinema-submit-needs-film-persona",
+        category: "improvement",
+        date: "2 Dec 2026",
+        tag: {
+          labelKey: "changelog:changelog.tag.cinema",
+          to: routes.cinema,
+        },
+      },
+      {
+        id: "reused-photos-stay-put",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "archived-communities-close-threads",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "mutual-counts-respect-privacy",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "group-errors-name-the-reason",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "late-go-together-invites-say-so",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "moved-listings-link-ahead",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "team-answers-reach-you",
+        category: "improvement",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "cohost-invites-wait",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "private-community-photos-stay-private",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "hidden-members-leave-counts",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
+        id: "sign-in-stays-signed-in",
+        category: "fix",
+        date: "2 Dec 2026",
+      },
+      {
         id: "blocks-hold-everywhere",
         category: "fix",
         date: "2 Dec 2026",
@@ -5685,7 +5976,7 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
         date: "6 Sep 2026",
         tag: {
           labelKey: "changelog:changelog.tag.safeSpaces",
-          to: routes.safeSpaces,
+          to: routes.directory,
         },
       },
       {
@@ -7625,7 +7916,7 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
         date: "26 Aug 2026",
         tag: {
           labelKey: "changelog:changelog.tag.safeSpaces",
-          to: routes.safeSpaces,
+          to: routes.directory,
         },
       },
       {
@@ -10919,7 +11210,7 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
         date: "9 Aug 2026",
         tag: {
           labelKey: "changelog:changelog.tag.safeSpaces",
-          to: routes.safeSpaces,
+          to: routes.directory,
         },
       },
       {

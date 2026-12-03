@@ -18,8 +18,8 @@ const detailKey = (ref: string) => ["listings", "detail", ref] as const;
 /**
  * Everything the caches holding this listing need after the owner changes
  * something about it outside the main save: the detail row the editor reads,
- * the owner's "my listings" lists, and the public directory (browse, search and
- * map all filter on operating state, so a permanently closed business has to
+ * the owner's "my listings" lists, and the directory (browse, search and map
+ * all filter on operating state, so a permanently closed business has to
  * leave those results without waiting for a reload).
  */
 function useListingCacheRefresh() {
@@ -104,7 +104,7 @@ export function useConfirmListingDetails(ref: string) {
  * the whole reason it exists: owners were deleting listings to get this
  * effect, and a delete takes the reviews with it.
  *
- * The public directory caches are invalidated alongside the owner's own, so a
+ * The directory caches are invalidated alongside the owner's own, so a
  * paused listing leaves browse and map results without waiting for a reload.
  *
  * Demo mode never touches the network: there is no owner-gated listing to

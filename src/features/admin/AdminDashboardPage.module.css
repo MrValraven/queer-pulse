@@ -190,7 +190,6 @@
   color: var(--ink-60);
 }
 .qSub em {
-  font-style: italic;
   color: var(--accent-text);
 }
 .qCount {
@@ -272,7 +271,6 @@
   font-weight: 700;
 }
 .fTx em {
-  font-style: italic;
   color: var(--accent-text);
 }
 .fTime {

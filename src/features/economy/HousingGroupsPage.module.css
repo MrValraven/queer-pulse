@@ -38,7 +38,6 @@
 }
 .title em,
 .detailTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -61,7 +60,6 @@
   letter-spacing: -0.02em;
 }
 .gridHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .gridHead p {
@@ -195,7 +193,6 @@
   color: rgba(var(--cream-rgb), 1);
 }
 .emptyTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .emptyBody {
@@ -268,7 +265,6 @@
   letter-spacing: -0.02em;
 }
 .normsTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .normsSub {

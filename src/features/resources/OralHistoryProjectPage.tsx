@@ -129,10 +129,7 @@ export function OralHistoryProjectPage() {
             <div>
               {VOICES.map((v) => (
                 <Reveal key={v.who} className={styles.qaItem}>
-                  <div
-                    className={styles.qaQ}
-                    style={{ fontStyle: "italic", fontWeight: 400 }}
-                  >
+                  <div className={styles.qaQ} style={{ fontWeight: 400 }}>
                     "{v.text}"
                   </div>
                   <div className={styles.archiveMeta}>{v.who}</div>

@@ -238,7 +238,8 @@ describe("renderEmail new blocks in the current design", () => {
 
   it("renders the signature note, name and role", () => {
     const { html } = renderEmail(newBlocksContent(), values, "en");
-    expect(html).toMatch(/font-style:italic;[^>]*>See you inside, Kai &quot;K/);
+    expect(html).toMatch(/<p style="[^"]*">See you inside, Kai &quot;K/);
+    expect(html).not.toMatch(/font-style:italic;[^>]*>See you inside/);
     expect(html).toContain("Ana &lt;Silva&gt;");
     expect(html).toContain("Welcome team");
   });

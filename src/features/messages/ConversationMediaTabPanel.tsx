@@ -37,7 +37,14 @@ export function ConversationMediaTabPanel({
   const media = useConversationMedia(conversationId, kind, messageGroups);
 
   if (media.isLoading) return <ConversationMediaSkeleton kind={kind} />;
-  if (media.isError) return <ConversationMediaError onRetry={media.retry} />;
+  if (media.isError) {
+    return (
+      <ConversationMediaError
+        onRetry={media.retry}
+        isSeatLost={media.isSeatLost}
+      />
+    );
+  }
   // A page can hold nothing the client classifier accepts while older pages
   // remain, so "empty" waits for the last page.
   if (media.entries.length === 0 && !media.hasNextPage) {

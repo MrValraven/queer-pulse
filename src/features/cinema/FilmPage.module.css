@@ -233,14 +233,10 @@
   font-size: var(--text-18);
   color: var(--text-strong);
 }
-.tipjarName em {
-  font-style: italic;
-}
 .tipjarSub {
   font-size: var(--text-12);
   color: var(--ink-40);
   margin-top: 4px;
-  font-style: italic;
   font-family: var(--serif);
 }
 .tipRow {
@@ -282,7 +278,6 @@
   font-size: var(--text-11-5);
   color: var(--ink-40);
   text-align: center;
-  font-style: italic;
   font-family: var(--serif);
 }
 .tipFoot strong {
@@ -321,12 +316,10 @@
   margin: 16px 0 0;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .meta {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-16);
   color: var(--ink-60);
   margin-top: 16px;
@@ -517,7 +510,6 @@
 }
 .liveStrip em {
   color: var(--accent-ink);
-  font-style: italic;
 }
 .liveStrip a {
   margin-left: auto;
@@ -582,7 +574,6 @@
   margin-bottom: 16px;
 }
 .block h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .noteFull {
@@ -618,7 +609,6 @@
 .nfRole {
   font-size: var(--text-12-5);
   color: var(--ink-40);
-  font-style: italic;
   font-family: var(--serif);
 }
 .nfBody p {
@@ -628,7 +618,6 @@
   margin-bottom: 14px;
 }
 .nfBody em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .syn p {
@@ -638,13 +627,9 @@
   line-height: 1.78;
   margin-bottom: 12px;
 }
-.syn em {
-  font-style: italic;
-}
 .syn .source {
   font-size: var(--text-13);
   color: var(--ink-40);
-  font-style: italic;
   font-family: var(--serif);
 }
 
@@ -758,13 +743,9 @@
 a.fmName:hover {
   color: var(--accent);
 }
-.fmName em {
-  font-style: italic;
-}
 .fmRole {
   font-size: var(--text-12);
   color: var(--ink-40);
-  font-style: italic;
   font-family: var(--serif);
 }
 .fmBio {
@@ -792,7 +773,6 @@ a.fmName:hover {
   display: block;
 }
 .fmStat .n em {
-  font-style: italic;
   color: var(--accent);
 }
 .fmActions {
@@ -853,7 +833,6 @@ a.fmName:hover {
   line-height: 1.04;
 }
 .splitInner h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .splitInner p {
@@ -886,7 +865,6 @@ a.fmName:hover {
   line-height: 1;
 }
 .sbAmount em {
-  font-style: italic;
   color: var(--accent);
 }
 .sbBar {
@@ -938,7 +916,6 @@ a.fmName:hover {
   display: block;
 }
 .sbLegend .v em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -956,7 +933,6 @@ a.fmName:hover {
   margin-bottom: 8px;
 }
 .related h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .related .sub {
@@ -1004,9 +980,6 @@ a.fmName:hover {
   color: var(--text-strong);
   line-height: 1.18;
   letter-spacing: -0.01em;
-}
-.rfTitle em {
-  font-style: italic;
 }
 .rfMeta {
   font-size: var(--text-13);

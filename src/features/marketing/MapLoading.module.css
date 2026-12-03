@@ -101,7 +101,6 @@
   text-shadow: 0 1px 14px color-mix(in srgb, var(--cream) 82%, transparent);
 }
 .label em {
-  font-style: italic;
   color: var(--accent);
 }
 

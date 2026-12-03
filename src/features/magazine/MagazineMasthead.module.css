@@ -54,7 +54,6 @@
   font-size: var(--text-13);
   color: var(--ink-40);
   margin-top: 6px;
-  font-style: italic;
 }
 .magNav {
   display: flex;

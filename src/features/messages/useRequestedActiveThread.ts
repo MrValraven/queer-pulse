@@ -1,5 +1,7 @@
-import { useMemo, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, type Dispatch, type SetStateAction } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
+import { MAILBOXES_QUERY_KEY_PREFIX } from "../../shared/api/mailboxViewer";
 import type { Conversation } from "./data";
 import { useConversationDetail } from "./api/useConversations";
 import { withMailboxSeat } from "./mailboxes/mailboxScope";
@@ -85,6 +87,19 @@ export function useRequestedActiveThread({
   // retryable failed state for a transient failure, so the composer never
   // opens addressed to another conversation.
   const requestedReadState = describeRequestedRead(activeDetailQuery);
+  // ENG-768: a departed mailbox seat means the member lost that mailbox, so
+  // the switcher reloads once, the same refresh a refused claim runs. The
+  // active mailbox then falls back on its own (`useActiveMailbox`). The
+  // effect runs again only when the state changes, and a 4xx read is never
+  // retried, so nothing loops.
+  const queryClient = useQueryClient();
+  const isSeatLost = requestedReadState === "notStaff";
+  useEffect(() => {
+    if (!isSeatLost) return;
+    void queryClient.invalidateQueries({
+      queryKey: MAILBOXES_QUERY_KEY_PREFIX,
+    });
+  }, [isSeatLost, queryClient]);
   const { thread: rawActive, status: activeThreadStatus } = useMemo(
     () =>
       resolveActiveThread({

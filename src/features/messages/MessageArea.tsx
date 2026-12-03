@@ -60,7 +60,9 @@ export interface MessageAreaProps {
   counterpartLastReadAt: string | null;
   /** The counterpart's DELIVERED watermark (ISO), one rung below read. */
   counterpartDeliveredAt: string | null;
-  onReactionToggle: (
+  /** Undefined where the member may not react (`canReactInThread`), which
+   *  turns every bubble's reaction controls off. */
+  onReactionToggle?: (
     message: ChatMessage,
     key: MessageReactionKey,
     mine: boolean,

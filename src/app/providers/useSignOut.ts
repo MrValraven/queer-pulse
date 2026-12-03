@@ -19,6 +19,11 @@ type SignOutInput = {
   demoMode: boolean;
   /** The signed-in member's id (live), null when nobody is confirmed. */
   memberId: string | null;
+  /**
+   * The session this sign-out ends (`AuthUser.sessionId`), null when unknown.
+   * The marker and the logout request both carry it (ENG-741).
+   */
+  sessionId: string | null;
   setPreparing: (preparing: boolean) => void;
   setLoggedIn: (loggedIn: boolean) => void;
   setUser: (user: AuthUser | null) => void;
@@ -39,7 +44,7 @@ function signOutLocally({
   setPreparing,
   setLoggedIn,
   setUser,
-}: SignOutInput): void {
+}: Omit<SignOutInput, "sessionId">): void {
   setPreparing(false);
   const scopeId = demoMode ? "demo" : memberId;
   if (!demoMode) setSessionState("none");
@@ -61,18 +66,20 @@ function keepLogoutPending(): void {}
  * The member's own "Sign out". Live, the pending-logout marker is set before
  * the logout request goes out and cleared only on the server's 2xx, so a
  * request that fails (offline, a 5xx, a tab closed first) is sent again on the
- * next app load before `/auth/me` is trusted. Every other open tab of the app
+ * next app load. Both are bound to the signed-in session, so neither can ever
+ * end a session created after it (ENG-741). Every other open tab of the app
  * hears about it and signs itself out locally.
  */
 export function useSignOut({
   demoMode,
   memberId,
+  sessionId,
   setPreparing,
   setLoggedIn,
   setUser,
 }: SignOutInput): () => void {
   return useCallback(() => {
-    if (!demoMode) markLogoutPending();
+    const logoutMark = demoMode ? null : markLogoutPending(sessionId);
     try {
       signOutLocally({
         demoMode,
@@ -82,19 +89,22 @@ export function useSignOut({
         setUser,
       });
     } finally {
-      if (!demoMode) {
+      if (logoutMark) {
         announceSignedOut();
         // One logout request goes out as soon as this device's push endpoint
         // is read (a local read, capped at a few hundred ms) and carries it,
         // so the backend removes the push row in the same request that
-        // revokes the session (ENG-225). Its result settles the marker.
-        void logoutAndDetachPush(postLogout).then(
-          settleLogoutPending,
+        // revokes the session (ENG-225). Its result settles this sign-out's
+        // own marker only (ENG-749): a marker a later sign-out wrote stays.
+        void logoutAndDetachPush((pushEndpoint?: string) =>
+          postLogout(pushEndpoint, sessionId),
+        ).then(
+          (result) => settleLogoutPending(result, logoutMark),
           keepLogoutPending,
         );
       }
     }
-  }, [demoMode, memberId, setPreparing, setLoggedIn, setUser]);
+  }, [demoMode, memberId, sessionId, setPreparing, setLoggedIn, setUser]);
 }
 
 /**

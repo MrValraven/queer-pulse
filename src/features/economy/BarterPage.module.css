@@ -38,7 +38,6 @@
   max-width: 15ch;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -339,7 +338,6 @@
   letter-spacing: -0.02em;
 }
 .postStrip h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .postStrip > div > p {
@@ -433,7 +431,6 @@
   letter-spacing: -0.02em;
 }
 .psSuccess h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .psSuccess p {

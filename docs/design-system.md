@@ -28,7 +28,7 @@ All surfaces share `qp-base.css`, `qp-common.js`, and `qp-nav-extras.js`.
 ### Colors
 
 - **Plum** `#2D1B3D` — brand anchor. Nav, headings, plum-background sections, auth avatar.
-- **Accent** `#E8775A` — coral/terracotta. Primary CTA, italic emphasis, live dot. Swappable via Tweaks.
+- **Accent** `#E8775A` — coral/terracotta. Primary CTA, coral emphasis, live dot. Swappable via Tweaks.
 - **Cream** `#F7F3EE` — warm off-white page background. Never pure white.
 - **Paper** `#FFFFFF` — card surface (inside cream bg).
 - **Jade** `#4A8C6F` — live/verified/success green. XP bars, verified badge, "open" dot.
@@ -45,7 +45,7 @@ All surfaces share `qp-base.css`, `qp-common.js`, and `qp-nav-extras.js`.
 Pages alternate between two background modes:
 
 1. **Cream** (`#F7F3EE`) — default. White paper cards sit on top.
-2. **Plum** (`#2D1B3D`) — manifesto, gatherings, skills, outro. Text is cream; accent italic for emphasis.
+2. **Plum** (`#2D1B3D`) — manifesto, gatherings, skills, outro. Text is cream; accent colour for emphasis.
 
 Decorative radial gradient orbs (coral + jade, low opacity 12–18%) float in hero and plum sections as `::before`/`::after` pseudos. Never use solid blocks of colour as decoration.
 
@@ -163,7 +163,7 @@ Anything above 3 needs a token, and the build gate enforces that.
 
 - **Voice:** Warm, direct, second person ("you"). Never corporate. Never condescending.
 - **Casing:** Sentence case throughout. Only eyebrows, footer column heads, and category chips use ALL CAPS.
-- **Emphasis:** Fraunces italic `<em>` in accent colour — never bold for display-level emphasis.
+- **Emphasis:** Fraunces upright `<em>` in accent colour (no italic since 2026-12-02; only the wordmark and member-typed formatting stay italic) — never bold for display-level emphasis.
 - **Emoji:** Reserved for toasts, wellbeing check-in widget, and notification icons only. Never in body copy or headings.
 - **Language:** Bilingual EN/PT. All pages support `qpSetLang('pt')` runtime switching via a text-node walker.
 - **Tone:** Safety-conscious (quick-exit button in nav), community-first, non-transactional. Avoid FOMO language.

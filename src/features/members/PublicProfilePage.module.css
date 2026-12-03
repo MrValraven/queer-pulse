@@ -125,7 +125,6 @@
   margin-bottom: 6px;
 }
 .name em {
-  font-style: italic;
   color: var(--accent);
 }
 /* The name and the staff shield share one line. The row takes over the h1's
@@ -202,7 +201,6 @@
   white-space: pre-wrap;
 }
 .bio em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 
@@ -270,7 +268,6 @@
   margin-bottom: 5px;
 }
 .stat b em {
-  font-style: italic;
   color: var(--accent);
 }
 /* Direct child only: the rolling figure in `b` is built from spans too. */
@@ -299,7 +296,6 @@
   letter-spacing: -0.01em;
 }
 .secH h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .secMeta {
@@ -351,9 +347,6 @@
   color: var(--text-strong);
   letter-spacing: -0.01em;
   line-height: 1.25;
-}
-.cardTitle em {
-  font-style: italic;
 }
 .cardMeta {
   font-size: var(--text-12-5);
@@ -421,7 +414,6 @@
   margin-bottom: 6px;
 }
 .locked h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .locked p {
@@ -474,7 +466,6 @@
   line-height: 1.15;
 }
 .bottomCta h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .bottomCta p {

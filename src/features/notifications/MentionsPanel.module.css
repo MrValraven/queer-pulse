@@ -102,11 +102,9 @@
 }
 /* ENG-411. Stands in for an excerpt the backend no longer serves. */
 .contentGone {
-  font-style: italic;
   color: var(--ink-40);
 }
 .content em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .content mark {

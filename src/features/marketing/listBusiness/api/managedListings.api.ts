@@ -29,3 +29,23 @@ export interface ManagedListingItem {
 export function getManagedListings(): Promise<ManagedListingItem[]> {
   return apiGet<ManagedListingItem[]>("/listings/managed");
 }
+
+/**
+ * One listing a moved business may name as its new home, as
+ * `GET /listings/:ref/moved-to-candidates` returns it: another live listing
+ * the member owns or co-manages, shown by its owner, sorted by name. The
+ * server applies the same rule when the operating state is saved, so every
+ * row here is one the save accepts. `address` is null for a listing with no
+ * street address.
+ */
+export interface MovedToCandidate {
+  /** The listing uuid, the value `movedToListingId` takes. */
+  id: string;
+  slug: string;
+  name: string;
+  address: string | null;
+}
+
+export function getMovedToCandidates(ref: string): Promise<MovedToCandidate[]> {
+  return apiGet<MovedToCandidate[]>(`/listings/${ref}/moved-to-candidates`);
+}

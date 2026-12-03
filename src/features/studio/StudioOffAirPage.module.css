@@ -68,14 +68,12 @@
 }
 
 .offairHero h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
   font-weight: 400;
 }
 
 .signoff {
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 300;
   font-size: var(--text-21);
   color: var(--studio-text-muted);
@@ -86,7 +84,6 @@
 
 .signoff em {
   color: var(--studio-accent-text);
-  font-style: italic;
 }
 
 .signoffWho {
@@ -127,7 +124,6 @@
 }
 
 .clockTime em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -170,7 +166,6 @@
 }
 
 .nsInfo h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -179,7 +174,6 @@
   color: var(--studio-text-muted);
   margin-top: 5px;
   font-family: var(--serif);
-  font-style: italic;
 }
 
 /* Night-cap replay card */
@@ -240,7 +234,6 @@
 }
 
 .ncInfo h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -249,7 +242,6 @@
   color: var(--studio-text-muted);
   margin-top: 4px;
   font-family: var(--serif);
-  font-style: italic;
 }
 
 /* The replay is an <IconButton> kept round and coral. The doubled class
@@ -288,7 +280,6 @@
 .browseNote {
   padding: 20px 30px 0;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-14);
   color: var(--studio-text-muted);
 }

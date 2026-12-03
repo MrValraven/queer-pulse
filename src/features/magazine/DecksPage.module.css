@@ -102,7 +102,6 @@
   transition: color var(--dur-base) var(--ease);
 }
 .cardTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 

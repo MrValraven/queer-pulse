@@ -1,16 +1,8 @@
 import { Route } from "react-router-dom";
-import { routes } from "../../app/routeMap";
+import { businessPath, routes } from "../../app/routeMap";
 import { lazyNamed } from "../../app/routeHelpers";
+import { ParamRedirect } from "../../app/routes.redirects";
 
-const SafeSpacesPage = lazyNamed(
-  () => import("./SafeSpacesPage"),
-  "SafeSpacesPage",
-  routes.safeSpaces,
-);
-const SafeSpaceDetailPage = lazyNamed(
-  () => import("./SafeSpaceDetailPage"),
-  "SafeSpaceDetailPage",
-);
 const HateCrimePage = lazyNamed(
   () => import("./HateCrimePage"),
   "HateCrimePage",
@@ -37,8 +29,10 @@ const MyReportsPage = lazyNamed(
   "MyReportsPage",
 );
 
-/** Safety & trust-and-safety surfaces: safe-spaces directory, hate-crime
- *  reporting, block/mute, and appeal outcomes. */
+/** Safety & trust-and-safety surfaces: hate-crime reporting, the reporting
+ *  guide, block/mute, appeals, and the member's own reports. Also holds the
+ *  param redirects for the retired safe-space detail URLs; the bare
+ *  `/local/safe-spaces` path redirects through `LEGACY_REDIRECTS`. */
 export function safetyRoutes() {
   return (
     <>
@@ -53,16 +47,16 @@ export function safetyRoutes() {
       <Route path={routes.blockMute} element={<BlockMutePage />} />
       <Route path={routes.appealSubmit} element={<AppealSubmitPage />} />
       <Route path={routes.appealOutcome} element={<AppealOutcomePage />} />
-      <Route path={routes.safeSpaces} element={<SafeSpacesPage />} />
-      {/* Branching detail page: a REMOVED space keeps its accountability
-          narrative here (it isn't a live directory listing); a verified/live
-          space redirects to the merged directory detail, whose trust section
-          now renders inline (see DirectorySpacePage, Task 7). */}
+      {/* Retired safe-space detail URLs: the space's trust section lives on
+          its directory detail page, so old links land there. */}
       <Route
-        path={`${routes.safeSpaces}/:slug`}
-        element={<SafeSpaceDetailPage />}
+        path="/local/safe-spaces/:slug"
+        element={<ParamRedirect build={(p) => businessPath(p.slug ?? "")} />}
       />
-      <Route path="/safe-space/:slug" element={<SafeSpaceDetailPage />} />
+      <Route
+        path="/safe-space/:slug"
+        element={<ParamRedirect build={(p) => businessPath(p.slug ?? "")} />}
+      />
     </>
   );
 }

@@ -40,7 +40,6 @@
   color: rgba(var(--list-ink-rgb), 1);
 }
 .title em {
-  font-style: italic;
   font-weight: 400;
   color: var(--list-accent);
 }

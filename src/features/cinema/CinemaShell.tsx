@@ -1,5 +1,5 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
-import { FiMenu, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiMenu, FiX } from "react-icons/fi";
 import { Link, NavLink } from "react-router-dom";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
@@ -90,16 +90,31 @@ function CinemaShellNav({ isDemo }: { isDemo: boolean }) {
           .filter(Boolean)
           .join(" ")}
       >
-        <Link to={routes.cinema} className={styles.brand}>
-          <span className={styles.pulseDot} aria-hidden />
-          <span>
-            <Translation
-              i18nKey="shared:brand.wordmark"
-              components={{ em: <em /> }}
-            />
-          </span>
-          <span className={styles.brandTag}>{t("cinema:brand.tag")}</span>
-        </Link>
+        {/* Back link, hairline and brand travel as one group, so the pill's
+            space-between still spreads brand, links and actions. */}
+        <div className={styles.brandGroup}>
+          <Link
+            to={routes.feed}
+            className={styles.backLink}
+            aria-label={t("cinema:live.shell.nav.backToQueerpulse")}
+          >
+            <FiArrowLeft aria-hidden />
+            <span className={styles.backLabel}>
+              {t("cinema:live.shell.nav.queerpulse")}
+            </span>
+          </Link>
+          <span className={styles.brandDivider} aria-hidden />
+          <Link to={routes.cinema} className={styles.brand}>
+            <span className={styles.pulseDot} aria-hidden />
+            <span>
+              <Translation
+                i18nKey="shared:brand.wordmark"
+                components={{ em: <em /> }}
+              />
+            </span>
+            <span className={styles.brandTag}>{t("cinema:brand.tag")}</span>
+          </Link>
+        </div>
         <div className={styles.links}>
           {navLinks.map((item) => (
             <NavLink

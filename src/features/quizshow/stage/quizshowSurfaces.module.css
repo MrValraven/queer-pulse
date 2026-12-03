@@ -80,7 +80,6 @@
    up); see the contrast note in tokens/quizshowStage.css. */
 .gradientText {
   font-family: var(--serif);
-  font-style: italic;
   color: var(--qs-text);
   background-image: var(--qs-em-gradient);
   -webkit-background-clip: text;

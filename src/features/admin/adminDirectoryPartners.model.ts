@@ -63,7 +63,7 @@ export const DIRECTORY_PARTNER_ERROR_VALUES = {
   noteMax: DIRECTORY_PARTNER_NOTE_MAX,
 } as const;
 
-/** The "Not showing" line for each state that keeps a pick off the public
+/** The "Not showing" line for each state that keeps a pick off the members'
  *  row. */
 export const DIRECTORY_PARTNER_PUBLIC_STATE_KEY: Record<
   Exclude<DirectoryPartnerPublicState, "showing">,

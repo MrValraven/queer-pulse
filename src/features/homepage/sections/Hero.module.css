@@ -55,7 +55,6 @@
 /* Two lines: "A queer network" over "rooted in Lisbon". */
 .title em {
   display: block;
-  font-style: italic;
   color: var(--accent);
   font-weight: 500;
 }

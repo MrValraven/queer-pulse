@@ -19,11 +19,11 @@ import styles from "./PartnerProfileEditPage.module.css";
 /**
  * The self-service editor an approved partner never had (PRD-263).
  *
- * Before this, nobody outside engineering could change a partner's public
- * page: the staff console reached the featured flag and a testimonial, and
- * the organisation itself reached nothing at all. A partner whose phone
- * number, address, description or tagline changed kept the wrong one on a
- * `@Public()` support page until somebody edited the row by hand.
+ * Before this, nobody outside engineering could change a partner's page: the
+ * staff console reached the featured flag and a testimonial, and the
+ * organisation itself reached nothing at all. A partner whose phone number,
+ * address, description or tagline changed kept the wrong one on its partner
+ * page (members only) until somebody edited the row by hand.
  *
  * OWNERSHIP comes from `partners.owner_user_id`, stamped at approval from the
  * member who applied and movable by staff afterwards (see the entity). The

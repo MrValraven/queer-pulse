@@ -19,7 +19,7 @@ Read this **before** you touch messaging. It tells you exactly what exists, wher
 
 - `ConversationPanel.tsx` (~258) — orchestrator: header + message area + composer + overlays.
 - `ConversationHeader.tsx` — name, online/presence dot.
-- `MessageArea.tsx` — the scrolling log (renders flattened infinite-query pages directly; **not virtualized** yet).
+- `MessageArea.tsx`: the scrolling log, virtualized through `useMessageRowVirtualizer`.
 - `MessageRun.tsx` (~310) — grouped bubbles: reactions, reply quote, "Seen", edited/deleted state, sender avatars. The biggest presentational unit.
 - `Composer.tsx` (~149) — auto-growing textarea, Enter-to-send (desktop), reply-preview banner, emits throttled typing frames, severed to a notice bar for official/blocked threads.
 
@@ -48,7 +48,7 @@ Read this **before** you touch messaging. It tells you exactly what exists, wher
 
 **Push** — `features/push/usePushSubscription.ts`, `urlBase64ToUint8Array.ts`, `src/sw.ts` (handles `push` + `notificationclick` → opens `/messages?c=<id>`).
 
-**State model in one line:** React Query owns server state; `RealtimeProvider` owns the socket and pushes updates by **invalidating query keys** (`["messages", convId]`, `["conversations"]`, `["notifications"]`) rather than hand-merging; ephemeral UI state lives in `useMessagesController`.
+**State model in one line:** React Query owns server state; `RealtimeProvider` owns the socket, patches the cache in place when a frame carries the new state (`message:new`, `message:updated`, `message:deleted`, `message:pinned`, reactions; helpers in `shared/api/messageCache.ts`) and invalidates query keys when it does not; ephemeral UI state lives in `useMessagesController`.
 
 ## Backend — `queerpulse-backend/src/`
 
@@ -65,7 +65,7 @@ Read this **before** you touch messaging. It tells you exactly what exists, wher
 
 **`chat/` (socket.io gateway)**
 
-- `chat.gateway.ts` (~500) — `/chat` namespace, `transports: ['websocket']`. Auth at handshake via httpOnly `access_token` cookie; enforces active membership + lockdown; drops socket at token expiry to force reconnect with a refreshed cookie. Rooms: `user:<id>` + per-conversation. Client→server: `conversation:join`, `message:send`, `typing`, `read`, `presence:snapshot` (per-user token-bucket rate limits). Server→client: `message:new`, `message:updated`, `message:deleted`, `read`, `reaction`, `typing`, `presence`, `presence:snapshot`, `notification:new`, `exception`. **Delivery model:** HTTP is source of truth; gateway relays domain events to rooms; client invalidates React Query caches (not payload-merge). Two send write-paths (HTTP POST + WS `message:send`) both funnel through `MessagingService.sendMessage`.
+- `chat.gateway.ts` (~500) — `/chat` namespace, `transports: ['websocket']`. Auth at handshake via httpOnly `access_token` cookie; enforces active membership + lockdown; drops socket at token expiry to force reconnect with a refreshed cookie. Rooms: `user:<id>` + per-conversation. Client→server: `conversation:join`, `message:send`, `typing`, `read`, `presence:snapshot` (per-user token-bucket rate limits). Server→client: `message:new`, `message:updated`, `message:deleted`, `read`, `reaction`, `typing`, `presence`, `presence:snapshot`, `notification:new`, `exception`. **Delivery model:** HTTP is source of truth; gateway relays domain events to rooms; client patches React Query caches from frames that carry the new state and invalidates the rest. Two send write-paths (HTTP POST + WS `message:send`) both funnel through `MessagingService.sendMessage`.
 - `presence.service.ts` (in-memory), `ws-rate-limiter.ts`, `ws-exception.filter.ts`, `session.events.ts`, `dto/chat-payloads.ts`.
 - **Documented limit:** single-replica — no Redis adapter, so cross-instance fan-out / `disconnectSockets` only reach the local node.
 
@@ -77,23 +77,15 @@ Read this **before** you touch messaging. It tells you exactly what exists, wher
 
 **Already built (strong base):** 1:1 DMs + official threads · realtime WebSocket delivery · optimistic send + failed/retry (client-only) · typing indicators (bidirectional, auto-clearing) · read receipts / "Seen" (watermark) · presence · reactions (6 keys, idempotent, live) · reply/quote (server-resolved, deleted-parent-safe) · edit (author, 15-min, server-enforced) · soft-delete tombstones · mute · delete-for-me (`clearedAt`) · unread counts + nav badge · Web Push (offline+unmuted, deep-link) · cursor-paginated infinite history · long-press overlay · unread divider · jump-to-latest · report + block-severs-DM · rate limiting (HTTP + WS) · connection-gated messaging + message-request flow · i18n EN/PT · focus mgmt + `aria-live` · reduced-motion.
 
-**Genuine gaps (the roadmap):**
+**Also built (extend these):** client message IDs with server idempotency (`1785000700000-AddMessageClientId`), a persistent offline outbox (`useMessageOutbox`, `outbox.ts`), delivered receipts (`1785000800000-AddMessageDelivery`), image, GIF, document and sticker attachments (`Attachment*` components, `ComposerAttachButton`), group conversations (`1785001000000-AddGroupConversations`), pins and stars (`1785000900000-AddMessagePinsAndStars`), forwarding (`Forward*` components), per-conversation drafts synced to the server (`drafts.ts`, `1794720000000-AddConversationParticipantArchiveAndDraft`), link previews (`useLinkPreview`), message search (`useMessageSearch`), a virtualized log (`useMessageRowVirtualizer`), reconnect history sync that pages forward from the newest cached message (`reconcileConversationHistory` in `shared/api/messageCache.ts`), and socket cache patches for new, edited, deleted and pinned messages and reactions.
 
-1. **No client message ID / server idempotency** — dual write-paths + retries can duplicate. _(Highest leverage — unblocks the outbox.)_
-2. **No persistent offline outbox** — optimistic sends are in-memory, **lost on reload**.
-3. **No delivered receipt** — only sent (client-optimistic) and read; no WhatsApp-style "double check."
-4. **No media/attachments** — text-only (`body` text); no image/file/voice-note despite S3/Mux existing elsewhere.
-5. **No group chats** — schema is multi-participant-capable but only official threads use it; no group create/manage.
-6. **Broad invalidations, not incremental patches** — reactions/read/edits refetch rather than cache-patch (extra latency).
-7. **No robust long-gap history sync** — reconnect refetches latest page; a long offline gap may not fully reconcile.
-8. **No draft persistence** across reloads · **no message search** · **no link previews** (only linkify) · **no forwarding/pinning/starred** · **no disappearing messages** · **no voice/video** · **no custom emoji beyond the 6 keys**.
-9. **No Redis adapter** — socket layer is single-replica (fine now; a ceiling for horizontal scale).
+**Open items, to confirm in the code before building:** disappearing messages, voice notes and voice/video calls, and a Redis adapter (the socket layer is single-replica; `chat-single-instance.guard.ts` enforces it).
 
 ## Non-negotiable repo rules for any messaging change
 
 - **Demo/live dual-mode:** every data hook branches `if (demoMode) return mock else callApi()`. Any new live path (query, mutation, socket) keeps a colocated `*.data.ts` mock as the demo fallback. Demo is forced on when `VITE_API_URL` is unset. Breaking demo mode is a broken change.
 - **200-line cap per component.** Split before you cross it (see **component-decomposition**). Mock data in a colocated `*.data.ts(x)`; a `Record<…, styles.xxx>` class map may stay in the component.
-- **Tokens only, no hardcoded hex.** Page bg `--cream`; cards `--paper` (#FFFFFF) with `1px solid rgba(45,27,61,.09)`. `<Button>` always; never nest `<button>` in `<Link>`. CSS Modules (no Tailwind).
+- **Tokens only, no hardcoded hex.** Page bg `--cream`; cards `--paper` (#FFFFFF) with `1px solid rgba(var(--line-rgb), .09)` (raw channel triples fail the token gate). `<Button>` always; never nest `<button>` in `<Link>`. CSS Modules (no Tailwind).
 - **Routing via `linkToPath()`** from `src/app/routeMap.ts` — never hardcode paths.
 - **i18n:** `useTranslation()`, strings bilingual EN/PT; keep phrasing translatable.
 - **Backend: schema is migration-owned.** `synchronize` never on; snake naming. **Never rename/renumber an applied migration** (TypeORM matches by class name — renaming re-runs `up()`). Add a _new_ timestamped migration; duplicate timestamps are harmless.

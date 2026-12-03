@@ -184,7 +184,6 @@
   margin-bottom: 18px;
 }
 .summary h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sumRow {

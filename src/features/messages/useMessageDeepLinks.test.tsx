@@ -224,10 +224,11 @@ describe("useMessageDeepLinks and the active mailbox (demo mode)", () => {
   });
 });
 
-// M10: a live `?c=` read that fails outright (most often a mailbox the
-// member was staffing and lost the seat on) is a distinct outcome from the
-// ordinary "found, but the reader is only a customer here" case: it lets
-// the cross-mailbox effect clear the dangling link and explain why. Unit-
+// M10: a live `?c=` read that fails outright is a distinct outcome from the
+// ordinary "found, but the reader is only a customer here" case. ENG-771:
+// the failure names its cause (`notStaff`, `refused` or `transient`), so the
+// cross-mailbox effect explains it truthfully; the rendered outcomes live in
+// `useMessageDeepLinks.failedRead.test.tsx`. Unit-
 // tested directly against `resolveThreadMailbox`: `TestProviders` forces
 // demo mode on for every rendered-hook test in this suite (see its own
 // doc), so the live branch is only reachable this way.
@@ -265,7 +266,58 @@ describe("resolveThreadMailbox (live)", () => {
     expect(result).toEqual({ mailboxIdentityId: DEMO_IDENTITY.cafeLisboa });
   });
 
-  it('returns "refused" when the live read fails', async () => {
+  it('returns "notStaff" for 403 IDENTITY_NOT_STAFF (ENG-771)', async () => {
+    vi.mocked(getConversation).mockRejectedValue(
+      new ApiError(403, "Not staff", { code: "IDENTITY_NOT_STAFF" }),
+    );
+
+    const result = await resolveThreadMailbox(
+      SERVER_CONVERSATION_ID,
+      false,
+      freshClient(),
+      noopT,
+    );
+
+    expect(result).toBe("notStaff");
+  });
+
+  it('returns "refused" for an uncoded 403 (ENG-771)', async () => {
+    vi.mocked(getConversation).mockRejectedValue(
+      new ApiError(403, "You are not a participant"),
+    );
+
+    const result = await resolveThreadMailbox(
+      SERVER_CONVERSATION_ID,
+      false,
+      freshClient(),
+      noopT,
+    );
+
+    expect(result).toBe("refused");
+  });
+
+  it('returns "transient" for a 5xx, silencing the app-wide handler (ENG-771)', async () => {
+    vi.mocked(getConversation).mockRejectedValue(
+      new ApiError(502, "Bad gateway"),
+    );
+    const client = freshClient();
+
+    const result = await resolveThreadMailbox(
+      SERVER_CONVERSATION_ID,
+      false,
+      client,
+      noopT,
+    );
+
+    expect(result).toBe("transient");
+    expect(
+      client.getQueryCache().find({
+        queryKey: ["conversation-detail", SERVER_CONVERSATION_ID, false],
+      })?.meta,
+    ).toEqual({ silentError: true });
+  });
+
+  it('returns "refused" when the live read answers 404', async () => {
     vi.mocked(getConversation).mockRejectedValue(
       new ApiError(404, "Conversation not found"),
     );

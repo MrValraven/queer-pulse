@@ -181,7 +181,6 @@
 .noPublicNote {
   margin: 0;
   font-size: var(--text-11-5);
-  font-style: italic;
   color: var(--ink-40);
 }
 
@@ -271,7 +270,6 @@
 .notBuildingWording {
   margin: 0 0 8px;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13-5);
   line-height: 1.5;
   color: var(--ink-60);

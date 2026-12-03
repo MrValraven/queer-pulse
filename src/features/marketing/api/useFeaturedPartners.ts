@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "../../../app/providers/authContext";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { getPartners } from "./partners.api";
 import { cardToPartner } from "./partners.adapters";
@@ -11,7 +12,7 @@ export interface FeaturedPartnersResult {
   testimonial: PartnerTestimonial | null;
   isLoading: boolean;
   /** True when the featured-partners read failed (DES-22). The rail is proof,
-   *  so a caller may choose to render nothing — but it must be able to tell
+   *  so a caller may choose to render nothing, and it must still be able to tell
    *  "no featured partners" apart from "the read failed". */
   isError: boolean;
   /** Re-run the failed read. */
@@ -26,12 +27,16 @@ function firstTestimonial(partners: Partner[]): PartnerTestimonial | null {
 /**
  * Featured partners for the For Organisations proof rail. Demo mode returns
  * the colocated FEATURED_PARTNERS_DEMO; live mode calls GET /partners?featured=true
- * (approved + featured only) and adapts each card.
+ * (approved + featured only) and adapts each card. Partners are for signed-in
+ * members only in both modes, so a signed-out visitor runs no query and gets
+ * an empty rail, which the page leaves out.
  */
 export function useFeaturedPartners(): FeaturedPartnersResult {
   const { demoMode } = useDemoMode();
+  const { loggedIn } = useAuth();
   const query = useQuery<Partner[]>({
-    queryKey: ["featured-partners", demoMode],
+    queryKey: ["featured-partners", demoMode, loggedIn],
+    enabled: loggedIn,
     queryFn: async () => {
       if (demoMode) {
         const { FEATURED_PARTNERS_DEMO } =

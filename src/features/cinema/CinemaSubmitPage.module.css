@@ -50,7 +50,6 @@
   line-height: 0.96;
 }
 .shTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .shSub {
@@ -98,7 +97,6 @@
   text-align: right;
 }
 .spRow :global(.v) em {
-  font-style: italic;
   color: var(--accent);
 }
 .spNote {
@@ -106,7 +104,6 @@
   color: var(--ink-60);
   margin-top: 12px;
   font-family: var(--serif);
-  font-style: italic;
   line-height: 1.5;
 }
 
@@ -245,7 +242,6 @@
   font-family: var(--serif);
   font-size: var(--text-16);
   font-weight: 500;
-  font-style: italic;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -260,7 +256,6 @@
   line-height: 1.2;
 }
 .fbTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .fbSub {
@@ -292,7 +287,6 @@ span:has(> .fieldWhy) {
   margin-top: 3px;
   font-family: var(--serif);
   font-size: var(--text-12);
-  font-style: italic;
   font-weight: 400;
   line-height: 1.45;
   color: var(--ink-60);
@@ -438,7 +432,6 @@ span:has(> .fieldWhy) {
   color: var(--ink-40);
   margin-top: 10px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .uzFilled {
   border-style: solid;
@@ -720,7 +713,6 @@ span:has(> .fieldWhy) {
 }
 .rvEmpty {
   color: var(--ink-40);
-  font-style: italic;
   font-weight: 400;
 }
 .rvEdit {
@@ -759,7 +751,6 @@ span:has(> .fieldWhy) {
   font-size: var(--text-13);
   color: var(--ink-60);
   font-family: var(--serif);
-  font-style: italic;
 }
 .navBtns {
   display: flex;
@@ -839,7 +830,6 @@ span:has(> .fieldWhy) {
   margin-bottom: 10px;
 }
 .saJadeTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .saJadeBody {
@@ -871,7 +861,6 @@ span:has(> .fieldWhy) {
 .sendingText {
   margin-top: 18px;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-20);
   color: var(--text-strong);
 }

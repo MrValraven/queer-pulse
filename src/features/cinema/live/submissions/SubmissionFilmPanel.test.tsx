@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   upload: null as CinemaSubmissionUploadState | null,
   start: vi.fn<(submissionId: string, file: File) => void>(),
   showToast: vi.fn(),
+  signature: "video",
 }));
 
 vi.mock("../../../../shared/i18n/useTranslation", () => ({
@@ -39,6 +40,11 @@ vi.mock("../../../../shared/components/feedback/useToast", () => ({
 vi.mock("../../upload/useCinemaSubmissionUpload", () => ({
   useCinemaSubmissionUpload: () => mocks.upload,
   useStartCinemaSubmissionUpload: () => mocks.start,
+}));
+// The leading-bytes verdict is set per test; videoSignature.test.ts covers the
+// byte checks themselves.
+vi.mock("../../upload/videoSignature", () => ({
+  readVideoSignature: () => Promise.resolve(mocks.signature),
 }));
 
 const OVER_20_GB_BYTES = 21474836481;
@@ -104,6 +110,7 @@ describe("SubmissionFilmPanel", () => {
     mocks.upload = null;
     mocks.start.mockReset();
     mocks.showToast.mockReset();
+    mocks.signature = "video";
   });
 
   it("shows No film yet with both actions for an open submission", () => {
@@ -140,6 +147,21 @@ describe("SubmissionFilmPanel", () => {
       screen.getByText("cinema:live.submissions.film.failed"),
     ).toBeInTheDocument();
     expect(screen.getByText("cinema:errors.videoTooLong")).toBeInTheDocument();
+  });
+
+  it("names a file that has sound and no picture", () => {
+    renderPanel(
+      submission({
+        video: {
+          ...NO_CINEMA_SUBMISSION_VIDEO,
+          status: "failed",
+          failureReason: "cinema_video_no_picture",
+        },
+      }),
+    );
+    expect(
+      screen.getByText("cinema:errors.videoNoPicture"),
+    ).toBeInTheDocument();
   });
 
   it("shows no film actions once decided", () => {
@@ -220,7 +242,7 @@ describe("SubmissionFilmPanel", () => {
     ).toBeInTheDocument();
     const file = videoFile(4096);
     await userEvent.upload(fileInputOf(container), file);
-    expect(mocks.start).toHaveBeenCalledWith("s1", file);
+    await waitFor(() => expect(mocks.start).toHaveBeenCalledWith("s1", file));
   });
 
   it("saves a screener link and shows it was added", async () => {
@@ -333,5 +355,45 @@ describe("SubmissionFilmPanel server state", () => {
     expect(
       screen.getByText("cinema:live.submissions.film.awaiting"),
     ).toBeInTheDocument();
+  });
+});
+
+describe("SubmissionFilmPanel file checks", () => {
+  beforeEach(() => {
+    mocks.upload = null;
+    mocks.start.mockReset();
+    mocks.signature = "video";
+  });
+
+  it("refuses a file whose bytes are not a video before any request", async () => {
+    mocks.signature = "not_video";
+    const { container } = renderPanel(submission());
+    await userEvent.upload(fileInputOf(container), videoFile(4096));
+    expect(
+      await screen.findByText("cinema:errors.videoNotAVideo"),
+    ).toBeInTheDocument();
+    expect(mocks.start).not.toHaveBeenCalled();
+  });
+
+  it("names the wrong type ahead of the bytes", async () => {
+    mocks.signature = "not_video";
+    const { container } = renderPanel(submission());
+    await userEvent.upload(
+      fileInputOf(container),
+      videoFile(4096, "image/png"),
+      { applyAccept: false },
+    );
+    expect(
+      await screen.findByText("cinema:errors.videoWrongType"),
+    ).toBeInTheDocument();
+    expect(mocks.start).not.toHaveBeenCalled();
+  });
+
+  it("starts the upload when the bytes could not be read", async () => {
+    mocks.signature = "unreadable";
+    const { container } = renderPanel(submission());
+    const file = videoFile(4096);
+    await userEvent.upload(fileInputOf(container), file);
+    await waitFor(() => expect(mocks.start).toHaveBeenCalledWith("s1", file));
   });
 });

@@ -43,7 +43,6 @@
 .rowNote,
 .readOnlyNote {
   font-size: var(--text-12-5);
-  font-style: italic;
   line-height: 1.5;
   color: var(--ink-60);
 }

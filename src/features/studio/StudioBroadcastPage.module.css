@@ -72,7 +72,6 @@
   color: var(--s-text);
 }
 .onAir em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .pill {
@@ -332,7 +331,6 @@
   line-height: 1.05;
 }
 .nowTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .wave {
@@ -416,7 +414,6 @@
   color: var(--s-text);
 }
 .cueTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .cueWho {
@@ -456,7 +453,6 @@
   border-top: 1px solid var(--s-line);
 }
 .cueFoot em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 
@@ -544,7 +540,6 @@
   margin-top: 3px;
 }
 .tipNote.priv {
-  font-style: italic;
   color: var(--s-text-40);
 }
 .tipTotal {

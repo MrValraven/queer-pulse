@@ -31,7 +31,8 @@ export interface MessageContextMenuProps {
    *  straight to `ReactionPicker`'s `myReactionKeys`: derive with
    *  `myReactionKeys`/`findReactionMine` from `reactionKeys.ts`. */
   myReactionKeys: MessageReactionKey[];
-  onReact: (key: MessageReactionKey) => void;
+  /** Absent where the member may not react, which hides the reaction row. */
+  onReact?: (key: MessageReactionKey) => void;
   onReply: () => void;
   onForward: () => void;
   onTogglePin: () => void;
@@ -195,7 +196,7 @@ export function MessageContextMenu({
       }}
     >
       {/* A tombstone never had a reaction to begin with. */}
-      {!isTombstone && (
+      {!isTombstone && onReact && (
         <div className={styles.overlayReactions}>
           <ReactionPicker
             onPick={(key) => runThenClose(() => onReact(key))()}

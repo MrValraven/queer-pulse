@@ -143,7 +143,6 @@
   max-width: 15ch;
 }
 .asideBody h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
   font-weight: 400;
 }
@@ -154,11 +153,9 @@
   margin-top: 18px;
   max-width: 42ch;
   font-family: var(--serif);
-  font-style: italic;
 }
 .asideSub em {
   color: var(--studio-accent-text);
-  font-style: italic;
 }
 
 .nowPlaying {
@@ -191,12 +188,10 @@
   letter-spacing: -0.005em;
 }
 .nowTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .nowArtist {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-12-5);
   color: var(--s-text-60);
   margin-top: 2px;
@@ -248,13 +243,11 @@
   font-size: var(--text-12-5);
   color: var(--s-text-40);
   font-family: var(--serif);
-  font-style: italic;
   position: relative;
   z-index: 1;
 }
 .asideFoot em {
   color: var(--studio-jade-text);
-  font-style: italic;
   font-weight: 600;
 }
 
@@ -330,7 +323,6 @@
   margin-bottom: 8px;
 }
 .authCard h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
   font-weight: 400;
 }
@@ -340,7 +332,6 @@
   line-height: 1.6;
   margin-bottom: 26px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .lede em {
   color: var(--studio-accent-text);
@@ -460,7 +451,6 @@
   color: var(--s-text-60);
   text-align: center;
   font-family: var(--serif);
-  font-style: italic;
 }
 /* The switch is a kit Button worn as an accent text link, like the "free"
    link below it. It keeps a 44px tall hit area, and the negative block
@@ -588,7 +578,6 @@
   letter-spacing: -0.008em;
 }
 .tier h4 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .tierPrice {
@@ -599,7 +588,6 @@
   white-space: nowrap;
 }
 .tierPrice em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .tierPrice b {
@@ -614,7 +602,6 @@
   line-height: 1.55;
   margin: 6px 0 0;
   font-family: var(--serif);
-  font-style: italic;
 }
 .tier p em {
   color: var(--studio-accent-text);
@@ -637,7 +624,6 @@
   font-size: var(--text-11-5);
   color: var(--studio-jade-text);
   font-family: var(--serif);
-  font-style: italic;
   margin-top: 8px;
   display: flex;
   align-items: center;

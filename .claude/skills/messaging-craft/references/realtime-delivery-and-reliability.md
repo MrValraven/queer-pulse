@@ -32,7 +32,7 @@ Generate a message ID **on the client** (a UUID / the existing `localId`) _befor
 - Safe dual-path sends (HTTP and socket can't double-insert).
 - A stable key for the optimistic bubble to reconcile against when the server row arrives (same ID → replace in place, no flicker, no duplicate).
 
-**QueerPulse gap:** the server currently dedupes conversations by `pairKey` but messages don't carry a client-supplied idempotency key end-to-end. Adding one (a nullable, unique-per-conversation `client_message_id` column via a **new** migration — never rename an applied one) is the highest-leverage reliability upgrade and unblocks a persistent outbox.
+**In QueerPulse:** messages carry a client message ID (`client_message_id`, unique per conversation, from `1785000700000-AddMessageClientId`), so the dual HTTP and WS write paths and retries dedupe. Extend that path; any further schema change goes through a **new** migration (never rename an applied one).
 
 ## Ordering & monotonic IDs
 
@@ -48,7 +48,7 @@ The pattern behind "your message sends the moment you're back online":
 4. On failure/timeout, keep it `pending`/`failed` and **resend on reconnect** (and offer a manual retry on a `failed` bubble).
 5. Because sends are idempotent, resending is always safe.
 
-**QueerPulse gap:** optimistic sends are tracked in module-scoped memory and **lost on reload** — a message typed offline and not yet acked disappears if the tab refreshes. A persisted outbox (keyed by client message ID, honoring dual-mode) fixes this and is the natural partner to idempotency keys above.
+**In QueerPulse:** the persistent outbox is `useMessageOutbox` with `outbox.ts` (`src/features/messages/`). It saves unsent messages to `localStorage`, keyed by the client message ID, replays them when the network or the socket comes back (demo mode skips the replay). Extend it; a second queue would race it.
 
 ## Reconnect & history sync
 
@@ -56,7 +56,7 @@ On reconnect you must reconcile, because the socket did not buffer what you miss
 
 1. **Reconnect with capped exponential backoff + jitter.** Start ~500ms, double each attempt, cap ~30s, randomize each delay (e.g. 50–100% of the computed value) so a mass reconnect doesn't stampede the recovering server (thundering herd). socket.io does backoff by default — confirm jitter is on.
 2. **Re-join** the active conversation room and the user room.
-3. **History sync:** fetch messages since your **last known message ID / timestamp** for the open conversation (and refresh the inbox for unread counts). This is the reliable substitute for transport redelivery. QueerPulse's current model — invalidate the React Query cache on reconnect so it refetches — achieves this for the open thread; make sure a _long_ offline gap still reconciles (fetch-since, not just "refetch latest page").
+3. **History sync:** fetch messages since your **last known message ID / timestamp** for the open conversation (and refresh the inbox for unread counts). This is the reliable substitute for transport redelivery. QueerPulse does this in `reconcileConversationHistory` (`shared/api/messageCache.ts`): on reconnect it pages forward from the newest cached message of the open thread and merges the results, deduped by id, then refreshes the inbox.
 4. **Dedupe on merge** using client/server message IDs so anything the socket _did_ deliver plus anything history returns collapses to one row each.
 
 (Managed platforms auto-recover short drops — Ably restores continuity for gaps under ~2 min — but that's a vendor convenience, not something socket.io gives you for free. Design for explicit history sync.)
@@ -66,7 +66,7 @@ On reconnect you must reconcile, because the socket did not buffer what you miss
 Three distinct states, three distinct signals — WhatsApp's model:
 
 - **Sent** — server has persisted it (you got an ack). One check.
-- **Delivered** — the _recipient's device_ received it. Second check. **QueerPulse gap:** there is no delivered signal today — only sent (client-optimistic) and read. Adding a delivered receipt means the recipient's client (or its socket/push handler) acks receipt back, and that ack propagates to the sender as a per-message event.
+- **Delivered** — the _recipient's device_ received it. Second check. QueerPulse records it (`1785000800000-AddMessageDelivery`, `deliveredAt` on the sender's own messages): the recipient's client acks receipt and the ack reaches the sender as a `message:delivered` frame.
 - **Read** — the recipient's read watermark passed it. Blue/filled. QueerPulse has this via per-participant `lastReadAt` + live `read` frames.
 
 Design notes:
@@ -107,15 +107,8 @@ The socket layer is **single-replica**: no Redis adapter, so cross-instance fan-
 
 QueerPulse DMs are plaintext in Postgres **by design** — moderation, safety review, message-request gating, and search all read message bodies. Full E2E encryption (Signal Protocol / Double Ratchet) would break every one of those and require multi-device key management the app doesn't have. **Do not add E2EE without an explicit product decision** that accepts those trade-offs. If it's ever pursued, it's a ground-up architecture project, not an incremental change — treat this paragraph as the boundary marker, not a to-do.
 
-## The prioritized reliability upgrade path (for QueerPulse specifically)
+## The reliability path (for QueerPulse specifically)
 
-In leverage order, each a self-contained slice:
+Already built, so extend these: client message IDs with server idempotency, the persistent offline outbox, delivered receipts, fetch-since history sync on reconnect, and incremental cache patches for new, edited, deleted and pinned messages and reactions.
 
-1. **Client message IDs + server idempotency** (new migration, dual write-path dedup) — unblocks everything below.
-2. **Persistent offline outbox** (survives reload; resends on reconnect) — the biggest correctness win users will feel.
-3. **Delivered receipt** (distinct from sent/read) — the visible "double check."
-4. **Robust long-gap history sync** (fetch-since, not just refetch-latest) on reconnect.
-5. **Incremental cache patches** instead of broad invalidations for reactions/read/edits — lower latency, less refetch.
-6. **Redis adapter** — only when you actually scale past one replica.
-
-Each is buildable without the others; do them as separate, verifiable changes with the backend via **nestjs-expert**.
+The open item is the **Redis adapter**, needed only when you actually scale past one replica (see the scaling caveat above). Build it as its own verifiable change with the backend via **nestjs-expert**.

@@ -66,7 +66,6 @@
   margin: 0;
   font-size: var(--text-13);
   color: var(--ink-40);
-  font-style: italic;
 }
 
 .section {
@@ -96,7 +95,6 @@
   margin: 0;
   font-size: var(--text-13);
   color: var(--ink-40);
-  font-style: italic;
 }
 .metaLine {
   margin: 0;

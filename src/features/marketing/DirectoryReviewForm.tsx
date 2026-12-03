@@ -10,10 +10,11 @@ import { directoryReviewSubmitToast } from "./marketingErrorCopy";
 import s from "./DirectorySpacePage.module.css";
 
 /**
- * "Write a review" for a directory listing. Member-only: logged-out visitors
- * (the directory is a public page) see a prompt to sign in instead of the
- * form, matching how Save routes them. Submits through `useSubmitReview`,
- * which POSTs in live mode and patches the cached detail in demo mode.
+ * "Write a review" for a directory listing. Member-only: a viewer with no
+ * session (the directory pages sit behind the member gate, so on live that
+ * is a lapsed session) sees a prompt to sign in where the form would be,
+ * matching how Save routes them. Submits through `useSubmitReview`, which
+ * POSTs in live mode and patches the cached detail in demo mode.
  *
  * The form itself lives in `DirectoryReviewComposer`, shared with the edit
  * flow so writing and rewriting a review offer the same stars, words and

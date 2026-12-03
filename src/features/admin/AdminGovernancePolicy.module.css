@@ -215,7 +215,6 @@
   color: var(--ink);
 }
 .sectionTitle em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .sectionSub {
@@ -340,7 +339,6 @@
 .rowNone {
   font-size: var(--text-12);
   color: var(--ink-40);
-  font-style: italic;
   padding-top: 9px;
 }
 
@@ -854,7 +852,6 @@
   color: var(--ink);
 }
 .pageTitle em {
-  font-style: italic;
   font-weight: 400;
   color: var(--accent-ink);
 }
@@ -1064,7 +1061,6 @@
 .pageEmpty {
   font-size: var(--text-13);
   color: var(--ink-40);
-  font-style: italic;
   margin-top: 14px;
 }
 

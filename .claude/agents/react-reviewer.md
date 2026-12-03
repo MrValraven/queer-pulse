@@ -2,7 +2,7 @@
 name: react-reviewer
 description: Use to audit React/TSX in QueerPulse against the repo's best-practices standard — after writing or refactoring a page/component/modal/hook/provider, before considering work done, or when the user asks to "review the React", "check this component", or "find anti-patterns". Reports correctness, reusability/pattern, rendering-performance, design-system-contract, hooks/keys/state, TypeScript, and accessibility violations as file:line findings with fixes. Read-only — it reports, it does not edit; to implement the fixes, dispatch react-engineer.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: inherit
 ---
 
 # React Reviewer (QueerPulse)

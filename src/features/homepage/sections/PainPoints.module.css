@@ -55,7 +55,6 @@
    line of its own. */
 .title em {
   display: block;
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -343,7 +342,6 @@
   color: var(--text-strong);
 }
 .answerH em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .answerBody {

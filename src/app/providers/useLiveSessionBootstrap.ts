@@ -8,8 +8,9 @@ import {
   setSessionState,
 } from "../../shared/api/client";
 import {
-  clearLogoutPending,
-  isLogoutPending,
+  clearLogoutPendingFor,
+  readLogoutPendingMark,
+  type LogoutPendingMark,
 } from "../../shared/api/pendingLogout";
 import {
   bootstrapCsrf,
@@ -138,12 +139,16 @@ type PendingLogoutOutcome =
  * request failed, or Quick Exit left before it landed). The httpOnly session
  * may still be alive, so the logout goes out again before `/auth/me` is
  * called or trusted: a 2xx clears the marker, any failure keeps it for the
- * next load. Either way this launch is signed out (SEC-154).
+ * next load (SEC-154). A bound marker sends its session id, so the server
+ * ends only that session (ENG-741). The 2xx clears only the marker this
+ * retry was sent for, so a sign-out written meanwhile keeps its own (ENG-749).
  */
-async function finishPendingLogout(): Promise<PendingLogoutOutcome> {
-  const result = await postLogout();
+async function finishPendingLogout(
+  pendingMark: LogoutPendingMark,
+): Promise<PendingLogoutOutcome> {
+  const result = await postLogout(undefined, pendingMark.sessionId);
   if (result.ok) {
-    clearLogoutPending();
+    clearLogoutPendingFor(pendingMark);
     return { kind: "signedOut" };
   }
   const error: AuthErrorCode =
@@ -260,14 +265,44 @@ export function useLiveSessionBootstrap({
           if (active) setChecking(false);
         });
     }
-    if (isLogoutPending()) {
-      // A sign-out still waiting for the server: this launch is signed out
-      // from the start (no refresh on a stray 401), the logout goes out
-      // first and `/auth/me` is never called. A failure shows the network or
-      // server error for its status; the member can still sign in again.
+    const pendingLogout = readLogoutPendingMark();
+    if (pendingLogout?.sessionId) {
+      // ENG-741: a sign-out bound to one session. Its logout can only end
+      // that session, so once the server confirms it, `/auth/me` runs as on
+      // any launch: a newer session in the browser (a sign-in since) is
+      // adopted, and the session just ended reads as signed out through its
+      // 401. Until then this launch is signed out (no refresh on a stray
+      // 401). A failure keeps the marker and shows the network or server
+      // error for its status.
+      const boundMark = pendingLogout;
       setSessionState("none");
       bootstrapCsrf()
-        .then(finishPendingLogout)
+        .then(() => finishPendingLogout(boundMark))
+        .then((outcome) => {
+          if (outcome.kind === "signedOut") {
+            if (!active) return;
+            // Back to the launch value, so `/auth/me` may refresh a newer
+            // session's lapsed access cookie.
+            setSessionState("unknown");
+            bootstrapCurrentMember();
+            return;
+          }
+          showSignedOut(outcome.error);
+          if (active) setChecking(false);
+        })
+        .catch(() => {
+          showSignedOut({ kind: "network" });
+          if (active) setChecking(false);
+        });
+    } else if (pendingLogout) {
+      // An unbound sign-out still waiting for the server: this launch is
+      // signed out from the start (no refresh on a stray 401), the logout
+      // goes out first and `/auth/me` is never called. A failure shows the
+      // network or server error for its status; the member can still sign
+      // in again.
+      setSessionState("none");
+      bootstrapCsrf()
+        .then(() => finishPendingLogout(pendingLogout))
         .then((outcome) => {
           showSignedOut(outcome.kind === "failed" ? outcome.error : null);
         })

@@ -58,6 +58,14 @@ function renderPage() {
   );
 }
 
+/** Live mode, with the same held thread on every read. */
+function serveOneThreadEveryTime() {
+  demoState.isDemoMode = false;
+  return vi
+    .spyOn(adminForumReviewApi, "getForumReviewQueue")
+    .mockResolvedValue({ data: [heldThread], pageInfo: EMPTY_PAGE_INFO });
+}
+
 /** Live mode, with one held thread on the first read and none after. */
 function serveOneThreadThenNone() {
   demoState.isDemoMode = false;
@@ -176,6 +184,54 @@ describe("AdminForumReviewPage", () => {
     await waitFor(() => expect(queueSpy).toHaveBeenCalledTimes(2));
     await waitFor(() =>
       expect(screen.queryByText(heldThread.title)).not.toBeInTheDocument(),
+    );
+  });
+
+  it("an approval refused in an archived community says declining still works", async () => {
+    const queueSpy = serveOneThreadEveryTime();
+    vi.spyOn(adminForumReviewApi, "reviewForumThread").mockRejectedValue(
+      new ApiError(403, "This community is archived.", {
+        code: "FORUM_COMMUNITY_ARCHIVED",
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByText(heldThread.title);
+    await user.click(await screen.findByRole("button", { name: "Approve" }));
+
+    await waitFor(() =>
+      expect(toastSpy).toHaveBeenCalledWith(
+        "This thread's community is archived, so it can't be approved. You can still decline it.",
+        "error",
+      ),
+    );
+    expect(toastSpy).not.toHaveBeenCalledWith(
+      "That didn't go through. Try again?",
+      "error",
+    );
+    // The row stays after the refetch, so the moderator can still decline it.
+    await waitFor(() => expect(queueSpy).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(heldThread.title)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Decline" })).toBeEnabled();
+  });
+
+  it("any other refusal keeps the generic retry line", async () => {
+    serveOneThreadEveryTime();
+    vi.spyOn(adminForumReviewApi, "reviewForumThread").mockRejectedValue(
+      new ApiError(500, "Internal server error"),
+    );
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByText(heldThread.title);
+    await user.click(await screen.findByRole("button", { name: "Approve" }));
+
+    await waitFor(() =>
+      expect(toastSpy).toHaveBeenCalledWith(
+        "That didn't go through. Try again?",
+        "error",
+      ),
     );
   });
 });

@@ -4,6 +4,7 @@ import { firstBlockedNote, LIVE_SUBMIT_BLOCKER_PREFIX } from "./liveSubmitForm";
 
 /** The fields a blocker can name, as they appear after the blocker prefix. */
 export type LiveSubmitBlockedField =
+  | "persona"
   | "title"
   | "directorName"
   | "format"
@@ -12,6 +13,8 @@ export type LiveSubmitBlockedField =
   | "synopsis"
   | "filmFile"
   | "filmFileType"
+  | "filmFileChecking"
+  | "filmFileNotVideo"
   | "filmFileSize"
   | "screener"
   | "noteTopic"
@@ -22,6 +25,7 @@ export type LiveSubmitBlockedField =
 /** The DOM id of each blocked field's control, or of the wrapper around a
  * group (format cards, content notes, caption chips, the rights line). */
 export const LIVE_SUBMIT_FIELD_IDS: Record<LiveSubmitBlockedField, string> = {
+  persona: "live-submit-persona",
   title: "live-submit-title",
   directorName: "live-submit-director-name",
   format: "live-submit-format",
@@ -30,6 +34,8 @@ export const LIVE_SUBMIT_FIELD_IDS: Record<LiveSubmitBlockedField, string> = {
   synopsis: "live-submit-synopsis",
   filmFile: "live-submit-film-file",
   filmFileType: "live-submit-film-file",
+  filmFileChecking: "live-submit-film-file",
+  filmFileNotVideo: "live-submit-film-file",
   filmFileSize: "live-submit-film-file",
   screener: "live-submit-screener",
   noteTopic: "live-submit-notes",

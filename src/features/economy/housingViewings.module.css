@@ -80,7 +80,6 @@
   margin-bottom: 8px;
 }
 .pageTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .pageSub {

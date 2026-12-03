@@ -24,7 +24,6 @@
 }
 
 .cardTitle em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 
@@ -107,7 +106,6 @@
 .chosenRow[data-state="unavailable"] .chosenTitle,
 .chosenRow[data-state="pending"] .chosenTitle {
   font-weight: 500;
-  font-style: italic;
   color: var(--studio-text-muted);
 }
 

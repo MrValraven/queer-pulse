@@ -39,8 +39,6 @@ cited; don't reinvent from memory).
 
 ## The checklist
 
-Create a todo per section when applying this to real work.
-
 ### 1. Structure & files
 
 - **Named exports only.** `export function FooPage()` — never `export default`. Routes and barrels rely on named imports.

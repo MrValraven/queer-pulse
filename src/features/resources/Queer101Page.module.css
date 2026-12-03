@@ -40,7 +40,6 @@
   margin-bottom: 10px;
 }
 .h em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -267,7 +266,6 @@
   margin-bottom: 14px;
 }
 .talkBox h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .talkBox p {

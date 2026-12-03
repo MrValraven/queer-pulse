@@ -27,7 +27,8 @@ import { findMoneyText } from "../testing/moneyText";
 /**
  * The live submit wizard through MSW: a `?call=` slug attaches the open call,
  * a terms change keeps the draft and refetches the agreement, a double click
- * sends one submission, and no money text renders.
+ * sends one submission, and no money text renders. The persona gate stands in
+ * for the wizard until the member owns a film or video persona.
  */
 
 // The shell chrome belongs to its own tests; the checks here are about the
@@ -41,15 +42,64 @@ vi.mock("../CinemaShell", () => ({
 const uploadMocks = vi.hoisted(() => ({
   start: vi.fn(),
   upload: null as { submissionId: string } | null,
+  signature: "video",
 }));
 vi.mock("../upload/useCinemaSubmissionUpload", () => ({
   useStartCinemaSubmissionUpload: () => uploadMocks.start,
   useCinemaSubmissionUpload: () => uploadMocks.upload,
 }));
+// The leading-bytes verdict is set per test; videoSignature.test.ts covers the
+// byte checks themselves.
+vi.mock("../upload/videoSignature", () => ({
+  readVideoSignature: () => Promise.resolve(uploadMocks.signature),
+}));
 vi.mock("../upload/CinemaUploadProgress", () => ({
   CinemaUploadProgress: ({ submissionId }: { submissionId: string }) => (
     <div role="progressbar">{submissionId}</div>
   ),
+}));
+
+// The member's personas: one filmmaker persona unless a test says otherwise,
+// so the wizard shows with it credited.
+const personaMocks = vi.hoisted(() => {
+  const filmmakerPersona = {
+    id: "persona-filmmaker",
+    kind: "filmmaker",
+    displayName: "Rita Films",
+  };
+  const musicianPersona = {
+    id: "persona-musician",
+    kind: "musician",
+    displayName: "Rita Sounds",
+  };
+  return {
+    /** "film", "noFilm", "error" or "loading". */
+    state: "film",
+    filmmakerPersona,
+    personasWithFilm: [filmmakerPersona, musicianPersona],
+    personasWithoutFilm: [musicianPersona],
+    refetch: vi.fn(),
+  };
+});
+vi.mock("../../subprofiles/api/useSubprofiles", () => ({
+  useSubprofiles: () => {
+    const { state, personasWithFilm, personasWithoutFilm, refetch } =
+      personaMocks;
+    const data =
+      state === "film"
+        ? personasWithFilm
+        : state === "noFilm"
+          ? personasWithoutFilm
+          : undefined;
+    return {
+      data,
+      isPending: state === "loading",
+      isError: state === "error",
+      isSuccess: data !== undefined,
+      isFetching: false,
+      refetch,
+    };
+  },
 }));
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
@@ -58,6 +108,9 @@ afterEach(() => {
   vi.unstubAllEnvs();
   uploadMocks.start.mockReset();
   uploadMocks.upload = null;
+  uploadMocks.signature = "video";
+  personaMocks.state = "film";
+  personaMocks.refetch.mockReset();
 });
 afterAll(() => server.close());
 
@@ -222,6 +275,7 @@ describe("LiveCinemaSubmitPage (live mode via MSW)", () => {
     ) as Partial<CreateCinemaSubmissionBody>;
     expect(postedBody.openCallId).toBe("call-1");
     expect(postedBody.termsVersion).toBe(TERMS.version);
+    expect(postedBody.personaId).toBe(personaMocks.filmmakerPersona.id);
     expect(await screen.findByText(/with our team/)).toBeInTheDocument();
   });
 
@@ -379,6 +433,83 @@ describe("LiveCinemaSubmitPage (live mode via MSW)", () => {
     expect(
       (await screen.findAllByText(/Only video files can be uploaded/)).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("names a file whose bytes are not a video as soon as it is chosen", async () => {
+    uploadMocks.signature = "not_video";
+    serveSubmitApi(() => HttpResponse.json(CREATED, { status: 201 }));
+    await renderSubmitPage();
+    const user = userEvent.setup();
+    await screen.findByLabelText(/Film title/);
+    const fileInput =
+      document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!fileInput) throw new Error("the film file input is missing");
+    await user.upload(fileInput, FILM_FILE);
+
+    expect(
+      await screen.findByText(/This file is not a video we can read/),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("LiveCinemaSubmitPage persona gate (live mode via MSW)", () => {
+  it("credits the film persona and keeps other kinds out of the picker", async () => {
+    serveSubmitApi(() => HttpResponse.json(CREATED, { status: 201 }));
+    await renderSubmitPage();
+    const user = userEvent.setup();
+
+    expect(await screen.findByLabelText(/Film title/)).toBeInTheDocument();
+    expect(screen.getByText("Rita Films")).toBeInTheDocument();
+    expect(screen.queryByText("No persona")).not.toBeInTheDocument();
+    await user.click(screen.getByText("Rita Films"));
+    expect(screen.queryByText("Rita Sounds")).not.toBeInTheDocument();
+  });
+
+  it("shows the persona gate in place of the form with no film persona", async () => {
+    personaMocks.state = "noFilm";
+    serveSubmitApi(() => HttpResponse.json(CREATED, { status: 201 }));
+    await renderSubmitPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /Your film needs a film or video persona/,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/filmmaker, videomaker/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Create a persona/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Film title/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Continue to captions/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("holds the form back while the personas load", async () => {
+    personaMocks.state = "loading";
+    serveSubmitApi(() => HttpResponse.json(CREATED, { status: 201 }));
+    await renderSubmitPage();
+
+    expect(
+      await screen.findByText(/Checking your personas/),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Film title/)).not.toBeInTheDocument();
+  });
+
+  it("names the cause when the personas fail to load and retries", async () => {
+    personaMocks.state = "error";
+    serveSubmitApi(() => HttpResponse.json(CREATED, { status: 201 }));
+    await renderSubmitPage();
+    const user = userEvent.setup();
+
+    expect(
+      await screen.findByText(
+        /We could not load your personas, so we cannot check for a film or video persona/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Film title/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Try again/ }));
+    expect(personaMocks.refetch).toHaveBeenCalledTimes(1);
   });
 
   it("shows no money", async () => {

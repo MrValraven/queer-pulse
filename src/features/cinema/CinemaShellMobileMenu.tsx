@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { NavLink } from "react-router-dom";
-import { FiX } from "react-icons/fi";
+import { FiArrowLeft, FiX } from "react-icons/fi";
 import { useMotionPrefs } from "../../app/providers/motionPrefs";
 import { routes } from "../../app/routeMap";
 import { Button } from "../../shared/components/ui";
@@ -85,6 +85,10 @@ export function CinemaShellMobileMenu({
                   {t("cinema:nav.sustainCta", { price: fmt.currency(7) })}
                 </Button>
               )}
+              <Button variant="ghost-dark" to={routes.feed} onClick={onClose}>
+                <FiArrowLeft aria-hidden />{" "}
+                {t("cinema:live.shell.nav.backToQueerpulse")}
+              </Button>
               <Button variant="ghost-dark" onClick={onClose}>
                 <FiX aria-hidden /> {t("nav:closeMenu")}
               </Button>

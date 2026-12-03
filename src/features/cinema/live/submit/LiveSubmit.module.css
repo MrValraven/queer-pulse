@@ -79,7 +79,6 @@
   margin: var(--gap-grid) 0 var(--gap-xs);
   color: var(--ink-60);
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13);
 }
 

@@ -18,7 +18,6 @@
   letter-spacing: -0.015em;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -117,7 +116,6 @@
   margin-inline-start: auto;
   font-size: var(--text-12);
   color: var(--ink-40);
-  font-style: italic;
 }
 
 /* Owner management row, below the card's own footer. */

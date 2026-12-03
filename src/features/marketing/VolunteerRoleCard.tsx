@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { FadeIn, SkeletonLine } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useFallbackImage } from "../../shared/lib/publicFileUrl";
 import type { VolunteerOpportunity } from "./volunteerOpportunities.types";
 import {
   volunteerOpportunityPath,
@@ -63,7 +64,11 @@ export function VolunteerRoleCard({
   detailLinkState,
 }: VolunteerRoleCardProps) {
   const { t } = useTranslation();
-  const communityAvatarUrl = opportunity.community?.avatarUrl;
+  // The tinted monogram shows when there is no badge, the viewer may not
+  // load it, or it fails to load.
+  const { imageSrc: communityAvatarUrl, handleImageError } = useFallbackImage(
+    opportunity.community?.avatarUrl,
+  );
 
   return (
     <FadeIn delay={delay} style={{ height: "100%" }}>
@@ -81,6 +86,7 @@ export function VolunteerRoleCard({
                 height={ORG_BADGE_PX}
                 loading="lazy"
                 referrerPolicy="no-referrer"
+                onError={handleImageError}
               />
             </span>
           ) : (

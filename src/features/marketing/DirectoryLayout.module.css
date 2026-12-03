@@ -67,7 +67,6 @@
   text-wrap: pretty;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 /* The members lead's measure, with its last line kept from standing alone. */

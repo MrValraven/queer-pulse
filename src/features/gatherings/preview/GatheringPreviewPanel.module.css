@@ -157,7 +157,6 @@
   gap: 8px;
   padding: 0 16px;
   font-size: var(--text-12);
-  font-style: italic;
   color: var(--accent-ink);
 }
 .coverPlaceholder svg {
@@ -208,7 +207,6 @@
   flex: none;
 }
 .kindEmpty {
-  font-style: italic;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -240,7 +238,6 @@
 }
 .dayEmpty {
   font-size: var(--text-20);
-  font-style: italic;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--ink-40);
@@ -276,7 +273,6 @@
   color: var(--ink-60);
 }
 .titleEmpty {
-  font-style: italic;
   font-weight: 400;
   color: var(--ink-40);
 }
@@ -312,7 +308,6 @@
   color: var(--ink-40);
 }
 .placeholder {
-  font-style: italic;
   color: var(--ink-40);
 }
 

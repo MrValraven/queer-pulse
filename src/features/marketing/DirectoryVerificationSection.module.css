@@ -32,7 +32,6 @@
   color: var(--text-strong);
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 

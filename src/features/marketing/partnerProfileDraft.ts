@@ -17,7 +17,7 @@ export interface PartnerProfileDraft {
   logo: string;
   tagline: string;
   desc: string;
-  /** One paragraph per blank-line-separated block, as the public page renders
+  /** One paragraph per blank-line-separated block, as the partner page renders
    *  `about`. */
   about: string;
   funding: string;

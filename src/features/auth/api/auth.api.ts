@@ -25,6 +25,14 @@ export type MemberRole = "member" | "moderator" | "admin";
 export interface AuthUser {
   id: string;
   email: string;
+  /**
+   * The session this browser holds (its refresh-token family), as the access
+   * token names it. Sign-out and Quick Exit bind their logout to it, so a
+   * logout that lands late can never end a newer session (ENG-741). `null`
+   * or absent when the backend or the token predates the field; the logout
+   * is then unbound, as before.
+   */
+  sessionId?: string | null;
   status: MemberStatus;
   role: MemberRole;
   /**
@@ -124,16 +132,25 @@ export const fetchMe = () =>
 // stale CSRF token gets one retry inside `postUnversionedResult`.
 //
 // `pushEndpoint` names this device's push subscription, so the backend removes
-// it in the same request that revokes the session (ENG-225). Omitted when the
-// device has none, and the body is then empty exactly as before. `keepalive`
-// lets the request finish when the tab is closed right after "Sign out".
+// it in the same request that revokes the session (ENG-225). `sessionId`
+// names the session this logout means to end (`AuthUser.sessionId`): the
+// backend then ends only that session and leaves a newer one in the browser
+// untouched (ENG-741). Each is omitted when unknown, and with neither the
+// body is empty exactly as before. `keepalive` lets the request finish when
+// the tab is closed right after "Sign out".
 export const postLogout = (
   pushEndpoint?: string,
-): Promise<UnversionedPostResult> =>
-  postUnversionedResult("/auth/logout", {
-    body: pushEndpoint ? { pushEndpoint } : undefined,
+  sessionId?: string | null,
+): Promise<UnversionedPostResult> => {
+  const body = {
+    ...(pushEndpoint ? { pushEndpoint } : {}),
+    ...(sessionId ? { sessionId } : {}),
+  };
+  return postUnversionedResult("/auth/logout", {
+    body: Object.keys(body).length > 0 ? body : undefined,
     keepalive: true,
   });
+};
 /**
  * Stamp the member as having finished onboarding (idempotent server-side — the
  * first completion time wins). Fired when a new member reaches the wizard's

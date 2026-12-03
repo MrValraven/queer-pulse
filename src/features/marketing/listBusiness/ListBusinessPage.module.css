@@ -86,7 +86,6 @@
   margin-bottom: 16px;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -309,7 +308,6 @@
   letter-spacing: -0.012em;
 }
 .paneH2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .paneSub {
@@ -348,7 +346,6 @@
   line-height: 1.5;
 }
 .hint em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .charCount {
@@ -1165,7 +1162,6 @@
 }
 .rvQuote {
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 300;
   font-size: var(--text-16);
   color: var(--accent-ink);
@@ -1176,7 +1172,6 @@
 }
 .rvMiss {
   color: var(--ink-40);
-  font-style: italic;
   font-weight: 400;
 }
 
@@ -1291,7 +1286,6 @@
 }
 .sending p {
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 300;
   font-size: var(--text-22);
   color: rgba(var(--cream-rgb), 1);
@@ -1414,7 +1408,6 @@
 }
 .dirNamePh {
   color: var(--ink-40);
-  font-style: italic;
   font-weight: 300;
 }
 .dirMeta {
@@ -1463,7 +1456,6 @@
 }
 .dirBlurbPh {
   color: var(--ink-40);
-  font-style: italic;
 }
 .pvDetail {
   background: var(--paper);
@@ -1475,7 +1467,6 @@
 .pdTagline {
   font-family: var(--serif);
   font-weight: 300;
-  font-style: italic;
   font-size: var(--text-18);
   color: var(--text-strong);
   line-height: 1.4;
@@ -1611,7 +1602,6 @@
 .fpTagline {
   font-family: var(--serif);
   font-weight: 300;
-  font-style: italic;
   font-size: var(--text-heading);
   color: var(--text-strong);
   line-height: 1.35;
@@ -1696,7 +1686,6 @@
 .fpHoursNote {
   font-size: var(--text-13);
   color: var(--ink-60);
-  font-style: italic;
   margin-top: 10px;
 }
 .fpAddr {
@@ -1797,13 +1786,11 @@
   margin-bottom: 14px;
 }
 .statusTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
 .bizEcho {
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 300;
   font-size: var(--text-19);
   color: rgba(var(--cream-rgb), 1);

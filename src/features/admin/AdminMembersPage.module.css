@@ -270,10 +270,6 @@
   color: var(--accent-ink);
 }
 
-.queueIntroEm em {
-  font-style: italic;
-}
-
 .queueEmpty {
   padding: 8px 0;
 }
@@ -397,7 +393,6 @@
 .queueMsg {
   margin: 12px 0 4px;
   font-size: var(--text-13-5);
-  font-style: italic;
   color: var(--ink-60);
   line-height: 1.6;
 }
@@ -405,7 +400,6 @@
 .queueReminder {
   margin: 0;
   font-size: var(--text-12);
-  font-style: italic;
   color: var(--ink-40);
 }
 
@@ -718,7 +712,6 @@
   margin: 0;
   font-size: var(--text-14);
   color: var(--ink-60);
-  font-style: italic;
 }
 
 /* Drawer footer */
@@ -1164,7 +1157,6 @@
 .timelineNote {
   margin-top: 4px;
   font-size: var(--text-13);
-  font-style: italic;
   color: var(--ink-60);
 }
 

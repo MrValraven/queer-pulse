@@ -10,7 +10,6 @@
   font-weight: 400;
   font-size: var(--text-26);
   color: var(--accent);
-  font-style: italic;
   margin-bottom: 6px;
 }
 .convItem .l {
@@ -106,7 +105,6 @@
   margin-bottom: 18px;
 }
 .section h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .section p {

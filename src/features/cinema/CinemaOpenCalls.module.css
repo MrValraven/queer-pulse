@@ -56,7 +56,6 @@
   line-height: 0.94;
 }
 .heroTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -68,7 +67,6 @@
   margin-top: 24px;
 }
 .heroSub em {
-  font-style: italic;
   color: var(--accent);
 }
 .sidebar {
@@ -110,7 +108,6 @@
   letter-spacing: -0.015em;
 }
 .sidebarRow .v em {
-  font-style: italic;
   color: var(--accent);
 }
 .sidebarNote {
@@ -118,7 +115,6 @@
   color: rgba(var(--cream-rgb), 0.68);
   margin-top: 14px;
   font-family: var(--serif);
-  font-style: italic;
   line-height: 1.5;
 }
 
@@ -152,7 +148,6 @@
   letter-spacing: -0.015em;
 }
 .secHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .count {
@@ -236,7 +231,6 @@
   line-height: 1.02;
 }
 .cardTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -248,7 +242,6 @@
   margin-top: 18px;
 }
 .cardBody em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 /* The facts of a call: label over value, in even columns that wrap as a
@@ -276,7 +269,6 @@
   margin-top: 4px;
 }
 .det .v em {
-  font-style: italic;
   color: var(--accent);
 }
 .cardSide {
@@ -297,7 +289,6 @@
   line-height: 1;
 }
 .amount em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -345,7 +336,6 @@
   font-size: var(--text-13);
   color: rgba(var(--cream-rgb), 0.7);
   font-family: var(--serif);
-  font-style: italic;
 }
 .sideActions {
   display: flex;
@@ -396,7 +386,6 @@
   line-height: 1.1;
 }
 .sc h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .sc p {
@@ -424,7 +413,6 @@
   letter-spacing: -0.01em;
 }
 .scM .v em {
-  font-style: italic;
   color: var(--accent);
 }
 .scActions {
@@ -482,14 +470,10 @@
   line-height: 1.18;
   letter-spacing: -0.01em;
 }
-.pfTitle em {
-  font-style: italic;
-}
 .pfMeta {
   font-size: var(--text-12-5);
   color: rgba(var(--cream-rgb), 0.7);
   font-family: var(--serif);
-  font-style: italic;
 }
 
 /* ── How it works ── */
@@ -536,7 +520,6 @@
   line-height: 1.04;
 }
 .how h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .howSteps {
@@ -570,7 +553,6 @@
   line-height: 1.2;
 }
 .hwTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .hwBody {

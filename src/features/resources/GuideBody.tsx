@@ -96,6 +96,7 @@ function BlockText({ block }: { block: GuideBlock }) {
     <span
       ref={inAppLinkRegionRef}
       className={styles.richInline}
+      data-member-text=""
       dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(block.html) }}
     />
   );

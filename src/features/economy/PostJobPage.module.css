@@ -115,7 +115,6 @@
 }
 .stepTitle em {
   color: var(--accent);
-  font-style: italic;
 }
 .stepSub {
   color: var(--ink-60);
@@ -673,7 +672,6 @@
 }
 .reviewV.empty {
   color: var(--accent);
-  font-style: italic;
 }
 .reviewEdit {
   background: none;
@@ -848,7 +846,6 @@
 }
 .previewDesc.empty {
   color: var(--ink-40);
-  font-style: italic;
 }
 .previewMeta {
   display: flex;
@@ -1015,7 +1012,6 @@
 }
 .gateTitle em {
   color: var(--accent);
-  font-style: italic;
 }
 .gateSub {
   font-size: var(--text-15);
@@ -1161,7 +1157,6 @@
 }
 .confirmTitle em {
   color: var(--accent);
-  font-style: italic;
 }
 .confirmSub {
   font-size: var(--text-15);

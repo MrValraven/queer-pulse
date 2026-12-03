@@ -141,14 +141,18 @@ const GATED_PATTERNS: string[] = [
   // Member-only actions
   "/magazine/submit-story",
   "/magazine/apply-to-write",
-  // Posting, editing and triaging volunteer opportunities. The volunteer
-  // LISTING (`/about/volunteer`) and each opportunity's detail page stay public
-  // so anyone can see what the platform needs help with; these three are the
-  // organiser-side surfaces, whose forms 401 for a logged-out visitor and whose
-  // URLs have no business being indexed.
-  routes.postVolunteer,
-  routes.editVolunteer,
-  routes.manageVolunteerApplicants,
+  // Partners and volunteering are for members only (2026-12-02): the backend
+  // answers every `/partners` and `/volunteering` read with a 401 for a
+  // signed-out caller, so the pages that read them go to sign-in first. The
+  // splats cover the partner directory, each partner page, the partner
+  // application, the volunteer listing, each opportunity, the activism guide
+  // (`/about/volunteer/guide`) and the organiser-side post, edit and manage
+  // pages. Written as literals because `scripts/publicPaths.mjs` mirrors this
+  // list by text.
+  "/about/partners",
+  "/about/partners/*",
+  "/about/volunteer",
+  "/about/volunteer/*",
   // The old standalone story-submission tracker, now a legacy redirect into
   // the writer workspace's Submissions tab (`routes.redirects.data.ts`). Kept
   // here so a signed-out visitor still goes to sign-in; after sign-in the
@@ -163,7 +167,8 @@ const GATED_PATTERNS: string[] = [
   // in, so without this a logged-out visitor rendered the whole wizard.
   routes.onboarding,
   routes.welcome,
-  // Local discovery: directory & map (the safe-spaces guide stays public)
+  // Local discovery: directory & map. The retired `/local/safe-spaces` path
+  // stays ungated so its legacy redirect to the homepage fires.
   "/local/directory",
   "/local/directory/*",
   "/local/map",
@@ -651,8 +656,9 @@ const CAPABILITY_ELEVATED_PATTERNS: {
     capabilities: ["editorial"],
   },
   {
-    // The public-face content surfaces (press kit, landing slots, marketing
-    // films, logo concepts), shared by `editorial` and `cultural_producer`. A
+    // The public-face content surfaces (press kit, marketing messages, landing
+    // slots, marketing films, logo concepts), shared by `editorial` and
+    // `cultural_producer`. A
     // separate entry from the editorial queues above because
     // `elevatingCapabilities` stops at the first match: folded into that entry,
     // a cultural producer would either be bounced from these or let into the
@@ -660,6 +666,8 @@ const CAPABILITY_ELEVATED_PATTERNS: {
     patterns: [
       routes.adminPressKit,
       `${routes.adminPressKit}/*`,
+      routes.adminMarketingMessages,
+      `${routes.adminMarketingMessages}/*`,
       routes.adminMarketingVideos,
       `${routes.adminMarketingVideos}/*`,
       routes.adminLogoConcepts,

@@ -60,7 +60,6 @@
   line-height: 0.92;
 }
 .shTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -72,7 +71,6 @@
   margin-top: 22px;
 }
 .shSub em {
-  font-style: italic;
   color: var(--accent);
 }
 .shStats {
@@ -103,7 +101,6 @@
   line-height: 1;
 }
 .shStat .v em {
-  font-style: italic;
   color: var(--accent);
 }
 .shStat .note {
@@ -111,7 +108,6 @@
   color: rgba(var(--cream-rgb), 0.7);
   margin-top: 6px;
   font-family: var(--serif);
-  font-style: italic;
 }
 @media (--compact) {
   .shInner {
@@ -188,7 +184,6 @@
   max-width: 62ch;
 }
 .cnBody em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .cnSign {
@@ -196,7 +191,6 @@
   color: var(--ink-40);
   margin-top: 10px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .cnSign a {
   color: var(--accent);
@@ -220,7 +214,6 @@
   color: var(--ink-60);
   margin-bottom: 36px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .anDot {
   width: 7px;
@@ -293,13 +286,11 @@
   line-height: 1.02;
 }
 .spTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
 .spMeta {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-15);
   color: var(--ink-40);
   margin-top: 10px;
@@ -349,7 +340,6 @@
 .spGoalTop .gPct {
   color: var(--ink-40);
   font-family: var(--serif);
-  font-style: italic;
 }
 .spGoalBar {
   height: 8px;
@@ -374,7 +364,6 @@
   font-size: var(--text-12);
   color: var(--ink-40);
   font-family: var(--serif);
-  font-style: italic;
   margin-top: 12px;
 }
 .spTip strong {
@@ -392,7 +381,6 @@
 }
 .spReact .rNote {
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-13-5);
   color: var(--text-strong);
 }
@@ -745,9 +733,6 @@
   overflow-wrap: anywhere;
   transition: color 0.2s var(--ease);
 }
-.scTitle em {
-  font-style: italic;
-}
 .scMaker {
   font-size: var(--text-13);
   line-height: 1.45;
@@ -814,7 +799,6 @@
   font-size: var(--text-10);
   color: var(--ink-40);
   font-family: var(--serif);
-  font-style: italic;
   cursor: help;
   border-bottom: 1px dotted rgba(var(--line-rgb), 0.3);
 }
@@ -1027,9 +1011,6 @@
   color: var(--text-strong);
   line-height: 1.16;
 }
-.cwTitle em {
-  font-style: italic;
-}
 .cwLeft {
   font-size: var(--text-13);
   color: rgba(var(--cream-rgb), 0.72);
@@ -1108,7 +1089,6 @@
   letter-spacing: -0.016em;
 }
 .progTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .progCurator {
@@ -1116,7 +1096,6 @@
   color: rgba(var(--cream-rgb), 0.66);
   margin-top: 9px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .progShare {
   position: absolute;
@@ -1212,7 +1191,6 @@
   font-size: var(--text-12-5);
   color: rgba(var(--cream-rgb), 0.7);
   font-family: var(--serif);
-  font-style: italic;
   margin-top: 3px;
 }
 .mkStat {
@@ -1574,7 +1552,6 @@
   line-height: 1.2;
 }
 .wcTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .wcSub {
@@ -1592,7 +1569,6 @@
   font-size: var(--text-11-5);
   color: var(--ink-40);
   font-family: var(--serif);
-  font-style: italic;
 }
 .wcBadge {
   font-size: var(--text-10);
@@ -1635,7 +1611,6 @@
   letter-spacing: -0.012em;
 }
 .voteHead h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .voteHead .vhSub {
@@ -1698,7 +1673,6 @@
   line-height: 1.2;
 }
 .voTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .voDesc {
@@ -1792,7 +1766,6 @@
   letter-spacing: -0.02em;
 }
 .trNum .v em {
-  font-style: italic;
   color: var(--accent);
 }
 .trNum .k {
@@ -1860,7 +1833,6 @@
   line-height: 1.04;
 }
 .sctTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .sctSub {

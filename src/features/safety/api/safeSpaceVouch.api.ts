@@ -5,7 +5,7 @@ import type { SafeSpaceVouchRelationship } from "../vouchModal.data";
  *  `vouchFor` shape: only the fields the member actually set are sent, so the
  *  backend `ValidationPipe` (whitelist + forbidNonWhitelisted) never rejects an
  *  empty key. Resolves the space by its listing slug — the same identifier the
- *  public read path (`GET /directory/safe-spaces/:slug`) uses. */
+ *  member read path (`GET /directory/safe-spaces/:slug`) uses. */
 export const vouchForSafeSpace = (
   slug: string,
   input: {

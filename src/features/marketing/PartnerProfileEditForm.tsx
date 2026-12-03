@@ -25,13 +25,13 @@ import styles from "./PartnerProfileEditPage.module.css";
  * WHAT IS HERE is everything the organisation is the only reliable source for:
  * where it is, how to reach it, what it does, how it is funded. None of it
  * needs re-review, because none of it makes a claim about QueerPulse, and a
- * stale phone number on a public support page is a worse outcome than a
+ * stale phone number on a partner's support page is a worse outcome than a
  * partner mistyping its own address.
  *
  * WHAT IS NOT is shown read-only by `PartnerProfileStaffFields` rather than
  * hidden, so the boundary reads as a boundary instead of as a bug.
  *
- * The long-form body blocks the public page can carry (`stats`, `aboutMore`,
+ * The long-form body blocks the partner page can carry (`stats`, `aboutMore`,
  * `jointWork`, `timeline`, `how`, `atGlance`) are not editable here yet: they
  * are repeaters, the API accepts them, and staff can still set them. Nothing
  * about this form prevents them being added later.

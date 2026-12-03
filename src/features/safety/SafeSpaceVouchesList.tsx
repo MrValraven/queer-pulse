@@ -5,7 +5,7 @@ import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import { type Tint, type Vouch } from "./safeSpaces";
-import styles from "./SafeSpaceDetailPage.module.css";
+import styles from "./SafeSpaceTrust.module.css";
 
 const TINT: Record<Tint, string | undefined> = {
   coral: styles.tCoral,
@@ -15,18 +15,16 @@ const TINT: Record<Tint, string | undefined> = {
 
 interface Props {
   vouches: Vouch[];
-  /** Opens the "add a vouch" flow (`VouchModal`). Owned by the caller so both
-   * the safe-spaces hub's own detail page and the directory detail page's
-   * inline trust section can wire it to their own modal-open state. */
+  /** Opens the "add a vouch" flow (`VouchModal`). Owned by the caller so the
+   * directory detail page's inline trust section wires it to its own
+   * modal-open state. */
   onAddVouch: () => void;
 }
 
 /**
- * "N Vouched For" — the member-vouches list from a verified safe space's
- * detail, plus the "add a vouch" trigger. Extracted out of
- * `SafeSpaceDetailPage`'s `VerifiedView` so both the safe-spaces hub's own
- * detail page and the directory detail page's inline trust section
- * (`DirectorySpaceTrust`) render the identical list.
+ * "N Vouched For": the member-vouches list of a verified safe space plus the
+ * "add a vouch" trigger, rendered by the directory detail page's inline trust
+ * section (`DirectorySpaceTrust`).
  */
 export function SafeSpaceVouchesList({ vouches, onAddVouch }: Props) {
   const { t } = useTranslation();

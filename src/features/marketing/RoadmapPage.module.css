@@ -47,7 +47,6 @@
 }
 .statNote {
   font-size: var(--text-11);
-  font-style: italic;
   color: rgba(var(--cream-rgb), 0.45);
 }
 
@@ -572,7 +571,6 @@
   margin-bottom: 8px;
 }
 .sectionHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .sectionSub {

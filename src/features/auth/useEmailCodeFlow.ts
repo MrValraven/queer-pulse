@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { completeEmailCodeSignIn } from "../../app/providers/signInPending";
 import { routes } from "../../app/routeMap";
-import { clearLogoutPending } from "../../shared/api/pendingLogout";
+import { clearUnboundLogoutPending } from "../../shared/api/pendingLogout";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { EmailCodeChallenge } from "./api/emailCode.api";
 import {
@@ -188,13 +188,14 @@ export function useEmailCodeFlow({
         redirect,
         ...getVerifyExtras?.(),
       });
-      // Success leaves the page, so the checking state stays on. Live, the
-      // new session must never be ended by an older sign-out's pending
-      // logout on the landing load, so that marker goes first.
+      // Success leaves the page, so the checking state stays on. Live, an
+      // unbound pending logout could end the new session on the landing
+      // load, so it goes first. A marker bound to an older session stays:
+      // the landing load ends that session and keeps this one (ENG-741).
       if (demoMode) {
         onDemoSignedIn();
       } else {
-        clearLogoutPending();
+        clearUnboundLogoutPending();
         completeEmailCodeSignIn(result.redirectTo);
       }
     } catch (error) {

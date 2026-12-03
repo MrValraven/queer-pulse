@@ -45,7 +45,6 @@
   margin-bottom: 14px;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -449,7 +448,6 @@
   font-size: var(--text-13-5);
   color: var(--ink-60);
   line-height: 1.6;
-  font-style: italic;
   padding: 10px 14px;
   background: rgba(var(--plum-rgb), 0.03);
   border-radius: var(--radius-8);
@@ -492,10 +490,6 @@
   line-height: 1.6;
   margin-bottom: 18px;
 }
-.paneIntro em {
-  font-style: italic;
-}
-
 /* ---- Private per-connection note (SOC-14) --------------------------------
    The member's own jotting about this person. Deliberately quiet: a dashed
    affordance when empty, a soft panel with a lock when written, so it reads

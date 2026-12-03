@@ -48,7 +48,6 @@
   max-width: 20ch;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .dek {
@@ -56,9 +55,6 @@
   color: var(--ink-60);
   line-height: 1.65;
   max-width: 54ch;
-}
-.dek em {
-  font-style: italic;
 }
 .meta {
   display: flex;
@@ -362,7 +358,6 @@
   margin-bottom: 12px;
 }
 .foot h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .foot p {
@@ -373,7 +368,6 @@
   max-width: 60ch;
 }
 .foot p em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .foot p b {

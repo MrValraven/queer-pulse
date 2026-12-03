@@ -29,8 +29,6 @@ claims are marked there).
 - **`docs/STYLE-RULES.md` / `docs/design-system.md`** own which tokens exist. This
   skill composes with them.
 
-Create a todo per section when applying this to real work.
-
 ---
 
 ## 1. First, decide: does this need art at all — and what kind?

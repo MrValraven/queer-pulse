@@ -1,5 +1,6 @@
 import type {
   AdminLandingFeatureDTO,
+  AdminLandingMemberOverridesDTO,
   LandingSection,
   UpdateLandingFeatureBody,
 } from "./api/landingFeatures.api";
@@ -28,10 +29,39 @@ function demoSlugOf(feature: AdminLandingFeatureDTO): string {
   return feature.target?.slug ?? feature.targetId;
 }
 
+/** The demo stand-in for the server's homepage copy of a profile photo on
+ *  `photo: null`: the slot's landing photo becomes the member's profile
+ *  photo, sourced `avatar`. The demo keeps the member's avatar in
+ *  `profileAvatarUrl`. The server copies the avatar while the member hides
+ *  photos too, so `hasLandingPhoto` stays true then and only
+ *  `landingPhotoUrl` goes null (the API doc of `hasLandingPhoto`). */
+function withDemoProfilePhotoCopy(
+  overrides: AdminLandingMemberOverridesDTO,
+): AdminLandingMemberOverridesDTO {
+  const avatarUrl = overrides.profileAvatarUrl;
+  return {
+    ...overrides,
+    hasLandingPhoto: avatarUrl !== null,
+    landingPhotoUrl: overrides.isProfilePhotoHidden ? null : avatarUrl,
+    photoSource: avatarUrl === null ? null : "avatar",
+  };
+}
+
+/** Stamps where the slot's landing photo came from after a demo PATCH. */
+function withDemoPhotoSource(
+  overrides: AdminLandingMemberOverridesDTO,
+  photo: UpdateLandingFeatureBody["photo"],
+): AdminLandingMemberOverridesDTO {
+  if (photo === null) return withDemoProfilePhotoCopy(overrides);
+  if (photo !== undefined) return { ...overrides, photoSource: "staff" };
+  return overrides;
+}
+
 /** Demo-mode equivalent of `POST /admin/landing/features`: appends a new slot
  *  at the end of `section`, resolving `target` from the eligible pool so the
  *  new row renders a real name and avatar immediately. A member slot starts
- *  with the member's own tagline and photo as its overrides. */
+ *  with the member's own tagline as its overrides and a homepage copy of
+ *  their profile photo as its landing photo. */
 export function createDemoLandingFeature(
   section: LandingSection,
   targetId: string,
@@ -74,9 +104,9 @@ export function createDemoLandingFeature(
 
 /** Demo-mode equivalent of `PATCH /admin/landing/features/:id`, keyed by `id`
  *  alone like the live route. Copy text replaces (the member subtitle also
- *  lands in `memberOverrides.subtitle`), `photo` sets or clears the landing
- *  photo, framing follows the reset rule, and the demo homepage override for
- *  the member is rewritten. */
+ *  lands in `memberOverrides.subtitle`), `photo` sets a staff upload or
+ *  (`null`) puts the profile photo copy back, framing follows the reset rule,
+ *  and the demo homepage override for the member is rewritten. */
 export function updateDemoLandingFeature(
   id: string,
   body: UpdateLandingFeatureBody,
@@ -111,7 +141,10 @@ export function updateDemoLandingFeature(
     const currentOverrides = existingFeature.memberOverrides ?? null;
     const memberOverrides =
       isMemberSlot && currentOverrides
-        ? nextMemberOverrides(currentOverrides, copy, body)
+        ? withDemoPhotoSource(
+            nextMemberOverrides(currentOverrides, copy, body),
+            body.photo,
+          )
         : currentOverrides;
     const updatedFeature: AdminLandingFeatureDTO = {
       ...existingFeature,

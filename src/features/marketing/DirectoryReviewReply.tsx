@@ -13,16 +13,18 @@ interface Props {
   review: Review;
   /** The viewer's own listing ref, present only when they own this listing
    * (`DirectorySpacePage` resolves it from `useAllMyListings`). Undefined
-   * hides every compose control — non-owners, logged-out visitors, and the
-   * moderation preview (which never passes a ref) all get read-only replies. */
+   * hides every compose control: non-owners, viewers with no session, and
+   * the moderation preview (which never passes a ref) all get read-only
+   * replies. */
   ownerRef?: string;
   slug: string;
 }
 
 /**
- * One review's owner-reply block: the existing public reply (if any, read by
- * every visitor) plus — only when `ownerRef` is set — a Reply/Edit reply
- * affordance that opens an inline composer targeting `useReplyToReview`.
+ * One review's owner-reply block: the existing reply (if any, read by every
+ * member who opens the listing) plus, only when `ownerRef` is set, a
+ * Reply/Edit reply affordance that opens an inline composer targeting
+ * `useReplyToReview`.
  */
 export function DirectoryReviewReply({ review, ownerRef, slug }: Props) {
   const { t } = useTranslation();

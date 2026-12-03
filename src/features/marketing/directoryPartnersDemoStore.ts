@@ -17,7 +17,7 @@ import { DIRECTORY_PLACES, type DirectoryPlace } from "./directoryPlaces";
 import { ADULT_LISTING_CATEGORY_SLUG } from "./localCategories";
 
 /**
- * The demo partners row, shared by the public row hook and the admin Partners
+ * The demo partners row, shared by the partners row hook and the admin Partners
  * tab. Demo places carry no listing uuid, so a demo pick keys on the place's
  * slug: `listingId` is the slug and the pick id is `demo-partner-<slug>`. The
  * writes apply the same refusals as the backend (contract section 4, check
@@ -35,7 +35,7 @@ const STATUS_TEXT: Record<RefusalStatus, string> = {
 const SEARCH_RESULT_LIMIT = 20;
 const PICK_ID_PREFIX = "demo-partner-";
 
-/** Places the demo treats as not showing: a seed pick off the public row. */
+/** Places the demo treats as not showing: a seed pick off the partners row. */
 const NOT_SHOWING_SLUGS = new Set(
   DEMO_DIRECTORY_PARTNER_SEED.filter(
     (seed) => seed.publicState !== "showing",
@@ -107,7 +107,7 @@ export function resetDemoDirectoryPartners(
   picks = copySeed(seed);
 }
 
-/** The public row: showing picks only, in position order. */
+/** The partners row: showing picks only, in position order. */
 export function demoPublicDirectoryPartners(): DirectoryPartnerPlace[] {
   return currentPicks().flatMap((pick) => {
     const place = findPlace(pick.slug);
@@ -177,7 +177,7 @@ export function demoSearchDirectoryPartnerCandidates(
 }
 
 /** Appends a pick. Checks run in the backend's order: note length, unknown
- *  listing, already picked, off the public row or 18+, then the limit. */
+ *  listing, already picked, off the partners row or 18+, then the limit. */
 export function demoAddDirectoryPartner(input: {
   listingId: string;
   note?: string | null;

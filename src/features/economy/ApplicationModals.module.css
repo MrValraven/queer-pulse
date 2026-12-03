@@ -212,7 +212,6 @@
   margin-bottom: 8px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -554,7 +553,6 @@
   font-size: var(--text-18);
   line-height: 1.6;
   color: var(--ink);
-  font-style: italic;
   padding: 4px 0 8px;
 }
 
@@ -640,7 +638,6 @@
   font-size: var(--text-19);
   line-height: 1.65;
   color: rgba(var(--cream-rgb), 1);
-  font-style: italic;
 }
 .readFrom {
   font-size: var(--text-13-5);
@@ -692,7 +689,6 @@
   animation: riseIn 0.5s var(--ease) 0.14s both;
 }
 .success h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .success p {

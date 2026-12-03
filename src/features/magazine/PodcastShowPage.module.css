@@ -52,7 +52,6 @@
   text-align: center;
   padding: 24px;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-24);
   color: var(--accent);
 }
@@ -74,14 +73,12 @@
   margin-bottom: 14px;
 }
 .h1 em {
-  font-style: italic;
   font-weight: 400;
   color: var(--accent);
 }
 .byline {
   font-size: var(--text-16);
   color: rgba(var(--cream-rgb), 0.7);
-  font-style: italic;
   font-family: var(--serif);
   font-weight: 300;
   margin-bottom: 22px;
@@ -194,7 +191,6 @@
   letter-spacing: -0.015em;
 }
 .epH h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .epH .meta {
@@ -210,7 +206,6 @@
   text-wrap: pretty;
 }
 .aboutP em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .aboutPLast {
@@ -242,7 +237,6 @@
   margin-bottom: 8px;
 }
 .epFeat h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .epFeat p {
@@ -291,7 +285,6 @@
   line-height: 1;
 }
 .epNum em {
-  font-style: italic;
   color: var(--accent);
 }
 .epInfo h3 {
@@ -302,9 +295,6 @@
   letter-spacing: -0.01em;
   line-height: 1.22;
   margin-bottom: 6px;
-}
-.epInfo h3 em {
-  font-style: italic;
 }
 .epInfo h3 a {
   color: inherit;

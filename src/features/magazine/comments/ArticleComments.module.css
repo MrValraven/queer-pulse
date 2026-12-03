@@ -118,7 +118,6 @@
 .tombstone {
   color: var(--text-strong);
   opacity: 0.6;
-  font-style: italic;
   margin-top: 2px;
 }
 /* The per-comment actions are shared <Button variant="ghost" size="sm">

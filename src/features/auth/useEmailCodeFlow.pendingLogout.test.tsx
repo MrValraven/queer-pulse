@@ -5,12 +5,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../../app/providers/I18nProvider";
 import {
   isLogoutPending,
+  LOGOUT_PENDING_KEY,
   markLogoutPending,
+  readLogoutPending,
 } from "../../shared/api/pendingLogout";
 import { useEmailCodeFlow } from "./useEmailCodeFlow";
 
-// SEC-154: a live email-code sign-in clears an older sign-out's pending
-// logout before the landing load, so the new session is never logged out.
+// SEC-154: a live email-code sign-in clears an older sign-out's unbound
+// pending logout before the landing load, so the new session is never logged
+// out. ENG-741: a marker bound to the older session survives, since its
+// logout can only ever end that session.
 
 const mocks = vi.hoisted(() => ({
   completeEmailCodeSignIn: vi.fn(),
@@ -45,31 +49,54 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe("useEmailCodeFlow and the pending-logout marker", () => {
-  it("clears the marker before a live sign-in lands", async () => {
-    markLogoutPending();
-    mocks.request.mockResolvedValue({
-      challengeId: "challenge-1",
-      expiresAt: "2026-12-02T10:10:00.000Z",
-      resendAvailableAt: "2026-12-02T10:01:00.000Z",
-    });
-    mocks.verify.mockResolvedValue({ redirectTo: "/feed" });
-    const { result } = renderHook(
-      () => useEmailCodeFlow({ redirect: "/feed", onDemoSignedIn: vi.fn() }),
-      { wrapper },
-    );
+/** Runs a live email-code sign-in from request to a verified code. */
+async function signInWithEmailCode(): Promise<void> {
+  mocks.request.mockResolvedValue({
+    challengeId: "challenge-1",
+    expiresAt: "2026-12-02T10:10:00.000Z",
+    resendAvailableAt: "2026-12-02T10:01:00.000Z",
+  });
+  mocks.verify.mockResolvedValue({ redirectTo: "/feed" });
+  const { result } = renderHook(
+    () => useEmailCodeFlow({ redirect: "/feed", onDemoSignedIn: vi.fn() }),
+    { wrapper },
+  );
 
-    act(() => {
-      result.current.setEmail("sam@example.com");
-    });
-    await act(async () => {
-      await result.current.requestCode();
-    });
-    await act(async () => {
-      await result.current.verifyCode("123456");
-    });
+  act(() => {
+    result.current.setEmail("sam@example.com");
+  });
+  await act(async () => {
+    await result.current.requestCode();
+  });
+  await act(async () => {
+    await result.current.verifyCode("123456");
+  });
+}
+
+describe("useEmailCodeFlow and the pending-logout marker", () => {
+  it("clears an unbound marker before a live sign-in lands", async () => {
+    markLogoutPending(null);
+
+    await signInWithEmailCode();
 
     expect(mocks.completeEmailCodeSignIn).toHaveBeenCalledWith("/feed");
     expect(isLogoutPending()).toBe(false);
+  });
+
+  it("clears a marker an older build wrote (a bare timestamp)", async () => {
+    window.localStorage.setItem(LOGOUT_PENDING_KEY, "1733140000000");
+
+    await signInWithEmailCode();
+
+    expect(isLogoutPending()).toBe(false);
+  });
+
+  it("keeps a marker bound to the older session (ENG-741)", async () => {
+    markLogoutPending("old-session");
+
+    await signInWithEmailCode();
+
+    expect(mocks.completeEmailCodeSignIn).toHaveBeenCalledWith("/feed");
+    expect(readLogoutPending()).toEqual({ sessionId: "old-session" });
   });
 });

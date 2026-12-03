@@ -2,7 +2,6 @@
   margin: 10px 0 0;
   max-width: 52ch;
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-16);
   line-height: 1.45;
   color: var(--studio-text-muted);
@@ -10,7 +9,6 @@
 
 .pickNote {
   margin-top: 4px;
-  font-style: italic;
   line-height: 1.35;
   color: var(--studio-text-muted);
   /* Clamp long notes to two lines with an ellipsis. */

@@ -65,7 +65,6 @@
 
 .headline em {
   font-family: var(--serif);
-  font-style: italic;
   color: var(--accent-text);
 }
 

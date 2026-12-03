@@ -21,7 +21,6 @@
   margin-bottom: 8px;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .sub {
@@ -156,7 +155,6 @@
   animation: riseIn 0.5s var(--ease) 0.14s both;
 }
 .success h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .success p {

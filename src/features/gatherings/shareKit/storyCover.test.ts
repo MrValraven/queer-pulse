@@ -19,20 +19,17 @@ import { fitLineShrinking } from "../../../shared/storyShare/storyTextFit";
 import { drawStoryCoverImage } from "./storyCover";
 import {
   STORY_COVER_DAY_GAP,
+  STORY_COVER_FLOW,
+  STORY_COVER_LAYOUT,
   STORY_COVER_TEXT,
-  STORY_COVER_TITLE_LAYOUT,
-  STORY_COVER_WORDMARK,
 } from "./storyCover.data";
+import { fitCoverTitle, layoutCoverTextBlock } from "./storyCoverLayout";
 import {
   drawStoryImage,
   renderStoryImageBlob,
   type StoryImageContent,
 } from "./storyImage";
-import {
-  STORY_TEXT,
-  STORY_TITLE_LAYOUT,
-  STORY_WORDMARK,
-} from "./storyImage.data";
+import { STORY_TEXT, STORY_TITLE_LAYOUT } from "./storyImage.data";
 
 /** Instagram covers y 0-220 at the top and y 1700-1920 at the foot. */
 const SAFE_TOP = 220;
@@ -46,7 +43,6 @@ const ASCENT_RATIO = 1;
 const DESCENT_RATIO = 0.25;
 
 const content: StoryImageContent = {
-  brandName: "QueerPulse",
   formatName: "Dinner",
   dayNumber: "14",
   weekday: "Saturday",
@@ -84,34 +80,163 @@ function expectInkInsideSafeZone(spec: { y: number; size: number }): void {
 describe("STORY_COVER_TEXT", () => {
   it("keeps every fixed line, ascenders and descenders included, inside the safe zone", () => {
     for (const spec of Object.values(STORY_COVER_TEXT)) {
-      if (spec.y === 0) continue; // place and details hang off the title
+      if (spec.y === 0) continue; // the flow layout places every other line
       expectInkInsideSafeZone(spec);
     }
   });
 
-  it("keeps the details under a full-length title at or above y 1610", () => {
-    const detailsBaseline =
-      STORY_COVER_TEXT.title.y +
-      (STORY_COVER_TITLE_LAYOUT.maxLines - 1) *
-        STORY_COVER_TITLE_LAYOUT.lineHeight +
-      STORY_COVER_TITLE_LAYOUT.detailsOffsetY;
-    expect(detailsBaseline).toBeLessThanOrEqual(1610);
-    expectInkInsideSafeZone({
-      y: detailsBaseline,
-      size: STORY_COVER_TEXT.details.size,
-    });
-    expect(detailsBaseline).toBeLessThan(STORY_COVER_TEXT.url.y);
-  });
-
-  it("puts the cover wordmark at y 290 and the URL at y 1670", () => {
-    expect(STORY_COVER_WORDMARK.baselineY).toBe(290);
+  it("puts the URL at y 1670 and every other line in the flow", () => {
     expect(STORY_COVER_TEXT.url.y).toBe(1670);
+    const flowedLines = Object.entries(STORY_COVER_TEXT).filter(
+      ([key]) => key !== "url",
+    );
+    for (const [, spec] of flowedLines) expect(spec.y).toBe(0);
+  });
+});
+
+describe("fitCoverTitle", () => {
+  /** Each character is half the font size wide, so a line of the 840 wide
+   *  title holds 20 characters at 84, 22 at 76, 24 at 68 and 26 at 64. */
+  const measureHalfSize = (line: string, size: number) =>
+    Array.from(line).length * (size / 2);
+  const words = (count: number) => Array(count).fill("abcd").join(" ");
+
+  it("keeps the largest size when the title fits on one line", () => {
+    expect(fitCoverTitle("Supper club", measureHalfSize)).toEqual({
+      size: 84,
+      lines: ["Supper club"],
+    });
   });
 
-  it("keeps both wordmarks, ascenders and descenders included, inside the safe zone", () => {
-    for (const wordmark of [STORY_WORDMARK, STORY_COVER_WORDMARK]) {
-      expectInkInsideSafeZone({ y: wordmark.baselineY, size: wordmark.size });
+  it("takes the largest size that holds the whole title on two lines", () => {
+    // Ten words need three lines from 84 to 72 and two lines at 68.
+    const fit = fitCoverTitle(words(10), measureHalfSize);
+    expect(fit.size).toBe(68);
+    expect(fit.lines).toHaveLength(2);
+  });
+
+  it("keeps the largest size on three lines when no size reaches two", () => {
+    // Twelve words need three lines at every size.
+    const fit = fitCoverTitle(words(12), measureHalfSize);
+    expect(fit.size).toBe(84);
+    expect(fit.lines).toHaveLength(3);
+    expect(fit.lines.join(" ")).toBe(words(12));
+  });
+
+  it("shrinks rather than breaking a long word across lines", () => {
+    // 22 characters break at 84 and 80 and fit whole at 76.
+    const longWord = "a".repeat(22);
+    expect(fitCoverTitle(longWord, measureHalfSize)).toEqual({
+      size: 76,
+      lines: [longWord],
+    });
+  });
+
+  it("ends a title too long for three lines in an ellipsis at the floor size", () => {
+    const fit = fitCoverTitle(words(30), measureHalfSize);
+    expect(fit.size).toBe(64);
+    expect(fit.lines).toHaveLength(3);
+    expect(fit.lines.at(-1)?.endsWith("…")).toBe(true);
+  });
+
+  it("returns no lines for an empty title", () => {
+    expect(fitCoverTitle("", measureHalfSize).lines).toEqual([]);
+  });
+});
+
+describe("layoutCoverTextBlock", () => {
+  const everyBlock = {
+    hasFormatName: true,
+    hasDate: true,
+    hasPlace: true,
+    hasDetails: true,
+  };
+
+  it("grows the gaps so a one-line title at 84 fills the space to y 1590", () => {
+    expect(
+      layoutCoverTextBlock({ ...everyBlock, titleLineCount: 1, titleSize: 84 }),
+    ).toEqual({
+      formatNameBaseline: 1017,
+      dayBaseline: 1240,
+      weekdayBaseline: 1176,
+      monthBaseline: 1240,
+      titleBaselines: [1413],
+      placeBaseline: 1517,
+      detailsBaseline: 1590,
+      titleLineHeight: 94,
+    });
+  });
+
+  it("shrinks the gaps so a three-line title at 64 ends on y 1590", () => {
+    expect(
+      layoutCoverTextBlock({ ...everyBlock, titleLineCount: 3, titleSize: 64 }),
+    ).toEqual({
+      formatNameBaseline: 1017,
+      dayBaseline: 1206,
+      weekdayBaseline: 1142,
+      monthBaseline: 1206,
+      titleBaselines: [1318, 1390, 1462],
+      placeBaseline: 1537,
+      detailsBaseline: 1590,
+      titleLineHeight: 72,
+    });
+  });
+
+  it("keeps the block inside y 990 to 1590 for one to three lines at every size", () => {
+    for (let titleSize = 64; titleSize <= 84; titleSize += 4) {
+      for (let titleLineCount = 1; titleLineCount <= 3; titleLineCount += 1) {
+        const layout = layoutCoverTextBlock({
+          ...everyBlock,
+          titleLineCount,
+          titleSize,
+        });
+        const formatCapTop =
+          layout.formatNameBaseline - STORY_COVER_TEXT.formatName.size * 0.72;
+        expect(formatCapTop).toBeGreaterThanOrEqual(
+          STORY_COVER_FLOW.regionTopY - 1,
+        );
+        expect(layout.detailsBaseline).toBeLessThanOrEqual(
+          STORY_COVER_FLOW.regionBottomY,
+        );
+        expect(layout.weekdayBaseline).toBe(layout.dayBaseline - 64);
+        expect(layout.monthBaseline).toBe(layout.dayBaseline);
+        const lastTitleBaseline = layout.titleBaselines.at(-1) ?? 0;
+        expect(layout.placeBaseline).toBeGreaterThan(lastTitleBaseline);
+        expect(layout.detailsBaseline).toBeGreaterThan(layout.placeBaseline);
+      }
     }
+  });
+
+  it("skips an absent block and its gap", () => {
+    const layout = layoutCoverTextBlock({
+      titleLineCount: 1,
+      titleSize: 84,
+      hasFormatName: false,
+      hasDate: false,
+      hasPlace: true,
+      hasDetails: false,
+    });
+    expect(layout.formatNameBaseline).toBe(0);
+    expect(layout.dayBaseline).toBe(0);
+    expect(layout.weekdayBaseline).toBe(0);
+    expect(layout.detailsBaseline).toBe(0);
+    expect(layout.titleBaselines).toHaveLength(1);
+    expect(layout.placeBaseline).toBeGreaterThan(layout.titleBaselines[0] ?? 0);
+    expect(layout.placeBaseline).toBeLessThanOrEqual(
+      STORY_COVER_FLOW.regionBottomY,
+    );
+  });
+
+  it("returns no title baselines for an empty title", () => {
+    const layout = layoutCoverTextBlock({
+      ...everyBlock,
+      titleLineCount: 0,
+      titleSize: 84,
+    });
+    expect(layout.titleBaselines).toEqual([]);
+    expect(layout.detailsBaseline).toBeLessThanOrEqual(
+      STORY_COVER_FLOW.regionBottomY,
+    );
   });
 });
 
@@ -281,14 +406,32 @@ describe("drawStoryCoverImage", () => {
     expect(bitmap.close).toHaveBeenCalledTimes(1);
   });
 
-  it("darkens the top scrim to 0.85, 0.7 at the middle and clear at the end", () => {
+  it("shades the top lightly: 0.3, 0.1 at the middle and clear at the end", () => {
     const gradientStops: Array<[number, string]> = [];
     drawCover({}, gradientStops);
+    expect(STORY_COVER_LAYOUT.topScrimHeight).toBe(260);
     expect(gradientStops.slice(0, 3)).toEqual([
-      [0, `rgba(${STORY_FALLBACK_PALETTE.plum}, 0.85)`],
-      [0.5, `rgba(${STORY_FALLBACK_PALETTE.plum}, 0.7)`],
+      [0, `rgba(${STORY_FALLBACK_PALETTE.plum}, 0.3)`],
+      [0.5, `rgba(${STORY_FALLBACK_PALETTE.plum}, 0.1)`],
       [1, `rgba(${STORY_FALLBACK_PALETTE.plum}, 0)`],
     ]);
+  });
+
+  it("darkens the photo fade early, so a bright photo settles before the label", () => {
+    const gradientStops: Array<[number, string]> = [];
+    drawCover({}, gradientStops);
+    expect(gradientStops.slice(3)).toEqual([
+      [0, `rgba(${STORY_FALLBACK_PALETTE.plum}, 0)`],
+      [0.55, `rgba(${STORY_FALLBACK_PALETTE.plum}, 0.85)`],
+      [1, `rgba(${STORY_FALLBACK_PALETTE.plum}, 1)`],
+    ]);
+  });
+
+  it("ends the photo fade on the photo's foot, so no hard edge shows", () => {
+    expect(STORY_COVER_LAYOUT.fadeEndY).toBe(STORY_COVER_LAYOUT.photoHeight);
+    expect(STORY_COVER_FLOW.regionTopY).toBeGreaterThanOrEqual(
+      STORY_COVER_LAYOUT.fadeEndY,
+    );
   });
 
   it("starts the weekday and month line a fixed gap after the day number", () => {
@@ -307,20 +450,43 @@ describe("drawStoryCoverImage", () => {
     );
   });
 
-  it("moves the block down by half the lines a short title leaves free", () => {
-    const threeLines = drawCover({ title: THREE_LINE_TITLE }).paintedLines;
-    const oneLine = drawCover({ title: "Supper" }).paintedLines;
-    const shiftY =
-      ((STORY_COVER_TITLE_LAYOUT.maxLines - 1) *
-        STORY_COVER_TITLE_LAYOUT.lineHeight) /
-      2;
-    expect(lineOf(oneLine, "Supper").y).toBe(STORY_COVER_TEXT.title.y + shiftY);
-    expect(lineOf(oneLine, content.details).y).toBe(
-      STORY_COVER_TEXT.title.y +
-        shiftY +
-        STORY_COVER_TITLE_LAYOUT.detailsOffsetY,
+  it("paints a short title and the lines around it where the flow layout puts them", () => {
+    const { paintedLines } = drawCover({ title: "Supper" });
+    const layout = layoutCoverTextBlock({
+      titleLineCount: 1,
+      titleSize: 84,
+      hasFormatName: true,
+      hasDate: true,
+      hasPlace: true,
+      hasDetails: true,
+    });
+    expect(lineOf(paintedLines, "Supper")).toMatchObject({
+      y: layout.titleBaselines[0],
+      size: 84,
+    });
+    expect(lineOf(paintedLines, content.formatName).y).toBe(
+      layout.formatNameBaseline,
     );
-    expect(lineOf(threeLines, content.details).y).toBe(1610);
+    expect(lineOf(paintedLines, content.dayNumber).y).toBe(layout.dayBaseline);
+    expect(lineOf(paintedLines, content.weekday).y).toBe(
+      layout.weekdayBaseline,
+    );
+    expect(lineOf(paintedLines, content.place).y).toBe(layout.placeBaseline);
+    expect(lineOf(paintedLines, content.details).y).toBe(
+      layout.detailsBaseline,
+    );
+  });
+
+  it("paints a title too long for three lines at 64 and ends the details on y 1590", () => {
+    const { paintedLines } = drawCover({ title: THREE_LINE_TITLE });
+    const titleLines = paintedLines.filter((line) =>
+      line.text.startsWith("word"),
+    );
+    expect(titleLines).toHaveLength(3);
+    for (const line of titleLines) expect(line.size).toBe(64);
+    expect(lineOf(paintedLines, content.details).y).toBe(
+      STORY_COVER_FLOW.regionBottomY,
+    );
   });
 
   it("keeps every painted line inside the safe zone for one to three title lines", () => {
@@ -334,6 +500,9 @@ describe("drawStoryCoverImage", () => {
         expect(line.y + line.size * DESCENT_RATIO).toBeLessThanOrEqual(
           SAFE_BOTTOM,
         );
+        if (line.y !== STORY_COVER_TEXT.url.y) {
+          expect(line.y).toBeLessThanOrEqual(STORY_COVER_FLOW.regionBottomY);
+        }
       }
     }
   });
@@ -350,8 +519,8 @@ describe("drawStoryCoverImage", () => {
   });
 });
 
-describe("the story wordmark", () => {
-  it('paints "Queer" and an italic "Pulse" on the plum card and the cover', () => {
+describe("the event story wordmark", () => {
+  it('never paints "Queer" or "Pulse" on the plum card or the cover', () => {
     const plumCard = createRecordingContext([]);
     drawStoryImage(
       plumCard.context as unknown as CanvasRenderingContext2D,
@@ -365,17 +534,11 @@ describe("the story wordmark", () => {
       { ...STORY_FALLBACK_PALETTE },
       fakeBitmap(),
     );
-    for (const { paintedLines, paintedFonts } of [plumCard, cover]) {
-      const queerIndex = paintedLines.findIndex(
-        (line) => line.text === "Queer",
-      );
-      const pulseIndex = paintedLines.findIndex(
-        (line) => line.text === "Pulse",
-      );
-      expect(paintedLines[queerIndex]?.y).toBe(STORY_WORDMARK.baselineY);
-      expect(paintedLines[pulseIndex]?.y).toBe(STORY_WORDMARK.baselineY);
-      expect(paintedFonts[queerIndex]?.startsWith("italic")).toBe(false);
-      expect(paintedFonts[pulseIndex]?.startsWith("italic")).toBe(true);
+    for (const { paintedLines } of [plumCard, cover]) {
+      expect(paintedLines.length).toBeGreaterThan(0);
+      const paintedTexts = paintedLines.map((line) => line.text);
+      expect(paintedTexts).not.toContain("Queer");
+      expect(paintedTexts).not.toContain("Pulse");
     }
   });
 });

@@ -2,7 +2,9 @@ import type { PhotoFraming } from "../../../shared/contracts/contracts";
 import type { TFunction } from "../../../shared/i18n/types";
 import type {
   AdminLandingFeatureDTO,
+  AdminLandingMemberOverridesDTO,
   LandingHiddenReason,
+  LandingPhotoSource,
 } from "./landingFeatures.api";
 
 // i18n scope rule (docs/i18n/extraction-brief.md §1): `hiddenReason` is a
@@ -20,16 +22,24 @@ const HIDDEN_REASON_KEY: Record<LandingHiddenReason, string> = {
   ended: "admin:landing.hidden.ended",
 };
 
-/** What a member slot overrides on the homepage (same seven fields as the
- *  wire DTO). */
+/** What a member slot overrides on the homepage (the wire DTO's fields). */
 export interface LandingMemberOverridesVM {
   profileTagline: string | null;
+  /** Staff eyes only: the homepage and its preview show `landingPhotoUrl`. */
   profileAvatarUrl: string | null;
   isProfilePhotoHidden: boolean;
   subtitle: string | null;
   hasLandingPhoto: boolean;
   landingPhotoUrl: string | null;
+  /** The adapter always sets it (null when the wire leaves it out). */
+  photoSource?: LandingPhotoSource | null;
   photoFraming: PhotoFraming | null;
+}
+
+function toMemberOverridesVM(
+  dto: AdminLandingMemberOverridesDTO,
+): LandingMemberOverridesVM {
+  return { ...dto, photoSource: dto.photoSource ?? null };
 }
 
 /** Admin landing-feature-slot view model: the wire DTO plus a human
@@ -70,6 +80,8 @@ export function dtoToLandingFeatureVM(
     hiddenLabel: dto.hiddenReason
       ? translate(HIDDEN_REASON_KEY[dto.hiddenReason])
       : null,
-    memberOverrides: dto.memberOverrides ?? null,
+    memberOverrides: dto.memberOverrides
+      ? toMemberOverridesVM(dto.memberOverrides)
+      : null,
   };
 }

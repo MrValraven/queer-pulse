@@ -275,7 +275,6 @@ button.skipText {
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .helpHeading em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .helpBody {

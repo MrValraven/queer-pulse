@@ -17,12 +17,17 @@ interface WhoReactedListProps {
   reactors: MessageReactor[];
   isLoading: boolean;
   isError: boolean;
+  /** ENG-768: the error is a mailbox seat the member left, so it names that
+   *  cause and offers no Retry (a retry meets the same refusal). */
+  isSeatLost?: boolean;
   onRetry: () => void;
   /** Own reaction keys whose removal is still settling (see
    *  `WhoReactedSurface`): their button stays focusable but ignores taps. */
   pendingRemovalKeys: MessageReactionKey[];
-  /** Removes the viewer's own reaction with `key`. */
-  onRemove: (key: MessageReactionKey) => void;
+  /** Removes the viewer's own reaction with `key`. Left out where the viewer
+   *  may not react in this thread (ENG-767, `canReactInThread`): the own row
+   *  then shows its reaction with no remove button. */
+  onRemove?: (key: MessageReactionKey) => void;
 }
 
 /** The reactor rows of the "who reacted" sheet (PRD-352), or the loading,
@@ -34,6 +39,7 @@ export function WhoReactedList({
   reactors,
   isLoading,
   isError,
+  isSeatLost = false,
   onRetry,
   pendingRemovalKeys,
   onRemove,
@@ -51,11 +57,17 @@ export function WhoReactedList({
     return (
       <div className={styles.errorState}>
         <p className={listStyles.empty} role="alert">
-          {t("messages:reactors.error")}
+          {t(
+            isSeatLost
+              ? "messages:mailbox.actionError.notStaff"
+              : "messages:reactors.error",
+          )}
         </p>
-        <Button variant="ghost" size="sm" onClick={onRetry}>
-          {t("common:error.retry")}
-        </Button>
+        {!isSeatLost && (
+          <Button variant="ghost" size="sm" onClick={onRetry}>
+            {t("common:error.retry")}
+          </Button>
+        )}
       </div>
     );
   }
@@ -83,7 +95,7 @@ export function WhoReactedList({
             <span className={listStyles.rowName}>
               {reactor.member.displayName}
             </span>
-            {reactor.isMine && (
+            {reactor.isMine && onRemove && (
               <button
                 type="button"
                 className={styles.remove}

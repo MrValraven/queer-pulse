@@ -152,10 +152,6 @@
   color: var(--ink-60);
 }
 
-.noteEdited {
-  font-style: italic;
-}
-
 /* The two icon buttons keep their 44px targets and tuck into the card's
    corner. */
 .noteActions {

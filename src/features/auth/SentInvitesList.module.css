@@ -101,7 +101,6 @@
 }
 .note {
   font-size: var(--text-13);
-  font-style: italic;
   color: var(--ink-60);
   line-height: 1.5;
 }

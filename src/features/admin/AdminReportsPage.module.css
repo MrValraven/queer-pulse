@@ -105,7 +105,6 @@
   padding: 0 var(--admin-panel-pad) var(--admin-panel-pad);
 }
 .notMeasured {
-  font-style: italic;
   font-size: var(--text-20);
   color: var(--ink-60);
 }

@@ -6,7 +6,7 @@ The message list is the hardest front-end problem in chat. A normal virtual list
 
 Keeping hundreds/thousands of message DOM nodes mounted is the reason naive chat UIs jank and leak memory. Production apps virtualize: render only the visible window plus a small overscan. Rocket.Chat migrated its entire message list to a virtualization layer (Virtua's `VList`) for exactly this; GetStream's `VirtualizedMessageList` exists for "high-volume or long-lived channels."
 
-**For QueerPulse:** the current `MessageArea` renders the flattened `useInfiniteQuery` pages directly. That is fine for short threads and simpler to reason about. **Introduce virtualization when** a single conversation regularly exceeds a few hundred rendered messages or you measure scroll jank — not preemptively. If you do, the non-negotiables below still hold; virtualization just changes _how_ you satisfy them.
+**For QueerPulse:** `MessageArea` is already virtualized through `useMessageRowVirtualizer`. The non-negotiables below apply to it; virtualization changes _how_ you satisfy them, and every change to the log goes through that hook.
 
 ## The three non-negotiables
 

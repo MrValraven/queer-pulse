@@ -598,6 +598,70 @@
   border: 1px solid var(--tile-line, rgba(var(--line-rgb), 0.1));
 }
 
+/* ── Leading photo ────────────────────────────────────────────────────────
+   An event reminder leads with the event's cover and a clock badge on its
+   corner (NotificationItemLead.tsx). The frame is what the badge pins to; it
+   carries `.lead`, so the narrow-row grid still places it in column one. */
+.leadPhotoFrame {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+/* The photo fills the lead's shape: the tile's 40px rounded square on the
+   classic row (36px compact), the 4:5 portrait through `.leadRect` in a
+   content row. The coral wash is what shows while it loads, and the inset
+   hairline is the tile's own, so a pale photo keeps its edge. */
+.leadPhoto {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-12);
+  object-fit: cover;
+  background: rgba(var(--accent-rgb), 0.1);
+  outline: 1px solid rgba(var(--line-rgb), 0.1);
+  outline-offset: -1px;
+}
+.leadPhotoCompact {
+  width: 36px;
+  height: 36px;
+}
+:global([data-theme="dark"]) .leadPhoto {
+  background: rgba(var(--accent-rgb), 0.16);
+  outline-color: rgba(var(--line-rgb), 0.16);
+}
+/* A coral disc with a light cream clock on the bottom-right corner, ringed in the
+   page colour like the celebration star, so it reads against any photo and
+   never meets the unread dot on the top-right. */
+.leadPhotoBadge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--cream);
+  box-shadow: 0 1px 3px rgba(var(--plum-rgb), 0.22);
+  /* The primary Button's label ink on coral: --cream-rgb stays light in
+     both themes, as the disc does. */
+  color: rgba(var(--cream-rgb), 1);
+  font-size: var(--text-10);
+  pointer-events: none;
+}
+/* The portrait photo's badge, a size up to suit the 64 by 80 lead. */
+.leadFrame .leadPhotoBadge {
+  right: -5px;
+  bottom: -5px;
+  width: 24px;
+  height: 24px;
+  border-width: 2.5px;
+  font-size: var(--text-13);
+}
+
 /* ── Toned tiles ──────────────────────────────────────────────────────────
    A tile whose kind names an area (`icon.tone`) wears that area's colour: a
    wash that deepens a little toward the lower right, a hairline and a top

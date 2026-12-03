@@ -683,6 +683,18 @@ export default defineConfig([
   },
   // Message reactions ARE emoji by design (WhatsApp/Slack-style ❤️😂👍) — the
   // glyphs are the feature's data, not chrome, so react-icons doesn't apply.
+  // The admin Marketing messages demo seed mirrors staff-written outreach copy
+  // word for word (the backend seed is the source). Its 💙 🫶 😊 are part of
+  // the message a person sends, the same as reactions above, so react-icons
+  // does not apply. Scoped to the two seed data files; the page code stays
+  // guarded.
+  {
+    files: [
+      "src/features/admin/marketingMessages/marketingMessages.seed.ts",
+      "src/features/admin/marketingMessages/marketingMessagesColdApproach.seed.ts",
+    ],
+    rules: { "local/no-emoji": "off" },
+  },
   {
     files: ["src/features/messages/reactionKeys.ts"],
     rules: { "local/no-emoji": "off" },

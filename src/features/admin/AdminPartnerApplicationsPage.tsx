@@ -44,10 +44,11 @@ function idSetWith(
  * Admin triage of incoming partner applications. Sourced from
  * usePartnerApplications (GET /partner-applications — admin-only, 403s for a
  * non-admin), with approve/reject wired to useTriagePartnerApplication
- * (PATCH /partner-applications/:id). Approving surfaces the org on the public
- * partners page; rejecting closes it out with an optional note. The mutation
- * invalidates the queue + public listing; we also drop the row locally with a
- * short leave animation so the decision reads instantly in either mode.
+ * (PATCH /partner-applications/:id). Approving surfaces the org on the
+ * members-only partners page; rejecting closes it out with an optional note.
+ * The mutation invalidates the queue + partners list; we also drop the row
+ * locally with a short leave animation so the decision reads instantly in
+ * either mode.
  */
 export function AdminPartnerApplicationsPage() {
   const { t } = useTranslation();

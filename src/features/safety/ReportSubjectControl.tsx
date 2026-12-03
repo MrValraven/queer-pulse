@@ -22,14 +22,15 @@ interface Props {
  * subject identity plus their own namespace's localized `label`/`ariaLabel`,
  * keeping the copy in each surface's catalog while the behaviour lives here.
  *
- * Not auth-gated, and that is now TRUE rather than intended. `POST /reports` is
- * public: `ReportsController` used to sit behind `ActiveMemberGuard`, so every
- * one of these buttons opened a modal a signed-out visitor could fill in and
- * never file, ending on the generic "couldn't submit" toast with no hint that
- * signing in would have fixed it. The guard is gone (PRD-280), so this control
- * and the housing triggers it mirrors (`HousingListingPage` / `LandlordPage` /
- * `FlatmateCard`) and `DirectoryReportControl`, none of which check
- * `useAuth()`, all keep working for a visitor who never signed in.
+ * Not auth-gated: it checks no sign-in state itself, and `POST /reports`
+ * accepts a signed-out filer. `ReportsController` is class-guarded by
+ * `ActiveMemberGuard`, and `create` carries `@Public()` with
+ * `OptionalJwtAuthGuard` so that guard steps aside for it (PRD-280). So this
+ * control, the housing triggers it mirrors (`HousingListingPage` /
+ * `LandlordPage` / `FlatmateCard`) and `DirectoryReportControl`, none of which
+ * check `useAuth()`, all keep working for a visitor who never signed in. On
+ * the directory pages (`DirectoryAsideFooter` mounts it there) every read is
+ * members only, so the viewer who files from one is an active member.
  *
  * A signed-out filing reaches the moderator with no name and no prior-report
  * record behind it, which is the trade the standalone form spells out. What it

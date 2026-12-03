@@ -154,7 +154,6 @@
 .sectionNote {
   margin: 0;
   font-size: var(--text-12);
-  font-style: italic;
   color: var(--ink-40);
 }
 
@@ -206,7 +205,6 @@
 .slipHistoryLabel {
   margin: 16px 2px 0;
   font-size: var(--text-12);
-  font-style: italic;
   color: var(--ink-40);
 }
 

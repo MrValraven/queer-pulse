@@ -62,7 +62,8 @@ export type OnlineListingCategory =
   (typeof ONLINE_LISTING_CATEGORY_SLUGS)[number];
 
 /** The 18+ category. Online only, behind an acknowledgement in the form, and
- *  left out of every public read by the backend. */
+ *  left out of the directory's browse reads: `GET /directory/adult` is the
+ *  one read that lists it. */
 export const ADULT_LISTING_CATEGORY_SLUG = "intimacy";
 
 /** Every category id the directory knows, place ids first, each once. */

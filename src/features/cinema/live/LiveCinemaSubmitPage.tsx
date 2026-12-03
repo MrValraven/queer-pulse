@@ -33,11 +33,13 @@ import styles from "./submit/LiveSubmit.module.css";
 import { LiveSubmitAside } from "./submit/LiveSubmitAside";
 import { LiveSubmitCallBanner } from "./submit/LiveSubmitCallBanner";
 import { LiveSubmitDone } from "./submit/LiveSubmitDone";
+import { LiveSubmitPersonaGate } from "./submit/LiveSubmitPersonaGate";
 import { LiveSubmitReview } from "./submit/LiveSubmitReview";
 import { LiveSubmitStepCaptions } from "./submit/LiveSubmitStepCaptions";
 import { LiveSubmitStepFilm } from "./submit/LiveSubmitStepFilm";
 import { LiveSubmitStepRights } from "./submit/LiveSubmitStepRights";
 import { useBlockedField } from "./submit/useBlockedField";
+import { useSubmitPersonaGate } from "./submit/useSubmitPersonaGate";
 
 const REVIEW_STEP = LIVE_SUBMIT_STEPS.length - 1;
 const NEXT_LABEL_KEYS = [
@@ -174,8 +176,10 @@ function WizardStep({
 /**
  * The live submit wizard: the film, captions, rights, then review with the
  * screening agreement verbatim from the server. `?call=<slug>` attaches an open
- * call while it is open. The draft lives in memory only and survives every
- * failed send; a failure names its cause above the nav. Nothing here is priced.
+ * call while it is open. The persona gate stands in for the wizard until the
+ * member owns a film or video persona. The draft lives in memory only and
+ * survives every failed send; a failure names its cause above the nav.
+ * Nothing here is priced.
  */
 export function LiveCinemaSubmitPage() {
   const { t } = useTranslation();
@@ -189,6 +193,7 @@ export function LiveCinemaSubmitPage() {
   const form = useLiveSubmitForm();
   const filmUpload = useLiveFilmUpload();
   const { draft } = form;
+  const personaGate = useSubmitPersonaGate(form);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
   const [isBlockerShown, setIsBlockerShown] = useState(false);
@@ -308,9 +313,17 @@ export function LiveCinemaSubmitPage() {
                 onAnother={startAnother}
                 uploadSubmissionId={filmUpload.submissionId}
               />
+            ) : personaGate.gateStatus !== null ? (
+              <LiveSubmitPersonaGate
+                status={personaGate.gateStatus}
+                isAtPersonaCap={personaGate.isAtPersonaCap}
+                isRetrying={personaGate.isRetrying}
+                onRetry={personaGate.retry}
+                onCreated={personaGate.creditCreatedPersona}
+              />
             ) : (
               <>
-                <div>
+                <FadeIn>
                   <LiveSubmitCallBanner
                     slug={callSlug}
                     call={call}
@@ -346,7 +359,7 @@ export function LiveCinemaSubmitPage() {
                     }
                     onNext={next}
                   />
-                </div>
+                </FadeIn>
                 <LiveSubmitAside />
               </>
             )}

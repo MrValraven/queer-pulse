@@ -8,6 +8,7 @@ import {
   type ConversationMediaEntry,
 } from "../conversationMediaFilters";
 import { conversations as mockConversations, type Conversation } from "../data";
+import { isNotStaffError } from "../mailboxes/mailboxScope";
 import type { MessageGroup } from "../useMessagesController.helpers";
 import { useMessageViewer } from "../useMessageViewer";
 import {
@@ -174,6 +175,10 @@ export function useConversationMedia(
     isLoading: isLiveEnabled && query.isPending,
     /** The first page failed with nothing cached to show instead. */
     isError: isLiveEnabled && query.isLoadingError,
+    /** ENG-768: that failure was a mailbox seat the member no longer holds
+     *  (403 `IDENTITY_NOT_STAFF`), which a retry cannot change. */
+    isSeatLost:
+      isLiveEnabled && query.isLoadingError && isNotStaffError(query.error),
     hasNextPage: isLiveEnabled && hasNextPage,
     isFetchingNextPage: isLiveEnabled && isFetchingNextPage,
     isNextPageError: isLiveEnabled && query.isFetchNextPageError,

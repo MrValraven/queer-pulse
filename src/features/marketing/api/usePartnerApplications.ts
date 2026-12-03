@@ -92,7 +92,7 @@ export function useTriagePartnerApplication() {
       void queryClient.invalidateQueries({
         queryKey: ["partner-applications"],
       });
-      // An approval turns into a public partner → refresh the public listing too.
+      // An approval turns into a listed partner → refresh the partners list too.
       void queryClient.invalidateQueries({ queryKey: ["partners"] });
     },
   });

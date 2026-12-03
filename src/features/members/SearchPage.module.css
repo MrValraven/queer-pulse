@@ -40,7 +40,6 @@
   position: relative;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -201,7 +200,6 @@
 .jumpText b {
   font-family: var(--serif);
   font-weight: 400;
-  font-style: italic;
   font-size: var(--text-18);
   color: var(--accent);
 }
@@ -350,7 +348,6 @@
   margin: 0 0 14px;
 }
 .comingSoonTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .comingSoonText {

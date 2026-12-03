@@ -206,9 +206,6 @@ div.backBar {
   letter-spacing: -0.025em;
   line-height: 0.98;
 }
-.name em {
-  font-style: italic;
-}
 /* Role, pronouns and the staff badge form one "who this person is" cluster, so
    they share a line. Wrapping drops the badge below the text on narrow columns
    rather than breaking the role itself. */
@@ -299,7 +296,6 @@ div.backBar {
 .hereForHint {
   font-size: var(--text-12);
   color: var(--ink-40);
-  font-style: italic;
 }
 .cta {
   display: flex;
@@ -478,7 +474,6 @@ div.backBar {
 }
 /* An italic accent word inside a section title. */
 .sectionHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -646,7 +641,6 @@ button.socialChip {
   font-size: var(--text-13-5);
   color: var(--ink-60);
   line-height: 1.62;
-  font-style: italic;
   border-left: 2px solid rgba(var(--accent-rgb), 0.28);
   padding-left: 12px;
 }

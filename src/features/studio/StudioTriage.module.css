@@ -26,10 +26,6 @@
   color: var(--studio-text-muted);
 }
 
-.flaggedList {
-  font-style: italic;
-}
-
 /* The claim row's italic jade line takes the chip ink for jade on its own
    wash (--studio-jade-text is 4.49:1 there in light). Element plus doubled
    class outranks council's `.claimRow .text em`. */
@@ -49,7 +45,6 @@ div.claimText.claimText em {
 
 .decisionNote {
   margin: 6px 0 0;
-  font-style: italic;
   color: var(--studio-text-muted);
 }
 

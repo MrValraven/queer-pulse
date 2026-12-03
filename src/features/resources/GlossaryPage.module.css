@@ -133,7 +133,6 @@
   letter-spacing: -0.04em;
   line-height: 0.85;
   margin-bottom: 16px;
-  font-style: italic;
 }
 .termList {
   display: grid;
@@ -194,7 +193,6 @@
   text-wrap: pretty;
 }
 .termDef em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .termDef b {
@@ -252,7 +250,6 @@
   margin-bottom: 10px;
 }
 .foot h3 em {
-  font-style: italic;
   color: var(--accent);
 }
 .foot p {
@@ -263,6 +260,5 @@
   max-width: 48ch;
 }
 .foot p em {
-  font-style: italic;
   color: var(--accent-ink);
 }

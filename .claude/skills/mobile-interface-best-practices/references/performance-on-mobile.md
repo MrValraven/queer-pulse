@@ -3,9 +3,9 @@
 Speed and smoothness on real phones — the constraint QueerPulse actually ships
 against. Each rule is one line, then a short _why_.
 
-**In QueerPulse:** the main entry chunk is **~2.77 MB** (it exceeds Workbox's
-2 MiB precache default — see `vite.config.ts`), which means slow first paint and
-jank on low-end phones. Route-level code-splitting is the single biggest lever
+**In QueerPulse:** keep the entry chunk small (the latest measurement is in the
+`vite.config.ts` precache comment); Workbox precaches it under a 2 MiB per-file
+cap, and every extra kilobyte slows first paint on low-end phones. Route-level code-splitting is the single biggest lever
 here. Heavy deps to keep out of the entry chunk: `maplibre-gl`, the `visx`
 charts, and the Studio/Cinema sub-apps.
 
@@ -26,7 +26,7 @@ The three CWV are **LCP, INP, CLS**. **INP became a stable Core Web Vital in
 
 ## JavaScript weight
 
-- **Split by route with `React.lazy` + `Suspense`.** _Only the current screen's code ships; the ~2.77 MB entry chunk collapses toward the current view._
+- **Split by route with `React.lazy` + `Suspense`.** _Only the current screen's code ships._
 - **Prefer dynamic `import()` for on-demand features** (maps, charts, editors, heavy modals). _Keeps rarely-used code out of the initial bundle._
 - **Lean on tree-shaking and side-effect-free ESM.** _Dead code never reaches the phone._
 - **Set and enforce a performance budget.** _Over half of users abandon a load beyond 3 s; keep the entry chunk well under the 2 MiB precache ceiling so Workbox caches it at all._

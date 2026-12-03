@@ -42,12 +42,10 @@ export function SoberHonestSection(_props: SoberHonestSectionProps) {
 }
 
 interface SoberVenuesSectionProps {
-  safeSpacesPath: string;
+  directoryPath: string;
 }
 
-export function SoberVenuesSection({
-  safeSpacesPath,
-}: SoberVenuesSectionProps) {
+export function SoberVenuesSection({ directoryPath }: SoberVenuesSectionProps) {
   const { t } = useTranslation();
   return (
     <div className={`${styles.sec} ${styles.secCream}`}>
@@ -76,7 +74,7 @@ export function SoberVenuesSection({
           ))}
         </div>
         <div className={styles.seeAll}>
-          <Link to={safeSpacesPath} className={styles.seeAllLink}>
+          <Link to={directoryPath} className={styles.seeAllLink}>
             {t("resources:sober.venues.seeAllCta")} <FiArrowRight aria-hidden />
           </Link>
         </div>

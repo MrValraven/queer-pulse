@@ -304,6 +304,22 @@ describe("forum adapters: washes and co-author (DES-406, PRD-408)", () => {
   });
 });
 
+describe("forum adapters: the archive hold (ENG-770)", () => {
+  it("carries a held thread as unpublished and held", () => {
+    const card = threadToCard(
+      threadResponse({ isPublished: false, isHeldByArchive: true }),
+      t,
+      fmt,
+    );
+    expect(card.isPublished).toBe(false);
+    expect(card.isHeldByArchive).toBe(true);
+  });
+
+  it("reads an older backend with no flag as not held", () => {
+    expect(threadToCard(threadResponse(), t, fmt).isHeldByArchive).toBe(false);
+  });
+});
+
 describe("forum adapters: the OP badge on a thread with no named author (ENG-494)", () => {
   const erasedAuthor = { handle: "", displayName: "Member", avatarUrl: null };
 

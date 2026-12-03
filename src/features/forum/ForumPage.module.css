@@ -30,7 +30,6 @@
   line-height: 1;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .hero p {
@@ -195,7 +194,6 @@
   font-size: var(--text-12);
   color: var(--ink-40);
   font-family: var(--serif);
-  font-style: italic;
 }
 .sbDivider {
   height: 1px;

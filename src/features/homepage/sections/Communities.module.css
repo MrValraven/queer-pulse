@@ -53,7 +53,6 @@
   max-width: 18ch;
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .headText {
@@ -200,7 +199,7 @@
   width: 30px;
   height: 17px;
   border-radius: var(--radius-pill);
-  background: rgba(var(--plum-rgb), 0.14);
+  background: rgba(var(--line-rgb), 0.14);
   position: relative;
   transition: background 0.2s var(--ease);
   flex: none;
@@ -504,7 +503,6 @@
   color: var(--text-strong);
 }
 .spotName em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -516,7 +514,6 @@
 }
 .spotQuote p {
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 400;
   font-size: var(--text-19);
   line-height: 1.4;
@@ -609,6 +606,12 @@
   font-size: var(--text-13);
   color: var(--ink-60);
   margin-bottom: 14px;
+}
+/* Transparent to the host row's flex layout on wide screens; on phones it
+   becomes one text run beside the avatar (see the mobile block), so the
+   sentence wraps as one run of prose beside the avatar. */
+.hostText {
+  display: contents;
 }
 .host b {
   color: var(--ink);
@@ -911,7 +914,17 @@
   border-color: rgba(var(--cream-rgb), 0.1);
 }
 :global([data-theme="dark"]) .cat {
-  background: rgba(var(--cream-rgb), 0.1);
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.1);
+}
+/* The ON rule (.toolToggle.toolToggleOn .tg) is more specific, so the on
+   track keeps its jade in dark. */
+:global([data-theme="dark"]) .tg {
+  background: rgba(var(--line-rgb), 0.28);
+}
+:global([data-theme="dark"]) .dotActivism,
+:global([data-theme="dark"]) .wd_activism {
+  background: var(--line-strong);
 }
 
 /* ---------- reduced motion ---------- */
@@ -960,16 +973,281 @@
     display: none;
   }
 }
-@media (--sm) {
+/* ---------- phones and small tablets ----------
+   One control family below the mobile cutover: every pill shares the paper
+   surface, the .14 hairline and the pill radius. Category chips are 40px with
+   a 44px tap area; the other pills are 44px. The search
+   and the category row span the full width; the secondary controls sit in a
+   two-column grid (language | area, then open-to-join | sort). The category
+   row and the rail scroll sideways, bleed to the screen edge and snap back to
+   the page gutter, so their first pill lines up with the text above. */
+@media (--mobile) {
   /* headText and headRight stack on narrow screens, so the row's gap and
      margin-bottom (tuned for a side-by-side layout) double up as one
      oversized block of dead space above the toolbar. */
   .head {
-    gap: var(--gap-sm);
+    gap: 18px;
     margin-bottom: var(--gap-grid);
   }
+  .eyebrow {
+    margin-bottom: 10px;
+  }
+  .sub {
+    margin-top: 10px;
+  }
+  .headRight .headCta {
+    padding: 8px 18px;
+    font-size: var(--text-13-5);
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .toolSearch,
+  .toolChips {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .toolSearch input {
+    min-height: 46px;
+    padding: 12px 18px 12px 44px;
+    font-size: var(--text-16);
+  }
+  .toolSearch svg {
+    left: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  /* The scrollers clip, so their 7px block padding holds the focus ring
+     (3px offset + 3px ring) and the matching negative margin keeps the
+     visible spacing unchanged. */
+  .toolChips {
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin: -7px
+      calc(-1 * var(--wrap-px) - env(safe-area-inset-right, 0px)) -7px
+      calc(-1 * var(--wrap-px) - env(safe-area-inset-left, 0px));
+    padding: 7px calc(var(--wrap-px) + 24px) 7px
+      calc(var(--wrap-px) + env(safe-area-inset-left, 0px));
+    scroll-padding-inline: calc(
+      var(--wrap-px) + env(safe-area-inset-left, 0px)
+    );
+    /* The end padding is wider than the fade, so the last chip comes to rest
+       fully opaque once the row is scrolled to its end. */
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) calc(100% - 28px),
+      rgba(0, 0, 0, 0)
+    );
+  }
+  .toolChips::-webkit-scrollbar {
+    display: none;
+  }
+  .fchip {
+    position: relative;
+    flex: none;
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: var(--text-13);
+    scroll-snap-align: start;
+  }
+  :global([data-theme="dark"]) .fchip.fchipOn {
+    background: rgba(var(--cream-rgb), 1);
+    /* css-scale-allow: non-flipping-text. The selected chip's fill is locked
+       cream here, so its label stays plum. */
+    color: var(--plum);
+    border-color: transparent;
+  }
+  /* A 40px chip with a 44px hit area: the inset is measured from inside the
+     1px border, so 3px reaches 2px past each outer edge. The row's block
+     padding leaves room for the extension inside the scroller's clip. */
+  .fchip::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+
+  .toolPick {
+    min-width: 0;
+  }
+  /* The shared Select is restyled from here through its container class, so
+     its trigger joins the pill family on small screens only. */
+  .toolPick > button[aria-haspopup="listbox"] {
+    min-height: 44px;
+    height: 100%;
+    gap: 6px;
+    padding: 0 12px 0 16px;
+    font-size: var(--text-13);
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid rgba(var(--line-rgb), 0.14);
+    border-radius: var(--radius-pill);
+  }
+  .toolPick > button[aria-expanded="true"] {
+    border-color: var(--line-strong);
+  }
+
+  .toolToggle {
+    min-height: 44px;
+    min-width: 0;
+    padding: 0 14px 0 12px;
+    font-size: var(--text-13);
+  }
+  .toolSpacer {
+    display: none;
+  }
+  /* The sort pill carries its own label, so the Select inside drops its
+     border and reads as the value half of one control. */
+  .toolSort {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    gap: 2px;
+    padding-left: 14px;
+    font-size: var(--text-12);
+    white-space: nowrap;
+    background: var(--paper);
+    border: 1px solid rgba(var(--line-rgb), 0.14);
+    border-radius: var(--radius-pill);
+  }
+  .toolSort .toolPick {
+    flex: 1 1 auto;
+  }
+  /* The trigger overlaps the pill's 1px border on both edges so its own tap
+     target is the full 44px. */
+  .toolSort .toolPick > button[aria-haspopup="listbox"] {
+    min-height: 44px;
+    margin-block: -1px;
+    padding-left: 6px;
+    background: transparent;
+    border-color: transparent;
+  }
+  /* Keyboard focus rings the whole sort pill, so the label and the value read
+     as one control. The trigger drops its own ring and border here. */
+  .toolSort:has(.toolPick > button:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--ring-cream);
+  }
+  .toolSort .toolPick > button[aria-haspopup="listbox"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+    border-color: transparent;
+  }
+
+  .resultCount {
+    margin: 0 0 12px;
+  }
+
+  .grid {
+    gap: 16px;
+  }
+  .rail {
+    gap: 8px;
+    margin: -7px
+      calc(-1 * var(--wrap-px) - env(safe-area-inset-right, 0px)) -7px
+      calc(-1 * var(--wrap-px) - env(safe-area-inset-left, 0px));
+    padding: 7px calc(var(--wrap-px) + 24px) 7px
+      calc(var(--wrap-px) + env(safe-area-inset-left, 0px));
+    scroll-padding-inline: calc(
+      var(--wrap-px) + env(safe-area-inset-left, 0px)
+    );
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 1) calc(100% - 28px),
+      rgba(0, 0, 0, 0)
+    );
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail .railRow {
+    min-height: 44px;
+    gap: 9px;
+    padding: 0 16px 0 14px;
+    background: var(--paper);
+    border: 1px solid rgba(var(--line-rgb), 0.14);
+    border-radius: var(--radius-pill);
+    box-shadow: none;
+    scroll-snap-align: start;
+  }
+  .rail .railRow.railRowActive {
+    border-color: var(--line-strong);
+    box-shadow: none;
+  }
+  .rail .railRow:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--ring-cream);
+  }
+  .railName {
+    font-size: var(--text-13);
+    white-space: nowrap;
+  }
+  .railEmpty {
+    padding: 8px 0;
+  }
+  .hostText {
+    display: block;
+    min-width: 0;
+  }
+}
+/* Tablet widths have room for the demo's four secondary controls on one row.
+   The live toolbar only has two, so it keeps its two halves. */
+@media (--lg-up) and (--mobile) {
+  .tools:not(.toolsLive) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Below about 360px (or a larger default text size) the paired controls get
+   too narrow for their labels, so each one takes a full row. */
+@media (max-width: 22.4375em) {
+  .tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (--sm) {
   .spotMedia {
     height: 200px;
+  }
+  /* Category and verified badges would collide on a narrow image, so the
+     verified one moves to the bottom corner; both sit on the live card's
+     14px badge inset. */
+  .cat {
+    top: var(--gap-sm);
+    left: var(--gap-sm);
+  }
+  .veri {
+    top: auto;
+    right: var(--gap-sm);
+    bottom: var(--gap-sm);
+  }
+  /* A hanging indent keeps the label and its cadence in one wrapping run,
+     with wrapped lines aligned under the text after the dot. */
+  .whhItem {
+    display: block;
+    padding-left: 15px;
+    text-indent: -15px;
+  }
+  .whhItem .wd {
+    display: inline-block;
+    margin-right: 9px;
+    vertical-align: middle;
+    text-indent: 0;
   }
   .spotBody {
     padding: 24px;

@@ -49,7 +49,6 @@
   color: var(--text-strong);
 }
 .title em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -261,7 +260,6 @@
   color: var(--text-strong);
 }
 .chapterTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .chapterSummary {

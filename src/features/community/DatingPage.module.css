@@ -39,7 +39,6 @@
   max-width: 16ch;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -69,7 +68,6 @@
   line-height: 1.04;
 }
 .secHead h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .secHead p {
@@ -221,7 +219,6 @@
   margin-bottom: 20px;
 }
 .recHead em {
-  font-style: italic;
   color: var(--accent);
 }
 .recStrip {
@@ -285,7 +282,6 @@
   margin-bottom: 14px;
 }
 .socialLeft h2 em {
-  font-style: italic;
   color: var(--accent);
 }
 .socialLeft p {

@@ -11,6 +11,7 @@ import { portraitFramingForSave } from "../../members/memberPhotoFraming";
 import type { LandingMemberOverridesVM } from "../api/landingFeatures.adapters";
 import { LandingPortraitToolbar } from "./LandingPortraitToolbar";
 import { LandingReplacePhotoDialog } from "./LandingReplacePhotoDialog";
+import { isStaffLandingPhoto } from "./landingDraft.selectors";
 import { slotNameOf } from "./landingEditLabels";
 import { useLandingEditorState } from "./landingEditorState";
 import { useLandingPortraitGestures } from "./useLandingPortraitGestures";
@@ -46,15 +47,13 @@ function MemberPortraitFrame({
   const repositionButtonRef = useRef<HTMLButtonElement>(null);
   // A slot that stops being the active one leaves reposition mode for good.
   if (!isActiveSlot && isRepositionRequested) setIsRepositionRequested(false);
+  // The frame shows the landing photo alone, as the homepage does: a slot
+  // with no homepage copy (or one held back) shows initials, with no framing.
   const currentPhotoUrl = overrides.isProfilePhotoHidden
     ? null
-    : (overrides.landingPhotoUrl ?? overrides.profileAvatarUrl);
+    : overrides.landingPhotoUrl;
   const hasPhoto = currentPhotoUrl !== null;
-  // A stored landing photo held back (the member is not eligible right now)
-  // leaves the profile photo on screen; framing it would land on the other.
-  const canReposition =
-    hasPhoto &&
-    !(overrides.hasLandingPhoto && overrides.landingPhotoUrl === null);
+  const canReposition = hasPhoto;
   const isRepositioning =
     isRepositionRequested && canReposition && isActiveSlot;
   const commitFraming = (next: PhotoFraming) =>
@@ -139,7 +138,7 @@ function MemberPortraitFrame({
           canReposition={canReposition}
           hasProfilePhoto={overrides.profileAvatarUrl !== null}
           isPhotoHidden={overrides.isProfilePhotoHidden}
-          hasLandingPhoto={overrides.hasLandingPhoto}
+          hasStaffPhoto={isStaffLandingPhoto(overrides)}
           isRepositioning={isRepositioning}
           framing={framing}
           isFramed={overrides.photoFraming !== null}

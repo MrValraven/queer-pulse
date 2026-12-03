@@ -140,7 +140,7 @@ const PractitionersLandingPage = lazyNamed(
 );
 
 /** Marketing, policy, roadmap/press, about/help/volunteer, partners, activism,
- *  and the public "local" surfaces (visas/arriving/directory/business listing). */
+ *  and the "local" surfaces (visas/arriving/directory/business listing). */
 export function marketingRoutes() {
   return (
     <>
@@ -229,8 +229,7 @@ export function marketingRoutes() {
         }
       />
 
-      {/* Local: visas/arriving/directory/business listing (safe-spaces live in
-          the safety feature) */}
+      {/* Local: visas/arriving/directory/business listing */}
       <Route path={routes.visas} element={<VisasPage />} />
       <Route path={routes.arriving} element={<ArrivingPage />} />
       <Route
