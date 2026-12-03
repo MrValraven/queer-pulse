@@ -18,7 +18,6 @@
   line-height: 1;
 }
 .pageH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
@@ -30,7 +29,6 @@
 }
 .dek em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 .grid {
@@ -65,16 +63,12 @@
   letter-spacing: -0.015em;
 }
 .sheetHi h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .sheetBy {
   font-size: var(--text-13-5);
   color: var(--studio-text-muted);
   margin: 6px 0 14px;
-}
-.sheetBy em {
-  font-style: italic;
 }
 .specs {
   display: flex;
@@ -136,7 +130,6 @@
   color: var(--ink-40);
   text-align: center;
   margin: 4px 0 24px;
-  font-style: italic;
   font-family: var(--serif);
 }
 .staff {
@@ -218,9 +211,6 @@
   font-weight: 600;
   color: rgba(var(--studio-ink-rgb), 1);
 }
-.transcriber h5 em {
-  font-style: italic;
-}
 .transcriber p {
   font-size: var(--text-12-5);
   color: var(--studio-text-muted);
@@ -228,7 +218,6 @@
 }
 .transcriber p em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 .checkout {
@@ -246,7 +235,6 @@
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .checkout h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .chSub {
@@ -336,7 +324,6 @@
   flex: 1;
 }
 .sn em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 0.85);
 }
 .sv {
@@ -347,7 +334,6 @@
   color: var(--studio-text-muted);
   line-height: 1.55;
   margin-top: 10px;
-  font-style: italic;
   font-family: var(--serif);
 }
 .splitFoot em {
@@ -418,7 +404,6 @@
 .chNote {
   font-size: var(--text-11-5);
   color: var(--studio-text-muted);
-  font-style: italic;
   font-family: var(--serif);
   text-align: center;
   margin-top: 12px;

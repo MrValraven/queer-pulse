@@ -278,6 +278,9 @@ export const forum: Catalog = {
     "This goes live {date}. Until then you are the only one who can open it.",
   "unpublished.scheduledBodyNoDate":
     "This is waiting for its publishing time. Until then you are the only one who can open it.",
+  "unpublished.heldTitle": "On hold while the community is archived",
+  "unpublished.heldBody":
+    "The community was archived before this went live, so it waits until the community is unarchived. Until then you are the only one who can open it, and you can delete it whenever you like.",
   "unpublished.moderatorReviewTitle": "Waiting for review",
   "unpublished.moderatorReviewBody":
     "A member sent this for review. Approve or decline it in <link>Forum review</link>.",
@@ -288,6 +291,8 @@ export const forum: Catalog = {
     "This goes live {date}. Until then only its author and the moderators can open it.",
   "unpublished.moderatorScheduledBodyNoDate":
     "This is waiting for its publishing time. Until then only its author and the moderators can open it.",
+  "unpublished.moderatorHeldBody":
+    "The community was archived before this went live, so it waits until the community is unarchived. Until then only its author and the moderators can open it, and its author can still delete it.",
   "unpublished.reviewTitle": "With the editors",
   "unpublished.reviewBody":
     "You sent this for review. It joins the forum once somebody approves it.",
@@ -481,6 +486,8 @@ export const forum: Catalog = {
     "We couldn't find a member with that handle to credit as co-author. Check the handle and post again.",
   "error.coAuthorSelf":
     "You're already credited on this thread, so you can't also be its co-author.",
+  "error.communityArchived":
+    "This community is archived, so its threads stay as they are: nothing here can be replied to, voted on, edited, closed, pinned or deleted, and you can't start following them. You can still read everything posted here.",
 
   // ── Following a thread (SOC-13) ───────────────────────────────────────────
   "follow.followCta": "Follow",

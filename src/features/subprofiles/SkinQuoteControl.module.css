@@ -119,9 +119,10 @@
   pointer-events: none;
 }
 
-/* Synthesised from the upright alias (see the @font-face above). */
+/* The italic itself comes from the global `data-member-text` rule in
+   base.css (the owner typed these `*word*` marks); here it is synthesised
+   from the upright alias (see the @font-face above). */
 .emphasis {
-  font-style: italic;
   color: var(--accent-ink);
 }
 /* The dark-safe coral (plain --accent on dark, 6.22:1 on paper), the way

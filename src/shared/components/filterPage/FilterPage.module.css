@@ -39,7 +39,6 @@
   margin-bottom: 14px;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .lead {
@@ -486,7 +485,6 @@
   letter-spacing: -0.005em;
 }
 .count b em {
-  font-style: italic;
   color: var(--accent);
 }
 /* Groups the mobile Filters button with the sort control so they stay together

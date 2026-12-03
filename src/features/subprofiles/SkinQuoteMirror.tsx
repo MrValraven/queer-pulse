@@ -11,7 +11,7 @@ import styles from "./SkinQuoteControl.module.css";
  */
 function EmphasisWords({ words }: { words: string }) {
   return (
-    <em className={styles.emphasis}>
+    <em className={styles.emphasis} data-member-text="">
       <span className={styles.asterisk}>*</span>
       {words}
       <span className={styles.asterisk}>*</span>

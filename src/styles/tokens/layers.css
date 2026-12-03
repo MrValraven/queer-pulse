@@ -81,8 +81,8 @@
   --z-room-loader: 2000;
   /* The installed-app boot sequence (features/system/AppLaunch). Above the
      room loader: on a cold launch in standalone it owns the screen before
-     anything else has painted, and a post-sign-in RoomLoader raised underneath
-     it would be a loader on top of a loader. */
+     anything else has painted. The two no longer overlap, because AppLaunch
+     skips itself on a sign-in return and leaves that moment to RoomLoader. */
   --z-app-launch: 2100;
   /* Toasts sit at the very top. See the note above. */
   --z-toast: 9999;

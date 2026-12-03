@@ -33,7 +33,6 @@
 }
 
 .title em {
-  font-style: italic;
   font-weight: 400;
   color: var(--studio-accent-text);
 }

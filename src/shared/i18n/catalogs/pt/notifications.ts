@@ -1394,6 +1394,10 @@ export const notifications: Catalog = {
     "Alguém quer ir juntes contigo a {eventTitle}",
   "type.go_together_pair_invite.textNamed":
     "<profile>{name}</profile> quer ir juntes contigo a {eventTitle}",
+  "type.go_together_pair_invite.textNamedEarlier":
+    "<profile>{name}</profile> convidou-te há algum tempo para irem juntes a {eventTitle}",
+  "type.go_together_pair_invite.textEarlier":
+    "Alguém te convidou há algum tempo para irem juntes a {eventTitle}",
   "type.go_together_unmatched.meta": "Atualização do Vamos juntes",
   "type.go_together_unmatched.text":
     "Ainda não encontrámos um grupo para {eventTitle}. Vamos continuar a procurar",
@@ -1827,6 +1831,20 @@ export const notifications: Catalog = {
   "type.volunteer_team_invite.textNamed":
     "<profile>{name}</profile> convidou-te para a equipa de voluntariado.",
   "type.volunteer_team_invite.meta": "Convite para equipa",
+  "type.volunteer_team_accepted.text":
+    "Alguém entrou na tua equipa de voluntariado.",
+  "type.volunteer_team_accepted.textNamed":
+    "<profile>{name}</profile> entrou na tua equipa de voluntariado.",
+  "type.volunteer_team_accepted.meta": "Equipa de voluntariado",
+  "type.volunteer_team_declined.text":
+    "Alguém recusou o teu convite para a equipa de voluntariado.",
+  "type.volunteer_team_declined.textNamed":
+    "<profile>{name}</profile> recusou o teu convite para a equipa de voluntariado.",
+  "type.volunteer_team_declined.meta": "Equipa de voluntariado",
+  "type.volunteer_team_left.text": "Alguém saiu da tua equipa de voluntariado.",
+  "type.volunteer_team_left.textNamed":
+    "<profile>{name}</profile> saiu da tua equipa de voluntariado.",
+  "type.volunteer_team_left.meta": "Equipa de voluntariado",
   "cinemaCreditRole.director": "Realização",
   "cinemaCreditRole.coDirector": "Corealização",
   "cinemaCreditRole.writer": "Argumento",

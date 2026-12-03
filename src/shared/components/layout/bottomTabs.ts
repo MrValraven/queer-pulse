@@ -4,7 +4,6 @@ import {
   FiCalendar,
   FiHome,
   FiInfo,
-  FiMapPin,
   FiUsers,
 } from "react-icons/fi";
 import { isGatedLink } from "../../../app/authGate";
@@ -32,7 +31,7 @@ export interface BottomTab {
  *
  * MEMBER_TABS holds three links; BottomTabBar renders "More" and "You" (the
  * avatar button) as the last two slots.
- * PUBLIC_TABS holds three: signing in is the app bar's job (Navbar renders it
+ * PUBLIC_TABS holds two: signing in is the app bar's job (Navbar renders it
  * in the installed-mode strip), and duplicating it at the bottom gave a
  * logged-out visitor two sign-in affordances on one screen.
  *
@@ -79,9 +78,8 @@ export const MEMBER_TABS: BottomTab[] = [
  * `authGate.ts`; the derivation below is what enforces that.
  *
  * Chosen for what a visitor with no account can actually use: the resource
- * library (the platform's public-service front door), the safe-spaces guide
- * (already the Community menu's logged-out feature promo), and About (what
- * this place is, and the route to requesting an invite).
+ * library (the platform's public-service front door) and About (what this
+ * place is, and the route to requesting an invite).
  */
 const PUBLIC_TAB_CANDIDATES: BottomTab[] = [
   {
@@ -90,13 +88,6 @@ const PUBLIC_TAB_CANDIDATES: BottomTab[] = [
     href: routes.resources,
     icon: FiBookOpen,
     matchPrefixes: [routes.resources],
-  },
-  {
-    key: "places",
-    labelKey: "nav:places",
-    href: routes.safeSpaces,
-    icon: FiMapPin,
-    matchPrefixes: [routes.safeSpaces],
   },
   {
     key: "about",

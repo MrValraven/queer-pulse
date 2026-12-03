@@ -43,6 +43,182 @@ export const changelog: Catalog = {
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-12-02.headline":
     "O Cinema em toda a QueerPulse, bloqueios que valem em todo o lado e personas autónomas privadas.",
+  "changelog.entries.member-photos-members-only.title":
+    "As fotos dos membros agora são só para membros",
+  "changelog.entries.member-photos-members-only.body":
+    "Fotos e imagens do chat só abrem para membros com sessão iniciada, e as páginas públicas mostram cópias próprias.",
+  "changelog.entries.place-photos-hold-on-first-load.title":
+    "As fotos dos locais aparecem junto com a página",
+  "changelog.entries.place-photos-hold-on-first-load.body":
+    "Quando abres a página de um local por um link ou depois de recarregar, as fotos aparecem logo junto com o resto.",
+  "changelog.entries.loading-screen-shows-the-new-logo.title":
+    "Os ecrãs de carregamento mostram o novo logótipo",
+  "changelog.entries.loading-screen-shows-the-new-logo.body":
+    "Enquanto uma página carrega, o logótipo da QueerPulse brilha suavemente e os seus anéis pulsam a partir do centro.",
+  "changelog.entries.event-stories-cleaner-layout.title":
+    "As stories de eventos no Instagram ficam mais limpas",
+  "changelog.entries.event-stories-cleaner-layout.body":
+    "O logótipo sai, vês mais da foto do evento, e os detalhes por baixo ganham espaço e ajustam-se ao título.",
+  "changelog.entries.marketing-messages-library.title":
+    "O admin guarda as nossas mensagens de divulgação num só sítio",
+  "changelog.entries.marketing-messages-library.body":
+    "Uma secção de Marketing guarda o pitch, as apresentações e os convites a artistas em inglês e português, prontos a copiar.",
+  "changelog.entries.upright-type-everywhere.title":
+    "O texto da QueerPulse fica direito",
+  "changelog.entries.upright-type-everywhere.body":
+    "Títulos, legendas e citações deixam o itálico, e o logótipo e o itálico que aplicas mantêm-no.",
+  "changelog.entries.landing-add-panel-roomier.title":
+    "Adicionar alguém à página inicial tem mais espaço",
+  "changelog.entries.landing-add-panel-roomier.body":
+    "No Admin, o painel abre largo sobre a pré-visualização e a caixa da citação cresce enquanto escreves.",
+  "changelog.entries.landing-rail-drag-stays-in-the-list.title":
+    "Reordenar os destaques da página inicial fica dentro da lista",
+  "changelog.entries.landing-rail-drag-stays-in-the-list.body":
+    "Uma linha arrastada no editor da página inicial para no fim da lista, e a página deixa de rolar com ela.",
+  "changelog.entries.safe-spaces-move-to-the-directory.title":
+    "Os espaços seguros vivem agora no diretório local",
+  "changelog.entries.safe-spaces-move-to-the-directory.body":
+    "A página própria dos espaços seguros e o formulário de nomeação saíram, e os links antigos abrem a página inicial.",
+  "changelog.entries.anonymous-post-photos-stay-unlinked.title":
+    "As fotos do fórum deixam o teu perfil de fora",
+  "changelog.entries.anonymous-post-photos-stay-unlinked.body":
+    "Uma foto do fórum que reutilizava a tua foto de perfil passa a ter a sua própria ligação, por isso uma publicação anónima já não pode ser associada ao teu perfil.",
+  "changelog.entries.group-chats-say-why-an-action-failed.title":
+    "As conversas de grupo dizem porque é que uma ação falhou",
+  "changelog.entries.group-chats-say-why-an-action-failed.body":
+    "Depois de saíres de um grupo, as reações e o Guardar deixam de aparecer lá, e um fixar ou uma reação recusados dizem-te o motivo.",
+  "changelog.entries.pin-errors-say-why.title":
+    "Os erros ao fixar dizem porquê",
+  "changelog.entries.pin-errors-say-why.body":
+    "Quando uma mensagem não pode ser fixada ou desafixada, vês agora a razão em português e em inglês.",
+  "changelog.entries.space-staff-see-gated-feed.title":
+    "A equipa de uma comunidade vê os seus espaços no feed",
+  "changelog.entries.space-staff-see-gated-feed.body":
+    "Se ajudas a gerir uma comunidade, as publicações e os tópicos só para membros dos seus espaços chegam agora também ao teu feed.",
+  "changelog.entries.event-reminders-show-the-event-photo.title":
+    "Os lembretes de eventos mostram a foto do evento",
+  "changelog.entries.event-reminders-show-the-event-photo.body":
+    "O lembrete de um evento a que vais abre com a capa dele, com um pequeno relógio no canto.",
+  "changelog.entries.message-links-say-why-a-chat-wont-open.title":
+    "Os links de mensagens dizem porque é que uma conversa não abre",
+  "changelog.entries.message-links-say-why-a-chat-wont-open.body":
+    "Uma notificação ou link para uma conversa que não podes abrir diz agora que ela não está disponível, e se a ligação falhar, tenta outra vez sozinho.",
+  "changelog.entries.mailbox-team-exits-say-why.title":
+    "As conversas das caixas de mensagens dizem quando saíste da equipa",
+  "changelog.entries.mailbox-team-exits-say-why.body":
+    "Se te tirarem da equipa da caixa de mensagens de um negócio, persona ou empresa, as conversas dela dizem-te agora que já não fazes parte da equipa.",
+  "changelog.entries.held-threads-tell-their-author.title":
+    "Os tópicos em espera dizem a quem os escreveu porquê",
+  "changelog.entries.held-threads-tell-their-author.body":
+    "Se o teu tópico está à espera que a comunidade deixe de estar arquivada, a página dele diz-te isso e lembra-te que ainda o podes apagar.",
+  "changelog.entries.community-mentions-follow-the-community-page.title":
+    "As menções a comunidades seguem a página da comunidade",
+  "changelog.entries.community-mentions-follow-the-community-page.body":
+    "Uma menção a uma comunidade num post, tópico ou mensagem só mostra o nome da comunidade se conseguires abrir a página dela.",
+  "changelog.entries.scheduled-threads-wait-while-archived.title":
+    "Os tópicos agendados esperam enquanto a comunidade está arquivada",
+  "changelog.entries.scheduled-threads-wait-while-archived.body":
+    "Um tópico agendado para depois de a comunidade ser arquivada fica escondido até ela deixar de estar arquivada, e quem o escreveu ainda o pode cancelar.",
+  "changelog.entries.message-edits-say-why-they-failed.title":
+    "As edições de mensagens dizem porque não ficaram guardadas",
+  "changelog.entries.message-edits-say-why-they-failed.body":
+    "Quando uma edição é recusada, por exemplo depois de fecharem os 15 minutos para editar, vês o motivo na tua língua.",
+  "changelog.entries.who-reacted-removes-only-where-you-can-react.title":
+    "A lista de quem reagiu só te deixa remover onde podes reagir",
+  "changelog.entries.who-reacted-removes-only-where-you-can-react.body":
+    "Se já não estás num grupo, a lista de quem reagiu deixa de te oferecer a opção de remover a tua reação lá.",
+  "changelog.entries.mentions-name-only-what-you-can-open.title":
+    "As tuas menções só mostram o nome do que consegues abrir",
+  "changelog.entries.mentions-name-only-what-you-can-open.body":
+    "Se um tópico ou uma comunidade foi arquivado ou retirado, ou há um bloqueio entre ti e quem o escreveu, as tuas menções mostram-no sem o nome.",
+  "changelog.entries.older-photos-keep-uploader-private.title":
+    "As fotos antigas mantêm privado quem as carregou",
+  "changelog.entries.older-photos-keep-uploader-private.body":
+    "As fotos guardadas num formato de link antigo carregam agora como as outras, sem o id de nenhuma conta no endereço.",
+  "changelog.entries.mentions-keep-closed-threads-private.title":
+    "As menções mantêm privados os tópicos fechados",
+  "changelog.entries.mentions-keep-closed-threads-private.body":
+    "Uma menção a um tópico de uma comunidade arquivada ou escondida só mostra o título a quem ainda consegue abrir esse tópico.",
+  "changelog.entries.sign-in-shows-the-constellation.title":
+    "As estrelas da entrada aparecem na app instalada",
+  "changelog.entries.sign-in-shows-the-constellation.body":
+    "Ao voltares da Google na app instalada, vais direto para a constelação, sem o ecrã de arranque.",
+  "changelog.entries.sign-in-loader-ends-with-a-check.title":
+    "Um visto quando o teu feed está pronto",
+  "changelog.entries.sign-in-loader-ends-with-a-check.body":
+    "Depois de entrares, o ponto laranja ao centro deixa de pulsar e mostra um visto quando tudo está pronto.",
+  "changelog.entries.tidier-homepage-on-phones.title":
+    "Uma página inicial mais arrumada no telemóvel",
+  "changelog.entries.tidier-homepage-on-phones.body":
+    "A barra de topo e os filtros das comunidades ficam alinhados e cabem bem em qualquer telemóvel, no modo claro e no escuro.",
+  "changelog.entries.one-clear-button-on-faces.title":
+    "Um só botão em destaque junto a cada membro",
+  "changelog.entries.one-clear-button-on-faces.body":
+    "Cada pessoa em destaque tem agora o botão Junta-te à QueerPulse em qualquer ecrã; Explorar pessoas fica contornado.",
+  "changelog.entries.closed-community-threads-stay-off-feed.title":
+    "Os tópicos de comunidades fechadas ficam fora do teu feed",
+  "changelog.entries.closed-community-threads-stay-off-feed.body":
+    "Os tópicos e publicações de uma comunidade arquivada ou escondida já não chegam ao teu feed, aos guardados, às fotos nem às notificações quando estás fora dela.",
+  "changelog.entries.archived-threads-stay-as-they-are.title":
+    "Os tópicos arquivados ficam como estão",
+  "changelog.entries.archived-threads-stay-as-they-are.body":
+    "Numa comunidade arquivada, nada se pode apagar, os tópicos mantêm os votos, as edições e as respostas aceites como estavam, e continuas a poder ler tudo.",
+  "changelog.entries.profile-photo-change-keeps-reused-ones.title":
+    "Mudar a foto de perfil mantém-na onde a reutilizaste",
+  "changelog.entries.profile-photo-change-keeps-reused-ones.body":
+    "Se também usaste a tua foto de perfil antiga numa publicação, evento ou comunidade, mudar a foto de perfil já não a remove de lá.",
+  "changelog.entries.more-group-messages-say-why.title":
+    "Mais mensagens de grupo dizem porquê",
+  "changelog.entries.more-group-messages-say-why.body":
+    "As ações de grupo que não podem avançar dizem-te agora a razão, e os grupos do Vamos juntes já não mostram definições que não podes mudar.",
+  "changelog.entries.volunteer-decisions-save-cleanly.title":
+    "As decisões sobre voluntariado guardam-se sem erro",
+  "changelog.entries.volunteer-decisions-save-cleanly.body":
+    "Aceitar ou recusar uma pessoa voluntária que entretanto saiu da QueerPulse já não mostra um erro depois de a decisão ficar guardada.",
+  "changelog.entries.reused-photos-stay-put.title":
+    "As fotos que reutilizas ficam no sítio",
+  "changelog.entries.reused-photos-stay-put.body":
+    "Trocar a foto de uma publicação, anúncio ou avaliação já não a remove dos outros sítios onde usaste a mesma imagem.",
+  "changelog.entries.archived-communities-close-threads.title":
+    "Comunidades arquivadas fecham os tópicos do fórum",
+  "changelog.entries.archived-communities-close-threads.body":
+    "Os tópicos de uma comunidade arquivada ou escondida ficam só para quem é membro, e os de uma comunidade arquivada já não aceitam novas respostas.",
+  "changelog.entries.mutual-counts-respect-privacy.title":
+    "As contagens em comum respeitam a privacidade",
+  "changelog.entries.mutual-counts-respect-privacy.body":
+    "As contagens de conexões em comum nos cartões, sugestões e convites deixam de fora quem está escondido de ti.",
+  "changelog.entries.group-errors-name-the-reason.title":
+    "Os erros dos grupos dizem o que aconteceu",
+  "changelog.entries.group-errors-name-the-reason.body":
+    "Quando não dá para remover alguém ou mudar um papel num grupo, a mensagem diz-te porquê.",
+  "changelog.entries.late-go-together-invites-say-so.title":
+    "Convites do Vamos juntes que chegam tarde avisam",
+  "changelog.entries.late-go-together-invites-say-so.body":
+    "Um convite do Vamos juntes que te chega mais tarde diz agora que foi enviado há algum tempo.",
+  "changelog.entries.moved-listings-link-ahead.title":
+    "Negócios que mudaram de sítio ligam ao novo anúncio",
+  "changelog.entries.moved-listings-link-ahead.body":
+    "Ao marcar um anúncio como mudado, podes escolher o teu novo anúncio e a página antiga passa a levar diretamente até lá.",
+  "changelog.entries.team-answers-reach-you.title":
+    "Sabe quando respondem aos teus convites de equipa",
+  "changelog.entries.team-answers-reach-you.body":
+    "Agora sabes quando alguém entra, recusa ou sai da tua equipa de voluntariado, e um convite do Go together chega ao teu amigo assim que pode participar.",
+  "changelog.entries.cohost-invites-wait.title":
+    "Os convites para coanfitriã esperam pela resposta",
+  "changelog.entries.cohost-invites-wait.body":
+    "Aceitar ou recusar um convite para coanfitriã espera agora pelo servidor, e um aceite recusado fica na página e diz-te porquê.",
+  "changelog.entries.private-community-photos-stay-private.title":
+    "As fotos das comunidades privadas ficam privadas",
+  "changelog.entries.private-community-photos-stay-private.body":
+    "As fotos do fórum em comunidades privadas, e as fotos da tua biblioteca usadas em publicações e anúncios, seguem as mesmas regras de acesso da página onde estão.",
+  "changelog.entries.hidden-members-leave-counts.title":
+    "Quem se escondeu também sai das contagens",
+  "changelog.entries.hidden-members-leave-counts.body":
+    "As ligações em comum e as contagens de recomendações e seguidores deixam de fora quem se escondeu de ti, te bloqueou ou mantém a rede privada.",
+  "changelog.entries.sign-in-stays-signed-in.title":
+    "Iniciar sessão mantém a tua sessão iniciada",
+  "changelog.entries.sign-in-stays-signed-in.body":
+    "Um fim de sessão que não tinha terminado já não pode terminar uma sessão que iniciaste depois.",
   "changelog.entries.blocks-hold-everywhere.title":
     "Os bloqueios valem em eventos, voluntariado e comunidades",
   "changelog.entries.blocks-hold-everywhere.body":
@@ -78,11 +254,23 @@ export const changelog: Catalog = {
   "changelog.entries.persona-editorial-index.title":
     "As personas leem-se como o índice de uma revista",
   "changelog.entries.persona-editorial-index.body":
-    "Uma lista numerada fica ao lado de uma pré-visualização da capa, dos detalhes e do Visitar de cada persona.",
+    "Uma lista numerada fica ao lado de uma pré-visualização da capa com o avatar, dos detalhes e do Visitar de cada persona.",
+  "changelog.entries.cinema-film-file-checked-on-pick.title":
+    "O Cinema avisa logo quando um ficheiro não é um filme",
+  "changelog.entries.cinema-film-file-checked-on-pick.body":
+    "Um ficheiro escolhido para o Cinema é verificado no teu dispositivo assim que o escolhes, e um ficheiro com som e sem imagem é recusado depois de enviado.",
+  "changelog.entries.cinema-submit-needs-film-persona.title":
+    "Envia um filme a partir da tua persona de cinema ou vídeo",
+  "changelog.entries.cinema-submit-needs-film-persona.body":
+    "O formulário de envio do Cinema abre quando tens uma persona de realização, vídeo ou outra ligada ao cinema, e podes criá-la ali mesmo.",
   "changelog.entries.cinema-across-queerpulse.title":
     "Envia o teu filme para o Cinema e encontra filmes em toda a QueerPulse",
   "changelog.entries.cinema-across-queerpulse.body":
     "Quem realiza pode enviar o filme para a nossa equipa rever, e os filmes aparecem na pesquisa, no feed, nas páginas de persona e como cartões em publicações e conversas.",
+  "changelog.entries.cinema-back-to-queerpulse.title":
+    "O Cinema tem um caminho de volta à QueerPulse",
+  "changelog.entries.cinema-back-to-queerpulse.body":
+    "Uma seta no início do menu do Cinema leva-te de volta ao teu feed.",
   "changelog.releases.2026-12-01.headline":
     "A QueerPulse abre mais depressa, e as páginas para comunidades e artistas ficam alinhadas.",
   "changelog.entries.smaller-app-download.title":

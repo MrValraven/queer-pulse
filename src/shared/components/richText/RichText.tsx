@@ -135,6 +135,9 @@ export function RichText({
       // Read by `SelectionToolbar`: a plain-text field takes no inline
       // formatting, since `textContent` would drop it on the next keystroke.
       data-plain-text={plainText ? "true" : undefined}
+      // What a person formats in here is member formatting: Cmd/Ctrl+I keeps
+      // its italic through the global `data-member-text` rule in base.css.
+      data-member-text={plainText ? undefined : ""}
       data-ph={placeholder}
       // contentEditable has no implicit ARIA role a screen reader can rely
       // on, so it's made explicit — this is the WAI-ARIA authoring-practice

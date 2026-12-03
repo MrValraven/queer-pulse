@@ -367,6 +367,12 @@
     );
 }
 
+/* A persona with an avatar badge lifts the plate's craft clear of the badge
+   that hangs over the plate's lower-left edge. */
+:is(.coverLayer, .featureCover)[data-has-avatar-badge="true"] .plate {
+  padding-bottom: calc(var(--avatar-badge-size) / 2 + 24px);
+}
+
 .thumbFrame.plate {
   align-items: center;
   justify-content: center;
@@ -408,6 +414,8 @@
   align-self: start;
   position: sticky;
   top: 96px;
+  --avatar-badge-size: 80px;
+  --avatar-badge-inset: 24px;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -416,14 +424,21 @@
 
 /* Every persona's cover is stacked here; the active one sits on top at full
    opacity. The one it replaces holds until the fade has finished, so the
-   swap never dips to the empty frame. */
+   swap never dips to the empty frame. The stack itself does not clip: each
+   layer rounds and clips its own cover in `.coverClip`, which leaves the
+   avatar badge free to hang below the edge. */
 .coverStack {
   position: relative;
   aspect-ratio: 3 / 2;
-  overflow: hidden;
   isolation: isolate;
   border-radius: var(--radius-card);
   background: rgba(var(--plum-rgb), 0.06);
+}
+
+/* Room for the half of the badge that hangs below the covers, so it never
+   reaches the craft eyebrow in the details below. */
+.coverStack[data-has-avatar-badge="true"] {
+  margin-bottom: calc(var(--avatar-badge-size) / 2);
 }
 
 .coverLayer {
@@ -437,24 +452,62 @@
   opacity: 1;
 }
 
+.coverClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-card);
+}
+
 .coverLayer .coverFrame {
   border-radius: 0;
 }
 
+/* The incoming cover settles from a slight scale inside its clip, so the
+   zoom never spills past the rounded edge. The layer's opacity carries the
+   cover and its badge together. An outgoing layer holds at full opacity
+   until the fade ends, so its badge fades out on its own: the part hanging
+   below the cover has nothing on top to hide it. */
 @media (prefers-reduced-motion: no-preference) {
   .coverLayer {
-    transform: scale(1.04);
-    transition:
-      opacity 0s linear 0.6s,
-      transform 0s linear 0.6s;
+    transition: opacity 0s linear 0.6s;
   }
 
   .coverLayer[data-active="true"] {
-    transform: none;
-    transition:
-      opacity 0.6s var(--ease),
-      transform 1.2s var(--ease);
+    transition: opacity 0.6s var(--ease);
   }
+
+  .coverLayer .coverFrame {
+    transform: scale(1.04);
+    transition: transform 0s linear 0.6s;
+  }
+
+  .coverLayer[data-active="true"] .coverFrame {
+    transform: none;
+    transition: transform 1.2s var(--ease);
+  }
+
+  .coverLayer[data-active="false"] .avatarBadge {
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+  }
+}
+
+/* ── Avatar badge ─────────────────────────────────────────────────────── */
+
+/* The persona's avatar, centred on the cover's bottom edge near its left
+   corner. The ring is the page ground, so the badge reads as cut out of the
+   cover the way a profile header's avatar does. */
+.avatarBadge {
+  position: absolute;
+  left: var(--avatar-badge-inset);
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  border-radius: var(--radius-avatar);
+  box-shadow: 0 0 0 4px var(--cream);
+  transform: translateY(50%);
 }
 
 /* Every persona's text shares one cell, so the panel is always as tall as the
@@ -635,13 +688,22 @@
 /* ── One persona: the feature ─────────────────────────────────────────── */
 
 .feature {
+  --avatar-badge-size: 96px;
+  --avatar-badge-inset: 32px;
   display: grid;
   gap: 32px;
   align-items: start;
 }
 
 .featureCover {
+  position: relative;
   min-width: 0;
+}
+
+/* Room for the half of the badge that hangs below the cover, in both the
+   stacked and the side by side layout. */
+.featureCover[data-has-avatar-badge="true"] {
+  margin-bottom: calc(var(--avatar-badge-size) / 2);
 }
 
 .featureBody {

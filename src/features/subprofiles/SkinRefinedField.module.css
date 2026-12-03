@@ -141,7 +141,6 @@
 /* An example reads as an example: italic and faint, where a value is never
    italic. The copy carries an "e.g." prefix too (`refinedExample`). */
 .surface:is(.input, .textarea)::placeholder {
-  font-style: italic;
   color: var(--ink-40);
   opacity: 1;
 }

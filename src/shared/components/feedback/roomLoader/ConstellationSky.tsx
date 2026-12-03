@@ -28,6 +28,8 @@ const TONE_CLASS = {
 interface ConstellationSkyProps {
   /** The clock starts here: the tree grows and the camera settles. */
   hasEntered: boolean;
+  /** The last step has ticked: your heartbeat stops and a check draws inside you. */
+  isDone: boolean;
   /** The lines retract and the discs shrink away. */
   isExiting: boolean;
 }
@@ -35,10 +37,12 @@ interface ConstellationSkyProps {
 /**
  * The drawing itself: the vouch tree from the marketing film. You pop in at
  * the centre and beat, the tree grows out of you generation by generation
- * with a spark running down each line, and the camera eases back.
+ * with a spark running down each line, and the camera eases back. Once the
+ * last step ticks you hold still and a coral check draws inside you.
  */
 export function ConstellationSky({
   hasEntered,
+  isDone,
   isExiting,
 }: ConstellationSkyProps) {
   const isNarrow = useMediaQuery(NARROW_QUERY);
@@ -51,6 +55,7 @@ export function ConstellationSky({
   const glowId = `${idPrefix}-glow`;
   const stateClasses = [
     hasEntered ? styles.isGrowing : "",
+    isDone ? styles.isDone : "",
     isExiting ? styles.isLeaving : "",
   ].join(" ");
 
@@ -155,7 +160,11 @@ function TreePerson({
   );
 }
 
-/** You, at the origin: a coral disc in a soft ring and glow that beats. */
+/**
+ * You, at the origin: a coral disc in a soft ring and glow that beats while
+ * the steps tick by. When the last one ticks, a cream disc pops in inside you
+ * and a coral check draws on it.
+ */
 function TreeRoot({ tree, glowId }: { tree: VouchTree; glowId: string }) {
   return (
     <g
@@ -166,6 +175,15 @@ function TreeRoot({ tree, glowId }: { tree: VouchTree; glowId: string }) {
         <circle r={tree.glowRadius} fill={`url(#${glowId})`} />
         <circle className={styles.rootHalo} r={tree.haloRadius} />
         <circle className={styles.rootCore} r={tree.rootRadius} />
+        <g>
+          <circle className={styles.rootCheckDisc} r={tree.checkDiscRadius} />
+          <path
+            className={styles.rootCheck}
+            d={tree.checkPath}
+            pathLength={1}
+            strokeWidth={tree.checkStrokeWidth}
+          />
+        </g>
       </g>
     </g>
   );

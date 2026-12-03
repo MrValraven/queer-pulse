@@ -85,10 +85,6 @@
   border-color: rgba(var(--cream-rgb), 0.7);
 }
 
-.chipLegacy .chipText {
-  font-style: italic;
-}
-
 .chip:has(input:focus-visible) {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);

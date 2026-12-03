@@ -1,0 +1,74 @@
+/* The Drop mark. Geometry lives in dropMark.geometry.ts; this file holds the
+ * colours and the ripple motion. The motion runs on the loader's 3200ms beat
+ * (the PageLoader halo breathes once per 3200ms and the ripples pulse twice in
+ * that time), and every delay subtracts `--drop-elapsed`, so a caller handing
+ * over a wait already in progress keeps the mark in phase.
+ *
+ * The motion stays upright and only changes opacity. The keyframes are
+ * declared here because a CSS module cannot reach a global one. */
+
+.mark {
+  --drop-mark-ink: var(--plum);
+  display: inline-block;
+  overflow: visible;
+  vertical-align: middle;
+  flex: none;
+}
+
+/* On the near-black dark ground plum disappears, so the ink flips to the
+ * cream text colour, the way BrandMark's rings follow `currentColor`. */
+:global([data-theme="dark"]) .mark {
+  --drop-mark-ink: var(--text-strong);
+}
+
+.ink {
+  fill: none;
+  stroke: var(--drop-mark-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.letter {
+  fill: var(--accent);
+}
+
+/* Ripples: the drawing holds still and the three ripple circles light up
+ * from the centre out, so each beat reads as a pulse travelling outward. One
+ * pulse per 1600ms, so two pulses fall inside each 3200ms halo breath. The
+ * middle circle peaks 130ms after the inner one and the outer circle 130ms
+ * after the middle. */
+.ripples .rippleInner,
+.ripples .rippleMiddle,
+.ripples .rippleOuter {
+  animation: dropMarkRipplePulse 1600ms var(--ease-in-out)
+    calc(-604ms - var(--drop-elapsed, 0ms)) infinite;
+}
+.ripples .rippleMiddle {
+  animation-delay: calc(-474ms - var(--drop-elapsed, 0ms));
+}
+.ripples .rippleOuter {
+  animation-delay: calc(-344ms - var(--drop-elapsed, 0ms));
+}
+
+@keyframes dropMarkRipplePulse {
+  0% {
+    opacity: 0.3;
+  }
+  12% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0.3;
+  }
+}
+
+/* Reduced motion: the finished logo, still. With no animation every opacity
+ * rests at 1. */
+@media (prefers-reduced-motion: reduce) {
+  .ripples .rippleInner,
+  .ripples .rippleMiddle,
+  .ripples .rippleOuter {
+    animation: none;
+  }
+}

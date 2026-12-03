@@ -25,7 +25,6 @@
   text-align: right;
 }
 .value em {
-  font-style: italic;
   color: var(--accent);
 }
 

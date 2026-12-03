@@ -101,8 +101,10 @@ function SpanView({ span }: { span: MarkdownSpan }) {
     );
   }
   if (span.type === "emphasis") {
+    // The member typed this `*word*` themselves, so it keeps its italic
+    // through the global `data-member-text` rule in base.css.
     return (
-      <em>
+      <em data-member-text="">
         <MentionText text={span.text} />
       </em>
     );

@@ -243,7 +243,6 @@
 }
 
 .successTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -310,7 +309,6 @@
 }
 
 .expiredTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 

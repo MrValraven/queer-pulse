@@ -4484,7 +4484,7 @@ export const admin: Catalog = {
   "housingCoop.field.name": "Name",
   "housingCoop.field.nameEm": "Name: emphasised word",
   "housingCoop.field.nameEmHint":
-    "The one word styled in italic coral on the public card. Leave blank for none.",
+    "The one word set in coral on the public card. Leave blank for none.",
   "housingCoop.field.city": "City",
   "housingCoop.field.area": "Area",
   "housingCoop.field.households": "Households",
@@ -5364,7 +5364,7 @@ export const admin: Catalog = {
   "landing.portrait.replace": "Replace photo",
   "landing.portrait.add": "Add photo",
   "landing.portrait.useProfile": "Use profile photo",
-  "landing.portrait.removeHomepagePhoto": "Remove homepage photo",
+  "landing.portrait.removeUploadedPhoto": "Remove uploaded photo",
   "landing.portrait.zoomLabel": "Zoom {name}'s photo",
   "landing.portrait.zoomValue": "{percent}%",
   "landing.portrait.frameAria":
@@ -5536,6 +5536,91 @@ export const admin: Catalog = {
   "pressKit.facts.sub":
     "Derived from platform data. Shown on the public press kit, and read-only here.",
   "pressKit.facts.empty": "No facts available yet.",
+
+  // ── Marketing messages (/admin/marketing-messages) ────────────────────────
+  "marketingMessages.header.sub": "Ready-to-send copy for outreach",
+  "marketingMessages.header.add": "Add message",
+  "marketingMessages.search.groupLabel": "Search messages",
+  "marketingMessages.search.label": "Search messages",
+  "marketingMessages.search.placeholder": "Search messages",
+  "marketingMessages.search.reorderOff":
+    "Clear the search to move messages up or down.",
+  "marketingMessages.loadError.title": "The messages didn't load",
+  "marketingMessages.empty.title": "No messages yet",
+  "marketingMessages.empty.body":
+    "Save the texts you send when reaching out so anyone on the team can reuse them.",
+  "marketingMessages.noMatch.title": "No messages match your search",
+  "marketingMessages.noMatch.body":
+    "Try another word or clear the search to see every message.",
+  "marketingMessages.card.tabs.label": "Languages for {title}",
+  "marketingMessages.card.tabs.en": "English",
+  "marketingMessages.card.tabs.pt": "Português",
+  "marketingMessages.card.tabs.emptyMarker": "Empty",
+  "marketingMessages.card.tabs.emptyMarkerAria": "no text yet",
+  "marketingMessages.card.copy": "Copy text",
+  "marketingMessages.card.copied": "Copied",
+  "marketingMessages.card.copiedAnnouncement": "Text copied to your clipboard",
+  "marketingMessages.card.copyBlocked":
+    "Your browser blocked copying. Select the text and copy it yourself.",
+  "marketingMessages.card.emptyLanguage.en": "No English version yet",
+  "marketingMessages.card.emptyLanguage.pt": "No Portuguese version yet",
+  "marketingMessages.card.addLanguage.en": "Add English version",
+  "marketingMessages.card.addLanguage.pt": "Add Portuguese version",
+  "marketingMessages.card.moveUp": "Move up",
+  "marketingMessages.card.moveDown": "Move down",
+  "marketingMessages.card.moveUpAria": "Move {title} up",
+  "marketingMessages.card.moveDownAria": "Move {title} down",
+  "marketingMessages.card.movedAnnouncement":
+    "Moved {title} to position {position}",
+  "marketingMessages.card.editAria": "Edit {title}",
+  "marketingMessages.card.deleteAria": "Delete {title}",
+  "marketingMessages.editor.addTitle": "Add message",
+  "marketingMessages.editor.editTitle": "Edit message",
+  "marketingMessages.editor.cancel": "Cancel",
+  "marketingMessages.editor.saveChanges": "Save changes",
+  "marketingMessages.editor.addMessage": "Add message",
+  "marketingMessages.editor.savedToast": "Changes saved",
+  "marketingMessages.editor.addedToast": "Message added",
+  "marketingMessages.editor.counter": "{length}/{limit}",
+  "marketingMessages.editor.limitHint": "(up to {limit} characters)",
+  "marketingMessages.editor.saving": "Saving…",
+  "marketingMessages.editor.fields.title": "Title",
+  "marketingMessages.editor.fields.titlePlaceholder": "e.g. Pitch deck",
+  "marketingMessages.editor.fields.usageNote": "Where to use it",
+  "marketingMessages.editor.fields.usageNoteHelper":
+    "Optional. Tells the team where this message fits.",
+  "marketingMessages.editor.fields.usageNotePlaceholder":
+    "e.g. Post in community group chats",
+  "marketingMessages.editor.fields.bodyEn": "English text",
+  "marketingMessages.editor.fields.bodyEnPlaceholder":
+    "Write or paste the English version",
+  "marketingMessages.editor.fields.bodyPt": "Portuguese text",
+  "marketingMessages.editor.fields.bodyPtPlaceholder":
+    "Write or paste the Portuguese version",
+  "marketingMessages.editor.discard.title": "Discard your changes?",
+  "marketingMessages.editor.discard.body":
+    "What you changed in this message will be lost.",
+  "marketingMessages.editor.discard.confirm": "Discard changes",
+  "marketingMessages.editor.discard.keepEditing": "Keep editing",
+  "marketingMessages.delete.title": 'Delete "{title}"?',
+  "marketingMessages.delete.body": "This can't be undone.",
+  "marketingMessages.delete.confirm": "Delete message",
+  "marketingMessages.delete.cancel": "Cancel",
+  "marketingMessages.delete.toast": "Message deleted",
+  "marketingMessages.errors.marketing_message_title_required":
+    "Add a title so the team can find this message.",
+  "marketingMessages.errors.marketing_message_title_too_long":
+    "Keep the title to {limit} characters.",
+  "marketingMessages.errors.marketing_message_note_too_long":
+    'Keep "Where to use it" to {limit} characters.',
+  "marketingMessages.errors.marketing_message_text_required":
+    "Add an English or Portuguese text before saving.",
+  "marketingMessages.errors.marketing_message_text_too_long":
+    "Keep this text to {limit} characters.",
+  "marketingMessages.errors.marketing_message_not_found":
+    "This message no longer exists. Someone may have deleted it, so reload the page to see the current list.",
+  "marketingMessages.errors.marketing_message_order_mismatch":
+    "The list changed while you were moving messages. Reload the page and try again.",
 
   // ── Housing listing integrity (Wave B1) — risk-sorted moderation queue ──
   // Admin-facing labels for a housing listing's pre-publish risk score, the
@@ -7333,6 +7418,8 @@ export const admin: Catalog = {
     "Approved. The thread is live and the author knows.",
   "adminForumReview.toast.rejected": "Declined. We told the author.",
   "adminForumReview.toast.conflict": "Someone already decided on this thread.",
+  "adminForumReview.toast.communityArchived":
+    "This thread's community is archived, so it can't be approved. You can still decline it.",
   "adminForumReview.toast.error": "That didn't go through. Try again?",
 
   // Which of the three axes tripped, said as what it means rather than as the
@@ -7839,6 +7926,8 @@ export const admin: Catalog = {
     "The photo attached to the reported message",
   "moderation.reportDrawer.messageEvidence.attachmentUnavailable":
     "This file is no longer available. The details here still stand, and the report is still yours to decide.",
+  "moderation.reportDrawer.evidenceBytesRefused":
+    "This file is withheld because its contents do not match its file type or it still carries location data. The details here still stand, and the report is still yours to decide.",
   "moderation.reportDrawer.messageEvidence.openFileCta":
     "Show the attached file",
   "moderation.reportDrawer.messageEvidence.fileAuditNotice":

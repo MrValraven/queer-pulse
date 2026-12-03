@@ -1,0 +1,245 @@
+/* /admin/marketing-messages: the page, its message cards, the language
+   panel with Copy text, and the editor drawer's fields. */
+
+.listWrap {
+  margin-top: 16px;
+}
+
+.searchNote {
+  margin: 8px 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--admin-panel-pad);
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--admin-panel-radius);
+  box-shadow: var(--shadow-e1);
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cardHeadText {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-18);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.cardNote {
+  margin: 4px 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--ink-60);
+  overflow-wrap: anywhere;
+}
+
+/* ── Language panel ───────────────────────────────────────────────────────── */
+.languagePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.languageBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.languageTabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.copySlot {
+  flex: none;
+  padding-bottom: 4px;
+}
+
+.copyFaces {
+  display: inline-grid;
+}
+
+.copyFace,
+.copyFaceDone {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    opacity 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+.copyFaceDone {
+  color: var(--jade-ink);
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.copyButton[data-copied] .copyFace {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.copyButton[data-copied] .copyFaceDone {
+  opacity: 1;
+  transform: none;
+}
+
+.copyError {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--danger);
+}
+
+.languageBody {
+  border-radius: var(--radius-10);
+  animation: languageBodyIn 0.2s var(--ease) both;
+}
+
+.languageBody:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+
+@keyframes languageBodyIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The stored text, shown exactly as saved: paragraphs and line breaks kept,
+   nothing trimmed or reflowed. */
+.bodyText {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-15);
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 68ch;
+}
+
+.emptyLanguage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(var(--line-rgb), 0.18);
+  border-radius: var(--radius-10);
+}
+
+.emptyLanguageText {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--ink-60);
+}
+
+/* ── Editor drawer ────────────────────────────────────────────────────────── */
+.drawerTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-20);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.editorFields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.editorField input[type="text"],
+.editorField textarea {
+  width: 100%;
+}
+
+.editorField textarea {
+  resize: vertical;
+  min-height: 140px;
+  white-space: pre-wrap;
+}
+
+.counter {
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-60);
+}
+
+.counter[data-over] {
+  color: var(--danger);
+}
+
+.drawerFootStack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.formRefusal {
+  margin: 0 0 12px;
+  font-size: var(--text-13-5);
+  line-height: 1.5;
+  color: var(--danger);
+}
+
+.drawerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+@media (--sm) {
+  .languageBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .copySlot {
+    align-self: flex-end;
+  }
+}

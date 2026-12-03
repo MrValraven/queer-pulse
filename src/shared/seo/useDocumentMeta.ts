@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { isMemberOnlyFilesPathUrl } from "../lib/publicFileUrl";
 import { writeDocumentTitle } from "./documentTitleBadge";
 import { defaultMeta, toAbsoluteUrl } from "./seo.data";
 
@@ -13,7 +14,10 @@ export interface DocumentMeta {
    * current location's pathname (built against SITE_ORIGIN).
    */
   canonical?: string;
-  /** Social image — root-relative path or absolute URL. Falls back to default. */
+  /** Social image: a root-relative path or absolute URL. Falls back to default.
+   *  A members-only `/files/*` URL (any origin, any key outside the
+   *  signed-out-readable copies) is replaced by the default card too:
+   *  link-preview crawlers fetch signed out. */
   image?: string;
   /** Alt text for the social image — emitted as `og:image:alt` /
    *  `twitter:image:alt`. When an `image` override arrives without one, the
@@ -136,11 +140,21 @@ export function useDocumentMeta(meta: DocumentMeta): void {
     noIndex = false,
     type = "website",
   } = meta;
+  // A members-only `/files/*` image never reaches og:image or twitter:image.
+  // A link-preview crawler has no session, so it would get a 401 and unfurl no
+  // picture, and the tag would still name a member's upload. The check reads
+  // the path on any origin, since the backend's file URLs can sit on a host
+  // other than VITE_API_URL. The page then shares the default card with its
+  // own 1200x630 size, alt and card style. Signed-out-readable copies pass.
+  const isImageDropped = image !== undefined && isMemberOnlyFilesPathUrl(image);
+  const shareImage = isImageDropped ? undefined : image;
+  const shareImageAlt = isImageDropped ? undefined : imageAlt;
+  const shareTwitterCard = isImageDropped ? undefined : twitterCard;
 
   useEffect(() => {
     const resolvedDescription = description ?? defaultMeta.description;
     const url = toAbsoluteUrl(canonical ?? pathname);
-    const resolvedImage = toAbsoluteUrl(image ?? defaultMeta.image);
+    const resolvedImage = toAbsoluteUrl(shareImage ?? defaultMeta.image);
 
     writeDocumentTitle(title);
     setMeta("name", "description", resolvedDescription);
@@ -150,20 +164,27 @@ export function useDocumentMeta(meta: DocumentMeta): void {
     setMeta("property", "og:url", url);
     setMeta("property", "og:image", resolvedImage);
     setMeta("property", "og:type", type);
-    setMeta("name", "twitter:card", twitterCard ?? defaultMeta.twitterCard);
+    setMeta(
+      "name",
+      "twitter:card",
+      shareTwitterCard ?? defaultMeta.twitterCard,
+    );
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", resolvedDescription);
     setMeta("name", "twitter:image", resolvedImage);
 
-    if (imageAlt) {
-      setMeta("property", "og:image:alt", imageAlt);
-      setMeta("name", "twitter:image:alt", imageAlt);
-    } else if (image) {
+    if (shareImageAlt) {
+      setMeta("property", "og:image:alt", shareImageAlt);
+      setMeta("name", "twitter:image:alt", shareImageAlt);
+    } else if (shareImage) {
       // An image override with no alt of its own: the shell's alt describes the
       // default 1200×630 card, so leaving it would caption someone's avatar or
       // cover with brand copy. No alt is better than a wrong one.
       removeMeta("property", "og:image:alt");
       removeMeta("name", "twitter:image:alt");
+    } else {
+      setMeta("property", "og:image:alt", defaultMeta.imageAlt);
+      setMeta("name", "twitter:image:alt", defaultMeta.imageAlt);
     }
 
     // The defaults declare og:image:width=1200 / height=630 for the 1200×630
@@ -172,9 +193,13 @@ export function useDocumentMeta(meta: DocumentMeta): void {
     // stale and misdescribe the new image, so scrapers crop it to 1200×630. We
     // don't know the override's real size here, so drop the width/height tags
     // entirely and let consumers read the actual image. Cleanup puts them back.
-    if (image) {
+    // The default card keeps its known 1200x630 size.
+    if (shareImage) {
       removeMeta("property", "og:image:width");
       removeMeta("property", "og:image:height");
+    } else {
+      setMeta("property", "og:image:width", String(defaultMeta.imageWidth));
+      setMeta("property", "og:image:height", String(defaultMeta.imageHeight));
     }
 
     if (noIndex) {
@@ -193,9 +218,9 @@ export function useDocumentMeta(meta: DocumentMeta): void {
     title,
     description,
     canonical,
-    image,
-    imageAlt,
-    twitterCard,
+    shareImage,
+    shareImageAlt,
+    shareTwitterCard,
     noIndex,
     type,
     pathname,

@@ -1,6 +1,7 @@
 import { PageMeta, JsonLd, buildPersonProfileSchema } from "../../shared/seo";
 import { socialHref } from "../../shared/social/socialPlatforms";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { isFilesUrl } from "../../shared/lib/publicFileUrl";
 import { KIND_LABEL_KEYS, personaNameBesideCraft } from "./subprofile-kinds";
 import { personaPublicPathOrNull } from "./personaLinks.data";
 import type { PublicSubprofileView } from "./api/subprofiles.adapters";
@@ -38,10 +39,22 @@ export function SubprofilePageHeadMeta({
     kind: data.kind,
     ownerName: data.ownerName,
   });
-  const cardImage = data.coverUrl ?? data.avatarUrl ?? undefined;
-  // A real wide cover reads well as a large-image card; falling back to the
-  // small avatar/default, `summary` (square thumb) is the better fit.
-  const twitterCard = data.coverUrl ? "summary_large_image" : "summary";
+  // Link-preview crawlers and search engines fetch signed out, and every
+  // `/files/*` upload is members only, so only an external cover or avatar
+  // can be the share image or the JSON-LD image. Otherwise the page shares
+  // the default QueerPulse card.
+  const shareCover =
+    data.coverUrl && !isFilesUrl(data.coverUrl) ? data.coverUrl : undefined;
+  const shareAvatar =
+    data.avatarUrl && !isFilesUrl(data.avatarUrl) ? data.avatarUrl : undefined;
+  const cardImage = shareCover ?? shareAvatar;
+  // A real wide cover reads well as a large-image card; a small avatar fits
+  // `summary` (square thumb); the default card keeps its own card style.
+  const twitterCard = shareCover
+    ? "summary_large_image"
+    : cardImage
+      ? "summary"
+      : undefined;
   const cardImageAlt = cardImage
     ? t("subprofiles:page.ogImageAlt", {
         name: seoName,

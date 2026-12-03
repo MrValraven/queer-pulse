@@ -6,6 +6,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { imagePixelRatio, resolveAvatarSrc } from "../../lib/avatarUrl";
+import { useViewerSafeImage } from "../../lib/publicFileUrl";
 import { useTranslation } from "../../i18n/useTranslation";
 import {
   cropFocalPosition,
@@ -139,6 +140,9 @@ export function ImageSlot({
   children,
 }: ImageSlotProps) {
   const { t } = useTranslation();
+  // A members-only `/files/*` URL reads as no image for a signed-out viewer,
+  // so the placeholder paints before any request can 401.
+  const viewerSrc = useViewerSafeImage(src);
   // Tracks the most recent `src` that failed to load (a 404/broken hotlink),
   // so a real image swaps to the same empty-state placeholder as a missing
   // `src` instead of leaking the browser's native broken-image glyph + alt
@@ -146,7 +150,7 @@ export function ImageSlot({
   // self-corrects the moment the caller passes a different `src` — no effect
   // needed to reset it.
   const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined);
-  const showImage = !!src && src !== failedSrc;
+  const showImage = !!viewerSrc && viewerSrc !== failedSrc;
   // Present only when a crop rect is passed: positions the <img> as an
   // absolutely-placed sub-rect inside the (already overflow-hidden,
   // position-relative) `.slot` box, overriding the default cover fit so the
@@ -165,7 +169,10 @@ export function ImageSlot({
   // Only resizable hosts (Google/OAuth, Unsplash) are rewritten; every other
   // src — our own `/files/<key>` uploads, magazine art — passes through
   // unchanged, so asking generously here costs nothing on those.
-  const resolvedSrc = resolveAvatarSrc(src, srcSize ?? defaultSrcSize(width));
+  const resolvedSrc = resolveAvatarSrc(
+    viewerSrc,
+    srcSize ?? defaultSrcSize(width),
+  );
   const cls = [
     styles.slot,
     styles[tint],
@@ -189,7 +196,7 @@ export function ImageSlot({
           style={cropImgStyle}
           onLoad={onLoad}
           onError={() => {
-            setFailedSrc(src);
+            setFailedSrc(viewerSrc);
             onLoadError?.();
           }}
         />

@@ -278,6 +278,9 @@ export const forum: Catalog = {
     "Fica publicado a {date}. Até lá, só tu o consegues abrir.",
   "unpublished.scheduledBodyNoDate":
     "Está à espera da hora de publicação. Até lá, só tu o consegues abrir.",
+  "unpublished.heldTitle": "Em espera enquanto a comunidade está arquivada",
+  "unpublished.heldBody":
+    "A comunidade foi arquivada antes de isto ser publicado, por isso fica à espera até a comunidade ser desarquivada. Até lá, só tu o consegues abrir, e podes apagá-lo quando quiseres.",
   "unpublished.moderatorReviewTitle": "À espera de revisão",
   "unpublished.moderatorReviewBody":
     "Alguém da comunidade enviou isto para revisão. Aprova ou recusa em <link>Revisão do fórum</link>.",
@@ -288,6 +291,8 @@ export const forum: Catalog = {
     "Fica publicado a {date}. Até lá, só quem o escreveu e a moderação o conseguem abrir.",
   "unpublished.moderatorScheduledBodyNoDate":
     "Está à espera da hora de publicação. Até lá, só quem o escreveu e a moderação o conseguem abrir.",
+  "unpublished.moderatorHeldBody":
+    "A comunidade foi arquivada antes de isto ser publicado, por isso fica à espera até a comunidade ser desarquivada. Até lá, só quem o escreveu e a moderação o conseguem abrir, e quem o escreveu pode apagá-lo.",
   "unpublished.reviewTitle": "Com a equipa editorial",
   "unpublished.reviewBody":
     "Enviaste isto para revisão. Entra no fórum assim que alguém aprovar.",
@@ -483,6 +488,8 @@ export const forum: Catalog = {
     "Não encontrámos ninguém com esse nome de utilizador para creditar na coautoria. Confirma o nome e publica outra vez.",
   "error.coAuthorSelf":
     "O teu nome já consta neste tópico, por isso não podes também ficar na coautoria.",
+  "error.communityArchived":
+    "Esta comunidade está arquivada, por isso os tópicos ficam como estão: aqui não se pode responder, votar, editar, fechar, fixar nem apagar nada, e não os podes começar a seguir. Continuas a poder ler tudo o que foi publicado aqui.",
 
   // ── Following a thread (SOC-13) ───────────────────────────────────────────
   "follow.followCta": "Seguir",

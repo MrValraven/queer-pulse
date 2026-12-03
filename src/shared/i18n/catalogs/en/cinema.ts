@@ -1286,6 +1286,8 @@ export const cinema: Catalog = {
     "You can only submit as a persona you own or co-own.",
   "errors.submissionPersonaKind":
     "A film can credit a filmmaker, videomaker, video creator, short-form creator, screenwriter or animator persona.",
+  "errors.submissionPersonaRequired":
+    "Submitting a film needs one of your film or video personas. Create one, then send it again.",
   "errors.submissionNotOpen": "Our team already decided on this submission.",
   "errors.submissionNotWithdrawable":
     "This submission is already declined or withdrawn.",
@@ -1301,6 +1303,8 @@ export const cinema: Catalog = {
   // shell
   "live.shell.nav.home": "Home",
   "live.shell.nav.access": "Access",
+  "live.shell.nav.queerpulse": "QueerPulse",
+  "live.shell.nav.backToQueerpulse": "Back to QueerPulse",
   "live.shell.footer.tagline":
     "Queer film made close to home, for invited members of QueerPulse.",
   "live.shell.footer.mySubmissions": "Your submissions",
@@ -1587,16 +1591,21 @@ export const cinema: Catalog = {
   "live.submit.field.directorName.placeholder":
     "As it should appear in the credits",
   "live.submit.field.persona.label": "Credit one of your personas",
-  "live.submit.field.persona.none": "No persona",
-  // Under the persona picker when the member has no film or video persona.
-  "live.submit.field.persona.create.body":
-    "You have no film or video persona yet. Create one and it's credited on this film right away",
-  "live.submit.field.persona.create.cta": "Create a persona",
-  "live.submit.field.persona.create.modalSub":
-    "A film can credit one of these crafts. You stay on this form and the new persona is credited here",
-  "live.submit.field.persona.create.atCapBody":
-    "You have {max} personas, the most one account can hold, and none of them makes films or videos. Delete one you no longer use, then create one here",
-  "live.submit.field.persona.create.dashboardCta": "Go to your personas",
+  // In place of the form while the member owns no film or video persona.
+  "live.submit.personaGate.heading": "Your film needs a film or video persona",
+  "live.submit.personaGate.body":
+    "A film is credited to one of your film or video personas: a filmmaker, videomaker, video creator, short-form creator, screenwriter or animator. Create one and the form opens with it credited",
+  "live.submit.personaGate.atCapBody":
+    "You have {max} personas, the most one account can hold, and none of them makes films or videos. Delete one you no longer use, then come back to create one here",
+  "live.submit.personaGate.createCta": "Create a persona",
+  "live.submit.personaGate.modalSub":
+    "A film can credit one of these crafts. You stay on this page and the new persona is credited on your film",
+  "live.submit.personaGate.dashboardCta": "Go to your personas",
+  "live.submit.personaGate.backCta": "Back to Cinema",
+  "live.submit.personaGate.loading": "Checking your personas",
+  "live.submit.personaGate.errorTitle": "Your personas did not load",
+  "live.submit.personaGate.errorBody":
+    "We could not load your personas, so we cannot check for a film or video persona. Check your connection and try again.",
   "live.submit.field.notesForTeam.label": "Notes for our team",
   "live.submit.field.notesForTeam.placeholder":
     "Screener password, anything else we should know",
@@ -1613,6 +1622,7 @@ export const cinema: Catalog = {
     "Translation for reference. The English text is the agreement.",
   "live.terms.cinemaScreening202611":
     "By submitting this film, you confirm that you hold the rights to share it, including its music, its footage and the consent of the people who appear in it.\n\nYou allow QueerPulse to stream the film for free to members invited to QueerPulse Cinema, from the day our team accepts it until you withdraw it.\n\nYou can withdraw it at any time from My submissions, and the film comes down at once.\n\nNo payment is made for the film, and members pay nothing to watch it.\n\nThis agreement covers streaming on QueerPulse Cinema only.",
+  "live.submit.blocker.persona": "Choose the persona this film is credited to.",
   "live.submit.blocker.title": "Add the film's title.",
   "live.submit.blocker.directorName": "Add the director's name.",
   "live.submit.blocker.format": "Choose a format.",
@@ -1782,8 +1792,12 @@ export const cinema: Catalog = {
     "Only video files can be uploaded here. Choose the video file of your film.",
   "errors.videoTooLarge":
     "This film file is larger than 20 GB. Export a smaller file and upload it again.",
+  "errors.videoNotAVideo":
+    "This file is not a video we can read. Choose the film file itself, such as an MP4, MOV, MKV or WebM.",
   "errors.videoTooLong":
     "This film runs longer than 4 hours, so the file was removed. Upload a version of 4 hours or less.",
+  "errors.videoNoPicture":
+    "This file has sound but no picture. Upload the film file itself, with its video.",
   "errors.videoUploadExpired":
     "The upload did not finish within 24 hours. Upload the film file again.",
   "errors.videoUploadFailed":
@@ -1831,6 +1845,10 @@ export const cinema: Catalog = {
     "Only video files can be uploaded here. Choose the video file of your film.",
   "live.submit.blocker.filmFileSize":
     "This film file is larger than 20 GB. Export a smaller file and upload it again.",
+  "live.submit.blocker.filmFileNotVideo":
+    "This file is not a video we can read. Choose the film file itself, such as an MP4, MOV, MKV or WebM.",
+  "live.submit.blocker.filmFileChecking":
+    "Still checking this file on your device. Try again in a moment.",
   "live.submit.review.filmFile": "Film file",
   "live.submit.done.uploadNote":
     "Your film file is uploading below. Keep this tab open until it reaches 100%.",

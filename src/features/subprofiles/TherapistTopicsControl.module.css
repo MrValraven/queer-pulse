@@ -74,7 +74,6 @@
 }
 .headingInput::placeholder,
 .lineInput::placeholder {
-  font-style: italic;
   font-weight: 400;
   color: var(--ink-40);
   opacity: 1;

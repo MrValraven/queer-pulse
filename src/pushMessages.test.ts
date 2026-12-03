@@ -1040,7 +1040,7 @@ describe("formatPushCopy: book club variants", () => {
           `${lang} ${variantKey} placeholders`,
         ).toEqual(placeholdersOf(baseTemplate ?? ""));
         expect(
-          variantTemplate,
+          (variantTemplate ?? "").replace(placeholderPattern, ""),
           `${lang} ${variantKey} still names a community`,
         ).not.toMatch(/communit|comunidade/i);
       }

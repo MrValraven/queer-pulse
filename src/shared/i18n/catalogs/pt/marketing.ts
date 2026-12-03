@@ -1648,7 +1648,7 @@ export const marketing: Catalog = {
     "É isto que preenche a página do teu anúncio. Escreve como o descreverias a alguém que acabou de chegar à cidade.",
   "listBusiness.step2.taglineLabel": "Lema",
   "listBusiness.step2.taglineHelper":
-    "Uma única linha, mostrada em grande e em itálico no topo da tua página. <em>Põe nela o essencial do que fazes.</em>",
+    "Uma única linha, mostrada em grande no topo da tua página. <em>Põe nela o essencial do que fazes.</em>",
   "listBusiness.step2.taglinePlaceholder":
     "Aqui ninguém te trata pelo género errado. A sala das traseiras é sempre tua.",
   "listBusiness.step2.taglinePlaceholderMobile":
@@ -3466,6 +3466,15 @@ export const marketing: Catalog = {
     "Só podes indicar outro anúncio que geres.",
   "listBusiness.trading.cause.movedToListingNotLive":
     "Esse anúncio ainda não está publicado no diretório.",
+  "listBusiness.trading.movedToListing.label":
+    "O teu novo espaço também está aqui?",
+  "listBusiness.trading.movedToListing.hint":
+    "Escolhe o anúncio dele e a tua página antiga passa a levar diretamente até lá.",
+  "listBusiness.trading.movedToListing.none": "Sem anúncio na QueerPulse",
+  "listBusiness.trading.movedToListing.empty":
+    "Ainda não tens outro anúncio publicado para ligar. Quando o teu novo espaço estiver publicado aqui, podes ligá-lo a partir desta página.",
+  "listBusiness.trading.movedToListing.loadFailed":
+    "Os teus outros anúncios não carregaram, por isso agora não dá para ligar nenhum. {cause}",
 
   // ── "Continua certo?": um toque barato que carimba o anúncio como
   //    confirmado por quem o gere. Pedido com mais insistência à medida que o
@@ -4372,7 +4381,6 @@ export const marketing: Catalog = {
   "directory.verify.title": "Como funciona a <em>verificação.</em>",
   "directory.verify.lead":
     "O selo de verificação ganha-se na revisão. Uma pessoa da comunidade propõe um espaço, outras visitam-no e avaliam-no segundo um conjunto fixo de critérios, e cada selo volta a ser revisto um ano depois de ser atribuído, por isso um espaço também o pode perder.",
-  "directory.verify.cta": "Saber tudo sobre a verificação",
   "directory.verify.pillar.nominate.title": "Proposto pela comunidade",
   "directory.verify.pillar.nominate.body":
     "Qualquer pessoa da comunidade pode propor um espaço para avaliação.",
@@ -4873,9 +4881,6 @@ export const marketing: Catalog = {
   "directory.detail.mapAria": "Mapa a mostrar onde fica {name}",
   "directory.detail.accessLabel": "Acessibilidade",
   "directory.detail.trust.lastVerifiedLabel": "Última verificação",
-  "directory.detail.trust.howLine":
-    "Este espaço cumpre os mesmos critérios que qualquer espaço verificado.",
-  "directory.detail.trust.howLink": "Como funciona a verificação",
   "directory.detail.runBy": "Quem gere: <a>{name}</a>",
   "directory.detail.onQueerPulse": "Na QueerPulse",
   "directory.detail.addedByMember": "Adicionado por uma pessoa da comunidade",

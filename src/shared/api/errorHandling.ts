@@ -163,6 +163,15 @@ const CODED_COPY: Readonly<Record<string, ErrorCopy>> = {
     key: "shared:apiError.musicEvent.inviteRequestNotFound",
     fallback: "This invite request isn't on this event",
   },
+  // ENG-768: a mailbox seat the member no longer holds (they left a
+  // business, persona, company or QueerPulse Team mailbox). Every messaging
+  // write that leaves its error to this handler (send, mark read, the chat
+  // preferences, hide and clear) names that cause.
+  IDENTITY_NOT_STAFF: {
+    key: "messages:mailbox.actionError.notStaff",
+    fallback:
+      "You're no longer part of this mailbox's team, so that didn't go through. Refresh your inbox to see where you still help",
+  },
 };
 
 /** The English for every shared cause line `causeErrorKey` returns, kept

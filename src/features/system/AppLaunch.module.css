@@ -283,7 +283,6 @@
   color: rgba(var(--cream-rgb), 0.62);
 }
 .greetingName {
-  font-style: italic;
   color: var(--accent);
 }
 .overlay.shown .tagline {

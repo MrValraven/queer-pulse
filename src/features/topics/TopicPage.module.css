@@ -29,7 +29,6 @@
   margin: 0;
 }
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 .h1 :global(.topicHash) {
@@ -74,7 +73,6 @@
   letter-spacing: -0.01em;
 }
 .stats b em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -219,7 +217,6 @@
   margin-bottom: 6px;
 }
 .postTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .postBody {

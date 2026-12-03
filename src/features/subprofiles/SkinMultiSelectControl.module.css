@@ -3,10 +3,6 @@
 
 /* The owner's own words in the panel: dashed and italic, as
    SkinChoiceChipsRefined's older answers. */
-.custom .optionText {
-  font-style: italic;
-}
-
 /* ── Panel ───────────────────────────────────────────────────────────────── */
 /* A size container, so the custom row stacks by the pane's width (a narrow
    editor column on a wide screen) as well as on a phone. */

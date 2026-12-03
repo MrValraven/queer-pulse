@@ -4527,7 +4527,7 @@ export const admin: Catalog = {
   "housingCoop.field.name": "Nome",
   "housingCoop.field.nameEm": "Nome: palavra a destacar",
   "housingCoop.field.nameEmHint":
-    "A única palavra em itálico coral no cartão público. Deixa em branco para nenhuma.",
+    "A única palavra a coral no cartão público. Deixa em branco para nenhuma.",
   "housingCoop.field.city": "Cidade",
   "housingCoop.field.area": "Zona",
   "housingCoop.field.households": "Agregados",
@@ -5434,7 +5434,7 @@ export const admin: Catalog = {
   "landing.portrait.replace": "Substituir foto",
   "landing.portrait.add": "Adicionar foto",
   "landing.portrait.useProfile": "Usar a foto do perfil",
-  "landing.portrait.removeHomepagePhoto": "Remover a foto da página inicial",
+  "landing.portrait.removeUploadedPhoto": "Remover a foto carregada",
   "landing.portrait.zoomLabel": "Ampliar a foto de {name}",
   "landing.portrait.zoomValue": "{percent}%",
   "landing.portrait.frameAria":
@@ -5612,6 +5612,93 @@ export const admin: Catalog = {
   "pressKit.facts.sub":
     "Derivados dos dados da plataforma. Mostrados no kit público, e só de leitura aqui.",
   "pressKit.facts.empty": "Ainda sem factos disponíveis.",
+
+  // ── Mensagens de marketing (/admin/marketing-messages) ────────────────────
+  "marketingMessages.header.sub": "Textos prontos a enviar para divulgação",
+  "marketingMessages.header.add": "Adicionar mensagem",
+  "marketingMessages.search.groupLabel": "Pesquisar mensagens",
+  "marketingMessages.search.label": "Pesquisar mensagens",
+  "marketingMessages.search.placeholder": "Pesquisar mensagens",
+  "marketingMessages.search.reorderOff":
+    "Limpa a pesquisa para mover mensagens para cima ou para baixo.",
+  "marketingMessages.loadError.title": "As mensagens não carregaram",
+  "marketingMessages.empty.title": "Ainda sem mensagens",
+  "marketingMessages.empty.body":
+    "Guarda aqui os textos que envias quando contactas pessoas, para que qualquer pessoa da equipa os possa copiar.",
+  "marketingMessages.noMatch.title":
+    "Nenhuma mensagem corresponde à tua pesquisa",
+  "marketingMessages.noMatch.body":
+    "Experimenta outra palavra ou limpa a pesquisa para veres todas as mensagens.",
+  "marketingMessages.card.tabs.label": "Idiomas de {title}",
+  "marketingMessages.card.tabs.en": "English",
+  "marketingMessages.card.tabs.pt": "Português",
+  "marketingMessages.card.tabs.emptyMarker": "Vazio",
+  "marketingMessages.card.tabs.emptyMarkerAria": "ainda sem texto",
+  "marketingMessages.card.copy": "Copiar texto",
+  "marketingMessages.card.copied": "Copiado",
+  "marketingMessages.card.copiedAnnouncement":
+    "Texto copiado para a área de transferência",
+  "marketingMessages.card.copyBlocked":
+    "O teu navegador bloqueou a cópia. Seleciona o texto e copia-o tu.",
+  "marketingMessages.card.emptyLanguage.en": "Ainda sem versão em inglês",
+  "marketingMessages.card.emptyLanguage.pt": "Ainda sem versão em português",
+  "marketingMessages.card.addLanguage.en": "Adicionar versão em inglês",
+  "marketingMessages.card.addLanguage.pt": "Adicionar versão em português",
+  "marketingMessages.card.moveUp": "Mover para cima",
+  "marketingMessages.card.moveDown": "Mover para baixo",
+  "marketingMessages.card.moveUpAria": "Mover {title} para cima",
+  "marketingMessages.card.moveDownAria": "Mover {title} para baixo",
+  "marketingMessages.card.movedAnnouncement":
+    "{title} passou para a posição {position}",
+  "marketingMessages.card.editAria": "Editar {title}",
+  "marketingMessages.card.deleteAria": "Eliminar {title}",
+  "marketingMessages.editor.addTitle": "Adicionar mensagem",
+  "marketingMessages.editor.editTitle": "Editar mensagem",
+  "marketingMessages.editor.cancel": "Cancelar",
+  "marketingMessages.editor.saveChanges": "Guardar alterações",
+  "marketingMessages.editor.addMessage": "Adicionar mensagem",
+  "marketingMessages.editor.savedToast": "Alterações guardadas",
+  "marketingMessages.editor.addedToast": "Mensagem adicionada",
+  "marketingMessages.editor.counter": "{length}/{limit}",
+  "marketingMessages.editor.limitHint": "(até {limit} caracteres)",
+  "marketingMessages.editor.saving": "A guardar…",
+  "marketingMessages.editor.fields.title": "Título",
+  "marketingMessages.editor.fields.titlePlaceholder": "ex. Pitch deck",
+  "marketingMessages.editor.fields.usageNote": "Onde usar",
+  "marketingMessages.editor.fields.usageNoteHelper":
+    "Opcional. Diz à equipa onde esta mensagem encaixa.",
+  "marketingMessages.editor.fields.usageNotePlaceholder":
+    "ex. Publicar em grupos da comunidade",
+  "marketingMessages.editor.fields.bodyEn": "Texto em inglês",
+  "marketingMessages.editor.fields.bodyEnPlaceholder":
+    "Escreve ou cola a versão em inglês",
+  "marketingMessages.editor.fields.bodyPt": "Texto em português",
+  "marketingMessages.editor.fields.bodyPtPlaceholder":
+    "Escreve ou cola a versão em português",
+  "marketingMessages.editor.discard.title": "Descartar as tuas alterações?",
+  "marketingMessages.editor.discard.body":
+    "O que mudaste nesta mensagem vai perder-se.",
+  "marketingMessages.editor.discard.confirm": "Descartar alterações",
+  "marketingMessages.editor.discard.keepEditing": "Continuar a editar",
+  "marketingMessages.delete.title": 'Eliminar "{title}"?',
+  "marketingMessages.delete.body": "Não dá para desfazer.",
+  "marketingMessages.delete.confirm": "Eliminar mensagem",
+  "marketingMessages.delete.cancel": "Cancelar",
+  "marketingMessages.delete.toast": "Mensagem eliminada",
+  "marketingMessages.errors.marketing_message_title_required":
+    "Adiciona um título para a equipa encontrar esta mensagem.",
+  "marketingMessages.errors.marketing_message_title_too_long":
+    "Mantém o título até {limit} caracteres.",
+  "marketingMessages.errors.marketing_message_note_too_long":
+    'Mantém "Onde usar" até {limit} caracteres.',
+  "marketingMessages.errors.marketing_message_text_required":
+    "Adiciona um texto em inglês ou em português antes de guardar.",
+  "marketingMessages.errors.marketing_message_text_too_long":
+    "Mantém este texto até {limit} caracteres.",
+  "marketingMessages.errors.marketing_message_not_found":
+    "Esta mensagem já não existe. Alguém pode tê-la apagado, por isso recarrega a página para veres a lista atual.",
+  "marketingMessages.errors.marketing_message_order_mismatch":
+    "A lista mudou enquanto movias mensagens. Recarrega a página e tenta de novo.",
 
   // ── Integridade dos anúncios de habitação (Wave B1) — fila por risco ──
 
@@ -7433,6 +7520,8 @@ export const admin: Catalog = {
     "Aprovada. A conversa está visível e quem a escreveu já sabe.",
   "adminForumReview.toast.rejected": "Recusada. Avisámos quem a escreveu.",
   "adminForumReview.toast.conflict": "Alguém já decidiu sobre esta conversa.",
+  "adminForumReview.toast.communityArchived":
+    "A comunidade desta conversa está arquivada, por isso não a podes aprovar. Ainda a podes recusar.",
   "adminForumReview.toast.error": "Não passou. Tentas outra vez?",
 
   // Qual dos três eixos disparou, dito pelo que significa e não pelo nome do
@@ -7938,6 +8027,8 @@ export const admin: Catalog = {
     "A fotografia anexada à mensagem denunciada",
   "moderation.reportDrawer.messageEvidence.attachmentUnavailable":
     "Este ficheiro já não está disponível. Os detalhes aqui continuam válidos e a denúncia continua à espera da tua decisão.",
+  "moderation.reportDrawer.evidenceBytesRefused":
+    "Este ficheiro está retido porque o conteúdo não corresponde ao tipo de ficheiro ou ainda traz dados de localização. Os detalhes aqui continuam válidos e a denúncia continua à espera da tua decisão.",
   "moderation.reportDrawer.messageEvidence.openFileCta":
     "Mostrar o ficheiro anexado",
   "moderation.reportDrawer.messageEvidence.fileAuditNotice":

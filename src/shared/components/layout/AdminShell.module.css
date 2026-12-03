@@ -835,7 +835,6 @@
 }
 .crumbTitle em {
   color: var(--accent-ink);
-  font-style: italic;
   font-family: var(--serif);
   font-weight: 400;
 }

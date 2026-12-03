@@ -328,6 +328,8 @@ export const messages: Catalog = {
   "conversation.unavailableTitle": "This conversation isn't available",
   "conversation.unavailableBody":
     "It may have been deleted, or you may no longer be part of it. Your other conversations are all still here.",
+  "conversation.notStaffBody":
+    "You're no longer part of this mailbox's team, so you can't open its conversations any more. Refresh your inbox to see where you still help.",
   "conversation.loadFailedTitle": "We couldn't open this conversation",
   "conversation.loadFailedBody":
     "Something went wrong on the way. Check your connection and try again.",
@@ -692,6 +694,31 @@ export const messages: Catalog = {
     "Something went wrong with that group action. Please try again.",
   "group.error.inviteLinkUsedUp":
     "This invite link has been used up. Ask someone in the group for a new one.",
+  "group.error.removeSelf": "To remove yourself, leave the group.",
+  "group.error.memberNotFound": "This person is no longer in the group.",
+  "group.error.ownerNotRemovable": "The group owner can't be removed.",
+  "group.error.adminRemovalNeedsOwner":
+    "Only the group owner can remove an admin.",
+  "group.error.roleSelf": "You can't change your own role.",
+  "group.error.ownerRoleLocked":
+    "The owner's role changes only when they hand the group over.",
+  "group.error.matchedGroupLocked":
+    "Go together formed this group and looks after its members and settings. You can still leave it.",
+  "group.error.transferSelf": "You already own this group.",
+  "group.error.membershipEnded": "You're no longer in this group.",
+  "group.error.ownerRequired": "Only the group owner can do that.",
+  "group.error.roleRequired": "Only the group owner or an admin can do that.",
+  "group.error.notGroupConversation": "This conversation isn't a group.",
+  "group.error.notMatchedGroup": "Go together didn't form this group.",
+  "group.error.nameRequired": "Give the group a name.",
+  "group.error.membersRequired":
+    "Pick at least one other person for the group.",
+  "group.error.candidateNotFound":
+    "We couldn't find one of the people you picked.",
+  "group.error.noNewMembers": "Everyone you picked is already in this group.",
+  "group.error.roleInvalid": "A group member can only be an admin or a member.",
+  "group.error.addNotConnected":
+    "You can only add your connections to a group.",
   "group.matchedMemberSafetyAriaLabel": "Block or report {name}",
   "mention.member": "@member",
 
@@ -805,6 +832,8 @@ export const messages: Catalog = {
     "You're no longer part of this mailbox's team, so you can't claim its conversations. Refresh your inbox to see where you still help.",
   "mailbox.claim.error.removed":
     "Moderation removed this persona, so its conversations are read-only now.",
+  "mailbox.actionError.notStaff":
+    "You're no longer part of this mailbox's team, so that didn't go through. Refresh your inbox to see where you still help.",
   "mailbox.claim.error.notMailbox":
     "Only conversations in a shared mailbox can be claimed, and this one isn't in one.",
   "mailbox.claim.error.gone":
@@ -1286,4 +1315,6 @@ export const messages: Catalog = {
   "message.edit.error.unavailable":
     "This message isn't available anymore, so it can't be edited.",
   "message.edit.error.kindNotEditable": "This kind of message can't be edited.",
+  "message.edit.error.mailboxNotInConversation":
+    "This message was sent from a mailbox that's no longer part of this conversation, so it can't be edited.",
 };

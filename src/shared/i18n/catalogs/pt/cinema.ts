@@ -1336,6 +1336,8 @@ export const cinema: Catalog = {
     "Só podes enviar candidaturas com uma persona que é tua, sozinha ou em conjunto.",
   "errors.submissionPersonaKind":
     "Um filme pode creditar uma persona de realização, videografia, criação de vídeo, vídeos curtos, argumento ou animação.",
+  "errors.submissionPersonaRequired":
+    "Para enviar um filme precisas de uma das tuas personas de cinema ou vídeo. Cria uma e depois envia outra vez.",
   "errors.submissionNotOpen":
     "A nossa equipa já decidiu sobre esta candidatura.",
   "errors.submissionNotWithdrawable":
@@ -1352,6 +1354,8 @@ export const cinema: Catalog = {
   // shell
   "live.shell.nav.home": "Início",
   "live.shell.nav.access": "Acesso",
+  "live.shell.nav.queerpulse": "QueerPulse",
+  "live.shell.nav.backToQueerpulse": "Voltar à QueerPulse",
   "live.shell.footer.tagline":
     "Cinema queer feito perto de casa, para pessoas convidadas da QueerPulse.",
   "live.shell.footer.mySubmissions": "As tuas submissões",
@@ -1643,15 +1647,21 @@ export const cinema: Catalog = {
   "live.submit.field.directorName.placeholder":
     "Como deve aparecer nos créditos",
   "live.submit.field.persona.label": "Creditar uma das tuas personas",
-  "live.submit.field.persona.none": "Sem persona",
-  "live.submit.field.persona.create.body":
-    "Ainda não tens nenhuma persona de cinema ou vídeo. Cria uma e fica logo creditada neste filme",
-  "live.submit.field.persona.create.cta": "Criar uma persona",
-  "live.submit.field.persona.create.modalSub":
-    "Um filme pode creditar uma destas artes. Ficas neste formulário e a nova persona fica creditada aqui",
-  "live.submit.field.persona.create.atCapBody":
-    "Tens {max} personas, o máximo que uma conta pode ter, e nenhuma faz filmes ou vídeos. Apaga uma que já não uses e depois cria uma aqui",
-  "live.submit.field.persona.create.dashboardCta": "Ir para as tuas personas",
+  "live.submit.personaGate.heading":
+    "O teu filme precisa de uma persona de cinema ou vídeo",
+  "live.submit.personaGate.body":
+    "Um filme fica creditado a uma das tuas personas de cinema ou vídeo: realização, videografia, criação de vídeo, vídeos curtos, argumento ou animação. Cria uma e o formulário abre já com ela creditada",
+  "live.submit.personaGate.atCapBody":
+    "Tens {max} personas, o máximo que uma conta pode ter, e nenhuma faz filmes ou vídeos. Apaga uma que já não uses e depois volta aqui para criar uma",
+  "live.submit.personaGate.createCta": "Criar uma persona",
+  "live.submit.personaGate.modalSub":
+    "Um filme pode creditar uma destas artes. Ficas nesta página e a nova persona fica creditada no teu filme",
+  "live.submit.personaGate.dashboardCta": "Ir para as tuas personas",
+  "live.submit.personaGate.backCta": "Voltar ao Cinema",
+  "live.submit.personaGate.loading": "A verificar as tuas personas",
+  "live.submit.personaGate.errorTitle": "As tuas personas não carregaram",
+  "live.submit.personaGate.errorBody":
+    "Não conseguimos carregar as tuas personas, por isso não podemos verificar se tens uma persona de cinema ou vídeo. Verifica a tua ligação e tenta outra vez.",
   "live.submit.field.notesForTeam.label": "Notas para a nossa equipa",
   "live.submit.field.notesForTeam.placeholder":
     "Palavra-passe do visionamento, tudo o que devamos saber",
@@ -1668,6 +1678,8 @@ export const cinema: Catalog = {
     "Tradução para referência. O texto em inglês é o acordo.",
   "live.terms.cinemaScreening202611":
     "Ao submeteres este filme, confirmas que tens os direitos para o partilhar, incluindo a música, as imagens e o consentimento das pessoas que nele aparecem.\n\nAutorizas a QueerPulse a transmitir o filme grátis para as pessoas convidadas para o QueerPulse Cinema, desde o dia em que a nossa equipa o aceita até o retirares.\n\nPodes retirá-lo a qualquer momento em As minhas submissões, e o filme sai de imediato.\n\nNão é feito nenhum pagamento pelo filme, e as pessoas não pagam nada para o ver.\n\nEste acordo cobre apenas a transmissão no QueerPulse Cinema.",
+  "live.submit.blocker.persona":
+    "Escolhe a persona a quem este filme fica creditado.",
   "live.submit.blocker.title": "Adiciona o título do filme.",
   "live.submit.blocker.directorName": "Adiciona o nome de quem realizou.",
   "live.submit.blocker.format": "Escolhe um formato.",
@@ -1843,8 +1855,12 @@ export const cinema: Catalog = {
     "Aqui só podes enviar ficheiros de vídeo. Escolhe o ficheiro de vídeo do teu filme.",
   "errors.videoTooLarge":
     "Este ficheiro do filme tem mais de 20 GB. Exporta um ficheiro mais pequeno e envia-o de novo.",
+  "errors.videoNotAVideo":
+    "Este ficheiro não é um vídeo que consigamos ler. Escolhe o ficheiro do filme em si, como um MP4, MOV, MKV ou WebM.",
   "errors.videoTooLong":
     "Este filme dura mais de 4 horas, por isso o ficheiro foi removido. Envia uma versão com 4 horas ou menos.",
+  "errors.videoNoPicture":
+    "Este ficheiro tem som mas não tem imagem. Envia o ficheiro do filme em si, com o vídeo.",
   "errors.videoUploadExpired":
     "O envio não terminou em 24 horas. Envia de novo o ficheiro do filme.",
   "errors.videoUploadFailed":
@@ -1893,6 +1909,10 @@ export const cinema: Catalog = {
     "Aqui só podes enviar ficheiros de vídeo. Escolhe o ficheiro de vídeo do teu filme.",
   "live.submit.blocker.filmFileSize":
     "Este ficheiro do filme tem mais de 20 GB. Exporta um ficheiro mais pequeno e envia-o de novo.",
+  "live.submit.blocker.filmFileNotVideo":
+    "Este ficheiro não é um vídeo que consigamos ler. Escolhe o ficheiro do filme em si, como um MP4, MOV, MKV ou WebM.",
+  "live.submit.blocker.filmFileChecking":
+    "Ainda estamos a verificar este ficheiro no teu dispositivo. Tenta de novo daqui a um momento.",
   "live.submit.review.filmFile": "Ficheiro do filme",
   "live.submit.done.uploadNote":
     "O ficheiro do teu filme está a ser enviado aqui em baixo. Mantém este separador aberto até chegar a 100%.",

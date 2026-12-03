@@ -950,7 +950,6 @@
   margin: 14px 0;
 }
 .heroInfo h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .by {
@@ -959,9 +958,6 @@
 }
 .by strong {
   color: var(--s-text);
-}
-.by em {
-  font-style: italic;
 }
 /* The album hero's credit (StudioAlbumHero): the artist on a line of its
    own, then the year and genre under it in muted text. Chained through
@@ -1174,7 +1170,6 @@
   letter-spacing: -0.015em;
 }
 .rowH h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .rowH .sub {
@@ -1218,7 +1213,6 @@
   letter-spacing: -0.015em;
 }
 .setCard h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .setDesc {
@@ -1250,9 +1244,6 @@
   font-weight: 500;
   font-size: var(--text-14);
   color: var(--s-text);
-}
-.setRow :is(h4, h5) em {
-  font-style: italic;
 }
 .setRow .who {
   font-size: var(--text-11-5);
@@ -1314,7 +1305,6 @@
   margin-top: 8px;
 }
 .sideCard .ct em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .sideCard .sub {
@@ -1369,7 +1359,6 @@
   margin-bottom: 14px;
 }
 .ledgerCard .head em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .ledgerCard .lrow {
@@ -1765,7 +1754,6 @@
   line-height: 1.06;
 }
 .detailHero h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 
@@ -1928,7 +1916,6 @@
   margin-bottom: 14px;
 }
 .prose em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .author {
@@ -1939,7 +1926,6 @@
   font-size: var(--text-13);
   color: var(--s-text-40);
   font-family: var(--serif);
-  font-style: italic;
 }
 .author .av {
   width: 2.667em;

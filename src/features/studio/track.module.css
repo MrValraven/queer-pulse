@@ -15,7 +15,6 @@
   }
 }
 .crumb em {
-  font-style: italic;
   color: var(--text40);
 }
 
@@ -42,7 +41,6 @@
   color: var(--text);
 }
 .inSet em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .inSet a {
@@ -105,7 +103,6 @@
 }
 .lyrH h2 em,
 .lyrH h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .lyric p {
@@ -115,7 +112,6 @@
   line-height: 1.7;
 }
 .lyric p em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .lyric .stanza {
@@ -140,7 +136,6 @@
   border-top: 1px solid rgba(var(--studio-ink-rgb), 0.1);
   font-size: var(--text-12-5);
   color: var(--studio-text-muted);
-  font-style: italic;
   font-family: var(--serif);
 }
 .lyrFoot a {
@@ -204,7 +199,6 @@
   font-family: var(--serif);
 }
 .sCard p em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .credRow {
@@ -256,9 +250,6 @@
 .sheetMini .nm b {
   font-size: var(--text-13-5);
   color: rgba(var(--studio-ink-rgb), 1);
-}
-.sheetMini .nm b em {
-  font-style: italic;
 }
 .sheetMini .nm small {
   display: block;

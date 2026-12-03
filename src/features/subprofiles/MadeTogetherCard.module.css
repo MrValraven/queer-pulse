@@ -111,7 +111,6 @@
   display: grid;
   place-items: center;
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 300;
   font-size: calc(var(--made-media-height) * 0.8);
   line-height: 1;

@@ -22,11 +22,10 @@
   padding-inline-start: 1.5em;
   text-indent: -1.5em;
 }
-/* Epigraph or dedication: italic, with an extra half line after it so it
+/* Epigraph or dedication: a softer ink, with an extra half line after it so it
    stands apart from the verse it introduces. */
 .note {
   margin: 0 0 0.75em;
-  font-style: italic;
   color: color-mix(in srgb, var(--ink) 72%, transparent);
 }
 /* A note is prose: a wrapped line runs back to the margin instead of taking

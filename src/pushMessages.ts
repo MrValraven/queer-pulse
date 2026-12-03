@@ -407,6 +407,8 @@ const en: Record<string, string> = {
   // iOS renders that fallback directly and never reads this catalog.
   "push:goTogether.pairInvite.title": "Go together",
   "push:goTogether.pairInvite.body": "{name} wants to go to an event together",
+  "push:goTogether.pairInvite.bodyEarlier":
+    "{name} asked you to go to an event together",
   "push:goTogether.groupReady.title": "Go together",
   "push:goTogether.groupReady.body": "Your group for an event is ready",
   "push:goTogether.mutual.title": "Go together",
@@ -712,6 +714,8 @@ const pt: Record<string, string> = {
     "{name} recusou a tua oferta do clube de leitura {communityName}.",
   "push:goTogether.pairInvite.title": "Vamos juntes",
   "push:goTogether.pairInvite.body": "{name} quer ir contigo a um evento",
+  "push:goTogether.pairInvite.bodyEarlier":
+    "{name} convidou-te para ir a um evento juntes",
   "push:goTogether.groupReady.title": "Vamos juntes",
   "push:goTogether.groupReady.body": "O teu grupo para um evento está pronto",
   "push:goTogether.mutual.title": "Vamos juntes",

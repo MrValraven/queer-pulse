@@ -71,3 +71,21 @@ describe("validateAuthUser: hasGoogle", () => {
     expect(user.hasGoogle).toBe(true);
   });
 });
+
+describe("validateAuthUser: sessionId (ENG-741)", () => {
+  it("keeps the session id the backend names", () => {
+    const user = validateAuthUser(authMeBody({ sessionId: "family-1" }));
+    expect(user.sessionId).toBe("family-1");
+  });
+
+  it("reads a missing value as null, for an older backend", () => {
+    expect(validateAuthUser(authMeBody()).sessionId).toBeNull();
+  });
+
+  it("reads a malformed or empty value as null", () => {
+    expect(validateAuthUser(authMeBody({ sessionId: 7 })).sessionId).toBeNull();
+    expect(
+      validateAuthUser(authMeBody({ sessionId: "" })).sessionId,
+    ).toBeNull();
+  });
+});

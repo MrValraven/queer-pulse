@@ -6,6 +6,7 @@ import { Collapse } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { formatRelative } from "../../shared/lib/date";
+import { useFallbackImage } from "../../shared/lib/publicFileUrl";
 import { parseStudioLink } from "../studio/share/studioLinkTarget";
 import { StudioPostCard } from "../studio/share/StudioPostCard";
 import type { PersonaPostView } from "./api/personaPosts.adapters";
@@ -23,7 +24,9 @@ const ABSOLUTE_DATE: Intl.DateTimeFormatOptions = {
 };
 
 /** The post's own content: body as written, a 4:3 photo frame, and the
- *  Studio card or a link card (inert in the editor preview). */
+ *  Studio card or a link card (inert in the editor preview). A photo the
+ *  viewer may not load, or one that fails, drops the frame with it, so the
+ *  post closes up around its text. */
 function PersonaPostContent({
   post,
   isInteractive,
@@ -35,19 +38,21 @@ function PersonaPostContent({
   // A Studio link gets the Studio card; any other https link keeps the host
   // card. Signed out, the card shows its no-access state and asks nothing.
   const studioTarget = post.linkUrl ? parseStudioLink(post.linkUrl) : null;
+  const { imageSrc, handleImageError } = useFallbackImage(post.imageUrl);
   return (
     <>
       <p className={styles.postBody}>{post.body}</p>
-      {post.imageUrl && (
+      {imageSrc && (
         <span className={styles.photoFrame}>
           <img
-            src={post.imageUrl}
+            src={imageSrc}
             alt=""
             width={480}
             height={360}
             className={styles.photo}
             loading="lazy"
             decoding="async"
+            onError={handleImageError}
           />
         </span>
       )}

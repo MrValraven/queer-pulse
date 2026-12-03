@@ -11,9 +11,8 @@ import type { Catalog } from "../../types";
  * - `safeSpaces.ts` (VERIFIED_SPACES / REMOVED_SPACES) is left as mock
  *   content — venue descriptions, member vouch quotes, incident write-ups —
  *   the live-mode equivalent of a fetched venue/report record. Only the
- *   surrounding page chrome (safeSpacesPage.data.ts, SafeSpacesPage,
- *   SafeSpacesSections, SafeSpaceCard, SafeSpaceDetailPage, VouchModal) is
- *   translated.
+ *   surrounding chrome (SafeSpaceTrustBanner, SafeSpacePromisesList,
+ *   SafeSpaceVouchesList, SafeSpaceVerifiedAside, VouchModal) is translated.
  * - Fictional demo names (Sofia Rodrigues, Rui) stay in English, matching the
  *   member-bio convention elsewhere.
  */
@@ -711,159 +710,11 @@ export const safety: Catalog = {
   "hateCrime.law.def4.para1":
     "You have the right to ask for a different officer. You can escalate within the PSP to a supervisor. You can contact the Inspeção-Geral da Administração Interna (IGAI) to complain about police conduct. ILGA Portugal accompaniment helps prevent this situation. Your report cannot be refused. You are entitled to a receipt (NUIPC number) when you make a formal complaint.",
 
-  // ── safeSpacesPage.data.ts — CRITERIA / HOW ──────────────────
-  "spaces.criteria.genderNeutral.lead": "Gender-neutral bathrooms",
-  "spaces.criteria.genderNeutral.rest": " available or clearly accessible",
-  "spaces.criteria.staffIntervene.lead": "Staff intervene",
-  "spaces.criteria.staffIntervene.rest":
-    " if a customer is being harassed or discriminated against",
-  "spaces.criteria.noIncidents.lead": "No discriminatory incidents",
-  "spaces.criteria.noIncidents.rest": " reported in the past 12 months",
-  "spaces.criteria.transWelcome.lead": "Trans and non-binary people",
-  "spaces.criteria.transWelcome.rest": " feel genuinely welcome and at home",
-  "spaces.criteria.accessible.lead": "Accessible",
-  "spaces.criteria.accessible.rest":
-    ", or access limitations clearly communicated",
-  "spaces.criteria.reviews.lead": "Minimum 3 independent visits",
-  "spaces.criteria.reviews.rest": " from members with no stake in the place",
-  "spaces.criteria.annualReview.lead": "Annual re-review",
-  "spaces.criteria.annualReview.rest": ": status doesn't last forever",
-
-  "spaces.how.step1.title": "Any member nominates",
-  "spaces.how.step1.desc":
-    "Submit a space with a brief note on why you think it should be verified. We acknowledge it in the app within 48 hours, and you can follow where it got to.",
-  "spaces.how.step2.title": "Three independent visits",
-  "spaces.how.step2.desc":
-    "Three members with no stake in the place go there and write up what they found. The person who nominated it does not count towards the three, and neither do the owner or anyone who helps run it.",
-  "spaces.how.step3.title": "The review team decides",
-  // Step 3 is where the three-visit bar is actually enforced, so it is the one
-  // step that has to name the exception. Fewer than three independent visits
-  // refuses the award outright unless a reviewer writes down why.
-  "spaces.how.step3.desc":
-    "The review team reads the visits and decides whether the criteria are met. Under three independent visits the badge is refused, unless the team writes down why it is making an exception. Either way a written reason goes on the record with who decided and when, and the space is told after.",
-  "spaces.how.step4.title": "Badge awarded",
-  "spaces.how.step4.desc":
-    "If it is approved, the space gets a trust tier and the badge on its directory listing, dated from the day it was granted. It is earned by meeting the standard.",
-  "spaces.how.step5.title": "Annual re-review",
-  "spaces.how.step5.desc":
-    "A badge is dated, and a year later the space comes back into the review queue. No status here is permanent, and a flag brings a space back early.",
-  "spaces.how.step6.title": "Any member can flag",
-  "spaces.how.step6.desc":
-    "If something changes (an incident, a shift in atmosphere), any member can flag the listing with a reason. Three separate flags suspend the badge straight away and open a review. The venue is never told who raised it.",
-
-  // ── SafeSpacesPage.tsx ─────────────────────────────────────────────────
-  "spaces.meta.title": "Verified LGBTQ+ safe spaces in Lisbon",
-  "spaces.meta.description":
-    "A community-reviewed directory of venues in Lisbon verified as genuinely LGBTQ+ safe, with member reviews, a verification badge, and a way to flag or nominate a space.",
-  "spaces.hero.category": "Community verified",
-  "spaces.hero.title": "Spaces that are actually <em>safe.</em>",
-  // This used to read "Every venue on this list has been visited and reviewed
-  // by multiple community members", which nothing enforced: the service
-  // computed the independent-visit tally, wrote it into `safe_space_audits`,
-  // and then awarded regardless of it. The tally now BLOCKS an award below
-  // `SAFE_SPACE_REQUIRED_INDEPENDENT_VISITS`, and the one way past it is a
-  // written reason that lands on the audit row and forces the public
-  // provenance line to state the real visit count.
-  //
-  // So the guarantee is real and it has a door. This copy describes both, and
-  // deliberately still never says "every": an override is rare, but it exists,
-  // and an absolute claim would be false again the first time one is used.
-  "spaces.hero.lead":
-    "A badge here is earned. Three members with no stake in the place go, and each writes up what they found, before a review team decides against fixed criteria. Where the team grants a badge on fewer visits, it records why and the badge shows the real count. That rule binds awards made from today onward. Every badge is dated, comes back for review a year on, and can be taken back.",
-  "spaces.hero.stat.verified": "verified spaces in Lisbon",
-  "spaces.hero.stat.reviews": "member reviews submitted",
-  // Labels `stats.removed`, which `DirectoryService.listSafeSpaces` computes
-  // as the spaces standing in the REMOVED state right now. There is no date
-  // filter anywhere in that query, so "this year" was simply wrong.
-  "spaces.hero.stat.removed": "spaces that lost the badge",
-  "spaces.dir.title": "Verified <em>spaces.</em>",
-  // Shown only when no badge on the page carries a date, and while the fetch
-  // is still in flight. It claims no freshness, because in that state the page
-  // has none to claim. The dated version is `spaces.dir.lastCheck`.
-  "spaces.dir.updated": "Member-maintained",
-  // `{date}` is the newest badge date on the page (`stats.lastReVerifiedAt`),
-  // localized by `fmt.date`. It replaced a hardcoded "Last updated June 2025"
-  // that nothing produced and nothing could keep true.
-  "spaces.dir.lastCheck": "Last badge check {date} · Member-maintained",
-  "spaces.dir.nominateCta": "+ Nominate a space",
-  "spaces.dir.browseLead":
-    "Every verified space now lives in the local directory, filtered to just the ones that earned the badge.",
-  "spaces.dir.browseCta": "Browse verified spaces",
-  "spaces.outro.title": "Safety is <em>collective.</em>",
-  "spaces.outro.sub":
-    "Every review, every flag, every nomination makes this list more useful for everyone. It only works because the community maintains it.",
-  "spaces.outro.safetyCta": "Safety & reporting",
-  "spaces.outro.soberCta": "Sober & social",
-
-  // ── SafeSpacesSections.tsx ─────────────────────────────────────────────
-  "spaces.badge.visualNameLine1": "Community",
-  "spaces.badge.visualNameLine2": "Verified",
-  "spaces.badge.caption":
-    "The badge venues can display, earned by meeting the standard",
-  "spaces.badge.title": 'What <em>"verified"</em> actually means.',
-  "spaces.badge.body":
-    "Any venue can put a rainbow flag in the window during Pride. Verification means something different: it means community members have been there, assessed it against a clear set of criteria, and agreed it meets the standard. And it can be revoked.",
-  "spaces.how.title": "How <em>verification</em> works.",
-  "spaces.removed.title": "When a space <em>loses</em> its badge.",
-  // Same number as `spaces.hero.stat.removed`, same correction: it counts the
-  // spaces standing in the removed state right now, not removals within a
-  // year. Pluralized because it is rendered with a live count.
-  "spaces.removed.lead_one":
-    "Verification can be revoked, and it is. A listing is a standard a venue keeps meeting. When they stop, we say so, and we say why. Right now, {count} space on this list has lost its badge.",
-  "spaces.removed.lead_other":
-    "Verification can be revoked, and it is. A listing is a standard a venue keeps meeting. When they stop, we say so, and we say why. Right now, {count} spaces on this list have lost theirs.",
-  "spaces.removed.step1":
-    "<span>3 flags</span> suspend the badge instantly, pending review.",
-  "spaces.removed.step2":
-    "<span>Panel review</span> reads every report against the criteria.",
-  "spaces.removed.step3":
-    "<span>Removed</span> if criteria fail or owners won't engage.",
-  "spaces.removed.step4":
-    "<span>Public reason</span>: every removal is recorded openly, in public view.",
-  "spaces.removed.card.badge": "Removed",
-  "spaces.removed.card.whyLink": "Why it was removed",
-  "spaces.nominate.title": "Nominate a <em>space.</em>",
-  "spaces.nominate.lead":
-    "You've found somewhere that genuinely feels safe. Tell us about it. We do the rest.",
-  "spaces.nominate.flagNote":
-    "Noticed a verified space that's changed for the worse? Report it from its listing in the local directory, or contact us directly. Either way, it gets reviewed.",
-  "spaces.nominate.namePlaceholder": "Space name",
-  "spaces.nominate.addressPlaceholder": "Address or neighbourhood",
-  "spaces.nominate.typeSelect.placeholder": "Type of space",
-  "spaces.nominate.typeSelect.bar": "Bar",
-  "spaces.nominate.typeSelect.club": "Club",
-  "spaces.nominate.typeSelect.cafe": "Café",
-  "spaces.nominate.typeSelect.healthcare": "Healthcare",
-  "spaces.nominate.typeSelect.services": "Services",
-  "spaces.nominate.typeSelect.arts": "Arts venue",
-  "spaces.nominate.typeSelect.gym": "Gym / fitness",
-  "spaces.nominate.typeSelect.other": "Other",
-  "spaces.nominate.reasonPlaceholder":
-    "Why do you think this space should be verified? Specific experiences help.",
-  "spaces.nominate.submitCta": "Submit nomination",
-  "spaces.nominate.submitting": "Submitting…",
-  "spaces.nominate.error": "That didn't go through. Please try again.",
-  "spaces.nominate.error.rateLimited":
-    "You've sent several nominations in the last minute. Wait a moment, then send the next one.",
+  // ── Safe-space trust blocks ────────────────────────────────────────────
+  // SafeSpaceTrustBanner, SafeSpacePromisesList, SafeSpaceVouchesList and
+  // SafeSpaceVerifiedAside, plus `spaces.error.gone` for safeSpaceErrorCopy.ts.
   "spaces.error.gone":
     "We couldn't find this space. It may have been removed from the directory.",
-  "spaces.nominate.thanks.title": "Thank you. We're <em>on it.</em>",
-  "spaces.nominate.thanks.textNamed":
-    "Your nomination for <strong>{name}</strong> is in. The community is the reason this list means anything. Adding to it is genuinely a gift.",
-  "spaces.nominate.thanks.textPlain":
-    "Your nomination is in. The community is the reason this list means anything. Adding to it is genuinely a gift.",
-  // The 48-hour window IS backed: `SAFE_SPACE_ACKNOWLEDGEMENT_HOURS`, a
-  // moderator acknowledge endpoint, and a daily sweep that tells moderators
-  // when a nomination has gone past it. What was vague is the delivery, so the
-  // tail now names the one channel that exists. QueerPulse emails nothing about
-  // nominations (its only email is a sign-in code a person asks for on screen), and
-  // "we'll keep you posted" was the kind of line a reader reads as one.
-  "spaces.nominate.thanks.subInfo":
-    "Here's what happens next: we acknowledge every nomination within <strong>48 hours</strong>. Then three verified members visit independently and review it against the criteria before a volunteer panel decides. Your notifications here in the app are where you'll hear each step.",
-  "spaces.nominate.anotherCta": "Nominate another space",
-
-  // ── SafeSpaceDetailPage.tsx ────────────────────────────────────────────
-  "spaces.detail.backLink": "Safe spaces",
   "spaces.detail.trust.title": "Verified safe space · Tier {tier}",
   "spaces.detail.trust.titleNoTier": "Verified safe space",
   "spaces.detail.trust.body":
@@ -881,40 +732,12 @@ export const safety: Catalog = {
     "Independent safety reviews from verified members.",
   "spaces.detail.addVouchCta": "Add yours",
   "spaces.detail.whereTitle": "Where",
-  "spaces.detail.backAllCta": "Back to all spaces",
   "spaces.detail.glanceTitle": "At a glance",
   "spaces.detail.shareTitle": "If a friend needs a place",
   "spaces.detail.shareBody":
     "Send them this exact page. Everything here (the promises, the vouches, the exits) is what they can rely on.",
   "spaces.detail.copyLinkCta": "Copy link to share",
   "spaces.detail.linkCopiedToast": "Link copied",
-
-  "spaces.detail.removedEyebrow": "Removed from safe spaces · {type} · {hood}",
-  "spaces.detail.removedMeta.removed": "Removed",
-  "spaces.detail.removedMeta.listedSince": "Listed since",
-  "spaces.detail.removedMeta.flags": "Member flags",
-  "spaces.detail.whyRemovedTitle": "Why it was <em>removed</em>",
-  "spaces.detail.howHappenedTitle": "How it <em>happened</em>",
-  "spaces.detail.howHappenedSub":
-    "Every removal follows the same steps, in the open.",
-  "spaces.detail.whatNowTitle": "What this means now",
-  "spaces.detail.hadExperienceTitle": "Had an experience here?",
-  "spaces.detail.hadExperienceBody":
-    "The record stays open. If something happened to you here, telling us still helps. It informs any future re-review.",
-  "spaces.detail.fileReportCta": "File a report",
-  "spaces.detail.lookingForTitle": "Looking for somewhere safe?",
-  // `{count}` is the live `stats.verified` from `GET /directory/safe-spaces`,
-  // replacing a hardcoded `VERIFIED_COUNT = 47` in `SafeSpaceDetailPage`. The
-  // trailing "+" went with it: the number is now exact, so padding it would
-  // undo the fix. `lookingForBodyPlain` covers the in-flight fetch, where the
-  // count is 0 and there is no honest number to print.
-  "spaces.detail.lookingForBody_one":
-    "This space is delisted. {count} other space across Lisbon still holds the badge. Go there instead.",
-  "spaces.detail.lookingForBody_other":
-    "This space is delisted. {count} others across Lisbon still hold the badge. Find one near you.",
-  "spaces.detail.lookingForBodyPlain":
-    "This space is delisted. Other spaces across Lisbon still hold the badge. Find one near you.",
-  "spaces.detail.seeVerifiedCta": "See verified spaces",
 
   // ── VouchModal.tsx ─────────────────────────────────────────────────────
   "vouchModal.ariaLabel": "Vouch for this space",

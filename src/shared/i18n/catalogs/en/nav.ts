@@ -58,7 +58,6 @@ export const nav: Catalog = {
   feed: "Home",
   events: "Events",
   messages: "Messages",
-  places: "Places",
   resources: "Resources",
   about: "About",
 

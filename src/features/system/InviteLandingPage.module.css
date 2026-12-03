@@ -144,7 +144,6 @@
 }
 
 .heading em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }
@@ -200,7 +199,6 @@
   color: var(--text-strong);
   line-height: 1.6;
   letter-spacing: -0.005em;
-  font-style: italic;
 }
 
 /* Body */
@@ -661,7 +659,6 @@
 }
 
 .loaderTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }

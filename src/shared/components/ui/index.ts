@@ -38,6 +38,11 @@ export {
   type BrandMarkState,
   type BrandMarkMotion,
 } from "./BrandMark";
+export {
+  DropMark,
+  type DropMarkProps,
+  type DropMarkMotion,
+} from "./DropMark/DropMark";
 
 // Composition-level primitives (extracted from per-feature duplicates)
 export { FormField } from "./FormField";

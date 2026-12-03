@@ -86,10 +86,6 @@
   border-color: rgba(var(--cream-rgb), 0.7);
 }
 
-.chipCustom .chipText {
-  font-style: italic;
-}
-
 .chipText {
   min-width: 0;
   overflow-wrap: anywhere;

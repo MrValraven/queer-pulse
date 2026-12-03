@@ -100,7 +100,9 @@ export function TherapistHero({
         )}
 
         {view.quote ? (
-          <p className={styles.quote}>
+          // The therapist typed these `*word*` marks into their quote, so
+          // they keep the italic (global `data-member-text` rule in base.css).
+          <p className={styles.quote} data-member-text="">
             {renderEmphasis(view.quote)}{" "}
             <TherapistEditLink
               target={THERAPIST_EDIT_TARGETS.quote}

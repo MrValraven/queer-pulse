@@ -80,7 +80,6 @@
 }
 
 .h1 em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -93,7 +92,6 @@
 }
 
 .lead em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 
@@ -225,7 +223,6 @@
 }
 
 .step em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 

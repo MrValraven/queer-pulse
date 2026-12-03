@@ -22,7 +22,6 @@
 }
 .ribbon .show {
   font-family: var(--serif);
-  font-style: italic;
   text-transform: none;
   letter-spacing: 0;
   color: var(--studio-text);
@@ -117,16 +116,12 @@
   line-height: 1;
 }
 .nowInfo h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .nowInfo .by {
   font-size: var(--text-14);
   color: var(--studio-text-muted);
   margin-top: 10px;
-}
-.nowInfo .by em {
-  font-style: italic;
 }
 .wf {
   display: flex;
@@ -219,7 +214,6 @@
   color: var(--studio-text);
 }
 .tlH h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .tlH .meta {
@@ -228,7 +222,6 @@
 }
 .tlH .meta em {
   color: var(--studio-accent-text);
-  font-style: italic;
 }
 .setCard {
   background: rgba(var(--studio-ink-rgb), 0.04);
@@ -302,9 +295,6 @@
   font-weight: 500;
   font-size: var(--text-14);
   color: var(--studio-text);
-}
-.srInfo h5 em {
-  font-style: italic;
 }
 .srWho {
   font-size: var(--text-11-5);
@@ -380,7 +370,6 @@
 .msgSystem .text {
   font-size: var(--text-11-5);
   color: var(--studio-text-faint);
-  font-style: italic;
   font-family: var(--serif);
   text-align: center;
 }
@@ -437,7 +426,6 @@
   margin-top: 3px;
 }
 .mText em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .mText b {
@@ -448,7 +436,6 @@
   color: var(--studio-text-faint);
   margin-top: 3px;
   font-family: var(--serif);
-  font-style: italic;
 }
 .msgTip .mText {
   background: rgba(var(--accent-rgb), 0.08);

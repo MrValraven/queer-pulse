@@ -37,6 +37,9 @@ const SECTION_GAP = 20;
  * The pill shell, brand and sign-in link are `Navbar.module.css`'s own classes
  * rather than copies: this IS that bar wearing a shorter middle, and the
  * stylesheet's `[data-theme="dark"]` rules are keyed on those same class names.
+ * On a phone the bar also wears this module's `appBar` refinements (gutter,
+ * wordmark scale, the outlined control family), applied in the same branch as
+ * Navbar's `appBar` so the signed-in strip never sees them.
  */
 export function LandingNav() {
   const scrolled = useScrolled(8);
@@ -98,6 +101,8 @@ export function LandingNav() {
         navStyles.nav,
         scrolled && navStyles.scrolled,
         isMobile && navStyles.appBar,
+        isMobile && styles.appBar,
+        isMobile && scrolled && styles.appBarScrolled,
       ]
         .filter(Boolean)
         .join(" ")}
@@ -137,13 +142,17 @@ export function LandingNav() {
         >
           {theme === "dark" ? <FiSun size={18} /> : <FiMoon size={18} />}
         </button>
-        <Link to={routes.signIn} className={navStyles.signIn}>
+        <Link
+          to={routes.signIn}
+          className={`${navStyles.signIn} ${styles.signIn}`}
+        >
           {t("nav:signIn")}
         </Link>
         {!isNarrowPhone && (
           <JoinCta
             size={isMobile ? "sm" : "md"}
             labelKey="common:joinCta.label.navbar"
+            className={styles.joinCta}
           />
         )}
       </div>

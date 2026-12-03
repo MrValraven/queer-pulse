@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/index.css";
+// Captures the first history entry's key at boot (see initialHistoryEntry.ts).
+import "./app/initialHistoryEntry";
 import { App } from "./app/App.tsx";
 import { initObservability } from "./shared/observability/sentry";
 import { isSandbox } from "./shared/sandbox/sandbox";

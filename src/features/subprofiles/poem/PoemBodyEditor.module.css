@@ -81,7 +81,6 @@
   padding: 0.3rem 0;
 }
 .note {
-  font-style: italic;
   color: color-mix(in srgb, var(--ink) 78%, transparent);
 }
 .blockOps {

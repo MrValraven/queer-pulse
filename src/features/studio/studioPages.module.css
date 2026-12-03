@@ -18,7 +18,6 @@
   margin: 12px 0 0;
 }
 .pageH h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .dek {
@@ -29,7 +28,6 @@
   margin-top: 14px;
 }
 .dek em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 0.85);
 }
 
@@ -60,7 +58,6 @@
   margin: 10px 0 0;
 }
 .collInfo h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .collMeta {
@@ -362,7 +359,6 @@
   margin-bottom: 4px;
 }
 .sumH em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .sumLine {
@@ -442,7 +438,6 @@
   letter-spacing: -0.02em;
 }
 .done h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .done p {

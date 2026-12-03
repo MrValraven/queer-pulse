@@ -40,7 +40,6 @@
   line-height: 1.05;
 }
 .hero h1 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .lede {
@@ -52,7 +51,6 @@
 }
 .lede em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 /* ── Sections ── */
@@ -78,7 +76,6 @@
   margin-bottom: 18px;
 }
 .sec h2 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .sec p {
@@ -93,7 +90,6 @@
   font-weight: 600;
 }
 .sec p em {
-  font-style: italic;
   color: var(--studio-jade-text);
 }
 .sec p a {
@@ -115,7 +111,6 @@
 }
 .muted em {
   color: var(--studio-jade-text);
-  font-style: italic;
 }
 
 /* ── Pull quote ── */
@@ -123,7 +118,6 @@
   font-family: var(--serif);
   font-weight: 300;
   font-size: var(--text-22);
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 1);
   line-height: 1.4;
   border-left: 3px solid var(--accent);
@@ -166,7 +160,6 @@
   margin-bottom: 14px;
 }
 .lic h3 em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .lic ul {
@@ -184,7 +177,6 @@
   color: var(--s-text-60);
 }
 .lic li em {
-  font-style: italic;
   color: rgba(var(--studio-ink-rgb), 1);
 }
 .lic li svg {

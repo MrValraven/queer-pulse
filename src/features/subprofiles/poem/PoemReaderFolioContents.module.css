@@ -103,7 +103,6 @@
   max-width: 100%;
   font-family: var(--serif);
   font-size: var(--text-body-sm);
-  font-style: italic;
   line-height: 1.35;
   color: var(--ink-60);
   overflow-wrap: break-word;

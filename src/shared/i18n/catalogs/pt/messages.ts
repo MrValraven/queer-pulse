@@ -326,6 +326,8 @@ export const messages: Catalog = {
   "conversation.unavailableTitle": "Esta conversa não está disponível",
   "conversation.unavailableBody":
     "Pode ter sido eliminada, ou talvez já não faças parte dela. As tuas outras conversas continuam todas aqui.",
+  "conversation.notStaffBody":
+    "Já não fazes parte da equipa desta caixa de mensagens, por isso já não podes abrir as conversas dela. Atualiza a caixa de entrada para ver onde ainda ajudas.",
   "conversation.loadFailedTitle": "Não conseguimos abrir esta conversa",
   "conversation.loadFailedBody":
     "Algo correu mal pelo caminho. Verifica a tua ligação e tenta outra vez.",
@@ -688,6 +690,35 @@ export const messages: Catalog = {
     "Algo correu mal com essa ação de grupo. Tenta outra vez.",
   "group.error.inviteLinkUsedUp":
     "Este link de convite já chegou ao limite de utilizações. Pede um novo a alguém do grupo.",
+  "group.error.removeSelf": "Para saíres do grupo, usa a opção sair.",
+  "group.error.memberNotFound": "Esta pessoa já não está no grupo.",
+  "group.error.ownerNotRemovable": "Não podes remover a pessoa dona do grupo.",
+  "group.error.adminRemovalNeedsOwner":
+    "Só a pessoa dona do grupo pode remover um admin.",
+  "group.error.roleSelf": "Não podes mudar o teu próprio papel.",
+  "group.error.ownerRoleLocked":
+    "O papel da pessoa dona só muda quando ela passa o grupo a outra pessoa.",
+  "group.error.matchedGroupLocked":
+    "O Vamos juntes formou este grupo e gere os membros e as definições. Podes sair quando quiseres.",
+  "group.error.transferSelf": "Já és a pessoa dona deste grupo.",
+  "group.error.membershipEnded": "Já não estás neste grupo.",
+  "group.error.ownerRequired": "Só a pessoa dona do grupo pode fazer isso.",
+  "group.error.roleRequired":
+    "Só a pessoa dona ou admins do grupo podem fazer isso.",
+  "group.error.notGroupConversation": "Esta conversa não é um grupo.",
+  "group.error.notMatchedGroup":
+    "Este grupo não foi formado pelo Vamos juntes.",
+  "group.error.nameRequired": "Dá um nome ao grupo.",
+  "group.error.membersRequired":
+    "Escolhe pelo menos mais uma pessoa para o grupo.",
+  "group.error.candidateNotFound":
+    "Não encontrámos uma das pessoas que escolheste.",
+  "group.error.noNewMembers":
+    "Todas as pessoas que escolheste já estão neste grupo.",
+  "group.error.roleInvalid":
+    "Num grupo, cada pessoa só pode ser admin ou membro.",
+  "group.error.addNotConnected":
+    "Só podes adicionar ao grupo as tuas conexões.",
   "group.matchedMemberSafetyAriaLabel": "Bloquear ou denunciar {name}",
   "mention.member": "@membro",
 
@@ -801,6 +832,8 @@ export const messages: Catalog = {
     "Já não fazes parte da equipa desta caixa de mensagens, por isso não podes assumir as conversas dela. Atualiza a caixa de entrada para ver onde ainda ajudas.",
   "mailbox.claim.error.removed":
     "A moderação removeu esta persona, por isso as conversas dela ficam só para leitura.",
+  "mailbox.actionError.notStaff":
+    "Já não fazes parte da equipa desta caixa de mensagens, por isso não resultou. Atualiza a caixa de entrada para ver onde ainda ajudas.",
   "mailbox.claim.error.notMailbox":
     "Só se podem assumir conversas de uma caixa de mensagens partilhada, e esta não é uma.",
   "mailbox.claim.error.gone":
@@ -1281,4 +1314,6 @@ export const messages: Catalog = {
     "Esta mensagem já não está disponível, por isso não a podes editar.",
   "message.edit.error.kindNotEditable":
     "Este tipo de mensagem não pode ser editado.",
+  "message.edit.error.mailboxNotInConversation":
+    "Esta mensagem foi enviada a partir de uma caixa de mensagens que já não faz parte desta conversa, por isso não a podes editar.",
 };

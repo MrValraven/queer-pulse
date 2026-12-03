@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { imagePixelRatio, resolveAvatarSrc } from "../../shared/lib/avatarUrl";
+import { useFallbackImage } from "../../shared/lib/publicFileUrl";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { accentStyle } from "./subprofilePresence.data";
 import type {
@@ -21,14 +21,15 @@ export interface SubprofilePortraitCardCreditsProps {
 
 /** One face: the avatar, else the initials on the counterpart's accent. */
 function CreditFace({ face }: { face: CreditFaceView }) {
-  // The src that failed to load, so a broken file falls back to the initials.
-  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  // Undefined for a members-only photo a signed-out viewer must not request,
+  // and after the image fails to load, so both paint the initials.
+  const { imageSrc, handleImageError } = useFallbackImage(face.avatarUrl);
   const resolvedSrc = resolveAvatarSrc(
-    face.avatarUrl ?? undefined,
+    imageSrc,
     Math.round(FACE_SIZE * imagePixelRatio()),
     { isFaceCrop: true },
   );
-  const hasImage = Boolean(resolvedSrc) && face.avatarUrl !== failedAvatarUrl;
+  const hasImage = Boolean(resolvedSrc);
   return (
     <span className={styles.face} style={accentStyle(face.accent)}>
       {hasImage ? (
@@ -39,7 +40,7 @@ function CreditFace({ face }: { face: CreditFaceView }) {
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailedAvatarUrl(face.avatarUrl)}
+          onError={handleImageError}
         />
       ) : (
         face.initials

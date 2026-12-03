@@ -129,7 +129,6 @@
   min-width: 0;
 }
 .headTitle em {
-  font-style: italic;
   color: var(--accent);
 }
 .headMeta {

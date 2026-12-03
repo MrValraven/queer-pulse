@@ -1,0 +1,318 @@
+/* Shared look of a verified safe space's trust blocks: the trust banner, the
+ * promises and vouches sections, the right-hand aside, and the two-column grid
+ * that holds them. Read by SafeSpaceTrustBanner, SafeSpacePromisesList,
+ * SafeSpaceVouchesList, SafeSpaceVerifiedAside and the directory detail page's
+ * inline trust section (DirectorySpaceTrust). */
+
+/* Trust banner */
+.trustBanner {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 18px 22px;
+  background: rgba(var(--jade-rgb), 0.08);
+  border: 1px solid rgba(var(--jade-rgb), 0.2);
+  border-radius: var(--radius-18);
+  margin-bottom: 28px;
+}
+.seal {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--jade);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.seal svg {
+  width: 24px;
+  height: 24px;
+  stroke: var(--cream);
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trustBanner h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: var(--text-19);
+  color: var(--jade);
+  letter-spacing: -0.01em;
+  margin-bottom: 3px;
+}
+.trustBanner p {
+  font-size: var(--text-13-5);
+  color: var(--ink);
+  line-height: 1.55;
+  max-width: 60ch;
+}
+.trustBanner p b {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* Layout */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 42px;
+  align-items: flex-start;
+}
+@media (--mobile) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+.sec {
+  margin-bottom: 44px;
+}
+.sec h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--text-26);
+  color: var(--text-strong);
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+}
+.sec h2 em {
+  color: var(--accent);
+}
+.secSub {
+  font-size: var(--text-14);
+  color: var(--ink-60);
+  margin-bottom: 18px;
+}
+.secSub a {
+  color: var(--text-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+.vouchTrigger {
+  padding: 0;
+  height: auto;
+  min-height: 0;
+  background: none;
+  border: none;
+  color: var(--text-strong);
+  font-weight: 600;
+  font-size: var(--text-14);
+  vertical-align: baseline;
+}
+@media (hover: hover) {
+  .vouchTrigger:hover {
+    background: none;
+    text-decoration: underline;
+  }
+}
+
+/* Promises */
+.promises {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-16);
+  overflow: hidden;
+}
+.promise {
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.06);
+  align-items: flex-start;
+}
+.promise:last-child {
+  border-bottom: none;
+}
+.check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(var(--jade-rgb), 0.14);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.check svg {
+  width: 13px;
+  height: 13px;
+  stroke: var(--jade);
+  stroke-width: 2.6;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.promise b {
+  display: block;
+  font-size: var(--text-14-5);
+  color: var(--text-strong);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.promise span {
+  font-size: var(--text-13-5);
+  color: var(--ink-60);
+  line-height: 1.55;
+}
+
+/* Vouches */
+.vouchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.vouch {
+  padding: 18px 22px;
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-16);
+  flex: 1 1 280px;
+}
+.vouchHead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.vouchAv {
+  /* 34 / 12, in em so the box scales with its glyph. */
+  width: 2.833em;
+  height: 2.833em;
+  border-radius: 50%;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: var(--text-12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.vouchName {
+  font-size: var(--text-13-5);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+.vouchName a {
+  color: inherit;
+  text-decoration: none;
+}
+.vouchByline {
+  font-size: var(--text-11-5);
+  color: var(--ink-40);
+}
+.vouchText {
+  font-size: var(--text-14);
+  color: var(--ink);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.vouchWhen {
+  font-size: var(--text-11-5);
+  color: var(--ink-40);
+  margin-top: 8px;
+}
+
+/* Sidebar */
+.side {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Safety-first: lift the address / verification / report card above the
+   write-ups on a phone rather than burying it beneath them, and stop it
+   pinning there. This has to come after the base `.side` rule above: at equal
+   specificity the later rule wins, and while it sat before it the sticky base
+   kept the stacked rail floating over the main column as the page scrolled. */
+@media (--mobile) {
+  .side {
+    order: -1;
+    position: static;
+    top: auto;
+  }
+}
+.sideCard {
+  background: var(--paper);
+  border: 1px solid rgba(var(--line-rgb), 0.09);
+  border-radius: var(--radius-18);
+  padding: 20px 22px;
+}
+.sideCard h4 {
+  font-size: var(--text-11-5);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-40);
+  margin-bottom: 14px;
+}
+.addr {
+  font-size: var(--text-14);
+  color: var(--ink);
+  line-height: 1.55;
+  margin-bottom: 8px;
+}
+.addr b {
+  display: block;
+  color: var(--text-strong);
+  font-weight: 700;
+  font-family: var(--serif);
+  font-size: var(--text-17);
+  margin-bottom: 3px;
+}
+.sideRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: var(--text-13-5);
+  color: var(--ink-60);
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.06);
+}
+.sideRow:last-child {
+  border-bottom: none;
+}
+.sideRow b {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.sideRow .accentV {
+  color: var(--jade);
+}
+.sideFull {
+  width: 100%;
+  justify-content: center;
+  margin-top: 10px;
+}
+.sharePlum {
+  background: var(--plum);
+  color: rgba(var(--cream-rgb), 1);
+  border-color: var(--line-strong);
+}
+.sharePlum h4 {
+  color: rgba(var(--cream-rgb), 0.6);
+}
+.sharePlum p {
+  font-size: var(--text-13-5);
+  color: rgba(var(--cream-rgb), 0.85);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+/* tints */
+.tCoral {
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent-ink);
+}
+.tJade {
+  background: rgba(var(--jade-rgb), 0.16);
+  color: var(--jade);
+}
+.tPlum {
+  background: rgba(var(--plum-rgb), 0.1);
+  color: var(--text-strong);
+}

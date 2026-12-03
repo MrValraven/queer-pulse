@@ -26,6 +26,9 @@ import {
   TREE_LINE_LEAD_MS,
   TREE_RADIUS_JITTER,
   TREE_RING_WIDTH,
+  TREE_ROOT_CHECK_DISC_SHARE,
+  TREE_ROOT_CHECK_POINTS,
+  TREE_ROOT_CHECK_STROKE_SHARE,
   TREE_ROOT_DIAMETER,
   TREE_ROOT_GLOW_BLUR,
   TREE_ROOT_GLOW_SPREAD,
@@ -58,6 +61,11 @@ export interface VouchTree {
   viewBox: string;
   rootRadius: number;
   haloRadius: number;
+  /** The cream disc that pops in inside you when the last step ticks. */
+  checkDiscRadius: number;
+  /** The coral check drawn on that disc, and how thick its stroke is. */
+  checkPath: string;
+  checkStrokeWidth: number;
   glowRadius: number;
   /** Where the glow's solid core ends, as a share of glowRadius. */
   glowCoreStop: number;
@@ -211,10 +219,18 @@ export function buildVouchTree(layout: ConstellationLayout): VouchTree {
 
   const rootRadius = (TREE_ROOT_DIAMETER * sizeScale) / 2;
   const glowRadius = rootRadius + TREE_ROOT_GLOW_SPREAD + TREE_ROOT_GLOW_BLUR;
+  const checkDiscRadius = round(rootRadius * TREE_ROOT_CHECK_DISC_SHARE);
+  const checkPath = TREE_ROOT_CHECK_POINTS.map(
+    (point, pointIndex) =>
+      `${pointIndex === 0 ? "M" : "L"}${round(point.x * checkDiscRadius)} ${round(point.y * checkDiscRadius)}`,
+  ).join("");
   return {
     viewBox: `${minX} ${minY} ${width} ${height}`,
     rootRadius,
     haloRadius: rootRadius + TREE_ROOT_HALO_WIDTH,
+    checkDiscRadius,
+    checkPath,
+    checkStrokeWidth: round(rootRadius * TREE_ROOT_CHECK_STROKE_SHARE),
     glowRadius,
     glowCoreStop:
       Math.round(((rootRadius + TREE_ROOT_GLOW_SPREAD) / glowRadius) * 100) /

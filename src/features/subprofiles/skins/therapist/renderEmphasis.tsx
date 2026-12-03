@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 
-/** Turns `*word*` spans into `<em>` (the coral italic emphasis in section
- *  headings and the hero quote). Text without asterisks comes back as is. */
+/** Turns `*word*` spans into `<em>` (the coral emphasis in section headings
+ *  and the hero quote). Headings come from the catalogs and stay upright; the
+ *  hero quote is the therapist's own text, so its container carries
+ *  `data-member-text` and keeps the italic. Text without asterisks comes back
+ *  as is. */
 export function renderEmphasis(text: string): ReactNode {
   const parts = text.split(/\*([^*]+)\*/);
   if (parts.length === 1) return text;

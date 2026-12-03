@@ -7,20 +7,19 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { BrandMark } from "../../shared/components/ui/BrandMark";
-import { useAuth } from "../../app/providers/authContext";
 import { useDisplayMode } from "../../app/providers/displayModeContext";
+import { usePreparing } from "../../app/providers/preparingContext";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import {
   applyHandoffTargets,
-  clearLaunchMemory,
   readLaunchCentreTop,
   readLaunchMemory,
   resolveLaunchOpenScale,
   resolveLaunchSeason,
-  writeLaunchMemory,
 } from "./appLaunch.utils";
 import { useAppLaunchSequence } from "./useAppLaunchSequence";
+import { useLaunchGreetingMemory } from "./useLaunchGreetingMemory";
 import { readLaunchPreview, type LaunchPreview } from "./appLaunchPreview";
 import styles from "./AppLaunch.module.css";
 
@@ -34,8 +33,8 @@ function greetingKeyFor(hour: number): string {
 /**
  * The boot sequence for the installed app.
  *
- * ONLY the splash is ours. The screen a member sees first — the icon and the
- * zoom out of it — is drawn by the OS from the manifest's `background_color`
+ * ONLY the splash is ours. The screen a member sees first (the icon and the
+ * zoom out of it) is drawn by the OS from the manifest's `background_color`
  * and the app icon, before any JavaScript exists, and no web API hooks it. That
  * frame is the same --plum as this overlay, so the two read as one screen and
  * this component picks up where the OS leaves off.
@@ -56,23 +55,38 @@ function greetingKeyFor(hour: number): string {
  * and appLaunch.utils.ts.
  *
  * Renders nothing at all outside the installed app: in a browser tab the launch
- * moment is a page load, not an app opening, and a full-screen take-over there
+ * moment is an ordinary page load, and a full-screen take-over there
  * would delay every web visitor and the prerender pass for nothing.
+ *
+ * Steps aside after a sign-in redirect. Google sign-in comes back with a full
+ * page load, so this would mount in the same first render as the post-sign-in
+ * constellation (RoomLoader) and cover it until it had finished. That moment
+ * belongs to the constellation, so the splash renders nothing when that loader
+ * is up at mount; the index.html inline style already keeps the ground plum until
+ * React's first commit, and the constellation paints from there.
  */
 export function AppLaunch() {
   const { isInstalled } = useDisplayMode();
   // The desktop preview (/simulations) forces the sequence on where it would
   // otherwise never run. Null outside a sandbox or a dev server.
   const [preview] = useState(readLaunchPreview);
+  // Frozen at mount: `preparing` turns false when the constellation ends, and
+  // a live read would mount the splash at exactly that moment.
+  const { preparing } = usePreparing();
+  const [isSignInReturn] = useState(() => preparing);
+  // Runs whether or not the overlay mounts, so a sign-in return still leaves
+  // the next cold launch a name to greet.
+  useLaunchGreetingMemory({ isInstalled, preview });
   // Gate BEFORE the sequence's timers exist, which is why the overlay is a
   // separate component rather than an early return inside one.
   if (!isInstalled && !preview) return null;
+  // The preview always forces the overlay; only a real launch steps aside.
+  if (isSignInReturn && !preview) return null;
   return <AppLaunchOverlay preview={preview} />;
 }
 
 function AppLaunchOverlay({ preview }: { preview: LaunchPreview | null }) {
   const { t } = useTranslation();
-  const { checking, loggedIn, user } = useAuth();
   // Read once. Whether this launch is an offline launch is settled at boot;
   // reconnecting mid-splash does not retroactively change which path we took.
   const [isOffline] = useState(
@@ -119,19 +133,6 @@ function AppLaunchOverlay({ preview }: { preview: LaunchPreview | null }) {
     const frame = requestAnimationFrame(() => setIsShown(true));
     return () => cancelAnimationFrame(frame);
   }, []);
-
-  // Leave the next cold launch something to greet by name, or stop greeting a
-  // phone that has been signed out. Only ever a first name, only on this device.
-  useEffect(() => {
-    // A preview must not write anything: it would leave the sandbox's idea of
-    // "Tiago" behind for the next real launch to greet.
-    if (preview || checking) return;
-    if (loggedIn && user?.profile.firstName) {
-      writeLaunchMemory({ firstName: user.profile.firstName });
-      return;
-    }
-    if (!loggedIn) clearLaunchMemory();
-  }, [preview, checking, loggedIn, user?.profile.firstName]);
 
   // Measure the exit's travel while everything is still at rest: `complete`
   // fires a beat before the exit class lands, and reading the rects afterwards

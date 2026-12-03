@@ -105,7 +105,6 @@
   flex: none;
   color: var(--ink-60);
   font-size: var(--text-12);
-  font-style: italic;
 }
 
 @media (pointer: coarse) {

@@ -142,7 +142,6 @@
 }
 
 .h1 em {
-  font-style: italic;
   font-weight: 400;
   color: var(--accent);
 }
@@ -161,7 +160,6 @@
 }
 
 .lead em {
-  font-style: italic;
   color: var(--accent);
 }
 
@@ -200,7 +198,6 @@
 }
 
 .infoVal em {
-  font-style: italic;
   color: var(--accent);
 }
 

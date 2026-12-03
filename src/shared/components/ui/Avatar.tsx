@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type HTMLAttributes } from "react";
 import { imagePixelRatio, resolveAvatarSrc } from "../../lib/avatarUrl";
+import { useViewerSafeImage } from "../../lib/publicFileUrl";
 import { useTranslation } from "../../i18n/useTranslation";
 import styles from "./Avatar.module.css";
 
@@ -35,7 +36,13 @@ export function Avatar({
   ...rest
 }: AvatarProps) {
   const { t } = useTranslation();
-  const [imgFailed, setImgFailed] = useState(false);
+  // A members-only `/files/*` photo comes back undefined for a signed-out
+  // viewer, so the initials paint before the browser asks for it.
+  const viewerSrc = useViewerSafeImage(src);
+  // Keyed by the source that failed, so a new `src` gets a fresh attempt
+  // with no effect needed to reset it.
+  const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined);
+  const imgFailed = viewerSrc !== undefined && viewerSrc === failedSrc;
   // Size the OUTER wrapper (not the inner circle) via CSS custom properties, so
   // the inner circle can fill `width:100%` and inherit the wrapper's radius +
   // font-size. A previous version pinned the inner circle's px size with an
@@ -59,7 +66,11 @@ export function Avatar({
   // inline with an unguarded `new URL(src)`, which THREW during render on a
   // malformed src that happened to contain "unsplash.com" — `resolveAvatarSrc`
   // guards the parse and returns the input untouched instead.
-  const resolvedSrc = resolveAvatarSrc(src, px, { isFaceCrop: true });
+  const resolvedSrc = resolveAvatarSrc(viewerSrc, px, { isFaceCrop: true });
+  // Prefer an explicit alt, then the person's name. Never the initials: read
+  // aloud, "M R" is noise. Empty means decorative (a visible name label sits
+  // beside it).
+  const accessibleName = alt ?? name ?? "";
 
   return (
     <div
@@ -71,13 +82,15 @@ export function Avatar({
         {resolvedSrc && !imgFailed ? (
           <img
             src={resolvedSrc}
-            // Prefer an explicit alt, then the person's name. Never the
-            // initials — read aloud, "M R" is noise. With neither, the avatar
-            // is decorative (a visible name label sits beside it) → alt="".
-            alt={alt ?? name ?? ""}
+            alt={accessibleName}
             referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
+            onError={() => setFailedSrc(viewerSrc)}
           />
+        ) : accessibleName ? (
+          // The initials stand in for the photo, so they carry the same name.
+          <span role="img" aria-label={accessibleName}>
+            {initials}
+          </span>
         ) : (
           initials
         )}

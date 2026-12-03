@@ -1,9 +1,11 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { ImageSlot } from "../../../shared/components/ui";
 import { useScrollLock } from "../../../shared/hooks";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { resolveAvatarSrc } from "../../../shared/lib/avatarUrl";
+import { useFallbackImage } from "../../../shared/lib/publicFileUrl";
 import { useLightboxDialog } from "../useLightboxDialog";
 import type { SubprofileItemView } from "../api/subprofiles.adapters";
 import styles from "./GalleryLightbox.module.css";
@@ -33,7 +35,8 @@ export interface GalleryLightboxProps {
  * (`object-fit: contain`, natural aspect) rather than a cropped fixed-ratio
  * frame — gallery photos are arbitrary shapes, so cropping them defeats the
  * "see it bigger" intent. No JS-driven motion; the global
- * `prefers-reduced-motion` block collapses the CSS fade-in.
+ * `prefers-reduced-motion` block collapses the CSS fade-in. A photo the
+ * viewer may not load, or one that fails, shows as a tinted placeholder frame.
  */
 export function GalleryLightbox({
   items,
@@ -48,6 +51,7 @@ export function GalleryLightbox({
   useScrollLock();
   const dialogRef = useRef<HTMLDivElement>(null);
   const item = items[index];
+  const { imageSrc, handleImageError } = useFallbackImage(item?.imageUrl);
 
   useLightboxDialog(dialogRef, { onClose, onMove });
 
@@ -98,13 +102,25 @@ export function GalleryLightbox({
         </button>
       )}
       <figure className={styles.figure}>
-        <img
-          className={styles.photo}
-          src={resolveAvatarSrc(item.imageUrl, 1400)}
-          alt={alt}
-          decoding="async"
-          referrerPolicy="no-referrer"
-        />
+        {imageSrc ? (
+          <img
+            className={styles.photo}
+            src={resolveAvatarSrc(imageSrc, 1400)}
+            alt={alt}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={handleImageError}
+          />
+        ) : (
+          <span className={styles.photoFallback}>
+            <ImageSlot
+              tint="plum"
+              radius={0}
+              width="min(92vw, 640px)"
+              height="min(60vh, 480px)"
+            />
+          </span>
+        )}
       </figure>
       {items.length > 1 && (
         <button

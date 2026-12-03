@@ -1605,7 +1605,7 @@ export const marketing: Catalog = {
     "This is what fills out your detail page. Write like you'd describe it to a friend who's new in town.",
   "listBusiness.step2.taglineLabel": "Tagline",
   "listBusiness.step2.taglineHelper":
-    "A single line shown big and italic at the top of your page. <em>Make it the heart of what you do.</em>",
+    "A single line shown big at the top of your page. <em>Make it the heart of what you do.</em>",
   "listBusiness.step2.taglinePlaceholder":
     "Nobody gets misgendered. The back room is always yours.",
   "listBusiness.step2.taglinePlaceholderMobile":
@@ -3380,6 +3380,15 @@ export const marketing: Catalog = {
     "You can only point to another listing you run.",
   "listBusiness.trading.cause.movedToListingNotLive":
     "That listing isn't live in the directory yet.",
+  "listBusiness.trading.movedToListing.label":
+    "Is your new place listed here too?",
+  "listBusiness.trading.movedToListing.hint":
+    "Pick its listing and your old page links straight to it.",
+  "listBusiness.trading.movedToListing.none": "No listing on QueerPulse",
+  "listBusiness.trading.movedToListing.empty":
+    "You have no other live listing to link to yet. Once your new place is live here, you can link it from this page.",
+  "listBusiness.trading.movedToListing.loadFailed":
+    "Your other listings didn't load, so you can't link one right now. {cause}",
 
   // ── "Still accurate?": one cheap press that stamps the listing as vouched
   //    for by the person who runs it. Asked louder as the stamp ages.
@@ -4278,7 +4287,6 @@ export const marketing: Catalog = {
   "directory.verify.title": "How verification <em>works.</em>",
   "directory.verify.lead":
     "The verified badge is earned in review. A member puts a space forward, others visit and review it against a fixed set of criteria, and every badge comes back for review a year after it is granted, so a space can lose it, too.",
-  "directory.verify.cta": "See the full trust story",
   "directory.verify.pillar.nominate.title": "Member-nominated",
   "directory.verify.pillar.nominate.body":
     "Any member can put a space forward for review.",
@@ -4765,9 +4773,6 @@ export const marketing: Catalog = {
   "directory.detail.mapAria": "Map showing where {name} is",
   "directory.detail.accessLabel": "Access",
   "directory.detail.trust.lastVerifiedLabel": "Last verified",
-  "directory.detail.trust.howLine":
-    "This space meets the same criteria as every verified space.",
-  "directory.detail.trust.howLink": "How verification works",
   "directory.detail.runBy": "Run by <a>{name}</a>",
   "directory.detail.onQueerPulse": "On QueerPulse",
   "directory.detail.addedByMember": "Added by a member",

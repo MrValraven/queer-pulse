@@ -75,7 +75,6 @@
 }
 .modalTitle em {
   color: var(--accent-ink);
-  font-style: italic;
 }
 .modalSub {
   margin: 6px 0 0;

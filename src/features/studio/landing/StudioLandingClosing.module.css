@@ -47,7 +47,6 @@
   text-wrap: balance;
 }
 .title em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 .body {

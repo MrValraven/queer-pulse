@@ -4,7 +4,7 @@ import { MEMBER_TABS, PUBLIC_TABS, activeTabKey } from "./bottomTabs";
 describe("tab sets", () => {
   it("leaves the last slot for More", () => {
     expect(MEMBER_TABS).toHaveLength(3);
-    expect(PUBLIC_TABS).toHaveLength(3);
+    expect(PUBLIC_TABS).toHaveLength(2);
   });
 
   it("keeps sign-in out of the public set — the app bar owns it", () => {
@@ -18,7 +18,6 @@ describe("tab sets", () => {
     // visitor, so a silent swap to a gated one is caught by name.
     expect(PUBLIC_TABS.map((tab) => tab.href)).toEqual([
       "/resources",
-      "/local/safe-spaces",
       "/about",
     ]);
   });
@@ -57,8 +56,8 @@ describe("activeTabKey", () => {
     expect(activeTabKey("/local/directory/cafes", tabs)).toBe("long");
   });
 
-  it("matches the public set's places tab", () => {
-    expect(activeTabKey("/local/safe-spaces", PUBLIC_TABS)).toBe("places");
+  it("matches the public set's resources tab", () => {
+    expect(activeTabKey("/resources/sober", PUBLIC_TABS)).toBe("resources");
   });
 
   it("lights the communities tab on the book club directory", () => {

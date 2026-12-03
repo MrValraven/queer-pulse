@@ -1425,6 +1425,10 @@ export const notifications: Catalog = {
     "Someone wants to go together to {eventTitle}",
   "type.go_together_pair_invite.textNamed":
     "<profile>{name}</profile> wants to go to {eventTitle} together",
+  "type.go_together_pair_invite.textNamedEarlier":
+    "<profile>{name}</profile> asked you earlier to go to {eventTitle} together",
+  "type.go_together_pair_invite.textEarlier":
+    "Someone asked you earlier to go to {eventTitle} together",
   "type.go_together_unmatched.meta": "Go together update",
   "type.go_together_unmatched.text":
     "We haven't found a group for {eventTitle} yet. We'll keep looking",
@@ -1843,6 +1847,19 @@ export const notifications: Catalog = {
   "type.volunteer_team_invite.textNamed":
     "<profile>{name}</profile> invited you onto their volunteering team.",
   "type.volunteer_team_invite.meta": "Team invite",
+  "type.volunteer_team_accepted.text": "Someone joined your volunteering team.",
+  "type.volunteer_team_accepted.textNamed":
+    "<profile>{name}</profile> joined your volunteering team.",
+  "type.volunteer_team_accepted.meta": "Volunteering team",
+  "type.volunteer_team_declined.text":
+    "Someone declined your volunteering team invite.",
+  "type.volunteer_team_declined.textNamed":
+    "<profile>{name}</profile> declined your volunteering team invite.",
+  "type.volunteer_team_declined.meta": "Volunteering team",
+  "type.volunteer_team_left.text": "Someone left your volunteering team.",
+  "type.volunteer_team_left.textNamed":
+    "<profile>{name}</profile> left your volunteering team.",
+  "type.volunteer_team_left.meta": "Volunteering team",
   "cinemaCreditRole.director": "Director",
   "cinemaCreditRole.coDirector": "Co-director",
   "cinemaCreditRole.writer": "Writer",

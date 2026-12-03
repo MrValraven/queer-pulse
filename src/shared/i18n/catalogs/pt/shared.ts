@@ -304,14 +304,16 @@ export const shared: Catalog = {
   "adminNav.sections.editorial": "Editorial",
   "adminNav.sections.partners": "Parcerias e reconhecimento",
   "adminNav.sections.site": "Conteúdo do site",
+  "adminNav.sections.marketing": "Marketing",
   "adminNav.sections.platform": "Plataforma",
   "adminNav.pendingSuffix": "pendentes",
 
   "adminNav.items.overview": "Visão geral",
   "adminNav.items.featureUsage": "Utilização de funcionalidades",
   "adminNav.items.landing": "Página inicial",
+  "adminNav.items.marketingMessages": "Mensagens",
   "adminNav.items.pressKit": "Kit de imprensa",
-  "adminNav.items.marketingVideos": "Marketing",
+  "adminNav.items.marketingVideos": "Ficheiros",
   "adminNav.items.logoConcepts": "Conceitos de logótipo",
   "adminNav.items.queues": "Todas as filas",
   "adminNav.items.moderation": "Moderação",
@@ -558,12 +560,6 @@ export const shared: Catalog = {
   "megaNav.community.feature.body":
     "Um diretório de pessoas, fóruns e eventos: o que liga a comunidade no dia a dia.",
   "megaNav.community.feature.cta": "Explorar pessoas",
-  "megaNav.community.featurePublic.eyebrow": "Comunidade",
-  "megaNav.community.featurePublic.title":
-    "Como verificamos os espaços locais.",
-  "megaNav.community.featurePublic.body":
-    "Cada espaço é revisto antes de receber o emblema de verificação. Vê como funciona e quais foram retirados da lista.",
-  "megaNav.community.featurePublic.cta": "Ver como funciona a verificação",
   "megaNav.community.col.people.head": "Pessoas",
   "megaNav.community.col.people.membersDirectory": "Diretório de pessoas",
   "megaNav.community.col.people.professionalDirectory":
@@ -968,9 +964,11 @@ export const shared: Catalog = {
   "apiError.uploadTooManyReferences":
     "Esta gravação inclui demasiadas fotos de uma vez. Tira algumas e tenta outra vez.",
   "apiError.uploadNotPublicPhoto":
-    "Esse ficheiro veio de uma conversa, de um evento ou de um menu, por isso não pode ser mostrado publicamente. Carrega a foto outra vez ou escolhe outra.",
+    "Esse ficheiro é uma foto de perfil ou veio de uma conversa, de um evento ou de um menu, por isso não pode ser mostrado aqui. Carrega a foto outra vez ou escolhe outra.",
   "apiError.uploadNotYours":
     "Essa foto foi carregada por outra pessoa. Carrega-a a partir do teu dispositivo e guarda outra vez.",
+  "apiError.uploadCopyFailed":
+    "Não conseguimos copiar essa foto da tua biblioteca para esta publicação ou espaço. Tenta outra vez daqui a pouco.",
   "apiError.bodyUnsupportedEncoding":
     "A tua app enviou isto num formato comprimido que não conseguimos abrir. Atualiza a app ou experimenta outro browser",
   "apiError.bodyUnsupportedCharset":

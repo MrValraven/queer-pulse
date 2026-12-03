@@ -8,23 +8,23 @@
    Minimal weights, used ONLY inside the skinned persona page
    (`.pp[data-skin="…"]`, see persona-skins.css) — never elsewhere in the app:
      - Anton (400)                       — Stage skin headings
-     - Instrument Serif (400 + italic)   — Studio skin display type
+     - Instrument Serif (400)            — Studio skin display type
      - DM Mono (400, 500)                — Workshop skin labels/metadata ONLY
                                             (never body/headings — see the
                                             Phase-1 plan's Global Constraints)
-     - Cormorant (300, 400 + italics)    — Chart skin (astrologer) display type
-     - Bodoni Moda (400 + italic)        — Chair skin display type
+     - Cormorant (300, 400)              — Chart skin (astrologer) display type
+     - Bodoni Moda (400)                 — Chair skin display type
      - Syne (500, 700, 800)              — Runway skin display type (extrabold)
-     - EB Garamond (400 + italic)        — Gallery skin display type
-     - Libre Caslon Text (400 + italic)  — Record (history) skin display type
+     - EB Garamond (400)                 — Gallery skin display type
+     - Libre Caslon Text (400)           — Record (history) skin display type
      - Archivo Black (400)               — Poster (collective) skin display type
-     - Newsreader (400 + italic)         — Classroom skin display type
+     - Newsreader (400)                  — Classroom skin display type
      - Alegreya (800): Quest skin display headings
      - Roboto Condensed (500, 700): Quest skin labels, tags and table headers
      - Roboto Flex (variable, wght axis): Quest skin body text
 
    Unlike Fraunces/DM Sans, these don't have variable-axis Fontsource
-   builds, so each weight/style is its own static @font-face (registered
+   builds, so each weight is its own static @font-face (registered
    under the bare family name — "Anton" / "Bodoni Moda" / "Syne" / … ,
    matching the family strings used in persona-skins.css). Roboto Flex is
    the one variable build here: its wght.css registers "Roboto Flex
@@ -33,26 +33,19 @@
 
 @import "@fontsource/anton/latin-400.css";
 @import "@fontsource/instrument-serif/latin-400.css";
-@import "@fontsource/instrument-serif/latin-400-italic.css";
 @import "@fontsource/dm-mono/latin-400.css";
 @import "@fontsource/dm-mono/latin-500.css";
 @import "@fontsource/cormorant/latin-300.css";
-@import "@fontsource/cormorant/latin-300-italic.css";
 @import "@fontsource/cormorant/latin-400.css";
-@import "@fontsource/cormorant/latin-400-italic.css";
 /* Second-set craft skins (chair · runway · gallery · record · poster · classroom). */
 @import "@fontsource/bodoni-moda/latin-400.css";
-@import "@fontsource/bodoni-moda/latin-400-italic.css";
 @import "@fontsource/syne/latin-500.css";
 @import "@fontsource/syne/latin-700.css";
 @import "@fontsource/syne/latin-800.css";
 @import "@fontsource/eb-garamond/latin-400.css";
-@import "@fontsource/eb-garamond/latin-400-italic.css";
 @import "@fontsource/libre-caslon-text/latin-400.css";
-@import "@fontsource/libre-caslon-text/latin-400-italic.css";
 @import "@fontsource/archivo-black/latin-400.css";
 @import "@fontsource/newsreader/latin-400.css";
-@import "@fontsource/newsreader/latin-400-italic.css";
 /* Quest skin (the digital adventurer's handbook look): Alegreya display
    headings, Roboto Condensed caps labels, Roboto Flex body text. */
 @import "@fontsource/alegreya/latin-800.css";

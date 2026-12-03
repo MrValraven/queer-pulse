@@ -12,9 +12,9 @@ import type { Catalog } from "../../types";
  * - `safeSpaces.ts` (VERIFIED_SPACES / REMOVED_SPACES) mantém-se como
  *   conteúdo fictício — descrições de espaços, citações de votos de confiança de pessoas,
  *   relatos de incidentes — o equivalente, em modo live, a um registo de
- *   espaço/denúncia vindo da API. Só o texto envolvente da página
- *   (safeSpacesPage.data.ts, SafeSpacesPage, SafeSpacesSections,
- *   SafeSpaceCard, SafeSpaceDetailPage, VouchModal) é traduzido.
+ *   espaço/denúncia vindo da API. Só o texto envolvente
+ *   (SafeSpaceTrustBanner, SafeSpacePromisesList, SafeSpaceVouchesList,
+ *   SafeSpaceVerifiedAside, VouchModal) é traduzido.
  * - Nomes fictícios de demonstração (Sofia Rodrigues, Rui) mantêm-se tal como
  *   estão, seguindo a convenção usada nas biografias de pessoas. Onde a cópia
  *   original já genderiza uma personagem fictícia específica (ex.: "her/she"
@@ -694,158 +694,11 @@ export const safety: Catalog = {
   "hateCrime.law.def4.para1":
     "Tens o direito de pedir que te atenda outro elemento da polícia. Podes levar o caso a uma chefia dentro da PSP. Podes contactar a Inspeção-Geral da Administração Interna (IGAI) para apresentar queixa sobre a conduta policial. O acompanhamento da ILGA Portugal ajuda a prevenir esta situação. A tua denúncia não pode ser recusada. Tens direito a um comprovativo (número NUIPC) quando apresentas uma queixa formal.",
 
-  // ── safeSpacesPage.data.ts — CRITERIA / HOW ──────────────────
-  "spaces.criteria.genderNeutral.lead": "Casas de banho sem género",
-  "spaces.criteria.genderNeutral.rest": " disponíveis ou claramente acessíveis",
-  "spaces.criteria.staffIntervene.lead": "A equipa intervém",
-  "spaces.criteria.staffIntervene.rest":
-    " se uma pessoa estiver a ser assediada ou discriminada",
-  "spaces.criteria.noIncidents.lead": "Sem incidentes discriminatórios",
-  "spaces.criteria.noIncidents.rest": " denunciados nos últimos 12 meses",
-  "spaces.criteria.transWelcome.lead": "Pessoas trans e não binárias",
-  "spaces.criteria.transWelcome.rest":
-    " sentem-se genuinamente bem-vindas e em casa",
-  "spaces.criteria.accessible.lead": "Acessível",
-  "spaces.criteria.accessible.rest":
-    ", ou as limitações de acesso claramente comunicadas",
-  "spaces.criteria.reviews.lead": "Mínimo de 3 visitas independentes",
-  "spaces.criteria.reviews.rest": " de pessoas sem vínculo ao espaço",
-  "spaces.criteria.annualReview.lead": "Reavaliação anual",
-  "spaces.criteria.annualReview.rest": ": o estatuto não dura para sempre",
-
-  "spaces.how.step1.title": "Qualquer pessoa pode nomear",
-  "spaces.how.step1.desc":
-    "Submete um espaço com uma breve nota sobre porque achas que deve ser verificado. Confirmamos a receção na aplicação no prazo de 48 horas, e podes acompanhar em que ponto está.",
-  "spaces.how.step2.title": "Três visitas independentes",
-  "spaces.how.step2.desc":
-    "Três pessoas sem vínculo ao espaço vão lá e escrevem o que encontraram. Quem nomeou o espaço não conta para as três, tal como a pessoa proprietária e quem ajuda a geri-lo.",
-  "spaces.how.step3.title": "A equipa de revisão decide",
-  // O passo 3 é onde a barreira das três visitas é de facto aplicada, por isso
-  // é o único passo que tem de nomear a exceção.
-  "spaces.how.step3.desc":
-    "A equipa de revisão lê as visitas e decide se os critérios são cumpridos. Com menos de três visitas independentes o emblema é recusado, a não ser que a equipa registe a razão da exceção. Em qualquer dos casos é obrigatório escrever uma justificação, que fica registada com quem decidiu e quando, e o espaço é informado depois.",
-  "spaces.how.step4.title": "Emblema atribuído",
-  "spaces.how.step4.desc":
-    "Se for aprovado, o espaço recebe um nível de confiança e o emblema na sua ficha do diretório, com a data em que foi atribuído. É conquistado ao cumprir o padrão.",
-  "spaces.how.step5.title": "Reavaliação anual",
-  "spaces.how.step5.desc":
-    "O emblema tem data, e um ano depois o espaço volta à fila de revisão. Nenhum estatuto aqui é permanente, e uma sinalização traz um espaço de volta mais cedo.",
-  "spaces.how.step6.title": "Qualquer pessoa pode sinalizar",
-  "spaces.how.step6.desc":
-    "Se algo mudar (um incidente, uma mudança de ambiente), qualquer pessoa pode sinalizar a ficha com um motivo. Três sinalizações distintas suspendem o emblema de imediato e abrem uma revisão. O espaço nunca sabe quem sinalizou.",
-
-  // ── SafeSpacesPage.tsx ─────────────────────────────────────────────────
-  "spaces.meta.title": "Espaços seguros LGBTQ+ verificados em Lisboa",
-  "spaces.meta.description":
-    "Diretório de espaços em Lisboa verificados pela comunidade como mesmo seguros para pessoas LGBTQ+, com avaliações de quem lá esteve, um emblema de verificação e uma forma de sinalizar ou nomear um espaço.",
-  "spaces.hero.category": "Verificado pela comunidade",
-  "spaces.hero.title": "Espaços que são realmente <em>seguros.</em>",
-  // "Todos os espaços nesta lista foram visitados e avaliados" era uma
-  // garantia que nada garantia: o serviço calculava a contagem de visitas
-  // independentes, registava-a em `safe_space_audits`, e atribuía o emblema
-  // na mesma. A contagem passou a BLOQUEAR uma atribuição abaixo de
-  // `SAFE_SPACE_REQUIRED_INDEPENDENT_VISITS`, e a única forma de a ultrapassar
-  // é uma justificação escrita que fica no registo de auditoria e obriga a
-  // linha pública de proveniência a indicar a contagem real.
-  //
-  // A garantia é real e tem uma porta. Este texto descreve as duas coisas, e
-  // continua a nunca dizer "todos": a exceção é rara, mas existe, e uma
-  // afirmação absoluta voltaria a ser falsa na primeira vez que fosse usada.
-  "spaces.hero.lead":
-    "Um emblema aqui é conquistado. Três pessoas sem vínculo ao espaço vão lá, e cada uma escreve o que encontrou, antes de uma equipa de revisão decidir segundo critérios fixos. Quando a equipa atribui um emblema com menos visitas, regista a razão e o emblema mostra a contagem real. Essa regra vale para os emblemas atribuídos a partir de hoje. Todos os emblemas têm data, voltam à revisão passado um ano e podem ser retirados.",
-  "spaces.hero.stat.verified": "espaços verificados em Lisboa",
-  "spaces.hero.stat.reviews": "avaliações da comunidade",
-  // Rotula `stats.removed`, que o backend calcula como os espaços que estão
-  // agora no estado removido. Não há filtro de data nenhum nessa consulta,
-  // por isso "este ano" era simplesmente falso.
-  "spaces.hero.stat.removed": "espaços que perderam o emblema",
-  "spaces.dir.title": "Espaços <em>verificados.</em>",
-  // Só aparece quando nenhum emblema da página traz data, e enquanto o pedido
-  // ainda está a decorrer. A versão com data é `spaces.dir.lastCheck`.
-  "spaces.dir.updated": "Mantido pela comunidade",
-  // `{date}` é a data de emblema mais recente da página
-  // (`stats.lastReVerifiedAt`), localizada por `fmt.date`. Substituiu um
-  // "Última atualização em junho de 2025" fixo que nada produzia.
-  "spaces.dir.lastCheck":
-    "Última verificação de emblemas a {date} · Mantido pela comunidade",
-  "spaces.dir.nominateCta": "+ Nomear um espaço",
-  "spaces.dir.browseLead":
-    "Todos os espaços verificados estão agora no diretório local, com um filtro que mostra só os que conquistaram o emblema.",
-  "spaces.dir.browseCta": "Ver espaços verificados",
-  "spaces.outro.title": "A segurança é <em>coletiva.</em>",
-  "spaces.outro.sub":
-    "Cada avaliação, cada sinalização, cada nomeação torna esta lista mais útil para todas as pessoas. Só funciona porque a comunidade a mantém.",
-  "spaces.outro.safetyCta": "Segurança e denúncias",
-  "spaces.outro.soberCta": "Sóbrie e social",
-
-  // ── SafeSpacesSections.tsx ─────────────────────────────────────────────
-  "spaces.badge.visualNameLine1": "Comunidade",
-  "spaces.badge.visualNameLine2": "Verificado",
-  "spaces.badge.caption":
-    "O emblema que os espaços podem exibir, conquistado ao cumprir o padrão",
-  "spaces.badge.title": 'O que <em>"verificado"</em> realmente significa.',
-  "spaces.badge.body":
-    "Qualquer espaço pode pôr uma bandeira arco-íris na montra durante o Orgulho. A verificação significa outra coisa: significa que pessoas da comunidade estiveram lá, avaliaram-no segundo um conjunto claro de critérios, e concordaram que cumpre o padrão. E pode ser revogada.",
-  "spaces.how.title": "Como <em>funciona a verificação.</em>",
-  "spaces.removed.title": "Quando um espaço <em>perde</em> o emblema.",
-  // O mesmo número de `spaces.hero.stat.removed`, e a mesma correção: conta os
-  // espaços que estão agora no estado removido, e não remoções dentro de um
-  // ano. Com plural porque é composto com uma contagem em direto.
-  "spaces.removed.lead_one":
-    "A verificação pode ser revogada, e é. Uma ficha é um padrão que o espaço tem de continuar a cumprir. Quando deixa de o cumprir, dizemo-lo, e dizemos porquê. Neste momento, {count} espaço desta lista perdeu o emblema.",
-  "spaces.removed.lead_other":
-    "A verificação pode ser revogada, e é. Uma ficha é um padrão que o espaço tem de continuar a cumprir. Quando deixa de o cumprir, dizemo-lo, e dizemos porquê. Neste momento, {count} espaços desta lista perderam o emblema.",
-  "spaces.removed.step1":
-    "<span>3 sinalizações</span> suspendem o emblema de imediato, até revisão.",
-  "spaces.removed.step2":
-    "<span>O painel de revisão</span> lê cada denúncia à luz dos critérios.",
-  "spaces.removed.step3":
-    "<span>Removido</span> se não cumprir os critérios ou se as pessoas proprietárias não colaborarem.",
-  "spaces.removed.step4":
-    "<span>Motivo público</span>: cada remoção fica registada abertamente, à vista de toda a gente.",
-  "spaces.removed.card.badge": "Removido",
-  "spaces.removed.card.whyLink": "Porque foi removido",
-  "spaces.nominate.title": "Nomear um <em>espaço.</em>",
-  "spaces.nominate.lead":
-    "Encontraste um lugar onde te sentes mesmo em segurança. Fala-nos dele. Nós tratamos do resto.",
-  "spaces.nominate.flagNote":
-    "Reparaste que um espaço verificado deixou de estar à altura? Denuncia-o a partir da ficha no diretório local, ou contacta-nos diretamente. De qualquer forma, será avaliado.",
-  "spaces.nominate.namePlaceholder": "Nome do espaço",
-  "spaces.nominate.addressPlaceholder": "Morada ou bairro",
-  "spaces.nominate.typeSelect.placeholder": "Tipo de espaço",
-  "spaces.nominate.typeSelect.bar": "Bar",
-  "spaces.nominate.typeSelect.club": "Discoteca",
-  "spaces.nominate.typeSelect.cafe": "Café",
-  "spaces.nominate.typeSelect.healthcare": "Saúde",
-  "spaces.nominate.typeSelect.services": "Serviços",
-  "spaces.nominate.typeSelect.arts": "Espaço de artes",
-  "spaces.nominate.typeSelect.gym": "Ginásio / fitness",
-  "spaces.nominate.typeSelect.other": "Outro",
-  "spaces.nominate.reasonPlaceholder":
-    "Porque achas que este espaço deve ser verificado? Experiências específicas ajudam.",
-  "spaces.nominate.submitCta": "Submeter nomeação",
-  "spaces.nominate.submitting": "A submeter…",
-  "spaces.nominate.error": "Não foi possível submeter. Tenta novamente.",
-  "spaces.nominate.error.rateLimited":
-    "Enviaste várias nomeações no último minuto. Espera um momento e envia a seguinte.",
+  // ── Safe-space trust blocks ────────────────────────────────────────────
+  // SafeSpaceTrustBanner, SafeSpacePromisesList, SafeSpaceVouchesList and
+  // SafeSpaceVerifiedAside, plus `spaces.error.gone` for safeSpaceErrorCopy.ts.
   "spaces.error.gone":
     "Não encontrámos este espaço. Pode ter sido removido do diretório.",
-  "spaces.nominate.thanks.title":
-    "Agradecemos. Já estamos a <em>tratar disso.</em>",
-  "spaces.nominate.thanks.textNamed":
-    "A tua nomeação para <strong>{name}</strong> foi recebida. Esta lista só tem significado graças à comunidade, e cada contributo é um verdadeiro presente.",
-  "spaces.nominate.thanks.textPlain":
-    "A tua nomeação foi recebida. Esta lista só tem significado graças à comunidade, e cada contributo é um verdadeiro presente.",
-  // O prazo de 48 horas TEM suporte real: uma constante de política, um
-  // endpoint de confirmação e uma varredura diária que avisa a moderação
-  // quando o prazo passa. O que era vago era o canal, e a QueerPulse não envia
-  // email nenhum. O final passa a nomear o único canal que existe.
-  "spaces.nominate.thanks.subInfo":
-    "O que acontece a seguir: confirmamos a receção de todas as nomeações no prazo de <strong>48 horas</strong>. Depois, três pessoas verificadas visitam o espaço de forma independente e avaliam-no segundo os critérios, antes de um painel de voluntariado decidir. Vais saber de cada passo pelas notificações aqui na aplicação.",
-  "spaces.nominate.anotherCta": "Nomear outro espaço",
-
-  // ── SafeSpaceDetailPage.tsx ────────────────────────────────────────────
-  "spaces.detail.backLink": "Espaços seguros",
   "spaces.detail.trust.title": "Espaço seguro verificado · Nível {tier}",
   "spaces.detail.trust.titleNoTier": "Espaço seguro verificado",
   "spaces.detail.trust.body":
@@ -864,40 +717,12 @@ export const safety: Catalog = {
     "Avaliações de segurança independentes de pessoas verificadas.",
   "spaces.detail.addVouchCta": "Dar voto de confiança",
   "spaces.detail.whereTitle": "Onde",
-  "spaces.detail.backAllCta": "Voltar a todos os espaços",
   "spaces.detail.glanceTitle": "Num relance",
   "spaces.detail.shareTitle": "Se alguém próximo precisar de um lugar",
   "spaces.detail.shareBody":
     "Envia-lhe exatamente esta página. Tudo aqui é aquilo com que pode contar: as promessas, os votos de confiança, as saídas.",
   "spaces.detail.copyLinkCta": "Copiar link para partilhar",
   "spaces.detail.linkCopiedToast": "Link copiado",
-
-  "spaces.detail.removedEyebrow":
-    "Removido dos espaços seguros · {type} · {hood}",
-  "spaces.detail.removedMeta.removed": "Removido",
-  "spaces.detail.removedMeta.listedSince": "Na lista desde",
-  "spaces.detail.removedMeta.flags": "Sinalizações da comunidade",
-  "spaces.detail.whyRemovedTitle": "Porque foi <em>removido</em>",
-  "spaces.detail.howHappenedTitle": "Como <em>aconteceu</em>",
-  "spaces.detail.howHappenedSub":
-    "Cada remoção segue os mesmos passos, à vista de toda a gente.",
-  "spaces.detail.whatNowTitle": "O que isto significa agora",
-  "spaces.detail.hadExperienceTitle": "Tiveste uma experiência aqui?",
-  "spaces.detail.hadExperienceBody":
-    "O registo mantém-se aberto. Se algo te aconteceu aqui, contar-nos continua a ajudar. Conta para qualquer reavaliação futura.",
-  "spaces.detail.fileReportCta": "Fazer uma denúncia",
-  "spaces.detail.lookingForTitle": "À procura de um lugar seguro?",
-  // `{count}` é o `stats.verified` em direto, que substituiu um
-  // `VERIFIED_COUNT = 47` fixo. O "mais de" saiu com ele: o número agora é
-  // exato. `lookingForBodyPlain` cobre o pedido ainda a decorrer, em que a
-  // contagem é 0 e não há número honesto para mostrar.
-  "spaces.detail.lookingForBody_one":
-    "Este espaço foi retirado da lista. Há mais {count} espaço em Lisboa com o emblema. Vai antes lá.",
-  "spaces.detail.lookingForBody_other":
-    "Este espaço foi retirado da lista. Há mais {count} espaços em Lisboa com o emblema. Encontra um perto de ti.",
-  "spaces.detail.lookingForBodyPlain":
-    "Este espaço foi retirado da lista. Há outros espaços em Lisboa com o emblema. Encontra um perto de ti.",
-  "spaces.detail.seeVerifiedCta": "Ver espaços verificados",
 
   // ── VouchModal.tsx ─────────────────────────────────────────────────────
   "vouchModal.ariaLabel": "Dar um voto de confiança a este espaço",

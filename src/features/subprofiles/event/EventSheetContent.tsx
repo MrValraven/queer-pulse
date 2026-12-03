@@ -1,6 +1,7 @@
 import { FiMapPin } from "react-icons/fi";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { cx } from "../../../shared/lib/cx";
+import { useFallbackImage } from "../../../shared/lib/publicFileUrl";
 import { GIG_STATE_LABEL } from "../personaSkinRender";
 import type { SubprofileItemView } from "../api/subprofiles.adapters";
 import { EventSheetActions } from "./EventSheetActions";
@@ -22,11 +23,13 @@ function descriptionParagraphs(description: string): string[] {
  * One event inside the sheet: the poster (when there is one), then the date
  * stamp, the title, its status chip, the place, the line-up, the
  * description and the actions. The sheet keys this on the event, so paging
- * remounts it and the fade plays again.
+ * remounts it and the fade plays again. A poster the viewer may not load, or
+ * one that fails, drops out and the sheet takes its poster-free layout.
  */
 export function EventSheetContent({ item }: { item: SubprofileItemView }) {
   const { t } = useTranslation();
-  const hasPoster = Boolean(item.imageUrl);
+  const { imageSrc, handleImageError } = useFallbackImage(item.imageUrl);
+  const hasPoster = Boolean(imageSrc);
   const isCancelled = item.gigState === "cancelled";
   const place = eventPlace(item);
   const paragraphs = descriptionParagraphs(item.description);
@@ -36,7 +39,12 @@ export function EventSheetContent({ item }: { item: SubprofileItemView }) {
       {hasPoster && (
         <figure className={styles.poster}>
           {/* The title sits right beside it, so the poster is decorative. */}
-          <img src={item.imageUrl} alt="" decoding="async" />
+          <img
+            src={imageSrc}
+            alt=""
+            decoding="async"
+            onError={handleImageError}
+          />
         </figure>
       )}
       <div className={styles.details}>

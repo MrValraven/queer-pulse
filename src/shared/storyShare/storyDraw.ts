@@ -68,8 +68,7 @@ export function drawUrlText(
 }
 
 /** The app's wordmark, split where NavBrand puts its `<em>`: "Queer" upright
- *  and "Pulse" in italic. Every story template and STORY_BRAND_NAME read the
- *  brand from here. */
+ *  and "Pulse" in italic. Every story wordmark reads the brand from here. */
 export const STORY_WORDMARK_RUNS = {
   upright: "Queer",
   italic: "Pulse",

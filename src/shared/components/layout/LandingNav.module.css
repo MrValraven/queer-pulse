@@ -1,7 +1,8 @@
 /* LandingNav wears Navbar.module.css's pill, brand and sign-in link (see the
    component's header comment), so this file holds only what is new: the
-   section-anchor row that replaces the MegaNav triggers, and a theme toggle
-   that survives the mobile breakpoint. */
+   section-anchor row that replaces the MegaNav triggers, a theme toggle that
+   survives the mobile breakpoint, and the phone app bar's finish (gutter,
+   wordmark scale and one outlined control family). */
 
 /* ── Section anchors ────────────────────────────────────────────────────── */
 
@@ -116,19 +117,118 @@
 
 /* ── Mobile app bar ─────────────────────────────────────────────────────── */
 
-/* On mobile the bar becomes Navbar's slim full-width `.appBar` strip, which is
-   both shorter and tighter than the desktop pill: the cluster closes up and the
-   toggle loses its outline to read as one quiet glyph beside the real actions.
-   Below 560px the invite button drops out of the row entirely, in the component
-   rather than here (LandingNav's `isNarrowPhone`), so the decision sits next to
-   the reason it exists instead of hiding in a media query. */
-@media (--mobile) {
-  .actions {
-    gap: 4px;
+/* On mobile the bar becomes Navbar's slim full-width `.appBar` strip. The
+   component adds this `.appBar` in the same `isMobile` branch, so every rule
+   below is scoped to the strip and the desktop pill is untouched. Below 560px
+   the invite button drops out of the row entirely through the component
+   (LandingNav's `isNarrowPhone`), so the decision sits next to the reason it
+   exists.
+
+   The element qualifier lifts the padding over Navbar's single-class
+   `.appBar`. Its 16px inset becomes the page gutter (`--wrap-px`, the same
+   token `.wrap` pads the hero with), so the wordmark and the last control line
+   up with the content edges below at every width. Safe-area insets stay. */
+nav.appBar {
+  gap: var(--gap-sm);
+  padding-left: calc(var(--wrap-px) + env(safe-area-inset-left));
+  padding-right: calc(var(--wrap-px) + env(safe-area-inset-right));
+}
+
+/* Scrolled: Navbar's `.appBar` drops every shadow (the iOS haze its comment
+   describes came from the pill's deep glass shadow). The sticky-bar elevation
+   step is short and tight enough to lift the strip off the page without
+   tinting what scrolls under it. */
+.appBar.appBarScrolled {
+  box-shadow: var(--shadow-e2);
+}
+
+/* The wordmark is the bar's first child (NavBrand). It scales with the
+   viewport so a 320px phone keeps air between it and the controls, reaching
+   the desktop 23px from 400px up. `min()` with a vw term keeps a large root
+   font size from pushing it into the controls; `.brand` still forbids the
+   letter-column wrap. The dot and its gap follow the type in em. */
+.appBar > a:first-child {
+  gap: 0.4em;
+  font-size: min(var(--text-23), 0.5rem + 3.75vw);
+  line-height: 1;
+}
+.appBar [data-launch-target="brand-dot"] {
+  width: 0.38em;
+  height: 0.38em;
+}
+
+/* One control family: a 36px outlined circle and 36px outlined pills, each
+   with a 44px hit area from a transparent ::after. */
+.appBar .actions {
+  gap: 8px;
+}
+
+.appBar .themeToggle {
+  width: 36px;
+  height: 36px;
+}
+.appBar .themeToggle::after {
+  inset: -4px;
+}
+
+.appBar .signIn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(var(--line-rgb), 0.16);
+  border-radius: var(--radius-pill);
+  font-family: var(--sans);
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    color var(--dur-base) var(--ease),
+    background var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease);
+}
+.appBar .signIn::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* The invite button keeps its coral fill and drops to the same 36px height,
+   so the row reads as one line of controls. Two classes outrank Button's
+   44px floors and JoinCta's wrapping label: the bar is one row by design. */
+.appBar .joinCta {
+  position: relative;
+  min-height: 36px;
+  padding: 0 16px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.appBar .joinCta::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* Line-rgb flips to cream in dark mode, so one hover tint serves both themes. */
+@media (hover: hover) {
+  .appBar .themeToggle:hover,
+  .appBar .signIn:hover {
+    background: rgba(var(--line-rgb), 0.06);
+    border-color: rgba(var(--line-rgb), 0.32);
   }
-  .themeToggle {
-    width: 34px;
-    height: 34px;
-    border-color: transparent;
-  }
+}
+
+/* The global :focus-visible squares corners to --radius-4; restate the ring
+   so the circle and pill keep their shape under it. */
+.appBar .themeToggle:focus-visible,
+.appBar .signIn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--ring-cream);
+}
+.appBar .themeToggle:focus-visible {
+  border-radius: var(--radius-avatar);
+}
+.appBar .signIn:focus-visible {
+  border-radius: var(--radius-pill);
 }

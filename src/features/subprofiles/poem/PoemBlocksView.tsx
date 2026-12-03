@@ -64,8 +64,10 @@ export function PoemBlocksView({ blocks, description }: PoemBlocksViewProps) {
     return description ? poemFromDescription(description) : normalized;
   }, [blocks, description]);
 
+  // The poet sets every <em> here with the italic button, so the verse keeps
+  // that slant through the global `data-member-text` rule in base.css.
   return (
-    <div className={styles.poem}>
+    <div className={styles.poem} data-member-text="">
       {resolved.map((block) => {
         if (block.kind === "break") {
           return (

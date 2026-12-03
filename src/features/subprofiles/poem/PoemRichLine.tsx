@@ -307,6 +307,9 @@ export const PoemRichLine = forwardRef<PoemRichLineHandle, PoemRichLineProps>(
         contentEditable
         suppressContentEditableWarning
         data-rich="true"
+        // Cmd/Ctrl+I here is the poet's own italic: kept by the global
+        // `data-member-text` rule in base.css.
+        data-member-text=""
         data-ph={placeholder}
         role="textbox"
         aria-multiline="true"

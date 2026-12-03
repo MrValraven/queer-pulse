@@ -146,6 +146,7 @@ function GenericSpotlight({
                     initials={initialsFromName(collaborator.name, "?")}
                     src={collaborator.avatarUrl ?? undefined}
                     alt={collaborator.name}
+                    tint="plum"
                     size={22}
                   />
                   {collaborator.name}

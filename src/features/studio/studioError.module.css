@@ -82,7 +82,6 @@
 }
 
 .errTitle em {
-  font-style: italic;
   color: var(--studio-accent-text);
   font-weight: 400;
 }
@@ -94,7 +93,6 @@
   margin: 0 auto 34px;
   max-width: 44ch;
   font-family: var(--serif);
-  font-style: italic;
   text-wrap: pretty;
 }
 
@@ -226,7 +224,6 @@
 }
 
 .errLinkLabel em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 

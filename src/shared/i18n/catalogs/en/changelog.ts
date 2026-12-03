@@ -42,6 +42,180 @@ export const changelog: Catalog = {
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-12-02.headline":
     "Cinema across QueerPulse, blocks that hold everywhere and private Standalone personas.",
+  "changelog.entries.member-photos-members-only.title":
+    "Member photos are now for members only",
+  "changelog.entries.member-photos-members-only.body":
+    "Photos and chat images load only for signed-in members, and public pages show their own separate copies.",
+  "changelog.entries.place-photos-hold-on-first-load.title":
+    "Place photos appear together with the page",
+  "changelog.entries.place-photos-hold-on-first-load.body":
+    "When you open a place page from a link or after a refresh, its photos now appear together with the rest.",
+  "changelog.entries.loading-screen-shows-the-new-logo.title":
+    "Loading screens show the new logo",
+  "changelog.entries.loading-screen-shows-the-new-logo.body":
+    "While a page loads, the QueerPulse logo glows softly and its rings pulse out from the centre.",
+  "changelog.entries.event-stories-cleaner-layout.title":
+    "Event stories for Instagram look cleaner",
+  "changelog.entries.event-stories-cleaner-layout.body":
+    "The logo is gone, more of the event photo shows, and the details under it space out to fit the title.",
+  "changelog.entries.marketing-messages-library.title":
+    "The admin keeps our outreach messages in one place",
+  "changelog.entries.marketing-messages-library.body":
+    "A Marketing section holds the pitch, group intros and artist invites in English and Portuguese, ready to copy.",
+  "changelog.entries.upright-type-everywhere.title":
+    "Text across QueerPulse sits upright",
+  "changelog.entries.upright-type-everywhere.body":
+    "Headings, captions and quotes lose their slant, while the wordmark and your own italic formatting keep it.",
+  "changelog.entries.landing-add-panel-roomier.title":
+    "Adding someone to the homepage has more room",
+  "changelog.entries.landing-add-panel-roomier.body":
+    "In Admin, the panel opens wide over the preview and the quote box grows as you type.",
+  "changelog.entries.landing-rail-drag-stays-in-the-list.title":
+    "Reordering homepage picks stays inside the list",
+  "changelog.entries.landing-rail-drag-stays-in-the-list.body":
+    "A row dragged in the landing page editor stops at the list's edge, and the page stops scrolling with it.",
+  "changelog.entries.safe-spaces-move-to-the-directory.title":
+    "Safe spaces now live in the local directory",
+  "changelog.entries.safe-spaces-move-to-the-directory.body":
+    "The separate safe-spaces page and its nomination form are gone, and old links open the homepage.",
+  "changelog.entries.anonymous-post-photos-stay-unlinked.title":
+    "Forum photos keep your profile out of it",
+  "changelog.entries.anonymous-post-photos-stay-unlinked.body":
+    "A forum photo that reused your profile picture gets its own link, so an anonymous post can't be matched to your profile.",
+  "changelog.entries.group-chats-say-why-an-action-failed.title":
+    "Group chats say why an action didn't go through",
+  "changelog.entries.group-chats-say-why-an-action-failed.body":
+    "After you leave a group, reactions and Star step aside there, and a refused pin or reaction names the reason.",
+  "changelog.entries.pin-errors-say-why.title": "Pin errors say why",
+  "changelog.entries.pin-errors-say-why.body":
+    "When a message can't be pinned or unpinned, you now see the reason in English and Portuguese.",
+  "changelog.entries.space-staff-see-gated-feed.title":
+    "Community staff see their spaces on the feed",
+  "changelog.entries.space-staff-see-gated-feed.body":
+    "If you help run a community, the members-only posts and threads of its spaces now reach your feed too.",
+  "changelog.entries.event-reminders-show-the-event-photo.title":
+    "Event reminders show the event's photo",
+  "changelog.entries.event-reminders-show-the-event-photo.body":
+    "The reminder for an event you're going to leads with its cover, with a small clock on the corner.",
+  "changelog.entries.message-links-say-why-a-chat-wont-open.title":
+    "Message links say why a conversation won't open",
+  "changelog.entries.message-links-say-why-a-chat-wont-open.body":
+    "A notification or link to a conversation you can't open now says it isn't available, and if your connection drops it tries again by itself.",
+  "changelog.entries.mailbox-team-exits-say-why.title":
+    "Mailbox conversations say when you've left the team",
+  "changelog.entries.mailbox-team-exits-say-why.body":
+    "If you're removed from a business, persona or company mailbox team, its conversations now tell you that you're no longer part of the team.",
+  "changelog.entries.held-threads-tell-their-author.title":
+    "Held threads tell their author why",
+  "changelog.entries.held-threads-tell-their-author.body":
+    "If your thread waits for its community to be unarchived, its page now says so and reminds you that you can still delete it.",
+  "changelog.entries.community-mentions-follow-the-community-page.title":
+    "Community mentions follow the community page",
+  "changelog.entries.community-mentions-follow-the-community-page.body":
+    "A community mention in a post, thread or message shows the community's name only if you could open its page.",
+  "changelog.entries.scheduled-threads-wait-while-archived.title":
+    "Scheduled threads wait while a community is archived",
+  "changelog.entries.scheduled-threads-wait-while-archived.body":
+    "A thread scheduled for after its community was archived stays hidden until the archive ends, and its author can still cancel it.",
+  "changelog.entries.message-edits-say-why-they-failed.title":
+    "Message edits say why they didn't save",
+  "changelog.entries.message-edits-say-why-they-failed.body":
+    "When an edit is refused, for example after the 15 minute window closes, you see the reason in your language.",
+  "changelog.entries.who-reacted-removes-only-where-you-can-react.title":
+    "Who reacted offers removal only where you can react",
+  "changelog.entries.who-reacted-removes-only-where-you-can-react.body":
+    "If you're no longer in a group, the list of who reacted stops offering to remove your reaction there.",
+  "changelog.entries.mentions-name-only-what-you-can-open.title":
+    "Your mentions name only what you can open",
+  "changelog.entries.mentions-name-only-what-you-can-open.body":
+    "If a thread or community was archived or taken down, or a block stands between you and its author, your mentions show it without its name.",
+  "changelog.entries.older-photos-keep-uploader-private.title":
+    "Older photos keep their uploader private",
+  "changelog.entries.older-photos-keep-uploader-private.body":
+    "Photos saved in an older link format now load like the rest, with no account id in their address.",
+  "changelog.entries.mentions-keep-closed-threads-private.title":
+    "Mentions keep closed threads private",
+  "changelog.entries.mentions-keep-closed-threads-private.body":
+    "A mention of a thread in an archived or hidden community shows its title only to people who can still open that thread.",
+  "changelog.entries.sign-in-shows-the-constellation.title":
+    "The sign-in stars show on the installed app",
+  "changelog.entries.sign-in-shows-the-constellation.body":
+    "Returning from Google in the installed app now goes straight to the constellation, without the launch screen.",
+  "changelog.entries.sign-in-loader-ends-with-a-check.title":
+    "A check when your feed is ready",
+  "changelog.entries.sign-in-loader-ends-with-a-check.body":
+    "After you sign in, the orange dot at the centre stops pulsing and shows a check once everything is ready.",
+  "changelog.entries.tidier-homepage-on-phones.title":
+    "A tidier homepage on your phone",
+  "changelog.entries.tidier-homepage-on-phones.body":
+    "The top bar and the communities filters line up and fit cleanly on every phone size, in light and dark.",
+  "changelog.entries.one-clear-button-on-faces.title":
+    "One clear button beside each member",
+  "changelog.entries.one-clear-button-on-faces.body":
+    "Each featured member now has a Join QueerPulse to meet button on any screen; Explore members is outlined.",
+  "changelog.entries.closed-community-threads-stay-off-feed.title":
+    "Closed community threads stay off your feed",
+  "changelog.entries.closed-community-threads-stay-off-feed.body":
+    "Threads and posts of an archived or hidden community no longer reach your feed, saved items, photos or notifications when you're outside it.",
+  "changelog.entries.archived-threads-stay-as-they-are.title":
+    "Archived threads stay as they are",
+  "changelog.entries.archived-threads-stay-as-they-are.body":
+    "In an archived community, nothing can be deleted, threads keep their votes, edits and accepted answers as they were, and you can still read all of it.",
+  "changelog.entries.profile-photo-change-keeps-reused-ones.title":
+    "Changing your profile photo keeps it where you reused it",
+  "changelog.entries.profile-photo-change-keeps-reused-ones.body":
+    "If you also used your old profile photo on a post, event or community, changing your profile photo no longer removes it from there.",
+  "changelog.entries.more-group-messages-say-why.title":
+    "More group messages say why",
+  "changelog.entries.more-group-messages-say-why.body":
+    "Group actions that can't go ahead now tell you the reason, and Go together groups no longer show settings you can't change.",
+  "changelog.entries.volunteer-decisions-save-cleanly.title":
+    "Volunteer decisions save without an error",
+  "changelog.entries.volunteer-decisions-save-cleanly.body":
+    "Accepting or declining a volunteer who has since left QueerPulse no longer shows an error once the decision is saved.",
+  "changelog.entries.reused-photos-stay-put.title": "Photos you reuse stay put",
+  "changelog.entries.reused-photos-stay-put.body":
+    "Replacing the photo on a post, listing or review no longer removes it from other places where you used the same picture.",
+  "changelog.entries.archived-communities-close-threads.title":
+    "Archived communities close their forum threads",
+  "changelog.entries.archived-communities-close-threads.body":
+    "Forum threads of an archived or hidden community stay with its members, and an archived community's threads take no new replies.",
+  "changelog.entries.mutual-counts-respect-privacy.title":
+    "Mutual counts respect privacy",
+  "changelog.entries.mutual-counts-respect-privacy.body":
+    "Mutual connection counts on cards, suggestions and invites leave out people who are hidden from you.",
+  "changelog.entries.group-errors-name-the-reason.title":
+    "Group errors say what went wrong",
+  "changelog.entries.group-errors-name-the-reason.body":
+    "When removing someone or changing a role in a group can't go ahead, the message tells you why.",
+  "changelog.entries.late-go-together-invites-say-so.title":
+    "Late Go together invites say so",
+  "changelog.entries.late-go-together-invites-say-so.body":
+    "A Go together invite that reaches you later now says it was sent earlier.",
+  "changelog.entries.moved-listings-link-ahead.title":
+    "Moved businesses link to their new listing",
+  "changelog.entries.moved-listings-link-ahead.body":
+    "When you mark a listing as moved, you can pick your new listing and the old page links straight to it.",
+  "changelog.entries.team-answers-reach-you.title":
+    "Know when your team invites are answered",
+  "changelog.entries.team-answers-reach-you.body":
+    "You now hear when someone joins, declines or leaves your volunteering team, and a Go together invite reaches your friend once they can join.",
+  "changelog.entries.cohost-invites-wait.title":
+    "Co-host invites wait for the answer",
+  "changelog.entries.cohost-invites-wait.body":
+    "Accepting or declining a co-host invite now waits for the server, so a refused accept stays on the page and tells you why.",
+  "changelog.entries.private-community-photos-stay-private.title":
+    "Photos in private communities stay private",
+  "changelog.entries.private-community-photos-stay-private.body":
+    "Forum photos in private communities, and library photos used in posts and listings, follow the same access rules as the page they sit on.",
+  "changelog.entries.hidden-members-leave-counts.title":
+    "Hidden members leave the counts too",
+  "changelog.entries.hidden-members-leave-counts.body":
+    "Mutual connections, endorsement and follower counts leave out people who hid from you, blocked you or keep their network private.",
+  "changelog.entries.sign-in-stays-signed-in.title":
+    "Signing in keeps you signed in",
+  "changelog.entries.sign-in-stays-signed-in.body":
+    "A sign-out that hadn't finished can no longer end a session you started after it.",
   "changelog.entries.blocks-hold-everywhere.title":
     "Blocks hold across events, volunteering and communities",
   "changelog.entries.blocks-hold-everywhere.body":
@@ -77,11 +251,23 @@ export const changelog: Catalog = {
   "changelog.entries.persona-editorial-index.title":
     "Personas read like a magazine contents page",
   "changelog.entries.persona-editorial-index.body":
-    "A numbered list sits beside a live preview of each persona's cover, details and Visit.",
+    "A numbered list sits beside a live preview of each persona's cover with its avatar, details and Visit.",
+  "changelog.entries.cinema-film-file-checked-on-pick.title":
+    "Cinema tells you straight away when a file is not a film",
+  "changelog.entries.cinema-film-file-checked-on-pick.body":
+    "A file picked for Cinema is checked on your device the moment you choose it, and a file with sound and no picture is refused once it uploads.",
+  "changelog.entries.cinema-submit-needs-film-persona.title":
+    "Submit a film from your film or video persona",
+  "changelog.entries.cinema-submit-needs-film-persona.body":
+    "The Cinema submit form opens once you have a filmmaker, videomaker or other film persona, and you can create one right there.",
   "changelog.entries.cinema-across-queerpulse.title":
     "Upload your film to Cinema and find films all over QueerPulse",
   "changelog.entries.cinema-across-queerpulse.body":
     "Filmmakers can upload their film for our team to review, and films appear in search, the feed, persona pages and as cards in posts and chats.",
+  "changelog.entries.cinema-back-to-queerpulse.title":
+    "Cinema has a way back to QueerPulse",
+  "changelog.entries.cinema-back-to-queerpulse.body":
+    "An arrow at the start of the Cinema menu takes you back to your feed.",
   "changelog.releases.2026-12-01.headline":
     "QueerPulse opens faster, and the audience pages sit straight and level.",
   "changelog.entries.smaller-app-download.title": "QueerPulse opens faster",

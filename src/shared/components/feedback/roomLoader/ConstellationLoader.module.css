@@ -15,6 +15,8 @@
  *   600ms   your heartbeat starts: a quick swell that settles, once a second
  *   750ms   generation 2 grows the same way, kid by kid
  *   1300ms  generation 3, grandkid by grandkid; the last one lands near 2130ms
+ *   done    the last step ticks: your heartbeat stops, a cream disc pops in
+ *           inside you and a coral check draws on it (settled by about 450ms)
  *   exit    the lines retract into their parents and the people shrink away;
  *           you hold until the ground fades onto the feed (700ms in all)
  * The step label, progress bars and caption follow the shell's own steps. */
@@ -223,7 +225,9 @@
   fill: var(--tone);
 }
 
-/* You, at the centre: a coral disc in a soft ring and glow, beating. */
+/* You, at the centre: a coral disc in a soft ring and glow, beating until
+   the last step ticks. The beat has settled back to scale 1 by then, so it
+   stops without a snap. */
 .rootBeat {
   transform-box: fill-box;
   transform-origin: center;
@@ -231,6 +235,42 @@
 .isGrowing .rootBeat {
   animation: treeBeat var(--tree-beat-ms) linear var(--tree-beat-start-ms)
     infinite;
+}
+.isDone .rootBeat {
+  animation: none;
+}
+/* Done: a cream disc pops in inside you with the people's overshoot, leaving
+   a coral ring round it, and a coral check draws on it. */
+.rootCheckDisc {
+  fill: var(--cream);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+}
+.isDone .rootCheckDisc {
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform var(--tree-check-pop-ms) cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.09s linear;
+}
+.rootCheck {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.isDone .rootCheck {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset var(--tree-check-draw-ms) var(--ease-in-out)
+      var(--tree-check-delay-ms),
+    opacity 0s linear var(--tree-check-delay-ms);
 }
 .rootHalo {
   fill: rgba(var(--accent-rgb), 0.18);
@@ -282,7 +322,6 @@
   margin: 0;
 }
 .title em {
-  font-style: italic;
   font-weight: 400;
   color: var(--accent);
 }
@@ -358,7 +397,6 @@
   margin: 0;
   margin-block-start: var(--gap-sm);
   font-family: var(--serif);
-  font-style: italic;
   font-size: var(--text-14);
   color: var(--ink-60);
   opacity: 0;
@@ -461,7 +499,8 @@
 /* Reduced motion, from the system setting or the in-app toggle (both blocks
    carry the same rules): nothing travels. No camera move, no spark, no
    heartbeat and no overshoot; people and lines fade in generation by
-   generation, and the exit is a plain fade. The
+   generation, the done disc and check simply fade in inside you, and the
+   exit is a plain fade. The
    global reduced-motion rule flattens every transition, so these fades
    restate their own duration. */
 @media (prefers-reduced-motion: reduce) {
@@ -497,6 +536,18 @@
   .isLeaving .node,
   .isLeaving .line {
     transition: opacity var(--tree-exit-ms) var(--ease) !important;
+  }
+  .rootCheckDisc,
+  .isDone .rootCheckDisc {
+    transform: none;
+  }
+  .rootCheck,
+  .isDone .rootCheck {
+    stroke-dashoffset: 0;
+  }
+  .rootCheckDisc,
+  .rootCheck {
+    transition: opacity 0.35s var(--ease) !important;
   }
   .stage.exiting,
   .copy,
@@ -553,6 +604,18 @@
 :global(html[data-reduce-motion="true"]) .isLeaving .node,
 :global(html[data-reduce-motion="true"]) .isLeaving .line {
   transition: opacity var(--tree-exit-ms) var(--ease) !important;
+}
+:global(html[data-reduce-motion="true"]) .rootCheckDisc,
+:global(html[data-reduce-motion="true"]) .isDone .rootCheckDisc {
+  transform: none;
+}
+:global(html[data-reduce-motion="true"]) .rootCheck,
+:global(html[data-reduce-motion="true"]) .isDone .rootCheck {
+  stroke-dashoffset: 0;
+}
+:global(html[data-reduce-motion="true"]) .rootCheckDisc,
+:global(html[data-reduce-motion="true"]) .rootCheck {
+  transition: opacity 0.35s var(--ease) !important;
 }
 :global(html[data-reduce-motion="true"]) .stage.exiting,
 :global(html[data-reduce-motion="true"]) .copy,

@@ -31,7 +31,6 @@
 }
 
 .title em {
-  font-style: italic;
   font-weight: 400;
   color: var(--studio-accent-text);
 }
@@ -142,7 +141,6 @@
   margin: 4px 0 0;
   font-family: var(--serif);
   font-size: var(--text-18);
-  font-style: italic;
   font-weight: 300;
   line-height: var(--lh-body-lg);
   color: var(--studio-text);

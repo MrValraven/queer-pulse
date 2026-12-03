@@ -60,9 +60,8 @@ export interface MegaMenu {
   /**
    * Public stand-in for `feature`, used when the primary promo points into the
    * gated member surface and the visitor is logged out. Lets a public-facing
-   * menu (Community, whose stand-in is the safe-spaces explainer) keep a
-   * highlighted main link that actually leads somewhere a signed-out visitor
-   * can go, instead of dropping the promo.
+   * menu keep a highlighted main link that leads somewhere a signed-out
+   * visitor can go. No menu sets one today.
    */
   featurePublic?: MegaFeature;
   columns: MegaColumn[];
@@ -152,10 +151,9 @@ function markBeingBuilt(
  *
  * The feature promo is the menu's highlighted "main link". When its destination
  * is gated (Community → members), a logged-out visitor gets the menu's
- * `featurePublic` stand-in instead (Community → safe spaces), a promo that
- * leads somewhere they can actually go, so the highlight never disappears. Only when neither is
- * reachable is the promo dropped, and that menu is usually omitted anyway once
- * all its columns are gated.
+ * `featurePublic` stand-in when it has one. When neither is reachable the
+ * promo is dropped and the preview card shows the menu's illustration alone;
+ * a menu whose columns are all gated is omitted anyway.
  */
 export function filterMenus(
   menus: MegaMenu[],
@@ -209,13 +207,6 @@ export const NAV_MENUS: MegaMenu[] = [
       href: routes.members,
       ctaKey: "shared:megaNav.community.feature.cta",
     },
-    featurePublic: {
-      eyebrowKey: "shared:megaNav.community.featurePublic.eyebrow",
-      titleKey: "shared:megaNav.community.featurePublic.title",
-      bodyKey: "shared:megaNav.community.featurePublic.body",
-      href: routes.safeSpaces,
-      ctaKey: "shared:megaNav.community.featurePublic.cta",
-    },
     columns: [
       {
         headKey: "shared:megaNav.community.col.people.head",
@@ -253,13 +244,9 @@ export const NAV_MENUS: MegaMenu[] = [
           {
             // The directory is the single browse surface for local spaces: it
             // carries the verified badge and the `?safe=verified` filter
-            // directly. "How verification works" is deliberately left out of
-            // the nav links, because the safe-spaces hub is a trust
-            // destination reached in context: from the explainer section on
-            // the directory page and from the line inside each verified
-            // listing's trust block. The logged-out `featurePublic` promo of
-            // this menu spotlights it. See the copy in
-            // `shared:megaNav.community.{featurePublic,col.discover}.*`.
+            // directly, and explains how verification works in its own
+            // section on the page. See the copy in
+            // `shared:megaNav.community.col.discover.*`.
             labelKey: "shared:megaNav.community.col.discover.businessDirectory",
             href: routes.directory,
           },

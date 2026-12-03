@@ -35,6 +35,7 @@ import {
   FiPlusSquare,
   FiFilm,
   FiRadio,
+  FiSend,
   FiServer,
   FiSettings,
   FiShield,
@@ -658,6 +659,25 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         icon: FiHome,
       },
       {
+        labelKey: "shared:adminNav.items.roadmap",
+        to: routes.adminRoadmap,
+        icon: FiMap,
+        capabilities: ["product_manager"],
+      },
+    ],
+  },
+  {
+    id: "marketing",
+    labelKey: "shared:adminNav.sections.marketing",
+    icon: FiSend,
+    items: [
+      {
+        labelKey: "shared:adminNav.items.marketingMessages",
+        to: routes.adminMarketingMessages,
+        capabilities: ["editorial", "cultural_producer"],
+        icon: FiMessageSquare,
+      },
+      {
         labelKey: "shared:adminNav.items.pressKit",
         to: routes.adminPressKit,
         capabilities: ["editorial", "cultural_producer"],
@@ -674,12 +694,6 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         to: routes.adminLogoConcepts,
         capabilities: ["editorial", "cultural_producer"],
         icon: FiPenTool,
-      },
-      {
-        labelKey: "shared:adminNav.items.roadmap",
-        to: routes.adminRoadmap,
-        icon: FiMap,
-        capabilities: ["product_manager"],
       },
     ],
   },

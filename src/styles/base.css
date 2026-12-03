@@ -84,6 +84,31 @@ a {
   text-decoration: none;
 }
 
+/* QueerPulse type stays upright. Our own copy wraps accent words in <em>
+   (coral in the catalogs), so the browser's default slant on these elements
+   is switched off and the colour alone carries the emphasis. The Queer*Pulse*
+   wordmark sets its own italic in its own rule. */
+em,
+i,
+cite,
+dfn,
+var,
+address {
+  font-style: normal;
+}
+
+/* Member formatting keeps its italic. When a person types emphasis into the
+   product (Cmd/Ctrl+I in a rich-text editor, *word* markup in a post, <em> or
+   <i> in an article they wrote), the renderer marks the container or the
+   emitted <em> with `data-member-text` and the slant comes back here. The
+   attribute selector lifts this above a module rule that only recolours `em`.
+   font-synthesis stays at its default so a face without an italic cut still
+   draws an oblique. */
+[data-member-text] :is(em, i),
+:is(em, i)[data-member-text] {
+  font-style: italic;
+}
+
 /* Global keyboard-focus ring — components may override with an equally
    visible :focus-visible style, but never with a bare outline: none.
 

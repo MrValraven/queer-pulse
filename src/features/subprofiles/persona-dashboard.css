@@ -48,7 +48,6 @@
   color: var(--text-strong);
 }
 .page-head h1 em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .page-head p {
@@ -278,7 +277,6 @@
   margin: 0;
 }
 .banner p em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 
@@ -332,7 +330,6 @@
   margin: 12px 0 16px;
 }
 .empty-copy h1 em {
-  font-style: italic;
   color: var(--accent-ink);
 }
 .empty-copy p {

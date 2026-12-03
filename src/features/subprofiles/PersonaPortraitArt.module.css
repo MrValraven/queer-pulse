@@ -29,7 +29,6 @@
   display: grid;
   place-items: center;
   font-family: var(--serif);
-  font-style: italic;
   font-weight: 300;
   /* 84cqi is the 210px-in-a-250px portrait of the approved design. */
   font-size: var(--portrait-art-monogram-size, 84cqi);

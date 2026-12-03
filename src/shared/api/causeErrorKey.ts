@@ -70,6 +70,7 @@ export const SHARED_CAUSE_KEY = {
   uploadTooManyReferences: "shared:apiError.uploadTooManyReferences",
   uploadNotPublicPhoto: "shared:apiError.uploadNotPublicPhoto",
   uploadNotYours: "shared:apiError.uploadNotYours",
+  uploadCopyFailed: "shared:apiError.uploadCopyFailed",
   bodyUnsupportedEncoding: "shared:apiError.bodyUnsupportedEncoding",
   bodyUnsupportedCharset: "shared:apiError.bodyUnsupportedCharset",
   bodyAborted: "shared:apiError.bodyAborted",
@@ -134,6 +135,7 @@ export const UPLOAD_CAUSE_KEY_BY_CODE: Readonly<Record<string, string>> = {
   UPLOAD_TOO_MANY_REFERENCES: SHARED_CAUSE_KEY.uploadTooManyReferences,
   UPLOAD_NOT_PUBLIC_PHOTO: SHARED_CAUSE_KEY.uploadNotPublicPhoto,
   UPLOAD_NOT_YOURS: SHARED_CAUSE_KEY.uploadNotYours,
+  UPLOAD_COPY_FAILED: SHARED_CAUSE_KEY.uploadCopyFailed,
 };
 
 /**

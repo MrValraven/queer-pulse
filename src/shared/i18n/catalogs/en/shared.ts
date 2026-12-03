@@ -326,14 +326,16 @@ export const shared: Catalog = {
   "adminNav.sections.editorial": "Editorial",
   "adminNav.sections.partners": "Partners & recognition",
   "adminNav.sections.site": "Site content",
+  "adminNav.sections.marketing": "Marketing",
   "adminNav.sections.platform": "Platform",
   "adminNav.pendingSuffix": "pending",
 
   "adminNav.items.overview": "Overview",
   "adminNav.items.featureUsage": "Feature usage",
   "adminNav.items.landing": "Landing page",
+  "adminNav.items.marketingMessages": "Messages",
   "adminNav.items.pressKit": "Press kit",
-  "adminNav.items.marketingVideos": "Marketing",
+  "adminNav.items.marketingVideos": "Files",
   "adminNav.items.logoConcepts": "Logo concepts",
   "adminNav.items.queues": "All queues",
   "adminNav.items.moderation": "Moderation",
@@ -587,14 +589,6 @@ export const shared: Catalog = {
   "megaNav.community.feature.body":
     "A member directory, forums, and events: the everyday connective tissue of the network.",
   "megaNav.community.feature.cta": "Browse members",
-  "megaNav.community.featurePublic.eyebrow": "Community",
-  // Shown to logged-out visitors while the members directory is gated. Points
-  // at the safe-spaces hub (how verification works + the delisting wall), the
-  // public half of the Discover column.
-  "megaNav.community.featurePublic.title": "How we verify local spaces.",
-  "megaNav.community.featurePublic.body":
-    "Every listing is reviewed before it earns the verified badge. See how it works, and which spaces have been delisted.",
-  "megaNav.community.featurePublic.cta": "See how verification works",
   "megaNav.community.col.people.head": "People",
   "megaNav.community.col.people.membersDirectory": "Members directory",
   "megaNav.community.col.people.professionalDirectory":
@@ -1016,9 +1010,11 @@ export const shared: Catalog = {
   "apiError.uploadTooManyReferences":
     "This save includes too many photos at once. Remove a few and try again.",
   "apiError.uploadNotPublicPhoto":
-    "That upload came from a chat, an event or a menu, so it can't be shown publicly. Upload the photo again or choose another one.",
+    "That upload is a profile photo or came from a chat, an event or a menu, so it can't be shown here. Upload the photo again or choose another one.",
   "apiError.uploadNotYours":
     "That photo was uploaded by someone else. Upload it from your device and save again.",
+  "apiError.uploadCopyFailed":
+    "We couldn't copy that photo from your library into this post or listing. Try again in a moment.",
   "apiError.bodyUnsupportedEncoding":
     "Your app sent this in a compressed format we can't open. Update the app or try another browser",
   "apiError.bodyUnsupportedCharset":

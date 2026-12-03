@@ -19,6 +19,9 @@
 .clusterFace {
   border: 2px solid var(--cream);
   border-radius: var(--radius-pill);
+  /* An opaque disc under the plum tint, so an overlapping face never shows
+     the initials of the one beneath it. */
+  background: var(--paper);
 }
 .clusterFace:not(:first-child) {
   margin-inline-start: -10px;

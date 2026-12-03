@@ -66,6 +66,26 @@ export const TREE_RING_WIDTH = 3;
 export const TREE_ROOT_HALO_WIDTH = 12;
 export const TREE_ROOT_GLOW_SPREAD = 6;
 export const TREE_ROOT_GLOW_BLUR = 60;
+/**
+ * When the last step ticks, a cream disc this share of your radius pops in
+ * inside you, so a solid coral ring stays round it ...
+ */
+export const TREE_ROOT_CHECK_DISC_SHARE = 0.66;
+/** ... and a coral check this share of your radius thick draws on it. */
+export const TREE_ROOT_CHECK_STROKE_SHARE = 0.16;
+/**
+ * The check's short arm end, corner and long arm end, as shares of the cream
+ * disc's radius from your centre (y grows downwards), so it sits centred in
+ * the disc on both layouts.
+ */
+export const TREE_ROOT_CHECK_POINTS: readonly {
+  readonly x: number;
+  readonly y: number;
+}[] = [
+  { x: -0.42, y: 0.02 },
+  { x: -0.12, y: 0.32 },
+  { x: 0.44, y: -0.28 },
+];
 /** The coral spark that runs down each line while it draws. */
 export const TREE_SPARK_RADIUS = 5;
 /** Room left round the outermost discs when the viewBox is fitted to the tree. */
@@ -151,6 +171,12 @@ export const TREE_CAMERA_START_TURN_DEG = 3;
 /** Your heartbeat: the first beat, then one per period. */
 export const TREE_BEAT_START_MS = 600;
 export const TREE_BEAT_PERIOD_MS = 1000;
+/** When the last step ticks, the cream disc pops in inside you over this long ... */
+export const TREE_CHECK_POP_MS = 280;
+/** ... and the coral check starts drawing on it this long after ... */
+export const TREE_CHECK_DELAY_MS = 140;
+/** ... over this long, so it is settled well before the exit. */
+export const TREE_CHECK_DRAW_MS = 300;
 /** On exit the lines retract and the discs shrink away over this long. */
 export const TREE_EXIT_MS = 300;
 
@@ -163,5 +189,8 @@ export const TREE_MOTION_VARIABLES = {
   "--tree-camera-turn": `${TREE_CAMERA_START_TURN_DEG}deg`,
   "--tree-beat-start-ms": `${TREE_BEAT_START_MS}ms`,
   "--tree-beat-ms": `${TREE_BEAT_PERIOD_MS}ms`,
+  "--tree-check-pop-ms": `${TREE_CHECK_POP_MS}ms`,
+  "--tree-check-delay-ms": `${TREE_CHECK_DELAY_MS}ms`,
+  "--tree-check-draw-ms": `${TREE_CHECK_DRAW_MS}ms`,
   "--tree-exit-ms": `${TREE_EXIT_MS}ms`,
 } as const;

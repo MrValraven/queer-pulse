@@ -168,10 +168,6 @@
   border-style: dashed;
 }
 
-.tileLegacy .label {
-  font-style: italic;
-}
-
 .tile:has(input:focus-visible) {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);

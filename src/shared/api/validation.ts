@@ -171,6 +171,14 @@ export const validateAuthUser: ResponseValidator<AuthUser> = (data) => {
   // signed up with Google, so a missing or malformed value reads as true.
   data.hasGoogle = typeof data.hasGoogle === "boolean" ? data.hasGoogle : true;
 
+  // `sessionId` (ENG-741) is backend-optional: an older backend or a token
+  // without a session id omits it, and the sign-out then sends an unbound
+  // logout. Anything that is not a non-empty string reads as null.
+  data.sessionId =
+    typeof data.sessionId === "string" && data.sessionId.length > 0
+      ? data.sessionId
+      : null;
+
   // `policyVersions` (ID-14) is normalised rather than asserted, for the same
   // reason as `staffRoles`: a backend that predates the field, or one that
   // sends a half-shaped object, must not 422 every gated route — it should just
@@ -269,7 +277,7 @@ function assertDirectoryCard(value: unknown, path: string): void {
 }
 
 /**
- * Validate a `GET /directory` body — the public directory grid/map list. Asserts
+ * Validate a `GET /directory` body — the members-only grid/map list. Asserts
  * the top-level shape is an array and that every card carries the required
  * fields above. Pass as the `validate` argument to the `apiGet<DirectoryCardDTO[]>`
  * call.

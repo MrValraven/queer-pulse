@@ -1223,8 +1223,8 @@ export const resources: Catalog = {
 
   "sober.venues.title": "Espaços <em>amigos da sobriedade.</em>",
   "sober.venues.lead":
-    "Sítios onde podes divertir-te a sério sem álcool e onde ninguém da equipa vai fazer disso um caso. Todos constam também da lista verificada de Espaços Seguros.",
-  "sober.venues.seeAllCta": "Ver todos os espaços seguros verificados",
+    "Sítios onde podes divertir-te a sério sem álcool e onde ninguém da equipa vai fazer disso um caso. Todos têm o selo de espaço seguro verificado no diretório local.",
+  "sober.venues.seeAllCta": "Explorar o diretório local",
 
   "sober.voices.title": "Nas <em>próprias palavras.</em>",
   "sober.voices.lead":
@@ -1254,7 +1254,7 @@ export const resources: Catalog = {
   "sober.outro.title": "Pertences <em>aqui.</em>",
   "sober.outro.sub":
     "Em sobriedade, com curiosidade ou algures pelo meio. A comunidade é suficientemente grande para tudo isso.",
-  "sober.outro.findSpacesCta": "Encontrar espaços seguros",
+  "sober.outro.findSpacesCta": "Encontrar locais",
   "sober.outro.browseCommunitiesCta": "Explorar comunidades",
 
   "sober.host.modalTitle": "Eventos sóbrios",

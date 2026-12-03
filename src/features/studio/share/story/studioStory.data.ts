@@ -213,7 +213,6 @@ export const STUDIO_LYRIC_STORY_TEXT = {
     size: 84,
     weight: 400,
     family: "serif",
-    isItalic: true,
   },
   url: STUDIO_STORY_CARD_TEXT.url,
 } as const satisfies Record<string, StoryTextSpec>;

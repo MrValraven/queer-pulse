@@ -132,7 +132,6 @@
   overflow-wrap: break-word;
 }
 .title em {
-  font-style: italic;
   color: var(--studio-accent-text);
 }
 

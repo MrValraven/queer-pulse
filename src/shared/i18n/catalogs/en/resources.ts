@@ -1216,8 +1216,8 @@ export const resources: Catalog = {
 
   "sober.venues.title": "Sober-friendly <em>spaces.</em>",
   "sober.venues.lead":
-    "Places where you can have a genuinely good time without alcohol, and where the staff won't make it weird. All are also on the Safe Spaces verified list.",
-  "sober.venues.seeAllCta": "See all verified safe spaces",
+    "Places where you can have a genuinely good time without alcohol, and where the staff won't make it weird. Every one carries the verified safe-space badge in the local directory.",
+  "sober.venues.seeAllCta": "Browse the local directory",
 
   "sober.voices.title": "In their <em>words.</em>",
   "sober.voices.lead":
@@ -1246,7 +1246,7 @@ export const resources: Catalog = {
   "sober.outro.title": "You belong <em>here.</em>",
   "sober.outro.sub":
     "Sober, curious, or somewhere in between. The community is big enough for all of it.",
-  "sober.outro.findSpacesCta": "Find safe spaces",
+  "sober.outro.findSpacesCta": "Find local places",
   "sober.outro.browseCommunitiesCta": "Browse communities",
 
   "sober.host.modalTitle": "Sober events",

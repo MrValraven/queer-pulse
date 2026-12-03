@@ -52,7 +52,6 @@
 }
 
 .heroTitle em {
-  font-style: italic;
   color: var(--accent);
   font-weight: 400;
 }

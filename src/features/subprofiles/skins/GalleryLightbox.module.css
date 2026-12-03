@@ -54,6 +54,16 @@
   box-shadow: var(--shadow-e4);
 }
 
+/* The withheld-photo frame: an opaque paper card under the plum tint, so the
+   blurred page stays out of it and the caption reads in both themes. */
+.photoFallback {
+  display: block;
+  background: var(--paper);
+  border-radius: var(--radius-6);
+  box-shadow: var(--shadow-e4);
+  overflow: hidden;
+}
+
 .close {
   position: absolute;
   top: clamp(12px, 3vw, 24px);

@@ -30,37 +30,31 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-sm);
   padding-inline: var(--wrap-px);
   text-align: center;
   color: var(--text-strong);
-  /* The halo and the outermost wave can be wider than a narrow card or a
-   * 375px screen. Clipping the inline axis keeps them from adding a sideways
-   * scroll, and `clip` leaves the block axis visible, so nothing is cut at the
-   * top or bottom. */
+  /* The halo can be wider than a narrow card or a 375px screen. Clipping the
+   * inline axis keeps it from adding a sideways scroll, and `clip` leaves the
+   * block axis visible, so nothing is cut at the top or bottom. */
   overflow-x: clip;
-  /* Light theme: a mid-strength coral stroke, painted normally. */
-  --wave-stroke: rgba(var(--accent-rgb), 0.7);
+  /* Light theme: the halo is painted normally. */
   --glow-blend: normal;
 }
 
 /* Dark theme: on the near-black cream a translucent coral composites to a
- * muddy maroon. A stronger stroke and a `screen` blend make the halo and the
- * waves add light to the ground, so they glow. Selected the way the tokens
- * select dark mode, by the `data-theme` attribute. */
+ * muddy maroon. A `screen` blend makes the halo add light to the ground, so it
+ * glows. Selected the way the tokens select dark mode, by the `data-theme`
+ * attribute. */
 :global([data-theme="dark"]) .loader {
-  --wave-stroke: rgba(var(--accent-rgb), 0.85);
   --glow-blend: screen;
 }
 
 /* The whole viewport, for the session check and the route fallbacks, which
- * render with no shell.
- * The end padding lifts the optical centre so the mark sits near 42% of the
- * screen height, where a centred object reads as centred. */
+ * render with no shell. The mark and its glow sit at the true centre of the
+ * viewport. */
 .screen {
   min-height: 100vh;
   min-height: 100svh;
-  padding-block-end: 8svh;
   background: var(--cream);
 }
 
@@ -78,28 +72,23 @@
   background: transparent;
 }
 
-/* The stage is exactly as large as the widest wave, so nothing it draws is
- * clipped. `--mark-size` comes from the component, which picks the pixel size
- * it hands BrandMark for each loader size.
- *
- * The small negative end margin tucks the first line of text (the wordmark at
- * screen size, the caption otherwise) up into the stage's lower edge, where
- * the waves have long faded and the halo's gradient is down to its faint
- * outer ring, so the text holds its contrast. */
+/* The stage is 2.6 times the mark, wide enough to hold the halo's bright
+ * core. `--mark-size` comes from the component, which picks the pixel size it
+ * hands DropMark for each loader size. It is the loader's only visible child,
+ * so the mark and halo sit at the centre of the loader box. */
 .stage {
-  --wave-size: min(calc(var(--mark-size) * 2.6), 90vw);
+  --stage-size: min(calc(var(--mark-size) * 2.6), 90vw);
   position: relative;
   display: grid;
   place-items: center;
-  width: var(--wave-size);
-  height: var(--wave-size);
-  margin-block-end: calc(var(--mark-size) * -0.15);
+  width: var(--stage-size);
+  height: var(--stage-size);
 }
 
 /* A coral glow, 3 times the mark, that breathes slowly behind it. It reaches
- * a little past the waves, so they travel through light all the way out.
- * Centred with negative margins so `transform` is free for the scale. Its base
- * style (scale 1, opacity 0.85) is what reduced motion keeps. */
+ * a little past the stage. Centred with negative margins so `transform` is
+ * free for the scale. Its base style (scale 1, opacity 0.85) is what reduced
+ * motion keeps. */
 .halo {
   --halo-size: min(calc(var(--mark-size) * 3), 100vw);
   position: absolute;
@@ -124,109 +113,36 @@
     calc(0ms - var(--loader-elapsed, 0ms)) infinite;
 }
 
-/* The pulse waves: two coral rings born just outside the drawing that travel
- * outward and are gone by 70% of their cycle, so at most moments one ring is
- * in flight and the stage never reads as a static target. They sit between
- * the halo and the mark by markup order. The border is set at the full size,
- * so a wave is hairline-thin at birth and gains weight as it travels.
+/* Sits above the halo, which comes first in the markup. Hands the loader's
+ * elapsed time to DropMark, whose motion reads `--drop-elapsed` so the
+ * ripples continue in phase with the halo. The halo breathes once per 3200ms
+ * and the ripples pulse twice in that time (DropMark.module.css).
  *
- * The waves are timed to the gather beat: the 3200ms cycle matches the mark's
- * gather cycle, whose core beats at 49% (1568ms after mount). The negative
- * delays start each wave part-way through, so the first is born on that beat
- * and the second half a cycle later, at the top of the gather cycle. Both
- * also subtract `--loader-elapsed`, the same shift the mark gets, so a
- * handed-off loader keeps them on the beat. */
-.wave,
-.waveLate {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--wave-size);
-  height: var(--wave-size);
-  margin: calc(var(--wave-size) / -2) 0 0 calc(var(--wave-size) / -2);
-  border: 1.5px solid var(--wave-stroke);
-  border-radius: 50%;
-  opacity: 0;
-  mix-blend-mode: var(--glow-blend);
-  pointer-events: none;
-  animation: pageLoaderWave 3200ms cubic-bezier(0.25, 0.5, 0.5, 1)
-    calc(-1632ms - var(--loader-elapsed, 0ms)) infinite;
-}
-.waveLate {
-  animation-delay: calc(-32ms - var(--loader-elapsed, 0ms));
-}
-
-/* Sits above the halo and the waves, which come first in the markup. Hands
- * the loader's elapsed time to BrandMark, whose gather reads `--gather-elapsed`
- * so the satellites and the core's beat continue in phase with the halo and
- * the waves. */
+ * The logo is centred by its visual weight. The centre of mass of its ink
+ * sits at about 52.4% across and 45.3% down its box, because the tail and the
+ * coral P hang down and to the right. Shifting the mark by the difference
+ * puts that centre of mass on the halo centre, so the tail and the coral P do
+ * not pull it down and right. The ring therefore sits a few pixels above and
+ * left of the halo centre on purpose. */
 .mark {
   position: relative;
-  --gather-elapsed: var(--loader-elapsed, 0ms);
-}
-
-/* The QueerPulse wordmark, screen size only: the headline of the full-screen
- * wait, set like the brand lockup with an italic "Pulse". Present from the
- * reveal with no rise of its own, so the name is the first thing that reads. */
-.wordmark {
-  position: relative;
-  margin: 0;
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: var(--text-26);
-  line-height: var(--lh-title);
-  letter-spacing: var(--ls-heading);
-  color: var(--text-strong);
-}
-.wordmarkItalic {
-  font-style: italic;
-}
-
-/* Positioned so it paints above the waves' faded tails, which it overlaps. */
-.caption {
-  position: relative;
-  margin: 0;
-  max-width: 32ch;
-  font-family: var(--serif);
-  font-size: var(--text-17);
-  line-height: var(--lh-body);
-  letter-spacing: var(--ls-heading);
-  color: var(--ink-60);
-  text-wrap: balance;
-  animation: pageLoaderCaptionRise 600ms var(--ease-out)
-    calc(300ms - var(--loader-elapsed, 0ms)) both;
-}
-
-/* Under the wordmark the caption steps back to a quiet italic line, since the
- * name is now the headline. */
-.screen .caption {
-  font-size: var(--text-14);
-  font-style: italic;
-  letter-spacing: normal;
-  color: var(--ink-40);
+  --drop-elapsed: var(--loader-elapsed, 0ms);
+  transform: translate(
+    calc(var(--mark-size) * -0.024),
+    calc(var(--mark-size) * 0.047)
+  );
 }
 
 /* Reduced motion, from the OS setting or the in-app toggle (the hook reads
- * both and sets `.still`): the halo rests at its base style, the waves are
- * removed, since a single frozen ring would read as a stray outline, and the
- * caption is simply there. The 200ms reveal on `.loader` is kept on purpose. */
-.still .halo,
-.still .caption {
+ * both and sets `.still`): the halo rests at its base style. The 200ms reveal
+ * on `.loader` is kept on purpose. */
+.still .halo {
   animation: none;
-}
-.still .wave,
-.still .waveLate {
-  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .halo,
-  .caption {
+  .halo {
     animation: none;
-  }
-  .wave,
-  .waveLate {
-    display: none;
   }
 }
 
@@ -248,36 +164,5 @@
   50% {
     transform: scale(1.06);
     opacity: 1;
-  }
-}
-
-/* Opacity has its own keyframes, a fade-in over the first 10% and a fade-out
- * complete by 70%; transform only has 0% and 100%, so the outward travel stays
- * one unbroken curve. */
-@keyframes pageLoaderWave {
-  0% {
-    transform: scale(0.35);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.7;
-  }
-  70% {
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 0;
-  }
-}
-
-@keyframes pageLoaderCaptionRise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
