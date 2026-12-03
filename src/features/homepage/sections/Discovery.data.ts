@@ -9,6 +9,7 @@
 
 import { routes } from "../../../app/routeMap";
 import { members } from "../data/members";
+import { MEMBERS } from "../../members/data/members";
 import type { Member } from "../data/types";
 import { portraitSrc } from "./portraitSrc";
 import type { SpotlightView } from "./spotlightView";
@@ -54,8 +55,9 @@ export const featuredSpotlights: FeaturedSpotlight[] = [
   },
 ];
 
-/** A featured member paired with the line they wrote for their spotlight. */
-export type Spotlight = { member: Member; quote: string };
+/** A featured member paired with the line they wrote for their spotlight, plus
+ *  the pronouns their registry profile shows (absent when they set none). */
+export type Spotlight = { member: Member; quote: string; pronouns?: string };
 
 const byKey = new Map(members.map((member) => [member.key, member] as const));
 
@@ -66,7 +68,11 @@ const byKey = new Map(members.map((member) => [member.key, member] as const));
 export const spotlights: Spotlight[] = featuredSpotlights
   .map((entry) => {
     const member = byKey.get(entry.key);
-    return member ? { member, quote: entry.quote } : undefined;
+    const pronouns = MEMBERS[entry.key]?.pronouns?.trim();
+    if (!member) return undefined;
+    const spotlight: Spotlight = { member, quote: entry.quote };
+    if (pronouns) spotlight.pronouns = pronouns;
+    return spotlight;
   })
   .filter((entry): entry is Spotlight => Boolean(entry));
 
@@ -78,10 +84,11 @@ export const profilePath = (member: Member) =>
  *  `Member` carries every field, so nothing degrades here — the live path
  *  (`LiveDiscovery`) maps its leaner DTO into the same shape. */
 export const spotlightViews: SpotlightView[] = spotlights.map(
-  ({ member, quote }) => ({
+  ({ member, quote, pronouns }) => ({
     key: member.key,
     to: profilePath(member),
     name: member.name,
+    pronouns,
     initials: member.initials,
     tint: member.tint,
     photoUrl: portraitSrc(member.photo),

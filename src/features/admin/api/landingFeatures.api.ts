@@ -106,6 +106,9 @@ export interface LandingMemberFeatureDTO {
   id: string;
   slug: string;
   name: string;
+  /** The member's own pronouns ("he/him"), or null when they set none.
+   *  Optional on the wire so an older deploy reads as none. */
+  pronouns?: string | null;
   tagline: string | null;
   avatarUrl: string | null;
   quote: string;

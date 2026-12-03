@@ -74,6 +74,7 @@ export function previewMemberDTOs(
       id: feature.id,
       slug,
       name: feature.target?.name ?? enrich?.name ?? "",
+      pronouns: enrich?.pronouns ?? null,
       tagline: overrides
         ? overrides.subtitle || overrides.profileTagline
         : (enrich?.tagline ?? null),

@@ -34,7 +34,14 @@ function MosaicQuoteSlide({
   const firstName = view.name.split(" ")[0] ?? view.name;
   const roleLine =
     view.role && (view.hood ? `${view.role} · ${view.hood}` : view.role);
-  const nameHeading = <h3 className={styles.name}>{view.name}</h3>;
+  const nameHeading = (
+    <h3 className={styles.name}>
+      {view.name}
+      {view.pronouns && (
+        <span className={styles.pronouns}> ({view.pronouns})</span>
+      )}
+    </h3>
+  );
   return (
     <figure
       className={cx(styles.quoteSlide, isActive && styles.layerActive)}

@@ -71,12 +71,13 @@ export interface LandingFeaturesResult {
  */
 function demoLandingFeatures(): LandingFeaturesResponseDTO {
   return {
-    members: spotlights.map(({ member, quote }) => {
+    members: spotlights.map(({ member, quote, pronouns }) => {
       const override = readDemoMemberOverride(member.key);
       return {
         id: member.key,
         slug: member.key,
         name: member.name,
+        pronouns: pronouns ?? null,
         tagline: override?.subtitle ?? member.role,
         avatarUrl: override?.photoUrl ?? member.photo ?? null,
         quote,

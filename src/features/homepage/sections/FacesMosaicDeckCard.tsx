@@ -125,7 +125,12 @@ export function DeckCard({ view, isEager, cardRef }: DeckCardProps) {
           data-landing-deck-card={isEditing ? view.featureId : undefined}
         >
           <div className={styles.nameRow}>
-            <h3 className={styles.name}>{view.name}</h3>
+            <h3 className={styles.name}>
+              {view.name}
+              {view.pronouns && (
+                <span className={styles.pronouns}> ({view.pronouns})</span>
+              )}
+            </h3>
             {view.verified && (
               <span
                 className={styles.verifiedMark}

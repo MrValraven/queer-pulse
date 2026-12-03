@@ -23,6 +23,8 @@ export interface SpotlightView {
    */
   to: string;
   name: string;
+  /** The member's pronouns, shown in parentheses beside the name; absent when none. */
+  pronouns?: string;
   /** Fallback mark shown when there's no portrait. */
   initials: string;
   tint: AvatarTint;
@@ -73,6 +75,7 @@ export function memberFeatureToSpotlightView(
     key: member.slug,
     to: `${routes.members}/${member.slug}`,
     name: member.name,
+    pronouns: member.pronouns?.trim() || undefined,
     initials: initialsFromName(member.name, "?"),
     tint: tintForKey(member.slug),
     photoUrl: portraitSrc(member.avatarUrl ?? undefined),

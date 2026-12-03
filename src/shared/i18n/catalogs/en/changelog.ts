@@ -42,6 +42,10 @@ export const changelog: Catalog = {
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-12-03.headline":
     "The signed-out homepage shows all its sections after every refresh.",
+  "changelog.entries.featured-member-pronouns.title":
+    "Pronouns beside featured members",
+  "changelog.entries.featured-member-pronouns.body":
+    "The featured member on the homepage now shows their pronouns next to their name, as their profile does.",
   "changelog.entries.homepage-faces-load-every-time.title":
     "Faces of queer Lisbon load on every visit",
   "changelog.entries.homepage-faces-load-every-time.body":

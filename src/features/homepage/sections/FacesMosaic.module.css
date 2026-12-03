@@ -294,9 +294,21 @@
   color: var(--text-strong);
   transition: color var(--dur-base) var(--ease);
 }
+/* Pronouns beside the name: quiet sans in the muted tone the profile uses. */
+.pronouns {
+  font-family: var(--sans);
+  font-style: normal;
+  font-weight: 400;
+  font-size: var(--text-16);
+  letter-spacing: 0;
+  color: var(--ink-60);
+}
 @media (hover: hover) {
   .nameLink:hover .name {
     color: var(--accent-ink);
+  }
+  .nameLink:hover .pronouns {
+    color: var(--ink-60);
   }
 }
 .verifiedMark {
