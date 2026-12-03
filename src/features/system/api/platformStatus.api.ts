@@ -8,7 +8,7 @@ import { apiGet } from "../../../shared/api/client";
  * work for someone with no session, a suspended session, or a locked-out
  * account: the platform sends no email, so without this page "the platform is
  * down", "I have been suspended" and "my account is broken" are the same
- * silence. `/system/status` is absent from `GATED_PATTERNS` in `authGate.ts`
+ * silence. `/system/status` is absent from the access rules in `app/accessRules.ts`
  * for the same reason.
  */
 

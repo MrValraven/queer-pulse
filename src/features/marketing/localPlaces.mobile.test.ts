@@ -12,6 +12,7 @@ import {
   isPlaceOpenNow,
   sortLocalPlaces,
 } from "./localPlaces";
+import { withDemoPin } from "./api/directorySource/places";
 
 const fixture = (slug: string) =>
   MOBILE_DIRECTORY_PLACES.find((place) => place.slug === slug)!;
@@ -21,7 +22,9 @@ afterEach(() => vi.useRealTimers());
 
 describe("businessToLocal for an out-and-about listing", () => {
   it("pins a meeting point under its parish", () => {
-    const local = businessToLocal(fixture("lisboa-arco-iris-walks"), true);
+    const local = businessToLocal(
+      withDemoPin(fixture("lisboa-arco-iris-walks")),
+    );
     expect(local.coords).not.toBeNull();
     expect(local.freguesia).toBe("Santa Maria Maior");
     expect(isAcrossLisbonPlace(local)).toBe(false);
@@ -33,7 +36,7 @@ describe("businessToLocal for an out-and-about listing", () => {
       ...fixture("corte-movel"),
       slug: "atelier-pulso",
     };
-    const local = businessToLocal(borrowed, true);
+    const local = businessToLocal(withDemoPin(borrowed));
     expect(local.coords).toBeNull();
     expect(local.freguesia).toBe("");
     expect(warn).not.toHaveBeenCalled();
@@ -41,7 +44,7 @@ describe("businessToLocal for an out-and-about listing", () => {
   });
 
   it("puts a listing with no pin in Across Lisbon with the parishes it covers", () => {
-    const hairdresser = businessToLocal(fixture("corte-movel"), true);
+    const hairdresser = businessToLocal(withDemoPin(fixture("corte-movel")));
     expect(isAcrossLisbonPlace(hairdresser)).toBe(true);
     expect(coveredParishesOfPlace(hairdresser)).toEqual([
       "Arroios",
@@ -49,12 +52,14 @@ describe("businessToLocal for an out-and-about listing", () => {
       "Penha de França",
     ]);
     expect(
-      coveredParishesOfPlace(businessToLocal(fixture("muda-comigo"), true)),
+      coveredParishesOfPlace(
+        businessToLocal(withDemoPin(fixture("muda-comigo"))),
+      ),
     ).toHaveLength(24);
   });
 
   it("covers nothing for a place", () => {
-    const place = businessToLocal(DIRECTORY_PLACES[0]!, true);
+    const place = businessToLocal(withDemoPin(DIRECTORY_PLACES[0]!));
     expect(isMobilePlace(place)).toBe(false);
     expect(coveredParishesOfPlace(place)).toEqual([]);
   });
@@ -66,7 +71,9 @@ describe("Open now and Out and about", () => {
     for (const day of Object.keys(hours)) {
       hours[day] = { open: true, intervals: [{ from: "00:00", to: "23:59" }] };
     }
-    const movers = businessToLocal({ ...fixture("muda-comigo"), hours }, true);
+    const movers = businessToLocal(
+      withDemoPin({ ...fixture("muda-comigo"), hours }),
+    );
     expect(isPlaceOpenNow(movers)).toBe(false);
   });
 
@@ -76,15 +83,14 @@ describe("Open now and Out and about", () => {
       hours[day] = { open: true, intervals: [{ from: "00:00", to: "23:59" }] };
     }
     const tour = businessToLocal(
-      { ...fixture("lisboa-arco-iris-walks"), hours },
-      true,
+      withDemoPin({ ...fixture("lisboa-arco-iris-walks"), hours }),
     );
     expect(isPlaceOpenNow(tour)).toBe(true);
   });
 
   it("keeps only out-and-about listings with the chip on", () => {
     const places = DIRECTORY_PLACES.map((place) =>
-      businessToLocal(place, true),
+      businessToLocal(withDemoPin(place)),
     );
     const kept = filterLocalPlaces(places, {
       ...NO_FILTERS,
@@ -97,8 +103,8 @@ describe("Open now and Out and about", () => {
 
   it("sorts a listing with no neighbourhood after the rest", () => {
     const places = [
-      businessToLocal(fixture("corte-movel"), true),
-      businessToLocal(DIRECTORY_PLACES[0]!, true),
+      businessToLocal(withDemoPin(fixture("corte-movel"))),
+      businessToLocal(withDemoPin(DIRECTORY_PLACES[0]!)),
     ];
     expect(sortLocalPlaces(places, "hood")[1]?.id).toBe("business:corte-movel");
   });
@@ -106,9 +112,9 @@ describe("Open now and Out and about", () => {
 
 describe("mergeLocalPlaces for an out-and-about listing", () => {
   it("keeps a listing with no pin unpinned when a venue shares its name", () => {
-    const hairdresser = businessToLocal(fixture("corte-movel"), true);
+    const hairdresser = businessToLocal(withDemoPin(fixture("corte-movel")));
     const venue = {
-      ...businessToLocal(DIRECTORY_PLACES[0]!, true),
+      ...businessToLocal(withDemoPin(DIRECTORY_PLACES[0]!)),
       name: hairdresser.name,
     };
     expect(venue.coords).not.toBeNull();

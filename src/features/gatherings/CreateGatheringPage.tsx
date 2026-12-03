@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useEventSource } from "./api/useEventSource";
 import { routes } from "../../app/routeMap";
 import { PageShell } from "../../shared/components/layout";
 import { Button, Eyebrow } from "../../shared/components/ui";
@@ -240,11 +240,12 @@ function CreateGatheringDraftStrips({
   );
 }
 
-/** The route. A demo switch remounts the wizard, so a form typed in one mode
- *  never autosaves into the other mode's draft slot. */
+/** The route. A demo switch changes the source's scope, which remounts the
+ *  wizard, so a form typed in one mode never autosaves into the other mode's
+ *  draft slot. */
 export function CreateGatheringPage() {
-  const { demoMode } = useDemoMode();
-  return <CreateGatheringWizard key={demoMode ? "demo" : "live"} />;
+  const source = useEventSource();
+  return <CreateGatheringWizard key={source.scope} />;
 }
 
 export interface CreateGatheringWizardProps {

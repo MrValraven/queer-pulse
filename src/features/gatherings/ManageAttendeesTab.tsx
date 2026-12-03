@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { BarFromGatheringModal } from "./BarFromGatheringModal";
 import { InviteMembersModal } from "./InviteMembersModal";
 import { GatheringLineupEditor } from "./GatheringLineupEditor";
@@ -11,6 +10,7 @@ import {
   WaitlistAttendeeActions,
 } from "./ManageAttendeeActions";
 import { useAttendees } from "./api/useAttendees";
+import { useEventSource } from "./api/useEventSource";
 import { ManageAttendeesCapacity } from "./ManageAttendeesCapacity";
 import { useAttendeeSearch } from "./useAttendeeSearch";
 import {
@@ -40,7 +40,7 @@ export function AttendeesTab({
   hostSlug?: string;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useEventSource();
   const [inviteOpen, setInviteOpen] = useState(false);
   const [barTarget, setBarTarget] = useState<BarTarget | null>(null);
   const [loadingMoreGoing, setLoadingMoreGoing] = useState(false);
@@ -145,7 +145,7 @@ export function AttendeesTab({
           <GoingAttendeeActions
             slug={slug}
             attendee={attendee}
-            canBar={!demoMode}
+            canBar={capabilities.hasEventBars}
             onBar={setBarTarget}
           />
         )}
@@ -164,7 +164,7 @@ export function AttendeesTab({
 
       <GatheringLineupEditor slug={slug} />
 
-      <ManageBarredList slug={slug} demoMode={demoMode} />
+      <ManageBarredList slug={slug} />
 
       {inviteOpen && (
         <InviteMembersModal

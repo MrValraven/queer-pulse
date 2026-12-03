@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import {
   afterAll,
   afterEach,
@@ -108,7 +114,7 @@ describe("LiveCinemaBrowsePage (live)", () => {
     expect(firstUrl.searchParams.getAll("mood")).toEqual(["tender"]);
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "Remove Essay" }),
+      await screen.findByRole("button", { name: "Remove Essay film" }),
     );
     await waitFor(() =>
       expect(screen.getByTestId("location").textContent).toBe("?mood=tender"),
@@ -146,8 +152,11 @@ describe("LiveCinemaBrowsePage (live)", () => {
     await renderBrowse("/cinema/browse");
     await screen.findByText("Film 0");
     expect(findMoneyText(document.body.textContent ?? "")).toBeNull();
-    expect(screen.queryByText("Access")).toBeNull();
-    expect(screen.queryByText("Audio description")).toBeNull();
-    expect(screen.queryByText("Sign language")).toBeNull();
+    // The live shell links its Access page from the nav and the footer; the
+    // filter groups live in the page itself, under <main>.
+    const page = within(screen.getByRole("main"));
+    expect(page.queryByText("Access")).toBeNull();
+    expect(page.queryByText("Audio description")).toBeNull();
+    expect(page.queryByText("Sign language")).toBeNull();
   });
 });

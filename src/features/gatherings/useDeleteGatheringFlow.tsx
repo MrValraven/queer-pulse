@@ -6,10 +6,10 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { TFunction } from "../../shared/i18n/types";
 import { ApiError } from "../../shared/api/client";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
-import { eventKeys } from "./api/eventKeys";
+import { eventKeysFor } from "./api/eventKeys";
 import { useDeleteEvent } from "./api/useEventMutations";
+import { useEventSource } from "./api/useEventSource";
 
 /**
  * Why a delete was refused, in the host's own terms.
@@ -42,8 +42,8 @@ function deleteErrorMessage(error: unknown, t: TFunction): string {
  * Shared by the public page's `GatheringHostBar` and the manage dashboard's
  * Danger zone so both doors ask the same question and read a refusal the same
  * way. The caller renders `deleteDialog` once and calls `requestDelete` from
- * its button. Demo mode runs the same flow, since `useDeleteEvent` resolves
- * without a request there.
+ * its button. Demo mode runs the same flow, since the demo source resolves
+ * the delete without a request.
  */
 export function useDeleteGatheringFlow({
   slug,
@@ -63,7 +63,7 @@ export function useDeleteGatheringFlow({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const keys = eventKeysFor(useEventSource().scope);
   const queryClient = useQueryClient();
   const deleteEvent = useDeleteEvent(slug);
   const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -75,7 +75,7 @@ export function useDeleteGatheringFlow({
         // it would only schedule a refetch that now 404s. Drop the entry so a
         // back-navigation cannot repaint the deleted gathering from cache.
         queryClient.removeQueries({
-          queryKey: eventKeys.detail(routeParam, demoMode),
+          queryKey: keys.detail(routeParam),
         });
         setDeleteConfirmOpen(false);
         showToast(t("gatherings:hostBar.deletedToast", { title }), "success");

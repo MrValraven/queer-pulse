@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { FiShield } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { IconButton, Tooltip } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useEventSource } from "./api/useEventSource";
 import { SharePlansModal } from "./SharePlansModal";
 import type { GatheringDetail } from "./data";
 import { useGatheringPreview } from "./guestPreview/gatheringPreviewContext";
@@ -18,8 +18,9 @@ import { useGatheringPreview } from "./guestPreview/gatheringPreviewContext";
  * member is already on this page and only the query changes. Closing takes the
  * parameter back off the URL.
  *
- * Live only, as it was when it lived in the detail panels: a demo gathering
- * keeps the prototype's header without it.
+ * Only where the source sends plans (`hasSharePlans`), as it was when it
+ * lived in the detail panels: a demo gathering keeps the prototype's header
+ * without it.
  */
 export function GatheringSharePlansButton({
   gathering,
@@ -27,11 +28,11 @@ export function GatheringSharePlansButton({
   gathering: GatheringDetail;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useEventSource();
   const [isSharePlansOpenLocally, setIsSharePlansOpenLocally] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const { viewAs } = useGatheringPreview();
-  if (demoMode) return null;
+  if (!capabilities.hasSharePlans) return null;
 
   const isGoing =
     gathering.myRsvpStatus === "going" ||

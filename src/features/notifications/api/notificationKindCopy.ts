@@ -9,6 +9,7 @@ import {
 import { STUDIO_CREDIT_ROLES } from "../../studio/api/studio.types";
 import { STUDIO_PURCHASE_DECLINE_REASONS } from "../../studio/api/studioPurchases.types";
 import type { NotifType } from "../notifications.types";
+import type { BellNotificationKind } from "./notificationKinds.generated";
 
 /**
  * ENG-409. Thirty-one kinds the backend has been writing (its
@@ -16,17 +17,24 @@ import type { NotifType } from "../notifications.types";
  * that this client had no entry for, so every one of them rendered the
  * unknown-kind fallback, "You have a new notification." They live here, in
  * their own module, to keep `formatNotification.ts` under its function-length
- * cap; `formatNotification.ts` folds this union into `NotificationKind` and
- * spreads the category map below into `KIND_CATEGORY`.
+ * cap; `formatNotification.ts` spreads the category map below into
+ * `KIND_CATEGORY`.
+ *
+ * The kind names themselves come from the backend: `BellNotificationKind` is
+ * generated from its kind spec into `notificationKinds.generated.ts`. This
+ * list stays hand-picked, because it decides which kinds the lifecycle copy
+ * below handles, and `LifecycleNotificationKind` keeps only the picks that
+ * are real bell kinds. A misspelled pick therefore drops out of the type, and
+ * its key in `LIFECYCLE_KIND_CATEGORY` fails the build as an unknown property.
  *
  * Every copy token below reads only a field the backend's per-type
- * `PAYLOAD_ALLOWLIST` (`src/notifications/notification-response.ts`) forwards,
+ * `clientPayloadKeys` (its kind spec in `src/notifications/kinds/`) forwards,
  * and every token is read defensively: several emit sites started writing
  * their named fields only recently, and rows stored before the backend
  * forwarded those fields keep the older payload, so a row missing a field
  * still reads as a whole sentence.
  */
-export type LifecycleNotificationKind =
+type HandPickedLifecycleKind =
   // The community fan-outs and staff notices.
   | "community_new_post"
   | "community_announcement"
@@ -162,6 +170,12 @@ export type LifecycleNotificationKind =
   // The payload names a listing and a member only; no actor.
   | "listing_team_member_invite"
   | "listing_team_member_accepted";
+
+/** The hand-picked lifecycle kinds, held to the generated bell kind list. */
+export type LifecycleNotificationKind = Extract<
+  BellNotificationKind,
+  HandPickedLifecycleKind
+>;
 
 /**
  * Which tab each of these kinds files under, following the neighbours already

@@ -6,9 +6,11 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "../../../../app/providers/I18nProvider";
 import { awaitCatalog } from "../../../../test/awaitCatalog";
-import { TestProviders } from "../../../../test/TestProviders";
 import { DEFAULT_STUDIO_PLAYBACK } from "../../api/studio.types";
 import { studioKeys } from "../../api/studioQueryKeys";
 import {
@@ -36,11 +38,22 @@ function showForTest() {
   maybeShowStudioListeningNotice(client, false);
 }
 
+/** Only what the notice reads: its copy and its link's router. The full
+ *  TestProviders mounts the player engine, which renders its own notice, and
+ *  a second notice would double every query below. */
+function NoticeProviders({ children }: { children: ReactNode }) {
+  return (
+    <MemoryRouter>
+      <I18nProvider>{children}</I18nProvider>
+    </MemoryRouter>
+  );
+}
+
 function renderNotice() {
   return render(
-    <TestProviders>
+    <NoticeProviders>
       <StudioListeningNotice />
-    </TestProviders>,
+    </NoticeProviders>,
   );
 }
 
@@ -122,10 +135,10 @@ describe("StudioListeningNotice", () => {
 
   it("returns focus to the element that held it when Close is pressed", async () => {
     render(
-      <TestProviders>
+      <NoticeProviders>
         <button type="button">Earlier control</button>
         <StudioListeningNotice />
-      </TestProviders>,
+      </NoticeProviders>,
     );
     const earlier = screen.getByRole("button", { name: "Earlier control" });
     earlier.focus();
@@ -139,12 +152,12 @@ describe("StudioListeningNotice", () => {
 
   it("returns focus on Escape and falls back to the play control when the earlier element is gone", async () => {
     render(
-      <TestProviders>
+      <NoticeProviders>
         <button type="button" data-studio-play-toggle="">
           Play
         </button>
         <StudioListeningNotice />
-      </TestProviders>,
+      </NoticeProviders>,
     );
     // Outside React's tree, so the test can take it away under the notice.
     const earlier = document.createElement("button");
@@ -165,10 +178,10 @@ describe("StudioListeningNotice", () => {
 
   it("leaves focus alone when the notice never took it", async () => {
     render(
-      <TestProviders>
+      <NoticeProviders>
         <button type="button">Elsewhere</button>
         <StudioListeningNotice />
-      </TestProviders>,
+      </NoticeProviders>,
     );
     const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
     act(() => showForTest());

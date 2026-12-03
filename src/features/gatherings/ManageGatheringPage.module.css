@@ -219,6 +219,19 @@
   color: var(--ink-40);
   margin-top: 3px;
 }
+/* A chip's number placeholder while the roster loads: as tall as the figure
+   it holds, centred like it. */
+.statSkeleton {
+  width: 32px;
+  height: 1em;
+  margin-inline: auto;
+}
+/* The panel that stands in for the chips when the roster read fails keeps
+   the row's gap to the details below (`.statsRow`'s own 20px; no spacing
+   token holds that value). */
+.statsError {
+  margin-bottom: 20px;
+}
 
 /* The details card is one grid and every row is a subgrid of it, so the label
    column is as wide as the longest label in the current language (Portuguese

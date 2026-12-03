@@ -1,9 +1,7 @@
 import { useParams } from "react-router-dom";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useEvent } from "../../gatherings/api/useEvent";
-import { gatheringSlugFromParam } from "../../gatherings/gatheringPaths";
+import { useEventSource } from "../../gatherings/api/useEventSource";
 import { EventHostScopeContext } from "../../gatherings/eventHostScope";
-import { HOUSE_MUSIC_DEMO_SLUGS } from "../../gatherings/houseMusicEvents.data";
 import { ManageGatheringDashboard } from "../../gatherings/ManageGatheringDashboard";
 import { useEventSlugRedirect } from "../../gatherings/useEventSlugRedirect";
 import { isMusicEventNotFound } from "./api/musicEventErrors";
@@ -14,11 +12,6 @@ import {
 } from "./AdminMusicEventStates";
 import { AdminMusicEventFrame } from "./AdminMusicEventFrame";
 import { MUSIC_ADMIN_HOST_SCOPE } from "./musicAdminHostScope";
-
-/** The slugs demo mode can open here: the four house music events. */
-const HOUSE_DEMO_SLUGS: ReadonlySet<string> = new Set(
-  Object.values(HOUSE_MUSIC_DEMO_SLUGS),
-);
 
 /**
  * One QueerPulse music event's dashboard in the admin console. Everything
@@ -35,23 +28,22 @@ export function AdminMusicEventPage() {
 
 function AdminMusicEventBody() {
   const { slug } = useParams();
-  const { demoMode } = useDemoMode();
+  const eventSource = useEventSource();
   const { data, error, isError, isFetching, refetch } = useEvent(slug);
   // An old link to a renamed event moves to its current slug.
   const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
 
-  // Demo resolves any slug to some registry entry, so only the house events
-  // count as hosted by QueerPulse there.
-  const isOutsideHouseDemo =
-    demoMode && !HOUSE_DEMO_SLUGS.has(gatheringSlugFromParam(slug ?? ""));
-  if (isOutsideHouseDemo) return <AdminMusicEventNotFound />;
+  // The events port knows which slugs QueerPulse hosts: demo resolves any slug
+  // to some registry entry, so only the house events count there.
+  if (!eventSource.isOpenableInMusicAdmin(slug)) {
+    return <AdminMusicEventNotFound />;
+  }
   if (isRedirecting) return <AdminMusicEventManageSkeleton />;
 
   // A loaded event stays on screen through a failed refetch.
   if (data) {
     return (
       <ManageGatheringDashboard
-        demoMode={demoMode}
         gathering={data.gathering}
         slug={data.gathering.slug}
         routeParam={slug}

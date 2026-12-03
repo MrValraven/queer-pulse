@@ -38,8 +38,9 @@ const CommissionInterestPage = lazyNamed(
  *  with the empty tabs left a live write endpoint with no caller and an admin
  *  console staffed for a form no member could reach, so the gate is now drawn
  *  around the tabs that have no content pipeline and this page steps outside it.
- *  `CultureComingSoon` links to it, and `authGate`'s GATED_PATTERNS closes it to
- *  logged-out visitors because the endpoint is `ActiveMemberGuard`ed. PRD-46. */
+ *  `CultureComingSoon` links to it, and its `signedOut: "members"` rule in
+ *  `app/accessRules.ts` closes it to logged-out visitors because the endpoint
+ *  is `ActiveMemberGuard`ed. PRD-46. */
 export function cultureRoutes(demoMode: boolean) {
   return (
     <>

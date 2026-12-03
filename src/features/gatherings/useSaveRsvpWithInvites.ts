@@ -1,4 +1,3 @@
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { MemberSelectPerson } from "../../shared/components/ui";
 import type { ToastType } from "../../shared/components/feedback/toastContext";
 import { useToast } from "../../shared/components/feedback/useToast";
@@ -6,6 +5,7 @@ import type { TFunction } from "../../shared/i18n/types";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { UpdateRsvpDetailsDto } from "./api/events.api";
 import { useUpdateRsvpDetails } from "./api/useEventMutations";
+import { useEventSource } from "./api/useEventSource";
 import {
   useSendRsvpInvites,
   type SendRsvpInvitesOutcome,
@@ -52,13 +52,14 @@ function showSendOutcome(
  *
  * A refused details save sends nothing. A refused send after a saved details
  * write keeps the modal open with its picks, so Save can simply be pressed
- * again; the details write repeats harmlessly. Demo mode has no details to
- * write and sends through the demo cache.
+ * again; the details write repeats harmlessly. Without a server
+ * (`isServerReconciled` off, demo) there are no details to write, so the
+ * picks go straight out through the demo cache.
  */
 export function useSaveRsvpWithInvites(slug: string, onClose: () => void) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const isServerReconciled = useEventSource().capabilities.isServerReconciled;
   const update = useUpdateRsvpDetails(slug);
   const sendInvites = useSendRsvpInvites(slug);
 
@@ -83,7 +84,7 @@ export function useSaveRsvpWithInvites(slug: string, onClose: () => void) {
   };
 
   const save = (details: UpdateRsvpDetailsDto, picks: MemberSelectPerson[]) => {
-    if (demoMode) {
+    if (!isServerReconciled) {
       sendPicks(picks);
       return;
     }

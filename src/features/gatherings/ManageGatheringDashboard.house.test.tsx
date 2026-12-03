@@ -29,7 +29,6 @@ function renderHouseDashboard() {
     <TestProviders>
       <EventHostScopeContext.Provider value={houseScope}>
         <ManageGatheringDashboard
-          demoMode
           gathering={resolveGathering(clubNightSlug)}
           slug={clubNightSlug}
           routeParam={clubNightSlug}
@@ -80,7 +79,6 @@ describe("ManageGatheringDashboard in the house scope", () => {
     render(
       <TestProviders>
         <ManageGatheringDashboard
-          demoMode
           gathering={null}
           slug={DEMO_GATHERING_SLUGS.manage}
           routeParam={undefined}

@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { DirectoryFacetCountsDTO } from "./api/directoryFacets.api";
 import {
   addFacetCounts,
@@ -10,7 +9,6 @@ import {
   type LocalFacetCounts,
 } from "./directoryFacetCounts";
 import {
-  appendUniquePlaces,
   filterLocalPlaces,
   type LocalFilters,
   type LocalPlace,
@@ -18,11 +16,12 @@ import {
 
 /** Where the directory's availability counts come from. */
 export interface DirectoryFacetSources {
-  /** The main grid's places loaded so far (the merged fixture in demo). */
+  /** The main grid's places loaded so far (venues merged in, demo only). */
   publicPlaces: LocalPlace[];
   /** True once the main set is whole: loaded, no error, no page to come. */
   isPublicSetComplete: boolean;
-  /** The server's counts for the main grid, live only. */
+  /** The directory source's counts for the main grid (the server's live,
+   *  counted in memory with the server's semantics in demo). */
   serverFacets: DirectoryFacetCountsDTO | undefined;
   /** The member-only 18+ places, before any refine filter narrows them. */
   adultCandidates: LocalPlace[];
@@ -37,20 +36,20 @@ export interface DirectoryFacetSources {
  * number is drawn only when it is final, and a count that is not known stays
  * missing (see `directoryFacetCounts`).
  *
- * Demo counts the whole fixture in the browser, with the server's semantics.
- * Live reads the server's `facets`, which cover every filter but "Open now".
- * The 18+ shops come from their own read (`GET /directory/adult`), complete
- * in one go, so their counts are taken here and added to the server's (the
- * two pools never share a listing). "Open now" is worked out on each place's
- * own clock in the browser, so live it is counted over the loaded places and
- * only once the whole set is in; while it is on, the server's counts cannot
+ * One path in both modes: it reads the directory source's `facets`, which
+ * cover every filter but "Open now" (the demo adapter counts its whole pool
+ * the way the server does). The 18+ shops come from their own read
+ * (`GET /directory/adult`, the fixture in demo), complete in one go, so their
+ * counts are taken here and added to the source's (the two pools never share
+ * a listing). "Open now" is worked out on each place's own clock in the
+ * browser, so it is counted over the loaded places and only once the whole
+ * set is in; while it is on, the source's counts cannot
  * know it, and only their zeros stay final (`keepKnownZeros`).
  */
 export function useDirectoryFacetCounts(
   sources: DirectoryFacetSources,
   filters: LocalFilters,
 ): LocalFacetCounts {
-  const { demoMode } = useDemoMode();
   const {
     publicPlaces,
     isPublicSetComplete,
@@ -62,14 +61,6 @@ export function useDirectoryFacetCounts(
   const isAdultPending = isAdultShown && !isAdultSettled;
 
   return useMemo(() => {
-    if (demoMode) {
-      if (!isPublicSetComplete || isAdultPending) return UNKNOWN_FACET_COUNTS;
-      const shownPlaces = isAdultShown
-        ? appendUniquePlaces(publicPlaces, adultCandidates)
-        : publicPlaces;
-      return countLocalFacets(shownPlaces, filters);
-    }
-
     let counts = serverFacets
       ? facetCountsFromServer(serverFacets)
       : UNKNOWN_FACET_COUNTS;
@@ -90,7 +81,6 @@ export function useDirectoryFacetCounts(
       chipCounts: { ...counts.chipCounts, openNow: openNowCount },
     };
   }, [
-    demoMode,
     publicPlaces,
     isPublicSetComplete,
     serverFacets,

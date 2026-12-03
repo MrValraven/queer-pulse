@@ -530,7 +530,11 @@ describe("useQuizshowSession endings and mode swaps", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ["quizshow", "results", "quiz-night", false],
     });
-    expect(invalidateSpy).toHaveBeenCalledTimes(3);
+    // The next game's Win to earn badges change with the night's results.
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ["quizshow", "win-badges-preview", "quiz-night", false],
+    });
+    expect(invalidateSpy).toHaveBeenCalledTimes(4);
   });
 
   it("drops the session, the pending answer and the lost ack when live and demo swap", async () => {

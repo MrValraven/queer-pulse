@@ -10,6 +10,7 @@ import {
 import { DIRECTORY_PLACES } from "./directoryPlaces";
 import { MOBILE_DIRECTORY_PLACES } from "./directoryMobilePlaces.data";
 import { businessToLocal } from "./localPlaces";
+import { withDemoPin } from "./api/directorySource/places";
 
 const placeBySlug = (slug: string) =>
   MOBILE_DIRECTORY_PLACES.find((place) => place.slug === slug)!;
@@ -25,7 +26,9 @@ describe("the out-and-about demo fixtures", () => {
   it("pins the walking tour's meeting point in Santa Maria Maior", () => {
     const tour = placeBySlug("lisboa-arco-iris-walks");
     expect(hasMeetingPoint(tour)).toBe(true);
-    expect(businessToLocal(tour, true).freguesia).toBe("Santa Maria Maior");
+    expect(businessToLocal(withDemoPin(tour)).freguesia).toBe(
+      "Santa Maria Maior",
+    );
   });
 
   it("matches the managed-listings fixture's meeting point", () => {
@@ -71,7 +74,7 @@ describe("the out-and-about demo fixtures", () => {
         latitude: null,
         longitude: null,
       });
-      expect(businessToLocal(place, true).coords).toBeNull();
+      expect(businessToLocal(withDemoPin(place)).coords).toBeNull();
     }
   });
 

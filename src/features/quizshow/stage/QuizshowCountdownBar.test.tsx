@@ -32,6 +32,24 @@ function openCursor(): QuizshowCursor {
   };
 }
 
+/** The countdown's own status region. TestProviders also mounts the toast
+ *  regions and the studio player, whose announcer and listening notice portal
+ *  their status regions straight into the body. */
+function countdownStatus(): HTMLElement {
+  const [status, ...otherStatuses] = screen
+    .getAllByRole("status")
+    .filter(
+      (element) =>
+        element.closest("[data-toast-region]") === null &&
+        element.parentElement !== document.body,
+    );
+  expect(otherStatuses).toHaveLength(0);
+  if (status === undefined) {
+    throw new Error("The countdown rendered no status region of its own");
+  }
+  return status;
+}
+
 afterEach(() => {
   vi.useRealTimers();
 });
@@ -74,11 +92,11 @@ describe("the spoken seconds left", () => {
       act(() => {
         vi.advanceTimersByTime(11_000);
       });
-      expect(screen.getByRole("status")).toHaveTextContent("10 seconds left");
+      expect(countdownStatus()).toHaveTextContent("10 seconds left");
       act(() => {
         vi.advanceTimersByTime(5_000);
       });
-      expect(screen.getByRole("status")).toHaveTextContent("5 seconds left");
+      expect(countdownStatus()).toHaveTextContent("5 seconds left");
     },
   );
 });

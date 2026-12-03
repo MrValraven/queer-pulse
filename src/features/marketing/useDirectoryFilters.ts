@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { MyLocationCoordinates } from "../../shared/hooks";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { listingFactActiveFilters } from "./directoryListingFactActiveFilters";
 import {
   clearListingFactParams,
@@ -574,16 +573,16 @@ function useActiveFilters(params: DirectoryFilterParams): ActiveFilter[] {
 /**
  * Derives the displayed list, chip counts, and active-filter pills from an
  * already-fetched `places` array plus the URL state from
- * `useDirectoryFilterParams`. Every filter but "Open now" goes to the server
- * live, and is ALSO applied here as a cheap, harmless no-op safety net, so
- * the demo fixture answers the same filters with no backend at all and the
- * member-only 18+ list (read with `q` alone) is narrowed by the rest.
- * `open` only ever applies here: the browser keeps the loaded list in its
- * query cache while the page stays open, and a server-computed open state
- * would go stale in the dangerous direction, saying open when shut. The
- * attribute and fact filters apply here in demo mode only (live, the server
- * narrowed them, and the list is shown as it came back). The chip counts come
- * from `useDirectoryFacetCounts`.
+ * `useDirectoryFilterParams`. Every filter but "Open now" goes to the
+ * directory source (the server live, an in-memory filter with the server's
+ * semantics in demo), and is ALSO applied here as a cheap, harmless no-op
+ * safety net, so the member-only 18+ list (read with `q` alone) is narrowed
+ * by the rest. `open` only ever applies here: the browser keeps the loaded
+ * list in its query cache while the page stays open, and a server-computed
+ * open state would go stale in the dangerous direction, saying open when
+ * shut. The attribute and fact filters never apply here: the source narrowed
+ * them, and the list is shown as it came back. The chip counts come from
+ * `useDirectoryFacetCounts`.
  */
 export function useDirectoryFilterResults(
   places: LocalPlace[],
@@ -610,8 +609,6 @@ export function useDirectoryFilterResults(
     access,
     sort,
   } = params;
-  const { demoMode } = useDemoMode();
-  const areListingFactsServerFiltered = !demoMode;
   // Each tab's chips read one vocabulary, so places match and count through
   // `categoryForScope`: online counterparts on the Online tab, place
   // counterparts on the list and the map.
@@ -622,7 +619,9 @@ export function useDirectoryFilterResults(
       categories,
       query,
       listingFacts,
-      areListingFactsServerFiltered,
+      // The directory source always narrows by the fact filters (the server
+      // live, the demo adapter in memory), so the list is shown as it came.
+      areListingFactsServerFiltered: true,
       safe,
       owned,
       openNow,
@@ -634,7 +633,6 @@ export function useDirectoryFilterResults(
       categories,
       query,
       listingFacts,
-      areListingFactsServerFiltered,
       safe,
       owned,
       openNow,

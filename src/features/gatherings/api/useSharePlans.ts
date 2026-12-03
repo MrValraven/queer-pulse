@@ -1,9 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  sendMessage,
-  startConversation,
-} from "../../messages/api/messages.api";
+import { useEventSource } from "./useEventSource";
 
 /**
  * "Tell someone where I'm going" (LOC-08).
@@ -21,15 +17,12 @@ import {
  * confirmation, exactly like every other demo write.
  */
 export function useSharePlans() {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   return useMutation<void, Error, { recipientSlug: string; body: string }>({
     // The caller words this failure itself (gatheringActionErrors.ts), so the
     // app-wide mutation toast would only repeat it.
     meta: { silentError: true },
-    mutationFn: async ({ recipientSlug, body }) => {
-      if (demoMode) return;
-      const conversation = await startConversation(recipientSlug);
-      await sendMessage(conversation.id, body);
-    },
+    mutationFn: ({ recipientSlug, body }) =>
+      source.sharePlans(recipientSlug, body),
   });
 }

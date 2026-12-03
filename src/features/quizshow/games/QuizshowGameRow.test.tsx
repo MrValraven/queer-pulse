@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { awaitCatalog } from "../../../test/awaitCatalog";
 import { TestProviders } from "../../../test/TestProviders";
 import type {
   QuizshowGameSummary,
@@ -35,29 +36,31 @@ function gameWith(
   };
 }
 
-function renderRow(game: QuizshowGameSummary) {
+/** Renders the row, then waits for the quizshow copy: the provider loads it on mount. */
+async function renderRow(game: QuizshowGameSummary) {
   render(
     <TestProviders initialEntries={["/play/games"]}>
       <QuizshowGameRow game={game} />
     </TestProviders>,
   );
+  await awaitCatalog("quizshow");
   return screen.getByRole("link", { name: /Friday flat quiz/ });
 }
 
 describe("QuizshowGameRow", () => {
-  it("tags a practice lobby with Practice beside its code", () => {
-    const card = renderRow(gameWith({ isPractice: true }));
+  it("tags a practice lobby with Practice beside its code", async () => {
+    const card = await renderRow(gameWith({ isPractice: true }));
     expect(within(card).getByText("Lobby open, code QG4MW8")).toBeTruthy();
     expect(within(card).getByText("Practice")).toBeTruthy();
   });
 
-  it("shows no Practice tag for a real lobby or without a live game", () => {
-    const realCard = renderRow(gameWith({ isPractice: false }));
+  it("shows no Practice tag for a real lobby or without a live game", async () => {
+    const realCard = await renderRow(gameWith({ isPractice: false }));
     expect(within(realCard).queryByText("Practice")).toBeNull();
   });
 
-  it("shows no Practice tag when nothing is live", () => {
-    const idleCard = renderRow(gameWith(null));
+  it("shows no Practice tag when nothing is live", async () => {
+    const idleCard = await renderRow(gameWith(null));
     expect(within(idleCard).queryByText("Practice")).toBeNull();
   });
 });

@@ -1,17 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useAuth } from "../../../app/providers/authContext";
-import {
-  changeLineupRole,
-  getEventLineup,
-  inviteToLineup,
-  leaveLineup,
-  removeFromLineup,
-  type EventLineupDTO,
-  type EventLineupEntryDTO,
-} from "./events.api";
-import { eventKeys } from "./eventKeys";
-import { demoEventLineup } from "./eventLineup.mock";
+import type { EventLineupDTO, EventLineupEntryDTO } from "./events.api";
+import { eventKeysFor } from "./eventKeys";
+import { useEventSource } from "./useEventSource";
 import { useGatheringPreview } from "../guestPreview/gatheringPreviewContext";
 import { useEventHostScope } from "../eventHostScope";
 import {
@@ -19,6 +10,7 @@ import {
   MUSIC_ADMIN_LIST_KEY_ROOT,
   type EventApiTarget,
 } from "./eventApiTarget";
+import type { EventSource } from "./eventSource";
 
 /** Who the host is inviting, as the picker knows them. */
 export interface LineupPerson {
@@ -31,12 +23,14 @@ export interface LineupPerson {
  * An event's lineup: `GET /events/:slug/lineup`. Organizers receive every
  * row with its status, everyone else accepted rows only, and `viewerEntry`
  * is the caller's own row in any status. Fires only for an active session
- * (the route sits behind `ActiveMemberGuard`). Demo serves a mock and never
- * goes stale, so the host's demo edits survive a remount. Inside a host's
- * guest preview it reads the lineup a guest gets, under its own key.
+ * (the route sits behind `ActiveMemberGuard`). Where no server reconciles
+ * writes (`isServerReconciled` off) it never goes stale, so the host's demo
+ * edits survive a remount. Inside a host's guest preview it reads the lineup
+ * a guest gets, under its own key.
  */
 export function useEventLineup(slug: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { viewAs } = useGatheringPreview();
   const { apiTarget } = useEventHostScope();
   const { loggedIn, checking, status } = useAuth();
@@ -44,41 +38,46 @@ export function useEventLineup(slug: string | undefined) {
 
   return useQuery<EventLineupDTO>({
     queryKey: viewAs
-      ? eventKeys.lineupPreview(slug, viewAs, demoMode)
-      : eventKeys.lineup(slug, demoMode, apiTarget),
-    enabled: Boolean(slug) && (demoMode || isActiveSession),
+      ? keys.lineupPreview(slug, viewAs)
+      : keys.lineup(slug, apiTarget),
+    enabled: source.canReadLineup(slug, isActiveSession),
     retry: false,
     // A guest preview always refetches: lineup edits invalidate only the
     // host's own lineup, so a cached preview could show it as it was.
-    ...(demoMode ? { staleTime: Infinity } : viewAs ? { staleTime: 0 } : {}),
-    queryFn: async () => {
-      if (demoMode || !slug) return demoEventLineup(slug);
-      return getEventLineup(slug, viewAs ?? undefined, apiTarget);
-    },
+    ...(!source.capabilities.isServerReconciled
+      ? { staleTime: Infinity }
+      : viewAs
+        ? { staleTime: 0 }
+        : {}),
+    queryFn: () =>
+      source.readLineup(slug ?? "", viewAs ?? undefined, apiTarget),
   });
 }
 
 /**
  * Shared shape of every organizer or performer lineup write: patch the
  * cached lineup at once, roll back on failure, take the server's lineup when
- * it returns one, and refetch afterwards in live mode. Demo skips the
- * network and the refetch, so the optimistic state is the state.
+ * it returns one, and refetch afterwards when a server reconciles the write.
+ * Demo sends nothing and skips the refetch, so the optimistic state is the
+ * state.
  */
 function useLineupWrite<TVariables>(
   slug: string,
-  liveRequest: (
+  request: (
+    source: EventSource,
     variables: TVariables,
     apiTarget: EventApiTarget,
-  ) => Promise<EventLineupDTO | { ok: true }>,
+  ) => Promise<EventLineupDTO | { ok: true } | undefined>,
   optimisticUpdate: (
     lineup: EventLineupDTO,
     variables: TVariables,
   ) => EventLineupDTO,
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget, isHouseEvent } = useEventHostScope();
   const queryClient = useQueryClient();
-  const lineupKey = eventKeys.lineup(slug, demoMode, apiTarget);
+  const lineupKey = keys.lineup(slug, apiTarget);
   const writeMutationKey = [
     "event-lineup-write",
     slug,
@@ -98,8 +97,7 @@ function useLineupWrite<TVariables>(
     mutationKey: writeMutationKey,
     // Callers toast their own errors, so silence the global duplicate.
     meta: { silentError: true },
-    mutationFn: async (variables) =>
-      demoMode ? undefined : liveRequest(variables, apiTarget),
+    mutationFn: (variables) => request(source, variables, apiTarget),
     onMutate: async (variables) => {
       await queryClient.cancelQueries({ queryKey: lineupKey });
       const previous = queryClient.getQueryData<EventLineupDTO>(lineupKey);
@@ -124,8 +122,8 @@ function useLineupWrite<TVariables>(
       }
     },
     onSettled: () => {
-      if (!demoMode && isLastWriteInFlight()) {
-        void queryClient.invalidateQueries({ queryKey: eventKeys.lineupRoot });
+      if (source.capabilities.isServerReconciled && isLastWriteInFlight()) {
+        void queryClient.invalidateQueries({ queryKey: keys.lineupRoot });
         // The admin list shows each house event's lineup counts.
         if (isHouseEvent) {
           void queryClient.invalidateQueries({
@@ -157,8 +155,8 @@ function withEntry(
 export function useInviteToLineup(slug: string) {
   return useLineupWrite<{ person: LineupPerson; role: string }>(
     slug,
-    ({ person, role }, apiTarget) =>
-      inviteToLineup(slug, { memberSlug: person.slug, role }, apiTarget),
+    (source, { person, role }, apiTarget) =>
+      source.inviteToLineup(slug, { memberSlug: person.slug, role }, apiTarget),
     (lineup, { person, role }) => {
       const isAlreadyListed = lineup.entries.some(
         (entry) => entry.slug === person.slug,
@@ -192,8 +190,8 @@ export function useInviteToLineup(slug: string) {
 export function useChangeLineupRole(slug: string) {
   return useLineupWrite<{ memberSlug: string; role: string }>(
     slug,
-    ({ memberSlug, role }, apiTarget) =>
-      changeLineupRole(slug, memberSlug, role, apiTarget),
+    (source, { memberSlug, role }, apiTarget) =>
+      source.changeLineupRole(slug, memberSlug, role, apiTarget),
     (lineup, { memberSlug, role }) =>
       withEntry(lineup, memberSlug, (entry) => ({ ...entry, role })),
   );
@@ -205,8 +203,8 @@ export function useChangeLineupRole(slug: string) {
 export function useRemoveFromLineup(slug: string) {
   return useLineupWrite<{ memberSlug: string }>(
     slug,
-    ({ memberSlug }, apiTarget) =>
-      removeFromLineup(slug, memberSlug, apiTarget),
+    (source, { memberSlug }, apiTarget) =>
+      source.removeFromLineup(slug, memberSlug, apiTarget),
     (lineup, { memberSlug }) => ({
       entries: lineup.entries.filter((entry) => entry.slug !== memberSlug),
       viewerEntry:
@@ -219,7 +217,7 @@ export function useRemoveFromLineup(slug: string) {
 export function useLeaveLineup(slug: string) {
   return useLineupWrite<void>(
     slug,
-    () => leaveLineup(slug),
+    (source) => source.leaveLineup(slug),
     (lineup) => {
       const viewerSlug = lineup.viewerEntry?.slug;
       return {

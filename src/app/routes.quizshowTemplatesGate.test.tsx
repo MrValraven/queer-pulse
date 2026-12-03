@@ -1,8 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { AuthUser } from "../features/auth/api/auth.api";
 import { AuthContext, type AuthContextValue } from "./providers/authContext";
+import { ShellFrameProvider } from "./providers/ShellFrameProvider";
 import { routes } from "./routeMap";
 import { AppRoutes } from "./routes";
 
@@ -13,7 +22,11 @@ import { AppRoutes } from "./routes";
  * the page. The real `useAuthGateRedirect`, `useIsQuizshowVisible` and
  * `useHasEarlyAccess` run; only the session (a real `AuthContext.Provider`),
  * demo mode, the Studio access read, the session loader and the admin route
- * group are stubbed, so no lazy page or provider stack is needed.
+ * group are stubbed, so no lazy page is needed. The admin group now sits in
+ * the lazy `/admin/*` section chunk, so the route Suspense fallback shows
+ * first and holds the previous shell frame: the render carries the
+ * ShellFrameProvider that `App` wraps around `AppRoutes`, and the section is
+ * loaded once before the cases so each lookup waits on the gate alone.
  * `import.meta.env.DEV` is stubbed off to act as a built live artifact
  * (precedent: `routes.quizshowGate.test.tsx`).
  */
@@ -112,10 +125,12 @@ function LocationProbe() {
 function renderAt(path: string, auth: AuthContextValue) {
   render(
     <AuthContext.Provider value={auth}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-        <LocationProbe />
-      </MemoryRouter>
+      <ShellFrameProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+          <LocationProbe />
+        </MemoryRouter>
+      </ShellFrameProvider>
     </AuthContext.Provider>,
   );
 }
@@ -125,6 +140,12 @@ function landedAt(): string | null {
 }
 
 describe("AppRoutes: Pulse Live quiz templates gate", () => {
+  // Evaluate the lazy admin section (and its mocked table) up front, so the
+  // first case's lookup does not spend its timeout on module loading.
+  beforeAll(async () => {
+    await import("../features/admin/AdminSectionRoutes");
+  }, 30_000);
+
   beforeEach(() => {
     demoMode = false;
     vi.stubEnv("DEV", false);

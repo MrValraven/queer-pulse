@@ -91,7 +91,10 @@ describe("AdminMemberCinemaAccessLine (demo)", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Grant Cinema access" }),
     );
-    expect(await screen.findByText(/^Granted on /)).toBeInTheDocument();
+    // The demo grant records the acting staff member, as the server does.
+    expect(
+      await screen.findByText(/^Granted by Inês Martins on /),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Revoke Cinema access" }),
     ).toBeInTheDocument();

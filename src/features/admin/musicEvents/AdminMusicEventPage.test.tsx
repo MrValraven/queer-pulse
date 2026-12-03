@@ -1,9 +1,15 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import type { ComponentType, ReactNode } from "react";
+import { useMemo, type ComponentType, type ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { ApiError } from "../../../shared/api/client";
+import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { TestProviders } from "../../../test/TestProviders";
+import { createDemoEventSource } from "../../gatherings/api/eventSource.demo";
+import { createHttpEventSource } from "../../gatherings/api/eventSource.http";
+import { EventSourceProvider } from "../../gatherings/api/useEventSource";
+import { HOUSE_MUSIC_DEMO_SLUGS } from "../../gatherings/houseMusicEvents.data";
 import { AdminMusicEventPage } from "./AdminMusicEventPage";
 
 const HOUSE_SLUG = "queerpulse-club-night";
@@ -16,13 +22,6 @@ const mocks: {
 } = vi.hoisted(() => ({
   apiGet: vi.fn<(path: string) => Promise<unknown>>(),
   eventAnswers: new Map<string, () => Promise<unknown>>(),
-}));
-
-vi.mock("../../../app/providers/DemoModeProvider", async (importOriginal) => ({
-  ...(await importOriginal<
-    typeof import("../../../app/providers/DemoModeProvider")
-  >()),
-  useDemoMode: () => ({ demoMode: false }),
 }));
 
 // Only the event detail answers; every other read the providers make stays
@@ -78,15 +77,37 @@ vi.mock("../../gatherings/ManageGatheringDashboard", async () => {
   };
 });
 
-function renderEventPage(slug: string) {
+/** Hands the page the demo or the live events adapter, as the seam would. */
+function ChosenEventSource({
+  mode,
+  children,
+}: {
+  mode: "demo" | "live";
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const source = useMemo(
+    () =>
+      mode === "demo"
+        ? createDemoEventSource({ t, queryClient })
+        : createHttpEventSource({ t, queryClient }),
+    [mode, t, queryClient],
+  );
+  return <EventSourceProvider source={source}>{children}</EventSourceProvider>;
+}
+
+function renderEventPage(slug: string, mode: "demo" | "live" = "live") {
   return render(
     <TestProviders initialEntries={[`/admin/music-events/${slug}`]}>
-      <Routes>
-        <Route
-          path="/admin/music-events/:slug"
-          element={<AdminMusicEventPage />}
-        />
-      </Routes>
+      <ChosenEventSource mode={mode}>
+        <Routes>
+          <Route
+            path="/admin/music-events/:slug"
+            element={<AdminMusicEventPage />}
+          />
+        </Routes>
+      </ChosenEventSource>
     </TestProviders>,
   );
 }
@@ -145,5 +166,33 @@ describe("AdminMusicEventPage", () => {
     expect(dashboard).toHaveTextContent("QueerPulse Club Night");
     expect(dashboard).toHaveAttribute("data-slug", HOUSE_SLUG);
     expect(dashboard).toHaveAttribute("data-api", "musicAdmin");
+  });
+
+  it("demo opens a house music event", async () => {
+    renderEventPage(HOUSE_MUSIC_DEMO_SLUGS.clubNight, "demo");
+
+    const dashboard = await screen.findByTestId("dashboard");
+    expect(dashboard).toHaveAttribute(
+      "data-slug",
+      HOUSE_MUSIC_DEMO_SLUGS.clubNight,
+    );
+    expect(dashboard).toHaveAttribute("data-api", "musicAdmin");
+    expect(mocks.apiGet).not.toHaveBeenCalledWith(
+      `/admin/music-events/${HOUSE_MUSIC_DEMO_SLUGS.clubNight}`,
+    );
+  });
+
+  it("demo names an event QueerPulse does not host", async () => {
+    renderEventPage(NOT_HOSTED_SLUG, "demo");
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "This event isn't hosted by QueerPulse",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("dashboard")).not.toBeInTheDocument();
+    expect(mocks.apiGet).not.toHaveBeenCalledWith(
+      `/admin/music-events/${NOT_HOSTED_SLUG}`,
+    );
   });
 });

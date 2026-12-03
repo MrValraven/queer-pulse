@@ -31,7 +31,7 @@ export interface HousingPillar {
  *    address is released to the owner, a connected member or an ACCEPTED viewer
  *    (`housingListing.location.approxNote` / `exactNote`). Afterwards both
  *    sides write a two-sided blind review (`housingReviews.api.ts`).
- *  - `door`: `/local/housing` and `/local/housing/*` sit in `GATED_PATTERNS`
+ *  - `door`: `/local/housing` and `/local/housing/*` are gated by the access rules in `app/accessRules.ts`
  *    because the backend browse is `ActiveMemberGuard`ed. This is the honest
  *    answer to "why can't I just look?", and the "Renting, safely" scam and
  *    tenant-rights guide (`/local/housing/rights`) is behind the same door.

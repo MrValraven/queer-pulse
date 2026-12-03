@@ -4,10 +4,8 @@ import { Button, EmptyState } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useEventHostScope } from "./eventHostScope";
-import { houseDemoMessages } from "./houseMusicEvents.data";
-import { PREVIOUS_MESSAGES, ATTENDEE_COUNT } from "./manageGathering.data";
+import { useEventSource } from "./api/useEventSource";
 import { ManageAnnouncements } from "./ManageAnnouncements";
 import { messageRelativeTime } from "./manageGatheringDates";
 import styles from "./ManageGatheringPage.module.css";
@@ -37,22 +35,22 @@ export function MessagesTab({ slug }: { slug: string }) {
   const fmt = useFormat();
   const composerLabelId = useId();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const { isHouseEvent } = useEventHostScope();
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState<SentMessage[]>([]);
 
   // A house event's history names its own venue, never the member demo's brunch.
-  const previousMessages = isHouseEvent
-    ? houseDemoMessages(slug)
-    : PREVIOUS_MESSAGES;
-  const messages = [...sent, ...previousMessages];
+  const keptHistory = source.keptMessageHistory(slug, isHouseEvent);
 
   // Live mode drives the real announcements endpoint (LOC-06). This used to
   // be an honest "not available yet" panel, because the only alternative was
   // a composer that set a boolean and claimed a send. Demo keeps the
   // prototype's own composer + mock history below.
-  if (!demoMode) return <ManageAnnouncements slug={slug} />;
+  if (!keptHistory) return <ManageAnnouncements slug={slug} />;
+
+  const messages = [...sent, ...keptHistory.messages];
+  const recipientCount = keptHistory.recipientCount;
 
   const send = () => {
     const text = message.trim();
@@ -70,7 +68,7 @@ export function MessagesTab({ slug }: { slug: string }) {
     ]);
     setMessage("");
     showToast(
-      t("gatherings:manage.messages.sentToast", { count: ATTENDEE_COUNT }),
+      t("gatherings:manage.messages.sentToast", { count: recipientCount }),
       "success",
     );
   };
@@ -80,7 +78,7 @@ export function MessagesTab({ slug }: { slug: string }) {
       <div className={styles.composerCard}>
         <div className={styles.compLabel} id={composerLabelId}>
           {t("gatherings:manage.messages.composerLabel", {
-            count: ATTENDEE_COUNT,
+            count: recipientCount,
           })}
         </div>
         <textarea
@@ -93,7 +91,7 @@ export function MessagesTab({ slug }: { slug: string }) {
         <div className={styles.compFooter}>
           <div className={styles.compHint}>
             {t("gatherings:manage.messages.sentHint", {
-              count: ATTENDEE_COUNT,
+              count: recipientCount,
             })}
           </div>
           <Button variant="primary" disabled={!message.trim()} onClick={send}>
@@ -126,7 +124,7 @@ export function MessagesTab({ slug }: { slug: string }) {
               <Check />
               {t("gatherings:manage.messages.openedOf", {
                 opened: sentMessage.openedCount,
-                total: ATTENDEE_COUNT,
+                total: recipientCount,
               })}
             </div>
           </div>

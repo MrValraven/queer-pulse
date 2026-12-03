@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getCohostInvite, type CohostInviteDetailDTO } from "./events.api";
-import { eventKeys } from "./eventKeys";
-import { DEMO_COHOST_INVITE } from "../coHostInvite.data";
+import type { CohostInviteDetailDTO } from "./events.api";
+import { eventKeysFor } from "./eventKeys";
+import { useEventSource } from "./useEventSource";
 
 /**
  * GET /event-cohost-invites/:id: the recipient's (or sender's) own view of
@@ -11,14 +10,12 @@ import { DEMO_COHOST_INVITE } from "../coHostInvite.data";
  * yours, or it's gone: a permanent state that retrying won't fix.
  */
 export function useCohostInvite(inviteId: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   return useQuery<CohostInviteDetailDTO>({
-    queryKey: eventKeys.cohostInvite(inviteId, demoMode),
+    queryKey: keys.cohostInvite(inviteId),
     enabled: Boolean(inviteId),
     retry: false,
-    queryFn: async () => {
-      if (demoMode || !inviteId) return DEMO_COHOST_INVITE;
-      return getCohostInvite(inviteId);
-    },
+    queryFn: () => source.readCohostInvite(inviteId ?? ""),
   });
 }

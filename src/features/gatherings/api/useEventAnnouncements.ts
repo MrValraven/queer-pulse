@@ -1,11 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  createEventAnnouncement,
-  getEventAnnouncements,
-  type EventAnnouncementDTO,
-} from "./events.api";
-import { eventKeys } from "./eventKeys";
+import type { EventAnnouncementDTO } from "./events.api";
+import { eventKeysFor } from "./eventKeys";
+import { useEventSource } from "./useEventSource";
 import { useEventHostScope } from "../eventHostScope";
 
 /**
@@ -23,12 +19,13 @@ import { useEventHostScope } from "../eventHostScope";
  * before, and never touches the network.
  */
 export function useEventAnnouncements(slug: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget } = useEventHostScope();
   return useQuery<EventAnnouncementDTO[]>({
-    queryKey: eventKeys.announcements(slug, demoMode, apiTarget),
-    enabled: Boolean(slug) && !demoMode,
-    queryFn: () => getEventAnnouncements(slug!, apiTarget),
+    queryKey: keys.announcements(slug, apiTarget),
+    enabled: source.canReadAnnouncements(slug),
+    queryFn: () => source.readAnnouncements(slug!, apiTarget),
   });
 }
 
@@ -36,25 +33,23 @@ export function useEventAnnouncements(slug: string | undefined) {
  *  rate-limits this at ten a minute; a fan-out to everyone coming is a loud
  *  act and should stay one. */
 export function useSendEventAnnouncement(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<EventAnnouncementDTO | void, Error, string>({
     // The composer surfaces its own failure, so the global duplicate toast
     // stays quiet.
     meta: { silentError: true },
-    mutationFn: async (body) => {
-      if (demoMode) return;
-      return createEventAnnouncement(slug, body, apiTarget);
-    },
+    mutationFn: (body) => source.sendAnnouncement(slug, body, apiTarget),
     onSuccess: () => {
-      if (demoMode) return;
+      if (!source.capabilities.isServerReconciled) return;
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.announcements(slug, demoMode, apiTarget),
+        queryKey: keys.announcements(slug, apiTarget),
       });
       // The gathering detail carries the same list, so an attendee reading the
       // page sees what was just sent without a reload.
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
     },
   });
 }

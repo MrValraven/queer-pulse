@@ -5,6 +5,7 @@ import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { initialsFromParts } from "../../shared/lib/initials";
 import { useEventBans, useLiftEventBan } from "./api/useEventBans";
+import { useEventSource } from "./api/useEventSource";
 import { hostToolErrorMessage } from "./gatheringActionErrors";
 import styles from "./ManageGatheringPage.module.css";
 
@@ -18,22 +19,18 @@ import styles from "./ManageGatheringPage.module.css";
  * Lifting a bar does not re-add anyone. The host reopens the door; the member
  * decides whether to walk back through it.
  */
-export function ManageBarredList({
-  slug,
-  demoMode,
-}: {
-  slug: string;
-  demoMode: boolean;
-}) {
+export function ManageBarredList({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const { showToast } = useToast();
-  const { data: bans } = useEventBans(slug, !demoMode);
+  const { capabilities } = useEventSource();
+  // The source gates the read itself (`canReadBans`): demo never reads it.
+  const { data: bans } = useEventBans(slug);
   const liftBan = useLiftEventBan(slug);
 
   // Demo has no real door to guard, and a fabricated barred list is the last
   // thing this surface should show.
-  if (demoMode) return null;
+  if (!capabilities.hasEventBars) return null;
 
   const rows = bans ?? [];
 

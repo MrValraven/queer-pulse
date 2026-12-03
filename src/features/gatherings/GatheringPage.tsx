@@ -5,8 +5,6 @@ import { PageShell } from "../../shared/components/layout";
 import { EmptyState, SkeletonLine, Tag } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useSimulatedLoad } from "../../shared/hooks";
 import { useMemberContact } from "../connect/useMemberContact";
 import { ReportSubjectControl } from "../safety/ReportSubjectControl";
 import { routes } from "../../app/routeMap";
@@ -28,17 +26,12 @@ import { GatheringDetailPanels } from "./GatheringDetailPanels";
 import { GatheringGoodToKnow } from "./GatheringGoodToKnow";
 import { GatheringTakingCare } from "./GatheringTakingCare";
 import { formatLabel } from "./gatheringCatalog";
-import {
-  gatheringDetails,
-  gatheringHasEnded,
-  gatheringKind,
-  resolveGathering,
-  type GatheringDetail,
-} from "./data";
+import { gatheringKind, type GatheringDetail } from "./data";
 import { useGatheringRsvp } from "./useGatheringRsvp";
 import { eventZoneFormat } from "./eventTimezone";
 import { gatheringWhen } from "./gatheringSchedule";
-import { useEvent } from "./api/useEvent";
+import { useEvent, useMoreEvents } from "./api/useEvent";
+import { useEventSource } from "./api/useEventSource";
 import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import { GatheringHeroCommunity } from "./GatheringCommunity";
 import { GatheringHeroRunBy } from "./GatheringRunBy";
@@ -54,9 +47,10 @@ import {
 import styles from "./GatheringPage.module.css";
 
 /**
- * The gathering's loading / not-found frame. Live has no gathering until the
- * fetch resolves: a skeleton while loading, then a real "not found" state if
- * the slug resolves to nothing. Demo always resolves, so this is live-only.
+ * The gathering's loading / not-found frame. There is no gathering until the
+ * read resolves: a skeleton while loading, then a real "not found" state if
+ * the slug resolves to nothing. The demo source always resolves, so it only
+ * ever shows the skeleton.
  */
 function GatheringUnavailable({ loading }: { loading: boolean }) {
   const { t } = useTranslation();
@@ -101,20 +95,16 @@ function GatheringUnavailable({ loading }: { loading: boolean }) {
 export function GatheringPage() {
   const { slug: param } = useParams();
   const [searchParams] = useSearchParams();
-  const { demoMode } = useDemoMode();
-  const simLoading = useSimulatedLoad();
+  const { capabilities } = useEventSource();
   const { data, isLoading } = useEvent(param);
   // An old link to a renamed event moves to its current slug.
   const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
-  // NEVER fall back to the mock registry in live: that leaked demo gatherings
-  // into production. Demo resolves the route param against the mock; live uses
-  // only the fetched event (null until it resolves, or if the slug 404s).
-  const gathering = demoMode
-    ? resolveGathering(param)
-    : (data?.gathering ?? null);
-  const loading = demoMode ? simLoading : isLoading;
+  // Only the read the source answered (null until it resolves, or if the slug
+  // 404s). The page never looks in the mock registry itself: that leaked demo
+  // gatherings into production.
+  const gathering = data?.gathering ?? null;
   const previewRole = resolveGuestPreviewRole({
-    isDemoMode: demoMode,
+    isDemoMode: !capabilities.hasGuestPreview,
     isViewerOrganizer: gathering?.viewerIsOrganizer === true,
     requestedViewAs: searchParams.get(GUEST_PREVIEW_PARAM),
   });
@@ -131,7 +121,7 @@ export function GatheringPage() {
   }, [previewRole]);
 
   if (isRedirecting) return <GatheringUnavailable loading />;
-  if (!gathering) return <GatheringUnavailable loading={loading} />;
+  if (!gathering) return <GatheringUnavailable loading={isLoading} />;
   if (previewRole) {
     return (
       <GatheringGuestPreview
@@ -178,7 +168,8 @@ function GatheringDetailBody({
 }) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useEventSource();
+  const others = useMoreEvents(gathering);
   const { connected, isSelf, contact } = useMemberContact(gathering.hostSlug);
   const rsvp = useGatheringRsvp(gathering);
   const { viewAs } = useGatheringPreview();
@@ -207,18 +198,6 @@ function GatheringDetailBody({
     },
     zone.timeOptions,
   );
-
-  // The "more gatherings" rail is mock-only; live has no list endpoint here, so
-  // it stays empty rather than leaking demo gatherings into production. A
-  // cancelled or finished event is no suggestion, so the rail leaves it out.
-  const others = demoMode
-    ? Object.values(gatheringDetails).filter(
-        (other) =>
-          other.slug !== gathering.slug &&
-          other.cancelled !== true &&
-          !gatheringHasEnded(other),
-      )
-    : [];
 
   return (
     <PageShell>
@@ -328,11 +307,11 @@ function GatheringDetailBody({
 
               {/* LOC-04/06/08: announcements, where it actually is, and the
                   six accessibility answers. "Share my plans" lives in the
-                  header toolbar. Live only: the demo registry carries none of
-                  that data. */}
+                  header toolbar. Only where the source has them: the demo
+                  registry carries none of that data. */}
               <GatheringDetailPanels
                 gathering={gathering}
-                demoMode={demoMode}
+                hasDetailPanels={capabilities.hasDetailPanels}
               />
 
               {/* The format's own answers, live only: the demo registry has no
@@ -343,18 +322,20 @@ function GatheringDetailBody({
                   without them, which covers every demo gathering. */}
               <GatheringTakingCare gathering={gathering} />
 
-              {/* "Meet the table" is demo-only: the backend exposes no seat /
-                  attendee data yet, so live mode omits it rather than leak the
-                  mock seats into production. It keys off the FAMILY now. The
-                  old check compared against the demo registry's spelling
-                  ("Supper Club"), which was not a value the wizard could ever
-                  store, so the module could never fire on a real gathering. */}
-              {demoMode && gathering.gatheringFamily === "eat" && (
-                <MeetTheTable
-                  title={gathering.title}
-                  neighbourhood={gathering.hood}
-                />
-              )}
+              {/* "Meet the table" shows only where the source has seats: the
+                  backend exposes no seat or attendee data yet, so live leaves
+                  it out and the mock seats stay out of production. It keys off
+                  the FAMILY now. The old check compared against the demo
+                  registry's spelling ("Supper Club"), which was not a value the
+                  wizard could ever store, so the module could never fire on a
+                  real gathering. */}
+              {capabilities.hasMeetTheTable &&
+                gathering.gatheringFamily === "eat" && (
+                  <MeetTheTable
+                    title={gathering.title}
+                    neighbourhood={gathering.hood}
+                  />
+                )}
 
               {/* Who accepted an invite to the lineup, with each person's craft,
                   and the viewer's own invite or place on it. Renders nothing

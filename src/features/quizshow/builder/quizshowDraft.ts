@@ -640,9 +640,27 @@ export function mintOptionId(options: readonly QuizshowOption[]): string {
   return `o${suffix}`;
 }
 
+/**
+ * JSON with every object's keys sorted, so two bodies that hold the same
+ * values compare equal whatever order their keys were filled in (a stored
+ * quiz's settings come back in the server's order, a local row's in its
+ * defaults' order, and the load fills missing defaults at the end).
+ */
+function sortedKeysJson(value: unknown): string {
+  return JSON.stringify(value, (_key, nested: unknown) =>
+    nested !== null && typeof nested === "object" && !Array.isArray(nested)
+      ? Object.fromEntries(
+          Object.entries(nested).sort(([leftKey], [rightKey]) =>
+            leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0,
+          ),
+        )
+      : nested,
+  );
+}
+
 export function isDraftDirty(
   draft: QuizshowDraft,
   baseline: QuizshowDraft,
 ): boolean {
-  return JSON.stringify(quizBody(draft)) !== JSON.stringify(quizBody(baseline));
+  return sortedKeysJson(quizBody(draft)) !== sortedKeysJson(quizBody(baseline));
 }

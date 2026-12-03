@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { codedReasonFor } from "../../shared/api/errorHandling";
+import { isDemoScope } from "../../shared/api/sourceScope";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type {
@@ -9,6 +9,7 @@ import type {
 } from "./api/eventCommunities.api";
 import { eventCommunityKeys } from "./api/eventCommunityKeys";
 import { useApplyGuestCommunityChanges } from "./api/useEventGuestCommunities";
+import { useEventSource } from "./api/useEventSource";
 import { hasGuestCommunityChanges } from "./guestCommunities";
 
 /**
@@ -43,27 +44,31 @@ export function useSaveGuestCommunityChanges(
  * Brings the guest list up to date after a saved PATCH moved the lead. The
  * server drops a guest that became the lead in that PATCH, so the editor's
  * saved list would still hold it, and a later lead move would send a
- * removal for a row that is gone. Live reads the list again; demo drops the
- * row from its cached list, the way `useApplyGuestCommunityChanges` patches
- * it there. Clearing the lead changes no row, so it reads nothing.
+ * removal for a row that is gone. With a server (`isServerReconciled`) the
+ * list is read again; without one (demo) the row leaves the cached list, the
+ * way `useApplyGuestCommunityChanges` patches it there. Clearing the lead
+ * changes no row, so it reads nothing.
  */
 export function useRefreshGuestListAfterLeadChange(
   slug: string,
 ): (leadSlug: string) => void {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const guestListKey = eventCommunityKeys.guestList(
+    slug,
+    isDemoScope(source.scope),
+  );
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const queryClient = useQueryClient();
   return (leadSlug) => {
     if (leadSlug === "") return;
-    if (demoMode) {
+    if (!isServerReconciled) {
       queryClient.setQueryData<EventGuestCommunityView[]>(
-        eventCommunityKeys.guestList(slug, true),
+        guestListKey,
         (current) =>
           current?.filter((view) => view.community.slug !== leadSlug),
       );
       return;
     }
-    void queryClient.invalidateQueries({
-      queryKey: eventCommunityKeys.guestList(slug, false),
-    });
+    void queryClient.invalidateQueries({ queryKey: guestListKey });
   };
 }

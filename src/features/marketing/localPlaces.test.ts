@@ -16,6 +16,7 @@ import {
   sortLocalPlaces,
   venueToLocal,
 } from "./localPlaces";
+import { withDemoPin } from "./api/directorySource/places";
 
 describe("normalizeName", () => {
   it("lowercases, trims, and folds diacritics for cross-dataset matching", () => {
@@ -30,7 +31,7 @@ describe("businessToLocal", () => {
     const atelier = DIRECTORY_PLACES.find(
       (place) => place.slug === "atelier-pulso",
     )!;
-    const local = businessToLocal(atelier, true);
+    const local = businessToLocal(withDemoPin(atelier));
     expect(local.id).toBe("business:atelier-pulso");
     expect(local.kind).toBe("business");
     expect(local.category).toBe("design");
@@ -49,14 +50,14 @@ describe("businessToLocal", () => {
       latitude: 38.72984,
       longitude: -9.13881,
     };
-    expect(businessToLocal(pinnedInArroios, false).freguesia).toBe("Arroios");
+    expect(businessToLocal(pinnedInArroios).freguesia).toBe("Arroios");
   });
 
   it("gives a location-less business null coords (list-only)", () => {
     const supper = DIRECTORY_PLACES.find(
       (place) => place.slug === "queer-supper-club",
     )!;
-    expect(businessToLocal(supper, true).coords).toBeNull();
+    expect(businessToLocal(withDemoPin(supper)).coords).toBeNull();
   });
 });
 
@@ -76,7 +77,7 @@ describe("venueToLocal", () => {
 describe("mergeLocalPlaces", () => {
   it("folds a name-matched venue's geo and been-here into the business and drops the venue", () => {
     const businesses = DIRECTORY_PLACES.map((place) =>
-      businessToLocal(place, true),
+      businessToLocal(withDemoPin(place)),
     );
     const venues = VENUES.map(venueToLocal);
     const merged = mergeLocalPlaces(businesses, venues);
@@ -93,7 +94,7 @@ describe("mergeLocalPlaces", () => {
 
   it("passes venues with no business twin through unchanged", () => {
     const businesses = DIRECTORY_PLACES.map((place) =>
-      businessToLocal(place, true),
+      businessToLocal(withDemoPin(place)),
     );
     const venues = VENUES.map(venueToLocal);
     const merged = mergeLocalPlaces(businesses, venues);
@@ -105,8 +106,9 @@ describe("mergeLocalPlaces", () => {
 
   it("keeps a business's own coords if it has them, even when a twin exists", () => {
     const business = businessToLocal(
-      DIRECTORY_PLACES.find((place) => place.slug === "atelier-pulso")!,
-      true,
+      withDemoPin(
+        DIRECTORY_PLACES.find((place) => place.slug === "atelier-pulso")!,
+      ),
     );
     const twin = {
       ...business,
@@ -122,7 +124,7 @@ describe("mergeLocalPlaces", () => {
 
 describe("filterLocalPlaces", () => {
   const places = mergeLocalPlaces(
-    DIRECTORY_PLACES.map((place) => businessToLocal(place, true)),
+    DIRECTORY_PLACES.map((place) => businessToLocal(withDemoPin(place))),
     VENUES.map(venueToLocal),
   );
 
@@ -257,7 +259,9 @@ describe("placeMatchesOwnedBy", () => {
   )!;
 
   it("matches any of the chosen tags on the business's own list", () => {
-    const local = businessToLocal({ ...salon, ownedBy: ["women"] }, true);
+    const local = businessToLocal(
+      withDemoPin({ ...salon, ownedBy: ["women"] }),
+    );
     expect(placeMatchesOwnedBy(local, ["women"])).toBe(true);
     expect(placeMatchesOwnedBy(local, ["trans", "women"])).toBe(true);
     expect(placeMatchesOwnedBy(local, ["trans"])).toBe(false);
@@ -266,12 +270,14 @@ describe("placeMatchesOwnedBy", () => {
   it("treats an absent list (older payload) as no tags", () => {
     const { ownedBy: _ownedBy, ...withoutTags } = salon;
     expect(
-      placeMatchesOwnedBy(businessToLocal(withoutTags, true), ["women"]),
+      placeMatchesOwnedBy(businessToLocal(withDemoPin(withoutTags)), ["women"]),
     ).toBe(false);
   });
 
   it("matches the bipoc tag like any other", () => {
-    const local = businessToLocal({ ...salon, ownedBy: ["bipoc"] }, true);
+    const local = businessToLocal(
+      withDemoPin({ ...salon, ownedBy: ["bipoc"] }),
+    );
     expect(placeMatchesOwnedBy(local, ["bipoc"])).toBe(true);
     expect(placeMatchesOwnedBy(local, ["women", "bipoc"])).toBe(true);
     expect(placeMatchesOwnedBy(local, ["women"])).toBe(false);
@@ -279,7 +285,9 @@ describe("placeMatchesOwnedBy", () => {
 });
 
 describe("selling online", () => {
-  const locals = DIRECTORY_PLACES.map((place) => businessToLocal(place, true));
+  const locals = DIRECTORY_PLACES.map((place) =>
+    businessToLocal(withDemoPin(place)),
+  );
   const bookshop = locals.find(
     (place) => place.id === "business:livraria-bertha",
   )!;
@@ -305,22 +313,20 @@ describe("selling online", () => {
 
 describe("online-only listings on the List tab", () => {
   const handmadeShop = businessToLocal(
-    {
+    withDemoPin({
       ...DIRECTORY_PLACES[0]!,
       slug: "test-handmade-shop",
       cat: "handmade",
       online: true,
-    },
-    true,
+    }),
   );
   const apparelShop = businessToLocal(
-    {
+    withDemoPin({
       ...DIRECTORY_PLACES[0]!,
       slug: "test-apparel-shop",
       cat: "apparel",
       online: true,
-    },
-    true,
+    }),
   );
   const filtersFor = (categories: string[], isOnlineScope: boolean) => ({
     categories,
@@ -371,8 +377,7 @@ describe("isPlaceOpenNow", () => {
       ]),
     );
     const onlinePlace = businessToLocal(
-      { ...DIRECTORY_PLACES[0]!, online: true, hours: allWeek },
-      true,
+      withDemoPin({ ...DIRECTORY_PLACES[0]!, online: true, hours: allWeek }),
     );
     expect(isPlaceOpenNow(onlinePlace)).toBe(false);
   });
@@ -381,7 +386,7 @@ describe("isPlaceOpenNow", () => {
 describe("sortLocalPlaces by neighbourhood", () => {
   it("puts places with no neighbourhood last", () => {
     const [first, second] = DIRECTORY_PLACES.map((place) =>
-      businessToLocal(place, true),
+      businessToLocal(withDemoPin(place)),
     );
     const noHood = { ...first!, neighbourhood: "", name: "A first by name" };
     const withHood = { ...second!, neighbourhood: "Graça" };
@@ -395,7 +400,7 @@ describe("sortLocalPlaces by neighbourhood", () => {
 describe("appendUniquePlaces", () => {
   it("adds only the places not already there", () => {
     const [first, second] = DIRECTORY_PLACES.map((place) =>
-      businessToLocal(place, true),
+      businessToLocal(withDemoPin(place)),
     );
     expect(appendUniquePlaces([first!], [first!, second!])).toEqual([
       first,
@@ -406,7 +411,7 @@ describe("appendUniquePlaces", () => {
 
 describe("filterLocalPlaces and the fact filters", () => {
   const businesses = DIRECTORY_PLACES.map((place) =>
-    businessToLocal(place, true),
+    businessToLocal(withDemoPin(place)),
   );
   const everything = [...businesses, ...VENUES.map(venueToLocal)];
 

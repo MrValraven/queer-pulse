@@ -21,16 +21,17 @@ interface SettingsTabProps {
   /** The event's real accepted co-hosts — see `CohostManager`. */
   cohosts?: EventHostDTO[];
   /** The two toggles' real current values (`Event.allowWaitlist`/
-   *  `showAttendeeCount`) — `undefined` in demo mode, where the tab falls
-   *  back to `GATHERING_SETTINGS.on`'s static starting state. */
+   *  `showAttendeeCount`). `undefined` on the static demo dashboard, which
+   *  has no event detail: each toggle then starts on, as the event default
+   *  does. */
   allowWaitlist?: boolean;
   showAttendeeCount?: boolean;
   /** Guests RSVP on another site, so the event has no capacity and no
    *  waitlist: the "Allow waitlist" toggle folds away. */
   isExternalRsvp?: boolean;
-  /** Persists a toggle change for real (`PATCH /events/:slug`) — a no-op in
-   *  demo mode (still called, so this component doesn't need its own
-   *  demoMode branch; `ManageGatheringPage` owns that check). */
+  /** Persists a toggle change for real (`PATCH /events/:slug`). Still called
+   *  when nothing persists, so this component needs no branch of its own:
+   *  `ManageGatheringDashboard` owns that check (`isServerReconciled`). */
   onUpdateSettings?: (patch: Partial<Record<SettingId, boolean>>) => void;
 }
 
@@ -46,21 +47,14 @@ export function SettingsTab({
   onUpdateSettings,
 }: SettingsTabProps) {
   const { t } = useTranslation();
-  // Live mode always resolves both real fields (the backend defaults every
-  // event to `true`, never omits them); demo mode's `gathering` is `null`, so
-  // both stay `undefined` and the toggle list falls back to its static mock
-  // starting state instead.
-  const isLive = allowWaitlist !== undefined || showAttendeeCount !== undefined;
-  const [toggles, setToggles] = useState<Record<SettingId, boolean>>(() =>
-    isLive
-      ? {
-          allowWaitlist: allowWaitlist ?? true,
-          showAttendeeCount: showAttendeeCount ?? true,
-        }
-      : (Object.fromEntries(
-          GATHERING_SETTINGS.map((setting) => [setting.id, setting.on]),
-        ) as Record<SettingId, boolean>),
-  );
+  // A read event always carries both real fields (the backend defaults every
+  // event to `true` and never omits them). The static demo dashboard has no
+  // event detail, so both stay `undefined` and start on, the same starting
+  // state its prototype always showed.
+  const [toggles, setToggles] = useState<Record<SettingId, boolean>>(() => ({
+    allowWaitlist: allowWaitlist ?? true,
+    showAttendeeCount: showAttendeeCount ?? true,
+  }));
   const toggle = (id: SettingId) => {
     const next = !toggles[id];
     setToggles((prev) => ({ ...prev, [id]: next }));

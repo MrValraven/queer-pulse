@@ -1,13 +1,18 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { foldForSearch } from "../../../shared/lib/foldForSearch";
-import { getAttendees, type AttendeeArrival } from "./events.api";
-import { attendeeToRow, type AttendeeRow } from "./events.adapters";
+import { isDemoScope } from "../../../shared/api/sourceScope";
+import type { AttendeeArrival } from "./events.api";
+import type { AttendeeRow } from "./events.adapters";
 import { eventKeys } from "./eventKeys";
 import { useAttendees } from "./useAttendees";
 import type { EventApiTarget } from "./eventApiTarget";
 import { useEventHostScope } from "../eventHostScope";
+import { filterRosterRows, tintIndexForSlug } from "./source/attendees";
+import { useEventSource } from "./useEventSource";
+
+// The tint moved beside the live adapter that stamps it; the check-in hook
+// and its specs still import it from here.
+export { tintIndexForSlug };
 
 export interface AttendeePagesFilter {
   status: "going" | "waitlisted";
@@ -63,84 +68,47 @@ export const attendeePagesKey = (
     filter.q ?? "",
   ] as const;
 
-/** A stable non-negative number per slug, so a guest keeps the same avatar
- *  tint however the rows around them shift between refreshes. */
-export function tintIndexForSlug(slug: string): number {
-  let hash = 0;
-  for (let position = 0; position < slug.length; position += 1) {
-    hash = (hash * 31 + slug.charCodeAt(position)) >>> 0;
-  }
-  return hash;
-}
-
-function demoRows(
-  source: AttendeeRow[],
-  filter: AttendeePagesFilter,
-): AttendeeRow[] {
-  const needle = foldForSearch(filter.q ?? "");
-  const matching = source.filter((attendee) => {
-    const hasArrived = attendee.checkedInAt != null;
-    if (filter.arrival === "arrived" && !hasArrived) return false;
-    if (filter.arrival === "expected" && hasArrived) return false;
-    return !needle || foldForSearch(attendee.name).includes(needle);
-  });
-  if (filter.arrival === "arrived") {
-    return matching.sort(
-      (left, right) =>
-        (right.checkedInAt?.getTime() ?? 0) -
-        (left.checkedInAt?.getTime() ?? 0),
-    );
-  }
-  if (filter.arrival === "expected") {
-    return matching.sort((left, right) => left.name.localeCompare(right.name));
-  }
-  return matching;
-}
-
 /**
  * One server-paginated slice of a gathering's roster: the door's "still to
- * arrive" and "arrived" groups, and a name search over either RSVP status.
- * Rows are shown exactly as the server returns them; nothing filters them
- * again by text on the client.
+ * arrive" and "arrived" groups, and a name search over either RSVP status,
+ * read through the events source port. Where the server keeps the roster,
+ * rows are shown exactly as it returns them; nothing filters them again by
+ * text on the client. A local roster (see `isRosterServerKept`) is one whole
+ * answer, so its groups are cut from it here.
  */
 export function useAttendeePages(
   slug: string | undefined,
   filter: AttendeePagesFilter,
   options: { isEnabled?: boolean; refetchIntervalMs?: number | null } = {},
 ): AttendeePagesResult {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const isRosterServerKept = source.capabilities.isRosterServerKept;
   const { apiTarget } = useEventHostScope();
   const isEnabled = options.isEnabled ?? true;
-  // Only demo derives its groups from the roster; live leaves it alone.
-  const { data: roster } = useAttendees(demoMode ? slug : undefined);
+  // Only a local roster derives its groups from the whole roster; a server
+  // roster leaves it alone.
+  const { data: roster } = useAttendees(isRosterServerKept ? undefined : slug);
 
   const query = useInfiniteQuery<AttendeePage>({
-    queryKey: attendeePagesKey(slug, demoMode, filter, apiTarget),
-    enabled: Boolean(slug) && !demoMode && isEnabled,
-    // A scope's door polls on its own interval; live only.
-    refetchInterval: demoMode ? false : (options.refetchIntervalMs ?? false),
+    queryKey: attendeePagesKey(
+      slug,
+      isDemoScope(source.scope),
+      filter,
+      apiTarget,
+    ),
+    enabled: Boolean(slug) && isRosterServerKept && isEnabled,
+    // A scope's door polls on its own interval, server roster only.
+    refetchInterval: isRosterServerKept
+      ? (options.refetchIntervalMs ?? false)
+      : false,
     initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      const pageNumber = pageParam as number;
-      const response = await getAttendees(
+    queryFn: ({ pageParam }) =>
+      source.readAttendeePage(
         slug ?? "",
-        filter.status,
-        pageNumber,
-        {
-          arrival: filter.arrival,
-          q: filter.q || undefined,
-        },
+        filter,
+        pageParam as number,
         apiTarget,
-      );
-      return {
-        rows: response.items.map((item) =>
-          attendeeToRow(item, tintIndexForSlug(item.slug)),
-        ),
-        total: response.total,
-        page: response.page,
-        pageSize: response.pageSize,
-      };
-    },
+      ),
     getNextPageParam: (lastPage) =>
       lastPage.page * lastPage.pageSize < lastPage.total
         ? lastPage.page + 1
@@ -149,14 +117,17 @@ export function useAttendeePages(
     placeholderData: keepPreviousData,
   });
 
-  const demoSource =
+  const localRoster =
     filter.status === "going" ? roster?.going : roster?.waitlist;
   const { status, arrival, q } = filter;
   // The filter's primitive fields, because callers pass a fresh object
   // literal every render.
-  const demoResult = useMemo(
-    () => (demoMode ? demoRows(demoSource ?? [], { status, arrival, q }) : []),
-    [demoMode, demoSource, status, arrival, q],
+  const localResult = useMemo(
+    () =>
+      isRosterServerKept
+        ? []
+        : filterRosterRows(localRoster ?? [], { status, arrival, q }),
+    [isRosterServerKept, localRoster, status, arrival, q],
   );
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = query;
@@ -169,10 +140,10 @@ export function useAttendeePages(
     void refetch();
   }, [refetch]);
 
-  if (demoMode) {
+  if (!isRosterServerKept) {
     return {
-      rows: isEnabled ? demoResult : [],
-      total: demoResult.length,
+      rows: isEnabled ? localResult : [],
+      total: localResult.length,
       hasMore: false,
       isLoading: !roster,
       isFetchingMore: false,

@@ -6,7 +6,6 @@ import {
   type AvatarTint,
 } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { FirstContactComposer } from "../messages/FirstContactComposer";
 import { messageRequestErrorKey } from "../messages/api/firstContactError";
@@ -75,7 +74,6 @@ export function DirectoryEnquiryModal({
   onCapReached,
 }: Props) {
   const { t, language } = useTranslation();
-  const { demoMode } = useDemoMode();
   const sendEnquiry = useSendListingEnquiry(slug);
   const [body, setBody] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -134,10 +132,11 @@ export function DirectoryEnquiryModal({
                 ]
               : undefined
           }
-          // The thread the message actually went into. Live only: a demo send
-          // never leaves the browser, so there is no conversation to open.
+          // The thread the message actually went into, when the send answered
+          // one. A demo send never leaves the browser and answers an empty
+          // conversation id (`useSendListingEnquiry`), so it opens no thread.
           footer={
-            !demoMode && sentConversationId ? (
+            sentConversationId ? (
               <Link
                 className={styles.threadLink}
                 to={`${routes.messages}?c=${encodeURIComponent(sentConversationId)}`}

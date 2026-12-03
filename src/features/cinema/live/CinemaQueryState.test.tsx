@@ -78,8 +78,9 @@ describe("CinemaQueryState", () => {
       new QueryClient(),
       NOT_FOUND_COPY,
     );
+    expect(screen.getByText("This film isn't available")).toBeInTheDocument();
     expect(
-      screen.getByText(/isn't available|not available/i),
+      screen.getByText("This film is not available to watch right now."),
     ).toBeInTheDocument();
     expect(screen.getByRole("link")).toHaveAttribute("href", "/cinema/browse");
   });
@@ -113,8 +114,6 @@ describe("CinemaQueryState", () => {
       NOT_FOUND_COPY,
     );
     expect(screen.queryByText("stale page")).toBeNull();
-    expect(
-      screen.getByText(/isn't available|not available/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText("This film isn't available")).toBeInTheDocument();
   });
 });

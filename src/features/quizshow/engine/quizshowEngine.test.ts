@@ -964,9 +964,21 @@ describe("demo engine rounds, podium and scores", () => {
       phase: "podium",
       status: "running",
     });
+    // The podium opens at step 0: hosts see every scored entry, the screen
+    // none until the host reveals the places.
     expect(
-      at(payloadsOf(screenFrames(scored), "podium"), 0).entries,
+      at(
+        payloadsOf(
+          framesForViewer(scored.frames, { role: "host", playerId: null }),
+          "podium",
+        ),
+        0,
+      ).entries,
     ).toHaveLength(3);
+    expect(at(payloadsOf(screenFrames(scored), "podium"), 0)).toMatchObject({
+      entries: [],
+      revealedCount: 0,
+    });
     expect(endStep(scored.state, 7_000).state.cursor.status).toBe("finished");
   });
 

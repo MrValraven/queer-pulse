@@ -17,7 +17,7 @@ import styles from "./SavedListShareControls.module.css";
  *
  * Opening a shared list needs a QueerPulse account by product decision: the
  * backend's shared read sits behind `ActiveMemberGuard` and `/lists/*` is in
- * `GATED_PATTERNS`. Any signed-in member holding the URL can still open it, and
+ * the access rules in `app/accessRules.ts`. Any signed-in member holding the URL can still open it, and
  * that is the risk, because a list of queer venues is a record of where a
  * person goes. So the panel says all of it plainly, and the link only comes
  * into existence when the member presses the button.

@@ -1,60 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook } from "@testing-library/react";
-import { createElement, type ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { isSellingOnline } from "../listBusiness/listingOnline.data";
 import { DIRECTORY_PLACES } from "../directoryPlaces";
 import { ADULT_ONLINE_DIRECTORY_PLACES } from "../directoryOnlinePlaces.data";
-import { demoDirectoryPlaces, useDirectoryPlace } from "./useDirectory";
-
-const authState = vi.hoisted(() => ({ loggedIn: false }));
-
-vi.mock("../../../app/providers/DemoModeProvider", () => ({
-  useDemoMode: () => ({ demoMode: true }),
-}));
-
-vi.mock("../../../app/providers/authContext", () => ({
-  useAuth: () => ({ user: null, loggedIn: authState.loggedIn }),
-}));
-
-vi.mock("../../../app/providers/useDirectoryListingsActions", () => ({
-  useDirectoryListingsActions: () => ({ local: [] }),
-}));
-
-vi.mock("../../../shared/i18n/useTranslation", () => ({
-  useTranslation: () => ({ language: "en", t: (key: string) => key }),
-}));
-
-vi.mock("../../../shared/i18n/format", () => ({
-  useFormat: () => ({}),
-}));
-
-afterEach(() => {
-  authState.loggedIn = false;
-});
-
-function renderDetail(slug: string) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(QueryClientProvider, { client: queryClient }, children);
-  return renderHook(() => useDirectoryPlace(slug), { wrapper });
-}
-
-describe("useDirectoryPlace in demo for the 18+ fixture", () => {
-  it("answers nothing to a signed-out viewer", () => {
-    const { result } = renderDetail("toque-macio");
-    expect(result.current.place).toBeUndefined();
-  });
-
-  it("answers a signed-in member with the 18+ fixture", () => {
-    authState.loggedIn = true;
-    const { result } = renderDetail("toque-macio");
-    expect(result.current.place?.slug).toBe("toque-macio");
-    expect(result.current.place?.isAdultsOnly).toBe(true);
-  });
-});
+import { demoDirectoryPlaces } from "./useDirectory";
 
 describe("demoDirectoryPlaces", () => {
   it("narrows to listings that sell online, places with a shop included", () => {

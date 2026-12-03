@@ -1,42 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { gatheringDetails } from "../data";
-import { getEvents } from "./events.api";
+import { eventKeysFor } from "./eventKeys";
+import type { EventMentionOption } from "./source/list";
+import { useEventSource } from "./useEventSource";
 
-export interface EventMentionOption {
-  /** Backend/demo slug — `e/` mentions link via `gatheringPath(slug)`, and the
-   *  backend resolves by slug. */
-  slug: string;
-  name: string;
-}
+export type { EventMentionOption };
 
 /**
- * `e/event` mention-typeahead corpus, dual-mode. Used only by
- * `useMentionSuggestions` — not any gatherings page.
+ * `e/event` mention-typeahead corpus, read through the events source port
+ * (`useEventSource`). Used only by `useMentionSuggestions`.
  *
- * Demo mode reads `gatheringDetails` (`../data.ts`), the raw
+ * The demo adapter reads `gatheringDetails` (`../data.ts`), the raw
  * `Record<slug, GatheringDetail>` registry that backs `/gatherings/:slug`
- * pages — unlike `CalendarEvent` (used by the calendar grid), each
- * `GatheringDetail` carries its own `slug` alongside `title`, so no
- * unsafe/untyped field access is needed. Live mode calls `GET /events` and
- * maps `EventCardDTO` directly (NOT via `cardToCalendarEvent`, which drops
- * the slug). Never calls the live API in demo mode.
+ * pages: each `GatheringDetail` carries its own `slug` beside `title`, where
+ * a `CalendarEvent` (used by the calendar grid) has none. The live adapter
+ * calls `GET /events` and maps `EventCardDTO` directly (NOT via
+ * `cardToCalendarEvent`, which drops the slug). The demo one never calls the
+ * live API.
  */
 export function useEventMentionOptionsQuery() {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const query = useQuery<EventMentionOption[]>({
-    queryKey: ["event-mention-options", demoMode],
-    queryFn: async () => {
-      if (demoMode) {
-        return Object.values(gatheringDetails).map((gathering) => ({
-          slug: gathering.slug,
-          name: gathering.title,
-        }));
-      }
-      // Mentions name any event, so events from hidden communities stay in.
-      const page = await getEvents({ includeHidden: true });
-      return page.items.map((dto) => ({ slug: dto.slug, name: dto.title }));
-    },
+    queryKey: eventKeysFor(source.scope).mentionOptions(),
+    queryFn: () => source.readMentionOptions(),
   });
   return {
     options: query.data ?? [],

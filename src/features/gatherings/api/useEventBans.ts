@@ -1,13 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  banFromEvent,
-  getEventBans,
-  liftEventBan,
-  type EventBanDTO,
-} from "./events.api";
-import { eventKeys } from "./eventKeys";
+import type { EventBanDTO } from "./events.api";
+import { eventKeysFor } from "./eventKeys";
 import { useEventHostScope } from "../eventHostScope";
+import { useEventSource } from "./useEventSource";
 
 /**
  * The host's own door (LOC-08).
@@ -21,23 +16,27 @@ import { useEventHostScope } from "../eventHostScope";
  * the organisers' own list: a host has to be able to write down why without it
  * becoming a message to the person it is about.
  *
- * Demo mode never fetches, and never writes: the barred list is a real
+ * Read and written through the events source port. The demo adapter never
+ * reads it (`canReadBans`) and writes nothing: the barred list is a real
  * safety record, and a mock one would be a lie in the one place it matters.
  */
 export function useEventBans(slug: string | undefined, enabled = true) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget } = useEventHostScope();
   return useQuery<EventBanDTO[]>({
-    queryKey: eventKeys.bans(slug, demoMode, apiTarget),
-    enabled: Boolean(slug) && !demoMode && enabled,
-    queryFn: () => getEventBans(slug!, apiTarget),
+    queryKey: keys.bans(slug, apiTarget),
+    enabled: source.canReadBans(slug) && enabled,
+    queryFn: () => source.readBans(slug!, apiTarget),
   });
 }
 
 /** POST /events/:slug/bans — bar a member. Cancels any RSVP they hold in the
  *  same call, so the guest list and the door agree. */
 export function useBanFromEvent(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<
@@ -46,21 +45,19 @@ export function useBanFromEvent(slug: string) {
     { memberSlug: string; reason?: string }
   >({
     meta: { silentError: true },
-    mutationFn: async ({ memberSlug, reason }) => {
-      if (demoMode) return;
-      return banFromEvent(slug, memberSlug, reason, apiTarget);
-    },
+    mutationFn: ({ memberSlug, reason }) =>
+      source.banMember(slug, memberSlug, reason, apiTarget),
     onSuccess: () => {
-      if (demoMode) return;
+      if (!isServerReconciled) return;
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.bans(slug, demoMode, apiTarget),
+        queryKey: keys.bans(slug, apiTarget),
       });
       // Barring removes their RSVP too, so the roster is stale the moment
       // this resolves.
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.attendees(slug, demoMode, apiTarget),
+        queryKey: keys.attendees(slug, apiTarget),
       });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
     },
   });
 }
@@ -68,19 +65,18 @@ export function useBanFromEvent(slug: string) {
 /** DELETE /events/:slug/bans/:memberSlug — lift a bar. Lifting does not put
  *  them back on the guest list: they choose whether to come back. */
 export function useLiftEventBan(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<void, Error, string>({
     meta: { silentError: true },
-    mutationFn: async (memberSlug) => {
-      if (demoMode) return;
-      await liftEventBan(slug, memberSlug, apiTarget);
-    },
+    mutationFn: (memberSlug) => source.liftBan(slug, memberSlug, apiTarget),
     onSuccess: () => {
-      if (demoMode) return;
+      if (!isServerReconciled) return;
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.bans(slug, demoMode, apiTarget),
+        queryKey: keys.bans(slug, apiTarget),
       });
     },
   });

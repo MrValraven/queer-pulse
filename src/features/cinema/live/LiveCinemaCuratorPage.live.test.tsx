@@ -10,10 +10,8 @@ import {
   it,
   vi,
 } from "vitest";
-import { awaitCatalog } from "../../../test/awaitCatalog";
 import { API, API_V1 } from "../../../test/msw/handlers";
 import { server } from "../../../test/msw/server";
-import { TestProviders } from "../../../test/TestProviders";
 import type { CinemaCurator } from "../api/cinema.types";
 import { findMoneyText } from "../testing/moneyText";
 
@@ -90,7 +88,11 @@ const CURATOR_FIXTURE = {
 async function renderCuratorPage(handle: string) {
   vi.resetModules();
   vi.stubEnv("VITE_API_URL", API);
+  // Imported after resetModules with the page, so the page's useTranslation
+  // reads the same I18nProvider context the wrapper mounts.
   const { LiveCinemaCuratorPage } = await import("./LiveCinemaCuratorPage");
+  const { TestProviders } = await import("../../../test/TestProviders");
+  const { awaitCatalog } = await import("../../../test/awaitCatalog");
   render(
     <TestProviders initialEntries={[`/cinema/curators/${handle}`]}>
       <Routes>

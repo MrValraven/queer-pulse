@@ -168,7 +168,7 @@ export function EventDraftPreview({
             <MentionText text={gathering.body} linkify={false} />
           </p>
           {/* The panels fetch nothing, so demo shows the same Where and access panels as live. */}
-          <GatheringDetailPanels gathering={gathering} demoMode={false} />
+          <GatheringDetailPanels gathering={gathering} hasDetailPanels />
           <GatheringGoodToKnow gathering={gathering} />
           <GatheringTakingCare gathering={gathering} />
         </div>

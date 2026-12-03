@@ -9,10 +9,8 @@ import {
 } from "../../shared/components/ui";
 import type { CropRect } from "../../shared/components/ui/cropGeometry";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useSimulatedLoad } from "../../shared/hooks";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { ImageProcessingError } from "../members/api/uploadProcessing";
 import { useUploadImage } from "../members/api/useUploadImage";
@@ -22,15 +20,10 @@ import { GatheringRecapSidebar } from "./GatheringRecapSidebar";
 import { GatheringPhotosLive } from "./GatheringPhotosLive";
 import { MoreFromHost } from "./MoreFromHost";
 import { useEvent } from "./api/useEvent";
+import { useEventSource } from "./api/useEventSource";
+import type { RecapPrototype } from "./api/source/pages";
 import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import type { GatheringDetail } from "./data";
-import {
-  RECAP_ATTENDED_COUNT,
-  RECAP_EVENT_DATE,
-  RECAP_EVENT_SUBTITLE,
-  RECAP_EVENT_TITLE,
-  RECAP_VENUE,
-} from "./gatheringRecap.data";
 import styles from "./GatheringRecapPage.module.css";
 
 /**
@@ -44,7 +37,8 @@ type SubmittedPhoto = RecapPhoto & {
 };
 
 /**
- * The recap route. Demo renders the full static prototype below; live resolves
+ * The recap route. Where the source has a static write-up (`recapPrototype`,
+ * the demo adapter) it renders the full static prototype below; live resolves
  * the real event off `:slug` and, since the only real recap surface the backend
  * exposes is the event photo album, renders a minimal real header + the
  * already-wired live photo album (`GatheringPhotosLive`) whose uploads attach to
@@ -53,12 +47,16 @@ type SubmittedPhoto = RecapPhoto & {
  */
 export function GatheringRecapPage() {
   const { slug: param } = useParams();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const { data, isLoading } = useEvent(param);
   // An old link to a renamed event moves to its current slug.
   const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
+  const prototype = source.recapPrototype();
 
-  if (demoMode) return <DemoGatheringRecap />;
+  // The write-up's skeleton shows while the event read is in flight.
+  if (prototype) {
+    return <DemoGatheringRecap prototype={prototype} loading={isLoading} />;
+  }
 
   if (isRedirecting) return <RecapUnavailable loading />;
   const gathering = data?.gathering ?? null;
@@ -139,11 +137,16 @@ function LiveGatheringRecap({ gathering }: { gathering: GatheringDetail }) {
 }
 
 /** The full static recap prototype — unchanged demo experience. */
-function DemoGatheringRecap() {
+function DemoGatheringRecap({
+  prototype,
+  loading,
+}: {
+  prototype: RecapPrototype;
+  loading: boolean;
+}) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const { showToast } = useToast();
-  const loading = useSimulatedLoad();
   const uploadPhoto = useUploadImage("gathering-photo");
   const fileRef = useRef<HTMLInputElement>(null);
   const uploadedPhoto = useRef<{ key: string; previewUrl: string } | null>(
@@ -230,21 +233,21 @@ function DemoGatheringRecap() {
         <div className="wrap">
           <div className={styles.eyebrow}>{t("gatherings:recap.eyebrow")}</div>
           <div className={styles.title}>
-            {RECAP_EVENT_TITLE}: <em>{RECAP_EVENT_SUBTITLE}</em>
+            {prototype.title}: <em>{prototype.subtitle}</em>
           </div>
           <div className={styles.meta}>
-            {fmt.date(RECAP_EVENT_DATE, {
+            {fmt.date(prototype.date, {
               weekday: "long",
               day: "numeric",
               month: "long",
               year: "numeric",
             })}{" "}
-            · {RECAP_VENUE}
+            · {prototype.venue}
           </div>
           <div className={styles.attendedChip}>
             <FiCheck />{" "}
             {t("gatherings:recap.attendedCount", {
-              count: RECAP_ATTENDED_COUNT,
+              count: prototype.attendedCount,
             })}
           </div>
         </div>

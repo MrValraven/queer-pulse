@@ -32,9 +32,11 @@ describe("PlacesSection team invites", () => {
     expect(container.querySelector("#places")).not.toBeNull();
     // The empty state still invites the owner to list a business. The demo
     // owner has suggested places, so the empty title reads as the lead-in to
-    // "Places you suggested" below it.
+    // "Places you suggested" below it. The suggestions load on their own
+    // (a lazily imported demo fixture), after the invite has painted, so the
+    // title is awaited.
     expect(
-      screen.getByText("You don't run any places yet"),
+      await screen.findByText("You don't run any places yet"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "List my business" }),

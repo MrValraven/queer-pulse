@@ -49,11 +49,13 @@ function wrapper({ children }: { children: ReactNode }) {
   );
 }
 
-async function renderReposition(photoUrl: string | undefined = PHOTO_URL) {
+/** `null` renders with no saved photo. An explicit `undefined` would fall
+ *  back to the default parameter and render with PHOTO_URL. */
+async function renderReposition(photoUrl: string | null = PHOTO_URL) {
   const view = renderHook(
     (props: { photoUrl: string | undefined }) =>
       useMemberPhotoReposition(props),
-    { wrapper, initialProps: { photoUrl } },
+    { wrapper, initialProps: { photoUrl: photoUrl ?? undefined } },
   );
   await awaitCatalog("members");
   return view;
@@ -75,7 +77,7 @@ beforeEach(() => {
 
 describe("useMemberPhotoReposition", () => {
   it("cannot reposition without a saved photo", async () => {
-    const { result } = await renderReposition(undefined);
+    const { result } = await renderReposition(null);
     expect(result.current.isRepositionAvailable).toBe(false);
     act(() => result.current.startEditing());
     expect(result.current.isEditing).toBe(false);

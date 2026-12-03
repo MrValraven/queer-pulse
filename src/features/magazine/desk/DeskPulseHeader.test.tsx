@@ -50,8 +50,11 @@ function isoDayFromToday(offsetDays: number): string {
 describe("DeskPulseHeader", () => {
   it("puts the h1 before every control", async () => {
     renderHeader();
-    const heading = await screen.findByRole("heading", { level: 1 });
-    expect(heading).toHaveTextContent("The desk");
+    // The h1 mounts before the magazine catalog lands, so wait for its name.
+    const heading = await screen.findByRole("heading", {
+      level: 1,
+      name: "The desk",
+    });
     const [firstButton] = screen.getAllByRole("button");
     expect(
       heading.compareDocumentPosition(firstButton!) &

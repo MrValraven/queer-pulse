@@ -1,13 +1,13 @@
 import { FiStar } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import { useNudges } from "../../app/providers/useNudges";
 import { routes } from "../../app/routeMap";
 import { useSubprofiles } from "../subprofiles/api/useSubprofiles";
 import { KIND_LABEL_KEYS } from "../subprofiles/subprofile-kinds";
 import { useEventLineup } from "./api/useEventLineup";
+import { useEventSource } from "./api/useEventSource";
 import { lineupRoleToKind } from "./eventLineup.data";
 import { gatheringHasEnded, type GatheringDetail } from "./data";
 import styles from "./GatheringPerformerNudge.module.css";
@@ -36,13 +36,15 @@ export function GatheringPerformerNudge({
   gathering: GatheringDetail;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const { loggedIn, checking, status } = useAuth();
   const { isDismissed, isCapped, dismiss } = useNudges();
   const activeSession = !checking && loggedIn && status === "active";
   const { data: lineup } = useEventLineup(gathering.slug);
+  // The personas matter only beside a lineup entry, so they are read under
+  // the lineup's own gate (an active session where the source requires one).
   const { data: personas } = useSubprofiles({
-    enabled: demoMode || activeSession,
+    enabled: source.canReadLineup(gathering.slug, activeSession),
   });
 
   const viewerEntry = lineup?.viewerEntry;

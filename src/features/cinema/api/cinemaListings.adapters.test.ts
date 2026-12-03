@@ -303,7 +303,7 @@ describe("cinemaListings adapters", () => {
       percent: 25,
       to: "/cinema/films/the-first-sunday/watch",
     });
-    expect(view?.leftLabel).toContain('"minutes":15');
+    expect(view?.leftLabel).toContain('"count":15');
     const [noDuration] = toContinueViews(
       [{ ...item, title: { ...item.title, durationSeconds: null } }],
       labels,

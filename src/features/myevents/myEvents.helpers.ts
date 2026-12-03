@@ -156,10 +156,11 @@ export function isInMonth(
  * 04:00 held its run sheet and its ticket until 23:59 that night. A ticket to
  * something that finished this morning helps nobody. A gathering with no
  * stated end has no known finish, so it holds the whole day exactly as it did
- * before spans existed.
+ * before spans existed. The day check reads `now` too, so a caller's clock
+ * and the end-time check always agree on which day it is.
  */
 export function shouldShowDayOf(ev: MyEvent, now: Date = clockNow()): boolean {
-  if (!isToday(ev)) return false;
+  if (!isOnDay(ev, ymd(now))) return false;
   if (!ev.end) return true;
   return atTime(ev, "end") >= now;
 }

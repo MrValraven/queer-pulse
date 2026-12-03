@@ -1,6 +1,5 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { geocodeAddress } from "../marketing/listBusiness/api/listings.api";
+import { useEventSource } from "./api/useEventSource";
 import type { GatheringDetail } from "./data";
 import {
   gatheringAddressToPin,
@@ -24,7 +23,8 @@ export interface GatheringMapPointState {
  *
  * `isMapShown` is false wherever the map never mounts (a phone), so the
  * request only fires for a viewer who will see the pin. Demo mode has no
- * backend, so it never geocodes and keeps the neighbourhood blob. A failed
+ * backend, so it never geocodes (`canGeocodeAddress`) and keeps the
+ * neighbourhood blob. A failed
  * lookup falls back to that blob quietly: the address and "Take me there"
  * still sit beside it, so nothing the viewer needs is missing.
  */
@@ -32,9 +32,11 @@ export function useGatheringMapPoint(
   gathering: GatheringDetail,
   isMapShown: boolean,
 ): GatheringMapPointState {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const addressToGeocode =
-    isMapShown && !demoMode ? gatheringAddressToPin(gathering) : null;
+    isMapShown && source.canGeocodeAddress()
+      ? gatheringAddressToPin(gathering)
+      : null;
   const shouldGeocode = addressToGeocode !== null;
 
   const geocodeQuery = useQuery({
@@ -42,7 +44,7 @@ export function useGatheringMapPoint(
     queryFn:
       addressToGeocode === null
         ? skipToken
-        : () => geocodeAddress(addressToGeocode),
+        : () => source.geocodeAddress(addressToGeocode),
     // An address resolves to the same point for the whole visit, and an
     // address the geocoder cannot place will not start resolving on a retry.
     staleTime: Infinity,

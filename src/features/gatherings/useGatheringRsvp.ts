@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useToast } from "../../shared/components/feedback/useToast";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { gatheringHasEnded, type GatheringDetail } from "./data";
 import { useRsvp, useUnrsvp } from "./api/useEventMutations";
+import { useEventSource } from "./api/useEventSource";
 import { rsvpCancelErrorMessage } from "./gatheringActionErrors";
 import { rsvpErrorMessage } from "./rsvpErrors";
 import { useHasRsvpCutoffPassed } from "./rsvpCutoff";
@@ -84,15 +84,19 @@ export function useGatheringRsvp(
 ): GatheringRsvpState {
   const { t, language } = useTranslation();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  // Without a server to reconcile with, nothing remembers an RSVP but the
+  // demo mirror above.
+  const isServerReconciled = source.capabilities.isServerReconciled;
+  const isRsvpTimingEnforced = source.capabilities.isRsvpTimingEnforced;
   const { viewAs, runGuestAction } = useGatheringPreview();
   const rsvp = useRsvp(gathering.slug);
   const unrsvp = useUnrsvp(gathering.slug);
 
-  // In demo mode, a status this hook already recorded for this gathering
+  // Without a server, a status this hook already recorded for this gathering
   // wins over the static mock's own `myRsvpStatus`, which never changes: see
   // `demoRsvpStatusBySlug` above.
-  const serverStatus = demoMode
+  const serverStatus = !isServerReconciled
     ? (demoRsvpStatusBySlug.get(gathering.slug) ??
       gathering.myRsvpStatus ??
       null)
@@ -110,7 +114,8 @@ export function useGatheringRsvp(
   // `serverStatus` above, keeping the RSVP the mock's own original status
   // never carries on its own.
   const setStatus = (nextStatus: RsvpStatus) => {
-    if (demoMode) demoRsvpStatusBySlug.set(gathering.slug, nextStatus);
+    if (!isServerReconciled)
+      demoRsvpStatusBySlug.set(gathering.slug, nextStatus);
     setRawStatus(nextStatus);
   };
 
@@ -122,7 +127,8 @@ export function useGatheringRsvp(
   // of how the surface behaves, not a real calendar, so it keeps behaving.
   // Nothing is lost: a demo RSVP reaches no server, and the live path is where
   // a past-gathering RSVP actually mattered (the server now refuses it).
-  const hasEnded = !demoMode && gatheringHasEnded(gathering);
+  // `isRsvpTimingEnforced` is off for exactly those hand-dated events.
+  const hasEnded = isRsvpTimingEnforced && gatheringHasEnded(gathering);
   const canRsvp = !isCancelled && !hasEnded;
   // Live only, for the same reason as `hasEnded`. The demo registry carries no
   // cutoff today, and a hand-dated one would drift into the past with it.
@@ -133,7 +139,7 @@ export function useGatheringRsvp(
   // past the cutoff. The sidebar note still tells them when members were cut off.
   const isRsvpClosed =
     canRsvp &&
-    !demoMode &&
+    isRsvpTimingEnforced &&
     hasCutoffPassed &&
     gathering.viewerIsOrganizer !== true;
 

@@ -3,13 +3,9 @@ import {
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  checkInAttendee,
-  undoCheckIn,
-  type CheckInResultDTO,
-} from "./events.api";
-import { eventKeys } from "./eventKeys";
+import { isDemoScope } from "../../../shared/api/sourceScope";
+import type { CheckInResultDTO } from "./events.api";
+import { eventKeysFor } from "./eventKeys";
 import { attendeeToRow } from "./events.adapters";
 import { isAttendanceWindowClosed } from "./checkInError";
 import type { AttendeesResult } from "./useAttendees";
@@ -23,9 +19,10 @@ import {
 import type { AttendeeArrival } from "./events.api";
 import type { AttendeeRow } from "./events.adapters";
 import { useEventHostScope } from "../eventHostScope";
+import type { CheckInInput } from "./source/door";
+import { useEventSource } from "./useEventSource";
 
-/** What the door is asking for: a name the host tapped, or a card they read. */
-export type CheckInInput = { memberSlug: string } | { cardToken: string };
+export type { CheckInInput };
 
 /**
  * The door (LOC-03).
@@ -41,15 +38,23 @@ export type CheckInInput = { memberSlug: string } | { cardToken: string };
  * Only a name can be checked in optimistically. A scanned card names nobody
  * until the server has read it, so that path simply waits.
  *
- * Demo mode never reaches the network: the demo dashboard keeps its own local
- * guest state, exactly as the prototype always did.
+ * The write crosses the events source port. Without a server to reconcile
+ * with (`isServerReconciled`), it resolves with nothing and the demo
+ * dashboard keeps its own local guest state, exactly as the prototype always
+ * did.
  */
 export function useCheckIn(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
-  const key = eventKeys.attendees(slug, demoMode, apiTarget);
-  const pagesRoot = attendeePagesRoot(slug, demoMode, apiTarget);
+  const key = keys.attendees(slug, apiTarget);
+  const pagesRoot = attendeePagesRoot(
+    slug,
+    isDemoScope(source.scope),
+    apiTarget,
+  );
 
   return useMutation<
     CheckInResultDTO | void,
@@ -61,10 +66,7 @@ export function useCheckIn(slug: string) {
     // not go through, so the global duplicate toast stays quiet.
     meta: { silentError: true },
     mutationKey: checkInMutationKey(slug),
-    mutationFn: async (input) => {
-      if (demoMode) return;
-      return checkInAttendee(slug, input, apiTarget);
-    },
+    mutationFn: (input) => source.checkIn(slug, input, apiTarget),
     onMutate: async (input) => {
       await cancelDoorQueries(queryClient, key, pagesRoot);
       const previous = queryClient.getQueryData<AttendeesResult>(key);
@@ -115,18 +117,25 @@ export function useCheckIn(slug: string) {
         );
       }
     },
-    onSettled: () => refreshDoorGroupsSoon(queryClient, slug, demoMode),
+    onSettled: () =>
+      refreshDoorGroupsSoon(queryClient, slug, isServerReconciled),
   });
 }
 
 /** DELETE /events/:slug/check-ins/:memberSlug — undo, for the tap that landed
  *  on the wrong name. */
 export function useUndoCheckIn(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
-  const key = eventKeys.attendees(slug, demoMode, apiTarget);
-  const pagesRoot = attendeePagesRoot(slug, demoMode, apiTarget);
+  const key = keys.attendees(slug, apiTarget);
+  const pagesRoot = attendeePagesRoot(
+    slug,
+    isDemoScope(source.scope),
+    apiTarget,
+  );
 
   return useMutation<
     CheckInResultDTO | void,
@@ -136,10 +145,7 @@ export function useUndoCheckIn(slug: string) {
   >({
     meta: { silentError: true },
     mutationKey: checkInMutationKey(slug),
-    mutationFn: async (memberSlug) => {
-      if (demoMode) return;
-      return undoCheckIn(slug, memberSlug, apiTarget);
-    },
+    mutationFn: (memberSlug) => source.undoCheckIn(slug, memberSlug, apiTarget),
     onMutate: async (memberSlug) => {
       await cancelDoorQueries(queryClient, key, pagesRoot);
       const previous = queryClient.getQueryData<AttendeesResult>(key);
@@ -168,7 +174,8 @@ export function useUndoCheckIn(slug: string) {
       if (!result) return;
       applyServerResult(queryClient, key, result);
     },
-    onSettled: () => refreshDoorGroupsSoon(queryClient, slug, demoMode),
+    onSettled: () =>
+      refreshDoorGroupsSoon(queryClient, slug, isServerReconciled),
   });
 }
 
@@ -315,9 +322,9 @@ async function cancelDoorQueries(
 function refreshDoorGroupsSoon(
   queryClient: ReturnType<typeof useQueryClient>,
   slug: string,
-  demoMode: boolean,
+  isServerReconciled: boolean,
 ): void {
-  if (demoMode) return;
+  if (!isServerReconciled) return;
   scheduleDoorRefresh(queryClient, slug);
 }
 

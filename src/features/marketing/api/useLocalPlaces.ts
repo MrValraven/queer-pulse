@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { VENUES, type Venue } from "../map.data";
+import type { Venue } from "../map.data";
 import {
   businessToLocal,
   mergeLocalPlaces,
@@ -12,15 +11,16 @@ import {
   type DirectoryPlacesPageFilters,
 } from "./useDirectory";
 import type { DirectoryFacetCountsDTO } from "./directoryFacets.api";
+import { useDirectorySource } from "./useDirectorySource";
 
 export interface LocalPlacesResult {
   places: LocalPlace[];
   /**
    * The size of the whole population `places` is a window onto, so a caller can
-   * say "showing X of Y". Live: the server-reported grand total matching the
-   * current query/safe filter, which counts pages not yet fetched. Demo: the
-   * merged businesses-plus-venues set, because demo is one terminal page and
-   * `places` already holds all of it. Never smaller than `places.length`.
+   * say "showing X of Y": the source's grand total of listings matching the
+   * current filters, which counts pages not yet fetched, plus every venue
+   * that lists on its own beside them (demo only). Never smaller than
+   * `places.length`.
    */
   total: number;
   isLoading: boolean;
@@ -35,31 +35,30 @@ export interface LocalPlacesResult {
   hasNextPage: boolean;
   fetchNextPage: () => void;
   isFetchingNextPage: boolean;
-  /** The server's availability count for every filter option, live only
-   *  (see `DirectoryPlacesPageResult.facets`). Undefined means "not counted". */
+  /** The source's availability count for every filter option (see
+   *  `DirectoryPlacesPageResult.facets`). Undefined means "not counted". */
   facets: DirectoryFacetCountsDTO | undefined;
 }
 
 /**
  * Unified, paginated source for the Local page's list + map (gap-audit
- * HSG-5). Businesses come from `useDirectoryPlacesPage` (demo mock / live,
- * server-filtered + paginated API) — `query`/`safe` are forwarded so the
- * network fetch matches what's actually being searched for instead of every
- * live listing unfiltered. Venues are demo-only and merged in by name
- * (business canonical), so live mode shows businesses alone — no mock venues
- * leak into production.
+ * HSG-5). Businesses come from `useDirectoryPlacesPage` (the directory
+ * source: server-filtered and paginated live, filtered in memory the same
+ * way in demo), with every filter forwarded so the read matches what is
+ * being searched for. The venues the source lists beside them merge in by
+ * name (business canonical). Only the demo source lists any, so live shows
+ * businesses alone and no mock venue reaches production.
  *
- * Every filter but "Open now" goes server-side live, the categories and
- * "Out and about" included, and the server answers each option's count in
+ * Every filter but "Open now" goes to the source, the categories and "Out
+ * and about" included, and the source answers each option's count in
  * `facets` (see `useDirectoryFacetCounts`).
  *
- * The Online tab passes `online`, so its pool comes narrowed (server live,
- * demo fixture in demo) and no venue joins it.
+ * The Online tab passes `online`, so its pool comes narrowed and no venue
+ * joins it.
  */
 export function useLocalPlaces(
   filters: DirectoryPlacesPageFilters = {},
 ): LocalPlacesResult {
-  const { demoMode } = useDemoMode();
   const {
     places: businesses,
     total,
@@ -71,30 +70,30 @@ export function useLocalPlaces(
     fetchNextPage,
     isFetchingNextPage,
     facets,
+    venues,
   } = useDirectoryPlacesPage(filters);
 
+  // Venues all have a door, so the Online tab never merges them, even while
+  // the list tab's page stays on screen as the placeholder for its read.
   const isOnlineOnly = filters.online === true;
-  const places = useMemo(() => {
-    const businessLocals = businesses.map((business) =>
-      businessToLocal(business, demoMode),
-    );
-    // The demo venues all have a door, so the Online tab never merges them.
-    if (!demoMode || isOnlineOnly) return businessLocals;
-    const venueLocals = VENUES.map(venueToLocal);
-    return mergeLocalPlaces(businessLocals, venueLocals);
-  }, [businesses, demoMode, isOnlineOnly]);
+  const places = useMemo(
+    () =>
+      mergeLocalPlaces(
+        businesses.map((business) => businessToLocal(business)),
+        isOnlineOnly ? [] : venues.map(venueToLocal),
+      ),
+    [businesses, venues, isOnlineOnly],
+  );
+
+  // `total` counts listings. A venue with a business twin folds into it, and
+  // every other venue lists on its own, so the population is that total plus
+  // the venues the merge kept (none live, where the source lists no venues).
+  // Without them demo read "Showing 30 of 24 places".
+  const standaloneVenueCount = places.length - businesses.length;
 
   return {
     places,
-    // Demo owns its own total. `total` from the businesses page counts the
-    // `DIRECTORY_PLACES` fixture alone, but demo also merges the `VENUES`
-    // fixture on top, and every venue with no business twin survives that
-    // merge, so `places.length` exceeded it and the results header rendered
-    // "Showing 30 of 24 places". Demo is a single terminal page with nothing
-    // left to fetch, so the merged set IS the whole population and counting it
-    // is the honest fix. Live mode keeps the server's grand total, which is
-    // larger than `places.length` for the real reason: pages not fetched yet.
-    total: demoMode ? places.length : total,
+    total: total + standaloneVenueCount,
     isLoading,
     isError,
     isFetchNextPageError,
@@ -102,23 +101,20 @@ export function useLocalPlaces(
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
-    // Demo has no server facets: the page counts the merged set itself.
-    facets: demoMode ? undefined : facets,
+    facets,
   };
 }
 
 /**
- * A single venue by id, for the (demo-only) venue detail page. Live mode returns
- * undefined so the page redirects to the directory.
+ * A single venue by id, for the (demo-only) venue detail page, read through
+ * the directory source. The live source lists no venues and answers
+ * undefined, so the page redirects to the directory.
  */
 export function useLocalVenue(id: string | undefined): {
   venue: Venue | undefined;
   isLoading: boolean;
 } {
-  const { demoMode } = useDemoMode();
-  const venue =
-    demoMode && id
-      ? VENUES.find((candidate) => candidate.id === id)
-      : undefined;
+  const source = useDirectorySource();
+  const venue = id ? source.venue(id) : undefined;
   return { venue, isLoading: false };
 }

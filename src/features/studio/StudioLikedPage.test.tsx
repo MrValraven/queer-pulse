@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../test/TestProviders";
 import { createStudioPlayerTestValue } from "../../test/studioPlayerTestValue";
 import { DEMO_LIBRARY_SAVES } from "./studioLibrary.data";
+import { isStudioLinkParamOf } from "./studioLinkParam";
 import { resetStudioLibrarySeedForTests } from "./api/useStudioLibrarySaves";
 import {
   StudioPlayerContext,
@@ -89,16 +90,29 @@ describe("Liked songs page (demo)", () => {
     ];
     const queuedIds = items.map((item) => item.trackId);
     expect(queuedIds.length).toBeGreaterThan(0);
-    const rowTrackIds = within(list)
+    // A row links its track on the readable link,
+    // `/studio/track/<title>-<code>`, so each queued id is matched to the
+    // row whose link param names it.
+    const rowLinkParams = within(list)
       .getAllByRole("link")
       .map((link) =>
-        new URL(
-          link.getAttribute("href") ?? "",
-          "https://qp.test",
-        ).searchParams.get("id"),
+        decodeURIComponent(
+          new URL(link.getAttribute("href") ?? "", "https://qp.test").pathname
+            .split("/")
+            .at(-1) ?? "",
+        ),
       );
-    expect(queuedIds).toEqual(
-      rowTrackIds.filter((trackId) => queuedIds.includes(trackId ?? "")),
+    const queuedRowIndexes = queuedIds.map((trackId) =>
+      rowLinkParams.findIndex((linkParam) =>
+        isStudioLinkParamOf(linkParam, trackId),
+      ),
+    );
+    expect(queuedRowIndexes).not.toContain(-1);
+    expect(new Set(queuedRowIndexes).size).toBe(queuedRowIndexes.length);
+    expect(queuedRowIndexes).toEqual(
+      [...queuedRowIndexes].sort(
+        (firstIndex, secondIndex) => firstIndex - secondIndex,
+      ),
     );
   });
 

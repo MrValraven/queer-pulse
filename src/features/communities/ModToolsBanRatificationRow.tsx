@@ -49,6 +49,7 @@ export function ModToolsBanRatificationRow({
   fallbackDays,
   isDeciding,
   onDecide,
+  showStaffBadge = true,
 }: {
   hold: CommunityBanRatificationDTO;
   /** What an unsigned bar settles at, served by the API so no copy here
@@ -59,6 +60,9 @@ export function ModToolsBanRatificationRow({
     hold: CommunityBanRatificationDTO,
     decision: CommunityBanRatifyDecision,
   ) => void;
+  /** Off on a marketing sample, where the badge would load the staff and
+   *  ambassador rosters for a visitor. */
+  showStaffBadge?: boolean;
 }) {
   const { t } = useCommunityCopy();
   const fmt = useFormat();
@@ -103,6 +107,7 @@ export function ModToolsBanRatificationRow({
             isInactiveMember: isInactiveMemberRef(hold.member),
           }}
           size={32}
+          showStaffBadge={showStaffBadge}
         />
       )}
 

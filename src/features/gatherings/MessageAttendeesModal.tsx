@@ -27,14 +27,20 @@ export function MessageAttendeesModal({
   onClose,
 }: {
   slug: string;
-  attendeeCount: number;
+  /** The guests holding a seat; `null` while the roster has not answered,
+   *  and the Send button then names no number. */
+  attendeeCount: number | null;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const sendAnnouncement = useSendEventAnnouncement(slug);
   const [body, setBody] = useState("");
-  const [sentCount, setSentCount] = useState<number | null>(null);
+  // Set once the send lands; its count is `null` when neither the server
+  // nor the roster gave one, and the success panel then states no figure.
+  const [sentResult, setSentResult] = useState<{
+    sentCount: number | null;
+  } | null>(null);
 
   const trimmed = body.trim();
   const canSend =
@@ -49,16 +55,19 @@ export function MessageAttendeesModal({
       // the confirmation quotes that rather than the roster size the modal
       // happened to be opened with. Demo has no server, so it falls back.
       onSuccess: (announcement) =>
-        setSentCount(announcement?.recipientCount ?? attendeeCount),
+        setSentResult({
+          sentCount: announcement?.recipientCount ?? attendeeCount,
+        }),
       onError: (error) => showToast(hostToolErrorMessage(error, t), "error"),
     });
   };
 
   // `successMeta` exists ONLY as `_one`/`_other`, and `resolveEntry` selects a
   // plural from `options.count` alone, so calling it with no options resolved
-  // to nothing and rendered the raw key on the success panel. `sentCount` is
-  // non-null inside this branch.
-  if (sentCount !== null) {
+  // to nothing and rendered the raw key on the success panel. A send with no
+  // known count reads the count-free lines.
+  if (sentResult !== null) {
+    const { sentCount } = sentResult;
     return (
       <GatheringSuccessPanel
         title={
@@ -68,15 +77,23 @@ export function MessageAttendeesModal({
           />
         }
         sub={
-          <Translation
-            i18nKey="gatherings:manage.messageModal.successSub"
-            values={{ count: sentCount }}
-            components={{ b: <b /> }}
-          />
+          sentCount === null ? (
+            t("gatherings:manage.messageModal.successSubUncounted")
+          ) : (
+            <Translation
+              i18nKey="gatherings:manage.messageModal.successSub"
+              values={{ count: sentCount }}
+              components={{ b: <b /> }}
+            />
+          )
         }
-        meta={t("gatherings:manage.messageModal.successMeta", {
-          count: sentCount,
-        })}
+        meta={
+          sentCount === null
+            ? t("gatherings:manage.messageModal.successMetaUncounted")
+            : t("gatherings:manage.messageModal.successMeta", {
+                count: sentCount,
+              })
+        }
         onClose={onClose}
       />
     );
@@ -96,9 +113,11 @@ export function MessageAttendeesModal({
           <Button variant="primary" onClick={send} disabled={!canSend}>
             {sendAnnouncement.isPending
               ? t("gatherings:manage.messageModal.sendingCta")
-              : t("gatherings:manage.messageModal.sendCta", {
-                  count: attendeeCount,
-                })}
+              : attendeeCount === null
+                ? t("gatherings:manage.messageModal.sendCtaUncounted")
+                : t("gatherings:manage.messageModal.sendCta", {
+                    count: attendeeCount,
+                  })}
           </Button>
         </>
       }

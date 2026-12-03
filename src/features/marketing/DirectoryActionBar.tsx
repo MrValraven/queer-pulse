@@ -2,7 +2,6 @@ import { FiHeart, FiNavigation, FiPhone } from "react-icons/fi";
 import { Button, IconButton, Tooltip } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useSaved } from "../../app/providers/useSaved";
 import { businessPath, routes } from "../../app/routeMap";
 import {
@@ -10,6 +9,7 @@ import {
   operatingStateOf,
   type DirectoryPlace,
 } from "./directoryPlaces";
+import { useDirectorySource } from "./api/useDirectorySource";
 import { directionsHref } from "./businessCoords";
 import {
   buildDirectoryShareMessage,
@@ -75,7 +75,7 @@ interface Props {
 export function DirectoryActionBar({ place, preview = false }: Props) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   const { isSaved, toggleSave } = useSaved();
 
   if (preview) return null;
@@ -120,7 +120,7 @@ export function DirectoryActionBar({ place, preview = false }: Props) {
               IconButton wraps and states the accessible name itself. */}
           <Button
             variant="icon"
-            href={directionsHref(place, demoMode)}
+            href={directionsHref(place, source.placePin(place))}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={directionsLabel}

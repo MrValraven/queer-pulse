@@ -60,7 +60,10 @@ describe("rail playlists (demo)", () => {
     const albumLink = await findRowLink("Cidade dos santos");
     expect(albumLink).toHaveAttribute(
       "href",
-      "/studio/album?id=demo-release-cidade-dos-santos",
+      `/studio/album/${buildStudioLinkParam(
+        "demo-release-cidade-dos-santos",
+        "Cidade dos santos",
+      )}`,
     );
     expect(albumLink).toHaveTextContent("Album · Mariana Sol");
     expect(albumLink).not.toHaveAttribute("aria-current");

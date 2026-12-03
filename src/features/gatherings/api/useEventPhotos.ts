@@ -1,16 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  attachEventPhoto,
-  getEventPhotos,
-  removeEventPhoto,
-  type EventPhotoDTO,
-} from "./events.api";
-import { demoEventPhotos } from "./eventPhotos.mock";
+import { isDemoScope, type SourceScope } from "../../../shared/api/sourceScope";
+import type { EventPhotoDTO } from "./events.api";
+import { useEventSource } from "./useEventSource";
 
 /** The one cache key the album reads and both album mutations patch. */
-function eventPhotosKey(demoMode: boolean, slug: string) {
-  return ["event-photos", demoMode, slug];
+function eventPhotosKeyFor(scope: SourceScope, slug: string) {
+  return ["event-photos", isDemoScope(scope), slug];
 }
 
 /**
@@ -19,19 +14,15 @@ function eventPhotosKey(demoMode: boolean, slug: string) {
  * which the backend gates to participants (host/cohosts/going).
  */
 export function useEventPhotos(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const query = useQuery({
-    queryKey: eventPhotosKey(demoMode, slug),
-    enabled: demoMode || slug !== "",
-    queryFn: async (): Promise<EventPhotoDTO[]> => {
-      // The fixture is reachable ONLY through demoMode. A live album with no
-      // slug yet never runs this (`enabled` is false above) and must never
-      // fall back to the mock: its ids are `demo-photo-0`, not uuids, so a
-      // report or a delete raised against one could not work.
-      if (demoMode) return demoEventPhotos();
-      const { photos } = await getEventPhotos(slug);
-      return photos;
-    },
+    queryKey: eventPhotosKeyFor(source.scope, slug),
+    // The fixture lives in the demo adapter alone. A live album with no slug
+    // yet never reads and never falls back to the mock: its ids are
+    // `demo-photo-0`, so a report or a delete raised against one could not
+    // work.
+    enabled: source.canReadPhotos(slug),
+    queryFn: (): Promise<EventPhotoDTO[]> => source.readPhotos(slug),
   });
   return {
     photos: query.data ?? [],
@@ -43,12 +34,13 @@ export function useEventPhotos(slug: string) {
 
 /** Attach an uploaded photo (organizers only, enforced server-side). */
 export function useAttachEventPhoto(slug: string) {
+  const source = useEventSource();
   const client = useQueryClient();
   return useMutation({
     // GatheringPhotosLive toasts its own error, so silence the global duplicate.
     meta: { silentError: true },
     mutationFn: (body: { key: string; caption?: string }) =>
-      attachEventPhoto(slug, body),
+      source.attachPhoto(slug, body),
     onSuccess: () => client.invalidateQueries({ queryKey: ["event-photos"] }),
   });
 }
@@ -71,9 +63,9 @@ export function useAttachEventPhoto(slug: string) {
  * album fixture is not persisted, so a live DELETE has nothing to act on.
  */
 export function useRemoveEventPhoto(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const client = useQueryClient();
-  const queryKey = eventPhotosKey(demoMode, slug);
+  const queryKey = eventPhotosKeyFor(source.scope, slug);
 
   return useMutation<
     void,
@@ -82,10 +74,7 @@ export function useRemoveEventPhoto(slug: string) {
     { previousPhotos: EventPhotoDTO[] | undefined }
   >({
     meta: { silentError: true },
-    mutationFn: async ({ photoId }) => {
-      if (demoMode) return;
-      await removeEventPhoto(slug, photoId);
-    },
+    mutationFn: ({ photoId }) => source.removePhoto(slug, photoId),
     onMutate: async ({ photoId }) => {
       await client.cancelQueries({ queryKey });
       const previousPhotos = client.getQueryData<EventPhotoDTO[]>(queryKey);
@@ -98,8 +87,9 @@ export function useRemoveEventPhoto(slug: string) {
       if (context) client.setQueryData(queryKey, context.previousPhotos);
     },
     onSettled: () => {
-      // Demo mode would refetch the fixture and undo the optimistic removal.
-      if (demoMode) return;
+      // Without a server to reconcile, a refetch would resolve the fixture
+      // and undo the optimistic removal.
+      if (!source.capabilities.isServerReconciled) return;
       void client.invalidateQueries({ queryKey });
     },
   });

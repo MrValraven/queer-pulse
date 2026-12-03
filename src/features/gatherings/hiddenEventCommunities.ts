@@ -5,7 +5,7 @@ import type {
   QueryKey,
 } from "@tanstack/react-query";
 import type { HiddenEventCommunityDTO } from "./api/hiddenEventCommunities.api";
-import type { EventsPageVM } from "./api/useEvents";
+import type { EventsPageVM } from "./api/source/list";
 import { calendarEvents, type CalendarEvent } from "./data";
 import {
   DEMO_EVENT_COMMUNITIES,
@@ -114,22 +114,15 @@ export type UpcomingListSnapshot = Array<
 >;
 
 /**
- * Drops every cached upcoming row `isDroppedOptimistically` picks and lowers
- * each page's `total` by the rows dropped, so the infinite query never asks
- * for a page that now overshoots. Demo passes the hidden list before this
- * hide. Returns the lists as they were, for `onError`.
+ * Drops every cached upcoming row `isDropped` picks (the source's
+ * `dropRuleForHide`, built on `isDroppedOptimistically`) and lowers each
+ * page's `total` by the rows dropped, so the infinite query never asks for a
+ * page that now overshoots. Returns the lists as they were, for `onError`.
  */
 export function dropCommunityFromUpcomingPages(
   queryClient: QueryClient,
-  communityId: string,
-  demoHiddenRowsBefore?: readonly HiddenEventCommunityDTO[],
+  isDropped: (event: CalendarEvent) => boolean,
 ): UpcomingListSnapshot {
-  const demoHiddenIdsAfterHide = demoHiddenRowsBefore
-    ? new Set([
-        ...demoHiddenRowsBefore.map((row) => row.communityId),
-        communityId,
-      ])
-    : undefined;
   const snapshot = queryClient.getQueriesData<InfiniteData<EventsPageVM>>(
     HIDEABLE_UPCOMING_LISTS,
   );
@@ -137,8 +130,7 @@ export function dropCommunityFromUpcomingPages(
     HIDEABLE_UPCOMING_LISTS,
     (data) => {
       if (!data) return data;
-      const isKept = (event: CalendarEvent) =>
-        !isDroppedOptimistically(event, communityId, demoHiddenIdsAfterHide);
+      const isKept = (event: CalendarEvent) => !isDropped(event);
       const droppedCount = data.pages.reduce(
         (count, page) =>
           count + page.items.filter((event) => !isKept(event)).length,

@@ -11,7 +11,15 @@ const AUDIENCE_SOURCES = [
 
 describe("audience join-request sources", () => {
   it("appends the four audience sources", () => {
-    expect(JOIN_REQUEST_SOURCES.slice(-7, -3)).toEqual(AUDIENCE_SOURCES);
+    // Read from the first audience source, so a source appended later (such
+    // as homepage_faces) leaves the block where it is.
+    const firstAudienceIndex = JOIN_REQUEST_SOURCES.indexOf("for_businesses");
+    expect(
+      JOIN_REQUEST_SOURCES.slice(
+        firstAudienceIndex,
+        firstAudienceIndex + AUDIENCE_SOURCES.length,
+      ),
+    ).toEqual(AUDIENCE_SOURCES);
     expect(sourceLabelKey("for_performers")).toBe(
       "admin:members.verify.source.for_performers",
     );
@@ -33,8 +41,14 @@ const STUDIO_SOURCES = ["studio_landing", "studio_artist"];
 
 describe("Studio landing join-request sources", () => {
   it("appends the two Studio sources before the Cinema source", () => {
-    expect(JOIN_REQUEST_SOURCES.slice(-3, -1)).toEqual(STUDIO_SOURCES);
-    expect(JOIN_REQUEST_SOURCES.at(-1)).toBe("cinema_landing");
+    const cinemaIndex = JOIN_REQUEST_SOURCES.indexOf("cinema_landing");
+    expect(cinemaIndex).toBeGreaterThan(-1);
+    expect(
+      JOIN_REQUEST_SOURCES.slice(
+        cinemaIndex - STUDIO_SOURCES.length,
+        cinemaIndex,
+      ),
+    ).toEqual(STUDIO_SOURCES);
     expect(sourceLabelKey("studio_artist")).toBe(
       "admin:members.verify.source.studio_artist",
     );

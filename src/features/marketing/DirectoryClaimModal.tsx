@@ -8,8 +8,8 @@ import {
 import { useToast } from "../../shared/components/feedback/useToast";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useClaimListing } from "./api/useClaimListing";
+import { useDirectorySource } from "./api/useDirectorySource";
 import { useListingClaimPolicy } from "./listBusiness/api/useListingClaims";
 import { ClaimAffirmingBaselinePledge } from "./ClaimAffirmingBaselinePledge";
 import { DirectoryClaimSuccessPanel } from "./DirectoryClaimSuccessPanel";
@@ -37,7 +37,7 @@ export function DirectoryClaimModal({
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   const claim = useClaimListing(listingRef);
   // The turnaround and the evidence hints come from GET /listings/claim-policy,
   // never from a second copy in this component: the number promised here has to
@@ -70,7 +70,7 @@ export function DirectoryClaimModal({
         onClose={onClose}
         placeName={placeName}
         policy={policy}
-        demoMode={demoMode}
+        hasFiledClaimsPage={source.capabilities.hasFiledClaimsPage}
       />
     );
   }

@@ -20,6 +20,7 @@ import {
   type GatheringDetail,
 } from "./data";
 import { useAttendees } from "./api/useAttendees";
+import { useEventSource } from "./api/useEventSource";
 import { useUpdateEvent, useCancelEvent } from "./api/useEventMutations";
 import { useEventHostScope } from "./eventHostScope";
 import { useManageGatheringTab } from "./useManageGatheringTab";
@@ -45,13 +46,11 @@ import styles from "./ManageGatheringPage.module.css";
  * `Frame` wraps the page; the member page keeps the default `PageShell`.
  */
 export function ManageGatheringDashboard({
-  demoMode,
   gathering,
   slug,
   routeParam,
   Frame = PageShell,
 }: {
-  demoMode: boolean;
   gathering: GatheringDetail | null;
   slug: string;
   /** The raw `:slug` route param the detail query is keyed on. */
@@ -61,6 +60,7 @@ export function ManageGatheringDashboard({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const source = useEventSource();
   const scope = useEventHostScope();
   // The share card's Copy button writes the real public link to the clipboard
   // (it used to only raise the "Link copied!" toast and copy nothing).
@@ -75,7 +75,7 @@ export function ManageGatheringDashboard({
   const cancelEvent = useCancelEvent(slug);
   // Shared with the Attendees tab via the react-query cache (same key), so this
   // is free; live reads real going/waitlist counts, demo keeps the static ones.
-  const { data: attendees } = useAttendees(slug);
+  const attendeesRead = useAttendees(slug);
   // The draft the edit modal opened on, or null while it is closed. Kept
   // whole because the modal freezes it, and Save reads the host's guest
   // changes against the list it holds.
@@ -129,11 +129,11 @@ export function ManageGatheringDashboard({
   const { requestDelete, isDeletePending, deleteDialog } =
     useDeleteGatheringFlow({ slug, title: gatheringState.title, routeParam });
 
-  const { daysToGo, attendeeCount, overviewCounts } = manageGatheringCounts(
-    demoMode,
-    gathering,
-    attendees,
-  );
+  // The demo prototype's numbers are its own, whatever the event and the
+  // roster say; a live dashboard counts its own gathering's.
+  const { daysToGo, attendeeCount, overviewStats } =
+    source.dashboardCountsSnapshot() ??
+    manageGatheringCounts(gathering, attendeesRead);
 
   const { requestCancel, cancelDialog } = useCancelGatheringFlow({
     slug,
@@ -180,7 +180,7 @@ export function ManageGatheringDashboard({
               isDeletePending={isDeletePending}
               details={gatheringState.details}
               description={gatheringState.description}
-              overviewCounts={overviewCounts}
+              overviewStats={overviewStats}
               updatedAt={gathering?.updatedAt}
               venueListingId={gatheringState.venueListingId}
               venueListing={gatheringState.venueListing}
@@ -193,7 +193,11 @@ export function ManageGatheringDashboard({
               isQuizFormat={isQuizFormat}
               isQuizshowVisible={isQuizshowVisible}
               onUpdateSettings={(patch) => {
-                if (!demoMode) updateEvent.mutate(patch);
+                // A toggle's write only persists it, so without a server
+                // that keeps writes the toggle stays local to the page.
+                if (source.capabilities.isServerReconciled) {
+                  updateEvent.mutate(patch);
+                }
               }}
               buildEditDraft={() => editDraftFromState(gatheringState)}
               onSaveEdit={editSave.saveFieldEdit}

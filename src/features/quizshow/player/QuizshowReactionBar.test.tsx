@@ -232,7 +232,11 @@ describe("QuizshowReactionBar", () => {
       screen.getByRole("button", { name: "Party" }).click();
       await Promise.resolve();
     });
-    expect(screen.queryByRole("alert")).toBeNull();
+    // TestProviders keeps the toast deck's assertive region mounted from the
+    // first paint, so every alert region on the page has to stay empty.
+    for (const alertRegion of screen.queryAllByRole("alert")) {
+      expect(alertRegion).toBeEmptyDOMElement();
+    }
     expect(screen.queryByText(/too many|between questions/i)).toBeNull();
   });
 

@@ -102,7 +102,7 @@ const PUBLIC_TAB_CANDIDATES: BottomTab[] = [
  * The tab set a logged-out visitor gets, derived rather than hand-maintained.
  *
  * `isGatedLink` is the same predicate the route guard and the nav/footer
- * filtering use, so this list follows `GATED_PATTERNS` automatically: gating a
+ * filtering use, so this list follows the access rules in `app/accessRules.ts` automatically: gating a
  * destination drops it from here in the same commit, and the signed-out bar can
  * never advertise a page that bounces to sign-in.
  */
@@ -128,7 +128,7 @@ if (
     isGatedLink(tab.href),
   ).map((tab) => `${tab.key} (${tab.href})`);
   throw new Error(
-    `PUBLIC_TAB_CANDIDATES has drifted from authGate.ts: ${gatedTabs.join(", ")} ${gatedTabs.length === 1 ? "is" : "are"} gated, so a signed-out visitor would lose ${gatedTabs.length === 1 ? "that tab" : "those tabs"}. Point the entry at a public destination, or ungate it in GATED_PATTERNS.`,
+    `PUBLIC_TAB_CANDIDATES has drifted from the access rules in app/accessRules.ts: ${gatedTabs.join(", ")} ${gatedTabs.length === 1 ? "is" : "are"} gated, so a signed-out visitor would lose ${gatedTabs.length === 1 ? "that tab" : "those tabs"}. Point the entry at a public destination, or ungate it in the access rules (app/accessRules.ts).`,
   );
 }
 

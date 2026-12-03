@@ -206,7 +206,11 @@ describe("updateDemoLandingFeature", () => {
       landingPhotoUrl: null,
       photoSource: "avatar",
     });
-    expect(readDemoMemberOverride(member.targetId)?.photoUrl).toBeNull();
+    // An override with every field null is dropped, so a missing override
+    // also means the homepage shows no photo.
+    expect(
+      readDemoMemberOverride(member.targetId)?.photoUrl ?? null,
+    ).toBeNull();
   });
 
   it("refuses a photo or a framing on a non-member slot", () => {

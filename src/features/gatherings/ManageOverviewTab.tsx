@@ -28,18 +28,12 @@ import {
 import type { RunBySaveOutcome } from "./useGatheringEditSave";
 import { GatheringDescriptionText } from "./GatheringDescriptionText";
 import { useEventHostScope } from "./eventHostScope";
+import type { OverviewStats } from "./manageGatheringState";
+import { OverviewStatChips } from "./ManageOverviewStats";
 import styles from "./ManageGatheringPage.module.css";
 
 export type { GatheringDetail } from "./OverviewDetailRows";
-
-/** Live overview counts; when absent the tab shows its static demo trio. */
-export interface OverviewCounts {
-  going: number;
-  waitlist: number;
-  /** `null` for an event with no capacity or an RSVP link on another site:
-   *  the spots-left and waitlist chips are left out. */
-  spotsLeft: number | null;
-}
+export type { OverviewCounts } from "./manageGatheringState";
 
 /**
  * Which focused editor each details row opens. The date and the time are one
@@ -69,8 +63,9 @@ interface OverviewTabProps {
   slug: string;
   details: GatheringDetail[];
   description: string;
-  /** Live going/waitlist/spots-left; absent → the static demo trio. */
-  counts?: OverviewCounts;
+  /** The going/waitlist/spots-left chips, or where their read stands. The
+   *  source supplies them: demo's prototype trio, live's counted roster. */
+  stats: OverviewStats;
   /**
    * When the host last edited this gathering, from the API (PRD-191).
    *
@@ -107,7 +102,7 @@ export function OverviewTab({
   slug,
   details,
   description,
-  counts,
+  stats,
   updatedAt,
   venueListingId,
   venueListing,
@@ -172,41 +167,9 @@ export function OverviewTab({
 
   const lastEditedDays = daysSince(updatedAt ?? LAST_EDITED_AT);
 
-  // Keyed by a stable id: the labels are translated text, which reads "" for
-  // every chip until the catalog loads.
-  const isUncapped = counts?.spotsLeft === null;
-  const stats = [
-    {
-      id: "going",
-      count: counts?.going ?? 14,
-      label: t("gatherings:manage.overview.stat.going"),
-    },
-    ...(isUncapped
-      ? []
-      : [
-          {
-            id: "waitlist",
-            count: counts?.waitlist ?? 3,
-            label: t("gatherings:manage.overview.stat.waitlist"),
-          },
-          {
-            id: "spotsLeft",
-            count: counts?.spotsLeft ?? 6,
-            label: t("gatherings:manage.overview.stat.spotsLeft"),
-          },
-        ]),
-  ];
-
   return (
     <div>
-      <div className={styles.statsRow}>
-        {stats.map(({ id, count, label }) => (
-          <div className={styles.statChip} key={id}>
-            <div className={styles.scN}>{count}</div>
-            <div className={styles.scL}>{label}</div>
-          </div>
-        ))}
-      </div>
+      <OverviewStatChips stats={stats} />
       <OverviewDetailRows
         details={detailRows}
         venueListing={venueListing}

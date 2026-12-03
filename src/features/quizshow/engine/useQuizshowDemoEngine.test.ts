@@ -2,11 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   demoEndSession,
   demoOpenSession,
+  demoPutQuiz,
   demoQuizFor,
   resetQuizshowDemoStore,
 } from "../api/quizshowDemoStore";
 import { QUIZSHOW_DEMO_LIVE_SLUG } from "../api/quizshowDemoStore.data";
+import {
+  QUIZSHOW_DEMO_TEMPLATE_IDS,
+  templateSeedById,
+} from "../demo/quizshowTemplates.data";
 import { QUIZSHOW_DEMO_SESSION_ID } from "../quizshow.constants";
+import { normaliseStoredQuizShape } from "../quizshowNormalise";
 import {
   createQuizshowDemoController,
   demoEventGivingOf,
@@ -90,6 +96,15 @@ describe("demo practice night on a loop", () => {
 
   it("keeps the practice badge after the night ends and the presenter loops", () => {
     resetQuizshowDemoStore();
+    // A lobby opens only on a saved quiz, and the live demo event starts with none.
+    demoPutQuiz(QUIZSHOW_DEMO_LIVE_SLUG, {
+      ...normaliseStoredQuizShape(
+        structuredClone(
+          templateSeedById(QUIZSHOW_DEMO_TEMPLATE_IDS.prideHistory).quiz,
+        ),
+      ),
+      expectedUpdatedAt: null,
+    });
     demoOpenSession(QUIZSHOW_DEMO_LIVE_SLUG, {
       playMode: "solo",
       maxTeamSize: null,

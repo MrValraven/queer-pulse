@@ -55,8 +55,9 @@ describe("MentionTextarea book club suggestions", () => {
       </TestProviders>,
     );
     await awaitCatalog("communities");
+    // The textarea is a combobox over its suggestion list (`aria-autocomplete`).
     await userEvent.type(
-      screen.getByRole("textbox", { name: "Write a post" }),
+      screen.getByRole("combobox", { name: "Write a post" }),
       "c/sun",
     );
     const bookClubOption = screen.getByRole("option", {
@@ -76,7 +77,7 @@ describe("MentionTextarea book club suggestions", () => {
       </TestProviders>,
     );
     await awaitCatalog("communities");
-    const textbox = screen.getByRole("textbox", { name: "Write a post" });
+    const textbox = screen.getByRole("combobox", { name: "Write a post" });
     await userEvent.type(textbox, "c/sunday");
     await userEvent.click(
       screen.getByRole("option", { name: /Sunday Readers/ }),

@@ -282,11 +282,18 @@ describe("QuizshowStudio on a game", () => {
     expect(
       within(afterDarkRow).getByRole("button", { name: "Replace the quiz" }),
     ).toHaveAttribute("aria-disabled", "true");
+    // Adding rounds stays open: its checklist holds the adults rounds instead.
+    const addRounds = within(afterDarkRow).getByRole("button", {
+      name: "Add rounds from this quiz",
+    });
+    expect(addRounds).not.toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(addRounds);
+    const checkboxes = await within(afterDarkRow).findAllByRole("checkbox");
     expect(
-      within(afterDarkRow).getByRole("button", {
-        name: "Add rounds from this quiz",
-      }),
-    ).toHaveAttribute("aria-disabled", "true");
+      checkboxes.some(
+        (checkbox) => checkbox.getAttribute("aria-disabled") === "true",
+      ),
+    ).toBe(true);
   });
 
   it("copies into a blank game without asking to replace it", async () => {

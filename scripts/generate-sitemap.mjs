@@ -12,9 +12,9 @@
  * every public page to search engines (Googlebot renders JS and finds them).
  *
  * The public path list and the gated-path check both live in
- * `./publicPaths.mjs`, which is in turn a mirror of `src/app/authGate.ts`
- * (GATED_PATTERNS / PUBLIC_EXCEPTIONS). If you change authGate, mirror it in
- * publicPaths.mjs.
+ * `./publicPaths.mjs`, which reads them from `src/app/accessRules.ts`, the
+ * same rules the app gate reads. To change what is public or indexed, edit
+ * the rules there.
  */
 
 import { writeFileSync } from "node:fs";

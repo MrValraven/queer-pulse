@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { awaitCatalog } from "../../test/awaitCatalog";
 import { TestProviders } from "../../test/TestProviders";
 import type { GatheringDetail } from "./data";
 import { GatheringRsvpControl } from "./GatheringRsvpControl";
@@ -42,12 +43,12 @@ function rsvpState(overrides: Partial<GatheringRsvpState>): GatheringRsvpState {
   };
 }
 
-function renderControl(
+async function renderControl(
   gathering: GatheringDetail,
   rsvp: GatheringRsvpState,
   isViewerHost = false,
 ) {
-  return render(
+  const view = render(
     <TestProviders>
       <GatheringRsvpControl
         gathering={gathering}
@@ -58,11 +59,14 @@ function renderControl(
       />
     </TestProviders>,
   );
+  // The gatherings catalog loads on demand: wait for it before reading copy.
+  await awaitCatalog("gatherings");
+  return view;
 }
 
 describe("GatheringRsvpControl with an external RSVP link", () => {
-  it("leads with the link, then the caption, mark me going and Maybe, with no waitlist", () => {
-    renderControl(externalGathering(EXTERNAL_RSVP_URL), rsvpState({}));
+  it("leads with the link, then the caption, mark me going and Maybe, with no waitlist", async () => {
+    await renderControl(externalGathering(EXTERNAL_RSVP_URL), rsvpState({}));
 
     const link = screen.getByRole("link", { name: /RSVP on shotgun\.live/ });
     expect(link).toHaveAttribute("href", EXTERNAL_RSVP_URL);
@@ -86,8 +90,8 @@ describe("GatheringRsvpControl with an external RSVP link", () => {
     expect(screen.queryByText("Join the waitlist")).not.toBeInTheDocument();
   });
 
-  it("keeps the link but drops mark me going once the cutoff has passed", () => {
-    renderControl(
+  it("keeps the link but drops mark me going once the cutoff has passed", async () => {
+    await renderControl(
       externalGathering(EXTERNAL_RSVP_URL),
       rsvpState({ isRsvpClosed: true, rsvpClosesAt: new Date(2020, 0, 1) }),
     );
@@ -110,8 +114,8 @@ describe("GatheringRsvpControl with an external RSVP link", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("gives a maybe the link and mark me going, with no find-your-RSVP line", () => {
-    renderControl(
+  it("gives a maybe the link and mark me going, with no find-your-RSVP line", async () => {
+    await renderControl(
       externalGathering(EXTERNAL_RSVP_URL),
       rsvpState({ status: "maybe", isMaybe: true }),
     );
@@ -130,8 +134,8 @@ describe("GatheringRsvpControl with an external RSVP link", () => {
     expect(screen.queryByText(/Find your RSVP/)).not.toBeInTheDocument();
   });
 
-  it("shows no link on a cancelled event", () => {
-    renderControl(
+  it("shows no link on a cancelled event", async () => {
+    await renderControl(
       externalGathering(EXTERNAL_RSVP_URL),
       rsvpState({ canRsvp: false, isCancelled: true }),
     );
@@ -141,8 +145,8 @@ describe("GatheringRsvpControl with an external RSVP link", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("tells a going member where to find their RSVP, with the host as a link", () => {
-    renderControl(
+  it("tells a going member where to find their RSVP, with the host as a link", async () => {
+    await renderControl(
       externalGathering(EXTERNAL_RSVP_URL),
       rsvpState({ status: "going", isConfirmed: true }),
     );
@@ -154,8 +158,8 @@ describe("GatheringRsvpControl with an external RSVP link", () => {
     expect(hostLink).toHaveAttribute("rel", "noopener noreferrer nofollow");
   });
 
-  it("tells the host that guests RSVP on the other site", () => {
-    renderControl(
+  it("tells the host that guests RSVP on the other site", async () => {
+    await renderControl(
       externalGathering(EXTERNAL_RSVP_URL),
       rsvpState({ status: "going", isConfirmed: true }),
       true,
@@ -174,8 +178,8 @@ describe("GatheringRsvpControl with an external RSVP link", () => {
 });
 
 describe("GatheringRsvpControl without an external RSVP link", () => {
-  it("keeps the primary RSVP button and shows no link", () => {
-    renderControl(externalGathering(null), rsvpState({}));
+  it("keeps the primary RSVP button and shows no link", async () => {
+    await renderControl(externalGathering(null), rsvpState({}));
 
     expect(screen.getByRole("button", { name: "RSVP" })).toBeInTheDocument();
     expect(

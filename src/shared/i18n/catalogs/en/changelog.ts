@@ -42,6 +42,14 @@ export const changelog: Catalog = {
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-12-03.headline":
     "The signed-out homepage shows all its sections after every refresh.",
+  "changelog.entries.small-fixes-events-quizzes-pushes.title":
+    "Tidier event lines and quiz saves",
+  "changelog.entries.small-fixes-events-quizzes-pushes.body":
+    "Event lines lose a stray space, saved quizzes stop reading as unsaved and Go together pushes speak Portuguese.",
+  "changelog.entries.event-hosts-see-real-counts.title":
+    "Real guest counts for event hosts",
+  "changelog.entries.event-hosts-see-real-counts.body":
+    "Hosts see real guest counts or why they are missing, topic and home-match pushes follow your switches, and your data export now carries your pinned messages and article versions.",
   "changelog.entries.featured-member-pronouns.title":
     "Pronouns beside featured members",
   "changelog.entries.featured-member-pronouns.body":

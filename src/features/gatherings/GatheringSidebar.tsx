@@ -1,13 +1,11 @@
 import { Link } from "react-router-dom";
 import { FiLock, FiVideo } from "react-icons/fi";
-import { Avatar, type AvatarTint } from "../../shared/components/ui";
+import { Avatar } from "../../shared/components/ui";
 import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
-import { initialsFromParts } from "../../shared/lib/initials";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
-import { memberProfiles } from "../members/data/memberProfiles";
+import { useEventSource } from "./api/useEventSource";
 import { GatheringRsvpControl } from "./GatheringRsvpControl";
 import type { GatheringRsvpState } from "./useGatheringRsvp";
 import { eventZoneFormat } from "./eventTimezone";
@@ -20,59 +18,6 @@ type ContactAction = (
   member: { slug: string; name: string },
   reason?: string,
 ) => void;
-
-/** The host fields the sidebar avatar block renders, normalized across modes. */
-interface HostView {
-  slug: string;
-  first: string;
-  last: string;
-  initials: string;
-  tint: AvatarTint;
-  photo?: string;
-  role: string;
-}
-
-/**
- * Resolve the host avatar block. Demo reads the mock `memberProfiles` registry
- * (keyed by the mock `hostSlug`); live builds the view purely from the DTO host
- * fields carried on `GatheringDetail` — so a real event never accidentally
- * borrows a demo persona whose slug happens to collide with the registry.
- */
-function resolveHost(
-  gathering: GatheringDetail,
-  demoMode: boolean,
-): HostView | null {
-  if (demoMode) {
-    const member = gathering.hostSlug
-      ? memberProfiles[gathering.hostSlug]
-      : undefined;
-    if (!member) return null;
-    return {
-      slug: member.slug,
-      first: member.first,
-      last: member.last,
-      initials: member.initials,
-      tint: member.tint,
-      photo: member.photo,
-      role: member.role,
-    };
-  }
-  if (!gathering.hostSlug || (!gathering.hostFirst && !gathering.hostLast)) {
-    return null;
-  }
-  return {
-    slug: gathering.hostSlug,
-    first: gathering.hostFirst ?? "",
-    last: gathering.hostLast ?? "",
-    initials: initialsFromParts(
-      gathering.hostFirst ?? "",
-      gathering.hostLast ?? "",
-    ),
-    tint: "plum",
-    photo: gathering.hostAvatarUrl ?? undefined,
-    role: "",
-  };
-}
 
 /** The line under the neighbourhood: what the RSVP unlocks, said to a guest
  *  about themselves and to the host about their guests. */
@@ -106,8 +51,10 @@ export function GatheringSidebar({
 }) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const { demoMode } = useDemoMode();
-  const host = resolveHost(gathering, demoMode);
+  const source = useEventSource();
+  // The host avatar block comes from the source: the demo persona lookup
+  // stays in the demo adapter, and live reads the DTO host fields alone.
+  const host = source.hostCard(gathering);
   const spotsCount = gathering.spots.values?.count;
   // The calendar day the gathering falls on in ITS zone — a late-evening
   // gathering abroad can otherwise show tomorrow's date to the reader.

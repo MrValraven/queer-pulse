@@ -139,9 +139,10 @@ describe("StudioPlacementsCard", () => {
       await screen.findByRole("heading", { name: "Where your music lives" }),
     ).toBeInTheDocument();
     const links = await screen.findAllByRole("link");
+    // A playlist opens on its readable link, `/studio/playlist/<name>-<code>`.
     expect(links[0]).toHaveAttribute(
       "href",
-      expect.stringMatching(/^\/studio\/collection\?id=/),
+      expect.stringMatching(/^\/studio\/playlist\/[a-z0-9-]+$/),
     );
     expect(screen.getAllByText(/^Your tracks here: /).length).toBeGreaterThan(
       0,

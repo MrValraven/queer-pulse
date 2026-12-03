@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import { ReportSubjectControl } from "../safety/ReportSubjectControl";
+import { useDirectorySource } from "./api/useDirectorySource";
 import { type DirectoryPlace } from "./directoryPlaces";
 import { DirectoryContestControl } from "./DirectoryContestControl";
 import s from "./DirectorySpacePage.module.css";
@@ -34,7 +34,8 @@ interface Props {
  *   dispute with owner-notify, claim), which each require an account.
  * - "See the claims you've filed" (a plain link) is the way back to a claim
  *   already filed, moved here when the owner card above it was demoted to a
- *   header byline. Live only.
+ *   header byline. Shown only where filed claims are stored
+ *   (`capabilities.hasFiledClaimsPage`).
  *
  * Moderators previewing a listing see none of them. Owners don't see the
  * contest control (they get "Edit this listing").
@@ -45,7 +46,7 @@ export function DirectoryAsideFooter({
   ownerRef,
 }: Props) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   // An owner sees neither control (the report is for other people's listings,
   // and the contest control hides itself for them), so the block that frames
   // them would otherwise render as an empty hairline under the last card.
@@ -94,9 +95,10 @@ export function DirectoryAsideFooter({
           entry to one flow. */}
       <DirectoryContestControl place={place} ownerRef={ownerRef} />
       {/* The way back to a claim already filed, for a non-owner looking at the
-          listing again. Live only: a demo persona's claim never leaves the
-          browser, so there is nothing server-side to track. */}
-      {!demoMode && (
+          listing again. Shown only where filed claims are stored: a demo
+          persona's claim never leaves the browser, so there is nothing
+          server-side to track. */}
+      {source.capabilities.hasFiledClaimsPage && (
         <Link to={routes.listingClaims} className={s.footerClaimsLink}>
           {t("marketing:directory.detail.claimsFiledLink")}{" "}
           <FiArrowRight aria-hidden />

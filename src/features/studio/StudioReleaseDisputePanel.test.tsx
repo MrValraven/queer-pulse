@@ -1,11 +1,26 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { routes } from "../../app/routeMap";
 import { ApiError } from "../../shared/api/client";
 import { TestProviders } from "../../test/TestProviders";
 import { toReleaseView } from "./api/studio.adapters";
 import type { StudioReleaseDTO } from "./api/studio.types";
 import { StudioAlbumPage } from "./StudioAlbumPage";
 import { StudioReleaseDisputePanel } from "./StudioReleaseDisputePanel";
+import { STUDIO_RELEASE_ROUTE } from "./studioPaths";
+
+/** Once the release loads, the page swaps an old `?id=` link for its readable
+ *  link (`useStudioCanonicalLink`). Both routes are mounted, as in the app,
+ *  so the page still reads its release from the readable link's param. */
+function StudioAlbumRoutes() {
+  return (
+    <Routes>
+      <Route path={routes.studioAlbum} element={<StudioAlbumPage />} />
+      <Route path={STUDIO_RELEASE_ROUTE} element={<StudioAlbumPage />} />
+    </Routes>
+  );
+}
 
 const refusal = vi.hoisted(() => ({ code: null as string | null }));
 vi.mock("./api/studioDemoDisputes", async (importOriginal) => {
@@ -86,7 +101,7 @@ describe("dispute panel (demo album page)", () => {
       <TestProviders
         initialEntries={["/studio/album?id=demo-release-taken-down-bairro"]}
       >
-        <StudioAlbumPage />
+        <StudioAlbumRoutes />
       </TestProviders>,
     );
     fireEvent.click(
@@ -132,7 +147,7 @@ describe("dispute panel (demo album page)", () => {
         <TestProviders
           initialEntries={["/studio/album?id=demo-release-taken-down-bairro"]}
         >
-          <StudioAlbumPage />
+          <StudioAlbumRoutes />
         </TestProviders>,
       );
       fireEvent.click(

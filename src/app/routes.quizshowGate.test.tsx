@@ -1,8 +1,17 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { AuthUser } from "../features/auth/api/auth.api";
 import { AuthContext, type AuthContextValue } from "./providers/authContext";
+import { ShellFrameProvider } from "./providers/ShellFrameProvider";
 import { routes } from "./routeMap";
 import { AppRoutes } from "./routes";
 
@@ -15,7 +24,12 @@ import { AppRoutes } from "./routes";
  * `useAuthGateRedirect`, `useIsQuizshowVisible` and `useHasEarlyAccess` run;
  * only the session (a real `AuthContext.Provider`), demo mode, the Studio
  * access read, the session loader and the three destination route groups are
- * stubbed, so no lazy page or provider stack is needed. `import.meta.env.DEV` is stubbed off to
+ * stubbed, so no lazy page is needed. The three groups now sit in the lazy
+ * RestRoutes chunk (`*` in the outer table), so the route Suspense fallback
+ * shows first and holds the previous shell frame: the render carries the
+ * ShellFrameProvider that `App` wraps around `AppRoutes`, and the chunk is
+ * loaded once before the cases so each lookup waits on the gate alone.
+ * `import.meta.env.DEV` is stubbed off to
  * act as a built live artifact (precedent: `authGate.test.tsx`).
  */
 let demoMode = false;
@@ -173,10 +187,12 @@ function LocationProbe() {
 function renderAt(path: string, auth: AuthContextValue) {
   render(
     <AuthContext.Provider value={auth}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-        <LocationProbe />
-      </MemoryRouter>
+      <ShellFrameProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+          <LocationProbe />
+        </MemoryRouter>
+      </ShellFrameProvider>
     </AuthContext.Provider>,
   );
 }
@@ -186,6 +202,12 @@ function landedAt(): string | null {
 }
 
 describe("AppRoutes: Pulse Live hosting gate", () => {
+  // Evaluate the lazy rest table (and every route table it imports) up front,
+  // so the first case's lookup does not spend its timeout on module loading.
+  beforeAll(async () => {
+    await import("./RestRoutes");
+  }, 30_000);
+
   beforeEach(() => {
     demoMode = false;
     vi.stubEnv("DEV", false);

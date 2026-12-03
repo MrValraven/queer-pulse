@@ -189,7 +189,7 @@ describe("QuizshowGameRemotePage", () => {
     gameSessionMock.sessionId = DEMO_GAME_SESSION_ID;
     renderPage();
 
-    await screen.findByRole("button", { name: "Start game" });
+    await screen.findByRole("button", { name: "Start the game" });
     expect(gameSessionMock.lastOptions?.gameId).toBe(GAME_ID);
   });
 
@@ -203,7 +203,7 @@ describe("QuizshowGameRemotePage", () => {
     expect(
       within(preview).getByTestId("screen-stage").getAttribute("data-phase"),
     ).toBe("lobby");
-    expect(screen.getByRole("button", { name: "Start game" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start the game" })).toBeTruthy();
   });
 
   it("links Back to the game page after the game ends", async () => {
@@ -228,7 +228,7 @@ describe("QuizshowGameRemotePage", () => {
       await screen.findByText("No lobby is open for this game"),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("button", { name: "Start game" }),
+      screen.queryByRole("button", { name: "Start the game" }),
     ).not.toBeInTheDocument();
   });
 

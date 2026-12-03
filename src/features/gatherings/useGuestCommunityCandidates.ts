@@ -1,10 +1,10 @@
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useDebouncedValue } from "../../shared/hooks/useDebouncedValue";
 import { foldForSearch } from "../../shared/lib/foldForSearch";
 import { useCommunities } from "../communities/api/useCommunities";
 import type { CommunityKind } from "../communities/api/communities.api";
 import { useMyCommunities } from "../communities/api/useMyCommunities";
 import type { AccessTier } from "../communities/membership.types";
+import { useEventSource } from "./api/useEventSource";
 import {
   GUEST_COMMUNITY_RESULT_LIMIT,
   GUEST_COMMUNITY_SEARCH_DEBOUNCE_MS,
@@ -34,8 +34,9 @@ export interface GuestCommunityCandidates {
  * see, searched on the server through `useCommunities` (`q`, sorted by
  * name). The live discover list already holds every public community plus
  * the private ones the viewer belongs to; demo mode's registry holds every
- * private one too, so demo alone drops a private community the viewer is
- * outside. The lead and every listed community are left out.
+ * private one too, so the source says which ones to offer
+ * (`isGuestCandidateOffered`). The lead and every listed community are left
+ * out.
  *
  * While the debounce catches up, the rows on hand answered an older term,
  * so in that window only they are narrowed to names that match what is
@@ -51,7 +52,7 @@ export function useGuestCommunityCandidates({
   hasOpenedList: boolean;
   excludedSlugs: readonly string[];
 }): GuestCommunityCandidates {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const memberships = useMyCommunities();
   const trimmedSearchTerm = searchTerm.trim();
   const debouncedSearchTerm = useDebouncedValue(
@@ -77,9 +78,11 @@ export function useGuestCommunityCandidates({
     const slug = community.slug;
     if (!slug || excluded.has(slug)) continue;
     const accessTier = community.accessTier ?? "public";
-    const isHiddenPrivate =
-      demoMode && accessTier === "private" && !memberships[slug];
-    if (isHiddenPrivate) continue;
+    const isOffered = source.isGuestCandidateOffered(
+      accessTier,
+      Boolean(memberships[slug]),
+    );
+    if (!isOffered) continue;
     const isStaleMismatch =
       !isAnswerCurrent &&
       typedNeedle !== "" &&

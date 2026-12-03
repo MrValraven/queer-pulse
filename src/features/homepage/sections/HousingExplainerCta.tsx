@@ -7,7 +7,7 @@ import { HousingExplainerModal } from "./HousingExplainerModal";
 
 /**
  * The landing housing call to action. The housing board is auth-gated
- * (`/local/housing` and `/local/housing/*` in `GATED_PATTERNS`), so a signed-out
+ * (`/local/housing` and `/local/housing/*` in the access rules in `app/accessRules.ts`), so a signed-out
  * visitor who clicked "Browse housing" was bounced to the sign-in page with no
  * idea why — and the section offered them a second gated link, "Post that
  * you're looking", that did the same thing.

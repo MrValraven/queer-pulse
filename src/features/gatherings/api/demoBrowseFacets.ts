@@ -1,9 +1,14 @@
 import { foldForSearch } from "../../../shared/lib/foldForSearch";
 import type { CalendarEvent } from "../data";
 import { GATHERING_FAMILIES } from "../gatheringCatalog";
+import {
+  isDemoEventHidden,
+  NO_HIDDEN_COMMUNITIES,
+} from "../hiddenEventCommunities";
 import type {
   EventBrowseFacetsDTO,
   EventBrowseFilters,
+  EventFilter,
   EventWhenWindows,
 } from "./events.api";
 
@@ -142,4 +147,65 @@ export function countDemoBrowseFacets(
     type: { options: typeCounts, all: totals.type },
     cost: { options: costCounts, all: totals.cost },
   };
+}
+
+/**
+ * The demo registry has no server to narrow it, so the browse filters are
+ * applied here to the static `calendarEvents` set. Live mode never runs this:
+ * the server already did the work in SQL, and re-filtering client-side would
+ * drop a row it matched on a field the mock shape does not carry (a
+ * description, an address).
+ *
+ * `hood` matches the mock's own neighbourhood string; `cost` reads the mock's
+ * `ticketed` flag, which is the closest thing the registry has to a door
+ * price. `family` and `type` match `gatheringFamily` and `eventType`, which
+ * every `calendarEvents` row carries: each was backfilled from the
+ * `gatheringDetails` entry with the same slug, so a demo row and its detail
+ * page agree, and every stored key is a real `GATHERING_FORMATS` key whose
+ * family matches its row. A demo row that ever loses them drops out of a
+ * family- or format-filtered board and never leaks into it.
+ *
+ * The time `filter` is honoured the way live honours it, so the one past demo
+ * row (the June Pride Brunch, there for the create flow's "Same as last
+ * time?" strip) stays off every upcoming surface. `upcoming` keeps a row that
+ * starts on or after the start of today, which stands in for "still running"
+ * on demo rows with no end (tonight's supper club stays on the board after
+ * its doors open), and a row with an `endAt` while that end is still ahead.
+ * `past` is the complement. Every other filter value returns the registry
+ * unsplit, as before.
+ *
+ * The hidden communities pass runs on `upcoming` only, after the time split,
+ * the way the server applies it to that branch alone: My events lists and the
+ * past list keep every row. `includeHidden` skips it.
+ */
+export function filterDemoEvents(
+  events: CalendarEvent[],
+  filter: EventFilter | undefined,
+  browse: EventBrowseFilters | undefined,
+  now: Date,
+  hiddenIds: ReadonlySet<string> = NO_HIDDEN_COMMUNITIES,
+  includeHidden = false,
+): CalendarEvent[] {
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  ).getTime();
+  const isStillAhead = (event: CalendarEvent) =>
+    event.endAt
+      ? event.endAt.getTime() > now.getTime()
+      : event.date.getTime() >= startOfToday;
+  const timed =
+    filter === "upcoming"
+      ? events.filter(isStillAhead)
+      : filter === "past"
+        ? events.filter((event) => !isStillAhead(event))
+        : events;
+  const shouldDropHidden =
+    filter === "upcoming" && !includeHidden && hiddenIds.size > 0;
+  const shown = shouldDropHidden
+    ? timed.filter((event) => !isDemoEventHidden(event, hiddenIds))
+    : timed;
+  if (!browse) return shown;
+  return shown.filter((event) => matchesDemoBrowse(event, browse));
 }

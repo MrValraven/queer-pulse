@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { awaitCatalog } from "../../../test/awaitCatalog";
 import { TestProviders } from "../../../test/TestProviders";
 import { QuizshowRoundChecklist } from "./QuizshowRoundChecklist";
@@ -33,7 +33,8 @@ const ROUNDS: QuizshowSelectableRound[] = [
   row(4, "Late night", "adults"),
 ];
 
-function renderChecklist(isAdultsAllowed: boolean) {
+/** Renders the checklist, then waits for the quizshow copy: the provider loads it on mount. */
+async function renderChecklist(isAdultsAllowed: boolean) {
   const onSubmit = vi.fn();
   render(
     <TestProviders>
@@ -46,6 +47,7 @@ function renderChecklist(isAdultsAllowed: boolean) {
       />
     </TestProviders>,
   );
+  await awaitCatalog("quizshow");
   return { onSubmit };
 }
 
@@ -56,12 +58,8 @@ function checkboxOf(title: string): HTMLInputElement {
 }
 
 describe("QuizshowRoundChecklist with 18+ off", () => {
-  beforeEach(async () => {
-    await awaitCatalog("quizshow");
-  });
-
-  it("holds the adults rows and the wheel that would bring one, each with its reason", () => {
-    renderChecklist(false);
+  it("holds the adults rows and the wheel that would bring one, each with its reason", async () => {
+    await renderChecklist(false);
 
     for (const heldTitle of ["Cabaret", "Late night", "Spin"]) {
       const checkbox = checkboxOf(heldTitle);
@@ -80,7 +78,7 @@ describe("QuizshowRoundChecklist with 18+ off", () => {
   });
 
   it("never checks a held row and still adds the others", async () => {
-    const { onSubmit } = renderChecklist(false);
+    const { onSubmit } = await renderChecklist(false);
 
     for (const heldTitle of ["Cabaret", "Late night", "Spin"]) {
       await userEvent.click(checkboxOf(heldTitle));
@@ -96,7 +94,7 @@ describe("QuizshowRoundChecklist with 18+ off", () => {
   });
 
   it("holds nothing when 18+ is on", async () => {
-    const { onSubmit } = renderChecklist(true);
+    const { onSubmit } = await renderChecklist(true);
 
     expect(screen.queryByText(ADULTS_REASON)).toBeNull();
     await userEvent.click(checkboxOf("Spin"));

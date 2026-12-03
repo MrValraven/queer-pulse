@@ -1,14 +1,11 @@
 import type { Catalog } from "../../types";
 
 /**
- * The shared kit of the four audience landing pages (`/for/*`): the sample
- * label and note, the invite and walkthrough calls to action, and the section
- * eyebrows every page repeats.
+ * The shared kit of the four audience landing pages (`/for/*`): the invite
+ * and walkthrough calls to action, and the section eyebrows every page
+ * repeats.
  */
 export const audiences: Catalog = {
-  "sample.label": "Sample",
-  "sample.note":
-    "Everything shown on this page is a sample. The people, places and events are made up for it.",
   "cta.seeHowItWorks": "See how it works",
   "tryIt.eyebrow": "Try it",
   "beforeAfter.before": "Today",

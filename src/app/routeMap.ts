@@ -97,7 +97,7 @@ export const routes = {
   adminLanding: "/admin/landing",
   adminPressKit: "/admin/press-kit",
   /** Outreach copy library (pitch, group intros, artist invitations). Same
-   *  editorial + cultural_producer access as the press kit (`authGate.ts`). */
+   *  editorial + cultural_producer access as the press kit (`app/accessRules.ts`). */
   adminMarketingMessages: "/admin/marketing-messages",
   adminMarketingVideos: "/admin/marketing-videos",
   adminLogoConcepts: "/admin/logo-concepts",
@@ -105,7 +105,7 @@ export const routes = {
   // The join-request queue as a route of its own. It also renders as the
   // "pending" tab of /admin/members, but that page is admin-only while the
   // backend authorizes moderators for the whole queue — so moderators reach it
-  // here (see MOD_ACCESSIBLE_ADMIN_PATTERNS in authGate.ts).
+  // here (see the `role: "mod"` rules in `app/accessRules.ts`).
   adminJoinRequests: "/admin/join-requests",
   adminStaff: "/admin/staff",
   /** Who holds early access to each unlaunched feature, with revoke.
@@ -114,12 +114,13 @@ export const routes = {
   adminEarlyAccess: "/admin/early-access",
   adminBots: "/admin/bots",
   /** PRD-372: post to one member's official thread or broadcast to all.
-   *  Admin only, so it rides the blanket `/admin/*` gate in authGate.ts and
-   *  stays out of MOD_ACCESSIBLE_ADMIN_PATTERNS. */
+   *  Admin only, so it rides the blanket `/admin/*` rule in
+   *  `app/accessRules.ts` and has no `role: "mod"` rule. */
   adminOfficialMessages: "/admin/official-messages",
   adminChangemakers: "/admin/changemakers",
   /** Grant, re-focus and revoke the QueerPulse Ambassador status. Admin or
-   *  the `partnerships` staff grant (see the partnerships block in authGate). */
+   *  the `partnerships` staff grant (see its `grantsThatOpen` rule in
+   *  `app/accessRules.ts`). */
   adminAmbassadors: "/admin/ambassadors",
   adminChangemakerNominations: "/admin/changemaker-nominations",
   adminCommissionInterests: "/admin/commission-interests",
@@ -143,13 +144,13 @@ export const routes = {
   adminQueues: "/admin/queues",
   /** PRD-31: ban-evasion escalations raised by community moderators, each
    *  carrying the full cross-community assessment their own console withholds.
-   *  `@Roles(Moderator, Admin)`, so it is listed in
-   *  MOD_ACCESSIBLE_ADMIN_PATTERNS. */
+   *  `@Roles(Moderator, Admin)`, so it has a `role: "mod"` rule in
+   *  `app/accessRules.ts`. */
   adminBanEvasion: "/admin/ban-evasion",
   /** PRD-32: the register of legal, government and law-enforcement demands for
    *  member data, which the public Transparency Report counts. Admin-only:
    *  `AdminLegalRequestsController` is `@Roles(Admin)` alone, so this path is
-   *  deliberately absent from MOD_ACCESSIBLE_ADMIN_PATTERNS. */
+   *  deliberately has no `role: "mod"` rule in `app/accessRules.ts`. */
   adminLegalRequests: "/admin/legal-requests",
   adminSafeSpaces: "/admin/safe-spaces",
   adminListings: "/admin/listings",
@@ -163,12 +164,12 @@ export const routes = {
   adminMedia: "/admin/media",
   /** The sticker pack builder. Admin-only: `AdminStickersController` is
    *  `@Roles(Admin)` alone, so this path is deliberately absent from
-   *  MOD_ACCESSIBLE_ADMIN_PATTERNS. */
+   *  has no `role: "mod"` rule in `app/accessRules.ts`. */
   adminStickerPacks: "/admin/sticker-packs",
   /** The VJ library (AdminVjPage): packs and clips for the projector. Admin
    *  and the `vj_operator` grant (`AdminVjController` is `@Roles(Admin)` with
-   *  `@StaffRoles('vj_operator')`); authGate elevates the grant here and on
-   *  every path below. */
+   *  `@StaffRoles('vj_operator')`); its `grantsThatOpen` rule in
+   *  `app/accessRules.ts` elevates the grant here and on every path below. */
   adminVj: "/admin/vj",
   /** The VJ projector screen (PLAN-3), chromeless, under the same gate. */
   adminVjScreen: "/admin/vj/screen",
@@ -185,8 +186,8 @@ export const routes = {
   adminRoadmap: "/admin/roadmap",
   /** The platform log: staff actions plus public-record member events.
    *  `PlatformLogController` is `@Roles(Moderator, Admin)` and scopes a
-   *  moderator to staff actions server-side, so the path is listed in
-   *  MOD_ACCESSIBLE_ADMIN_PATTERNS. */
+   *  moderator to staff actions server-side, so the path has a `role: "mod"`
+   *  rule in `app/accessRules.ts`. */
   adminLog: "/admin/log",
   adminHousingCoops: "/admin/housing",
   adminHousingGroups: "/admin/housing-groups",
@@ -203,12 +204,13 @@ export const routes = {
    *  and stamp its editorial review, stalest first. */
   adminResourceGuides: "/admin/resource-guides",
   /** PRD-264: the glossary console. Nested under the guide console's path on
-   *  purpose — `authGate`'s `${adminResourceGuides}/*` pattern already grants
-   *  it to a `resource_curator`, and the two are one editorial job. */
+   *  purpose: the `${adminResourceGuides}/*` rule in `app/accessRules.ts`
+   *  already grants it to a `resource_curator`, and the two are one editorial
+   *  job. */
   adminGlossary: "/admin/resource-guides/glossary",
   /** The guide workspace: a new guide, and one guide by id
    *  (`${adminResourceGuideEdit}/:id`). `/edit/` keeps the dynamic id clear
-   *  of the static `glossary` segment above, and both inherit `authGate`'s
+   *  of the static `glossary` segment above, and both inherit that rule's
    *  `${adminResourceGuides}/*` grant. */
   adminResourceGuideNew: "/admin/resource-guides/new",
   adminResourceGuideEdit: "/admin/resource-guides/edit",
@@ -221,8 +223,8 @@ export const routes = {
   adminCommunitySpaceRequests: "/admin/community-space-requests",
   /** Creator drafts: every open draft a community, persona or business is
    *  building, Admin only (`AdminCreatorDraftsController` is `@Roles(Admin)`
-   *  alone), so the path stays out of MOD_ACCESSIBLE_ADMIN_PATTERNS and rides
-   *  the blanket `/admin/*` gate. */
+   *  alone), so the path has no `role: "mod"` rule and rides the blanket
+   *  `/admin/*` rule in `app/accessRules.ts`. */
   adminCreatorDrafts: "/admin/creator-drafts",
   /** One draft's read-only preview (`adminCreatorDraftPath`). Each open writes
    *  a `creator_draft_viewed` Platform log row. */
@@ -301,7 +303,8 @@ export const routes = {
   collections: "/account/collections",
   /** Members-only per-token page a shared saved list resolves to
    *  (`/lists/:token`, declared in `members/routes.tsx`). Gated in
-   *  `GATED_PATTERNS` and by `ActiveMemberGuard` on the backend read, so a
+   *  a `signedOut: "members"` rule in `app/accessRules.ts` and by
+   *  `ActiveMemberGuard` on the backend read, so a
    *  signed-out reader goes through sign-in with `?next=`. Never in the sitemap. */
   sharedSavedList: "/lists",
   comingOut: "/coming-out",
@@ -373,8 +376,8 @@ export const routes = {
   forPractitioners: "/for/practitioners",
   forum: "/forum",
   /** The full-page forum composer. A member-only sibling of the forum itself,
-   *  so it is gated by the `/forum/*` pattern in `authGate.ts` rather than by
-   *  the bare `/forum` entry, which matchPath treats as an exact match. */
+   *  so the `/forum/*` rule in `app/accessRules.ts` gates it. The bare `/forum`
+   *  entry does not, because matchPath treats it as an exact match. */
   forumNew: "/forum/new",
   /** One-time founder bootstrap. Public, and 404s from the API once used. */
   genesis: "/genesis",
@@ -448,20 +451,21 @@ export const routes = {
    *  declared in `messages/routes.tsx`). Named `groupJoin` rather than
    *  `inviteLink` to avoid a clash with the platform's own `inviteLink`
    *  (the `/auth/invite/:code` account-invite link) — a wholly different
-   *  flow. Gated by `/messages/*` in authGate.ts, same as the rest of the
+   *  flow. Gated by `/messages/*` in `app/accessRules.ts`, same as the rest of the
    *  inbox. */
   groupJoin: "/messages/join",
   myEvents: "/account/events",
   /** The member's own wallet of membership cards. Sits under the already
-   *  gated `/account/*` pattern in authGate.ts, so no new gate is needed. */
+   *  gated `/account/*` rule in `app/accessRules.ts`, so no new gate is needed. */
   myCards: "/account/cards",
   /** The member's own record of the reports they have FILED, reading
    *  `GET /reports/mine` — a receipt list, never a moderation queue (that is
    *  `routes.adminModeration`, staff only). Under `/account` rather than
    *  `/safety` on purpose: the rest of `/safety/*` is public reading a
    *  signed-out person needs, while this is one member's own record, so it
-   *  belongs behind the already gated `/account/*` pattern in authGate.ts —
-   *  no new gate and no new robots.txt Disallow needed. */
+   *  belongs behind the already gated `/account/*` rule in
+   *  `app/accessRules.ts`, so no new gate and no new robots.txt Disallow is
+   *  needed. */
   myReports: "/account/reports",
   microGrants: "/work/grants/micro",
   notifications: "/notifications",
@@ -592,7 +596,7 @@ export const routes = {
   createGathering: "/create-gathering",
   /** Add a month of events from one of your own (`/create-gathering/month`,
    *  optional `?from=<slug>`). Gated through `/create-gathering/*` in
-   *  authGate and Disallowed in robots.txt through the `/create-gathering`
+   *  `app/accessRules.ts` and Disallowed in robots.txt through the `/create-gathering`
    *  prefix. */
   addEventMonth: "/create-gathering/month",
   /** A guest community's invite to host a gathering together

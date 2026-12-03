@@ -52,6 +52,11 @@ import {
   FiZap,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
+import {
+  elevatingCapabilities,
+  requiredCapability,
+  requiredRole,
+} from "../../../app/authGate";
 import { routes } from "../../../app/routeMap";
 import { CULTURAL_PRODUCTION_NAV_TO } from "./adminNavPaths";
 import type { StaffRoleId } from "../../../features/admin/staffRoles.registry";
@@ -84,19 +89,20 @@ export interface AdminNavItem {
   tone?: "alert" | "warn";
   /**
    * Additive staff grants that reach this destination on their own (OPS-03).
-   * Set it only where the backend controller genuinely admits the grant and
-   * `CAPABILITY_ELEVATED_PATTERNS` in `app/authGate.ts` elevates the same path,
-   * so the rail can never offer a link the route gate then bounces. Absent
-   * means "account tier only", which is most of the console. A moderator
-   * holding none of these grants sees the item only when its path is in
-   * `MODERATOR_ADMITTED_CAPABILITY_PATHS` below (ENG-491).
+   * Never written by hand: `withGateCapabilities` below reads it from the
+   * route gate (`elevatingCapabilities` plus `requiredCapability` in
+   * `app/authGate.ts`, which reads `app/accessRules.ts`), so the rail can
+   * never offer a link the route gate then bounces. Absent means "account
+   * tier only", which is most of the console. A moderator holding none of
+   * these grants sees the item only when the gate's `requiredRole` for its
+   * path is "mod" (ENG-491).
    */
   capabilities?: StaffRoleId[];
   /**
    * Hide this entry from a moderator (PRD-32). Set it only where the backend
-   * controller is `@Roles(Admin)` alone AND the path is absent from
-   * `MOD_ACCESSIBLE_ADMIN_PATTERNS` in `app/authGate.ts`, so the rail never
-   * offers a link the route gate then bounces.
+   * controller is `@Roles(Admin)` alone AND the path has no `role: "mod"` rule
+   * in `app/accessRules.ts`, so the rail never offers a link the route gate
+   * then bounces.
    *
    * Most of the console is already admin-only and carries no flag, because a
    * moderator is bounced by the blanket `/admin/*` match anyway. It matters
@@ -132,20 +138,56 @@ export interface AdminNavSection {
   items: AdminNavItem[];
 }
 
+/** An item as authored below: everything but its grants, which the gate owns. */
+type AuthoredAdminNavItem = Omit<AdminNavItem, "capabilities">;
+
+/** A section as authored below, holding authored items. */
+type AuthoredAdminNavSection = Omit<AdminNavSection, "items"> & {
+  items: AuthoredAdminNavItem[];
+};
+
+/** The route an item's `to` opens, with any `?query` or `#hash` dropped, which
+ * is the form every route gate function reads. */
+function pathOf(to: string): string {
+  return to.split(/[?#]/)[0] || "/";
+}
+
+/** The grants that open an item's path, read from the route gate: the grants
+ * that elevate into it, then the one grant it demands, if any. */
+function gateCapabilities(to: string): StaffRoleId[] {
+  const path = pathOf(to);
+  const demandedCapability = requiredCapability(path);
+  return [
+    ...elevatingCapabilities(path),
+    ...(demandedCapability ? [demandedCapability] : []),
+  ];
+}
+
+/** The authored item plus its gate-derived `capabilities`. The field stays
+ * absent when no grant opens the path, because `visibleAdminNavSections`
+ * reads an absent field as "account tier only". */
+function withGateCapabilities(item: AuthoredAdminNavItem): AdminNavItem {
+  const capabilities = gateCapabilities(item.to);
+  return capabilities.length > 0 ? { ...item, capabilities } : item;
+}
+
 /** Sits above the first section, outside any collapsible group: the admin's way
  * home, so it can never end up hidden behind a collapsed heading. */
-export const ADMIN_NAV_OVERVIEW: AdminNavItem = {
+export const ADMIN_NAV_OVERVIEW: AdminNavItem = withGateCapabilities({
   labelKey: "shared:adminNav.items.overview",
   to: routes.admin,
   icon: FiGrid,
   end: true,
-};
+});
 
 // Lives in `adminNavPaths.ts` so entry-side code can read it without pulling
 // this whole data file in; re-exported for the existing importers.
 export { CULTURAL_PRODUCTION_NAV_TO } from "./adminNavPaths";
 
-export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
+/** The rail as authored: labels, icons, order, sections, badges and the
+ * `isAdminOnly` and `feature` flags. `ADMIN_NAV_SECTIONS` adds each item's
+ * grants from the route gate. */
+const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
   {
     id: "trust",
     labelKey: "shared:adminNav.sections.trust",
@@ -170,15 +212,6 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         labelKey: "shared:adminNav.items.queues",
         to: routes.adminQueues,
         icon: FiClock,
-        capabilities: [
-          "housing_moderator",
-          "directory_moderator",
-          "resource_curator",
-          "editorial",
-          "communities",
-          "partnerships",
-          "product_manager",
-        ],
       },
       {
         labelKey: "shared:adminNav.items.moderation",
@@ -190,8 +223,8 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         // PRD-461. Threads members held back for a moderator. The controller is
         // `@Roles(Moderator, Admin)` with an empty `@StaffRoles()`, and the path
-        // sits in `MOD_ACCESSIBLE_ADMIN_PATTERNS`, so moderators see it and it
-        // carries no `capabilities` and no `isAdminOnly`.
+        // has a `role: "mod"` rule in `app/accessRules.ts`, so moderators see
+        // it and it carries no `capabilities` and no `isAdminOnly`.
         labelKey: "shared:adminNav.items.forumReview",
         to: routes.adminForumReview,
         // N1/M5: distinct from Response templates (FiMessageSquare, same
@@ -303,8 +336,8 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         // Who holds early access to each unlaunched feature, with revoke.
         // `AdminEarlyAccessController` is `@Roles(Moderator, Admin)` and the
-        // path sits in `MOD_ACCESSIBLE_ADMIN_PATTERNS`, so moderators and
-        // admins both see it: no `capabilities` and no `isAdminOnly`. No
+        // path has a `role: "mod"` rule in `app/accessRules.ts`, so moderators
+        // and admins both see it: no `capabilities` and no `isAdminOnly`. No
         // `badge`: badges count pending queues, and a roster has nothing
         // waiting on anyone.
         labelKey: "shared:adminNav.items.earlyAccess",
@@ -321,27 +354,24 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "nav:communities",
         to: routes.adminCommunities,
-        capabilities: ["communities"],
         icon: FiGlobe,
       },
       {
         labelKey: "shared:adminNav.items.communityTagRequests",
         to: routes.adminCommunityTagRequests,
-        capabilities: ["communities"],
         icon: FiTag,
       },
       {
         labelKey: "shared:adminNav.items.communitySpaceRequests",
         to: routes.adminCommunitySpaceRequests,
-        capabilities: ["communities"],
         icon: FiLayers,
       },
       {
         // PRD-462. `HousingModerationGuard` admits Moderator, Admin and the
-        // `housing_moderator` grant, mirrored in both authGate pattern lists.
+        // `housing_moderator` grant. The route gate admits the same three, and
+        // the rail reads the grant from it.
         labelKey: "shared:adminNav.items.housingGroups",
         to: routes.adminHousingGroups,
-        capabilities: ["housing_moderator"],
         icon: FiHome,
       },
       {
@@ -350,8 +380,8 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         // join-request queue had real people waiting in it, reachable only by
         // typing the URL. Admin-only, like the endpoints behind it, so it
         // carries no `capabilities` grant. `AdminHousingController` is
-        // `@Roles(Admin)` alone and `/admin/housing` is absent from
-        // `MOD_ACCESSIBLE_ADMIN_PATTERNS`, hence `isAdminOnly` (ENG-491).
+        // `@Roles(Admin)` alone and `/admin/housing` has no `role: "mod"` rule
+        // in `app/accessRules.ts`, hence `isAdminOnly` (ENG-491).
         labelKey: "shared:adminNav.items.housingCoops",
         to: routes.adminHousingCoops,
         icon: FiHome,
@@ -362,14 +392,12 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "shared:adminNav.items.housingGroupListings",
         to: routes.adminHousingGroupListings,
-        capabilities: ["housing_moderator"],
         icon: FiHome,
         tone: "warn",
       },
       {
         labelKey: "shared:adminNav.items.readingGroupProposals",
         to: routes.adminReadingGroupProposals,
-        capabilities: ["communities"],
         icon: FiBookOpen,
       },
       {
@@ -384,38 +412,36 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       },
       {
         // `AdminMusicEventsController`: Admin or the `music_manager_producer`
-        // grant, mirrored in the authGate elevated pattern list.
+        // grant. The route gate elevates the same grant, and the rail reads it
+        // from there.
         labelKey: "shared:adminNav.items.musicEvents",
         to: routes.adminMusicEvents,
         icon: FiDisc,
-        capabilities: ["music_manager_producer"],
         badge: "musicEvents",
         tone: "warn",
       },
       {
         // `AdminLeadsController`: Admin or the `music_manager_producer`
-        // grant, mirrored in the authGate elevated pattern list. The pill
-        // counts open leads with a follow-up due today or earlier that are
+        // grant. The route gate elevates the same grant, and the rail reads it
+        // from there. The pill counts open leads with a follow-up due today or earlier that are
         // the viewer's or nobody's, and the link opens that view. The
         // literal `assignedTo` mirrors `LEAD_LIST_PARAM.assignedTo`; shared
         // layout does not import the leads feature.
         labelKey: "shared:adminNav.items.leads",
         to: `${routes.adminLeads}?assignedTo=me_or_unassigned`,
         icon: FiUsers,
-        capabilities: ["music_manager_producer"],
         badge: "leads",
         tone: "warn",
       },
       {
         // `AdminCulturalProductionController`: Moderator or Admin, or the
-        // `cultural_producer` or `music_manager_producer` grant, mirrored in
-        // authGate. The pill counts the viewer's open tasks due today or
+        // `cultural_producer` or `music_manager_producer` grant. The route gate
+        // admits the same, and the rail reads both grants from it. The pill counts the viewer's open tasks due today or
         // earlier, and the link opens that view. The literal query mirrors
         // `CULTURAL_PRODUCTION_PARAM`; shared layout does not import the feature.
         labelKey: "shared:adminNav.items.culturalProduction",
         to: CULTURAL_PRODUCTION_NAV_TO,
         icon: FiClipboard,
-        capabilities: ["cultural_producer", "music_manager_producer"],
         badge: "culturalProduction",
         tone: "warn",
       },
@@ -429,19 +455,16 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "shared:adminNav.items.safeSpaces",
         to: routes.adminSafeSpaces,
-        capabilities: ["directory_moderator"],
         icon: FiMapPin,
       },
       {
         labelKey: "shared:adminNav.items.topics",
         to: routes.adminTopics,
-        capabilities: ["communities"],
         icon: FiHash,
       },
       {
         labelKey: "shared:adminNav.items.listings",
         to: routes.adminListings,
-        capabilities: ["directory_moderator"],
         icon: FiFileText,
         // Pending ownership claims. A member claiming a listing as theirs
         // waits on staff, and nothing else in the console said one had come
@@ -477,7 +500,6 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "shared:adminNav.items.housingListings",
         to: routes.adminHousingListings,
-        capabilities: ["housing_moderator"],
         icon: FiHome,
       },
       {
@@ -493,31 +515,28 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         // at once while only one console was open. The guide console has no
         // child routes of its own, so nothing else needs the loose match.
         end: true,
-        capabilities: ["resource_curator"],
         icon: FiBookOpen,
       },
       // PRD-264: the glossary console. Its route is nested under
       // `adminResourceGuides` on purpose, so it inherits that path's
-      // `resource_curator` entry in `authGate.ts`'s
-      // `CAPABILITY_ELEVATED_PATTERNS`. A top-level `/admin/glossary` would
+      // `resource_curator` rule in the route gate (`app/accessRules.ts`, read
+      // through `app/authGate.ts`), and the rail derives the same grant from
+      // there. A top-level `/admin/glossary` would
       // fall through to the blanket admin-only rule and lock out exactly the
       // curators the backend guard admits.
       {
         labelKey: "shared:adminNav.items.glossary",
         to: routes.adminGlossary,
-        capabilities: ["resource_curator"],
         icon: FiType,
       },
       {
         labelKey: "shared:adminNav.items.resourceListings",
         to: routes.adminResourceListings,
-        capabilities: ["resource_curator"],
         icon: FiPhoneCall,
       },
       {
         labelKey: "shared:adminNav.items.resourceSuggestions",
         to: routes.adminResourceSuggestions,
-        capabilities: ["resource_curator"],
         icon: FiMessageSquare,
       },
     ],
@@ -530,36 +549,31 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "shared:adminNav.items.magazineSubmissions",
         to: routes.adminMagazineSubmissions,
-        capabilities: ["editorial"],
         icon: FiEdit3,
       },
       {
         labelKey: "shared:adminNav.items.writerApplications",
         to: routes.adminWriterApplications,
-        capabilities: ["editorial"],
         icon: FiFeather,
       },
       {
         labelKey: "shared:adminNav.items.commissionInterests",
         to: routes.adminCommissionInterests,
-        capabilities: ["editorial"],
         icon: FiFeather,
       },
       {
         labelKey: "shared:adminNav.items.guideFeedback",
         to: routes.adminGuideFeedback,
-        capabilities: ["resource_curator"],
         icon: FiThumbsUp,
       },
       {
         // Studio discovery (/admin/studio): the featured release, the two
         // shelves, the scenes and the artist spotlight on Studio home. The
         // three curation controllers admit the `music_manager_producer`
-        // grant, and moderators keep the item through
-        // `MODERATOR_ADMITTED_CAPABILITY_PATHS`. It carries no `isAdminOnly`.
+        // grant, and moderators keep the item because the gate's
+        // `requiredRole` for the path is "mod". It carries no `isAdminOnly`.
         labelKey: "shared:adminNav.items.studio",
         to: routes.adminStudio,
-        capabilities: ["music_manager_producer"],
         icon: FiRadio,
       },
       {
@@ -567,12 +581,11 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         // open calls, submissions and the Waiting queue. The Maintainer guard
         // (`@Roles(Moderator, Admin)` plus `@StaffRoles('editorial')`) admits
         // moderators and admins with the `editorial` grant, so the item
-        // carries no `isAdminOnly` and moderators keep it through
-        // `MODERATOR_ADMITTED_CAPABILITY_PATHS`. No badge: the `AdminNavBadge`
+        // carries no `isAdminOnly` and moderators keep it because the gate's
+        // `requiredRole` for the path is "mod". No badge: the `AdminNavBadge`
         // union is closed, and the console's tab counts carry the numbers.
         labelKey: "shared:adminNav.items.cinema",
         to: routes.adminCinema,
-        capabilities: ["editorial"],
         icon: FiFilm,
       },
       {
@@ -616,7 +629,6 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "shared:adminNav.items.partnerships",
         to: routes.adminPartnerApplications,
-        capabilities: ["partnerships"],
         icon: FiInbox,
         badge: "partnerships",
         tone: "warn",
@@ -624,25 +636,21 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "shared:adminNav.items.orgTiers",
         to: routes.adminOrgTiers,
-        capabilities: ["partnerships"],
         icon: FiLayers,
       },
       {
         labelKey: "community:changemakers.admin.navLabel",
         to: routes.adminChangemakers,
-        capabilities: ["partnerships"],
         icon: FiHeart,
       },
       {
         labelKey: "shared:adminNav.items.changemakerNominations",
         to: routes.adminChangemakerNominations,
-        capabilities: ["partnerships"],
         icon: FiUserPlus,
       },
       {
         labelKey: "shared:adminNav.items.ambassadors",
         to: routes.adminAmbassadors,
-        capabilities: ["partnerships"],
         icon: FiStar,
       },
     ],
@@ -655,14 +663,12 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "shared:adminNav.items.landing",
         to: routes.adminLanding,
-        capabilities: ["editorial", "cultural_producer"],
         icon: FiHome,
       },
       {
         labelKey: "shared:adminNav.items.roadmap",
         to: routes.adminRoadmap,
         icon: FiMap,
-        capabilities: ["product_manager"],
       },
     ],
   },
@@ -674,25 +680,21 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         labelKey: "shared:adminNav.items.marketingMessages",
         to: routes.adminMarketingMessages,
-        capabilities: ["editorial", "cultural_producer"],
         icon: FiMessageSquare,
       },
       {
         labelKey: "shared:adminNav.items.pressKit",
         to: routes.adminPressKit,
-        capabilities: ["editorial", "cultural_producer"],
         icon: FiRadio,
       },
       {
         labelKey: "shared:adminNav.items.marketingVideos",
         to: routes.adminMarketingVideos,
-        capabilities: ["editorial", "cultural_producer"],
         icon: FiFilm,
       },
       {
         labelKey: "shared:adminNav.items.logoConcepts",
         to: routes.adminLogoConcepts,
-        capabilities: ["editorial", "cultural_producer"],
         icon: FiPenTool,
       },
     ],
@@ -709,8 +711,8 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       },
       {
         // Visible to moderators: `PlatformLogController` admits them and
-        // returns staff actions only, and `routes.adminLog` is listed in
-        // MOD_ACCESSIBLE_ADMIN_PATTERNS (`authGate.ts`).
+        // returns staff actions only, and `routes.adminLog` has a
+        // `role: "mod"` rule in `app/accessRules.ts`.
         labelKey: "admin:platformLog.navLabel",
         to: routes.adminLog,
         icon: FiList,
@@ -738,7 +740,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         // `AdminFeatureUsageController` is `@Roles(Admin)` plus
         // `@StaffRoles('product_manager')`, and `routes.adminFeatureUsage` is
-        // not in `MOD_ACCESSIBLE_ADMIN_PATTERNS` (`authGate.ts`). The grant
+        // has no `role: "mod"` rule in `app/accessRules.ts`. The grant
         // replaces the old `isAdminOnly` flag: a moderator without
         // `product_manager` is still kept off the link by the capability
         // filter in `visibleAdminNavSections`, while `isAdminOnly` would also
@@ -746,7 +748,6 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         labelKey: "shared:adminNav.items.featureUsage",
         to: routes.adminFeatureUsage,
         icon: FiBarChart2,
-        capabilities: ["product_manager"],
       },
       {
         // SUS-05: confirmed volunteer sessions and hours. Filed beside Reports
@@ -761,7 +762,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         // No `capabilities` either. `GET /admin/volunteering/hours` is
         // `@Roles(Moderator, Admin)` with no `@StaffRoles(...)` union, because
         // no grant in `staff-roles.registry.ts` covers volunteering. The
-        // moderator half is expressed in MOD_ACCESSIBLE_ADMIN_PATTERNS.
+        // moderator half is its `role: "mod"` rule in `app/accessRules.ts`.
         labelKey: "shared:adminNav.items.volunteerHours",
         to: routes.adminVolunteerHours,
         icon: FiClock,
@@ -813,14 +814,13 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       {
         // The VJ library and its live screen and remote. `AdminVjController`,
         // the `/vj` socket and the VJ uploads admit Admin or the `vj_operator`
-        // grant, mirrored in the authGate elevated pattern list. A moderator
-        // sees it only by holding the grant, because the path stays out of
-        // `MODERATOR_ADMITTED_CAPABILITY_PATHS`; a grant-only holder sees
-        // this item and nothing else.
+        // grant. The route gate elevates the same grant, and the rail reads it
+        // from there. A moderator sees it only by holding the grant, because
+        // the gate's `requiredRole` for the path is "admin"; a grant-only
+        // holder sees this item and nothing else.
         labelKey: "shared:adminNav.items.vj",
         to: routes.adminVj,
         icon: FiMonitor,
-        capabilities: ["vj_operator"],
       },
       {
         labelKey: "admin:settings.breadcrumb",
@@ -831,23 +831,32 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
   },
 ];
 
+/** The rail with each authored item's grants read from the route gate. */
+export const ADMIN_NAV_SECTIONS: AdminNavSection[] =
+  AUTHORED_ADMIN_NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.map(withGateCapabilities),
+  }));
+
 /**
- * The capability-gated destinations a moderator without the grant can open
- * (ENG-491). A path joins only when BOTH gates admit a plain moderator: the
- * controller's role guard names Moderator, AND `app/authGate.ts` lists the
- * path in `MOD_ACCESSIBLE_ADMIN_PATTERNS`. For capability-gated items, a
- * moderator's rail mirrors the route gate, so every such link it offers
- * opens; account-tier items follow `isAdminOnly` alone. Keyed by path so
- * each entry can be checked against both gates in one place:
+ * True when a moderator without the grant can open this capability-gated
+ * item (ENG-491): the route gate's `requiredRole` for its path is "mod",
+ * which holds exactly when the path sits in the gate's moderator-accessible
+ * admin list. For capability-gated items a moderator's rail therefore reads
+ * the route gate, so every such link it offers opens; account-tier items
+ * follow `isAdminOnly` alone. A path belongs in that gate list only when the
+ * controller's role guard names Moderator too. The backend guards behind the
+ * items it admits today:
  *   queues: `AdminQueuesController`, `@Roles(Moderator, Admin)`.
  *   housing groups, housing-group listings, housing listings:
  *     `HousingModerationGuard` (Moderator, Admin or `housing_moderator`).
- *   studio discovery: `@Roles(Moderator, Admin)` + `music_manager_producer` on curation, scenes and spotlight; the path is in `MOD_ACCESSIBLE_ADMIN_PATTERNS`.
- *   cultural production: @Roles(Moderator, Admin) + cultural_producer or music_manager_producer; the path is in MOD_ACCESSIBLE_ADMIN_PATTERNS.
- *   cinema console: the Maintainer guard, `@Roles(Moderator, Admin)` + `@StaffRoles('editorial')`; the path is in MOD_ACCESSIBLE_ADMIN_PATTERNS.
+ *   studio discovery: `@Roles(Moderator, Admin)` + `music_manager_producer` on curation, scenes and spotlight; the path has a `role: "mod"` rule in `app/accessRules.ts`.
+ *   cultural production: @Roles(Moderator, Admin) + cultural_producer or music_manager_producer; the path has a `role: "mod"` rule in `app/accessRules.ts`.
+ *   cinema console: the Maintainer guard, `@Roles(Moderator, Admin)` + `@StaffRoles('editorial')`; the path has a `role: "mod"` rule in `app/accessRules.ts`.
  *
- * Held out for now. Each backend admits moderators, but authGate bounces a
- * moderator without the grant. Widening authGate is the user's decision:
+ * Held out for now. Each backend admits moderators, but the route gate
+ * bounces a moderator without the grant, so the rail hides them too. Widening
+ * the gate is the user's decision:
  *   community tag requests: `@Roles(Moderator, Admin)` + `communities`.
  *   reading-group proposals: `@Roles(Moderator, Admin)` + `communities`.
  *   topics: `@Roles(Moderator, Admin)` + `communities`.
@@ -859,15 +868,9 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
  * so a moderator reaches it only by holding that grant. VJ is one of them:
  * `@Roles(Admin)` + `vj_operator`.
  */
-const MODERATOR_ADMITTED_CAPABILITY_PATHS: ReadonlySet<string> = new Set([
-  routes.adminQueues,
-  routes.adminHousingGroups,
-  routes.adminHousingGroupListings,
-  routes.adminHousingListings,
-  routes.adminStudio,
-  routes.adminCinema,
-  CULTURAL_PRODUCTION_NAV_TO,
-]);
+function isModeratorAdmitted(item: AdminNavItem): boolean {
+  return requiredRole(pathOf(item.to)) === "mod";
+}
 
 /** True when one of the viewer's grants opens this item. */
 function holdsItemGrant(
@@ -884,8 +887,8 @@ function holdsItemGrant(
  *
  * An admin sees everything. A moderator sees the account-tier rail minus the
  * `isAdminOnly` entries, and a capability-gated entry only when both its
- * backend and the route gate admit moderators
- * (`MODERATOR_ADMITTED_CAPABILITY_PATHS`) or they hold one of its grants. A
+ * backend and the route gate admit moderators (`isModeratorAdmitted`) or
+ * they hold one of its grants. A
  * member who is in the console only because they hold an additive staff grant
  * sees the items that grant opens and nothing else, so the console shows
  * exactly the job they were handed.
@@ -914,7 +917,7 @@ export function visibleAdminNavSections(options: {
           (item) =>
             !item.isAdminOnly &&
             (!item.capabilities ||
-              MODERATOR_ADMITTED_CAPABILITY_PATHS.has(item.to) ||
+              isModeratorAdmitted(item) ||
               holdsItemGrant(item, staffRoles)),
         ),
       }))

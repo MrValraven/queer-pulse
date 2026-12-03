@@ -182,7 +182,12 @@ describe("useAdminMembers (demo mode)", () => {
     });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.members).toEqual(MEMBERS);
+    // The demo stands in for the server's default "name" sort.
+    expect(result.current.members).toEqual(
+      [...MEMBERS].sort((firstMember, secondMember) =>
+        firstMember.name.localeCompare(secondMember.name, "en"),
+      ),
+    );
     // ACTIVE_MEMBER_COUNT (8412) as the vanity total, not MEMBERS.length.
     expect(result.current.total).toBe(8412);
     // page (1) * pageSize (8412) >= total (8412): no page-2 fetch is ever

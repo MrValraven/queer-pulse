@@ -32,7 +32,9 @@ export function ManageGatheringHeader({
   onOpenCheckin,
 }: {
   title: string;
-  daysToGo: number;
+  /** `null` with no event to date it (the live page mounts the dashboard only
+   *  once its event has loaded): the status pill is left out. */
+  daysToGo: number | null;
   onEditDetails: () => void;
   onMessageAttendees: () => void;
   /** The door window is open now, so Check-in leads as the primary action. */
@@ -50,17 +52,19 @@ export function ManageGatheringHeader({
       </div>
       <div className={styles.title}>{renderTitle(title)}</div>
       <div className={styles.phRow}>
-        <div className={styles.status}>
-          <div
-            className={isCheckinLive ? styles.liveDot : styles.statusDot}
-            aria-hidden
-          />{" "}
-          {isCheckinLive
-            ? t("gatherings:checkin.state.live")
-            : t("gatherings:manage.status.approvedDaysToGo", {
-                count: daysToGo,
-              })}
-        </div>
+        {(isCheckinLive || daysToGo !== null) && (
+          <div className={styles.status}>
+            <div
+              className={isCheckinLive ? styles.liveDot : styles.statusDot}
+              aria-hidden
+            />{" "}
+            {isCheckinLive || daysToGo === null
+              ? t("gatherings:checkin.state.live")
+              : t("gatherings:manage.status.approvedDaysToGo", {
+                  count: daysToGo,
+                })}
+          </div>
+        )}
         <div className={styles.actions}>
           <Button
             variant="ghost"

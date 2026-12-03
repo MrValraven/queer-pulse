@@ -26,6 +26,10 @@ export default defineConfig({
     // Suites that exercise the live path stub VITE_API_URL with vi.stubEnv; with
     // an API URL present demo defaults back OFF, so they need no VITE_DEMO change.
     env: { VITE_API_URL: "", VITE_DEMO: "1" },
+    // A healthy test worker stays under about 550 MB, so a file that passes 2 GB
+    // is leaking (a render loop, an unbounded timer). The cap makes that worker
+    // die in seconds instead of eating the machine for minutes.
+    poolOptions: { forks: { execArgv: ["--max-old-space-size=2048"] } },
     coverage: {
       provider: "v8",
       include: [

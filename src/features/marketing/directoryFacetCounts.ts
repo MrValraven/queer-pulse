@@ -76,7 +76,8 @@ function countEach<Value extends string>(
 
 /**
  * Every facet counted over a WHOLE set of places in the browser: the demo
- * fixture, and the members-only 18+ list, which arrives in one read. The same
+ * directory adapter's pool (through `countDirectoryFacets`), and the
+ * members-only 18+ list, which arrives in one read. The same
  * semantics as the server's `facets`: categories on each place's category as
  * the tab reads it, lifted, with "all" their own total; owner tags and
  * languages lifted; a way in in place of the chosen one; every other chip
@@ -126,6 +127,47 @@ export function countLocalFacets(
         FILTERABLE_ATTRIBUTE_SLUGS,
       ),
     },
+  };
+}
+
+/** Only the counts a record knows, for the server's shape, where every key
+ *  holds a number. */
+function knownCounts(
+  record: Readonly<Partial<Record<string, number>>>,
+): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(record).filter(
+      (entry): entry is [string, number] => entry[1] !== undefined,
+    ),
+  );
+}
+
+/**
+ * Every facet over a WHOLE pool, in the server's `facets` shape, for a
+ * source that filters in memory (the demo directory adapter). Counted by
+ * `countLocalFacets`, which follows the server's semantics. `filters` must
+ * leave "Open now" off: the server never applies it, and the page counts it
+ * in the browser (`useDirectoryFacetCounts`).
+ */
+export function countDirectoryFacets(
+  places: LocalPlace[],
+  filters: LocalFilters,
+): DirectoryFacetCountsDTO {
+  const { categoryCounts, chipCounts } = countLocalFacets(places, filters);
+  const { all: allCategories, ...categories } = categoryCounts;
+  const facts = chipCounts.listingFacts;
+  return {
+    categories: knownCounts(categories),
+    allCategories: allCategories ?? 0,
+    safe: chipCounts.safe ?? 0,
+    outAndAbout: chipCounts.outAndAbout ?? 0,
+    owned: knownCounts(chipCounts.owned),
+    access: knownCounts(chipCounts.access),
+    entryModes: knownCounts(facts.entryModes),
+    payments: knownCounts(facts.payments),
+    languages: knownCounts(facts.languages),
+    practices: knownCounts(facts.practices),
+    attributes: knownCounts(facts.attributes),
   };
 }
 

@@ -105,8 +105,13 @@ describe("CinemaComingSoonClosing", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: REQUEST_BUTTON }),
     );
-    const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("cinema:access.teaser.requestFailed");
+    // TestProviders mounts the toast region, an empty role="alert" of its
+    // own, so the failure line is found by its text and then checked for
+    // the alert role.
+    const failureLine = await screen.findByText(
+      /cinema:access\.teaser\.requestFailed/,
+    );
+    expect(failureLine.closest('[role="alert"]')).not.toBeNull();
   });
 
   it("keeps the magazine and home links", async () => {

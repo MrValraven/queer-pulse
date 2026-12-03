@@ -6,29 +6,34 @@ import {
   type QueryClient,
   type QueryFilters,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import {
   HIDEABLE_UPCOMING_LISTS,
   isDemoSlugHidden,
 } from "../hiddenEventCommunities";
-import { eventKeys } from "./eventKeys";
-import {
-  getHiddenEventCommunities,
-  type HiddenEventCommunityDTO,
-} from "./hiddenEventCommunities.api";
-import type { EventsPageVM } from "./useEvents";
+import type { EventSource } from "./eventSource";
+import { eventKeys, eventKeysFor } from "./eventKeys";
+import type { HiddenEventCommunityDTO } from "./hiddenEventCommunities.api";
+import type { EventsPageVM } from "./source/list";
+import { useEventSource } from "./useEventSource";
 
-/** The hidden list query. Demo starts empty and lives in the cache for the
- *  session (the actions write it, and it never refetches back to the seed);
- *  live reads `/me/hidden-event-communities`. */
-function useHiddenListQuery(isDemo: boolean) {
+/** How long a hidden list stays fresh. One the server keeps goes stale after
+ *  30 seconds; one kept in this session's cache alone never goes stale and is
+ *  never collected (the actions write it, and it never refetches back to the
+ *  seed). */
+function hiddenListCachePolicy(isHiddenListServerKept: boolean) {
+  return {
+    staleTime: isHiddenListServerKept ? 30_000 : Infinity,
+    ...(isHiddenListServerKept ? {} : { gcTime: Infinity }),
+  };
+}
+
+/** The hidden list query, read through the events source port. */
+function useHiddenListQuery(source: EventSource) {
+  const keys = eventKeysFor(source.scope);
   return useQuery<HiddenEventCommunityDTO[]>({
-    queryKey: eventKeys.hiddenCommunities(isDemo),
-    queryFn: isDemo
-      ? () => Promise.resolve<HiddenEventCommunityDTO[]>([])
-      : getHiddenEventCommunities,
-    staleTime: isDemo ? Infinity : 30_000,
-    ...(isDemo ? { gcTime: Infinity } : {}),
+    queryKey: keys.hiddenCommunities(),
+    queryFn: () => source.readHiddenCommunities(),
+    ...hiddenListCachePolicy(source.capabilities.isHiddenListServerKept),
   });
 }
 
@@ -48,8 +53,8 @@ export interface HiddenEventCommunitiesResult {
  * `useHiddenEventCommunityActions`.
  */
 export function useHiddenEventCommunities(): HiddenEventCommunitiesResult {
-  const { demoMode } = useDemoMode();
-  const query = useHiddenListQuery(demoMode);
+  const source = useEventSource();
+  const query = useHiddenListQuery(source);
   const communities = useMemo(() => query.data ?? [], [query.data]);
   const hiddenIds = useMemo(
     () => new Set(communities.map((community) => community.communityId)),
@@ -71,9 +76,15 @@ export function useHiddenEventCommunities(): HiddenEventCommunitiesResult {
 }
 
 /** For the homepage's static demo strip (it renders its own list, outside the
- *  events query): whether the demo gathering with this slug is hidden. */
+ *  events query): whether the demo gathering with this slug is hidden. It
+ *  always reads the demo hidden list, whichever source answers the events, so
+ *  it never goes through the source port. */
 export function useIsDemoGatheringHidden(): (slug: string) => boolean {
-  const query = useHiddenListQuery(true);
+  const query = useQuery<HiddenEventCommunityDTO[]>({
+    queryKey: eventKeysFor("demo").hiddenCommunities(),
+    queryFn: () => Promise.resolve<HiddenEventCommunityDTO[]>([]),
+    ...hiddenListCachePolicy(false),
+  });
   const hiddenIds = useMemo(
     () => new Set((query.data ?? []).map((row) => row.communityId)),
     [query.data],
@@ -106,12 +117,13 @@ export function useIsHiddenCommunityChangePending(): (slug: string) => boolean {
  * unhide in flight settles (the settling one still counts as mutating). An
  * earlier settle would refetch the lists and the hidden list while a later
  * change is pending, bringing its cards and its chip back until it lands.
- * Demo never refetches the hidden list (it resolves the seed). Resolves true
- * once the active lists have refetched, false when it skipped.
+ * A hidden list kept in the session cache alone is never refetched (it would
+ * resolve the seed). Resolves true once the active lists have refetched,
+ * false when it skipped.
  */
 export async function refreshAfterLastHiddenChange(
   queryClient: QueryClient,
-  isDemo: boolean,
+  isHiddenListServerKept: boolean,
 ): Promise<boolean> {
   const changesInFlight = queryClient.isMutating({
     mutationKey: eventKeys.hiddenCommunitiesRoot,
@@ -121,7 +133,7 @@ export async function refreshAfterLastHiddenChange(
     eventKeys.listRoot,
     eventKeys.homepageGatheringsRoot,
     eventKeys.moreFromHostRoot,
-    ...(isDemo ? [] : [eventKeys.hiddenCommunitiesRoot]),
+    ...(isHiddenListServerKept ? [eventKeys.hiddenCommunitiesRoot] : []),
   ];
   await Promise.all(
     roots.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
@@ -139,26 +151,26 @@ function cachedUpcomingRows(queryClient: QueryClient, filters: QueryFilters) {
 
 /**
  * Whether a co-hosted event the member hid a community from stays listed.
- * Demo applies the rule to its registry against the saved hidden list. Live
- * reads the upcoming lists on screen once they hold the server's answer,
- * refetching them here when `refreshing` skipped for a later change.
+ * A source that can tell on its own (`isEventHiddenLocally`, the demo one
+ * applies the rule to its registry) answers against the saved hidden list.
+ * Otherwise the upcoming lists on screen are read once they hold the server's
+ * answer, refetched here when `refreshing` skipped for a later change.
  */
 export async function doesHiddenEventStay(
   queryClient: QueryClient,
-  isDemo: boolean,
+  source: EventSource,
   slug: string,
   refreshing: Promise<boolean>,
 ): Promise<boolean> {
-  if (isDemo) {
-    const hiddenRows =
-      queryClient.getQueryData<HiddenEventCommunityDTO[]>(
-        eventKeys.hiddenCommunities(true),
-      ) ?? [];
-    return !isDemoSlugHidden(
-      slug,
-      new Set(hiddenRows.map((row) => row.communityId)),
-    );
-  }
+  const hiddenRows =
+    queryClient.getQueryData<HiddenEventCommunityDTO[]>(
+      eventKeysFor(source.scope).hiddenCommunities(),
+    ) ?? [];
+  const isHiddenLocally = source.isEventHiddenLocally(
+    slug,
+    new Set(hiddenRows.map((row) => row.communityId)),
+  );
+  if (isHiddenLocally !== undefined) return !isHiddenLocally;
   const activeUpcomingLists: QueryFilters = {
     ...HIDEABLE_UPCOMING_LISTS,
     type: "active",

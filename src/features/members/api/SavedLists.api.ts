@@ -121,7 +121,7 @@ export const unshareSavedList = (listId: string) =>
  * `GET /saved-lists/:token` — the read behind a share link.
  *
  * MEMBERS-ONLY by product decision: the backend guards it with
- * `ActiveMemberGuard`, and `/lists/*` is in the frontend's `GATED_PATTERNS`, so
+ * `ActiveMemberGuard`, and `/lists/*` is in the frontend's access rules (`app/accessRules.ts`), so
  * the reader needs a QueerPulse account and a live session. Any member holding
  * the link can read it. The sharing UI has to say that before a link is made.
  *

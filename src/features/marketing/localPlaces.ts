@@ -27,7 +27,6 @@ import type { AccessibilitySlug } from "./listBusiness/listingAccessibility.data
 import { isSellingOnline } from "./listBusiness/listingOnline.data";
 import type { ListingOwnedBy } from "./listBusiness/listingOwnedBy.data";
 import type { Venue } from "./map.data";
-import { BUSINESS_COORDS } from "./businessCoords";
 import { FREGUESIAS } from "../../shared/components/map/freguesias.data";
 import { freguesiaAt } from "../../shared/components/map/freguesiaAt";
 
@@ -155,26 +154,20 @@ export function normalizeName(name: string): string {
     .toLowerCase();
 }
 
-export function businessToLocal(
-  place: DirectoryPlace,
-  demoMode: boolean,
-): LocalPlace {
-  // Prefer the pin the owner placed when listing. The hand-placed BUSINESS_COORDS
-  // table is demo-only seed data: consulting it in live mode would give a real
-  // listing without stored coordinates fake coords on a slug collision.
+export function businessToLocal(place: DirectoryPlace): LocalPlace {
+  // The pin the place carries: the one the owner placed when listing, or,
+  // for a demo place, the hand-placed `BUSINESS_COORDS` pin the demo
+  // directory adapter stamps on (`directorySource/places.ts`), so this
+  // mapper never reads seed data itself.
   // A door to pin: a place, or an out-and-about listing at its meeting
   // point. An online-only business has none, and a come-to-you one has none
   // either: stored coordinates are ignored for both, so neither can surface
-  // on the map under a stale address. The demo table is a place's alone.
-  const kind = listingKindOf(place);
-  const hasDoor = kind === "place" || hasMeetingPoint(place);
-  const listedCoords =
+  // on the map under a stale address.
+  const hasDoor = listingKindOf(place) === "place" || hasMeetingPoint(place);
+  const coords =
     hasDoor && place.latitude != null && place.longitude != null
       ? { latitude: place.latitude, longitude: place.longitude }
       : null;
-  const fallbackCoords =
-    demoMode && kind === "place" ? (BUSINESS_COORDS[place.slug] ?? null) : null;
-  const coords = listedCoords ?? fallbackCoords;
   return {
     id: `business:${place.slug}`,
     kind: "business",
@@ -343,9 +336,10 @@ export interface LocalFilters {
   /** The attribute and fact filters (`attr`, `entry`, `pay`, `lang`,
    *  `practice`). Absent means none. */
   listingFacts?: DirectoryListingFactFilters;
-  /** True in live mode, where the server already narrowed by
-   *  `listingFacts`: the list is shown as it came back, so a card from an
-   *  older payload with no facts never vanishes. Chip counts pass false. */
+  /** True for the directory grid, whose source already narrowed by
+   *  `listingFacts` (the server live, the demo adapter in memory): the list
+   *  is shown as it came back, so a card from an older payload with no facts
+   *  never vanishes. Chip counts and the demo adapter pass false. */
   areListingFactsServerFiltered?: boolean;
   /** `"verified"` restricts to safe-space-verified places; `null`/absent = no restriction. */
   safe?: "verified" | null;

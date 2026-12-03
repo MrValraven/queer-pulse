@@ -20,7 +20,6 @@ const baseCall: Commission = {
 
 describe("CommissionCard", () => {
   it("a closed call without an amount shows neither amount nor Apply", async () => {
-    await awaitCatalog("cinema");
     render(
       <TestProviders>
         <CommissionCard
@@ -34,13 +33,13 @@ describe("CommissionCard", () => {
         />
       </TestProviders>,
     );
+    await awaitCatalog("cinema");
     expect(screen.queryByRole("link", { name: /apply/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /download/i })).toBeNull();
     expect(screen.getByText("Closed")).toBeInTheDocument();
   });
 
   it("an open call links Apply to its own target", async () => {
-    await awaitCatalog("cinema");
     render(
       <TestProviders>
         <CommissionCard
@@ -48,6 +47,9 @@ describe("CommissionCard", () => {
         />
       </TestProviders>,
     );
+    // The provider queues the catalog load on mount, so the wait follows
+    // the render (see awaitCatalog).
+    await awaitCatalog("cinema");
     expect(screen.getByRole("link", { name: /apply/i })).toHaveAttribute(
       "href",
       "/cinema/submit?call=x",

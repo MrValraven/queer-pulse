@@ -6,6 +6,7 @@ import { listingFactActiveFilters } from "./directoryListingFactActiveFilters";
 import { NO_LISTING_FACT_FILTERS } from "./directoryListingFactFilters";
 import { DIRECTORY_PLACES } from "./directoryPlaces";
 import { businessToLocal, filterLocalPlaces } from "./localPlaces";
+import { withDemoPin } from "./api/directorySource/places";
 import {
   categoriesForView,
   countByCategory,
@@ -53,10 +54,12 @@ describe("categoriesForView", () => {
 
 describe("countByCategory", () => {
   const onlineListing = (slug: string, cat: string) =>
-    businessToLocal({ ...DIRECTORY_PLACES[0]!, slug, cat, online: true }, true);
+    businessToLocal(
+      withDemoPin({ ...DIRECTORY_PLACES[0]!, slug, cat, online: true }),
+    );
   const places = [
     ...DIRECTORY_PLACES.filter((place) => !place.online).map((place) =>
-      businessToLocal(place, true),
+      businessToLocal(withDemoPin(place)),
     ),
     onlineListing("test-handmade-shop", "handmade"),
     onlineListing("test-apparel-shop", "apparel"),

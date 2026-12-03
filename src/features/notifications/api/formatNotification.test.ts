@@ -889,7 +889,7 @@ describe("formatNotification: PRD-402 decline reasons on the bell row", () => {
         book: "Stone Butch Blues",
         reason: REASON,
       },
-      "Reading group proposal",
+      "Book club proposal",
     ],
     [
       "group_listing_decided",

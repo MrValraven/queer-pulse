@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiChevronRight } from "react-icons/fi";
 import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { Modal } from "../../shared/components/ui/Modal";
 import { routes } from "../../app/routeMap";
 import { type DirectoryPlace } from "./directoryPlaces";
+import { useDirectorySource } from "./api/useDirectorySource";
 import {
   hasMeetingPoint,
   listingKindOf,
@@ -44,19 +44,20 @@ type Active = "menu" | "suggest" | "dispute" | "claim";
 export function DirectoryContestControl({ place, ownerRef }: Props) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useDirectorySource();
   const [active, setActive] = useState<Active | null>(null);
 
   if (ownerRef || !user) return null;
 
   const close = () => setActive(null);
-  // A live dispute/claim must be addressable by the listing's `ref`; demo
-  // never hits the network. Hide both paths when live and the detail DTO
-  // hasn't carried a ref (see useDisputeListing/useClaimListing,
-  // DirectoryDetailDTO.ref) — for a synthetic demo-only entry with no real
-  // ref, "claim" falls back to the create wizard below instead.
+  // A live dispute or claim must be addressable by the listing's `ref`; a
+  // local filing never hits the network. Both paths hide when filing goes to
+  // the server and the detail DTO carried no ref (see useDisputeListing,
+  // useClaimListing, DirectoryDetailDTO.ref). For a synthetic entry with no
+  // real ref, "claim" falls back to the create wizard below.
   const listingRef = place.ref ?? undefined;
-  const canFileAgainstListing = demoMode || Boolean(listingRef);
+  const canFileAgainstListing =
+    capabilities.isListingFilingLocal || Boolean(listingRef);
 
   return (
     <div className={styles.wrap}>

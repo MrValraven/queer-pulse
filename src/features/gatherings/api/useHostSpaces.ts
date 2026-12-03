@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { isDemoScope } from "../../../shared/api/sourceScope";
 import { useFormat } from "../../../shared/i18n/format";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { SPACES, type HostSpace } from "../hostPage.data";
-import { spaceDtoToHostSpace } from "./hostSpaces.adapters";
-import { getPartnerSpaces } from "./hostSpaces.api";
+import type { HostSpace } from "../hostPage.data";
+import { useEventSource } from "./useEventSource";
 
 const HOST_SPACES_KEY = "host-spaces";
 
@@ -19,16 +18,12 @@ const HOST_SPACES_KEY = "host-spaces";
  * DTOs so every string is current (mirrors `useAdminCommunities`).
  */
 export function useHostSpaces() {
-  const { demoMode } = useDemoMode();
-  const { t, language } = useTranslation();
+  const source = useEventSource();
+  const { language } = useTranslation();
   const fmt = useFormat();
   return useQuery<HostSpace[]>({
-    queryKey: [HOST_SPACES_KEY, demoMode, language],
-    initialData: demoMode ? SPACES : undefined,
-    queryFn: async () => {
-      if (demoMode) return SPACES;
-      const spaces = await getPartnerSpaces();
-      return spaces.map((space) => spaceDtoToHostSpace(space, t, fmt));
-    },
+    queryKey: [HOST_SPACES_KEY, isDemoScope(source.scope), language],
+    initialData: source.hostSpacesSnapshot(),
+    queryFn: () => source.readHostSpaces(fmt),
   });
 }

@@ -139,6 +139,7 @@ describe("GuestCommunitiesPicker", () => {
         name: "Rainbow Arts Collective",
         accessTier: "request",
         status: "unsent",
+        kind: "community",
       },
     ]);
   });

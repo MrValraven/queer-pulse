@@ -4,17 +4,12 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { initialsFromName } from "../../shared/lib/initials";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { MemberSelectPerson } from "../../shared/components/ui";
 import { useEventHostScope } from "./eventHostScope";
 import type { EventHostDTO } from "./api/events.api";
+import { useEventSource } from "./api/useEventSource";
 import { CohostInviteComposerModal } from "./CohostInviteComposerModal";
-import {
-  COHOST_TINTS,
-  INITIAL_COHOSTS,
-  hostDtoToCandidate,
-  type CohostCandidate,
-} from "./manageCohosts.data";
+import { COHOST_TINTS, type CohostCandidate } from "./manageCohosts.data";
 import { useRemoveCohost } from "./api/useEventMutations";
 import styles from "./ManageCohosts.module.css";
 
@@ -22,9 +17,9 @@ import styles from "./ManageCohosts.module.css";
  * Lists the event's cohosts and lets the host add/remove them. Owns the cohost
  * list as local state (seeded once, then mutated optimistically): the
  * add/remove mutations are a no-op in demo and a real call + invalidate in
- * live. Demo seeds the mock cohosts; live seeds the real roster the parent
- * already fetched off `GET /events/:slug` (`EventDetail.cohosts` — no second
- * request needed).
+ * live. The source seeds it (`cohostSeed`): demo the mock cohosts, live the
+ * real roster the parent already fetched off `GET /events/:slug`
+ * (`EventDetail.cohosts`), so no second request is needed.
  */
 export function CohostManager({
   slug,
@@ -37,16 +32,12 @@ export function CohostManager({
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const scope = useEventHostScope();
   const AddDialog = scope.CohostAddDialog;
   const removeCohost = useRemoveCohost(slug);
   const [cohosts, setCohosts] = useState<CohostCandidate[]>(() =>
-    demoMode
-      ? INITIAL_COHOSTS
-      : (liveCohosts ?? []).map((dto, index) =>
-          hostDtoToCandidate(dto, index, t("gatherings:cohost.roleCohost")),
-        ),
+    source.cohostSeed(liveCohosts, t("gatherings:cohost.roleCohost")),
   );
   const [addOpen, setAddOpen] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);

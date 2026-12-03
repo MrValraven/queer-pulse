@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   afterAll,
@@ -105,7 +105,11 @@ describe("IdentityTagsDialog", () => {
     await user.click(
       screen.getByRole("button", { name: /save identity tags/i }),
     );
-    expect(await screen.findByRole("alert")).toHaveTextContent(/.+/);
+    // The toast provider holds an empty role="alert" region of its own, so
+    // the cause line is looked up inside the dialog.
+    expect(
+      await within(screen.getByRole("dialog")).findByRole("alert"),
+    ).toHaveTextContent(/.+/);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
@@ -165,7 +169,9 @@ describe("RemoveCreditDialog", () => {
       />
     ));
     await user.click(screen.getByRole("button", { name: /remove my credit/i }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/.+/);
+    expect(
+      await within(screen.getByRole("dialog")).findByRole("alert"),
+    ).toHaveTextContent(/.+/);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(onRemoved).not.toHaveBeenCalled();
   });

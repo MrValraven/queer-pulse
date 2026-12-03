@@ -1,289 +1,85 @@
 /**
- * Shared public-path module for QueerPulse build scripts.
+ * Shared public-path module for QueerPulse build scripts: the build side of
+ * `src/app/accessRules.ts`.
  *
- * Source of truth for public-vs-gated is `src/app/authGate.ts`
- * (GATED_PATTERNS / PUBLIC_EXCEPTIONS). This module re-implements the same
- * denylist matcher standalone (a plain .mjs can't import the TS + react-router
- * module) and hard-asserts (via assertNoGatedPaths) that every path a
- * consumer emits is NOT gated — so a gated path can never leak into the
- * sitemap or the prerenderer. If you change authGate.ts, mirror it here.
+ * Both the app gate (`src/app/authGate.ts`) and these scripts import the
+ * access rules from `src/app/accessRules.ts`, so there is nothing left to
+ * mirror. The gated patterns, the public exceptions, the sitemap list, the
+ * prerender set and the share cards are all projections of the same rules,
+ * and paths are matched with `matchesAccessPattern`, a port of react-router's
+ * `matchPath` (case-insensitive, trailing slash tolerant, `:param` and a
+ * trailing `/*`).
+ *
+ * This module hands those projections to the scripts and hard-asserts (via
+ * assertNoGatedPaths) that every path a consumer emits is open to signed-out
+ * visitors, so a gated path can never leak into the sitemap or the
+ * prerenderer.
  */
 
-// --- Mirror of src/app/authGate.ts (keep in sync) ---------------------------
+import { ACCESS_TABLES, matchesAccessPattern } from "../src/app/accessRules.ts";
 
 /**
- * Gated (member-only) path patterns. `/prefix/*` = prefix match.
+ * Gated (member-only) path patterns: every pattern of a rule with
+ * `signedOut: "members"`, in rule order.
  *
  * Exported for `check-robots.mjs`, which walks the list to prove every gated
  * prefix is Disallowed in `public/robots.txt`.
  */
-export const GATED_PATTERNS = [
-  "/account",
-  "/account/*",
-  "/work",
-  "/work/*",
-  "/economy",
-  "/economy/*",
-  "/studio",
-  "/studio/*",
-  "/admin",
-  "/admin/*",
-  "/mod/*",
-  "/magazine/editor",
-  "/magazine/editor/*",
-  "/magazine/writer",
-  "/magazine/writer/*",
-  "/feed",
-  "/search",
-  "/members",
-  "/members/*",
-  "/member-directory-filter",
-  // The persona directory (ENG-156). `/p/:handle` is deliberately absent: the
-  // standalone persona page is public.
-  "/subprofiles",
-  "/dating",
-  "/reading-groups",
-  // Book clubs; mirrors authGate.ts.
-  "/book-clubs",
-  "/book-clubs/*",
-  "/book-club/*",
-  "/family",
-  "/messages",
-  // `/messages/join/:token` is a child route; mirrors authGate.ts.
-  "/messages/*",
-  "/notifications",
-  // Shared saved lists are members-only by product decision. Mirrors authGate.ts.
-  "/lists/*",
-  "/communities",
-  "/communities/*",
-  "/community/*",
-  "/calendar",
-  "/events",
-  "/gatherings",
-  "/gatherings/*",
-  "/rsvp",
-  "/host",
-  "/create-gathering",
-  // Mirrors authGate.ts
-  "/create-gathering/*",
-  // Pulse Live (quizshow). Mirrors authGate.ts: the join page `/play/:code`
-  // and the TV page `/play/tv` stay public, so there is no `/play/*`.
-  "/play",
-  "/play/games",
-  "/play/games/*",
-  "/play/remote",
-  "/play/remote/*",
-  // A guest community's collab invite. Mirrors authGate.ts.
-  "/collab-invites",
-  "/collab-invites/*",
-  // The Go together questionnaire and feedback prompt. Mirrors authGate.ts.
-  "/go-together",
-  "/go-together/*",
-  // `/forum/*` covers the full-page composer at `/forum/new`; the bare
-  // "/forum" is an EXACT match in both matchers. Mirrors authGate.ts.
-  "/forum",
-  "/forum/*",
-  "/thread",
-  "/thread/*",
-  // `/coming-out` is deliberately NOT here: authGate keeps the coming-out guide
-  // public so it reaches a questioning visitor who isn't signed in.
-  "/changemakers",
-  "/changemaker/*",
-  "/parents",
-  "/caregivers",
-  "/magazine/submit-story",
-  "/magazine/apply-to-write",
-  // Partners and volunteering are for members only (2026-12-02). The splats
-  // cover every page under each, the organiser-side post, edit and manage
-  // pages and the activism guide included. Mirrors authGate.ts.
-  "/about/partners",
-  "/about/partners/*",
-  "/about/volunteer",
-  "/about/volunteer/*",
-  // The old member pitch tracker, now a legacy redirect into the writer
-  // workspace's Submissions tab. Kept signed-in-only so a signed-out visitor
-  // goes to sign-in first; the `magazine_writer` gate applies on arrival.
-  "/magazine/pitches",
-  // Block & mute is account settings living under the public /safety prefix.
-  "/safety/block-mute",
-  // The one-time onboarding wizard and its legacy alias.
-  "/auth/onboarding",
-  "/auth/welcome",
-  "/local/directory",
-  "/local/directory/*",
-  "/local/map",
-  "/local/venue",
-  "/local/venue/*",
-  "/local/housing",
-  "/local/housing/*",
-  // The arriving and visa guides are admin-only for now while they are not
-  // ready for members. Mirrors authGate.ts.
-  "/local/arriving",
-  "/local/visas",
-  "/business-directory",
-  "/spaces-map",
-  // Cinema: every page is for granted members; the teaser at /cinema is the
-  // public exception below. Mirrors authGate.ts.
-  "/cinema",
-  "/cinema/*",
-  // Culture's commission-interest form. The Culture landing page is public and
-  // unlaunched; this one child route is a live member action behind
-  // ActiveMemberGuard, so it is gated. Mirrors authGate.ts.
-  "/magazine/culture/commission-interest",
-];
+export const GATED_PATTERNS = ACCESS_TABLES.gated;
 
-/** Public escape hatches that fall inside a gated prefix (the studio shopfront). */
-const PUBLIC_EXCEPTIONS = [
-  "/cinema",
-  "/studio/sign-in",
-  "/studio/404",
-  "/studio/500",
-  "/studio/off-air",
-  "/studio",
-  "/studio/about",
-  "/studio/accessibility",
-  "/studio/terms",
-  "/studio/help",
-  "/studio/end-card",
-];
-
-/** matchPath-equivalent for our patterns: exact, or `/base/*` prefix. */
-function matchesPattern(pathname, pattern) {
-  if (pattern.endsWith("/*")) {
-    const base = pattern.slice(0, -2);
-    return pathname === base || pathname.startsWith(`${base}/`);
-  }
-  return pathname === pattern;
-}
-
-function matchesAny(pathname, patterns) {
-  return patterns.some((pattern) => matchesPattern(pathname, pattern));
-}
-
-/** True when a path is closed to logged-out visitors. Mirrors isGatedPath(). */
-export function isGatedPath(pathname) {
-  if (matchesAny(pathname, PUBLIC_EXCEPTIONS)) return false;
-  return matchesAny(pathname, GATED_PATTERNS);
+function matchesAnyPattern(pathname, patterns) {
+  return patterns.some((pattern) => matchesAccessPattern(pattern, pathname));
 }
 
 /**
- * The quiet public surface — the full set of ungated paths listed in the
- * sitemap. A curated SUBSET of these is prerendered to static HTML
- * (PRERENDER_PATHS, below); the rest are served as normal SPA routes. The
- * sitemap and the prerendered set deliberately DIVERGE: the sitemap costs no
- * build data, so it keeps advertising every public page to search engines
- * (Googlebot renders JS and finds them), while prerendering is kept minimal to
- * save build time and data.
- *
- * Scope decision (see docs/superpowers/specs/2026-07-20-seo-and-ai-discoverability-design.md):
- * QueerPulse deliberately does NOT index the magazine, cinema, activism,
- * archive or sustainer surfaces — they rely on word-of-mouth and direct sharing.
- * The Studio landing (/studio) is the one indexed exception since 2026-10-28;
- * every /studio/* sub-route stays gated and disallowed.
- * The resources surface is likewise excluded from prerender + sitemap: it is
- * served as normal SPA routes. The safety pages are the front door.
- *
- * Two hard rules for anything added here:
- *   1. It must not be gated (assertNoGatedPaths enforces this).
- *   2. Its content must be verifiably safe to serialise at BUILD time.
- *      The prerender runs against the production bundle. Demo mode is an
- *      explicit VITE_DEMO=1 opt-in and is NEVER inferred from a missing
- *      VITE_API_URL (see src/shared/api/config.ts) — so with a real
- *      VITE_API_URL an API-backed page will FETCH during the pass, and bakes
- *      whatever it gets (including an empty-state fallback if the build machine
- *      cannot reach the API). With VITE_DEMO=1 it bakes fixture data as though
- *      it were real. Both are ways to ship a misleading page to crawlers.
- *      Known API-backed paths in this list: /safety, /safety/legal. They are
- *      kept because their content is genuinely worth indexing, but the build
- *      machine MUST be able to reach the API. Audit any new path against this
- *      before adding it.
- *      /studio is listed here for the sitemap and baked HEAD-ONLY (see
- *      SHARE_CARD_PATHS): /studio is also Studio home for a member with a
- *      Studio grant, so a baked visitor body would flash on every member's
- *      cold load. Its share card holds the title, description and share image
- *      with an empty #root.
- *
- * Dynamic `:slug` routes are excluded: there is no canonical content source to
- * enumerate, and profiles are gated regardless.
+ * True when a path is closed to signed-out visitors: it matches a gated
+ * pattern and no public exception (the studio shopfront, the Cinema teaser).
+ * The same decision `isGatedPath` in `src/app/authGate.ts` makes.
  */
-export const QUIET_PUBLIC_PATHS = [
-  "/",
-
-  // ── About / governance ───────────────────────────────────────────────────
-  "/about",
-  "/about/governance",
-  "/about/contact",
-  "/about/press-kit",
-  "/about/for-organisations",
-  "/about/help",
-
-  // ── Policies ─────────────────────────────────────────────────────────────
-  "/policies/privacy",
-  "/policies/terms",
-  "/policies/cookies",
-  "/policies/guidelines",
-  // The responsible-disclosure policy. Public by design: a security researcher
-  // reporting a vulnerability has no account. ID-15.
-  "/policies/security",
-  // The accessibility statement. Public by design and deliberately indexable:
-  // a legally required document is no use if only signed-in members find it.
-  // LG-01.
-  "/policies/accessibility",
-
-  // ── Safety & crisis, and the coming-out guide: the indexed front door
-  // (PRD-331). /safety and /safety/legal render through ManagedGuide
-  // (useManagedGuide), so they are API-backed: the build machine must be able
-  // to reach the API for their content to be current. /safety/hate-crime,
-  // /safety/report and /coming-out are static pages with no such dependency.
-  // Block & mute (/safety/block-mute) stays out of this list: it is a gated
-  // account-settings surface hosted under the public /safety prefix.
-  "/safety",
-  "/safety/hate-crime",
-  "/safety/legal",
-  "/safety/report",
-  "/coming-out",
-
-  // Studio landing (indexed since 2026-10-28; sub-routes stay gated)
-  "/studio",
-];
+export function isGatedPath(pathname) {
+  if (matchesAnyPattern(pathname, ACCESS_TABLES.publicExceptions)) {
+    return false;
+  }
+  return matchesAnyPattern(pathname, GATED_PATTERNS);
+}
 
 /**
- * The ESSENTIAL subset that is prerendered to static HTML at build time.
+ * The quiet public surface: the full set of ungated paths listed in the
+ * sitemap, which are the patterns of every rule with an `indexing` value, in
+ * rule order. The scope reasoning (why the surface is deliberately quiet, the
+ * two hard rules for anything indexed with the build-machine API caveat for
+ * /safety and /safety/legal, and why /studio is baked head-only) lives beside
+ * the rules in `src/app/accessRules.ts` ("Public indexed pages" and the
+ * Studio rules).
+ */
+export const QUIET_PUBLIC_PATHS = [...ACCESS_TABLES.sitemapPaths];
+
+/**
+ * The ESSENTIAL subset that is prerendered to static HTML at build time: the
+ * rules with `indexing: "sitemapPrerendered"` (the homepage alone today).
  *
- * Prerendering runs a headless Chromium against the production bundle and bakes
- * the settled DOM for each path — real build-time + data cost that grows with
- * every path. Everything in QUIET_PUBLIC_PATHS that is NOT listed here is still
- * public, still in the sitemap, and still reachable — just served as a normal
- * SPA route with no prebaked HTML. The only thing an omitted page loses is a
- * crawlable snapshot for the JS-less AI retrieval crawlers (OAI-SearchBot,
- * Claude-SearchBot, PerplexityBot); JS-executing crawlers (Googlebot) are
- * unaffected.
- *
- * Kept deliberately minimal (the homepage alone): it is the most valuable
- * page to serve as static HTML to a JS-less crawler. The Studio landing is
- * baked head-only (SHARE_CARD_PATHS). Dynamic persona pages
- * (/p/:handle) are intentionally NOT prerendered — their count is unbounded.
+ * Every path in QUIET_PUBLIC_PATHS that is absent here is still public, still
+ * in the sitemap and still reachable, served as a normal SPA route with no
+ * prebaked HTML. The only thing such a page loses is a crawlable snapshot for
+ * the JS-less AI retrieval crawlers (OAI-SearchBot, Claude-SearchBot,
+ * PerplexityBot); JS-executing crawlers (Googlebot) are unaffected. Why the
+ * set stays this small is written on the homepage rule in
+ * `src/app/accessRules.ts`.
  *
  * Every entry MUST also appear in QUIET_PUBLIC_PATHS (assertPrerenderSubset
- * enforces this) — so a page can never be prerendered without being a known,
+ * enforces this), so a page can never be prerendered without being a known,
  * ungated, sitemap-listed public path.
  */
-export const PRERENDER_PATHS = ["/"];
+export const PRERENDER_PATHS = [...ACCESS_TABLES.prerenderPaths];
 
 /**
  * Pages that get a baked SHARE CARD: their `<head>` alone, written to static
  * HTML so a link pasted into WhatsApp, Instagram, iMessage, X or Slack unfurls
  * with the page's own title, description and image. Link-preview crawlers run
  * no JavaScript, so without this they read spa.html's brand-level defaults.
- *
- * The Studio landing is the one entry. It is indexed (in QUIET_PUBLIC_PATHS
- * since 2026-10-28) and still baked head-only: /studio is Studio home for a
- * member with a Studio grant, so a full bake would flash the visitor landing
- * on every signed-in cold load, and a VITE_DEMO build would bake Studio home
- * itself. scripts/prerender.mjs copies only the page-specific head tags (title,
- * description, canonical, robots, og:*, twitter:*) into the untouched shell and
- * leaves #root EMPTY, so the page boots exactly as it would from spa.html and
- * no rendered body ever reaches a crawler.
+ * These are the rules with `indexing: "sitemapShareCard"`. The Studio landing
+ * is the one entry; why it is baked head-only is written on its rule in
+ * `src/app/accessRules.ts`.
  *
  * A share card is either indexed (also in QUIET_PUBLIC_PATHS, so its robots
  * meta must allow indexing) or de-indexed (absent there, so its robots meta
@@ -291,12 +87,12 @@ export const PRERENDER_PATHS = ["/"];
  *
  * Two rules, held by assertShareCardPaths:
  *   1. No entry may be gated. A path inside a gated prefix passes only when it
- *      is a PUBLIC_EXCEPTION (the way `/studio` is the studio shopfront).
+ *      is a public exception (the way `/studio` is the studio shopfront).
  *   2. No entry may also be in PRERENDER_PATHS. Both passes write the same
  *      dist/<path>/index.html, so a path in both would be baked twice and the
  *      second write would silently win.
  */
-export const SHARE_CARD_PATHS = ["/studio"];
+export const SHARE_CARD_PATHS = [...ACCESS_TABLES.shareCardPaths];
 
 /**
  * True when a share-card path is also an indexed public page (listed in
@@ -349,7 +145,7 @@ export function assertNoGatedPaths(paths) {
   const leaked = paths.filter((candidatePath) => isGatedPath(candidatePath));
   if (leaked.length > 0) {
     throw new Error(
-      `Refusing to proceed — these paths are GATED per authGate.ts:\n  ${leaked.join("\n  ")}`,
+      `Refusing to proceed: these paths are GATED per src/app/accessRules.ts:\n  ${leaked.join("\n  ")}`,
     );
   }
 }

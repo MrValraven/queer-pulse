@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { isDemoScope, type SourceScope } from "../../../shared/api/sourceScope";
 import { eventKeys } from "./eventKeys";
 
 /**
@@ -13,6 +14,24 @@ export const eventCommunityKeys = {
   collabInvite: (inviteId: string | undefined, demoMode: boolean) =>
     ["collab-invite", inviteId, demoMode] as const,
 };
+
+/**
+ * `eventCommunityKeys` with the mode slot filled from a source scope, for
+ * hooks that read through `useEventSource`. Every array matches the one
+ * `eventCommunityKeys` builds for the same mode byte for byte, so a key
+ * written here and an invalidation written outside the seam still meet.
+ */
+export function eventCommunityKeysFor(scope: SourceScope) {
+  const demoMode = isDemoScope(scope);
+  return {
+    guestListRoot: eventCommunityKeys.guestListRoot,
+    guestList: (slug: string | undefined) =>
+      eventCommunityKeys.guestList(slug, demoMode),
+    collabInviteRoot: eventCommunityKeys.collabInviteRoot,
+    collabInvite: (inviteId: string | undefined) =>
+      eventCommunityKeys.collabInvite(inviteId, demoMode),
+  } satisfies Record<keyof typeof eventCommunityKeys, unknown>;
+}
 
 /**
  * Every reader that shows who hosts a gathering: the organisers' guest list,

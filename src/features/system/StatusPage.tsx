@@ -17,7 +17,7 @@ import { StatusOutro } from "./StatusOutro";
  * QueerPulse delivers no email, so a member who cannot sign in has no channel
  * that can reach them: without this page, "the platform is down", "I have been
  * suspended" and "my account is broken" are one indistinguishable silence.
- * The route is deliberately absent from `GATED_PATTERNS` in `authGate.ts`, so
+ * The route is deliberately absent from the access rules in `app/accessRules.ts`, so
  * it renders for a signed-out visitor and for a suspended or locked-out member
  * alike, and the endpoint behind it (`GET /status`) is unauthenticated too.
  *

@@ -107,6 +107,14 @@ function publishButton(): HTMLElement {
   return screen.getByRole("button", { name: "Publish template" });
 }
 
+/** The field a missing line names: its control lists the line in `aria-describedby`. */
+function fieldDescribedBy(line: HTMLElement): HTMLElement | null {
+  if (line.id === "") return null;
+  return document.querySelector<HTMLElement>(
+    `[aria-describedby~="${line.id}"]`,
+  );
+}
+
 function describedTextOf(element: HTMLElement): string {
   const describedById = element.getAttribute("aria-describedby");
   if (describedById === null) return "";
@@ -203,9 +211,7 @@ describe("QuizshowTemplateDetails", () => {
       name: "Card description",
     });
     expect(descriptionGroup).toContainElement(missingLine);
-    const portugueseDescription = missingLine
-      .closest("div")
-      ?.querySelector("textarea");
+    const portugueseDescription = fieldDescribedBy(missingLine);
     expect(portugueseDescription).toHaveAttribute("aria-invalid", "true");
     expect(portugueseDescription).toHaveValue("");
     expect(
@@ -222,9 +228,7 @@ describe("QuizshowTemplateDetails", () => {
     const missingLine = await screen.findByText(
       "Add a description in this language",
     );
-    const portugueseDescription = missingLine
-      .closest("div")
-      ?.querySelector("textarea");
+    const portugueseDescription = fieldDescribedBy(missingLine);
     expect(portugueseDescription).toHaveValue("");
     expect(portugueseDescription).toHaveFocus();
   });

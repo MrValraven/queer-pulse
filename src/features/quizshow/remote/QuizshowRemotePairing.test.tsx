@@ -48,6 +48,9 @@ const SCREEN_DEVICE: QuizshowPairedDevice = {
   isConnected: true,
 };
 
+/** A successful `host:pairDevice` ack always names the device it paired. */
+const PAIRED_SCREEN_RESULT = { ok: true, isNoop: false, device: SCREEN_DEVICE };
+
 function hostState(overrides: Partial<QuizshowHostState> = {}) {
   const cursor: QuizshowCursor = {
     phaseId: "1",
@@ -207,7 +210,9 @@ describe("Pair a device on the remote", () => {
   });
 
   it("accepts six digits from 2 to 9 only", async () => {
-    const send = stubController(hostState());
+    const send = stubController(hostState(), {
+      sendResult: PAIRED_SCREEN_RESULT,
+    });
     await renderRemote();
     const field = await openPairForm();
     expect(field).toHaveAttribute("inputmode", "numeric");
@@ -234,6 +239,9 @@ describe("Pair a device on the remote", () => {
         pairingCode: "234567",
       }),
     );
+    expect(
+      await screen.findByText("Screen paired. It shows this game now"),
+    ).toBeInTheDocument();
   });
 
   it("names the helper when a pairing is refused for them", async () => {
@@ -369,7 +377,9 @@ describe("Pairing again after a game ends", () => {
   }
 
   it("keeps the digits of a pasted code with spaces between its pairs", async () => {
-    const send = stubController(hostState());
+    const send = stubController(hostState(), {
+      sendResult: PAIRED_SCREEN_RESULT,
+    });
     await renderRemote();
     const field = await openPairForm();
     await userEvent.click(field);
@@ -383,6 +393,9 @@ describe("Pairing again after a game ends", () => {
         pairingCode: "234567",
       }),
     );
+    expect(
+      await screen.findByText("Screen paired. It shows this game now"),
+    ).toBeInTheDocument();
   });
 
   it("tells the host at the end that paired devices pair again for the next game", async () => {

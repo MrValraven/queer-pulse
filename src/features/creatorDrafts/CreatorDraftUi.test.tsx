@@ -9,15 +9,16 @@ import { CreatorDraftNotice } from "./CreatorDraftNotice";
 import { CreatorDraftSaveLine } from "./CreatorDraftSaveLine";
 import { creatorDraftSaveStatusText } from "./creatorDraftSaveStatusText";
 
-/** The save line's live region. TestProviders also mounts the toast region and
- *  the Studio player announcer, which carry the status role as well. */
+/** The save line's live region. TestProviders also mounts the toast region,
+ *  and the Studio player engine portals its announcer and its listening
+ *  notice straight into `document.body`, all with the status role too. */
 function getSaveLine(): HTMLElement {
   const saveLines = screen
     .getAllByRole("status")
     .filter(
       (element) =>
         element.closest("[data-toast-region]") === null &&
-        !element.hasAttribute("data-studio-player-announcer"),
+        element.parentElement !== document.body,
     );
   expect(saveLines).toHaveLength(1);
   const [saveLine] = saveLines;

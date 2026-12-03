@@ -1,14 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  acceptLineupInvite,
-  declineLineupInvite,
-  getLineupInvite,
-  type EventLineupDTO,
-  type LineupInviteDTO,
-} from "./events.api";
-import { eventKeys } from "./eventKeys";
-import { recordDemoInviteAnswer } from "./eventLineup.mock";
+import type { EventLineupDTO, LineupInviteDTO } from "./events.api";
+import { eventKeysFor } from "./eventKeys";
+import { useEventSource } from "./useEventSource";
 
 /** The lineup with the viewer's own row set to the answered status. */
 function answerViewerEntry(
@@ -30,21 +23,16 @@ function answerViewerEntry(
 
 /** `GET /event-lineup-invites/:id`. Demo resolves any id to the mock invite,
  *  loaded lazily so it ships in its own chunk that live sessions never
- *  fetch. */
+ *  fetch. Where no server reconciles the answer it never goes stale. */
 export function useLineupInvite(entryId: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   return useQuery<LineupInviteDTO>({
-    queryKey: eventKeys.lineupInvite(entryId, demoMode),
+    queryKey: keys.lineupInvite(entryId),
     enabled: Boolean(entryId),
     retry: false,
-    ...(demoMode ? { staleTime: Infinity } : {}),
-    queryFn: async () => {
-      if (demoMode || !entryId) {
-        const { demoLineupInvite } = await import("./lineupInvite.mock");
-        return demoLineupInvite(entryId ?? "demo");
-      }
-      return getLineupInvite(entryId);
-    },
+    ...(!source.capabilities.isServerReconciled ? { staleTime: Infinity } : {}),
+    queryFn: () => source.readLineupInvite(entryId ?? "demo"),
   });
 }
 
@@ -53,11 +41,13 @@ export function useLineupInvite(entryId: string | undefined) {
  * page banner. On success, patches both the invite and the gathering's
  * lineup cache so either surface updates at once. Demo also records the
  * answer in the mock, so a surface whose cache never loaded builds it
- * answered. Live mode refetches both once settled, so a failed answer
- * (already answered, withdrawn) also refreshes the stale invite.
+ * answered. Where a server reconciles the answer both refetch once settled,
+ * so a failed answer (already answered, withdrawn) also refreshes the stale
+ * invite.
  */
 export function useRespondLineupInvite() {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const queryClient = useQueryClient();
 
   return useMutation<
@@ -66,30 +56,22 @@ export function useRespondLineupInvite() {
     { entryId: string; slug: string; outcome: "accepted" | "declined" }
   >({
     meta: { silentError: true },
-    mutationFn: async ({ entryId, slug, outcome }) => {
-      if (demoMode) {
-        recordDemoInviteAnswer(slug, outcome);
-        return undefined;
-      }
-      return outcome === "accepted"
-        ? acceptLineupInvite(entryId)
-        : declineLineupInvite(entryId);
-    },
+    mutationFn: ({ entryId, slug, outcome }) =>
+      source.respondLineupInvite(entryId, slug, outcome),
     onSuccess: (_data, { entryId, slug, outcome }) => {
       queryClient.setQueryData<LineupInviteDTO>(
-        eventKeys.lineupInvite(entryId, demoMode),
+        keys.lineupInvite(entryId),
         (invite) => (invite ? { ...invite, status: outcome } : invite),
       );
-      queryClient.setQueryData<EventLineupDTO>(
-        eventKeys.lineup(slug, demoMode),
-        (lineup) => (lineup ? answerViewerEntry(lineup, outcome) : lineup),
+      queryClient.setQueryData<EventLineupDTO>(keys.lineup(slug), (lineup) =>
+        lineup ? answerViewerEntry(lineup, outcome) : lineup,
       );
     },
     onSettled: () => {
-      if (!demoMode) {
-        void queryClient.invalidateQueries({ queryKey: eventKeys.lineupRoot });
+      if (source.capabilities.isServerReconciled) {
+        void queryClient.invalidateQueries({ queryKey: keys.lineupRoot });
         void queryClient.invalidateQueries({
-          queryKey: eventKeys.lineupInviteRoot,
+          queryKey: keys.lineupInviteRoot,
         });
       }
     },

@@ -16,7 +16,7 @@ import styles from "./ExplainerModal.module.css";
  *
  * The closing note mentions the housing co-ops, which are members-only like the
  * rest of `/local/housing/*` (covered by the `/local/housing/*` entry in
- * `GATED_PATTERNS` in `authGate.ts`), so the modal ends on the door itself.
+ * the access rules in `app/accessRules.ts`), so the modal ends on the door itself.
  */
 export function HousingExplainerModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();

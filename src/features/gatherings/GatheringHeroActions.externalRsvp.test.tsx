@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { awaitCatalog } from "../../test/awaitCatalog";
 import { TestProviders } from "../../test/TestProviders";
 import type { GatheringDetail } from "./data";
 import { GatheringHeroActions } from "./GatheringHeroActions";
@@ -34,8 +35,8 @@ function rsvpState(overrides: Partial<GatheringRsvpState>): GatheringRsvpState {
   };
 }
 
-function renderHero(rsvp: GatheringRsvpState, isViewerHost: boolean) {
-  return render(
+async function renderHero(rsvp: GatheringRsvpState, isViewerHost: boolean) {
+  const view = render(
     <TestProviders>
       <GatheringHeroActions
         gathering={gathering}
@@ -44,12 +45,15 @@ function renderHero(rsvp: GatheringRsvpState, isViewerHost: boolean) {
       />
     </TestProviders>,
   );
+  // The gatherings catalog loads on demand: wait for it before reading copy.
+  await awaitCatalog("gatherings");
+  return view;
 }
 
 describe("GatheringHeroActions with an external RSVP link", () => {
-  it("shows the link and mark me going to a guest who is not going", () => {
+  it("shows the link and mark me going to a guest who is not going", async () => {
     const goOrWaitlist = vi.fn();
-    renderHero(rsvpState({ goOrWaitlist }), false);
+    await renderHero(rsvpState({ goOrWaitlist }), false);
 
     const link = screen.getByRole("link", { name: /RSVP on shotgun\.live/ });
     expect(link).toHaveAttribute("href", EXTERNAL_RSVP_URL);
@@ -62,8 +66,8 @@ describe("GatheringHeroActions with an external RSVP link", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("keeps the link alone past the cutoff, with a banner that names the host", () => {
-    renderHero(rsvpState({ isRsvpClosed: true }), false);
+  it("keeps the link alone past the cutoff, with a banner that names the host", async () => {
+    await renderHero(rsvpState({ isRsvpClosed: true }), false);
 
     expect(
       screen.getByRole("link", { name: /RSVP on shotgun\.live/ }),
@@ -79,8 +83,8 @@ describe("GatheringHeroActions with an external RSVP link", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows the link to a maybe viewer too", () => {
-    renderHero(rsvpState({ status: "maybe", isMaybe: true }), false);
+  it("shows the link to a maybe viewer too", async () => {
+    await renderHero(rsvpState({ status: "maybe", isMaybe: true }), false);
 
     expect(
       screen.getByRole("link", { name: /RSVP on shotgun\.live/ }),
@@ -90,8 +94,8 @@ describe("GatheringHeroActions with an external RSVP link", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("keeps the ghost Cancel RSVP for a confirmed guest", () => {
-    renderHero(rsvpState({ status: "going", isConfirmed: true }), false);
+  it("keeps the ghost Cancel RSVP for a confirmed guest", async () => {
+    await renderHero(rsvpState({ status: "going", isConfirmed: true }), false);
 
     expect(
       screen.getByRole("button", { name: "Cancel RSVP" }),
@@ -101,8 +105,8 @@ describe("GatheringHeroActions with an external RSVP link", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("gives the host Manage event and no RSVP link", () => {
-    renderHero(rsvpState({}), true);
+  it("gives the host Manage event and no RSVP link", async () => {
+    await renderHero(rsvpState({}), true);
 
     expect(
       screen.getByRole("link", { name: /Manage event/ }),

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { I18nProvider } from "../../app/providers/I18nProvider";
+import { awaitCatalog } from "../../test/awaitCatalog";
 import { gatheringDetails } from "./data";
 import { GatheringHeroRunBy } from "./GatheringRunBy";
 
@@ -18,6 +19,7 @@ function renderLine(gathering = gatheringDetails["queer-history-walk"]!) {
 describe("GatheringHeroRunBy", () => {
   it("names the business and links to its listing", async () => {
     renderLine();
+    await awaitCatalog("gatherings");
     const link = await screen.findByRole("link", {
       name: "Lisboa Arco-Íris Walks",
     });

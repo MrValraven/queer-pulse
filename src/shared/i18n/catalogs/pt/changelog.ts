@@ -43,6 +43,14 @@ export const changelog: Catalog = {
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-12-03.headline":
     "A página inicial mostra todas as secções depois de cada atualização, mesmo sem sessão.",
+  "changelog.entries.small-fixes-events-quizzes-pushes.title":
+    "Linhas de eventos e quizzes mais arrumados",
+  "changelog.entries.small-fixes-events-quizzes-pushes.body":
+    "Os eventos perdem um espaço a mais, os quizzes guardados deixam de parecer por guardar e o Vamos juntes vem em português.",
+  "changelog.entries.event-hosts-see-real-counts.title":
+    "Números reais de convidados para quem organiza",
+  "changelog.entries.event-hosts-see-real-counts.body":
+    "Quem organiza vê o número real de convidados ou o motivo de faltar, as notificações de tópicos e de casas seguem os teus interruptores, e a exportação dos teus dados inclui agora as mensagens que fixaste e as versões dos teus artigos.",
   "changelog.entries.featured-member-pronouns.title":
     "Pronomes ao lado dos membros em destaque",
   "changelog.entries.featured-member-pronouns.body":

@@ -434,7 +434,7 @@ describe("QuizshowPlayPage", () => {
     );
     await renderPlay("/play/QZ7KP4");
 
-    expect(await screen.findByText("You finished 2 of 6")).toBeInTheDocument();
+    expect(await screen.findByText("You're 2nd of 6")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Play again" }));
     expect(fakeSession.restartDemo).toHaveBeenCalledTimes(1);
   });

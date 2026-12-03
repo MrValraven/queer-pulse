@@ -9,6 +9,7 @@ import {
   DEMO_VISITOR_PREVIEW_TOKEN,
 } from "./api/studioDemoArtistTools";
 import { StudioPreviewPage } from "./StudioPreviewPage";
+import { STUDIO_RELEASE_ROUTE } from "./studioPaths";
 
 const overrides = vi.hoisted(() => ({
   hideExplicit: false,
@@ -67,7 +68,8 @@ function renderAt(path: string) {
       <Routes>
         <Route path="/start" element={<p>Start page</p>} />
         <Route path="/studio/preview/:token" element={<StudioPreviewPage />} />
-        <Route path="/studio/album" element={<ReleasePageStub />} />
+        {/* A live release opens on its readable link (`studioReleasePath`). */}
+        <Route path={STUDIO_RELEASE_ROUTE} element={<ReleasePageStub />} />
       </Routes>
     </TestProviders>,
   );

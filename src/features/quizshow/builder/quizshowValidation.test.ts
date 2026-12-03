@@ -159,9 +159,10 @@ const cases: Array<[QuizshowQuizProblemCode, () => Body]> = [
   ["wheel_too_few_slices", () => bodyOf([...completeRounds(1), wheelRow()])],
   [
     "too_many_questions",
+    // Six rounds of 17 pass the quiz limit of 100 while each round stays under its own limit of 20.
     () =>
       bodyOf(
-        Array.from({ length: 3 }, () =>
+        Array.from({ length: 6 }, () =>
           roundOf(Array.from({ length: 17 }, () => validMultipleChoice())),
         ),
       ),

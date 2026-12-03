@@ -1,8 +1,8 @@
 import { FiMapPin } from "react-icons/fi";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDirectoryPlaces } from "./api/useDirectory";
+import { useDirectorySource } from "./api/useDirectorySource";
 import { LocalBusinessCard } from "./LocalBusinessCard";
 import { nearbyPlaces } from "./nearbyPlaces";
 import { type DirectoryPlace } from "./directoryPlaces";
@@ -34,8 +34,8 @@ export function DirectoryNearbyPlaces({ place }: { place: DirectoryPlace }) {
   const { t } = useTranslation();
   const fmt = useFormat();
   const places = useDirectoryPlaces();
-  const { demoMode } = useDemoMode();
-  const nearby = nearbyPlaces(place, places, demoMode);
+  const source = useDirectorySource();
+  const nearby = nearbyPlaces(place, places, source.placePin);
   if (nearby.length === 0) return null;
 
   const distanceLabel = (metres: number): string =>

@@ -23,9 +23,10 @@
  *   - sitemap            — writes public/sitemap.xml, which `vite build` copies
  *                          into dist/, so it has to land before the bundle
  *   - robots             — public/robots.txt is static and cannot import
- *                          authGate.ts, so this proves it still matches: every
- *                          gated prefix Disallowed, every sitemap path
- *                          crawlable (see scripts/check-robots.mjs)
+ *                          src/app/accessRules.ts, so this proves it still
+ *                          matches: every gated prefix Disallowed, every
+ *                          sitemap path crawlable (see
+ *                          scripts/check-robots.mjs)
  *   - prerender:browser  — `playwright install chromium`. Idempotent and ~0s
  *                          when the browser is already cached, but on a COLD
  *                          CI/Vercel cache it downloads the ~100MB browser.

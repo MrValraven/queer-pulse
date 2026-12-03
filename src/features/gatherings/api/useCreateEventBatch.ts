@@ -3,13 +3,12 @@ import {
   useQueryClient,
   type UseMutationResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  createEventBatch,
-  type CreateEventBatchDto,
-  type CreatedEventBatchDTO,
+import type {
+  CreateEventBatchDto,
+  CreatedEventBatchDTO,
 } from "./eventBatch.api";
-import { eventKeys } from "./eventKeys";
+import { eventKeysFor } from "./eventKeys";
+import { useEventSource } from "./useEventSource";
 
 /** The My Events dashboard's key root (`useMyEventsData`). */
 const MY_EVENTS_KEY_ROOT = ["my-events"] as const;
@@ -19,7 +18,7 @@ const MY_EVENTS_KEY_ROOT = ["my-events"] as const;
  * (`POST /events/batch`). The page names every failure reason itself, so the
  * global error toast stays quiet. On success it refreshes every events list
  * (the hosting list, profile events through `byMember`, the starting-event
- * picker) and My Events. Demo mode publishes through the stand-in in
+ * picker) and My Events. The demo source publishes through the stand-in in
  * `addMonth/eventBatchDemo.ts`.
  */
 export function useCreateEventBatch(): UseMutationResult<
@@ -27,20 +26,14 @@ export function useCreateEventBatch(): UseMutationResult<
   Error,
   CreateEventBatchDto
 > {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<CreatedEventBatchDTO, Error, CreateEventBatchDto>({
     meta: { silentError: true },
-    mutationFn: async (dto) => {
-      if (demoMode) {
-        const { createDemoEventBatch } =
-          await import("../addMonth/eventBatchDemo");
-        return createDemoEventBatch(dto, new Date());
-      }
-      return createEventBatch(dto);
-    },
+    mutationFn: (dto) => source.createEventBatch(dto),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.listRoot });
       void queryClient.invalidateQueries({ queryKey: MY_EVENTS_KEY_ROOT });
     },
   });

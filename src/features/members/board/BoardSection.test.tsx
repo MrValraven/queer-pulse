@@ -17,6 +17,20 @@ vi.mock("../../../app/providers/DemoModeProvider", () => ({
   useDemoMode: () => ({ demoMode: true }),
 }));
 
+// A visitor's row actions ask the session whether the board is their own
+// (`useIsOwnSlug`), so every render runs as a signed-in member other than
+// the board's owner. One stable value, the way AuthProvider memoizes its own.
+const visitorAuth = vi.hoisted(() => ({
+  loggedIn: true,
+  user: { profile: { slug: "visiting-member" } },
+}));
+vi.mock("../../../app/providers/authContext", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("../../../app/providers/authContext")
+  >()),
+  useAuth: () => visitorAuth,
+}));
+
 // Only the profile owner's board-insights query ever resolves matches — a
 // visitor's query is disabled (`enabled: isSelf` in the real hook) and its
 // `data` is undefined, which this mock mirrors.

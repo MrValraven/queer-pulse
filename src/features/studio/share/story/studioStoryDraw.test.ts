@@ -518,7 +518,16 @@ describe("drawStudioStoryCard", () => {
       covers.slice(0, 2),
     );
     expect(single.drawImageCalls).toHaveLength(1);
-    expect(single.paintedLines.map((line) => line.text)).not.toContain("S");
+    // The STUDIO label paints an "S" too, so the initial is told apart by
+    // its size.
+    expect(single.paintedLines).not.toContainEqual(
+      expect.objectContaining({
+        text: "S",
+        size: Math.round(
+          STUDIO_STORY_COVER.size * STUDIO_STORY_INITIAL.sizeRatio,
+        ),
+      }),
+    );
   });
 });
 

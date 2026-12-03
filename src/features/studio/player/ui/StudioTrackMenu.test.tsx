@@ -290,10 +290,14 @@ describe("StudioTrackMenu items", () => {
 
 describe("StudioTrackMenu panel alignment", () => {
   // jsdom lays nothing out: the panel is given a 200 by 160 box, and every
-  // element's rect stands in for the trigger's.
+  // element's rect stands in for the trigger's. The menu measures its list
+  // by the level in place (its offset height), so every element's offset
+  // and client heights are 160 too, which leaves the panel no borders.
   beforeEach(() => {
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
     vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(160);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(160);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(160);
     return () => vi.restoreAllMocks();
   });
 

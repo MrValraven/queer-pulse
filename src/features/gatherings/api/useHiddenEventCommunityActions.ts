@@ -1,9 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import {
-  demoHiddenRowFor,
   dropCommunityFromUpcomingPages,
   HIDEABLE_UPCOMING_LISTS,
   restoreUpcomingPages,
@@ -12,8 +10,7 @@ import {
   type UnhideVariables,
   type UpcomingListSnapshot,
 } from "../hiddenEventCommunities";
-import { demoCommunityId } from "../hiddenEventCommunities.data";
-import { eventKeys } from "./eventKeys";
+import { eventKeysFor } from "./eventKeys";
 import {
   hiddenCommunityErrorMessage,
   hiddenCommunityToastMessage,
@@ -21,9 +18,7 @@ import {
   takeHideToast,
 } from "./hiddenCommunityErrors";
 import {
-  hideEventCommunity,
   placeholderRowFor,
-  unhideEventCommunity,
   withSavedRow,
   type HiddenEventCommunityDTO,
 } from "./hiddenEventCommunities.api";
@@ -34,6 +29,7 @@ import {
   refreshAfterLastHiddenChange,
   useIsHiddenCommunityChangePending,
 } from "./useHiddenEventCommunities";
+import { useEventSource } from "./useEventSource";
 
 export type { HiddenCommunityTarget, HideCommunityOptions };
 
@@ -41,34 +37,36 @@ export type { HiddenCommunityTarget, HideCommunityOptions };
  * Hide and unhide a community's events, both optimistic: the cards and the
  * hidden list change at once, and a failure puts both back and names the
  * reason. Errors are owned here (`silentError`), so no second generic toast.
+ * The saves cross the events source port (`useEventSource`); the cache steps
+ * stay here.
  */
 export function useHiddenEventCommunityActions() {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isHiddenListServerKept = source.capabilities.isHiddenListServerKept;
   const { t } = useTranslation();
   const { showToast, dismissToast } = useToast();
   const queryClient = useQueryClient();
-  const hiddenListKey = eventKeys.hiddenCommunities(demoMode);
+  const hiddenListKey = keys.hiddenCommunities();
 
   const readHiddenList = () =>
     queryClient.getQueryData<HiddenEventCommunityDTO[]>(hiddenListKey) ?? [];
   const writeHiddenList = (
     update: (rows: HiddenEventCommunityDTO[]) => HiddenEventCommunityDTO[],
   ) => {
-    if (demoMode) keepDemoHiddenListForSession(queryClient);
+    if (!isHiddenListServerKept) keepDemoHiddenListForSession(queryClient);
     queryClient.setQueryData<HiddenEventCommunityDTO[]>(hiddenListKey, (rows) =>
       update(rows ?? []),
     );
   };
   const refreshAfterLastChange = () =>
-    refreshAfterLastHiddenChange(queryClient, demoMode);
+    refreshAfterLastHiddenChange(queryClient, isHiddenListServerKept);
 
   const unhideMutation = useMutation({
-    mutationKey: [...eventKeys.hiddenCommunitiesRoot, "unhide"],
+    mutationKey: [...keys.hiddenCommunitiesRoot, "unhide"],
     meta: { silentError: true },
     mutationFn: (variables: UnhideVariables) =>
-      demoMode
-        ? Promise.resolve()
-        : unhideEventCommunity(variables.communityId).then(() => undefined),
+      source.unhideCommunity(variables.communityId),
     onMutate: async (variables) => {
       const staleHideToastId = takeHideToast(variables.slug);
       if (staleHideToastId !== undefined) dismissToast(staleHideToastId);
@@ -128,7 +126,7 @@ export function useHiddenEventCommunityActions() {
   ) => {
     const doesEventStay = await doesHiddenEventStay(
       queryClient,
-      demoMode,
+      source,
       fromEvent.slug,
       refreshing,
     );
@@ -136,25 +134,21 @@ export function useHiddenEventCommunityActions() {
   };
 
   const hideMutation = useMutation({
-    mutationKey: [...eventKeys.hiddenCommunitiesRoot, "hide"],
+    mutationKey: [...keys.hiddenCommunitiesRoot, "hide"],
     meta: { silentError: true },
-    mutationFn: (target: HiddenCommunityTarget) =>
-      demoMode
-        ? Promise.resolve(demoHiddenRowFor(target))
-        : hideEventCommunity(target.slug),
+    mutationFn: (target: HiddenCommunityTarget) => source.hideCommunity(target),
     onMutate: async (target) => {
       await queryClient.cancelQueries(HIDEABLE_UPCOMING_LISTS);
       await queryClient.cancelQueries({ queryKey: hiddenListKey });
       const communityId =
         target.id ??
         findCachedCommunityId(queryClient, target.slug) ??
-        (demoMode ? demoCommunityId(target.slug) : undefined);
+        source.fallbackCommunityId(target.slug);
       const hiddenListSnapshot = readHiddenList();
       const upcomingSnapshot: UpcomingListSnapshot = communityId
         ? dropCommunityFromUpcomingPages(
             queryClient,
-            communityId,
-            demoMode ? hiddenListSnapshot : undefined,
+            source.dropRuleForHide(communityId, hiddenListSnapshot),
           )
         : [];
       writeHiddenList((rows) =>

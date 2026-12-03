@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { communityHref } from "../../app/routeMap";
 import type { CommunityKind } from "../communities/api/communities.api";
 import { useMyCommunities } from "../communities/api/useMyCommunities";
+import { isBookClub } from "../communities/communityKind";
 import { CommunityKindTag } from "../communities/CommunityKindTag";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -58,6 +59,9 @@ export function GatheringHeroCommunity({
       { slug: community.slug, kind: wireKindBySlug.get(community.slug) },
       memberships,
     );
+    // The space before the tag only goes in when a tag draws: a plain
+    // community renders no tag, and a bare space would sit before the
+    // sentence's "and" or comma.
     slots[token] = (
       <>
         <Link
@@ -65,8 +69,13 @@ export function GatheringHeroCommunity({
           to={communityHref({ kind: resolvedKind, slug: community.slug })}
         >
           {community.name}
-        </Link>{" "}
-        <CommunityKindTag kind={resolvedKind} />
+        </Link>
+        {isBookClub(resolvedKind) && (
+          <>
+            {" "}
+            <CommunityKindTag kind={resolvedKind} />
+          </>
+        )}
       </>
     );
   });

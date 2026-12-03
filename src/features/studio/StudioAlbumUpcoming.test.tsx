@@ -5,15 +5,24 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { routes } from "../../app/routeMap";
 import { TestProviders } from "../../test/TestProviders";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { StudioAlbumPage } from "./StudioAlbumPage";
+import { STUDIO_RELEASE_ROUTE } from "./studioPaths";
 
+// Once the release loads, the page swaps an old `?id=` link for its readable
+// link (`useStudioCanonicalLink`). Both routes are mounted, as in the app, so
+// the page still reads its release from the readable link's param.
 async function renderRelease(id: string) {
   render(
     <TestProviders initialEntries={[`/studio/album?id=${id}`]}>
-      <StudioAlbumPage />
+      <Routes>
+        <Route path={routes.studioAlbum} element={<StudioAlbumPage />} />
+        <Route path={STUDIO_RELEASE_ROUTE} element={<StudioAlbumPage />} />
+      </Routes>
     </TestProviders>,
   );
   await awaitCatalog("studio");

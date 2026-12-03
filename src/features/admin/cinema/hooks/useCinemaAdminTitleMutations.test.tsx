@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../../shared/api/client";
@@ -145,12 +145,16 @@ describe("cinema admin title mutations", () => {
       await result.current.mutateAsync().catch(() => undefined);
     });
     expect(client.getQueryData(TITLE_KEY)).toBe(before);
-    expect(
-      isCinemaErrorCode(
-        result.current.error,
-        "cinema_restore_filmmaker_withdrawn",
-      ),
-    ).toBe(true);
+    // react-query hands the error state to the hook on its next notify
+    // tick, which can land after the act above has returned.
+    await waitFor(() =>
+      expect(
+        isCinemaErrorCode(
+          result.current.error,
+          "cinema_restore_filmmaker_withdrawn",
+        ),
+      ).toBe(true),
+    );
   });
 
   it("rolls back an optimistic credit reorder on refusal", async () => {

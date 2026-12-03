@@ -39,7 +39,8 @@ export function ManageGatheringModals({
   onChooseSeriesScope: (scope: SeriesScope) => void;
   onCloseSeriesScope: () => void;
   isMessageOpen: boolean;
-  attendeeCount: number;
+  /** The composer's "Send to N" count; `null` while the roster loads. */
+  attendeeCount: number | null;
   onCloseMessage: () => void;
 }) {
   return (

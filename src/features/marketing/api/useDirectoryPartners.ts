@@ -1,11 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { partnerCardToPlace } from "./directoryPartners.adapters";
-import {
-  getDirectoryPartners,
-  type DirectoryPartnerPlace,
-} from "./directoryPartners.api";
-import { DIRECTORY_KEY } from "./directoryQueryKey";
+import { scopeOf } from "../../../shared/api/sourceScope";
+import type { DirectoryPartnerPlace } from "./directoryPartners.api";
+import { DIRECTORY_KEY, directoryKeysFor } from "./directoryQueryKey";
+import { useDirectorySource } from "./useDirectorySource";
 
 /** Prefix of every partners query, so an admin mutation can invalidate the
  *  partners row in both modes at once. */
@@ -14,8 +11,11 @@ export const DIRECTORY_PARTNERS_QUERY_ROOT = [
   "partners",
 ] as const;
 
+/** The partners row's key for one mode, for callers outside the seam (tests
+ *  read the demo entry). The same array `directoryKeysFor(...).partners()`
+ *  builds. */
 export const directoryPartnersKey = (isDemoMode: boolean) =>
-  [DIRECTORY_KEY, "partners", isDemoMode] as const;
+  directoryKeysFor(scopeOf(isDemoMode)).partners();
 
 export interface DirectoryPartnersResult {
   partners: DirectoryPartnerPlace[];
@@ -31,22 +31,16 @@ const NO_PARTNERS: DirectoryPartnerPlace[] = [];
  * The "Businesses we partner with" row, shown to members only. Live, it reads
  * `GET /directory/partners` (`ActiveMemberGuard`, answered with
  * `Cache-Control: private, no-store`); demo, it reads the shared demo store
- * the admin Partners tab writes to. A failed read stays quiet (`silentError`):
+ * the admin Partners tab writes to. Both through the directory source
+ * (`directorySource/partners.ts`). A failed read stays quiet (`silentError`):
  * the row keeps closed and the directory below carries on.
  */
 export function useDirectoryPartners(): DirectoryPartnersResult {
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   const query = useQuery<DirectoryPartnerPlace[]>({
-    queryKey: directoryPartnersKey(demoMode),
+    queryKey: directoryKeysFor(source.scope).partners(),
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const demoStore = await import("../directoryPartnersDemoStore");
-        return demoStore.demoPublicDirectoryPartners();
-      }
-      const cards = await getDirectoryPartners(signal);
-      return cards.map(partnerCardToPlace);
-    },
+    queryFn: ({ signal }) => source.partners(signal),
   });
   return {
     partners: query.data ?? NO_PARTNERS,

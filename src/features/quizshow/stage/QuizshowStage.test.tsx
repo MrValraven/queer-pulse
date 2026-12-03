@@ -106,14 +106,15 @@ function renderDistribution(
 }
 
 /** The component's own status region. TestProviders also mounts the toast
- *  regions and the studio player announcer, which carry the status role. */
+ *  regions and the studio player, whose announcer and listening notice portal
+ *  their status regions straight into the body. */
 function componentStatus(): HTMLElement {
   const [status, ...otherStatuses] = screen
     .getAllByRole("status")
     .filter(
       (element) =>
         element.closest("[data-toast-region]") === null &&
-        element.closest("[data-studio-player-announcer]") === null,
+        element.parentElement !== document.body,
     );
   expect(otherStatuses).toHaveLength(0);
   if (status === undefined) {

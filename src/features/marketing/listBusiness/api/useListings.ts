@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import { useAuth } from "../../../../app/providers/authContext";
+import { isDemoScope } from "../../../../shared/api/sourceScope";
 import { DIRECTORY_KEY } from "../../api/directoryQueryKey";
 import type { ListingDraft, PendingListing } from "../listBusiness.data";
 import {
@@ -15,11 +16,10 @@ import {
 } from "./listings.api";
 import { listingDtoToPending } from "./listings.adapters";
 import { draftToUpdateDto } from "../draftToDto";
+import type { MyListingsResult } from "./ownerListingsSource";
+import { useOwnerListingsSource } from "./useOwnerListingsSource";
 
-export interface MyListingsResult {
-  items: PendingListing[];
-  total: number;
-}
+export type { MyListingsResult };
 
 /**
  * The caller's own submitted listings. Demo mode never hits the network — the
@@ -44,34 +44,19 @@ export function useMyListings(page = 1) {
 }
 
 /**
- * Every one of the caller's own listings, across all pages. The backend page
- * size is a fixed `PAGE_SIZE = 20` with no size param, so consumers that need
- * to see listing #21+ (ownership checks, the account listings grid) must
- * accumulate pages themselves rather than reading page 1 alone via
- * `useMyListings`. Demo/logged-out disabled the same way.
+ * Every one of the caller's own listings, across all pages, read through the
+ * owner's listings port (`useOwnerListingsSource`): the live adapter
+ * accumulates every page of GET /listings/mine, so consumers that need to see
+ * listing #21+ (ownership checks, the account listings grid) see them all.
+ * Disabled where the source keeps no server list (demo) and while logged out.
  */
 export function useAllMyListings() {
-  const { demoMode } = useDemoMode();
+  const source = useOwnerListingsSource();
   const { loggedIn } = useAuth();
   return useQuery<MyListingsResult>({
-    queryKey: ["listings", "mine", "all", demoMode],
-    enabled: !demoMode && loggedIn,
-    queryFn: async () => {
-      const first = await getMyListings(1);
-      const items = [...first.items];
-      let page = 2;
-      const MAX_PAGES = 50; // safety ceiling (1000 listings at PAGE_SIZE=20) — far beyond any real owner
-      // Loop remaining pages; stop when we've collected `total`, a page comes
-      // back empty, or we hit the ceiling (defends against a hypothetical
-      // backend regression that returns non-empty pages indefinitely).
-      while (items.length < first.total && page <= MAX_PAGES) {
-        const next = await getMyListings(page);
-        if (next.items.length === 0) break;
-        items.push(...next.items);
-        page += 1;
-      }
-      return { items: items.map(listingDtoToPending), total: first.total };
-    },
+    queryKey: ["listings", "mine", "all", isDemoScope(source.scope)],
+    enabled: source.capabilities.isServerKept && loggedIn,
+    queryFn: () => source.readAll(),
   });
 }
 

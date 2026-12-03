@@ -1,12 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { ActiveFilters } from "../../shared/components/ui";
-import {
-  useMediaQuery,
-  useMyLocation,
-  useSimulatedLoad,
-} from "../../shared/hooks";
+import { useMediaQuery, useMyLocation } from "../../shared/hooks";
 import { mediaMax } from "../../shared/theme/breakpoints";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useAdultDirectoryPlaces } from "./api/useAdultDirectoryPlaces";
@@ -51,7 +46,6 @@ function useShownCategories(
  *  answers the same filters for the main pool). */
 function useAdultLocals(
   adultPlaces: DirectoryPlace[],
-  demoMode: boolean,
   isAdultShown: boolean,
   {
     listingFacts,
@@ -65,8 +59,8 @@ function useAdultLocals(
   // read the candidates before that narrowing, since a lifted group (a
   // language, a way in) counts places the current choice leaves out.
   const adultCandidates = useMemo(
-    () => adultPlaces.map((place) => businessToLocal(place, demoMode)),
-    [adultPlaces, demoMode],
+    () => adultPlaces.map((place) => businessToLocal(place)),
+    [adultPlaces],
   );
   const adultLocals = useMemo(
     () =>
@@ -100,7 +94,6 @@ function useAdultLocals(
  * and the mobile results header need in different slots.
  */
 export function useDirectoryPageState() {
-  const { demoMode } = useDemoMode();
   const { loggedIn, status } = useAuth();
   const { t } = useTranslation();
   const filterParams = useDirectoryFilterParams();
@@ -192,7 +185,6 @@ export function useDirectoryPageState() {
   const isAdultLoading = isAdultShown && adultDirectory.isLoading;
   const { adultCandidates, adultLocals, adultMatchCount } = useAdultLocals(
     adultDirectory.places,
-    demoMode,
     isAdultShown,
     filterParams,
   );
@@ -217,10 +209,11 @@ export function useDirectoryPageState() {
     isOnlineView ? null : myLocation.coordinates,
     {
       publicPlaces: places,
-      // Whole once nothing is loading (a server filter change refetches from
-      // scratch, with no placeholder data), the read succeeded, and no
-      // further page is to come. Only a whole set may be counted in the
-      // browser: a count over part of it is never drawn.
+      // Whole once nothing is loading (a live filter change refetches from
+      // scratch, with no placeholder data; the demo source answers its
+      // in-memory refilter at once over the page it keeps on screen), the
+      // read succeeded, and no further page is to come. Only a whole set may
+      // be counted in the browser: a count over part of it is never drawn.
       isPublicSetComplete: !placesLoading && !isPlacesError && !hasNextPage,
       serverFacets,
       adultCandidates,
@@ -228,13 +221,10 @@ export function useDirectoryPageState() {
       isAdultSettled: !adultDirectory.isLoading && !adultDirectory.isError,
     },
   );
-  // `useSimulatedLoad` is a DEMO device (ENG-172). The demo registry resolves
-  // in the same tick, so without a short fake beat the grid pops in with no
-  // loading state at all. Live mode has a real one in `placesLoading`, and the
-  // fake 600ms only painted a skeleton on top of places that had already
-  // arrived, so it is gated to demo mode.
-  const isSimulatedLoading = useSimulatedLoad();
-  const loading = placesLoading || (demoMode && isSimulatedLoading);
+  // One loading state in both modes. The demo source holds its first page
+  // read for the skeleton beat (`waitForDemoRead`, ENG-172), so a first
+  // visit still shows the skeleton, and answers every later refilter at once.
+  const loading = placesLoading;
   // "Show 18+ shops" reads as an active filter while it is on, so it can be
   // removed from the chips like any other.
   const activeFiltersWithAdult = useMemo(

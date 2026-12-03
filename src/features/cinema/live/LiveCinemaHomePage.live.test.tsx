@@ -3,7 +3,10 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { awaitCatalog } from "../../../test/awaitCatalog";
 import { TestProviders } from "../../../test/TestProviders";
-import { DEMO_CINEMA_HOME } from "../api/cinemaDemo.data";
+import {
+  DEMO_CINEMA_HOME,
+  DEMO_CINEMA_OPEN_CALLS,
+} from "../api/cinemaDemo.data";
 import type {
   CinemaCollectionCard,
   CinemaHome,
@@ -142,9 +145,14 @@ describe("LiveCinemaHomePage", () => {
   });
 
   it("renders no money and no membership link", async () => {
+    // The demo home lists only its one open call, so the two calls this
+    // sentence counts are both demo calls marked open.
     await renderHub({
       ...FULL_HOME,
-      openCalls: DEMO_CINEMA_HOME.openCalls.slice(0, 2),
+      openCalls: DEMO_CINEMA_OPEN_CALLS.slice(0, 2).map((call) => ({
+        ...call,
+        isOpen: true,
+      })),
     });
     expect(findMoneyText(document.body.textContent ?? "")).toBeNull();
     expect(document.querySelector('a[href="/cinema/membership"]')).toBeNull();

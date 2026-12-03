@@ -1576,6 +1576,8 @@ export const gatherings: Catalog = {
   "manage.overview.stat.going": "Vão",
   "manage.overview.stat.waitlist": "Lista de espera",
   "manage.overview.stat.spotsLeft": "Vagas livres",
+  "manage.overview.statsLoadError":
+    "Não conseguimos carregar o número de convidados deste evento",
   "manage.details.date": "Data",
   "manage.details.time": "Hora",
   "manage.details.venue": "Local",
@@ -1778,6 +1780,7 @@ export const gatherings: Catalog = {
   "manage.messageModal.bodyLabel": "Mensagem",
   "manage.messageModal.sendCta_one": "Enviar a {count} pessoa",
   "manage.messageModal.sendCta_other": "Enviar a {count} pessoas",
+  "manage.messageModal.sendCtaUncounted": "Enviar a todas as pessoas que vêm",
   "manage.messageModal.successTitle": "Mensagem <em>enviada.</em>",
   "manage.messageModal.successSub_one":
     '"{subject}" chegou a <b>{count} pessoa confirmada</b>. Vão recebê-la nas notificações da QueerPulse.',
@@ -1786,6 +1789,9 @@ export const gatherings: Catalog = {
   "manage.messageModal.successMeta_one": "Enviado agora mesmo · {count} pessoa",
   "manage.messageModal.successMeta_other":
     "Enviado agora mesmo · {count} pessoas",
+  "manage.messageModal.successSubUncounted":
+    "Chegou a todas as pessoas que vêm. Vão recebê-la nas notificações da QueerPulse.",
+  "manage.messageModal.successMetaUncounted": "Enviado agora mesmo",
 
   // ── Manage: invite-members modal ──────────────────────────────────────────────
   "manage.invite.eyebrow": "Convidar pessoas",
@@ -2578,6 +2584,8 @@ export const gatherings: Catalog = {
     "Continua visível, marcado como cancelado, e {count} pessoa com lugar recebe aviso.",
   "hostBar.cancelBody_other":
     "Continua visível, marcado como cancelado, e {count} pessoas com lugar recebem aviso.",
+  "hostBar.cancelBodyUncounted":
+    "Continua visível, marcado como cancelado, e todas as pessoas com lugar recebem aviso.",
   "hostBar.cancelConfirmCta": "Cancelar o evento",
   "hostBar.cancelKeepCta": "Manter o evento",
   "hostBar.deleteTitle": "Eliminar {title}?",

@@ -20,7 +20,7 @@ export interface PersonaPillar {
  * something the section does not say, and every row is grounded in code:
  *
  *  - `directory`: `/subprofiles` is the persona directory, listed in
- *    `GATED_PATTERNS` because `GET /subprofiles/directory` sits under the
+ *    the access rules in `app/accessRules.ts` because `GET /subprofiles/directory` sits under the
  *    controller's `ActiveMemberGuard`. Personas are a discovery surface of
  *    their own, which is the thing a signed-out visitor cannot see at all.
  *  - `coOwned`: co-ownership (contract C6 — `InviteCoOwnerModal`,

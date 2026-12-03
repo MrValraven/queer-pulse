@@ -1,10 +1,8 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../shared/api/client";
-import {
-  getEventBatchTemplate,
-  type EventBatchTemplateDTO,
-} from "./eventBatch.api";
+import { isDemoScope } from "../../../shared/api/sourceScope";
+import type { EventBatchTemplateDTO } from "./eventBatch.api";
+import { useEventSource } from "./useEventSource";
 
 /** Prefix of every batch-template read (any slug, any mode). */
 export const EVENT_BATCH_TEMPLATE_KEY_ROOT = ["event-batch-template"] as const;
@@ -25,20 +23,16 @@ function shouldRetryTemplateRead(failureCount: number, error: Error): boolean {
 export function useEventBatchTemplate(
   slug: string | undefined,
 ): UseQueryResult<EventBatchTemplateDTO, Error> {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   return useQuery<EventBatchTemplateDTO, Error>({
-    queryKey: [...EVENT_BATCH_TEMPLATE_KEY_ROOT, slug, demoMode],
+    queryKey: [
+      ...EVENT_BATCH_TEMPLATE_KEY_ROOT,
+      slug,
+      isDemoScope(source.scope),
+    ],
     enabled: Boolean(slug),
     meta: { silentError: true },
     retry: shouldRetryTemplateRead,
-    queryFn: async () => {
-      const templateSlug = slug ?? "";
-      if (demoMode) {
-        const { demoEventBatchTemplate } =
-          await import("../addMonth/eventBatchDemo");
-        return demoEventBatchTemplate(templateSlug);
-      }
-      return getEventBatchTemplate(templateSlug);
-    },
+    queryFn: () => source.readEventBatchTemplate(slug ?? ""),
   });
 }

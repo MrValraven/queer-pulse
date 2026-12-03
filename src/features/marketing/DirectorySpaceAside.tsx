@@ -3,7 +3,7 @@ import { type VisitPlacement } from "./useDirectoryVisitPlacement";
 import { DirectoryVisitSection } from "./DirectoryVisitSection";
 import { DirectoryAsideExtras } from "./DirectoryAsideExtras";
 import { DirectoryAsideFooter } from "./DirectoryAsideFooter";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useDirectorySource } from "./api/useDirectorySource";
 import s from "./DirectorySpacePage.module.css";
 
 interface Props {
@@ -53,14 +53,16 @@ export function DirectorySpaceAside({
   ownerRef,
   visitPlacement = "main",
 }: Props) {
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   const hasUpcoming = Boolean(place.upcoming && place.upcoming.length > 0);
+  const hasMembersHereLately = source.membersHereLately(place.slug).length > 0;
   // Mirrors DirectoryAsideExtras' own conditions (an upcoming-gatherings card,
-  // or the demo-only "members here lately" roster) and DirectoryAsideFooter's
-  // (`preview || ownerRef` renders nothing). Kept here so the wrapper below
-  // mounts only when one of them has something to show, keeping `.side` a
-  // true empty element when neither one does.
-  const hasStickyContent = hasUpcoming || demoMode || (!preview && !ownerRef);
+  // or the "members here lately" roster when the source has one) and
+  // DirectoryAsideFooter's (`preview || ownerRef` renders nothing). Kept here
+  // so the wrapper below mounts only when one of them has something to show,
+  // keeping `.side` a true empty element when neither one does.
+  const hasStickyContent =
+    hasUpcoming || hasMembersHereLately || (!preview && !ownerRef);
   const stickyClassName =
     visitPlacement === "rail"
       ? `${s.sideSticky} ${s.sideStickyPinned}`

@@ -29,8 +29,9 @@ export function useCancelGatheringFlow({
   slug: string;
   /** Named in the confirm title. */
   title: string;
-  /** The people holding a seat, who the confirm says are told. */
-  attendeeCount: number;
+  /** The people holding a seat, who the confirm says are told. `null` while
+   *  the roster has not answered: the confirm says it with no number. */
+  attendeeCount: number | null;
   cancelEvent: ReturnType<typeof useCancelEvent>;
 }): { requestCancel: () => void; cancelDialog: ReactNode } {
   const { t } = useTranslation();
@@ -50,9 +51,11 @@ export function useCancelGatheringFlow({
       tone="destructive"
       loading={cancelEvent.isPending}
       title={t("gatherings:hostBar.cancelTitle", { title })}
-      description={t("gatherings:hostBar.cancelBody", {
-        count: attendeeCount,
-      })}
+      description={
+        attendeeCount === null
+          ? t("gatherings:hostBar.cancelBodyUncounted")
+          : t("gatherings:hostBar.cancelBody", { count: attendeeCount })
+      }
       confirmLabel={t("gatherings:hostBar.cancelConfirmCta")}
       cancelLabel={t("gatherings:hostBar.cancelKeepCta")}
       onConfirm={confirmCancel}

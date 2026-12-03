@@ -48,6 +48,8 @@ const sessionMock = vi.hoisted(() => ({
 }));
 const eventSessionMock = vi.hoisted(() => ({
   hasLoadFailed: false,
+  /** The event's open session; null in demo, where the demo engine runs one. */
+  sessionId: null as string | null,
   /** A paired helper's ticket (C6.5); null on the host's own remote. */
   deviceTicket: null as string | null,
 }));
@@ -67,7 +69,7 @@ vi.mock("../screen/useQuizshowEventSession", () => ({
     },
     isOrganizer: true,
     isLoading: false,
-    sessionId: null,
+    sessionId: eventSessionMock.sessionId,
     errorCode: null,
     hasLoadFailed: eventSessionMock.hasLoadFailed,
     playMode: "solo",
@@ -396,7 +398,7 @@ describe("QuizshowRemotePage stage and review", () => {
     expect(canvas.contains(stage)).toBe(true);
     expect(canvas.style.transform).toMatch(/^scale\(/);
     expect(stage.getAttribute("data-phase")).toBe("lobby");
-    expect(screen.getByRole("button", { name: "Start game" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start the game" })).toBeTruthy();
   });
 
   it("mutes the big screen for everyone from the remote", async () => {
@@ -557,7 +559,7 @@ describe("QuizshowRemotePage players, teams and errors", () => {
     expect(
       screen.getByRole("link", { name: "Back to the event" }),
     ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Start game" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Start the game" })).toBeNull();
   });
 
   it("asks before removing a player", async () => {
@@ -798,18 +800,27 @@ describe("QuizshowRemotePage answer key, preview and badge", () => {
   });
 
   it("previews the big screen live from the host state without host-only fields", async () => {
-    stubController(
-      hostState({ phase: "read" }, { question: MULTIPLE_CHOICE_QUESTION }),
-      { isDemo: false },
-    );
-    renderPage();
-    await awaitCatalog("quizshow");
+    // A live remote drives the event's open session; with no session id the
+    // page says no game is open before any console or preview renders.
+    eventSessionMock.sessionId = "session-1";
+    try {
+      stubController(
+        hostState({ phase: "read" }, { question: MULTIPLE_CHOICE_QUESTION }),
+        { isDemo: false },
+      );
+      renderPage();
+      await awaitCatalog("quizshow");
 
-    const preview = screen.getByRole("region", { name: "Big screen preview" });
-    const stage = within(preview).getByTestId("screen-stage");
-    expect(stage.getAttribute("data-phase")).toBe("read");
-    expect(stage.getAttribute("data-role")).toBe("screen");
-    expect(stage.getAttribute("data-has-answer-key")).toBe("false");
+      const preview = screen.getByRole("region", {
+        name: "Big screen preview",
+      });
+      const stage = within(preview).getByTestId("screen-stage");
+      expect(stage.getAttribute("data-phase")).toBe("read");
+      expect(stage.getAttribute("data-role")).toBe("screen");
+      expect(stage.getAttribute("data-has-answer-key")).toBe("false");
+    } finally {
+      eventSessionMock.sessionId = null;
+    }
   });
 
   it("shows the practice badge above the title in a practice session", async () => {

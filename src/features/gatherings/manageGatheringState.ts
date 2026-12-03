@@ -48,7 +48,6 @@ import { diffGuestCommunities, guestsForLead } from "./guestCommunities";
 import { dateToDatetimeValue, daysUntil } from "./manageGatheringDates";
 import { MAX_CAPACITY, MIN_CAPACITY } from "./steps/whoChapter.data";
 import {
-  ATTENDEE_COUNT,
   GATHERING_CAPACITY,
   GATHERING_DATE,
   GATHERING_DESCRIPTION,
@@ -447,54 +446,112 @@ export function editDraftCareFields(
   };
 }
 
-/** The numbers the dashboard chrome shows around the tabs. */
-export interface ManageGatheringCounts {
-  /** Header "N days to go". */
-  daysToGo: number;
-  /** Cancel-confirm "this will tell N people" count. */
-  attendeeCount: number;
-  /** Overview stat chips. `undefined` leaves `OverviewTab` on its own demo
-   *  trio, which is exactly what demo mode wants. */
-  overviewCounts?: {
-    going: number;
-    waitlist: number;
-    /** `null` for an event with no capacity or an RSVP link on another site:
-     *  it has no spots to count, so the overview drops the spots-left and
-     *  waitlist chips. */
-    spotsLeft: number | null;
-  };
+/** The overview's going, waitlist and spots-left chips. */
+export interface OverviewCounts {
+  going: number;
+  waitlist: number;
+  /** `null` for an event with no capacity or an RSVP link on another site:
+   *  it has no spots to count, so the overview drops the spots-left and
+   *  waitlist chips. */
+  spotsLeft: number | null;
 }
 
-/** Real in live, static in demo, so the demo prototype reads exactly as it
- *  always did while a live dashboard shows its own gathering's numbers. */
+/** Where the overview's stat chips stand: counted, still being read, or
+ *  refused by the roster read. */
+export type OverviewStats =
+  | { status: "counted"; counts: OverviewCounts }
+  | {
+      status: "loading";
+      /** The event has no capacity, so only the going chip waits. */
+      isUncapped: boolean;
+    }
+  | {
+      status: "failed";
+      /** The roster read's error, which names why the counts are missing. */
+      error: unknown;
+      /** True while the retry's refetch is in flight. */
+      isRetrying: boolean;
+      onRetry: () => void;
+    };
+
+/** The roster read the live counts come from: `useAttendees`'s answer. */
+export interface ManageAttendeesRead {
+  data: AttendeesResult | undefined;
+  isError: boolean;
+  error: unknown;
+  isFetching: boolean;
+  refetch: () => Promise<unknown>;
+}
+
+/** The numbers the dashboard chrome shows around the tabs. */
+export interface ManageGatheringCounts {
+  /** Header "N days to go"; `null` with no event to date it, and the header
+   *  leaves the line out. */
+  daysToGo: number | null;
+  /** Cancel-confirm "this will tell N people" count and the announcement
+   *  composer's "Send to N" count. `null` until the roster or the event's
+   *  own going figure answers: both then say it with no number. */
+  attendeeCount: number | null;
+  /** Overview stat chips. */
+  overviewStats: OverviewStats;
+}
+
+/** A dashboard's own gathering's numbers, counted from its detail and its
+ *  roster. The demo prototype's static numbers come from the source
+ *  (`dashboardCountsSnapshot`), the same ones it always showed. Every number
+ *  here is read: until the roster answers the chips wait, and a refused
+ *  read keeps its error for the overview to name. */
 export function manageGatheringCounts(
-  demoMode: boolean,
   gathering: GatheringDetail | null,
-  attendees: AttendeesResult | undefined,
+  attendeesRead: ManageAttendeesRead,
 ): ManageGatheringCounts {
-  const hasExternalRsvpLink =
-    !demoMode && Boolean(gathering?.externalRsvpUrl?.trim());
-  const goingCount =
-    attendees?.goingCount ?? gathering?.spots.values?.count ?? 0;
-  let overviewCounts: ManageGatheringCounts["overviewCounts"];
-  if (!demoMode && hasExternalRsvpLink) {
-    overviewCounts = { going: goingCount, waitlist: 0, spotsLeft: null };
-  } else if (!demoMode && attendees) {
-    overviewCounts = {
-      going: attendees.goingCount,
-      waitlist: attendees.waitlistCount,
-      // Counted in seats (LOC-07): a going member who declared two guests
-      // occupies three of them. No capacity means no spots left to count.
-      spotsLeft:
-        attendees.capacity === undefined
-          ? null
-          : Math.max(0, attendees.capacity - attendees.seatsTaken),
+  const attendees = attendeesRead.data;
+  const hasExternalRsvpLink = Boolean(gathering?.externalRsvpUrl?.trim());
+  // The detail's spots line is a going figure only under the going key: an
+  // event with a capacity carries its spots LEFT there.
+  const detailGoingCount =
+    gathering?.spots.key === "gatherings:spots.going"
+      ? gathering.spots.values?.count
+      : undefined;
+  const goingCount = attendees?.goingCount ?? detailGoingCount ?? null;
+  let overviewStats: OverviewStats;
+  if (hasExternalRsvpLink && goingCount !== null) {
+    overviewStats = {
+      status: "counted",
+      counts: { going: goingCount, waitlist: 0, spotsLeft: null },
+    };
+  } else if (attendees) {
+    // A loaded roster stays on screen through a failed refetch.
+    overviewStats = {
+      status: "counted",
+      counts: {
+        going: attendees.goingCount,
+        waitlist: attendees.waitlistCount,
+        // Counted in seats (LOC-07): a going member who declared two guests
+        // occupies three of them. No capacity means no spots left to count.
+        spotsLeft:
+          attendees.capacity === undefined
+            ? null
+            : Math.max(0, attendees.capacity - attendees.seatsTaken),
+      },
+    };
+  } else if (attendeesRead.isError) {
+    overviewStats = {
+      status: "failed",
+      error: attendeesRead.error,
+      isRetrying: attendeesRead.isFetching,
+      onRetry: () => void attendeesRead.refetch(),
+    };
+  } else {
+    overviewStats = {
+      status: "loading",
+      isUncapped: hasExternalRsvpLink || gathering?.capacity === null,
     };
   }
   return {
-    daysToGo: demoMode || !gathering ? 12 : daysUntil(gathering.date),
-    attendeeCount: demoMode ? ATTENDEE_COUNT : goingCount,
-    ...(overviewCounts ? { overviewCounts } : {}),
+    daysToGo: gathering ? daysUntil(gathering.date) : null,
+    attendeeCount: goingCount,
+    overviewStats,
   };
 }
 

@@ -7,7 +7,8 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import {
   afterEach,
@@ -31,12 +32,11 @@ import { QUIZSHOW_SIMULATED_PLAYERS } from "../engine/quizshowSimulatedPlayers.d
 import { QuizshowLeaveGame } from "../player/QuizshowLeaveGame";
 import { QuizshowPlayerEnd } from "../player/QuizshowPlayerEnd";
 import { QuizshowTryOutContext } from "../player/quizshowTryOutContext";
+import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { awaitCatalog } from "../../../test/awaitCatalog";
 import { createQuizshowClientState } from "../realtime/quizshowClientStore";
 import type { QuizshowSessionController } from "../realtime/useQuizshowSession";
-import {
-  QUIZSHOW_DEMO_JOIN_CODE,
-  QUIZSHOW_DEMO_TICK_MS,
-} from "../quizshow.constants";
+import { QUIZSHOW_DEMO_JOIN_CODE } from "../quizshow.constants";
 import {
   draftFromQuiz,
   draftToInput,
@@ -164,6 +164,17 @@ function draftWithPicture(
   };
 }
 
+/**
+ * Holds what it wraps until the quizshow copy has loaded, as the studio
+ * around the try-out has in the app. The try-out names its own player with
+ * that copy ("You"), so mounting it before the copy arrives would start one
+ * engine with no name and restart it once the name came in.
+ */
+function AfterQuizshowCopy({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  return t("quizshow:dryRun.you") === "" ? null : children;
+}
+
 /** The phone's screens link out of the game (Leave the game), so every render has a router. */
 function Providers({ children }: { children: ReactNode }) {
   return (
@@ -173,19 +184,37 @@ function Providers({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * The providers for a try-out or its Try button: they mount once the quizshow
+ * copy is in, under a query client as in the app (the phone's lobby reads the
+ * event's Win to earn badges through react-query).
+ */
+function TryOutProviders({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  );
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Providers>
+        <AfterQuizshowCopy>{children}</AfterQuizshowCopy>
+      </Providers>
+    </QueryClientProvider>
+  );
+}
+
 function renderDryRun(
   onClose: () => void = () => {},
   draft: QuizshowDraft = dryRunDraft(),
   pickedPreviewUrls?: ReadonlyMap<string, string>,
 ) {
   return render(
-    <Providers>
+    <TryOutProviders>
       <QuizshowDryRun
         draft={draft}
         pickedPreviewUrls={pickedPreviewUrls}
         onClose={onClose}
       />
-    </Providers>,
+    </TryOutProviders>,
   );
 }
 
@@ -254,9 +283,13 @@ function realPlayerEngine(): QuizshowDemoEngine {
   return createQuizshowDemoController(() => options).engineApi;
 }
 
-function renderTryRound(draft: QuizshowDraft, slice: QuizshowDryRunSlice) {
-  return render(
-    <Providers>
+/** Renders the Try button, then waits for the quizshow copy it is named with. */
+async function renderTryRound(
+  draft: QuizshowDraft,
+  slice: QuizshowDryRunSlice,
+) {
+  const view = render(
+    <TryOutProviders>
       <QuizshowTryItButton
         draft={draft}
         pickedPreviewUrls={new Map()}
@@ -269,8 +302,10 @@ function renderTryRound(draft: QuizshowDraft, slice: QuizshowDryRunSlice) {
         )}
         slice={slice}
       />
-    </Providers>,
+    </TryOutProviders>,
   );
+  await awaitCatalog("quizshow");
+  return view;
 }
 
 let fetchSpy: MockInstance<typeof globalThis.fetch>;
@@ -415,20 +450,20 @@ describe("QuizshowDryRun", () => {
   });
 
   it("Phone shows the player's phone, joined as You, with no way out of the try-out, and keeps the host bar", async () => {
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    // Real timers here: MotionProvider loads the real view animations, and
+    // jsdom paces animation frames with setInterval, so a faked setInterval
+    // would hold the screen's first swap (spinner out, lobby in) forever. The
+    // engine's own 250 ms tick joins "You" while the waits below run.
     render(
-      <Providers>
+      <TryOutProviders>
         <MotionProvider>
           <QuizshowDryRun draft={dryRunDraft()} onClose={() => {}} />
         </MotionProvider>
-      </Providers>,
+      </TryOutProviders>,
     );
     await screen.findByRole("heading", { name: "Waiting for players" });
 
     fireEvent.click(screen.getByRole("button", { name: "Phone" }));
-    act(() => {
-      vi.advanceTimersByTime(QUIZSHOW_DEMO_TICK_MS * 2);
-    });
 
     const options = latestEngineOptions();
     expect(options.role).toBe("player");
@@ -531,8 +566,8 @@ describe("QuizshowDryRun viewer switch", () => {
 });
 
 describe("Try this round", () => {
-  it("is blocked by a structural problem in the round and opens nothing", () => {
-    renderTryRound(draftWithStructuralProblem(), { roundIndex: 0 });
+  it("is blocked by a structural problem in the round and opens nothing", async () => {
+    await renderTryRound(draftWithStructuralProblem(), { roundIndex: 0 });
 
     const button = screen.getByRole("button", { name: "Try this round" });
     expect(button).toHaveAttribute("aria-disabled", "true");
@@ -544,7 +579,7 @@ describe("Try this round", () => {
 
   it("plays only that round when the round can play", async () => {
     const draft = dryRunDraft();
-    renderTryRound(draft, { roundIndex: 0 });
+    await renderTryRound(draft, { roundIndex: 0 });
 
     fireEvent.click(screen.getByRole("button", { name: "Try this round" }));
 
@@ -564,7 +599,10 @@ describe("Try this round", () => {
 
 describe("Try from this question", () => {
   it("titles the try-out with the question and its round", async () => {
-    renderTryRound(dryRunDraft(), { roundIndex: 0, fromQuestionIndex: 1 });
+    await renderTryRound(dryRunDraft(), {
+      roundIndex: 0,
+      fromQuestionIndex: 1,
+    });
 
     fireEvent.click(
       screen.getByRole("button", { name: "Try from this question" }),
@@ -595,7 +633,7 @@ describe("Try-out title with a wheel row first", () => {
         ...draft.rounds,
       ],
     };
-    renderTryRound(wheelFirst, { roundIndex: 1 });
+    await renderTryRound(wheelFirst, { roundIndex: 1 });
 
     fireEvent.click(screen.getByRole("button", { name: "Try this round" }));
 
@@ -683,11 +721,14 @@ describe("useDryRunPlayerController", () => {
           ackAnswer = resolve;
         }),
     );
+    // One engine object for every render: the hook resets its store whenever
+    // the engine changes, so a fresh object per render would reset forever.
+    const engineWithHeldSend: QuizshowDemoEngine = {
+      ...engine,
+      send,
+    };
     const { result } = renderHook(() =>
-      useDryRunPlayerController({
-        ...engine,
-        send,
-      }),
+      useDryRunPlayerController(engineWithHeldSend),
     );
 
     let submitted: Promise<unknown> = Promise.resolve();

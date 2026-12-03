@@ -217,7 +217,7 @@ describe("MemberPhotoRepositionControls", () => {
     };
     await renderControls({ error });
     expect(await alertInControls()).toHaveTextContent(
-      "Your photo changed since you started, so this position was not saved.",
+      "Your photo changed in another tab. Save or close your profile edit, reload, then reposition it.",
     );
   });
 

@@ -39,6 +39,7 @@ export function SafetyBanProof() {
         fallbackDays={BAN_FALLBACK_DAYS}
         isDeciding={false}
         onDecide={ignoreDecision}
+        showStaffBadge={false}
       />
     </ul>
   );

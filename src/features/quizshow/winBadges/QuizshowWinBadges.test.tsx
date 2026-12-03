@@ -10,6 +10,7 @@ import type {
 import { awaitCatalog } from "../../../test/awaitCatalog";
 import { TestProviders } from "../../../test/TestProviders";
 import { QUIZSHOW_DEMO_LIVE_SLUG } from "../api/quizshowDemoStore.data";
+import { QuizshowTryOutContext } from "../player/quizshowTryOutContext";
 import { eventScope } from "../quizshowScope";
 import { QuizWinBadgeChip } from "./QuizWinBadgeChip";
 import { QuizshowLobbyWinToEarn } from "./QuizshowLobbyWinToEarn";
@@ -229,6 +230,30 @@ describe("QuizshowLobbyWinToEarn", () => {
     }
     expect(screen.queryByText("Win to earn")).not.toBeInTheDocument();
     expect(mocks.getPreview).not.toHaveBeenCalled();
+  });
+
+  it("skips the read and stays closed inside the studio try-out", async () => {
+    mocks.demoOverride.demoMode = false;
+    mocks.getPreview.mockResolvedValue({
+      preview: { gameNumber: 2, badges: [CHAMPION_CHIP] },
+    });
+    await renderPieces(
+      <QuizshowTryOutContext.Provider value>
+        <QuizshowLobbyWinToEarn
+          session={{ kind: "event", eventSlug: "dry-run", isPractice: false }}
+        />
+      </QuizshowTryOutContext.Provider>,
+    );
+    await act(async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    expect(mocks.hookCalls.length).toBeGreaterThan(0);
+    for (const [slug, options] of mocks.hookCalls) {
+      expect(slug).toBeNull();
+      expect((options as { isEnabled?: boolean }).isEnabled).toBe(false);
+    }
+    expect(mocks.getPreview).not.toHaveBeenCalled();
+    expect(screen.queryByText("Win to earn")).not.toBeInTheDocument();
   });
 
   it("renders nothing when the preview read fails", async () => {

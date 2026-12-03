@@ -149,6 +149,16 @@ function expireSession(
   );
 }
 
+/** jsdom gives every media element a plain array for `textTracks`, while
+ *  browsers give a TextTrackList, an EventTarget the caption hook listens to.
+ *  An empty list stands in for a video that carries no text tracks. */
+function emptyTextTrackList(): TextTrackList {
+  return Object.assign(new EventTarget(), {
+    length: 0,
+    [Symbol.iterator]: () => ([] as TextTrack[])[Symbol.iterator](),
+  }) as unknown as TextTrackList;
+}
+
 async function attachedInstance() {
   await waitFor(() => expect(FakeHls.instances).toHaveLength(1));
   const instance = FakeHls.instances[0];
@@ -169,6 +179,9 @@ describe("CinemaPlayer", () => {
       .spyOn(HTMLMediaElement.prototype, "play")
       .mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, "textTracks", "get").mockReturnValue(
+      emptyTextTrackList(),
+    );
   });
 
   afterEach(() => {

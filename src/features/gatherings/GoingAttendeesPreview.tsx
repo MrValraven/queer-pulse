@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { FiUsers } from "react-icons/fi";
 import { Collapse } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useMotionPrefs } from "../../app/providers/motionPrefs";
-import { demoGoingAttendeesPreview } from "./GoingAttendeesPreview.data";
+import { useEventSource } from "./api/useEventSource";
+import type { GoingAttendeesList as GoingAttendeesSnapshot } from "./api/source/attendees";
 import { GoingAttendeesList } from "./GoingAttendeesList";
 import { GoingHeightFrame } from "./GoingHeightFrame";
 import {
@@ -24,15 +24,15 @@ const LEAVE_FADE_MS = 150;
  * already filters (`EventsService.buildGoingAttendeesPreview`) by the host's
  * `showAttendeeCount` toggle, by blocks, and by each attendee's own "Who can
  * see you're going?" answer (PRD-414: a face shows only when that answer
- * admits this viewer). This never re-derives that filtering client-side. Demo
- * has no per-gathering mock attendee list, so it derives a small stable one
- * from the member registry instead. See that file's doc for why.
+ * admits this viewer). This never re-derives that filtering client-side. A
+ * source that holds the row itself (`goingPreviewSnapshot`, the demo adapter,
+ * which derives a small stable one from the member registry) answers first.
  */
 function resolvePreview(
   gathering: GatheringDetail,
-  demoMode: boolean,
+  snapshot: GoingAttendeesSnapshot | null | undefined,
 ): GoingPreview | null {
-  if (demoMode) return demoGoingAttendeesPreview(gathering);
+  if (snapshot !== undefined) return snapshot;
   const attendees = gathering.goingAttendeesPreview ?? [];
   if (!attendees.length) return null;
   return {
@@ -69,8 +69,11 @@ export function GoingAttendeesPreview({
   gathering: GatheringDetail;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
-  const preview = resolvePreview(gathering, demoMode);
+  const source = useEventSource();
+  const preview = resolvePreview(
+    gathering,
+    source.goingPreviewSnapshot(gathering),
+  );
   const { reducedMotion } = useMotionPrefs();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);

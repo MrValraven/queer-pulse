@@ -359,7 +359,7 @@ const AdminVjRemotePage = lazyNamed(
 /**
  * What the public sees of QueerPulse, curated from admin: the landing page,
  * the press kit, the marketing films and the logo concepts (the "editorial"
- * group in authGate).
+ * group in `app/accessRules.ts`).
  */
 function publicFaceRoutes() {
   return (
@@ -430,8 +430,8 @@ function quizshowTemplateRoutes() {
 /** The music events QueerPulse hosts: the list, the create wizard and one
  *  event's dashboard. `AdminMusicEventsController` guards them with
  *  `RolesOrStaffGuard` and `@Roles(Admin)`, so an Admin or a holder of the
- *  `music_manager_producer` grant gets in; authGate admits that grant through
- *  its `CAPABILITY_ELEVATED_PATTERNS` entry for `routes.adminMusicEvents` and
+ *  `music_manager_producer` grant gets in; its `grantsThatOpen` rule in
+ *  `app/accessRules.ts` admits that grant for `routes.adminMusicEvents` and
  *  everything under it. The "new" route sits before `:slug` for readability;
  *  the router ranks the static segment first either way. */
 function musicEventRoutes() {
@@ -453,9 +453,8 @@ function musicEventRoutes() {
 /** The leads directory: the list and one lead's page. `AdminLeadsController`
  *  guards them with `RolesOrStaffGuard`, `@Roles(Admin)` and
  *  `@StaffRoles('music_manager_producer')`, so an Admin or a holder of that
- *  grant gets in; authGate admits the grant through its
- *  `CAPABILITY_ELEVATED_PATTERNS` entry for `routes.adminLeads` and
- *  everything under it. */
+ *  grant gets in; its `grantsThatOpen` rule in `app/accessRules.ts` admits the
+ *  grant for `routes.adminLeads` and everything under it. */
 function leadRoutes() {
   return (
     <>
@@ -471,9 +470,9 @@ function leadRoutes() {
 /** Cultural Production: the ideas, tasks and guides page and one guide's
  *  page. `AdminCulturalProductionController` guards them with
  *  `RolesOrStaffGuard`, `@Roles(Moderator, Admin)` and
- *  `@StaffRoles('cultural_producer', 'music_manager_producer')`. authGate
- *  admits moderators through its `MOD_ACCESSIBLE_ADMIN_PATTERNS` entries and
- *  either grant through its `CAPABILITY_ELEVATED_PATTERNS` entry for
+ *  `@StaffRoles('cultural_producer', 'music_manager_producer')`. The rules in
+ *  `app/accessRules.ts` admit moderators through their `role: "mod"` entries
+ *  and either grant through their `grantsThatOpen` entry for
  *  `routes.adminCulturalProduction` and everything under it. */
 function culturalProductionRoutes() {
   return (
@@ -519,8 +518,8 @@ function peopleRoutes() {
       />
       <Route path={routes.adminStaff} element={<AdminStaffPage />} />
       {/* Who holds early access to each unlaunched feature. `@Roles(Moderator,
-          Admin)`, so it is listed in MOD_ACCESSIBLE_ADMIN_PATTERNS; admins
-          grant from the member drawer. */}
+          Admin)`, so it has a `role: "mod"` rule in `app/accessRules.ts`;
+          admins grant from the member drawer. */}
       <Route
         path={routes.adminEarlyAccess}
         element={<AdminEarlyAccessPage />}
@@ -539,8 +538,8 @@ function personaWallRoutes() {
 
 /** The VJ library, the projector screen and the phone remote.
  *  `AdminVjController` is `@Roles(Admin)` with `@StaffRoles('vj_operator')`,
- *  so an Admin or a holder of that grant gets in; authGate admits the grant
- *  through its `CAPABILITY_ELEVATED_PATTERNS` entry for `routes.adminVj` and
+ *  so an Admin or a holder of that grant gets in; its `grantsThatOpen` rule in
+ *  `app/accessRules.ts` admits the grant for `routes.adminVj` and
  *  everything under it. The screen and the remote are chromeless: neither
  *  renders `AdminShell`. */
 function vjRoutes() {
@@ -584,7 +583,7 @@ function communityRoutes() {
   );
 }
 
-/** The admin & moderation panels (role-gated in authGate.ts). */
+/** The admin & moderation panels (role-gated in `app/accessRules.ts`). */
 export function adminRoutes() {
   return (
     <>
@@ -617,15 +616,15 @@ export function adminRoutes() {
       <Route path={routes.adminDsar} element={<AdminDsarPage />} />
       <Route path={routes.adminQueues} element={<AdminQueuesPage />} />
       {/* PRD-31: the ban-evasion escalations community moderators raise from
-          their own join-request queue. `@Roles(Moderator, Admin)`, so it is
-          listed in MOD_ACCESSIBLE_ADMIN_PATTERNS. */}
+          their own join-request queue. `@Roles(Moderator, Admin)`, so it has a
+          `role: "mod"` rule in `app/accessRules.ts`. */}
       <Route
         path={routes.adminBanEvasion}
         element={<AdminBanEvasionEscalationsPage />}
       />
       {/* PRD-32: the register of legal, government and law-enforcement demands
           for member data. Admin-only, unlike every queue around it, so it is
-          deliberately absent from MOD_ACCESSIBLE_ADMIN_PATTERNS. */}
+          deliberately has no `role: "mod"` rule in `app/accessRules.ts`. */}
       <Route
         path={routes.adminLegalRequests}
         element={<AdminLegalRequestsPage />}
@@ -633,7 +632,7 @@ export function adminRoutes() {
       {peopleRoutes()}
       <Route path={routes.adminBots} element={<AdminBotsPage />} />
       {/* PRD-372: official messages. `@Roles(Admin)` alone on the backend, so
-          it is deliberately absent from MOD_ACCESSIBLE_ADMIN_PATTERNS. */}
+          it deliberately has no `role: "mod"` rule in `app/accessRules.ts`. */}
       <Route
         path={routes.adminOfficialMessages}
         element={<AdminOfficialMessagesPage />}
@@ -738,8 +737,8 @@ export function adminRoutes() {
         path={routes.adminResourceGuides}
         element={<AdminResourceGuidesPage />}
       />
-      {/* The guide workspace. Under the guide console's path, so authGate's
-          `${adminResourceGuides}/*` capability pattern covers both. */}
+      {/* The guide workspace. Under the guide console's path, so the
+          `${adminResourceGuides}/*` rule in `app/accessRules.ts` covers both. */}
       <Route
         path={routes.adminResourceGuideNew}
         element={<AdminGuideWorkspacePage />}
@@ -752,8 +751,9 @@ export function adminRoutes() {
         path={`${routes.adminResourceGuidePreview}/:id`}
         element={<AdminGuidePreviewPage />}
       />
-      {/* PRD-264. Nested under the guide console's path so `authGate`'s
-          `${adminResourceGuides}/*` capability pattern already covers it. */}
+      {/* PRD-264. Nested under the guide console's path so the
+          `${adminResourceGuides}/*` rule in `app/accessRules.ts` already covers
+          it. */}
       <Route path={routes.adminGlossary} element={<AdminGlossaryPage />} />
       <Route
         path={routes.adminResourceListings}

@@ -21,7 +21,6 @@ export const forCommunities: Catalog = {
   "cta.createEvent": "Criar um evento",
 
   // ── Showcase frame labels ──
-  "frame.poster": "Cartaz de evento",
   "frame.communityCard": "Cartão de comunidade",
   "frame.discussion": "Publicação na página de uma comunidade",
   "frame.tiers":

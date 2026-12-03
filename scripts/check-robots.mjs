@@ -2,22 +2,22 @@
 /**
  * Build gate: keep `public/robots.txt` honest about what is gated.
  *
- * `robots.txt` is a static file. It cannot import `src/app/authGate.ts`, so it
- * has always been hand-maintained against it, and it drifted in both
- * directions: seven gated prefixes were missing from the Disallow list (the
- * housing board, listing venues, the two organiser-side volunteer surfaces,
- * block & mute, and the onboarding wizard with its legacy alias), while
- * `/coming-out` was disallowed under the gated heading even though authGate
- * keeps the coming-out guide public so it reaches a questioning visitor who
- * isn't signed in.
+ * `robots.txt` is a static file. It cannot import `src/app/accessRules.ts`,
+ * so it has always been hand-maintained against the access rules, and it
+ * drifted in both directions: seven gated prefixes were missing from the
+ * Disallow list (the housing board, listing venues, the two organiser-side
+ * volunteer surfaces, block & mute, and the onboarding wizard with its legacy
+ * alias), while `/coming-out` was disallowed under the gated heading even
+ * though the access rules keep the coming-out guide public so it reaches a
+ * questioning visitor who isn't signed in.
  *
  * This script closes that loop. It parses robots.txt the way a crawler does
  * (per-agent groups, longest-match Allow/Disallow, the `*` and `$` wildcard
  * extensions) and asserts three things about every group that is allowed to
  * crawl at all:
  *
- *   1. GATED: every gated pattern from `publicPaths.mjs` (itself the audited
- *      mirror of authGate's GATED_PATTERNS) resolves to "blocked".
+ *   1. GATED: every gated pattern from `publicPaths.mjs` (the `gated`
+ *      projection of `src/app/accessRules.ts`) resolves to "blocked".
  *   2. PUBLIC: every path the sitemap advertises (QUIET_PUBLIC_PATHS) resolves
  *      to "crawlable", so robots.txt can never contradict the sitemap.
  *   3. JUSTIFIED: every Disallow rule either blocks something genuinely gated
@@ -25,13 +25,8 @@
  *      caught `/coming-out`: blocking a public page is now a build failure
  *      until somebody writes down why.
  *
- * Wired into `scripts/build-gates.mjs` beside the sitemap generator, which is
- * the other consumer of the same mirror.
- *
- * `publicPaths.mjs` carries no `:param` patterns (its matcher has no param
- * support, and it emits no `:slug` path). A gated `:slug` route is checked
- * through the gated prefix splat that covers it: the volunteer opportunity
- * editor sits under `/about/volunteer/*`, which the GATED check asserts.
+ * Wired into `scripts/build-gates.mjs` beside the sitemap generator, which
+ * reads the same access rules through `publicPaths.mjs`.
  */
 
 import { readFileSync } from "node:fs";
@@ -221,7 +216,7 @@ for (const group of groups) {
   for (const gatedPath of gatedSamplePaths) {
     if (isPathCrawlable(group, gatedPath)) {
       problems.push(
-        `[${agentLabel}] would crawl ${gatedPath}, which is GATED per authGate.ts. Add a Disallow that covers it.`,
+        `[${agentLabel}] would crawl ${gatedPath}, which is GATED per src/app/accessRules.ts. Add a Disallow that covers it.`,
       );
     }
   }
@@ -252,7 +247,7 @@ for (const group of groups) {
       );
     if (!blocksSomethingGated) {
       problems.push(
-        `[${agentLabel}] Disallow: ${rule.pattern} blocks nothing that authGate.ts gates. If that is deliberate, add it to ACCEPTED_EXTRA_DISALLOWS in scripts/check-robots.mjs with the reason; otherwise delete the line.`,
+        `[${agentLabel}] Disallow: ${rule.pattern} blocks nothing that src/app/accessRules.ts gates. If that is deliberate, add it to ACCEPTED_EXTRA_DISALLOWS in scripts/check-robots.mjs with the reason; otherwise delete the line.`,
       );
     }
   }
@@ -260,7 +255,7 @@ for (const group of groups) {
 
 if (problems.length > 0) {
   console.error(
-    `[check-robots] public/robots.txt has drifted from authGate.ts:\n  ${problems.join("\n  ")}`,
+    `[check-robots] public/robots.txt has drifted from src/app/accessRules.ts:\n  ${problems.join("\n  ")}`,
   );
   process.exit(1);
 }

@@ -1,4 +1,5 @@
 import type { TFunction } from "../../../../shared/i18n/types";
+import type { CommunityKind } from "../../../communities/api/communities.api";
 import type { Person } from "../../../communities/communityDetails";
 import type { AttendeeRow } from "../../../gatherings/api/events.adapters";
 import type {
@@ -109,18 +110,22 @@ export interface SampleHostingCommunity {
   name: string;
   /** Null draws the community icon in place of a mark. */
   avatarImageUrl: string | null;
+  /** Set on every sample, so the hosting row reads no membership map. */
+  kind: CommunityKind;
 }
 
 export const SAMPLE_LEAD_COMMUNITY: SampleHostingCommunity = {
   slug: "sample-collective",
   name: SAMPLE_COLLECTIVE_NAME,
   avatarImageUrl: unsplash("photo-1529156069898-49953e39b3ac", 120),
+  kind: "community",
 };
 
 export const SAMPLE_GUEST_COMMUNITY: SampleHostingCommunity = {
   slug: "sample-roller-crew",
   name: "Roller Riot Lisboa",
   avatarImageUrl: unsplash("photo-1723199686044-32743f788589", 120),
+  kind: "community",
 };
 
 /** The guest list at the door: one guest already in, two still to come. */

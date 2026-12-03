@@ -6,11 +6,17 @@ import { awaitCatalog } from "../../../test/awaitCatalog";
 import type { QuizshowRetryCause } from "../realtime/quizshowClientStore";
 import { QuizshowConnectionBanner } from "./QuizshowConnectionBanner";
 
-/** The banner's own live region; TestProviders also mounts the toast regions. */
+/** The banner's own live region. TestProviders also mounts the toast regions
+ *  and the studio player, whose announcer and listening notice portal their
+ *  status regions straight into the body. */
 function bannerStatus(): HTMLElement {
   const [status, ...otherStatuses] = screen
     .getAllByRole("status")
-    .filter((element) => element.closest("[data-toast-region]") === null);
+    .filter(
+      (element) =>
+        element.closest("[data-toast-region]") === null &&
+        element.parentElement !== document.body,
+    );
   expect(otherStatuses).toHaveLength(0);
   if (status === undefined) {
     throw new Error("The banner rendered no status region");

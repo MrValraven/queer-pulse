@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { MemberSelectPerson } from "../../shared/components/ui";
 import {
   hasFailedWithoutData,
   isRetryingFailedRead,
 } from "../admin/queryLoadFailure";
-import { eventKeys } from "./api/eventKeys";
+import { eventKeysFor } from "./api/eventKeys";
+import { useEventSource } from "./api/useEventSource";
 import type { useRsvpInvites } from "./api/useRsvpInvites";
 import { remainingInviteSlots } from "./rsvpGuestCap";
 
@@ -20,10 +20,9 @@ type RsvpInvitesQuery = ReturnType<typeof useRsvpInvites>;
  */
 function useInvitesLoadFailure(slug: string) {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
-  const state = queryClient.getQueryState(
-    eventKeys.rsvpInvites(slug, demoMode),
-  );
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const state = queryClient.getQueryState(keys.rsvpInvites(slug));
   if (!state) return { isLoadError: false, isRetrying: false };
   const loadState = {
     data: state.data,

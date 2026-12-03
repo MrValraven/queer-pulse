@@ -5,24 +5,17 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  demoAnsweredCollabInvite,
-  DEMO_COLLAB_INVITE,
-} from "../collabInvite.data";
-import {
-  getCollabInvite,
-  leaveCollab,
-  respondCollabInvite,
-  type CollabDecision,
-  type EventCommunityInviteDetailDTO,
+import type {
+  CollabDecision,
+  EventCommunityInviteDetailDTO,
 } from "./eventCommunities.api";
 import {
-  eventCommunityKeys,
+  eventCommunityKeysFor,
   invalidateHostingReaders,
 } from "./eventCommunityKeys";
 import { eventKeys } from "./eventKeys";
 import type { EventResult } from "./useEvent";
+import { useEventSource } from "./useEventSource";
 
 /**
  * `GET /event-communities/:id`. `retry: false` because a 403 or 404 here is
@@ -30,15 +23,13 @@ import type { EventResult } from "./useEvent";
  * not run). Demo returns `DEMO_COLLAB_INVITE`.
  */
 export function useCollabInvite(inviteId: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const communityKeys = eventCommunityKeysFor(source.scope);
   return useQuery<EventCommunityInviteDetailDTO>({
-    queryKey: eventCommunityKeys.collabInvite(inviteId, demoMode),
+    queryKey: communityKeys.collabInvite(inviteId),
     enabled: Boolean(inviteId),
     retry: false,
-    queryFn: async () => {
-      if (demoMode || !inviteId) return DEMO_COLLAB_INVITE;
-      return getCollabInvite(inviteId);
-    },
+    queryFn: () => source.readCollabInvite(inviteId ?? ""),
   });
 }
 
@@ -47,36 +38,34 @@ export function useCollabInvite(inviteId: string | undefined) {
  *  mutation error toast, and the live invite refetches on any error so the
  *  page swaps to its resolved state. */
 export function useRespondCollabInvite() {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const communityKeys = eventCommunityKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<
     EventCommunityInviteDetailDTO,
     Error,
     { id: string; decision: CollabDecision }
   >({
-    mutationFn: async ({ id, decision }) => {
-      if (demoMode) return demoAnsweredCollabInvite(decision);
-      return respondCollabInvite(id, decision);
-    },
+    mutationFn: ({ id, decision }) => source.respondCollabInvite(id, decision),
     onSuccess: (answeredInvite, { id }) => {
-      if (demoMode) {
-        // The demo query function always returns the pending fixture, so a
-        // refetch would undo the answer. Keep the answered invite in cache.
+      if (!source.capabilities.isServerReconciled) {
+        // The demo read always returns the pending fixture, so a refetch
+        // would undo the answer. Keep the answered invite in cache.
         queryClient.setQueryData(
-          eventCommunityKeys.collabInvite(id, true),
+          communityKeys.collabInvite(id),
           answeredInvite,
         );
       } else {
         void queryClient.invalidateQueries({
-          queryKey: eventCommunityKeys.collabInviteRoot,
+          queryKey: communityKeys.collabInviteRoot,
         });
       }
       invalidateHostingReaders(queryClient);
     },
     onError: () => {
-      if (demoMode) return;
+      if (!source.capabilities.isServerReconciled) return;
       void queryClient.invalidateQueries({
-        queryKey: eventCommunityKeys.collabInviteRoot,
+        queryKey: communityKeys.collabInviteRoot,
       });
     },
   });
@@ -104,23 +93,21 @@ export interface LeaveCollabOptions {
 export function useLeaveCollab({
   shouldSyncOnSuccess = true,
 }: LeaveCollabOptions = {}) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const communityKeys = eventCommunityKeysFor(source.scope);
   const queryClient = useQueryClient();
   const syncAfterLeave = useSyncAfterLeaveCollab();
   return useMutation<void, Error, LeaveCollabVariables>({
-    mutationFn: async ({ id }) => {
-      if (demoMode) return;
-      await leaveCollab(id);
-    },
+    mutationFn: ({ id }) => source.leaveCollab(id),
     onSuccess: (_result, variables) => {
       if (shouldSyncOnSuccess) syncAfterLeave(variables);
     },
     onError: () => {
       // A 404 or 409 (removed by the organisers, the gathering cancelled or
       // past) means the page is out of date: show what the server holds.
-      if (demoMode) return;
+      if (!source.capabilities.isServerReconciled) return;
       void queryClient.invalidateQueries({
-        queryKey: eventCommunityKeys.collabInviteRoot,
+        queryKey: communityKeys.collabInviteRoot,
       });
       invalidateHostingReaders(queryClient);
     },
@@ -135,18 +122,18 @@ export function useLeaveCollab({
 export function useSyncAfterLeaveCollab(): (
   variables: LeaveCollabVariables,
 ) => void {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const isServerReconciled = source.capabilities.isServerReconciled;
+  const collabInviteRoot = eventCommunityKeysFor(source.scope).collabInviteRoot;
   const queryClient = useQueryClient();
   return useCallback(
     ({ id, eventSlug }: LeaveCollabVariables) => {
       dropGuestFromCachedDetails(queryClient, id, eventSlug);
-      if (demoMode) return;
-      void queryClient.invalidateQueries({
-        queryKey: eventCommunityKeys.collabInviteRoot,
-      });
+      if (!isServerReconciled) return;
+      void queryClient.invalidateQueries({ queryKey: collabInviteRoot });
       invalidateHostingReaders(queryClient);
     },
-    [demoMode, queryClient],
+    [isServerReconciled, collabInviteRoot, queryClient],
   );
 }
 

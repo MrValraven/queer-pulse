@@ -1,3 +1,4 @@
+import { isDemoScope, type SourceScope } from "../../../shared/api/sourceScope";
 import type { GuestPreviewRole } from "../guestPreview/guestPreview";
 import { eventKeySegment, type EventApiTarget } from "./eventApiTarget";
 import type {
@@ -97,8 +98,17 @@ export const eventKeys = {
   hiddenCommunities: (demoMode: boolean) =>
     ["hidden-event-communities", demoMode] as const,
 
-  /** Prefix of `useMoreFromHost`'s literal key, so a hide can refresh it. */
+  /** Prefix of `useMoreFromHost`'s key, so a hide can refresh it. */
   moreFromHostRoot: ["more-from-host"] as const,
+  moreFromHost: (hostSlug: string, excludeSlug: string, demoMode: boolean) =>
+    ["more-from-host", hostSlug, excludeSlug, demoMode] as const,
+  /** The @mention picker's events (`useEventMentionOptions`). */
+  mentionOptions: (demoMode: boolean) =>
+    ["event-mention-options", demoMode] as const,
+  /** The batch template picker. It sits under `["events"]` so every
+   *  mutation that refreshes the event lists refreshes it too. */
+  batchTemplates: (demoMode: boolean) =>
+    ["events", "batchTemplates", demoMode] as const,
   /** `useHomepageGatherings`'s literal key, so a hide can refresh it. */
   homepageGatheringsRoot: ["homepage-gatherings"] as const,
 
@@ -180,3 +190,79 @@ export const eventKeys = {
       ...eventKeySegment(apiTarget),
     ] as const,
 };
+
+/**
+ * `eventKeys` with the mode slot filled from a source scope, for hooks that
+ * read through `useEventSource`. Every array matches the one `eventKeys`
+ * builds for the same mode byte for byte, so a key written here and an
+ * invalidation written outside the seam still meet. The roots are copied as
+ * they are.
+ */
+export function eventKeysFor(scope: SourceScope) {
+  const demoMode = isDemoScope(scope);
+  return {
+    detailRoot: eventKeys.detailRoot,
+    detail: (param: string | undefined, apiTarget?: EventApiTarget) =>
+      eventKeys.detail(param, demoMode, apiTarget),
+    detailPreviewRoot: eventKeys.detailPreviewRoot,
+    detailPreview: (param: string | undefined, viewAs: GuestPreviewRole) =>
+      eventKeys.detailPreview(param, viewAs, demoMode),
+
+    listRoot: eventKeys.listRoot,
+    list: (
+      filter: EventFilter | undefined,
+      browse?: EventBrowseFilters,
+      includeHidden?: boolean,
+      facetWindows?: EventWhenWindows,
+    ) => eventKeys.list(filter, demoMode, browse, includeHidden, facetWindows),
+    byMember: (slug: string) => eventKeys.byMember(slug, demoMode),
+
+    hiddenCommunitiesRoot: eventKeys.hiddenCommunitiesRoot,
+    hiddenCommunities: () => eventKeys.hiddenCommunities(demoMode),
+
+    moreFromHostRoot: eventKeys.moreFromHostRoot,
+    moreFromHost: (hostSlug: string, excludeSlug: string) =>
+      eventKeys.moreFromHost(hostSlug, excludeSlug, demoMode),
+    mentionOptions: () => eventKeys.mentionOptions(demoMode),
+    batchTemplates: () => eventKeys.batchTemplates(demoMode),
+    homepageGatheringsRoot: eventKeys.homepageGatheringsRoot,
+
+    announcementsRoot: eventKeys.announcementsRoot,
+    announcements: (slug: string | undefined, apiTarget?: EventApiTarget) =>
+      eventKeys.announcements(slug, demoMode, apiTarget),
+
+    bansRoot: eventKeys.bansRoot,
+    bans: (slug: string | undefined, apiTarget?: EventApiTarget) =>
+      eventKeys.bans(slug, demoMode, apiTarget),
+
+    attendeesRoot: eventKeys.attendeesRoot,
+    attendees: (slug: string | undefined, apiTarget?: EventApiTarget) =>
+      eventKeys.attendees(slug, demoMode, apiTarget),
+
+    lineupRoot: eventKeys.lineupRoot,
+    lineup: (slug: string | undefined, apiTarget?: EventApiTarget) =>
+      eventKeys.lineup(slug, demoMode, apiTarget),
+    lineupPreviewRoot: eventKeys.lineupPreviewRoot,
+    lineupPreview: (slug: string | undefined, viewAs: GuestPreviewRole) =>
+      eventKeys.lineupPreview(slug, viewAs, demoMode),
+    lineupInviteRoot: eventKeys.lineupInviteRoot,
+    lineupInvite: (id: string | undefined) =>
+      eventKeys.lineupInvite(id, demoMode),
+
+    cohostInviteRoot: eventKeys.cohostInviteRoot,
+    cohostInvite: (id: string | undefined) =>
+      eventKeys.cohostInvite(id, demoMode),
+
+    rsvpDetailsRoot: eventKeys.rsvpDetailsRoot,
+    rsvpDetails: (slug: string | undefined) =>
+      eventKeys.rsvpDetails(slug, demoMode),
+
+    rsvpInvitesRoot: eventKeys.rsvpInvitesRoot,
+    rsvpInvites: (slug: string | undefined) =>
+      eventKeys.rsvpInvites(slug, demoMode),
+
+    inviteRequestsRoot: eventKeys.inviteRequestsRoot,
+    inviteRequests: (slug: string | undefined, apiTarget?: EventApiTarget) =>
+      eventKeys.inviteRequests(slug, demoMode, apiTarget),
+  } satisfies Record<keyof typeof eventKeys, unknown>;
+}

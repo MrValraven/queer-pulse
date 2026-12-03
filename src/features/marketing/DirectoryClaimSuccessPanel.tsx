@@ -13,12 +13,13 @@ export function DirectoryClaimSuccessPanel({
   onClose,
   placeName,
   policy,
-  demoMode,
+  hasFiledClaimsPage,
 }: {
   onClose: () => void;
   placeName: string;
   policy: ListingClaimPolicyDTO | null;
-  demoMode: boolean;
+  /** A claims page stores this claim, so the panel links to it. */
+  hasFiledClaimsPage: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -51,7 +52,7 @@ export function DirectoryClaimSuccessPanel({
         // stored, so that page would answer this confirmation with "you
         // haven't claimed a listing yet".
         footer={
-          demoMode ? undefined : (
+          !hasFiledClaimsPage ? undefined : (
             <Link className={styles.trackLink} to={routes.listingClaims}>
               {t("marketing:directory.detail.claim.trackCta")}
             </Link>

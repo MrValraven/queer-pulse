@@ -205,9 +205,14 @@ describe("Cinema console: submissions (demo)", () => {
       "href",
       `/admin/cinema/films/${createdTitle?.id}`,
     );
-    expect(
-      await within(dialog).findByText(/could not be copied/),
-    ).toBeVisible();
+    // The notice folds open with a fade, so it reads as visible once the
+    // fade has run.
+    // Collapse mounts its panel only while open and marks a closing panel
+    // inert. jsdom never runs the fade, so the panel's opacity stays at its
+    // starting 0 here: the open, non-inert panel is the shown state.
+    const notice = await within(dialog).findByText(/could not be copied/);
+    expect(notice).toBeInTheDocument();
+    expect(notice.closest("[inert]")).toBeNull();
   });
 });
 

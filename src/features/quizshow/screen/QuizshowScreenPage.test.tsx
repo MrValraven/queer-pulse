@@ -1039,21 +1039,24 @@ describe("QuizshowScreenStage party layouts on the TV", () => {
       ...PARTY_QUESTION,
       mediaUrl: "https://example.test/picture.jpg",
     };
+    // The size sits on the slot around the picture, which carries the glide.
+    const pictureSlotOf = (root: HTMLElement) =>
+      root
+        .querySelector(`img[src="${pictureQuestion.mediaUrl}"]`)
+        ?.closest("[data-size]") ?? null;
     const { container, unmount } = renderStage(
       partySession("write", { question: pictureQuestion }),
     );
-    expect(container.querySelector("img[data-size]")).toHaveAttribute(
-      "data-size",
-      "full",
-    );
+    expect(pictureSlotOf(container)).toHaveAttribute("data-size", "full");
     unmount();
 
     const voteRender = renderStage(
       partySession("vote", { question: pictureQuestion }),
     );
-    expect(
-      voteRender.container.querySelector("img[data-size]"),
-    ).toHaveAttribute("data-size", "compact");
+    expect(pictureSlotOf(voteRender.container)).toHaveAttribute(
+      "data-size",
+      "compact",
+    );
   });
 
   it("a picture without prompt text stays centred on its own card", () => {
@@ -2025,9 +2028,18 @@ describe("QuizshowScreenView refusal actions", () => {
         <QuizshowScreenView hostSession={pairedTvHostSession()} />
       </TestProviders>,
     );
+    // The refusal message keeps its back link to a new code, beside the
+    // toolbar's own back control, which carries the same name.
+    const message = (await screen.findByRole("heading", { level: 1 }))
+      .parentElement as HTMLElement;
     expect(
-      await screen.findByRole("link", { name: "Show a new code" }),
-    ).toBeInTheDocument();
+      await within(message).findByRole("link", { name: "Show a new code" }),
+    ).toHaveAttribute("href", quizshowTvPath());
+    for (const backLink of screen.getAllByRole("link", {
+      name: "Show a new code",
+    })) {
+      expect(backLink).toHaveAttribute("href", quizshowTvPath());
+    }
     expect(
       screen.queryByRole("link", { name: "Sign in again" }),
     ).not.toBeInTheDocument();

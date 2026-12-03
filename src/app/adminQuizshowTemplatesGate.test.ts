@@ -36,16 +36,17 @@ describe("Pulse Live quiz templates console gate", () => {
     expect(elevatingCapabilities(TEMPLATE_PATH)).toEqual([]);
   });
 
-  it("files Quiz templates under Editorial after Studio discovery", () => {
+  it("files Quiz templates under Editorial after Studio discovery and Cinema", () => {
     const editorial = ADMIN_NAV_SECTIONS.find(
       (section) => section.id === "editorial",
     );
     const destinations = editorial?.items.map((item) => item.to) ?? [];
     const studioIndex = destinations.indexOf(routes.adminStudio);
     expect(studioIndex).toBeGreaterThanOrEqual(0);
-    expect(destinations[studioIndex + 1]).toBe(routes.adminQuizshowTemplates);
+    expect(destinations[studioIndex + 1]).toBe(routes.adminCinema);
+    expect(destinations[studioIndex + 2]).toBe(routes.adminQuizshowTemplates);
 
-    const item = editorial?.items[studioIndex + 1];
+    const item = editorial?.items[studioIndex + 2];
     expect(item?.labelKey).toBe("shared:adminNav.items.quizTemplates");
     expect(item?.feature).toBe("quizshow");
     expect(item?.capabilities).toBeUndefined();

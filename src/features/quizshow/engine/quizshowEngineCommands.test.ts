@@ -1052,7 +1052,7 @@ describe("demo engine hiding and removal", () => {
     expect(removed.ack).toEqual({ ok: true, isNoop: false });
     expect(removed.state.cursor.phase).toBe("reveal");
     expect(payloadsOf(playerFrames(removed, BEA), "player:removed")).toEqual([
-      { sessionId: "demo-session" },
+      { sessionId: "demo-session", canRejoin: false },
     ]);
     const screenView = screenFrames(removed);
     expect(at(screenView, 0).event).toBe("phase:change");
@@ -1373,10 +1373,14 @@ describe("demo engine new teams founded from a team the player leaves empty", ()
       0,
       QUIZSHOW_LIMITS.teamsPerSessionMax,
     );
+    // Screen names are unique in a session, so each founder has their own.
     teamColorKeys.forEach((colorKey, teamIndex) => {
-      state = joinTeamed(state, `member-founder-${teamIndex}`, "Founder", {
-        newTeam: { name: `Team ${teamIndex}`, colorKey },
-      }).state;
+      state = joinTeamed(
+        state,
+        `member-founder-${teamIndex}`,
+        `Founder ${teamIndex}`,
+        { newTeam: { name: `Team ${teamIndex}`, colorKey } },
+      ).state;
     });
     expect(state.teams).toHaveLength(QUIZSHOW_LIMITS.teamsPerSessionMax);
     const firstColorKey = at(teamColorKeys, 0);

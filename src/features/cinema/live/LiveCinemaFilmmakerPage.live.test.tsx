@@ -55,7 +55,10 @@ describe("LiveCinemaFilmmakerPage", () => {
     await waitFor(() =>
       expect(document.querySelector(`a[href="/p/${HANDLE}"]`)).not.toBeNull(),
     );
-    const pageText = document.body.textContent ?? "";
+    // TestProviders runs in demo mode, where the Cinema shell keeps its
+    // sustain price button on purpose (CinemaShell.test covers both shells),
+    // so the checks read only the page under <main>.
+    const pageText = screen.getByRole("main").textContent ?? "";
     expect(pageText).not.toMatch(/tip jar|earned|festival circuit/i);
     expect(findMoneyText(pageText)).toBeNull();
   });

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { isAttendanceWindowClosed } from "../api/checkInError";
 import { attendeeToRow, type AttendeeRow } from "../api/events.adapters";
 import { useCheckIn, useUndoCheckIn } from "../api/useCheckIn";
+import { useEventSource } from "../api/useEventSource";
 import { DOOR_LINGER_MS } from "./checkinLinger";
 import {
   cardScanFailureHint,
@@ -46,7 +46,8 @@ export interface CheckinActions {
 export function useCheckinActions(slug: string): CheckinActions {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const hasMemberCardRegistry = source.capabilities.hasMemberCardRegistry;
   const checkIn = useCheckIn(slug);
   const undoCheckIn = useUndoCheckIn(slug);
   const [pendingSlugs, setPendingSlugs] = useState<ReadonlySet<string>>(
@@ -177,12 +178,12 @@ export function useCheckinActions(slug: string): CheckinActions {
     try {
       const result = await checkIn.mutateAsync({ cardToken });
       if (!result) {
-        // Demo has no card registry, so no card can be read there.
+        // Without a card registry no card can be read at all.
         return {
           kind: "refused",
-          message: demoMode
-            ? t("gatherings:door.scan.cardUnreadableHint")
-            : t("gatherings:door.failedToast"),
+          message: hasMemberCardRegistry
+            ? t("gatherings:door.failedToast")
+            : t("gatherings:door.scan.cardUnreadableHint"),
         };
       }
       const attendee = attendeeToRow(result.attendee, 0);

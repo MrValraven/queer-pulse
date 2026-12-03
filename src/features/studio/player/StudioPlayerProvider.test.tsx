@@ -37,17 +37,60 @@ const fetchStudioStream = vi.fn(
   },
 );
 
+// The playback engine renders behind a memo, so a wrapper rerender never
+// reaches it. In the app a sign-out, a withdrawn grant or a new setting
+// reaches it through a context or query update; here the mocked hooks
+// subscribe to this store, and a test announces a change after it edits the
+// plain state above.
+const mockStateChange = vi.hoisted(() => {
+  let version = 0;
+  const listeners = new Set<() => void>();
+  return {
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    readVersion: () => version,
+    announce: () => {
+      version += 1;
+      listeners.forEach((listener) => listener());
+    },
+  };
+});
+
 vi.mock("../../../app/providers/DemoModeProvider", () => ({
   useDemoMode: () => ({ demoMode: false }),
 }));
-vi.mock("../../../app/providers/authContext", () => ({
-  useAuth: () => ({
-    loggedIn,
-    checking: false,
-    user: loggedIn ? { id: "user-1" } : null,
-  }),
-}));
-vi.mock("../api/useStudioAccess", () => ({ useStudioAccess: () => access }));
+vi.mock("../../../app/providers/authContext", async () => {
+  const { useSyncExternalStore } = await import("react");
+  return {
+    useAuth: () => {
+      useSyncExternalStore(
+        mockStateChange.subscribe,
+        mockStateChange.readVersion,
+      );
+      return {
+        loggedIn,
+        checking: false,
+        user: loggedIn ? { id: "user-1" } : null,
+      };
+    },
+  };
+});
+vi.mock("../api/useStudioAccess", async () => {
+  const { useSyncExternalStore } = await import("react");
+  return {
+    useStudioAccess: () => {
+      useSyncExternalStore(
+        mockStateChange.subscribe,
+        mockStateChange.readVersion,
+      );
+      return access;
+    },
+  };
+});
 // Open pages' server player settings (contract F.2), as plain test state.
 let playbackSettings = {
   autoplayNext: true,
@@ -57,15 +100,32 @@ let playbackSettings = {
 const savePreferences = vi.fn((patch: Partial<typeof playbackSettings>) => {
   playbackSettings = { ...playbackSettings, ...patch };
 });
-vi.mock("../api/useStudioPlaybackPreferences", () => ({
-  useStudioPlaybackSettings: () => playbackSettings,
-  useStudioPlaybackRow: () => playbackSettings,
-  useStudioPlaybackPreferences: () => ({
-    preferences: playbackSettings,
-    isLoading: false,
-    savePreferences,
-  }),
-}));
+vi.mock("../api/useStudioPlaybackPreferences", async () => {
+  const { useSyncExternalStore } = await import("react");
+  const useMockStateVersion = () =>
+    useSyncExternalStore(
+      mockStateChange.subscribe,
+      mockStateChange.readVersion,
+    );
+  return {
+    useStudioPlaybackSettings: () => {
+      useMockStateVersion();
+      return playbackSettings;
+    },
+    useStudioPlaybackRow: () => {
+      useMockStateVersion();
+      return playbackSettings;
+    },
+    useStudioPlaybackPreferences: () => {
+      useMockStateVersion();
+      return {
+        preferences: playbackSettings,
+        isLoading: false,
+        savePreferences,
+      };
+    },
+  };
+});
 vi.mock("../api/studioStream", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api/studioStream")>()),
   fetchStudioStream: (
@@ -100,6 +160,13 @@ const fadoRadio: StudioQueueSource = {
   href: null,
   radioFilter: { kind: "genre", value: "fado" },
 };
+
+/** Rerenders every reader of the mocked session, grant and settings after a
+ *  test edited them, the engine behind its memo included. */
+function rerenderWithMockState(hook: ReturnType<typeof renderPlayer>["hook"]) {
+  hook.rerender();
+  act(() => mockStateChange.announce());
+}
 
 function pendingStream() {
   let resolveStream: (url: string) => void = () => {};
@@ -379,7 +446,7 @@ describe("StudioPlayerProvider with a withdrawn grant or a missing release", () 
     const { hook, engine } = renderPlayer([release]);
     await act(() => hook.result.current.player.playRelease("r1"));
     loggedIn = false;
-    hook.rerender();
+    rerenderWithMockState(hook);
     expect(hook.result.current.player.hasQueue).toBe(false);
     expect(engine.reset).toHaveBeenCalled();
   });
@@ -393,7 +460,7 @@ describe("StudioPlayerProvider with a withdrawn grant or a missing release", () 
       isPending: false,
       uploadablePersonas: [],
     };
-    hook.rerender();
+    rerenderWithMockState(hook);
     expect(hook.result.current.player.hasQueue).toBe(false);
   });
 
@@ -445,7 +512,7 @@ describe("StudioPlayerProvider with a withdrawn grant or a missing release", () 
       playing = hook.result.current.player.playRelease("r2");
     });
     loggedIn = false;
-    hook.rerender();
+    rerenderWithMockState(hook);
     await act(async () => {
       resolveRelease({ ...release, id: "r2" });
       await playing;
@@ -624,7 +691,7 @@ describe("StudioPlayerProvider: a radio while explicit tracks are hidden", () =>
     );
     act(() => hook.result.current.player.toggleShuffle());
     playbackSettings = { ...playbackSettings, hideExplicit: true };
-    hook.rerender();
+    rerenderWithMockState(hook);
     act(() => hook.result.current.player.toggleShuffle());
     const { player } = hook.result.current;
     expect(player.currentItem?.trackId).toBe("e1");
@@ -639,7 +706,7 @@ describe("StudioPlayerProvider: a radio while explicit tracks are hidden", () =>
     );
     expect(playOrder(hook.result.current.player)).toEqual(["c2", "e1"]);
     playbackSettings = { ...playbackSettings, hideExplicit: true };
-    hook.rerender();
+    rerenderWithMockState(hook);
     const { player } = hook.result.current;
     expect(player.currentItem?.trackId).toBe("c2");
     expect(playOrder(player)).not.toContain("e1");

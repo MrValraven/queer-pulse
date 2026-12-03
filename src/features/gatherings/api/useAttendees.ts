@@ -1,9 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getAttendees } from "./events.api";
-import { eventKeys } from "./eventKeys";
-import { attendeeToRow, type AttendeeRow } from "./events.adapters";
+import { eventKeysFor } from "./eventKeys";
+import type { AttendeeRow } from "./events.adapters";
 import { useEventHostScope } from "../eventHostScope";
+import { useEventSource } from "./useEventSource";
 
 /**
  * NOTE on shape: `going`/`waitlist`/`goingCount`/`waitlistCount`/`capacity`
@@ -46,99 +45,45 @@ export interface AttendeesResult {
   hasMoreWaitlist: boolean;
 }
 
-/** Shape the mock manage-page attendee arrays into the shared AttendeeRow.
- *  The mock registry is loaded lazily so live-mode bundles never pull it in. */
-async function mockRows(): Promise<AttendeesResult> {
-  const { GOING_ATTENDEES, WAITLIST_ATTENDEES } =
-    await import("../manageGathering.data");
-  const going: AttendeeRow[] = GOING_ATTENDEES.map((a) => ({
-    ...a,
-    slug: a.id,
-  }));
-  const waitlist: AttendeeRow[] = WAITLIST_ATTENDEES.map((a) => ({
-    ...a,
-    slug: a.id,
-  }));
-  return {
-    going,
-    waitlist,
-    goingCount: going.length,
-    waitlistCount: waitlist.length,
-    capacity: 20,
-    // The demo roster declares no guests and nobody has walked through a
-    // demo door, so seats equal rows and the door count starts at zero. Zero
-    // rather than null on purpose: a demo gathering is inside its retention
-    // window and genuinely had no arrivals.
-    seatsTaken: going.length,
-    checkedInCount: 0,
-    goingPage: 1,
-    hasMoreGoing: false,
-    waitlistPage: 1,
-    hasMoreWaitlist: false,
-  };
-}
-
 /**
- * Attendee list for the manage / day-of dashboard. Demo mode returns the
- * page's own mock rosters; live mode fetches a bounded first page per RSVP
- * status (`going`/`waitlisted`) and exposes `loadMoreGoing`/`loadMoreWaitlist`
- * to append further pages, patching the SAME cached query the RSVP
- * mutations' optimistic head-count already targets (`eventKeys.attendees`) —
- * see the shape note on `AttendeesResult`.
+ * Attendee list for the manage / day-of dashboard, read through the events
+ * source port (`useEventSource`). The demo adapter returns the page's own
+ * mock rosters; the live one fetches a bounded first page per RSVP status
+ * (`going`/`waitlisted`), and `loadMoreGoing`/`loadMoreWaitlist` append
+ * further pages wherever the server keeps the roster, patching the SAME
+ * cached query the RSVP mutations' optimistic head-count already targets
+ * (`eventKeysFor(scope).attendees`): see the shape note on `AttendeesResult`.
  */
 export function useAttendees(
   slug: string | undefined,
   options: { refetchIntervalMs?: number | null } = {},
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isRosterServerKept = source.capabilities.isRosterServerKept;
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
-  const key = eventKeys.attendees(slug, demoMode, apiTarget);
+  const key = keys.attendees(slug, apiTarget);
 
   const query = useQuery<AttendeesResult>({
     queryKey: key,
     enabled: Boolean(slug),
-    // A scope's door polls on its own interval; live only, since the demo
-    // roster never changes on the server.
-    refetchInterval: demoMode ? false : (options.refetchIntervalMs ?? false),
-    queryFn: async () => {
-      if (demoMode || !slug) return await mockRows();
-      // The live endpoint is paginated per status, so fetch the "going" and
-      // "waitlisted" first pages in parallel and assemble the dashboard shape.
-      const [goingPage, waitlistPage] = await Promise.all([
-        getAttendees(slug, "going", 1, {}, apiTarget),
-        getAttendees(slug, "waitlisted", 1, {}, apiTarget),
-      ]);
-      return {
-        going: goingPage.items.map(attendeeToRow),
-        waitlist: waitlistPage.items.map(attendeeToRow),
-        goingCount: goingPage.goingCount ?? goingPage.total,
-        waitlistCount: waitlistPage.waitlistCount ?? waitlistPage.total,
-        capacity: goingPage.capacity ?? undefined,
-        // Falls back to the head count only when an older server sends no
-        // seat tally, which reads exactly as this did before LOC-07 rather
-        // than silently reporting zero seats taken.
-        seatsTaken: goingPage.seatsTaken ?? goingPage.total,
-        // Passed through untouched. A `?? 0` here would turn "no longer
-        // recorded" back into "nobody came", which is precisely the reading
-        // an organiser opening a year-old gathering must not be given.
-        checkedInCount: goingPage.checkedInCount ?? null,
-        goingPage: 1,
-        hasMoreGoing: goingPage.items.length < goingPage.total,
-        waitlistPage: 1,
-        hasMoreWaitlist: waitlistPage.items.length < waitlistPage.total,
-      };
-    },
+    // A scope's door polls on its own interval, only where the server keeps
+    // the roster: a local roster never changes behind the page.
+    refetchInterval: isRosterServerKept
+      ? (options.refetchIntervalMs ?? false)
+      : false,
+    queryFn: () => source.readAttendees(slug ?? "", apiTarget),
   });
 
   const loadMore = async (status: "going" | "waitlisted") => {
-    if (!slug || demoMode) return;
+    if (!slug || !isRosterServerKept) return;
     const prev = queryClient.getQueryData<AttendeesResult>(key);
     if (!prev) return;
     const nextPage =
       (status === "going" ? prev.goingPage : prev.waitlistPage) + 1;
-    const page = await getAttendees(slug, status, nextPage, {}, apiTarget);
-    const rows = page.items.map(attendeeToRow);
+    const page = await source.readRosterPage(slug, status, nextPage, apiTarget);
+    const rows = page.rows;
     queryClient.setQueryData<AttendeesResult>(key, (current) => {
       if (!current) return current;
       return status === "going"

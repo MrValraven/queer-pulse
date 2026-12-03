@@ -8,7 +8,10 @@ import {
 import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../../../test/TestProviders";
-import type { AdminCinemaSubmission } from "../../../cinema/api/cinema.types";
+import {
+  NO_CINEMA_SUBMISSION_VIDEO,
+  type AdminCinemaSubmission,
+} from "../../../cinema/api/cinema.types";
 import {
   getCinemaAdminDemoState,
   resetCinemaAdminDemoStateForTests,
@@ -175,6 +178,12 @@ describe("Cinema console: submission film (demo)", () => {
   });
 
   it("marks a submission with no film yet in the list", async () => {
+    // Every open demo submission has a ready file, a file on its way or a
+    // screener link, so this one loses its processing file: with neither a
+    // file nor a link it has no film yet.
+    demoSubmissionTitled("Soft Machines").video = {
+      ...NO_CINEMA_SUBMISSION_VIDEO,
+    };
     render(
       <TestProviders initialEntries={["/admin/cinema?tab=submissions"]}>
         <CinemaAdminSubmissions />

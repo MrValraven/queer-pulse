@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -247,9 +254,11 @@ describe("QuizshowYourNight Save image", () => {
     await awaitCatalog("quizshow");
     // Faked only after the catalog loaded, so awaitCatalog's own timer runs for real.
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
-    await user.click(screen.getByRole("button", { name: "Save image" }));
+    // A plain click: user-event's async wrapper in Testing Library waits on a
+    // real setTimeout(0), which never fires under a faked setTimeout in
+    // Vitest (it only advances the clock for Jest's fake timers).
+    fireEvent.click(screen.getByRole("button", { name: "Save image" }));
 
     // Flush the save chain's promise hops without moving the faked clock.
     await flushPromises();

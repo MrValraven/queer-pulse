@@ -1,9 +1,9 @@
 import { useCallback, useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { eventKeys } from "./api/eventKeys";
+import { eventKeysFor } from "./api/eventKeys";
 import type { EventResult } from "./api/useEvent";
+import { useEventSource } from "./api/useEventSource";
 import { useEventHostScope } from "./eventHostScope";
 import {
   pathWithEventRouteParam,
@@ -57,7 +57,7 @@ export function renamedEventTarget(
  */
 export function useEventDetailCacheWriter() {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
+  const { scope } = useEventSource();
   const { apiTarget } = useEventHostScope();
   return useCallback(
     ({
@@ -71,13 +71,14 @@ export function useEventDetailCacheWriter() {
       slug: string;
       freshDetail?: EventResult | null;
     }) => {
-      const toKey = eventKeys.detail(toRouteParam, demoMode, apiTarget);
+      const keys = eventKeysFor(scope);
+      const toKey = keys.detail(toRouteParam, apiTarget);
       if (freshDetail) {
         queryClient.setQueryData<EventResult>(toKey, freshDetail);
         return;
       }
       const fromState = queryClient.getQueryState<EventResult>(
-        eventKeys.detail(fromRouteParam, demoMode, apiTarget),
+        keys.detail(fromRouteParam, apiTarget),
       );
       const fromDetail = fromState?.data;
       if (!fromState || !fromDetail) return;
@@ -98,7 +99,7 @@ export function useEventDetailCacheWriter() {
         });
       }
     },
-    [queryClient, demoMode, apiTarget],
+    [queryClient, scope, apiTarget],
   );
 }
 
@@ -110,16 +111,17 @@ export function useEventDetailCacheWriter() {
  * address, this replaces the address with the same path under the current
  * slug, keeping the rest of the path, the search and the hash, and returns
  * true until the move lands so the page can hold its content back. Demo mode
- * never moves: its static pages resolve any slug to a sample.
+ * never moves (`canFollowRenamedSlug`): its static pages resolve any slug to
+ * a sample.
  */
 export function useEventSlugRedirect(currentSlug: string | undefined): boolean {
   const { slug: routeParam = "" } = useParams();
   const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const writeEventDetailCache = useEventDetailCacheWriter();
   const target =
-    demoMode || !currentSlug
+    !source.canFollowRenamedSlug() || !currentSlug
       ? null
       : renamedEventTarget({ pathname, search, hash, routeParam }, currentSlug);
   const targetPath = target?.path ?? null;

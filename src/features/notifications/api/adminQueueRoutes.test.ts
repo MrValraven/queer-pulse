@@ -52,11 +52,11 @@ const EXPECTED_CAPABILITIES: Record<string, string[]> = {
  * The tier half of the backend mirror: which queues page BOTH staff tiers
  * versus admins only. `EXPECTED_CAPABILITIES` above already asserts the grant
  * half against the admin rail; this is the other half, asserted against
- * `MOD_ACCESSIBLE_ADMIN_PATTERNS` in `authGate.ts`, which decides whether a
+ * the `role: "mod"` rules in `app/accessRules.ts`, which decide whether a
  * moderator's own session can open the route a queue's arrival row points at.
  *
  * Without this, an edit to the backend registry's tier for a queue (or to
- * `MOD_ACCESSIBLE_ADMIN_PATTERNS` on this side) could page a moderator about a
+ * the `role: "mod"` rules in `app/accessRules.ts`) could page a moderator about a
  * queue the route gate then bounces them from, or leave an admin queue silent
  * for the moderators the backend actually wants working it.
  */
@@ -127,9 +127,9 @@ describe("admin queue routes", () => {
   it("agrees with authGate about which queues page a moderator", () => {
     for (const [queue, route] of Object.entries(ADMIN_QUEUE_ROUTES)) {
       const isModTierQueue = MOD_TIER_QUEUES.includes(queue);
-      // `requiredRole` checks `MOD_ACCESSIBLE_ADMIN_PATTERNS` before the
-      // blanket `/admin/*` admin-only match, so it returning "mod" for one of
-      // these routes is exactly membership in that list, matched the same way
+      // `requiredRole` checks the `role: "mod"` rules in `app/accessRules.ts`
+      // before the blanket `/admin/*` admin-only match, so it returning "mod"
+      // for one of these routes is exactly a match on those rules, the same way
       // the route guard matches it (react-router's `matchPath`, wildcards
       // included) rather than by naive string equality.
       expect(requiredRole(route) === "mod").toBe(isModTierQueue);

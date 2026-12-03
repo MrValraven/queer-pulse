@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { awaitCatalog } from "../../../test/awaitCatalog";
@@ -44,7 +44,12 @@ describe("QuizshowQuizSettings languages", () => {
     expect(screen.getByTestId("languages")).toHaveTextContent("both/en");
 
     // Leaving "both" moves the screen to the language left: two fields, one edit.
-    await user.click(screen.getByRole("radio", { name: "Portuguese" }));
+    // The big screen language choice is open now and offers Portuguese too.
+    await user.click(
+      within(
+        screen.getByRole("radiogroup", { name: "Languages you write in" }),
+      ).getByRole("radio", { name: "Portuguese" }),
+    );
     expect(screen.getByTestId("languages")).toHaveTextContent("pt/pt");
 
     await user.click(screen.getByTestId("undo"));

@@ -26,7 +26,9 @@ export function GatheringCommunityRow({
   roleLabel: string;
   children?: ReactNode;
 }) {
-  const memberships = useMyCommunities();
+  // The membership map only fills in a kind the row was not given, so a row
+  // that knows its kind (the audience landing's samples) fires no request.
+  const memberships = useMyCommunities({ enabled: !community.kind });
   const resolvedKind = resolveEventCommunityKind(community, memberships);
   return (
     <div

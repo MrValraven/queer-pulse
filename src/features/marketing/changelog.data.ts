@@ -108,6 +108,16 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
     year: "2026",
     entries: [
       {
+        id: "small-fixes-events-quizzes-pushes",
+        category: "fix",
+        date: "3 Dec 2026",
+      },
+      {
+        id: "event-hosts-see-real-counts",
+        category: "fix",
+        date: "3 Dec 2026",
+      },
+      {
         id: "featured-member-pronouns",
         category: "improvement",
         date: "3 Dec 2026",

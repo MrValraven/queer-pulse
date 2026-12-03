@@ -374,7 +374,8 @@ describe("QuizshowStudio question fields in the inspector", () => {
     seedRounds([roundWith("quiz", "multiple_choice")]);
     renderEventStudio();
     await user.click(await findThumbnail(0, 0));
-    await screen.findByRole("radio", { name: "Mark answer 2 as correct" });
+    // Each answer marks itself correct with its own toggle button.
+    await screen.findByRole("button", { name: "Answer 2 is correct" });
     // A new question holds four answers, the most there can be.
     expect(screen.queryByRole("button", { name: "Add answer" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Remove answer 4" }));

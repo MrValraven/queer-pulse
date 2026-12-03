@@ -1,10 +1,10 @@
 import { FiCheck, FiCopy, FiGlobe, FiNavigation } from "react-icons/fi";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { Button } from "../../shared/components/ui";
 import { useClipboard } from "../../shared/hooks/useClipboard";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { isPlaceGone, type DirectoryPlace } from "./directoryPlaces";
-import { directionsHref, placeCoordinates } from "./businessCoords";
+import { useDirectorySource } from "./api/useDirectorySource";
+import { directionsHref } from "./businessCoords";
 import { placeAreaParts, placeStreetLine } from "./placeArea";
 import { LocationMiniMap } from "./LocationMiniMap";
 import { DirectoryMapPlaceholder } from "./DirectoryMapPlaceholder";
@@ -24,11 +24,11 @@ import s from "./DirectorySpacePage.module.css";
  *  decorative placeholder. Fills whatever cell the card gives it. */
 export function DirectoryPlaceMap({ place }: { place: DirectoryPlace }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
-  // Live listings carry their pin on the DTO; demo places have it hand-placed
-  // in BUSINESS_COORDS by slug (same fallback order as localPlaces.ts). When
-  // neither exists (location-less listings) we keep the decorative placeholder.
-  const coords = placeCoordinates(place, demoMode);
+  const source = useDirectorySource();
+  // The listing's own pin, or the demo adapter's hand-placed one (see
+  // `placePin`). When there is none (location-less listings) we keep the
+  // decorative placeholder.
+  const coords = source.placePin(place);
 
   return (
     <div className={s.visitMap}>
@@ -53,7 +53,7 @@ export function DirectoryPlaceMap({ place }: { place: DirectoryPlace }) {
  *  name is left out, since the page heading already says it. */
 export function DirectoryPlaceAddress({ place }: { place: DirectoryPlace }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   const { copy, copied: isAddressCopied } = useClipboard();
 
   // The venue is permanently closed or has moved: the map and the address stay
@@ -72,8 +72,8 @@ export function DirectoryPlaceAddress({ place }: { place: DirectoryPlace }) {
     .join(", ");
 
   // Directions need somewhere to point: the pin, or failing that a street.
-  const canGetDirections =
-    !isFormerAddress && (hasStreet || !!placeCoordinates(place, demoMode));
+  const pin = source.placePin(place);
+  const canGetDirections = !isFormerAddress && (hasStreet || pin !== null);
 
   return (
     <div className={s.addr}>
@@ -89,7 +89,7 @@ export function DirectoryPlaceAddress({ place }: { place: DirectoryPlace }) {
             <Button
               variant="ghost"
               size="sm"
-              href={directionsHref(place, demoMode)}
+              href={directionsHref(place, pin)}
               target="_blank"
               rel="noopener noreferrer"
             >

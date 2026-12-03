@@ -94,7 +94,9 @@ describe("Liked songs adapters", () => {
       id: `studio_track:${track.id}`,
       kind: "studio_track",
       title: "The title as saved",
-      href: studioTrackPath(track.id, "The title as saved"),
+      // The link names the track as it is titled now, the same link its row
+      // opens; the saved title only labels the entry.
+      href: studioTrackPath(track.id, track.title),
       meta: track.release.artist.name,
       availability: "available",
     });

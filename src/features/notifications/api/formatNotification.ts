@@ -10,6 +10,7 @@ import type {
 } from "../../../shared/i18n/types";
 import type { NotifType } from "../notifications.types";
 import { ADMIN_QUEUE_ROUTES } from "./adminQueueRoutes";
+import type { BellNotificationKind } from "./notificationKinds.generated";
 import {
   applyLifecycleTokens,
   applyOwnershipOfferNameToken,
@@ -18,7 +19,6 @@ import {
   textVariantOf,
   LIFECYCLE_KIND_CATEGORY,
   lifecycleKeyFor,
-  type LifecycleNotificationKind,
   openCallsTopicLabel,
 } from "./notificationKindCopy";
 import { communityBadgeDisplayName } from "../../communities/badges/communityBadgeDisplayName";
@@ -33,41 +33,84 @@ import {
 } from "./safeSpaceReviewCopy";
 
 /**
- * The notification kinds the backend's `notifications_type_enum` can serve
- * (`src/notifications/entities/notification.entity.ts`). This mirrors a backend
- * enum across a repo boundary with no mechanical link, so treat it as a
- * best-effort hint, never an exhaustive guarantee — see `formatNotification`.
+ * Every notification kind the bell can render: the backend's
+ * `notifications_type_enum` minus `new_message`. The union is generated from
+ * the backend kind spec (`queerpulse-backend/src/notifications/kinds/`,
+ * emitted into `notificationKinds.generated.ts` by
+ * `pnpm run notifications:emit-kinds`), so the complete per-kind maps keyed on
+ * it (`KIND_CATEGORY`, `NOTIFICATION_KIND_ICONS`, the tones) fail the build
+ * when the backend adds a kind. Each kind's payload and history are documented
+ * on its `KIND_CATEGORY` entry below, or on its `LifecycleNotificationKind`
+ * member in `notificationKindCopy.ts`.
+ *
+ * `new_message` is never listed (it is the one kind the generated bell list
+ * leaves out): a new-DM alert is surfaced only by the message-icon unread
+ * badge and push, outside the notifications centre. A `new_message` row from
+ * the API is treated as an unknown kind and dropped upstream (see
+ * `useNotifications`) so it never renders here.
  */
-export type NotificationKind =
-  | "connection_request"
-  | "connection_accepted"
-  | "vouch_received"
-  | "promoted_to_member"
-  // `new_message` is intentionally NOT listed: a new-DM alert is surfaced only
-  // by the message-icon unread badge and push, never in the notifications
-  // centre. A `new_message` row from the API is treated as an unknown kind and
-  // dropped upstream (see `useNotifications`) so it never renders here.
-  | "event_invite"
-  | "event_invite_request"
-  | "event_invite_request_declined"
-  | "event_invite_accepted"
-  | "event_reminder"
-  | "waitlist_promoted"
-  | "event_cancelled"
-  | "introduction_made"
-  | "mention"
-  | "forum_reply"
+export type NotificationKind = BellNotificationKind;
+
+/** The i18n key root used when `type` is one we don't know how to render. */
+const FALLBACK_KEY = "unknown";
+
+/**
+ * Which UI tab/icon each backend kind belongs to. The backend's ten semantic
+ * kinds collapse into the four categories the prototype's tabs filter on.
+ *
+ * Complete over the generated `NotificationKind`, so a kind the backend adds
+ * fails the build until it is filed here. The comment above an entry records
+ * that kind's payload, its emit site and its history.
+ */
+const KIND_CATEGORY: Record<NotificationKind, NotifType> = {
+  connection_request: "community",
+  connection_accepted: "community",
+  vouch_received: "community",
+  introduction_made: "community",
+  mention: "community",
+  forum_reply: "community",
+  promoted_to_member: "platform",
+  event_invite: "events",
+  event_invite_request: "events",
+  event_invite_request_declined: "events",
+  event_invite_accepted: "events",
+  event_reminder: "events",
+  waitlist_promoted: "events",
+  event_cancelled: "events",
+  // Sent to an event's RSVP'd + invited members when the organizer makes a
+  // material edit to the start time or location (mirrors the backend
+  // `notifications_type_enum` value added in
+  // `AddEventUpdatedNotificationType1786001600000`).
+  event_updated: "events",
+  // Sent to the invitee when a host/co-host invites them to co-host a
+  // gathering, the real invite-to-accept flow (mirrors the backend
+  // `notifications_type_enum` value added in
+  // `AddEventCohostInviteNotificationType1790500000000`, SDD 2026-08-18
+  // "cohost invite flow").
+  event_cohost_invite: "events",
+  // Lineup invites (2026-10-06): the invite reaches the member; the two
+  // replies reach the organizer who sent it (mirrors the backend values added
+  // in `AddLineupNotificationTypes1830100100000`).
+  event_lineup_invite: "events",
+  event_lineup_accepted: "events",
+  event_lineup_declined: "events",
+  // Guest communities (2026-10-08): the invite reaches the guest
+  // community's owners, co-owners and mods; the answer reaches the
+  // gathering's organisers (mirrors the backend values added in
+  // `AddEventCommunityNotificationTypes`).
+  event_community_invite: "events",
+  event_community_invite_response: "events",
   // Platform-wide coverage sweep (mirrors the backend `notifications_type_enum`
   // additions in `AddMissingNotificationTypes1785004000000`).
-  | "event_rsvp"
-  | "community_reply"
+  event_rsvp: "events",
+  community_reply: "community",
   // Sent to a member barred from one community. System-toned: the payload
   // carries no actor, so the row never names the moderator who acted. It does
   // carry the terms, `reason`, `expiresAt` (null for a permanent bar) and
   // `ruleText` (the community's own house rule, snapshotted at the moment of
   // the decision), because this is the only channel the member has. QueerPulse
   // sends no email, and there is no way to message a community's moderators.
-  | "community_banned"
+  community_banned: "community",
   // PRD-147. Sent to the AUTHOR of a post or reply a community moderator took
   // down. System-toned like `community_banned` above and for the same reason:
   // the payload carries no actor, so the row never names the moderator who
@@ -78,80 +121,66 @@ export type NotificationKind =
   // tombstone where their words had been and had no way to learn why, since
   // QueerPulse sends no email and there is no way to message a community's
   // moderators.
-  | "community_post_removed"
-  | "forum_thread_reply"
+  //
+  // A takedown of your own post or reply is community moderation, same tab as
+  // community_banned.
+  community_post_removed: "community",
+  forum_thread_reply: "community",
   // Sent to a member who follows a topic (`topic_follows`) when a new post
-  // lands on it — a forum thread created with a tag matching that topic
+  // lands on it: a forum thread created with a tag matching that topic
   // (mirrors the backend `notifications_type_enum` value added in
   // `AddTopicNewPostNotificationType1792400100000`, emitted from
-  // `TopicFollowNotificationsListener`). Carries an actor (the poster) —
-  // `payload.actorId` — plus `topicSlug`/`topicLabel`/`source: 'forum'`/
+  // `TopicFollowNotificationsListener`). Carries an actor (the poster),
+  // `payload.actorId`, plus `topicSlug`/`topicLabel`/`source: 'forum'`/
   // `threadSlug`/`threadTitle`; `source: 'forum'` reuses the SAME deep-link
   // shape a forum `@mention` already writes, so `sourceHrefFromPayload`
   // resolves it with no new branch.
-  | "topic_new_post"
-  | "join_request_received"
-  | "join_request_approved"
-  | "join_request_declined"
-  | "job_application"
-  | "listing_approved"
-  | "report_resolved"
-  // PRD-289. The reporter's OWN receipt, written when they file rather than
-  // when a moderator closes the case. Before this the reporter's first in-app
+  //
+  // A new post in a followed topic is community activity, same tab as
+  // forum_thread_reply/community_reply.
+  topic_new_post: "community",
+  join_request_received: "community",
+  join_request_approved: "community",
+  join_request_declined: "community",
+  invite_accepted: "community",
+  // PRD-140. A community moderator inviting a member in. Before this the type
+  // was absent from the kind union, so `isKnownKind` was false and the bell
+  // fell through to the generic unknown copy: the invitation arrived as an
+  // unnamed row. The invite itself is now a durable record, so the row has
+  // somewhere real to lead.
+  community_invite_received: "community",
+  listing_review: "community",
+  job_application: "platform",
+  listing_approved: "platform",
+  report_resolved: "platform",
+  // PRD-289. The reporter's OWN receipt, written the moment they file, ahead
+  // of any moderator closing the case. Before this the reporter's first in-app
   // word about their own report was `report_resolved`, up to seven days later
   // at the low severity band, so anyone who dismissed the success toast held
   // no record at all. Carries `reportId`, `reference` (the quotable case
   // code), `subjectType` and `severity`; no actor, because the platform is
   // speaking.
-  | "report_received"
-  | "appeal_resolved"
-  | "invite_accepted"
-  // PRD-140. A community moderator inviting a member in. Before this the type
-  // was absent from this union, so `isKnownKind` was false and the bell fell
-  // through to the generic unknown copy: the invitation arrived as an
-  // unnamed row. The invite itself is now a durable record, so the row has
-  // somewhere real to lead.
-  | "community_invite_received"
-  | "listing_review"
-  | "roadmap_status"
+  report_received: "platform",
+  appeal_resolved: "platform",
+  roadmap_status: "platform",
   // Sent to the member a moderation action lands on (mirrors the backend
   // `notifications_type_enum` value added in
   // `AddModerationOutcomeNotificationType1785900000000`).
-  | "moderation_outcome"
-  // Sent to an event's RSVP'd + invited members when the organizer makes a
-  // material edit — start time or location (mirrors the backend
-  // `notifications_type_enum` value added in
-  // `AddEventUpdatedNotificationType1786001600000`).
-  | "event_updated"
-  // Sent to the invitee when a host/co-host invites them to co-host a
-  // gathering, the real invite-to-accept flow (mirrors the backend
-  // `notifications_type_enum` value added in
-  // `AddEventCohostInviteNotificationType1790500000000`, SDD 2026-08-18
-  // "cohost invite flow").
-  | "event_cohost_invite"
-  // Lineup invites (2026-10-06): the invite reaches the member; the two
-  // replies reach the organizer who sent it (mirrors the backend values added
-  // in `AddLineupNotificationTypes1830100100000`).
-  | "event_lineup_invite"
-  | "event_lineup_accepted"
-  | "event_lineup_declined"
-  // Guest communities (2026-10-08): the invite reaches the guest
-  // community's owners, co-owners and mods; the answer reaches the
-  // gathering's organisers (mirrors the backend values added in
-  // `AddEventCommunityNotificationTypes`).
-  | "event_community_invite"
-  | "event_community_invite_response"
+  moderation_outcome: "platform",
   // Sent to a member the first time a save newly credits their handle as a
   // collaborator on someone else's persona item (mirrors the backend
   // `notifications_type_enum` value added in
   // `AddSubprofileCreditNotificationType1786700100000`, emitted from
-  // `SubprofilesService.replaceSection`'s collaborator diff — Personas
+  // `SubprofilesService.replaceSection`'s collaborator diff, Personas
   // discovery Phase 5, Decision §3). Payload: `{ subprofileName,
   // subprofileSlugOrHandle, itemTitle, deepLink }`. Carries no `actorId`
   // (only used for the block/mute gate at emit time), so the row never
   // resolves a `dto.actor` and stays icon-based. The first live kind whose
-  // `.actions` the adapter populates — see `notificationDtoToView`.
-  | "subprofile_credit"
+  // `.actions` the adapter populates; see `notificationDtoToView`.
+  //
+  // A fellow member crediting you is community activity, same tab as
+  // vouch_received/introduction_made.
+  subprofile_credit: "community",
   // PRD-208. Sent to everyone FOLLOWING a persona when that persona publishes
   // new work: items added to a content section of a live persona (mirrors the
   // backend `notifications_type_enum` value added in
@@ -161,7 +190,10 @@ export type NotificationKind =
   // actor key at all, so the row never names the human behind a pseudonymous
   // persona; it stays icon-based and speaks in the persona's own name. The
   // copy is CLDR-pluralised on `newItemCount`, mirrored onto `count` below.
-  | "persona_update"
+  //
+  // New work from a persona you follow is somebody else's activity you asked
+  // to hear about: the community tab, same as subprofile_credit.
+  persona_update: "community",
   // Podcast feed import. Sent to EVERY member of a persona when a scheduled
   // check of one of its connected feeds finds new episodes that now wait for
   // review (never for a feed set to auto-publish). Bundled per persona.
@@ -169,7 +201,10 @@ export type NotificationKind =
   // feedTitle, newItemCount }`. Carries no actor, like `persona_update`, and
   // its copy is CLDR-pluralised on `newItemCount`, mirrored onto `count`
   // below. The row opens the persona's editor on its Import pane.
-  | "persona_import_ready"
+  //
+  // New episodes waiting in a persona's review queue are persona activity the
+  // member's own personas generate, the community tab like its siblings.
+  persona_import_ready: "community",
   // Phase 2 persona creator handoff, T8. Sent to EVERY remaining member of a
   // persona whose creator just changed (mirrors the backend
   // `notifications_type_enum` value `NotificationType.SubprofileCreatorChanged`
@@ -182,30 +217,42 @@ export type NotificationKind =
   // `interpolationTokens` (which copies strings/numbers only), so it instead
   // picks between two whole `.text` keys (`textYou` for the successor's own
   // row, `text` for everyone else's), the one kind in this file whose copy
-  // branches this way rather than through a nested `type.<kind>.<variant>`
-  // key, because the two audiences share ONE `.meta` line.
-  | "subprofile_creator_changed"
+  // branches this way, with two whole keys where the others use a nested
+  // `type.<kind>.<variant>` key, because the two audiences share ONE `.meta`
+  // line.
+  //
+  // A persona's creator changing hands is activity inside a persona's own
+  // membership, the same tab as subprofile_credit/persona_update.
+  subprofile_creator_changed: "community",
   // Sent to a safe space's listing owner when a member vouches for it (mirrors
   // the backend `notifications_type_enum` value added in
   // `AddSafeSpaceVouchNotificationType1787500000000`, emitted from
   // `SafeSpaceVouchesService.createVouch`). Carries the voucher (`voucherId`)
-  // as the actor — omitted for an anonymous vouch, which then reads as
-  // "Someone" — plus `spaceName`/`spaceSlug` on the payload.
-  | "safe_space_vouch"
+  // as the actor (omitted for an anonymous vouch, which then reads as
+  // "Someone"), plus `spaceName`/`spaceSlug` on the payload.
+  //
+  // A member vouching for your safe space is community activity, same tab as
+  // vouch_received.
+  safe_space_vouch: "community",
   // DES-417. Every step of a safe-space review, told to the nominator, the
   // venue's owner, the member who flagged it, or staff (mirrors the backend
   // value added in `AddSafeSpaceReviewNotificationType1829500400000`, written
   // by `SafeSpaceNotifierService`). No actor, which keeps a flagger anonymous.
   // Payload: `{ source: "safe-space", action, audience, placeName?, reason?,
   // listingSlug? }`; see `safeSpaceReviewCopy.ts` for how the copy branches.
-  | "safe_space_review"
+  //
+  // A safe-space review step sits beside the vouches on the same places.
+  safe_space_review: "community",
   // Sent to a member when a NEW housing listing goes live that matches one of
   // their saved searches with alerts on (mirrors the backend
   // `notifications_type_enum` value added in
   // `AddHousingListingMatchNotificationType1788300200000`, emitted from
-  // `HousingSavedSearchAlertsListener`). System-driven — no actor — with
+  // `HousingSavedSearchAlertsListener`). System-driven, no actor, with
   // `title`/`area`/`slug` on the payload for the copy + deep link.
-  | "housing_listing_match"
+  //
+  // A saved-search match is the platform telling you about a new home: a
+  // platform notification, like listing_approved.
+  housing_listing_match: "platform",
   // PRD-240. The housing viewing lifecycle, all three emitted from
   // `HousingViewingsService` (mirrors the backend values added in
   // `AddHousingLifecycleNotificationTypes1817000000000`). Before them the whole
@@ -217,30 +264,36 @@ export type NotificationKind =
   // `decision` (`accepted`/`declined`/`proposed`) selecting the copy, and the
   // lister as its actor. `housing_viewing_cancelled` goes to whichever
   // participant did NOT cancel. All three carry `title`/`slug`/`viewingId`.
-  | "housing_viewing_requested"
-  | "housing_viewing_decided"
-  | "housing_viewing_cancelled"
+  //
+  // PRD-240/242/244. The housing lifecycle. All five are the platform (or a
+  // counterparty acting through it) reporting on a home you listed or asked
+  // about, which is the same tab housing_listing_match already sits in.
+  housing_viewing_requested: "platform",
+  housing_viewing_decided: "platform",
+  housing_viewing_cancelled: "platform",
   // PRD-242. The outcome of a co-op or vetted housing-group join request, from
   // `HousingService.triageJoinRequest` and `HousingGroupsService.triageJoinRequest`.
   // System-driven, no actor: the bell never names which admin decided. `kind`
   // (`coop`/`group`) and `decision` (`accepted`/`declined`) select the copy.
-  | "housing_join_decided"
+  housing_join_decided: "platform",
   // PRD-244. The one-week warning before a housing listing lapses, from
   // `HousingListingExpirySweeperService`. System-driven, fires once per listing
   // lifetime, with `title`/`slug`/`expiresAt` on the payload.
-  | "housing_listing_expiring"
+  housing_listing_expiring: "platform",
   // Sent to the submitter of a governance concern when an admin resolves or
   // dismisses it (mirrors the backend `notifications_type_enum` value added in
   // `AddConcernUpdateNotificationType1788600000000`, emitted from
   // `IntakesService.updateStatus`). System-driven, no actor, with
   // `status` (`resolved`/`dismissed`) on the payload selecting the copy.
-  | "concern_update"
+  //
+  // An outcome on a concern you raised is the platform's word: platform tab.
+  concern_update: "platform",
   // Sent to the submitter of any NON-concern intake form when staff reach a
   // terminal decision on it (mirrors the backend `notifications_type_enum`
   // value added in `AddIntakeAndDsarNotificationTypes1794660000000`, emitted
   // from `IntakesService.notifySubmitter`). Every one of these used to arrive
   // as `concern_update`, so a member who submitted a playlist to Culture was
-  // told "The concern you raised has been reviewed" — wrong about what they
+  // told "The concern you raised has been reviewed": wrong about what they
   // sent, and unsettling if they had never raised a concern at all.
   //
   // System-driven, no actor. Payload carries `{ source: "intake", kind,
@@ -250,7 +303,10 @@ export type NotificationKind =
   // by `intakeFormToken`. No deep link: there is no member-facing page for an
   // intake submission, and an honest missing link beats one that would ask
   // them to fill the form in again.
-  | "intake_reviewed"
+  //
+  // An outcome on a form you submitted, or on a data request you filed, is the
+  // platform's word on your own submission, same tab as concern_update.
+  intake_reviewed: "platform",
   // Sent to the member who filed a GDPR data-subject request when an operator
   // reaches a terminal decision on it (same migration, emitted from
   // `AdminDsarService.updateStatus`). This too used to arrive as
@@ -259,99 +315,120 @@ export type NotificationKind =
   //
   // System-driven, no actor. Payload carries `{ source: "account_dsar",
   // status, reference }`: `status` is `resolved` or `rejected` (each with its
-  // own copy — a refusal is not a resolution) and `reference` is the member's
-  // own case number, interpolated into the copy so the row is matchable to
-  // what they filed. Deep-links to the data-request page, where their
-  // reference history is listed.
-  | "dsar_resolved"
+  // own copy, since a refusal reads differently from a resolution) and
+  // `reference` is the member's own case number, interpolated into the copy
+  // so the row is matchable to what they filed. Deep-links to the
+  // data-request page, where their reference history is listed.
+  dsar_resolved: "platform",
   // Sent to a member on a change to their verification standing (mirrors the
   // backend `notifications_type_enum` value added in
   // `AddVerificationUpdateNotificationType1789100100000`). System-driven, no
   // actor. THREE distinct payload shapes share this one kind:
   //  - an admin override (`VerificationService.override`): `{ fromLevel,
-  //    toLevel }` — no `decision` field. The copy names only the new level
+  //    toLevel }`, with no `decision` field. The copy names only the new level
   //    (`toLevel`), via its own inline label set
   //    (`type.verification_update.level.<level>`).
   //  - a request approved (`VerificationService.decideRequest`):
-  //    `{ requestedLevel, decision: 'approved' }` — no `toLevel`; the level
+  //    `{ requestedLevel, decision: 'approved' }`, with no `toLevel`; the level
   //    label sources from `requestedLevel` instead.
   //  - a request rejected (`VerificationService.decideRequest`):
-  //    `{ requestedLevel, decision: 'rejected', reason }` — no level change
+  //    `{ requestedLevel, decision: 'rejected', reason }`, with no level change
   //    to name; `reason` travels on the row's own `reason` field.
-  | "verification_update"
+  //
+  // An admin manually adjusting your verification standing is the platform's
+  // word, same tab as moderation_outcome/concern_update.
+  verification_update: "platform",
   // Sent to a member when the XP/badge awarding engine credits them across a
   // level threshold (mirrors the backend `notifications_type_enum` value
   // added in `AddRecognitionNotificationTypes1789600000000`). System-driven,
   // no actor. Payload carries `{ level, name }`; both interpolate straight
   // into the flat `type.xp_level_up.text` copy via `interpolationTokens`
   // (no key branching needed, unlike `moderation_outcome`/`concern_update`).
-  | "xp_level_up"
+  //
+  // The awarding engine crediting XP/badges is the platform's word on your
+  // own standing, same tab as verification_update.
+  xp_level_up: "platform",
   // Sent to a member when the XP/badge awarding engine grants them a badge
   // (mirrors the backend `notifications_type_enum` value added in
   // `AddRecognitionNotificationTypes1789600000000`). System-driven, no
   // actor. Payload carries `{ badgeName }`, interpolated the same way as
   // `xp_level_up` above.
-  | "badge_earned"
+  badge_earned: "platform",
   // Sent to a magazine writer applicant when an admin approves or declines
   // their application (mirrors the backend `notifications_type_enum`
   // additions in `AddWriterApplicationNotificationTypes1790700000000`).
-  // System-driven, no actor. Flat copy — no payload-driven key branching,
+  // System-driven, no actor. Flat copy with no payload-driven key branching,
   // like `xp_level_up`/`badge_earned`.
-  | "writer_application_approved"
-  | "writer_application_declined"
+  //
+  // An admin's decision on a writer application is the platform's word on
+  // your own submission, same tab as concern_update/moderation_outcome.
+  writer_application_approved: "platform",
+  writer_application_declined: "platform",
   // Sent to the member who submitted a story to the magazine when staff decide
   // on it (mirrors the backend `notifications_type_enum` addition in
   // `AddStorySubmissionDecision1794833100000`, emitted from
   // `AdminStorySubmissionsService.decide`). Before it existed, a submission sat
   // at "submitted" forever and the member heard nothing. System-driven, no
   // actor. Payload carries `decision` (`accepted | declined | commissioned`)
-  // selecting the copy, plus `workingTitle` — the member's own headline —
+  // selecting the copy, plus `workingTitle` (the member's own headline),
   // interpolated via `interpolationTokens`. The decider's reply note is not on
   // the payload: it lives on the tracker card this row points at.
-  | "story_submission_decided"
+  //
+  // A decision on a story you sent the magazine is the platform's word on your
+  // own submission, same tab as writer_application_approved/declined.
+  story_submission_decided: "platform",
   // Sent to the poster when a member applies to their volunteer opportunity
   // (mirrors the backend `notifications_type_enum` value added in
   // `AddVolunteerApplicationNotificationTypes1790700000000`, emitted from
-  // `VolunteeringService.signup`). Member-driven — carries `actorId` (the
-  // applicant) — with `opportunitySlug` on the payload for the deep link.
-  | "volunteer_application_received"
+  // `VolunteeringService.signup`). Member-driven: carries `actorId` (the
+  // applicant), with `opportunitySlug` on the payload for the deep link.
+  //
+  // A volunteer application landing / being decided is the platform's word,
+  // same tab as writer_application_approved/declined.
+  volunteer_application_received: "platform",
   // Sent to the applicant when the poster accepts or declines them (mirrors
   // the same migration, emitted from `VolunteeringService.decideSignup`).
-  // System-driven, no actor — the platform telling you about your own
+  // System-driven, no actor: the platform telling you about your own
   // status, like `concern_update`. Payload carries `status`
   // (`accepted`/`declined`) selecting the copy, plus `opportunitySlug`.
-  | "volunteer_application_decided"
+  volunteer_application_decided: "platform",
   // SEC-112. Sent to a member a poster named on a volunteering opportunity's
   // team (`AddVolunteerTeamInviteNotificationType1841520100000`). Carries the
   // poster as the actor, plus `opportunitySlug` for the deep link to the
   // opportunity page, where the invitee accepts or declines.
-  | "volunteer_team_invite"
+  volunteer_team_invite: "platform",
   // ENG-740. Sent to the poster when someone they named on the team accepts,
   // declines or leaves (`AddVolunteerTeamAnswerNotificationTypes1841740100000`).
   // Carries the invitee as the actor, plus `opportunitySlug` for the link.
-  | "volunteer_team_accepted"
-  | "volunteer_team_declined"
-  | "volunteer_team_left"
+  volunteer_team_accepted: "platform",
+  volunteer_team_declined: "platform",
+  volunteer_team_left: "platform",
   // Sent to the nominator when an admin approves or dismisses their Change
   // Makers nomination (mirrors the backend `notifications_type_enum`
   // additions in `AddChangemakerNominationTriage1792500100000`, COM-17:
   // nominations used to be a one-way black hole). System-driven, no actor.
-  // Flat copy — no payload-driven key branching, like
+  // Flat copy with no payload-driven key branching, like
   // `writer_application_approved`/`declined`. Payload carries
   // `{ nomineeName, reviewNote }`; `nomineeName` interpolates into the copy
   // via `interpolationTokens`.
-  | "changemaker_nomination_approved"
-  | "changemaker_nomination_dismissed"
+  //
+  // An admin's decision on a Change Makers nomination is the platform's word
+  // on your own submission, same tab as writer_application_approved/declined.
+  changemaker_nomination_approved: "platform",
+  changemaker_nomination_dismissed: "platform",
   // Sent to a swap listing's owner when a member proposes an exchange against
   // it (mirrors the backend `notifications_type_enum` value added with the
-  // barter module, emitted from `BarterService.createProposal`). Member-driven
-  // — the proposer is resolved into the standard `actor` field. The payload
+  // barter module, emitted from `BarterService.createProposal`). Member-driven:
+  // the proposer is resolved into the standard `actor` field. The payload
   // carries `barterListingId` and `listingOffer` ONLY: the proposal's own
   // message is deliberately dropped at the payload allowlist, because that
   // boundary does not carry member-authored text, so the copy never tries to
   // quote it. `listingOffer` is empty on a listing that only asks for
   // something, which is why `barterOfferToken` resolves it defensively.
-  | "barter_proposal_received"
+  //
+  // A proposal landing on one of your swap listings is board activity about
+  // your own post, same tab as job_application/volunteer_application_received.
+  barter_proposal_received: "platform",
   // Sent to platform staff (`users.role` of `moderator`/`admin`) the moment a
   // member files a report, and to a community's owner/co-owners/mods when the
   // report is against a post or reply in their community (mirrors the backend
@@ -365,10 +442,15 @@ export type NotificationKind =
   // not. Payload carries `severity` (`emergency | high | medium | low`),
   // `reasonCode`, `subjectType` and `reportId`, plus `communityName`/
   // `communitySlug` on the community variant. `severity === "emergency"`
-  // branches BOTH the copy (`.emergency.*` keys) and the row's icon — that is
+  // branches BOTH the copy (`.emergency.*` keys) and the row's icon; that is
   // the outing/doxxing case the SLA is written for.
-  | "report_filed"
-  | "community_report_filed"
+  //
+  // A report landing is platform duty mail, same tab as moderation_outcome.
+  // The community variant sits here too, outside "community": it is the
+  // platform handing a community's staff something to action, and it
+  // deep-links into mod tools, away from the community's own activity.
+  report_filed: "platform",
+  community_report_filed: "platform",
   // TS-04. Sent to platform staff when a moderation queue crosses its own
   // published threshold, and again with `severity: "ok"` when it recovers.
   // Payload: `{ source: "moderation", queue, severity, depth, overdueCount,
@@ -376,13 +458,16 @@ export type NotificationKind =
   // phone: it is duty mail about the state of the work, and a phone buzzing
   // about a backlog at midnight is the burnout this feature exists to reduce.
   //
-  // Its copy lives in the `admin:` namespace rather than `notifications:`,
+  // Its copy lives in the `admin:` namespace, outside `notifications:`,
   // which is the one exception in this file. Every word of it (the queue
   // names, the severity levels) is admin vocabulary shared with the queue
   // health panel, it is served only to moderators and admins, and there is
   // deliberately no member-facing counterpart to any of it. See
   // `moderationQueueAlertKey` below.
-  | "moderation_queue_alert"
+  //
+  // A queue crossing its threshold is platform duty mail, same tab as
+  // report_filed, and it deep-links into the moderation console.
+  moderation_queue_alert: "platform",
   // Sent to a community's owner, co-owners and moderators when PLATFORM STAFF
   // offer that community support (mirrors the backend `notifications_type_enum`
   // value added in
@@ -393,30 +478,41 @@ export type NotificationKind =
   //
   // System-driven, no actor: the bell never names which staff member typed the
   // offer, so a moderator's personal block of them cannot swallow it. The
-  // payload carries `communityName` and `communitySlug` and nothing else — the
+  // payload carries `communityName` and `communitySlug` and nothing else; the
   // staff member's note lives behind the community's own mod-tools
   // authentication, which is also where the offer is answered, and where this
   // row deep-links to.
   //
   // In-app plus web push. QueerPulse sends no email, so no copy here may say
   // anything is on its way.
-  | "community_support_offered"
+  //
+  // An offer of support sits beside `community_report_filed` for the same
+  // reason: it is the platform handing a community's staff something to
+  // answer, and it deep-links into mod tools, away from the community's own
+  // activity.
+  community_support_offered: "platform",
   // Sent to a member when their account is signed in to from a device they
   // have not used before (mirrors the backend `notifications_type_enum` value
   // added in `AddSecurityAlertsAndDeviceLabel1794610100000`, emitted from
   // `AuthService.issueTokens` via `SECURITY_NEW_SIGN_IN`). The first kind in
-  // this list about the ACCOUNT rather than about the community.
+  // this list about the member's own ACCOUNT, outside any community.
   //
   // System-driven, no actor. Payload carries `{ source: "security",
-  // deviceLabel, signedInAt, familyId }` — the coarse device name interpolates
+  // deviceLabel, signedInAt, familyId }`; the coarse device name interpolates
   // into the copy as `{deviceLabel}` through `interpolationTokens`, and
   // `source: "security"` deep-links the row to /account/sessions, the one
   // place the member can end the session.
-  | "security_new_sign_in"
+  //
+  // Account and security news is the platform's word about your own account,
+  // same tab as moderation_outcome/verification_update. There is no separate
+  // "security" tab and these three do not earn one: a member who is being told
+  // their account was signed in to elsewhere needs the row to be findable in
+  // the tab they already read.
+  security_new_sign_in: "platform",
   // The two account-lifecycle moments that used to end in silence (same
-  // migration). NEITHER IS EMITTED YET — both belong to the backend's account
-  // module — but the copy and the routing land now so wiring the emit is a
-  // one-line backend change rather than a paired deploy.
+  // migration). NEITHER IS EMITTED YET (both belong to the backend's account
+  // module), but the copy and the routing land now so wiring the emit is a
+  // one-line backend change with no paired deploy.
   //
   // `account_export_ready` carries `{ source: "account_data" }` and links to
   // the data-export page. `account_deletion_final_warning` carries
@@ -425,8 +521,8 @@ export type NotificationKind =
   //
   // Both are IN-APP (plus push). QueerPulse sends no email, so no copy for
   // either may say one is on the way.
-  | "account_export_ready"
-  | "account_deletion_final_warning"
+  account_export_ready: "platform",
+  account_deletion_final_warning: "platform",
   // Sent to every active member when the desk ships a magazine issue (mirrors
   // the backend `notifications_type_enum` value added in
   // `AddMagazineIssuePublishedNotificationType1794714500000`, emitted from
@@ -440,7 +536,10 @@ export type NotificationKind =
   // `interpolationTokens`, and `source: "magazine"` + `issueNumber` deep-link
   // the row to that issue's page, where the desk's curated "In this issue"
   // panel is.
-  | "magazine_issue_published"
+  //
+  // A new issue is the magazine speaking to the whole membership: platform
+  // tab, same as roadmap_status.
+  magazine_issue_published: "platform",
   // The magazine desk speaking to the WRITER of one piece. All four rows below
   // carry the acting editor as `payload.actorId`, so each resolves a real
   // `actor` (avatar + profile link) and block/mute filtering applies, and all
@@ -451,7 +550,7 @@ export type NotificationKind =
   // written since that migration shipped and had NO entry here, so for months
   // it rendered the unknown-kind fallback: somebody was messaged about a piece
   // they are writing and their bell said "You have a new notification." It is
-  // the only one of the four with no display payload at all — the backend's
+  // the only one of the four with no display payload at all: the backend's
   // `PAYLOAD_ALLOWLIST` has no entry for it, so its `pieceId`/`messageId` are
   // stripped at that boundary and the copy names no piece. It is also the only
   // one that goes to EITHER party (editor to writer, or writer to editor),
@@ -463,23 +562,33 @@ export type NotificationKind =
   // and its publication were all silent, so a writer learned they had work by
   // opening `/magazine/writer` on a hunch. Payload carries `{ source:
   // "magazine", pieceId, title, actorId }`, plus `stage` on the stage change
-  // (a machine `PieceStage` value, translated by `pieceStageToken` rather than
-  // printed) and `href` on the publication (the reader path the piece just
+  // (a machine `PieceStage` value, which `pieceStageToken` turns into words)
+  // and `href` on the publication (the reader path the piece just
   // went live at, which the row deep-links to).
   //
   // Nothing editorial rides along on any of them: the brief, the care record,
   // the editor's notes and the draft body are all absent from the backend's
   // allowlist, so none of them can reach a bell.
-  | "magazine_piece_message"
-  | "magazine_piece_commissioned"
-  | "magazine_piece_stage_changed"
-  | "magazine_piece_published"
+  //
+  // The four desk rows sit beside `magazine_issue_published`, outside
+  // "community", even though three of them carry a named editor. The desk is
+  // WORK: a commission, a stage change and a publication are the magazine
+  // telling its writer where their piece stands, and the community tab is
+  // activity in a community the member belongs to. Filing them there would bury a
+  // deadline-bearing row under replies and mentions.
+  magazine_piece_message: "platform",
+  magazine_piece_commissioned: "platform",
+  magazine_piece_stage_changed: "platform",
+  magazine_piece_published: "platform",
   // Sent to the member who submitted a pitch the desk read and passed on
   // (ENG-462). Payload carries `{ source: "magazine", pitchId, title }`: no
   // actor, because the desk speaks as the desk here, the same as the rest of
   // the pitch queue. The row deep-links to the writer workspace's pitches
   // tab, where the pass note lives.
-  | "magazine_pitch_passed"
+  //
+  // A pitch answer is the desk's word on a member's own submission, same tab
+  // as the four rows above it.
+  magazine_pitch_passed: "platform",
   // Community badges, contract section 6. Both sit in the Recognition
   // category, are in-app only, and a muted community suppresses them.
   // `community_badge_earned` carries `{ communitySlug, communityName,
@@ -487,8 +596,10 @@ export type NotificationKind =
   // `communityBadgeDisplayName`. `community_gift_received` carries
   // `{ communitySlug, communityName, giftKey, note }` and resolves the sender
   // as the actor.
-  | "community_badge_earned"
-  | "community_gift_received"
+  //
+  // Recognition inside a community reads as community news.
+  community_badge_earned: "community",
+  community_gift_received: "community",
   // A membership card thirty days from expiry (SUS-07; mirrors the backend
   // `notifications_type_enum` value added in
   // `AddCardSelfRenewAndExpiryWarning1795620000000`, emitted from
@@ -504,7 +615,10 @@ export type NotificationKind =
   //
   // IN-APP. QueerPulse sends no email, so no copy for this type may say
   // anything is on its way by any other channel.
-  | "card_expiring"
+  //
+  // A credential of the member's own running out is the platform's word about
+  // their own standing, same tab as account_deletion_final_warning.
+  card_expiring: "platform",
   // Sent to the members holding an unmade decision about a gathering (they
   // saved it, or they RSVP'd `maybe`) when its last few seats go (PRD-18,
   // mirrors the backend `notifications_type_enum` value added in
@@ -515,7 +629,10 @@ export type NotificationKind =
   // CLDR pluralisation the same way `daysRemaining` is. It is absent when the
   // host hid the attendee count; with no `count` the flat
   // `type.event_nearly_full.text` ("nearly full") renders.
-  | "event_nearly_full"
+  //
+  // A gathering you were weighing up running out of room is gathering news,
+  // same tab as event_reminder and waitlist_promoted.
+  event_nearly_full: "events",
   // PRD-31, the two rows that close the ban-evasion loop. A community's
   // moderators get a one-bit "this applicant matches somebody THIS community
   // barred" flag on a join request, plus a one-click ask for platform staff to
@@ -538,15 +655,20 @@ export type NotificationKind =
   // Both are system-driven with no actor, in-app only (absent from the push
   // whitelist), and always delivered (no preference mutes them). Neither may
   // promise any other channel: QueerPulse sends no email.
-  | "ban_evasion_escalation_raised"
-  | "ban_evasion_escalation_resolved"
+  //
+  // Both halves of a ban-evasion escalation sit beside `report_filed` and
+  // `community_report_filed` for the same reason those do: each hands somebody
+  // with a duty a queue to open, and each deep-links into a console, away from
+  // a community's own activity.
+  ban_evasion_escalation_raised: "platform",
+  ban_evasion_escalation_resolved: "platform",
   // PRD-48, the two rows behind the shared intake primitive (mirrors the
   // backend `notifications_type_enum` values added in
   // `AddSubmissionAndReviewNotificationTypes1796400000000`).
   //
   // `submission_decided` goes to the MEMBER WHO SUBMITTED when the reviewing
   // side reaches a terminal outcome, written by `SubmissionDecisionNotifier`.
-  // The gap it closes is a class of gap rather than one instance: every intake
+  // The gap it closes is a whole class of gap: every intake
   // on the platform had its own entity, its own status words and its own
   // decision endpoint, and whether the person who submitted ever heard back was
   // decided one intake at a time, so a partner application, a barter proposal
@@ -557,11 +679,11 @@ export type NotificationKind =
   // subjectLabel?, reviewNote? }`: `kind` is which intake this was (the
   // backend's `SubmissionKind`) and `outcome` is `accepted | declined |
   // archived`. The copy branches on BOTH, because "your swap was turned down"
-  // and "your resource suggestion is live" are not the same sentence and must
-  // not share a hedged one. An unknown kind, or a known kind with an unknown
-  // outcome, degrades one step at a time to honest generic copy rather than
-  // rendering nothing. System-driven, no actor: the bell never names who
-  // decided.
+  // and "your resource suggestion is live" are two different sentences and
+  // must never share a hedged one. An unknown kind, or a known kind with an
+  // unknown outcome, degrades one step at a time to honest generic copy, so
+  // the row always renders something. System-driven, no actor: the bell never
+  // names who decided.
   //
   // `subjectLabel` is the submission's own headline read back to the member so
   // the row says WHICH submission, and `reviewNote` is the reviewer's reason
@@ -570,7 +692,13 @@ export type NotificationKind =
   // member-facing tracker page and QueerPulse sends no email, so this row is
   // the whole of what the member ever hears, and a declined outcome without
   // its reason would be the reasonless refusal the finding exists to stop.
-  | "submission_decided"
+  //
+  // The outcome of something the member submitted is the platform's word on
+  // their own submission, same tab as intake_reviewed and
+  // volunteer_application_decided. True even for a barter proposal, whose
+  // reviewer is another member: what the row reports is the fate of the
+  // member's own submission.
+  submission_decided: "platform",
   // `review_replied` goes to the AUTHOR OF A REVIEW when the SUBJECT of that
   // review answers it in public, written by `ReviewReplyNotifier`. A business
   // owner's public reply to a member's review used to tell that member nothing,
@@ -584,7 +712,11 @@ export type NotificationKind =
   // thing's own public name) plus `source` and a slug for the deep link. The
   // REPLY TEXT never rides along: it is already published on the page this row
   // opens, so the bell holds no copy of it.
-  | "review_replied"
+  //
+  // A member answering a review you wrote is activity between two members
+  // about a place, same tab as listing_review, which is the row on the other
+  // side of the same conversation.
+  review_replied: "community",
   // PRD-334. Sent to a member a group owner or admin added to a group
   // conversation, at creation or through "Add members" (mirrors the backend
   // `notifications_type_enum` value added in
@@ -593,17 +725,23 @@ export type NotificationKind =
   // (the adder), plus `source: 'message'` and `conversationId`, which
   // `sourceHrefFromPayload` already resolves to `/messages?c=<id>`, and
   // `groupTitle` for the sentence.
-  | "group_added"
+  //
+  // Another member putting you in a group chat is activity between members,
+  // same tab as connection_request and introduction_made.
+  group_added: "community",
   // PRD-353. Sent to a member INVITED into a group whose "who can add me"
   // preference is `invite_only`, or who left/was removed and is being asked
-  // back rather than silently re-seated (mirrors the backend
+  // back through an invite they answer (mirrors the backend
   // `notifications_type_enum` value added by `GROUP_INVITE_CREATED`, written
   // by the same `GroupNotificationsListener` as `group_added`, respecting the
   // same block/mute rules). Member-driven: carries `payload.actorId` (the
   // inviter) plus `groupTitle` for the sentence. Deliberately does NOT open
   // the group itself (the invitee isn't a member yet): `sourceHrefFromPayload`
   // resolves it to `/messages?tab=requests`, where the invite is answered.
-  | "group_invite"
+  //
+  // Being invited to a group is the same kind of activity between members as
+  // being added to one outright, same tab as group_added.
+  group_invite: "community",
   // Sent to the staff who can work an admin review queue when an item lands in
   // it (mirrors the backend `notifications_type_enum` value added in
   // `AddAdminQueueItemNotificationType`, written by
@@ -611,15 +749,18 @@ export type NotificationKind =
   // queues; which one is in `payload.queue`.
   //
   // Staff-only, unmutable, no actor, never pushed to a phone. Like
-  // `moderation_queue_alert`, its copy lives in the `admin:` namespace rather
-  // than `notifications:`: the queue names are admin vocabulary shared with
-  // the queue-health panel, and there is no member-facing counterpart to any
-  // of it.
+  // `moderation_queue_alert`, its copy lives in the `admin:` namespace
+  // (outside `notifications:`): the queue names are admin vocabulary shared
+  // with the queue-health panel, and there is no member-facing counterpart
+  // to any of it.
   //
   // It BUNDLES on the queue, so one row can stand for several arrivals. Its
   // copy therefore carries the count itself and `NotificationItem` suppresses
   // the generic "and N others" suffix for it.
-  | "admin_queue_item"
+  //
+  // An arrival in a review queue is platform duty mail that deep-links into a
+  // console, same tab as moderation_queue_alert.
+  admin_queue_item: "platform",
   // Co-manager seats on a business directory listing (mirrors the backend
   // `notifications_type_enum` values added in
   // `AddListingCoManagerEnumValues1794530000000`, emitted from
@@ -635,23 +776,37 @@ export type NotificationKind =
   // or any other prose. These three had no entry here before this change: the
   // backend has emitted them since that migration shipped, so every row of
   // all three rendered the unknown-kind fallback.
-  | "listing_co_manager_invite"
-  | "listing_co_manager_invite_accepted"
-  | "listing_co_manager_invite_declined"
+  //
+  // A co-manager invite, acceptance, or decline is activity between two
+  // members over a business listing, the same shape group_added/group_invite
+  // are over a group chat: community tab, since both parties here are
+  // members talking to each other.
+  listing_co_manager_invite: "community",
+  listing_co_manager_invite_accepted: "community",
+  listing_co_manager_invite_declined: "community",
   // An admin has offered a member ownership of a listing that has none
   // (mirrors the backend `notifications_type_enum` value added in
   // `AddListingOwnerOfferNotificationType1821300300000`, emitted from
   // `ListingOwnerOffersService.offer`; see `notification.entity.ts:304`).
   // Actor is the offering admin. Payload carries `listingSlug`/`listingName`.
-  | "listing_owner_offer"
+  //
+  // An admin offering a member ownership of a listing is the platform handing
+  // somebody something to answer, the same shape as `community_support_offered`
+  // (platform staff offering a community support): platform tab, same as
+  // listing_approved.
+  listing_owner_offer: "platform",
   // Task 6, "space requests". A community owner or co-owner asks platform
   // staff for permission to open a dedicated Space, and these two close that
   // loop back to the requester. Payload: `{ source: 'community',
   // communitySlug, communityName }`. Deep-links into the community's own
   // mod-tools console (see `sourceHrefFromPayload`), where the requesting
   // owner or co-owner reads the decision.
-  | "community_space_request_approved"
-  | "community_space_request_declined"
+  //
+  // A community owner or co-owner's own space request being answered is
+  // activity about their community, the same tab review_replied/group_added
+  // sit in: the recipient is the requesting owner or co-owner themself.
+  community_space_request_approved: "community",
+  community_space_request_declined: "community",
   // The two ambassador lifecycle moments (QueerPulse Ambassadors design,
   // 2026-09-28, section 4.5). Both are in-app only, ride the
   // `ALWAYS_DELIVERED_NOTIFICATION_TYPES` account-lifecycle band on the
@@ -672,8 +827,15 @@ export type NotificationKind =
   // telling the member their own status ended, resolves no destination (they
   // were already removed from the circle by the time this row is read), and
   // reads no differently whoever ends it.
-  | "ambassador_granted"
-  | "ambassador_revoked"
+  //
+  // A member's own ambassador status changing is account/standing news, the
+  // same tab as security_new_sign_in/account_export_ready/card_expiring
+  // above: there is no dedicated "account" category among the three tabs this
+  // union collapses onto, and this is the nearest one already in use for a
+  // row about the member's own account, outside any community they belong
+  // to.
+  ambassador_granted: "platform",
+  ambassador_revoked: "platform",
   // QueerPulse Go together (design spec 2026-09-28, Plan 1 Task 3 Step 4;
   // mirrors the backend `notifications_type_enum` values added in
   // `AddGoTogetherNotificationTypes1822500100000`). Every payload carries
@@ -686,7 +848,7 @@ export type NotificationKind =
   // `go_together_group_ready` goes to every member a formation run places
   // together, carrying `groupId` and `conversationId` (the matched chat,
   // `null` when the chat failed to create, which is why the deep link falls
-  // back to the gathering itself rather than a broken conversation).
+  // back to the gathering itself, a page that always opens).
   //
   // `go_together_unmatched` goes to a member a run could not place, carrying
   // `isFinal`. It is a plain boolean, so it never survives
@@ -706,229 +868,7 @@ export type NotificationKind =
   // `go_together_mutual` goes to both sides of a group once they each answer
   // "yes" to meeting again, carrying `groupId` and the other member as
   // `actorId`.
-  | "go_together_pair_invite"
-  | "go_together_group_ready"
-  | "go_together_unmatched"
-  | "go_together_member_left"
-  | "go_together_meet_again"
-  | "go_together_mutual"
-  // ENG-409. Thirty-one kinds the backend wrote with no entry here, so each
-  // rendered the unknown-kind fallback. Listed, categorised and given their
-  // key selectors and token fallbacks in `notificationKindCopy.ts`.
-  | LifecycleNotificationKind;
-
-/** The i18n key root used when `type` is one we don't know how to render. */
-const FALLBACK_KEY = "unknown";
-
-/**
- * Which UI tab/icon each backend kind belongs to. The backend's ten semantic
- * kinds collapse into the four categories the prototype's tabs filter on.
- */
-const KIND_CATEGORY: Record<NotificationKind, NotifType> = {
-  connection_request: "community",
-  connection_accepted: "community",
-  vouch_received: "community",
-  introduction_made: "community",
-  mention: "community",
-  forum_reply: "community",
-  promoted_to_member: "platform",
-  event_invite: "events",
-  event_invite_request: "events",
-  event_invite_request_declined: "events",
-  event_invite_accepted: "events",
-  event_reminder: "events",
-  waitlist_promoted: "events",
-  event_cancelled: "events",
-  event_updated: "events",
-  event_cohost_invite: "events",
-  event_lineup_invite: "events",
-  event_lineup_accepted: "events",
-  event_lineup_declined: "events",
-  event_community_invite: "events",
-  event_community_invite_response: "events",
-  event_rsvp: "events",
-  community_reply: "community",
-  community_banned: "community",
-  // A takedown of your own post or reply is community moderation, same tab as
-  // community_banned.
-  community_post_removed: "community",
-  forum_thread_reply: "community",
-  // A new post in a followed topic is community activity, same tab as
-  // forum_thread_reply/community_reply.
-  topic_new_post: "community",
-  join_request_received: "community",
-  join_request_approved: "community",
-  join_request_declined: "community",
-  invite_accepted: "community",
-  community_invite_received: "community",
-  listing_review: "community",
-  job_application: "platform",
-  listing_approved: "platform",
-  report_resolved: "platform",
-  report_received: "platform",
-  appeal_resolved: "platform",
-  roadmap_status: "platform",
-  moderation_outcome: "platform",
-  // A fellow member crediting you is community activity, same tab as
-  // vouch_received/introduction_made.
-  subprofile_credit: "community",
-  // New work from a persona you follow is somebody else's activity you asked
-  // to hear about — the community tab, same as subprofile_credit.
-  persona_update: "community",
-  // New episodes waiting in a persona's review queue are persona activity the
-  // member's own personas generate, the community tab like its siblings.
-  persona_import_ready: "community",
-  // A persona's creator changing hands is activity inside a persona's own
-  // membership, the same tab as subprofile_credit/persona_update.
-  subprofile_creator_changed: "community",
-  // A member vouching for your safe space is community activity, same tab as
-  // vouch_received.
-  safe_space_vouch: "community",
-  // A safe-space review step sits beside the vouches on the same places.
-  safe_space_review: "community",
-  // A saved-search match is the platform telling you about a new home — a
-  // platform notification, like listing_approved.
-  housing_listing_match: "platform",
-  // PRD-240/242/244. The housing lifecycle. All five are the platform (or a
-  // counterparty acting through it) reporting on a home you listed or asked
-  // about, which is the same tab housing_listing_match already sits in.
-  housing_viewing_requested: "platform",
-  housing_viewing_decided: "platform",
-  housing_viewing_cancelled: "platform",
-  housing_join_decided: "platform",
-  housing_listing_expiring: "platform",
-  // An outcome on a concern you raised is the platform's word — platform tab.
-  concern_update: "platform",
-  // An outcome on a form you submitted, or on a data request you filed, is the
-  // platform's word on your own submission — same tab as concern_update.
-  intake_reviewed: "platform",
-  dsar_resolved: "platform",
-  // An admin manually adjusting your verification standing is the platform's
-  // word, same tab as moderation_outcome/concern_update.
-  verification_update: "platform",
-  // The awarding engine crediting XP/badges is the platform's word on your
-  // own standing, same tab as verification_update.
-  xp_level_up: "platform",
-  badge_earned: "platform",
-  // An admin's decision on a writer application is the platform's word on
-  // your own submission — same tab as concern_update/moderation_outcome.
-  writer_application_approved: "platform",
-  writer_application_declined: "platform",
-  // A decision on a story you sent the magazine is the platform's word on your
-  // own submission — same tab as writer_application_approved/declined.
-  story_submission_decided: "platform",
-  // A volunteer application landing / being decided is the platform's word,
-  // same tab as writer_application_approved/declined.
-  volunteer_application_received: "platform",
-  volunteer_application_decided: "platform",
-  volunteer_team_invite: "platform",
-  volunteer_team_accepted: "platform",
-  volunteer_team_declined: "platform",
-  volunteer_team_left: "platform",
-  // An admin's decision on a Change Makers nomination is the platform's word
-  // on your own submission — same tab as writer_application_approved/declined.
-  changemaker_nomination_approved: "platform",
-  changemaker_nomination_dismissed: "platform",
-  // A proposal landing on one of your swap listings is board activity about
-  // your own post, same tab as job_application/volunteer_application_received.
-  barter_proposal_received: "platform",
-  // A report landing is platform duty mail, same tab as moderation_outcome.
-  // The community variant sits here too rather than under "community": it is
-  // the platform handing a community's staff something to action, and it deep
-  // -links into mod tools rather than into the community's own activity.
-  report_filed: "platform",
-  community_report_filed: "platform",
-  // A queue crossing its threshold is platform duty mail, same tab as
-  // report_filed, and it deep-links into the moderation console.
-  moderation_queue_alert: "platform",
-  // An offer of support sits beside `community_report_filed` for the same
-  // reason: it is the platform handing a community's staff something to
-  // answer, and it deep-links into mod tools rather than into the community's
-  // own activity.
-  community_support_offered: "platform",
-  // Account and security news is the platform's word about your own account,
-  // same tab as moderation_outcome/verification_update. There is no separate
-  // "security" tab and these three do not earn one: a member who is being told
-  // their account was signed in to elsewhere needs the row to be findable, not
-  // filed away behind a filter they have never used.
-  security_new_sign_in: "platform",
-  account_export_ready: "platform",
-  account_deletion_final_warning: "platform",
-  // A new issue is the magazine speaking to the whole membership — platform
-  // tab, same as roadmap_status.
-  magazine_issue_published: "platform",
-  // The four desk rows sit beside `magazine_issue_published` rather than under
-  // "community", even though three of them carry a named editor. The desk is
-  // WORK: a commission, a stage change and a publication are the magazine
-  // telling its writer where their piece stands, and the community tab is
-  // activity in a room the member belongs to. Filing them there would bury a
-  // deadline-bearing row under replies and mentions.
-  magazine_piece_message: "platform",
-  magazine_piece_commissioned: "platform",
-  magazine_piece_stage_changed: "platform",
-  magazine_piece_published: "platform",
-  // A pitch answer is the desk's word on a member's own submission, same tab
-  // as the four rows above it.
-  magazine_pitch_passed: "platform",
-  // Recognition inside a community reads as community news.
-  community_badge_earned: "community",
-  community_gift_received: "community",
-  // A credential of the member's own running out is the platform's word about
-  // their own standing, same tab as account_deletion_final_warning.
-  card_expiring: "platform",
-  // A gathering you were weighing up running out of room is gathering news,
-  // same tab as event_reminder and waitlist_promoted.
-  event_nearly_full: "events",
-  // Both halves of a ban-evasion escalation sit beside `report_filed` and
-  // `community_report_filed` for the same reason those do: each hands somebody
-  // with a duty a queue to open, and each deep-links into a console rather than
-  // into a community's own activity.
-  ban_evasion_escalation_raised: "platform",
-  ban_evasion_escalation_resolved: "platform",
-  // The outcome of something the member submitted is the platform's word on
-  // their own submission, same tab as intake_reviewed and
-  // volunteer_application_decided. True even for a barter proposal, whose
-  // reviewer is another member: what the row reports is the fate of the
-  // member's own submission, not activity in a community.
-  submission_decided: "platform",
-  // A member answering a review you wrote is activity between two members
-  // about a place, same tab as listing_review, which is the row on the other
-  // side of the same conversation.
-  review_replied: "community",
-  // Another member putting you in a group chat is activity between members,
-  // same tab as connection_request and introduction_made.
-  group_added: "community",
-  // Being invited to a group is the same kind of activity between members as
-  // being added to one outright, same tab as group_added.
-  group_invite: "community",
-  // An arrival in a review queue is platform duty mail that deep-links into a
-  // console, same tab as moderation_queue_alert.
-  admin_queue_item: "platform",
-  // A co-manager invite, acceptance, or decline is activity between two
-  // members over a business listing, the same shape group_added/group_invite
-  // are over a group chat: community tab, since both parties here are
-  // members talking to each other.
-  listing_co_manager_invite: "community",
-  listing_co_manager_invite_accepted: "community",
-  listing_co_manager_invite_declined: "community",
-  // An admin offering a member ownership of a listing is the platform handing
-  // somebody something to answer, the same shape as `community_support_offered`
-  // (platform staff offering a community support): platform tab, same as
-  // listing_approved.
-  listing_owner_offer: "platform",
-  // A community owner or co-owner's own space request being answered is
-  // activity about their community, the same tab review_replied/group_added
-  // sit in: the recipient is the requesting owner or co-owner themself.
-  community_space_request_approved: "community",
-  community_space_request_declined: "community",
-  // A member's own ambassador status changing is account/standing news, the
-  // same tab as security_new_sign_in/account_export_ready/card_expiring
-  // above: there is no dedicated "account" category among the three tabs this
-  // union collapses onto, and this is the nearest one already in use for a
-  // row about the member's own account rather than a community they belong
-  // to.
-  ambassador_granted: "platform",
-  ambassador_revoked: "platform",
+  //
   // Go together. Five of the six kinds are gathering news, the same tab as
   // event_reminder/event_nearly_full; go_together_mutual is a new connection
   // instead, the same tab as connection_accepted.
@@ -938,7 +878,10 @@ const KIND_CATEGORY: Record<NotificationKind, NotifType> = {
   go_together_member_left: "events",
   go_together_meet_again: "events",
   go_together_mutual: "community",
-  // ENG-409. See `LIFECYCLE_KIND_CATEGORY` for the per-kind reasoning.
+  // ENG-409. Thirty-one kinds the backend wrote with no entry here, so each
+  // rendered the unknown-kind fallback. Listed, categorised and given their
+  // key selectors and token fallbacks in `notificationKindCopy.ts`.
+  // See `LIFECYCLE_KIND_CATEGORY` for the per-kind reasoning.
   ...LIFECYCLE_KIND_CATEGORY,
 };
 

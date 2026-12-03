@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Button, Collapse, Modal } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { RsvpDetailsVisibility } from "./api/events.api";
+import { useEventSource } from "./api/useEventSource";
 import { useRsvpDetails } from "./api/useRsvpDetails";
 import { useRsvpInvites } from "./api/useRsvpInvites";
 import type { RsvpQuestions } from "./gatheringExtras";
@@ -77,7 +77,7 @@ export function GatheringRsvpDetailsModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useEventSource();
   const {
     data: saved,
     isError: hasSavedDetailsError,
@@ -120,9 +120,13 @@ export function GatheringRsvpDetailsModal({
   // Past the host's cutoff the server refuses a member's raise and lets an
   // organiser through, so a member's options stop at the count they saved.
   // Until that count lands the options stay open and the server answers.
+  // Only where the event's dates gate its RSVP (`isRsvpTimingEnforced`).
   const hasCutoffPassed = useHasRsvpCutoffPassed(rsvpClosesAt);
   const isGuestRaiseClosed =
-    !demoMode && hasCutoffPassed && !isOrganizer && saved != null;
+    capabilities.isRsvpTimingEnforced &&
+    hasCutoffPassed &&
+    !isOrganizer &&
+    saved != null;
   // Until the open invites land the ceiling holds at the saved count, so the
   // stepper never offers a seat an invite already holds.
   const maxGuestCount = guestStepperMax({
@@ -130,7 +134,8 @@ export function GatheringRsvpDetailsModal({
     openInviteCount,
     isRaiseClosed: isGuestRaiseClosed || isInvitesPending,
   });
-  const isInviteClosed = !demoMode && hasCutoffPassed && !isOrganizer;
+  const isInviteClosed =
+    capabilities.isRsvpTimingEnforced && hasCutoffPassed && !isOrganizer;
   // A cutoff that passes while the sheet is open shrinks the options under a
   // higher pick, so the shown value and the payload both hold to the ceiling.
   const clampedGuestCount = Math.min(guestCount, maxGuestCount);
@@ -148,9 +153,11 @@ export function GatheringRsvpDetailsModal({
     isInviteClosed,
     canInviteConnections,
   });
-  // Live saves wait for the saved details: a save sent before they land would
-  // write a zero guest count and blank answers over what is stored.
-  const isAwaitingSavedDetails = !demoMode && saved === undefined;
+  // Saves to a server (`isServerReconciled`) wait for the saved details: a
+  // save sent before they land would write a zero guest count and blank
+  // answers over what is stored.
+  const isAwaitingSavedDetails =
+    capabilities.isServerReconciled && saved === undefined;
   // A failed load leaves nothing to seed the form from, so the fields give way
   // to a retry and Save stays held by `isAwaitingSavedDetails`. A background
   // refetch that fails after a load keeps the loaded form.

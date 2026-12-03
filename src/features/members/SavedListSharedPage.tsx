@@ -81,7 +81,7 @@ function SharedSavedListGone() {
  * A saved list somebody shared, read by a signed-in member who holds the link.
  *
  * Members-only by product decision: opening a shared list always needs a
- * QueerPulse account. `/lists/*` is in `GATED_PATTERNS`, so a signed-out
+ * QueerPulse account. `/lists/*` is in the access rules in `app/accessRules.ts`, so a signed-out
  * visitor is sent to sign-in with a `?next=` back to this link, and the backend
  * read `GET /saved-lists/:token` sits behind `ActiveMemberGuard`. The token
  * decides WHICH list a signed-in member sees. The page renders in `AppShell`

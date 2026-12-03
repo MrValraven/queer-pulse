@@ -1,13 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getEvents, type EventCardDTO } from "./events.api";
-
-/** How many other upcoming gatherings the recap page's re-engagement CTA
- *  shows — a short, scannable list, not a full browse page. */
-const LIMIT = 3;
+import type { EventCardDTO } from "./events.api";
+import { eventKeysFor } from "./eventKeys";
+import { useEventSource } from "./useEventSource";
 
 /**
- * `GatheringRecapPage`'s "more from this host" CTA — up to `LIMIT` other
+ * `GatheringRecapPage`'s "more from this host" CTA: up to `MORE_FROM_HOST_LIMIT` (3) other
  * upcoming, published gatherings by the same host, soonest first, excluding
  * the one the recap is already about. A real query against `GET
  * /events?filter=upcoming&hostSlug=&excludeSlug=` (see `ListEventsQuery`).
@@ -18,21 +15,16 @@ const LIMIT = 3;
  * `MoreFromHost` (the caller) recognizes that case via each card's own
  * `EventCardDTO.series` and reframes the section accordingly.
  *
- * Demo mode never fetches — the recap page's demo experience stays the
- * static prototype it always was.
+ * Read through the events source port (`useEventSource`); the source decides
+ * whether it reads at all (`canReadMoreFromHost`). The demo one never does, so
+ * the recap page's demo experience stays the static prototype it always was.
  */
 export function useMoreFromHost(hostSlug: string, excludeSlug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   return useQuery<EventCardDTO[]>({
-    queryKey: ["more-from-host", hostSlug, excludeSlug, demoMode],
-    enabled: !demoMode && hostSlug !== "",
-    queryFn: async () => {
-      const page = await getEvents({
-        filter: "upcoming",
-        hostSlug,
-        excludeSlug,
-      });
-      return page.items.slice(0, LIMIT);
-    },
+    queryKey: keys.moreFromHost(hostSlug, excludeSlug),
+    enabled: source.canReadMoreFromHost(hostSlug),
+    queryFn: () => source.readMoreFromHost(hostSlug, excludeSlug),
   });
 }

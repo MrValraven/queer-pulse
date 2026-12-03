@@ -35,6 +35,10 @@ const requiredProps = {
   onDelete: vi.fn(),
   details: [],
   description: "",
+  overviewStats: {
+    status: "counted",
+    counts: { going: 14, waitlist: 3, spotsLeft: 6 },
+  },
   venueListingId: null,
   venueListing: null,
   buildEditDraft: vi.fn(),

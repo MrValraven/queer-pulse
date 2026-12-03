@@ -1,7 +1,5 @@
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { initialsFromParts } from "../../shared/lib/initials";
-import { demoGoingAttendees } from "./GoingAttendeesPreview.data";
 import {
   REVEALED_CHIP_SELECTOR,
   type GoingChipPerson,
@@ -10,6 +8,7 @@ import {
 import type { EventHostDTO } from "./api/events.api";
 import type { AttendeeRow } from "./api/events.adapters";
 import { useAttendeePages } from "./api/useAttendeePages";
+import { useEventSource } from "./api/useEventSource";
 import type { GatheringDetail } from "./data";
 
 export interface GoingPreview {
@@ -59,16 +58,20 @@ function personFromRow(row: AttendeeRow): GoingChipPerson {
  * "Who can see you're going?" answer, the host's "Show attendee count"
  * toggle), so its rows are shown as given. The preview's total counts the
  * people it hides from this viewer too, and the pages' total does not: the
- * gap reads as a bare "N more going privately". Demo has no paged roster
- * for these faces, so it reads the full list `demoGoingAttendees` derives
- * from the same pool, with no loading or paging.
+ * gap reads as a bare "N more going privately". A source that holds the
+ * whole list itself (`goingAttendeesSnapshot`, the demo adapter) has no paged
+ * roster for these faces, so the list is read from it, with no loading or
+ * paging.
  */
 export function useGoingAttendeesExpansion(
   gathering: GatheringDetail,
   preview: GoingPreview | null,
   { toggleRef, listRef, showLessRef }: GoingFocusRefs,
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  // Undefined when only the paged route can list these people.
+  const localList = source.goingAttendeesSnapshot(gathering);
+  const hasLocalList = localList !== undefined;
   const [isExpandRequested, setIsExpandRequested] = useState(false);
   const [hasExpandedBefore, setHasExpandedBefore] = useState(false);
   // A ref: the press that sets it always re-renders on its own.
@@ -76,17 +79,16 @@ export function useGoingAttendeesExpansion(
   const regionId = useId();
 
   const pages = useAttendeePages(
-    demoMode ? undefined : gathering.slug,
+    hasLocalList ? undefined : gathering.slug,
     { status: "going" },
-    { isEnabled: isExpandRequested && !demoMode },
+    { isEnabled: isExpandRequested && !hasLocalList },
   );
-  const demoList = demoMode ? demoGoingAttendees(gathering) : null;
 
   const previewPeople = (preview?.attendees ?? []).map(personFromPreview);
   const previewTotal = preview?.total ?? 0;
   const shownSlugs = new Set(previewPeople.map((person) => person.slug));
-  const sourcePeople = demoMode
-    ? (demoList?.attendees ?? []).map(personFromPreview)
+  const sourcePeople = hasLocalList
+    ? (localList?.attendees ?? []).map(personFromPreview)
     : pages.rows.map(personFromRow);
   const revealedPeople = sourcePeople.filter((person) => {
     if (shownSlugs.has(person.slug)) return false;
@@ -95,18 +97,18 @@ export function useGoingAttendeesExpansion(
   });
 
   // The first page has landed: live needs a total to compare against.
-  const hasLoadedFirstPage = demoMode
+  const hasLoadedFirstPage = hasLocalList
     ? true
     : !pages.isLoading && !pages.isLoadError && pages.total > 0;
   const isOpen = isExpandRequested && hasLoadedFirstPage;
-  const visibleTotal = demoMode
-    ? (demoList?.attendees.length ?? 0)
+  const visibleTotal = hasLocalList
+    ? (localList?.attendees.length ?? 0)
     : pages.total;
   const shownCount = previewPeople.length + revealedPeople.length;
 
   const collapsedMoreCount = Math.max(0, previewTotal - previewPeople.length);
   const privateCount = Math.max(0, previewTotal - visibleTotal);
-  const hasMore = !demoMode && pages.hasMore;
+  const hasMore = !hasLocalList && pages.hasMore;
   const loadMoreCount = Math.max(0, visibleTotal - shownCount);
 
   const cohostSlugs = new Set(
@@ -187,7 +189,7 @@ export function useGoingAttendeesExpansion(
     loadMoreCount,
     isToggleBusy: isExpandRequested && !isOpen && pages.isLoading,
     isFetchingMore,
-    isLoadError: isExpandRequested && !demoMode && pages.isLoadError,
+    isLoadError: isExpandRequested && !hasLocalList && pages.isLoadError,
     isLoadMoreError: isOpen && isLoadMoreError,
     expand,
     collapse,

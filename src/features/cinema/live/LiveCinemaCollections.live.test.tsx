@@ -15,6 +15,13 @@ import { LiveCinemaCollectionsPage } from "./LiveCinemaCollectionsPage";
  * with the contract-shaped fixtures the live API would send. */
 const COLLECTION_SLUG = DEMO_CINEMA_COLLECTION_CARDS[0]!.slug;
 
+/** The page's own text. TestProviders runs in demo mode, where the Cinema
+ *  shell keeps its sustain price button on purpose (CinemaShell.test covers
+ *  both shells), so the money checks read only what sits under <main>. */
+function pageText(): string {
+  return screen.getByRole("main").textContent ?? "";
+}
+
 async function renderIndex() {
   render(
     <TestProviders initialEntries={["/cinema/collections"]}>
@@ -74,7 +81,7 @@ describe("LiveCinemaCollectionsPage", () => {
     );
     expect(screen.queryByText("Filter:")).toBeNull();
     expect(screen.queryByText(/propose a collection/i)).toBeNull();
-    expect(findMoneyText(document.body.textContent ?? "")).toBeNull();
+    expect(findMoneyText(pageText())).toBeNull();
   });
 });
 
@@ -126,7 +133,7 @@ describe("LiveCinemaCollectionPage", () => {
     expect(startLink).not.toBeNull();
     expect(screen.queryByText(/sign in to track/i)).toBeNull();
     expect(screen.queryByText(/save collection/i)).toBeNull();
-    expect(findMoneyText(document.body.textContent ?? "")).toBeNull();
+    expect(findMoneyText(pageText())).toBeNull();
   });
 
   it("names the unavailable collection for an unknown slug", async () => {

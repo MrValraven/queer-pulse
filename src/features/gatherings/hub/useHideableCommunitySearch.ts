@@ -1,26 +1,21 @@
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../../app/providers/useCommunityMembership";
 import { useDebouncedValue } from "../../../shared/hooks/useDebouncedValue";
 import { foldForSearch } from "../../../shared/lib/foldForSearch";
-import type { CommunityKind } from "../../communities/api/communities.api";
 import { useCommunities } from "../../communities/api/useCommunities";
-import { DEMO_EVENT_COMMUNITIES } from "../hiddenEventCommunities.data";
+import {
+  HIDEABLE_COMMUNITY_RESULT_LIMIT,
+  type HideableCommunity,
+} from "../api/source/hidden";
+import { useEventSource } from "../api/useEventSource";
+
+export type { HideableCommunity };
 
 /** How long typing has to pause before the term becomes a request. */
 const SEARCH_DEBOUNCE_MS = 250;
-/** Rows the refine group offers at once. A name search lands in the first few. */
-const RESULT_LIMIT = 6;
-
-export interface HideableCommunity {
-  slug: string;
-  name: string;
-  /** Book clubs can be hidden too, so the row can label them. */
-  kind: CommunityKind;
-  avatarImageUrl: string | null;
-}
 
 export interface HideableCommunitySearch {
-  /** Communities whose events the member could hide, at most `RESULT_LIMIT`. */
+  /** Communities whose events the member could hide, at most
+   *  `HIDEABLE_COMMUNITY_RESULT_LIMIT`. */
   matches: HideableCommunity[];
   /** The typed term's answer is on its way and nothing on hand matches it. */
   isAwaiting: boolean;
@@ -31,10 +26,12 @@ export interface HideableCommunitySearch {
 /**
  * Communities a member can hide from the events lists, searched by name.
  *
- * Live reads the discover list (`useCommunities`, `q`, sorted by name), which
- * already holds every public community plus the private ones the viewer is
- * on. Demo filters `DEMO_EVENT_COMMUNITIES` and drops a private community the
- * demo viewer is outside, the rule `useGuestCommunityCandidates` applies.
+ * A source that answers on the spot (`searchHideableCommunitiesLocally`, the
+ * demo one filters `DEMO_EVENT_COMMUNITIES` and drops a private community the
+ * demo viewer is outside, the rule `useGuestCommunityCandidates` applies)
+ * gives the matches. Otherwise the discover list is read (`useCommunities`,
+ * `q`, sorted by name), which already holds every public community plus the
+ * private ones the viewer is on.
  *
  * While the debounce catches up, the rows on hand answered an older term, so
  * in that window they are narrowed to names that match what is typed.
@@ -42,9 +39,13 @@ export interface HideableCommunitySearch {
 export function useHideableCommunitySearch(
   searchTerm: string,
 ): HideableCommunitySearch {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const { memberships } = useCommunityMembership();
   const trimmedSearchTerm = searchTerm.trim();
+  const localMatches = source.searchHideableCommunitiesLocally(
+    trimmedSearchTerm,
+    (communitySlug) => Boolean(memberships[communitySlug]),
+  );
   const debouncedSearchTerm = useDebouncedValue(
     trimmedSearchTerm,
     SEARCH_DEBOUNCE_MS,
@@ -54,33 +55,19 @@ export function useHideableCommunitySearch(
       ? { q: debouncedSearchTerm, sort: "name", kind: "any" }
       : { sort: "name", kind: "any" },
     {
-      enabled: !demoMode && trimmedSearchTerm !== "",
+      enabled: localMatches === undefined && trimmedSearchTerm !== "",
       shouldKeepPreviousResults: true,
     },
   );
   const typedNeedle = foldForSearch(trimmedSearchTerm);
 
-  if (demoMode) {
-    const matches =
-      typedNeedle === ""
-        ? []
-        : DEMO_EVENT_COMMUNITIES.filter((community) => {
-            const isHiddenPrivate =
-              community.accessTier === "private" &&
-              !memberships[community.slug];
-            return (
-              !isHiddenPrivate &&
-              foldForSearch(community.name).includes(typedNeedle)
-            );
-          })
-            .slice(0, RESULT_LIMIT)
-            .map(({ slug, name, avatarImageUrl }) => ({
-              slug,
-              name,
-              kind: "community" as const,
-              avatarImageUrl,
-            }));
-    return { matches, isAwaiting: false, isError: false, refetch: noop };
+  if (localMatches !== undefined) {
+    return {
+      matches: localMatches,
+      isAwaiting: false,
+      isError: false,
+      refetch: noop,
+    };
   }
 
   const isAnswerCurrent =
@@ -89,7 +76,7 @@ export function useHideableCommunitySearch(
     !directory.isShowingPreviousResults;
   const matches: HideableCommunity[] = [];
   for (const community of directory.items) {
-    if (matches.length === RESULT_LIMIT) break;
+    if (matches.length === HIDEABLE_COMMUNITY_RESULT_LIMIT) break;
     const slug = community.slug;
     if (!slug) continue;
     const isStaleMismatch =

@@ -72,6 +72,12 @@ function eventItem(
   };
 }
 
+/** A poster link names the event and then its spoken date (the date stamp
+ *  is decorative), so a link is found by the title that opens its name. */
+function posterLinkName(slug: string): RegExp {
+  return new RegExp(`^Event ${slug}, `);
+}
+
 function renderSection(props: { isSelf: boolean }) {
   return render(
     <TestProviders>
@@ -134,10 +140,10 @@ describe("ProfileEventsSection", () => {
       name: /Show 2 more/,
     });
     expect(
-      screen.getByRole("link", { name: "Event three" }),
+      screen.getByRole("link", { name: posterLinkName("three") }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Event four" }),
+      screen.queryByRole("link", { name: posterLinkName("four") }),
     ).not.toBeInTheDocument();
     expect(showMore).toHaveAttribute("aria-expanded", "false");
     const gridId = showMore.getAttribute("aria-controls") ?? "";
@@ -150,7 +156,7 @@ describe("ProfileEventsSection", () => {
     await user.click(showMore);
 
     expect(
-      await screen.findByRole("link", { name: "Event five" }),
+      await screen.findByRole("link", { name: posterLinkName("five") }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Show fewer/ })).toHaveAttribute(
       "aria-expanded",
@@ -168,7 +174,9 @@ describe("ProfileEventsSection", () => {
     expect(screen.getAllByText("Co-host")).toHaveLength(1);
     expect(cohostTag.closest("a")).toBeNull();
     // The tag follows the co-hosted poster's link in the same cell.
-    const posterLink = screen.getByRole("link", { name: "Event shared" });
+    const posterLink = screen.getByRole("link", {
+      name: posterLinkName("shared"),
+    });
     expect(posterLink.parentElement?.contains(cohostTag)).toBe(true);
   });
 
@@ -222,7 +230,9 @@ describe("ProfileEventsSection", () => {
     ).toBeInTheDocument();
     expect(container.querySelector("[data-section-pending]")).toBeNull();
   });
+});
 
+describe("ProfileEventsSection past and narrow-column posters", () => {
   it("keeps past events folded until the toggle opens them", async () => {
     mockState.result = {
       ...emptyResult(),
@@ -242,34 +252,41 @@ describe("ProfileEventsSection", () => {
     expect(pastToggle).toHaveAttribute("aria-expanded", "false");
     expect(pastToggle).toHaveAttribute("aria-controls");
     expect(
-      screen.queryByRole("link", { name: "Event brunch" }),
+      screen.queryByRole("link", { name: posterLinkName("brunch") }),
     ).not.toBeInTheDocument();
 
     await user.click(pastToggle);
 
     expect(pastToggle).toHaveAttribute("aria-expanded", "true");
     expect(
-      await screen.findByRole("link", { name: "Event brunch" }),
+      await screen.findByRole("link", { name: posterLinkName("brunch") }),
     ).toBeInTheDocument();
   });
 
-  it("marks past posters as past: no Coming up ribbon, the year on the date", async () => {
+  it("marks past posters as past: no when ribbon, the year on the date", async () => {
     const pastItem = eventItem("brunch", "host", -30);
+    // A poster earns a when ribbon only when the event is under way, tonight
+    // or this weekend, so the upcoming event started an hour ago and runs
+    // two more: its "Happening now" ribbon shows whatever day the suite runs.
+    const underWayItem = eventItem("live", "host", -1 / 24);
+    underWayItem.event.endAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
     mockState.result = {
       ...emptyResult(),
-      upcoming: [eventItem("later", "host", 40)],
+      upcoming: [underWayItem],
       past: [pastItem],
     };
     const user = userEvent.setup();
     renderSection({ isSelf: false });
 
     // The upcoming poster still carries its ribbon, so the copy is loaded.
-    expect(await screen.findByText("Coming up")).toBeInTheDocument();
+    expect(await screen.findByText("Happening now")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Past events/ }));
 
-    const pastLink = await screen.findByRole("link", { name: "Event brunch" });
-    expect(screen.getAllByText("Coming up")).toHaveLength(1);
-    expect(pastLink.textContent).not.toContain("Coming up");
+    const pastLink = await screen.findByRole("link", {
+      name: posterLinkName("brunch"),
+    });
+    expect(screen.getAllByText("Happening now")).toHaveLength(1);
+    expect(pastLink.textContent).not.toContain("Happening now");
     expect(pastLink.textContent).toContain(
       String(pastItem.event.date.getFullYear()),
     );
@@ -286,7 +303,7 @@ describe("ProfileEventsSection", () => {
     renderSection({ isSelf: false });
 
     expect(
-      await screen.findByRole("link", { name: "Event walk" }),
+      await screen.findByRole("link", { name: posterLinkName("walk") }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /More options for/ }),
@@ -304,9 +321,11 @@ describe("ProfileEventsSection", () => {
     renderSection({ isSelf: false });
 
     expect(
-      await screen.findByRole("link", { name: "Event five" }),
+      await screen.findByRole("link", { name: posterLinkName("five") }),
     ).toBeInTheDocument();
-    const rail = screen.getByRole("link", { name: "Event one" }).closest("ul");
+    const rail = screen
+      .getByRole("link", { name: posterLinkName("one") })
+      .closest("ul");
     if (!rail) throw new Error("the posters sit in no rail list");
     expect(within(rail).getAllByRole("listitem")).toHaveLength(5);
     expect(

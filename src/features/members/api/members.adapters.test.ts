@@ -95,6 +95,7 @@ describe("cardDtoToMemberCard photo framing", () => {
     expect(
       cardDtoToMemberCard({
         ...baseCardDto,
+        avatarUrl: "https://api.test/files/avatars/tiago/photo.webp",
         photoFraming: { focusX: 0.2, focusY: 0.3, zoom: 1.4 },
       }).photoFraming,
     ).toEqual({ focusX: 0.2, focusY: 0.3, zoom: 1.4 });

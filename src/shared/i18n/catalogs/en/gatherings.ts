@@ -1555,6 +1555,8 @@ export const gatherings: Catalog = {
   "manage.overview.stat.going": "Going",
   "manage.overview.stat.waitlist": "Waitlist",
   "manage.overview.stat.spotsLeft": "Spots left",
+  "manage.overview.statsLoadError":
+    "We could not load the guest counts for this event",
   "manage.details.date": "Date",
   "manage.details.time": "Time",
   "manage.details.venue": "Venue",
@@ -1750,6 +1752,7 @@ export const gatherings: Catalog = {
   "manage.messageModal.bodyLabel": "Message",
   "manage.messageModal.sendCta_one": "Send to {count} attendee",
   "manage.messageModal.sendCta_other": "Send to {count} attendees",
+  "manage.messageModal.sendCtaUncounted": "Send to everyone coming",
   "manage.messageModal.successTitle": "Message <em>sent.</em>",
   "manage.messageModal.successSub_one":
     '"{subject}" went out to all <b>{count} confirmed attendee</b>. They\'ll get it in their QueerPulse notifications.',
@@ -1757,6 +1760,9 @@ export const gatherings: Catalog = {
     '"{subject}" went out to all <b>{count} confirmed attendees</b>. They\'ll get it in their QueerPulse notifications.',
   "manage.messageModal.successMeta_one": "Sent just now · {count} recipient",
   "manage.messageModal.successMeta_other": "Sent just now · {count} recipients",
+  "manage.messageModal.successSubUncounted":
+    "It went out to everyone coming. They'll get it in their QueerPulse notifications.",
+  "manage.messageModal.successMetaUncounted": "Sent just now",
 
   // ── Manage: invite-members modal ──────────────────────────────────────────────
   "manage.invite.eyebrow": "Invite members",
@@ -2558,6 +2564,8 @@ export const gatherings: Catalog = {
     "It stays on the board marked cancelled, and {count} person holding a seat is told.",
   "hostBar.cancelBody_other":
     "It stays on the board marked cancelled, and {count} people holding a seat are told.",
+  "hostBar.cancelBodyUncounted":
+    "It stays on the board marked cancelled, and everyone holding a seat is told.",
   "hostBar.cancelConfirmCta": "Cancel it",
   "hostBar.cancelKeepCta": "Keep it on",
   "hostBar.deleteTitle": "Delete {title}?",

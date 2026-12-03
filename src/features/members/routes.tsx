@@ -54,7 +54,8 @@ export function memberRoutes() {
           been deleted. */}
       <Route path={routes.collections} element={<SavedListsPage />} />
       {/* A saved list somebody shared. Members-only by product decision:
-          `/lists/*` is in GATED_PATTERNS and the backend's
+          `/lists/*` has a `signedOut: "members"` rule in
+          `app/accessRules.ts` and the backend's
           GET /saved-lists/:token sits behind ActiveMemberGuard, so the reader
           needs a signed-in account and the token picks which list they see. */}
       <Route

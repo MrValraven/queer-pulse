@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { routes } from "../../app/routeMap";
 import { TestProviders } from "../../test/TestProviders";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { createStudioPlayerTestValue } from "../../test/studioPlayerTestValue";
@@ -12,7 +14,7 @@ import {
 } from "./player/ui/studioPlayerTestHarness";
 import { StudioEpisodeHero } from "./StudioEpisodeHero";
 import { StudioTrackPage } from "./StudioTrackPage";
-import { studioReleasePath } from "./studioPaths";
+import { STUDIO_TRACK_ROUTE, studioReleasePath } from "./studioPaths";
 
 afterEach(() => clearStudioEpisodeMemory());
 
@@ -21,10 +23,16 @@ async function renderTrack(
   playTracks = vi.fn(() => Promise.resolve()),
 ) {
   const player = { ...createStudioPlayerTestValue(null), playTracks };
+  // Once the track loads, the page swaps an old `?id=` link for its readable
+  // link (`useStudioCanonicalLink`). Both routes are mounted, as in the app,
+  // so the page still reads its track from the readable link's param.
   render(
     <TestProviders initialEntries={[`/studio/track?id=${id}`]}>
       <StudioPlayerContext.Provider value={player}>
-        <StudioTrackPage />
+        <Routes>
+          <Route path={routes.studioTrack} element={<StudioTrackPage />} />
+          <Route path={STUDIO_TRACK_ROUTE} element={<StudioTrackPage />} />
+        </Routes>
       </StudioPlayerContext.Provider>
     </TestProviders>,
   );

@@ -62,7 +62,8 @@ function sourceOf(
   };
 }
 
-function renderAppendPicker() {
+/** Renders the picker, then waits for the quizshow copy: the provider loads it on mount. */
+async function renderAppendPicker() {
   const onAppend = vi.fn();
   render(
     <TestProviders>
@@ -77,6 +78,7 @@ function renderAppendPicker() {
       />
     </TestProviders>,
   );
+  await awaitCatalog("quizshow");
   return { onAppend };
 }
 
@@ -87,7 +89,7 @@ function rowOf(title: string): HTMLElement {
 }
 
 describe("QuizshowImportSourcePicker adding rounds with 18+ off", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     mocks.items = [
       sourceOf("labelled", [
         roundRow(0, "Opener", "none"),
@@ -98,11 +100,10 @@ describe("QuizshowImportSourcePicker adding rounds with 18+ off", () => {
         roundRow(1, "Closer", "adults"),
       ]),
     ];
-    await awaitCatalog("quizshow");
   });
 
   it("opens a source and holds only its adults row", async () => {
-    const { onAppend } = renderAppendPicker();
+    const { onAppend } = await renderAppendPicker();
     const row = rowOf("Night labelled");
 
     const addRounds = within(row).getByRole("button", {
@@ -126,7 +127,7 @@ describe("QuizshowImportSourcePicker adding rounds with 18+ off", () => {
   });
 
   it("opens a source whose rows are all adults and holds every row with the reason", async () => {
-    const { onAppend } = renderAppendPicker();
+    const { onAppend } = await renderAppendPicker();
     const row = rowOf("Night all-adults");
 
     const addRounds = within(row).getByRole("button", {

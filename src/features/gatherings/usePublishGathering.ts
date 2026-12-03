@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { codedReasonFor } from "../../shared/api/errorHandling";
 import { reasonFor } from "../../shared/api/errorMessage";
+import { isDemoScope } from "../../shared/api/sourceScope";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { importQuizshowQuiz } from "../quizshow/api/quizshow.api";
 import { quizshowErrorCodeOf } from "../quizshow/api/quizshowErrors";
@@ -18,6 +18,7 @@ import { inviteGuestCommunity } from "./api/eventCommunities.api";
 import { invalidateHostingReaders } from "./api/eventCommunityKeys";
 import { formToCreateEventDto } from "./api/events.adapters";
 import { useCreateEvent } from "./api/useEventMutations";
+import { useEventSource } from "./api/useEventSource";
 import {
   COHOST_INVITE_DEFAULT_COMMITMENT,
   COHOST_INVITE_DEFAULT_ROLE,
@@ -62,7 +63,8 @@ export function usePublishGathering({
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const { isHouseEvent } = useEventHostScope();
   // Reads the same scope, so a house event posts to admin/music-events.
   const createEvent = useCreateEvent();
@@ -85,6 +87,8 @@ export function usePublishGathering({
    * Invite each co-host on the new gathering. Invites go out in parallel and
    * the publish stands whatever they return: a failure toasts a warning with
    * how many did not go, and the host can invite again from the manage page.
+   * Like the guest invites below, it runs only once the create answered a
+   * slug, which only the server does, so it calls the API directly.
    */
   const inviteCohosts = async (slug: string, cohostSlugs: string[]) => {
     const results = await Promise.allSettled(
@@ -161,7 +165,7 @@ export function usePublishGathering({
         ? form.guestCommunities.map((guest) => guest.slug)
         : [];
     const shouldOfferGoTogether =
-      !isHouseEvent && form.goTogetherEnabled && !demoMode;
+      !isHouseEvent && form.goTogetherEnabled && isServerReconciled;
     const payload = formToCreateEventDto(form);
     isPublishInFlightRef.current = true;
     createEvent.mutate(payload, {
@@ -185,7 +189,7 @@ export function usePublishGathering({
         }
         // A duplicate of an event with a quiz copies it onto the first date.
         // The event stands whatever the copy returns.
-        if (slug && quizshowSourceSlug && !demoMode) {
+        if (slug && quizshowSourceSlug && isServerReconciled) {
           // A copy refused for its adults rounds says so: the new event is
           // not 18+. Either way the new event's Live game tab reads afresh.
           void importQuizshowQuiz(slug, {
@@ -206,11 +210,11 @@ export function usePublishGathering({
             .finally(
               () =>
                 void queryClient.invalidateQueries({
-                  queryKey: quizshowKeys.quiz(slug, demoMode),
+                  queryKey: quizshowKeys.quiz(slug, isDemoScope(source.scope)),
                 }),
             );
         }
-        // Demo makes no call: nothing was saved to switch it on for. A date
+        // Without a server nothing was saved to switch it on for. A date
         // whose opt-in already closed (under 6 hours away) is left out.
         if (shouldOfferGoTogether) {
           const goTogetherSlugs = goTogetherSlugsToSwitchOn({

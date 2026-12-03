@@ -8,11 +8,8 @@ import { routes } from "../../app/routeMap";
  * `CultureComingSoon` and `authGate` can deep-link to it without importing
  * `culture.data.tsx` and dragging the demo fixtures into a live chunk.
  *
- * MIRRORED BY HAND in two places, both of which must be changed together:
- *   - `GATED_PATTERNS` in `src/app/authGate.ts` (this page needs a session),
- *   - `GATED_PATTERNS` in `scripts/publicPaths.mjs`, authGate's build-script
- *     mirror.
- * Both list it as a string literal because the mirror test parses those two
- * lists as text and only understands quoted literals and `routes.*`.
+ * The same path is written as a string literal in its `signedOut: "members"`
+ * rule in `src/app/accessRules.ts` (this page needs a session). That rule feeds
+ * the gate and the build scripts, so change the constant and the rule together.
  */
 export const COMMISSION_INTEREST_PATH = `${routes.culture}/commission-interest`;

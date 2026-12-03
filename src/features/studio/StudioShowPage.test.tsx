@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { routes } from "../../app/routeMap";
 import { TestProviders } from "../../test/TestProviders";
 import { toReleaseView } from "./api/studio.adapters";
 import { demoStudioRelease } from "./api/studioDemoApi";
@@ -7,6 +9,7 @@ import { DEMO_SHOW_ID } from "./api/studioDemoFormats.data";
 import { clearStudioEpisodeMemory } from "./player/studioEpisodeMemory";
 import { StudioAlbumPage } from "./StudioAlbumPage";
 import { StudioShowPage } from "./StudioShowPage";
+import { STUDIO_RELEASE_ROUTE } from "./studioPaths";
 
 const playback = vi.hoisted(() => ({ hideExplicit: false }));
 vi.mock("./api/useStudioPlaybackPreferences", async (importOriginal) => ({
@@ -35,10 +38,16 @@ function listenerShow(explicitTitles: string[] = []) {
 }
 
 describe("StudioShowPage (demo, owner)", () => {
+  // Once the show loads, the page swaps an old `?id=` link for its readable
+  // link (`useStudioCanonicalLink`). Both routes are mounted, as in the app,
+  // so the page still reads its show from the readable link's param.
   function renderShow() {
     render(
       <TestProviders initialEntries={[`/studio/album?id=${DEMO_SHOW_ID}`]}>
-        <StudioAlbumPage />
+        <Routes>
+          <Route path={routes.studioAlbum} element={<StudioAlbumPage />} />
+          <Route path={STUDIO_RELEASE_ROUTE} element={<StudioAlbumPage />} />
+        </Routes>
       </TestProviders>,
     );
   }

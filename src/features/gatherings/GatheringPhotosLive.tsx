@@ -13,12 +13,12 @@ import type { CropRect } from "../../shared/components/ui/cropGeometry";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { ReportSubjectControl } from "../safety/ReportSubjectControl";
 import { useUploadImage } from "../members/api/useUploadImage";
 import { ImageProcessingError } from "../members/api/uploadProcessing";
 import { safeHref } from "../../shared/lib/safeHref";
 import type { EventPhotoDTO } from "./api/events.api";
+import { useEventSource } from "./api/useEventSource";
 import {
   photoAttachErrorMessage,
   photoRemoveErrorMessage,
@@ -159,7 +159,7 @@ export function GatheringPhotosLive({
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { user } = useAuth();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useEventSource();
   const { photos, isLoading, isError, refetch } = useEventPhotos(slug);
   const attachPhoto = useAttachEventPhoto(slug);
   const removePhoto = useRemoveEventPhoto(slug);
@@ -191,13 +191,14 @@ export function GatheringPhotosLive({
    * ABOUT, so a co-host who finds themselves in a photo their co-host posted
    * needs the escalation path and not only the delete key.
    *
-   * Demo mode gets nothing: the demo album is a static fixture whose ids
+   * A source without reportable photos (`hasReportablePhotos`, the demo
+   * adapter) gets nothing: the demo album is a static fixture whose ids
    * (`demo-photo-0`) are not uuids, so the report would be a control that
    * cannot work. `GatheringPhotosPage` never mounts this component in demo
    * mode either; this is the belt to that braces.
    */
   const canReportPhoto = (photo: EventPhotoDTO) =>
-    !demoMode && !isUploadedByViewer(photo);
+    capabilities.hasReportablePhotos && !isUploadedByViewer(photo);
 
   /** Shared tail of both upload paths (direct GIF path + post-reframe path). */
   async function uploadAndAttach(file: File, crop?: CropRect) {

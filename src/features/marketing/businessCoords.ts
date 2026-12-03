@@ -39,41 +39,38 @@ export const BUSINESS_COORDS: Record<
 };
 
 /**
- * Where a place actually sits, in the one fallback order the whole directory
- * agrees on: the listing's own pin first (live listings carry it on the DTO),
- * then the hand-placed demo table above, keyed by slug.
+ * The pin a listing stores itself (live listings carry it on the DTO), or
+ * `null` when it stores none: an online-only business, a live listing whose
+ * owner never dropped a pin, or a listing with no location at all.
  *
- * The table is DEMO seed data, so `demoMode` gates it, exactly as
- * `businessToLocal` gates the same lookup. Without that gate a real listing
- * whose slug happened to match one of the ten demo slugs would inherit
- * coordinates for a business it has nothing to do with, and get a confident
- * pin on a street it has never traded on.
+ * The table above is DEMO seed data, so this never reads it. The demo
+ * fallback to it lives in the directory source's demo adapter: `withDemoPin`
+ * (`api/directorySource/places.ts`) stamps it onto the grid's places, and
+ * `placePin` (`api/directorySource/detailExtras.ts`) answers it for the
+ * detail page. Read through the source, a real listing whose slug happened
+ * to match one of the demo slugs never inherits coordinates for a business
+ * it has nothing to do with, so it never gets a confident pin on a street it
+ * has never traded on.
  *
- * Returns `null` when neither exists: an online-only business, a live listing
- * whose owner never dropped a pin, or a listing with no location at all.
- * Callers must treat that as "not on the map" and never substitute a
+ * Callers must treat `null` as "not on the map" and never substitute a
  * placeholder point.
  */
-export function placeCoordinates(
-  place: DirectoryPlace,
-  demoMode: boolean,
-): Coordinates | null {
+export function placeCoordinates(place: DirectoryPlace): Coordinates | null {
   if (place.latitude != null && place.longitude != null) {
     return { latitude: place.latitude, longitude: place.longitude };
   }
-  return demoMode ? (BUSINESS_COORDS[place.slug] ?? null) : null;
+  return null;
 }
 
-/** A Google Maps directions link to the place: its pin when it has one (same
- * fallback order as `placeCoordinates`), otherwise its street address. Shared
- * by the header's Directions icon and the "Take me there" link in the visit
- * card, so both always send the visitor to the same spot. */
+/** A Google Maps directions link to the place: its pin when it has one (the
+ * caller reads it from `useDirectorySource().placePin`), otherwise its street
+ * address. Shared by the header's Directions icon and the "Take me there"
+ * link in the visit card, so both always send the visitor to the same spot. */
 export function directionsHref(
   place: DirectoryPlace,
-  demoMode: boolean,
+  pin: Coordinates | null,
 ): string {
-  const coords = placeCoordinates(place, demoMode);
-  return coords
-    ? `https://www.google.com/maps/dir/?api=1&destination=${coords.latitude},${coords.longitude}`
+  return pin
+    ? `https://www.google.com/maps/dir/?api=1&destination=${pin.latitude},${pin.longitude}`
     : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.address)}`;
 }

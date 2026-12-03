@@ -8,22 +8,24 @@
 # The gated member surface is disallowed outright.
 #
 # Sources of truth:
-#   - public-vs-gated: GATED_PATTERNS in src/app/authGate.ts
-#   - the indexed list: QUIET_PUBLIC_PATHS in scripts/publicPaths.mjs
+#   - public-vs-gated: the access rules in src/app/accessRules.ts
+#   - the indexed list: the `indexing` rules in src/app/accessRules.ts
+#     (read by the build as QUIET_PUBLIC_PATHS in scripts/publicPaths.mjs)
 #
 # This file is static and cannot import either, so `scripts/check-robots.mjs`
 # holds it to them: it runs in the build gates (`pnpm check:robots` to run it
 # alone) and fails the build when a gated prefix is missing from the Disallow
 # list, when a path the sitemap advertises is blocked, or when a Disallow blocks
-# a page authGate calls public. A deliberate block of a public page (the
-# de-indexed surfaces below) is declared in ACCEPTED_EXTRA_DISALLOWS there.
+# a page src/app/accessRules.ts calls public. A deliberate block of a public
+# page (the de-indexed surfaces below) is declared in ACCEPTED_EXTRA_DISALLOWS
+# there.
 #
 # See docs/superpowers/specs/2026-07-20-seo-and-ai-discoverability-design.md
 
 User-agent: *
 Allow: /
 
-# --- Gated member surface (see authGate.ts GATED_PATTERNS) ---
+# --- Gated member surface (see src/app/accessRules.ts) ---
 Disallow: /account
 Disallow: /work
 Disallow: /economy

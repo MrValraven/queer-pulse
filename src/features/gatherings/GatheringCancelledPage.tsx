@@ -4,16 +4,12 @@ import { PageShell } from "../../shared/components/layout";
 import { Button, EmptyState, SkeletonLine } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { useEvent } from "./api/useEvent";
+import { useEventSource } from "./api/useEventSource";
+import type { CancelledPrototype } from "./api/source/pages";
 import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import type { GatheringDetail } from "./data";
-import {
-  CANCELLATION_REASON,
-  CANCELLED_HOURS_AGO,
-  RESCHEDULE_DATE,
-} from "./gatheringCancelled.data";
 import {
   CancelledAlternatives,
   CancelledEventCard,
@@ -27,8 +23,9 @@ const CALENDAR = routes.calendar;
 const GATHERING = routes.gatherings;
 
 /**
- * The gathering-cancelled route. Demo keeps the full static prototype below
- * (its host note / refund line / "next visit" alternatives are organizer-
+ * The gathering-cancelled route. Where the source has a static story
+ * (`cancelledPrototype`, the demo adapter) it keeps the full static prototype
+ * below (its host note / refund line / "next visit" alternatives are organizer-
  * authored prototype flavor, same as `GatheringRecapPage`'s demo write-up —
  * never reached by a real cancellation). Live resolves the REAL cancelled
  * event off `:slug` and renders only what's actually true about it: the push
@@ -38,12 +35,13 @@ const GATHERING = routes.gatherings;
  */
 export function GatheringCancelledPage() {
   const { slug: param } = useParams();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const { data, isLoading } = useEvent(param);
   // An old link to a renamed event moves to its current slug.
   const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
+  const prototype = source.cancelledPrototype();
 
-  if (demoMode) return <DemoGatheringCancelled />;
+  if (prototype) return <DemoGatheringCancelled prototype={prototype} />;
 
   if (isRedirecting) return <CancelledUnavailable loading />;
   const gathering = data?.gathering ?? null;
@@ -126,10 +124,14 @@ function LiveGatheringCancelled({ gathering }: { gathering: GatheringDetail }) {
 }
 
 /** The full static cancelled-gathering prototype — unchanged demo experience. */
-function DemoGatheringCancelled() {
+function DemoGatheringCancelled({
+  prototype,
+}: {
+  prototype: CancelledPrototype;
+}) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const cancelledAgo = fmt.relativeTime(-CANCELLED_HOURS_AGO, "hour");
+  const cancelledAgo = fmt.relativeTime(-prototype.cancelledHoursAgo, "hour");
 
   return (
     <PageShell>
@@ -148,7 +150,7 @@ function DemoGatheringCancelled() {
           <div>
             <h2>{t("gatherings:cancelled.stampTitle")}</h2>
             <p>
-              {CANCELLATION_REASON}
+              {prototype.reason}
               <b>{cancelledAgo}</b>. {t("gatherings:cancelled.stampBody")}
             </p>
           </div>
@@ -168,7 +170,7 @@ function DemoGatheringCancelled() {
           </Button>
           <Button variant="primary" to={GATHERING}>
             {t("gatherings:cancelled.rsvpCta", {
-              date: fmt.date(RESCHEDULE_DATE, {
+              date: fmt.date(prototype.rescheduleDate, {
                 day: "numeric",
                 month: "short",
               }),

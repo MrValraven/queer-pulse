@@ -7,18 +7,24 @@ import type { MemberCard } from "./memberDirectoryFilter.data";
 import { MemberResultCard } from "./MemberFilterCards";
 import { recordOwnPhotoFraming } from "./ownPhotoFramingStore";
 
+// One auth value for the whole file, the way AuthProvider memoizes its own.
+// TestProviders mounts ProfileProvider, which memoizes its seed on `user`:
+// a fresh `user` per call rebuilt the seed every render, the re-seed effect
+// set state, and the provider re-rendered forever.
+const signedInAuth = vi.hoisted(() => ({
+  loggedIn: true,
+  user: { profile: { slug: "me", avatarUrl: null, photoFraming: null } },
+}));
 vi.mock("../../app/providers/authContext", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../app/providers/authContext")>()),
-  useAuth: () => ({
-    loggedIn: true,
-    user: { profile: { slug: "me", avatarUrl: null, photoFraming: null } },
-  }),
+  useAuth: () => signedInAuth,
 }));
+const liveMode = vi.hoisted(() => ({ demoMode: false }));
 vi.mock("../../app/providers/DemoModeProvider", async (importOriginal) => ({
   ...(await importOriginal<
     typeof import("../../app/providers/DemoModeProvider")
   >()),
-  useDemoMode: () => ({ demoMode: false }),
+  useDemoMode: () => liveMode,
 }));
 vi.mock("../../shared/staff/MemberStaffBadge", () => ({
   MemberStaffBadge: () => null,

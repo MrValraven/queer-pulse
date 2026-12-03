@@ -9,7 +9,8 @@ import {
   type ManageGatheringTab,
 } from "./gatheringPaths";
 import { OverviewTab } from "./ManageOverviewTab";
-import type { GatheringDetail, OverviewCounts } from "./ManageOverviewTab";
+import type { GatheringDetail } from "./ManageOverviewTab";
+import type { OverviewStats } from "./manageGatheringState";
 import { AttendeesTab } from "./ManageAttendeesTab";
 import { useInviteRequests } from "./api/useInviteRequests";
 import { MessagesTab } from "./ManageMessagesTab";
@@ -43,9 +44,9 @@ interface ManageGatheringTabsProps {
   isDeletePending?: boolean;
   details: GatheringDetail[];
   description: string;
-  /** Live going/waitlist/spots-left for the overview chips; demo omits it and
-   *  the tab falls back to its static trio. */
-  overviewCounts?: OverviewCounts;
+  /** The overview chips' going/waitlist/spots-left, or where their read
+   *  stands. Demo hands in the prototype's own counted trio. */
+  overviewStats: OverviewStats;
   /** When the gathering was last edited, from the API. Demo omits it and the
    *  overview falls back to its mock constant (PRD-191). */
   updatedAt?: Date;
@@ -104,7 +105,7 @@ export function ManageGatheringTabs({
   isDeletePending,
   details,
   description,
-  overviewCounts,
+  overviewStats,
   updatedAt,
   venueListingId,
   venueListing,
@@ -187,7 +188,7 @@ export function ManageGatheringTabs({
             slug={slug}
             details={details}
             description={description}
-            counts={overviewCounts}
+            stats={overviewStats}
             updatedAt={updatedAt}
             venueListingId={venueListingId}
             venueListing={venueListing}

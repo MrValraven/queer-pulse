@@ -60,8 +60,8 @@ export function ProfileQrModal({
   // Points at the normal `/members/:slug` profile, not the stripped-down
   // `/public-profile/:slug` surface — deliberate: the primary use case is
   // showing this to someone in person, and they land on the full profile
-  // once scanned. `/members/:slug` is gated (see `GATED_PATTERNS` in
-  // authGate.ts), so a logged-out scanner is bounced to sign-in first
+  // once scanned. `/members/:slug` is gated (see the access rules in
+  // app/accessRules.ts), so a logged-out scanner is bounced to sign-in first
   // (redirected back to this profile afterward) rather than seeing anything
   // immediately. `toAbsoluteUrl` resolves against the fixed `SITE_ORIGIN`,
   // not whatever origin happened to serve this page, matching how

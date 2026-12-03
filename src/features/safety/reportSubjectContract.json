@@ -1,0 +1,354 @@
+{
+  "subjectTypes": [
+    "member",
+    "post",
+    "reply",
+    "venue",
+    "message",
+    "community",
+    "housing",
+    "flatmate",
+    "landlord",
+    "listing",
+    "event",
+    "business",
+    "company",
+    "job",
+    "subprofile",
+    "review",
+    "magazine_comment",
+    "event_photo",
+    "landlord_recommendation",
+    "volunteering",
+    "conversation",
+    "identity",
+    "group_listing",
+    "studio_release",
+    "persona_post",
+    "studio_track",
+    "quizshow_answer",
+    "quizshow_game",
+    "community_gift",
+    "cinema_title"
+  ],
+  "reasonCodes": [
+    "outing",
+    "doxxing",
+    "harassment",
+    "hate_speech",
+    "unwanted_contact",
+    "impersonation",
+    "discrimination",
+    "spam",
+    "off_topic",
+    "venue_safety",
+    "venue_staff",
+    "venue_accessibility",
+    "housing_unsafe",
+    "housing_scam",
+    "funding_scam",
+    "copyright",
+    "not_affirming",
+    "off_platform",
+    "hateful_lyrics",
+    "untagged_explicit",
+    "payment_never_confirmed",
+    "other"
+  ],
+  "systemReasonCodes": [
+    "listing_dispute",
+    "listing_owner_notify"
+  ],
+  "subjectReasons": {
+    "member": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "unwanted_contact",
+      "impersonation",
+      "discrimination",
+      "other"
+    ],
+    "post": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "spam",
+      "off_topic",
+      "funding_scam",
+      "other"
+    ],
+    "reply": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "spam",
+      "off_topic",
+      "funding_scam",
+      "other"
+    ],
+    "venue": [
+      "venue_safety",
+      "discrimination",
+      "venue_staff",
+      "venue_accessibility",
+      "other"
+    ],
+    "message": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "unwanted_contact",
+      "spam",
+      "other"
+    ],
+    "community": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "spam",
+      "off_topic",
+      "other"
+    ],
+    "housing": [
+      "outing",
+      "doxxing",
+      "housing_scam",
+      "housing_unsafe",
+      "not_affirming",
+      "discrimination",
+      "off_platform",
+      "harassment",
+      "other"
+    ],
+    "flatmate": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "not_affirming",
+      "discrimination",
+      "impersonation",
+      "unwanted_contact",
+      "other"
+    ],
+    "landlord": [
+      "outing",
+      "doxxing",
+      "not_affirming",
+      "discrimination",
+      "harassment",
+      "hate_speech",
+      "impersonation",
+      "spam",
+      "other"
+    ],
+    "listing": [
+      "housing_scam",
+      "spam",
+      "venue_safety",
+      "discrimination",
+      "other"
+    ],
+    "event": [
+      "hate_speech",
+      "harassment",
+      "discrimination",
+      "venue_safety",
+      "spam",
+      "off_topic",
+      "other"
+    ],
+    "business": [
+      "housing_scam",
+      "spam",
+      "venue_safety",
+      "discrimination",
+      "other"
+    ],
+    "company": [
+      "housing_scam",
+      "discrimination",
+      "harassment",
+      "spam",
+      "other"
+    ],
+    "job": [
+      "housing_scam",
+      "spam",
+      "discrimination",
+      "harassment",
+      "other"
+    ],
+    "subprofile": [
+      "harassment",
+      "hate_speech",
+      "impersonation",
+      "discrimination",
+      "spam",
+      "payment_never_confirmed",
+      "other"
+    ],
+    "review": [
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "housing_scam",
+      "spam",
+      "other"
+    ],
+    "magazine_comment": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "spam",
+      "off_topic",
+      "other"
+    ],
+    "event_photo": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "impersonation",
+      "spam",
+      "other"
+    ],
+    "landlord_recommendation": [
+      "outing",
+      "doxxing",
+      "not_affirming",
+      "discrimination",
+      "harassment",
+      "hate_speech",
+      "impersonation",
+      "spam",
+      "other"
+    ],
+    "volunteering": [
+      "outing",
+      "doxxing",
+      "not_affirming",
+      "discrimination",
+      "venue_safety",
+      "harassment",
+      "housing_scam",
+      "spam",
+      "other"
+    ],
+    "conversation": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "spam",
+      "off_topic",
+      "other"
+    ],
+    "identity": [
+      "harassment",
+      "hate_speech",
+      "unwanted_contact",
+      "housing_scam",
+      "spam",
+      "venue_safety",
+      "discrimination",
+      "other"
+    ],
+    "group_listing": [
+      "outing",
+      "doxxing",
+      "housing_scam",
+      "housing_unsafe",
+      "not_affirming",
+      "discrimination",
+      "off_platform",
+      "harassment",
+      "other"
+    ],
+    "studio_release": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "impersonation",
+      "copyright",
+      "discrimination",
+      "untagged_explicit",
+      "spam",
+      "other"
+    ],
+    "persona_post": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "impersonation",
+      "discrimination",
+      "spam",
+      "other"
+    ],
+    "studio_track": [
+      "hateful_lyrics",
+      "untagged_explicit",
+      "impersonation",
+      "harassment",
+      "outing",
+      "spam",
+      "copyright",
+      "other"
+    ],
+    "quizshow_answer": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "spam",
+      "other"
+    ],
+    "quizshow_game": [
+      "hate_speech",
+      "harassment",
+      "discrimination",
+      "outing",
+      "doxxing",
+      "untagged_explicit",
+      "spam",
+      "other"
+    ],
+    "community_gift": [
+      "harassment",
+      "hate_speech",
+      "discrimination",
+      "outing",
+      "doxxing",
+      "spam",
+      "other"
+    ],
+    "cinema_title": [
+      "outing",
+      "doxxing",
+      "harassment",
+      "hate_speech",
+      "impersonation",
+      "copyright",
+      "discrimination",
+      "untagged_explicit",
+      "spam",
+      "other"
+    ]
+  }
+}

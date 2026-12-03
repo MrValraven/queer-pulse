@@ -233,14 +233,12 @@ describe("QuizshowJoinForm", () => {
     expect(screen.getByText("Full")).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Start a team/ }));
     await user.type(screen.getByLabelText("Team name"), "Glitter");
-    expect(screen.getByRole("radio", { name: "Circle" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    expect(screen.getByRole("radio", { name: "Moon" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(
+      screen.getByRole("radio", { name: "Circle, taken by another team" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    expect(
+      screen.getByRole("radio", { name: "Moon, taken by another team" }),
+    ).toHaveAttribute("aria-disabled", "true");
     await user.click(screen.getByRole("radio", { name: "Star" }));
     await user.click(screen.getByRole("button", { name: "I'm in" }));
 

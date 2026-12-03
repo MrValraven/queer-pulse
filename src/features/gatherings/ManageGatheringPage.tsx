@@ -3,33 +3,33 @@ import { useParams } from "react-router-dom";
 import { PageShell } from "../../shared/components/layout";
 import { EmptyState, SkeletonLine } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { ManageGatheringDashboard } from "./ManageGatheringDashboard";
-import { DEMO_GATHERING_SLUGS } from "./data";
 import { useEvent } from "./api/useEvent";
+import { useEventSource } from "./api/useEventSource";
 import { useEventSlugRedirect } from "./useEventSlugRedirect";
 import styles from "./ManageGatheringPage.module.css";
 
 /**
- * The gathering-management dashboard. Demo renders the static Pride-Brunch
- * prototype; live resolves the real event off `:slug` and drives edit / cancel /
- * attendees / cohost / invite / announcements / bars against its real id
+ * The gathering-management dashboard. When the source names a static
+ * dashboard (demo), it renders the Pride-Brunch prototype; otherwise it
+ * resolves the real event off `:slug` and drives edit / cancel / attendees /
+ * cohost / invite / announcements / bars against its real id
  * (organizer-gated server-side).
  */
 export function ManageGatheringPage() {
   const { slug: param } = useParams();
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const { data, isLoading } = useEvent(param);
   // An old link to a renamed event moves to its current slug.
   const isRedirecting = useEventSlugRedirect(data?.gathering.slug);
 
-  if (demoMode) {
+  const staticDashboardSlug = source.staticDashboardSlug();
+  if (staticDashboardSlug !== undefined) {
     return (
       <ManageGatheringDashboard
-        demoMode
         gathering={null}
-        slug={DEMO_GATHERING_SLUGS.manage}
+        slug={staticDashboardSlug}
         routeParam={param}
       />
     );
@@ -44,7 +44,6 @@ export function ManageGatheringPage() {
     return <ManageUnavailable loading={false} />;
   return (
     <ManageGatheringDashboard
-      demoMode={false}
       gathering={gathering}
       slug={gathering.slug}
       routeParam={param}

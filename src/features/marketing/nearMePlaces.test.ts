@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { DIRECTORY_PLACES } from "./directoryPlaces";
 import { businessToLocal } from "./localPlaces";
+import { withDemoPin } from "./api/directorySource/places";
 import { sortByNeighbourhoodDistance } from "./nearMePlaces";
 
 describe("sortByNeighbourhoodDistance", () => {
   it("puts places with no neighbourhood after every named one", () => {
     const [first, second, third] = DIRECTORY_PLACES.map((place) =>
-      businessToLocal(place, true),
+      businessToLocal(withDemoPin(place)),
     );
     const online = {
       ...first!,
@@ -30,7 +31,7 @@ describe("sortByNeighbourhoodDistance", () => {
 
   it("keeps an empty neighbourhood last even when its place was measured", () => {
     const [first, second] = DIRECTORY_PLACES.map((place) =>
-      businessToLocal(place, true),
+      businessToLocal(withDemoPin(place)),
     );
     const unnamed = { ...first!, id: "business:unnamed", neighbourhood: "" };
     const named = { ...second!, id: "business:named", neighbourhood: "Graça" };

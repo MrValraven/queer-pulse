@@ -15,7 +15,7 @@ import { ModerationHealthIndicator } from "./ModerationHealthIndicator";
  * (`join-requests.controller.ts`: `@Roles(Moderator, Admin)` on the list, bulk,
  * sample and review routes). Moderators were therefore locked out of a queue
  * they are meant to work. Giving it a dedicated `/admin/join-requests` path
- * lets `MOD_ACCESSIBLE_ADMIN_PATTERNS` in `authGate.ts` open exactly this
+ * lets the `role: "mod"` rules in `app/accessRules.ts` open exactly this
  * surface to them, leaving the rest of `/admin/members` admin-only.
  *
  * Deliberately thin: no state of its own, so the tab inside `/admin/members`

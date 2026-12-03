@@ -6,7 +6,13 @@ import { awaitCatalog } from "../../../test/awaitCatalog";
 import { TestProviders } from "../../../test/TestProviders";
 import { demoGetGame, resetQuizshowDemoGames } from "../api/quizshowDemoGames";
 import { QUIZSHOW_DEMO_GAME_IDS } from "../api/quizshowDemoGames.data";
+import { demoPutQuiz, resetQuizshowDemoStore } from "../api/quizshowDemoStore";
 import { QUIZSHOW_DEMO_LIVE_SLUG } from "../api/quizshowDemoStore.data";
+import {
+  QUIZSHOW_DEMO_TEMPLATE_IDS,
+  templateSeedById,
+} from "../demo/quizshowTemplates.data";
+import { normaliseStoredQuizShape } from "../quizshowNormalise";
 import {
   QUIZSHOW_GAME_PRINT_ROUTE,
   QUIZSHOW_PRINT_ROUTE,
@@ -94,6 +100,7 @@ function gamePathWithoutSheet(): string {
 beforeEach(() => {
   window.localStorage.clear();
   resetQuizshowDemoGames();
+  resetQuizshowDemoStore();
   liveMock.isLive = false;
 });
 
@@ -132,6 +139,15 @@ describe("QuizshowPrintPage in demo", () => {
   });
 
   it("prints the event's sheets too", async () => {
+    // The live demo event starts with no quiz, so it saves one first.
+    demoPutQuiz(QUIZSHOW_DEMO_LIVE_SLUG, {
+      ...normaliseStoredQuizShape(
+        structuredClone(
+          templateSeedById(QUIZSHOW_DEMO_TEMPLATE_IDS.prideHistory).quiz,
+        ),
+      ),
+      expectedUpdatedAt: null,
+    });
     renderPrint(
       quizshowPrintPath(eventScope(QUIZSHOW_DEMO_LIVE_SLUG), "answers"),
     );

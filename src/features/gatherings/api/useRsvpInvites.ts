@@ -1,12 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { eventKeys } from "./eventKeys";
-import {
-  toRsvpInviteView,
-  type RsvpInviteView,
-} from "./memberInvites.adapters";
-import { getRsvpInvites } from "./memberInvites.api";
-import { DEMO_RSVP_INVITES } from "./rsvpInvites.data";
+import { eventKeysFor } from "./eventKeys";
+import type { RsvpInviteView } from "./memberInvites.adapters";
+import { useEventSource } from "./useEventSource";
 
 const NO_INVITES: RsvpInviteView[] = [];
 
@@ -20,24 +15,24 @@ export function isOpenRsvpInvite(invite: RsvpInviteView): boolean {
  * them are still open (`invited` or `awaiting_host`), the number the guest
  * cap counts.
  *
- * Demo mode serves `DEMO_RSVP_INVITES` from the same key the demo mutations
- * patch, with an infinite stale time so a patch is never refetched away.
+ * Read through the events source port. Without a server to reconcile with
+ * (`isServerReconciled`), the demo seed is served from the same key the demo
+ * writes patch, with an infinite stale time so a patch is never refetched
+ * away.
  */
 export function useRsvpInvites(
   slug: string | undefined,
   options?: { isEnabled?: boolean },
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const isEnabled = options?.isEnabled ?? true;
   const query = useQuery<RsvpInviteView[]>({
-    queryKey: eventKeys.rsvpInvites(slug, demoMode),
+    queryKey: keys.rsvpInvites(slug),
     enabled: Boolean(slug) && isEnabled,
-    ...(demoMode ? { staleTime: Infinity } : {}),
-    queryFn: async () => {
-      if (demoMode || !slug) return DEMO_RSVP_INVITES;
-      const dtos = await getRsvpInvites(slug);
-      return dtos.map(toRsvpInviteView);
-    },
+    ...(isServerReconciled ? {} : { staleTime: Infinity }),
+    queryFn: () => source.readRsvpInvites(slug ?? ""),
   });
   const invites = query.data ?? NO_INVITES;
   return {

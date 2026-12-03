@@ -1,40 +1,32 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  bookmarkEvent,
-  cancelEvent,
-  createCohostInvite,
-  createEvent,
-  deleteEvent,
-  inviteToEvent,
-  promoteAttendee,
-  removeAttendee,
-  removeCohost,
-  respondCohostInvite,
-  rsvpEvent,
-  unbookmarkEvent,
-  unrsvpEvent,
-  updateEvent,
-  updateRsvpDetails,
-  type CreateCohostInviteDto,
-  type CreateEventDto,
-  type EventDetailDTO,
-  type RsvpDetailsDTO,
-  type RsvpStatus,
-  type SeriesScope,
-  type UpdateEventDto,
-  type UpdateRsvpDetailsDto,
+import type {
+  CreateCohostInviteDto,
+  CreateEventDto,
+  EventDetailDTO,
+  RsvpDetailsDTO,
+  RsvpStatus,
+  SeriesScope,
+  UpdateEventDto,
+  UpdateRsvpDetailsDto,
 } from "./events.api";
 import { goTogetherKeys } from "../../goTogether/api/goTogetherKeys";
-import { ATTENDEE_COUNT } from "../manageGathering.data";
-import { eventKeys } from "./eventKeys";
+import { eventKeysFor } from "./eventKeys";
+import type {
+  CreatedEventSlugs,
+  InviteMembersOutcome,
+  RsvpIntent,
+  UpdateEventResult,
+} from "./source/commands";
 import type { AttendeesResult } from "./useAttendees";
 import type { EventResult } from "./useEvent";
+import { useEventSource } from "./useEventSource";
 import { useEventHostScope } from "../eventHostScope";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { cohostInviteErrorMessage } from "../cohostInviteErrors";
 import { MUSIC_ADMIN_LIST_KEY_ROOT } from "./eventApiTarget";
+
+export type { InviteMembersOutcome, RsvpIntent, UpdateEventResult };
 
 /** Rollback context carried from onMutate → onError for the attendee-count optimism. */
 interface RsvpContext {
@@ -43,10 +35,12 @@ interface RsvpContext {
 }
 
 /**
- * Every mutation branches on `demoMode`: in demo it's a no-op (the calling
- * component keeps the optimistic change in local state, exactly as the
- * prototype already does), and in live mode it calls the API then invalidates
- * the affected query keys. Demo mode must never hit the network.
+ * Every mutation crosses the events source port (`useEventSource`). The demo
+ * adapter sends nothing and answers the canned value the prototype always
+ * showed (the calling component keeps the optimistic change in local state);
+ * the live adapter calls the API. The cache steps stay here. Where no server
+ * reconciles a write (`isServerReconciled` off), a hook keeps its optimistic
+ * patch and skips the refetch. Demo mode must never hit the network.
  *
  * Organizer hooks read the event host scope: its `apiTarget` picks the route
  * and the key segment, and a house event also refreshes the music admin list
@@ -56,30 +50,16 @@ interface RsvpContext {
 
 /** POST /events — create-gathering wizard submit. */
 export function useCreateEvent() {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget, isHouseEvent } = useEventHostScope();
   const queryClient = useQueryClient();
-  return useMutation<
-    { slug?: string; occurrenceSlugs?: string[] },
-    Error,
-    CreateEventDto
-  >({
+  return useMutation<CreatedEventSlugs, Error, CreateEventDto>({
     // CreateGatheringPage toasts its own error, so silence the global duplicate.
     meta: { silentError: true },
-    mutationFn: async (dto) => {
-      if (demoMode) return {};
-      const res = await createEvent(dto, apiTarget);
-      // Every saved occurrence's slug in series order, when the server sends
-      // them. `slug` stays the first occurrence's own.
-      return {
-        slug: res.slug,
-        ...(res.occurrenceSlugs
-          ? { occurrenceSlugs: res.occurrenceSlugs }
-          : {}),
-      };
-    },
+    mutationFn: (dto) => source.createEvent(dto, apiTarget),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.listRoot });
       if (isHouseEvent) {
         void queryClient.invalidateQueries({
           queryKey: MUSIC_ADMIN_LIST_KEY_ROOT,
@@ -87,15 +67,6 @@ export function useCreateEvent() {
       }
     },
   });
-}
-
-/** What an edit resolves to: how many people the server notified about it,
- *  or `null` when an older backend leaves that out. */
-export interface UpdateEventResult {
-  notifiedCount: number | null;
-  /** The saved event detail, whose `slug` is new after a rename. Absent in
-   *  demo, which sends nothing. */
-  updatedEvent?: EventDetailDTO | null;
 }
 
 /** PATCH /events/:slug — edit details / inline edits / manage page.
@@ -118,7 +89,8 @@ export function useUpdateEvent(
   } = {},
 ) {
   const { onRenamed } = options;
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget, isHouseEvent } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<
@@ -126,21 +98,14 @@ export function useUpdateEvent(
     Error,
     UpdateEventDto & { seriesScope?: SeriesScope }
   >({
-    mutationFn: async ({ seriesScope, ...dto }) => {
-      // Demo keeps the dashboard's sample attendee count.
-      if (demoMode) return { notifiedCount: ATTENDEE_COUNT };
-      const response = await updateEvent(slug, dto, seriesScope, apiTarget);
-      return {
-        notifiedCount: response.notifiedCount ?? null,
-        updatedEvent: response,
-      };
-    },
+    mutationFn: ({ seriesScope, ...dto }) =>
+      source.updateEvent(slug, dto, seriesScope, apiTarget),
     // The detail query is keyed on the raw route param (`<slug>-<shortId>`),
     // which may differ from this mutation's `slug`, so invalidate the whole
     // detail root — guaranteed to match the mounted detail regardless of mode.
     onSuccess: (data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.listRoot });
       // A new capacity moves the attendees bar ("N of capacity spots
       // filled"), and a higher one promotes people off the waitlist on the
       // server. Scoped to THIS event's attendees (see useRsvp), and only when
@@ -148,7 +113,7 @@ export function useUpdateEvent(
       // `loadMore` paging alone.
       if (variables.capacity !== undefined) {
         void queryClient.invalidateQueries({
-          queryKey: eventKeys.attendees(slug, demoMode, apiTarget),
+          queryKey: keys.attendees(slug, apiTarget),
         });
       }
       if (isHouseEvent) {
@@ -170,17 +135,15 @@ export function useUpdateEvent(
  *  (MSG-10, optional — pass `undefined` for the plain "this occurrence
  *  only" case) mirrors `cancelEvent`'s own optional `scope`. */
 export function useCancelEvent(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget, isHouseEvent } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<void, Error, SeriesScope | undefined>({
-    mutationFn: async (scope) => {
-      if (demoMode) return;
-      await cancelEvent(slug, scope, apiTarget);
-    },
+    mutationFn: (scope) => source.cancelEvent(slug, scope, apiTarget),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.listRoot });
       if (isHouseEvent) {
         void queryClient.invalidateQueries({
           queryKey: MUSIC_ADMIN_LIST_KEY_ROOT,
@@ -205,17 +168,15 @@ export function useCancelEvent(slug: string) {
  * handler would raise.
  */
 export function useDeleteEvent(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<void, Error, void>({
     meta: { silentError: true },
-    mutationFn: async () => {
-      if (demoMode) return;
-      await deleteEvent(slug);
-    },
+    mutationFn: () => source.deleteEvent(slug),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.listRoot });
       // My Events keeps its own merged query outside the events key factory
       // (`["my-events", demoMode, language]`, see `useMyEventsData`), and the
       // host's "Hosting" tab is exactly where a deleted gathering must stop
@@ -226,26 +187,17 @@ export function useDeleteEvent(slug: string) {
 }
 
 /**
- * What the member is asking for when they RSVP.
- *
- * `"waitlisted"` is a CLIENT-side intent, not a wire value: the request body
- * still says `"going"` (capacity, and therefore waitlist placement, is the
- * backend's call), but it tells `onMutate` this RSVP will NOT land in the
- * going list — so the optimistic head-count stays put instead of flashing
- * "41 going" on a 40-cap gathering until the refetch snaps it back.
- */
-export type RsvpIntent = "going" | "maybe" | "waitlisted";
-
-/**
  * POST /events/:slug/rsvp: GatheringRsvpControl / GatheringPage.
  *
  * Optimistic: the going head-count bumps immediately (and rolls back if the
  * request fails), then `onSettled` re-syncs from the server. The attendees
- * query is keyed via `eventKeys.attendees(slug, demoMode)`, so we patch that
- * exact key. Only a `"going"` intent bumps it — see `RsvpIntent`.
+ * query is keyed via `eventKeysFor(scope).attendees(slug)`, so we patch that
+ * exact key. Only a `"going"` intent bumps it (see `RsvpIntent`).
  */
 export function useRsvp(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const queryClient = useQueryClient();
   // Resolves with the standing the server gave (a full event answers "going" with
   // "waitlisted"); null in demo, where no server answers.
@@ -253,17 +205,9 @@ export function useRsvp(slug: string) {
     // The caller words this failure itself (gatheringActionErrors.ts), so the
     // app-wide mutation toast would only repeat it.
     meta: { silentError: true },
-    mutationFn: async (intent) => {
-      if (demoMode) return null;
-      // A bodiless answer (a stubbed client, an old server) reads as an unknown standing.
-      const response: { status: RsvpStatus } | undefined = await rsvpEvent(
-        slug,
-        intent === "waitlisted" ? "going" : intent,
-      );
-      return response?.status ?? null;
-    },
+    mutationFn: (intent) => source.rsvp(slug, intent),
     onMutate: async (intent) => {
-      const key = eventKeys.attendees(slug, demoMode);
+      const key = keys.attendees(slug);
       await queryClient.cancelQueries({ queryKey: key });
       const prev = queryClient.getQueryData<AttendeesResult>(key);
       if (prev && intent === "going") {
@@ -281,15 +225,15 @@ export function useRsvp(slug: string) {
       // Demo keeps the optimistic head-count patch (no server to reconcile
       // with, see useToggleEventBookmark below); refetching would overwrite it
       // from the static mock's untouched goingCount.
-      if (demoMode) return;
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
+      if (!isServerReconciled) return;
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
       // Scope to THIS event's attendees only — the app-wide `attendeesRoot`
       // prefix would refetch every mounted attendees dashboard and reset each
       // one's `loadMore` paging (including this one's) back to page 1.
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.attendees(slug, demoMode),
+        queryKey: keys.attendees(slug),
       });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.listRoot });
       // The Go together card depends on the RSVP (only members going see it),
       // so it refetches once the server has the new standing.
       void queryClient.invalidateQueries({ queryKey: goTogetherKeys.cardRoot });
@@ -299,18 +243,17 @@ export function useRsvp(slug: string) {
 
 /** DELETE /events/:slug/rsvp — cancel an RSVP. Optimistic head-count decrement. */
 export function useUnrsvp(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const queryClient = useQueryClient();
   return useMutation<void, Error, void, RsvpContext>({
     // The caller words this failure itself (gatheringActionErrors.ts), so the
     // app-wide mutation toast would only repeat it.
     meta: { silentError: true },
-    mutationFn: async () => {
-      if (demoMode) return;
-      await unrsvpEvent(slug);
-    },
+    mutationFn: () => source.unrsvp(slug),
     onMutate: async () => {
-      const key = eventKeys.attendees(slug, demoMode);
+      const key = keys.attendees(slug);
       await queryClient.cancelQueries({ queryKey: key });
       const prev = queryClient.getQueryData<AttendeesResult>(key);
       if (prev) {
@@ -326,14 +269,14 @@ export function useUnrsvp(slug: string) {
     },
     onSettled: () => {
       // Demo keeps the optimistic head-count patch (see useRsvp above).
-      if (demoMode) return;
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
+      if (!isServerReconciled) return;
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
       // Scope to THIS event's attendees only (see useRsvp) — avoids resetting
       // every mounted attendees dashboard's `loadMore` paging.
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.attendees(slug, demoMode),
+        queryKey: keys.attendees(slug),
       });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.listRoot });
       // The Go together card depends on the RSVP (only members going see it),
       // so it refetches once the server has the new standing.
       void queryClient.invalidateQueries({ queryKey: goTogetherKeys.cardRoot });
@@ -362,16 +305,14 @@ export function useToggleEventBookmark(
   slug: string,
   param: string | undefined,
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const queryClient = useQueryClient();
   return useMutation<void, Error, boolean, BookmarkContext>({
-    mutationFn: async (next) => {
-      if (demoMode) return;
-      if (next) await bookmarkEvent(slug);
-      else await unbookmarkEvent(slug);
-    },
+    mutationFn: (next) => source.setBookmarked(slug, next),
     onMutate: async (next) => {
-      const key = eventKeys.detail(param, demoMode);
+      const key = keys.detail(param);
       await queryClient.cancelQueries({ queryKey: key });
       const prev = queryClient.getQueryData<EventResult>(key);
       if (prev) {
@@ -389,32 +330,31 @@ export function useToggleEventBookmark(
       // Demo keeps the optimistic local patch (no server to reconcile with);
       // refetching would overwrite it from the static mock. Live re-syncs the
       // detail and the Saved (filter=saved) list.
-      if (demoMode) return;
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.listRoot });
+      if (!isServerReconciled) return;
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.listRoot });
     },
   });
 }
 
 /** DELETE /events/:slug/cohosts/:cohostSlug — remove a cohost. */
 export function useRemoveCohost(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<void, Error, string>({
-    mutationFn: async (cohostSlug) => {
-      if (demoMode) return;
-      await removeCohost(slug, cohostSlug, apiTarget);
-    },
+    mutationFn: (cohostSlug) =>
+      source.removeCohost(slug, cohostSlug, apiTarget),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
     },
   });
 }
 
 /** POST /events/:slug/cohost-invites: send a cohost invite (manage to cohost composer). */
 export function useSendCohostInvite(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
   const { t } = useTranslation();
   const { showToast } = useToast();
   return useMutation<void, Error, CreateCohostInviteDto>({
@@ -422,10 +362,7 @@ export function useSendCohostInvite(slug: string) {
     // mutation toast stays quiet. Hook level, so it still shows after the
     // composer has closed.
     meta: { silentError: true },
-    mutationFn: async (dto) => {
-      if (demoMode) return;
-      await createCohostInvite(slug, dto);
-    },
+    mutationFn: (dto) => source.sendCohostInvite(slug, dto),
     onError: (error) => {
       showToast(cohostInviteErrorMessage(error, t), "error");
     },
@@ -434,7 +371,8 @@ export function useSendCohostInvite(slug: string) {
 
 /** PATCH /event-cohost-invites/:id: accept / decline an incoming cohost invite. */
 export function useRespondCohostInvite() {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { t } = useTranslation();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -446,20 +384,17 @@ export function useRespondCohostInvite() {
         // A refusal can mean the invite changed under the member (answered,
         // withdrawn, event gone); reload it so the page shows where it stands.
         void queryClient.invalidateQueries({
-          queryKey: eventKeys.cohostInviteRoot,
+          queryKey: keys.cohostInviteRoot,
         });
       },
-      mutationFn: async ({ id, action }) => {
-        if (demoMode) return;
-        await respondCohostInvite(id, action);
-      },
+      mutationFn: ({ id, action }) => source.respondCohostInvite(id, action),
       onSuccess: (_data, { action }) => {
         void queryClient.invalidateQueries({
-          queryKey: eventKeys.cohostInviteRoot,
+          queryKey: keys.cohostInviteRoot,
         });
         if (action === "accept") {
           void queryClient.invalidateQueries({
-            queryKey: eventKeys.detailRoot,
+            queryKey: keys.detailRoot,
           });
         }
       },
@@ -467,37 +402,22 @@ export function useRespondCohostInvite() {
   );
 }
 
-/** What one host invite call did: how many invites went out, and how many of
- *  the picked people already held one. */
-export interface InviteMembersOutcome {
-  createdCount: number;
-  alreadyInvitedCount: number;
-}
-
 /** POST /events/:slug/invites, invite members (≤100 slugs). Demo mode sends
  *  nothing and reports every pick as a fresh invite. */
 export function useInviteMembers(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<InviteMembersOutcome, Error, string[]>({
     // The caller words this failure itself (gatheringActionErrors.ts), so the
     // app-wide mutation toast would only repeat it.
     meta: { silentError: true },
-    mutationFn: async (slugs) => {
-      if (demoMode) {
-        return { createdCount: slugs.length, alreadyInvitedCount: 0 };
-      }
-      const result = await inviteToEvent(slug, slugs, apiTarget);
-      return {
-        createdCount: result.created,
-        alreadyInvitedCount: result.alreadyInvited.length,
-      };
-    },
+    mutationFn: (slugs) => source.inviteMembers(slug, slugs, apiTarget),
     onSuccess: () => {
       // Scope to THIS event's attendees only (see useRsvp).
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.attendees(slug, demoMode, apiTarget),
+        queryKey: keys.attendees(slug, apiTarget),
       });
     },
   });
@@ -505,23 +425,23 @@ export function useInviteMembers(slug: string) {
 
 /** DELETE /events/:slug/attendees/:memberSlug — manage-attendees "Remove". */
 export function useRemoveAttendee(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<void, Error, string>({
     // The caller words this failure itself (gatheringActionErrors.ts), so the
     // app-wide mutation toast would only repeat it.
     meta: { silentError: true },
-    mutationFn: async (memberSlug) => {
-      if (demoMode) return;
-      await removeAttendee(slug, memberSlug, apiTarget);
-    },
+    mutationFn: (memberSlug) =>
+      source.removeAttendee(slug, memberSlug, apiTarget),
     onSuccess: () => {
-      if (demoMode) return;
+      if (!isServerReconciled) return;
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.attendees(slug, demoMode, apiTarget),
+        queryKey: keys.attendees(slug, apiTarget),
       });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
     },
   });
 }
@@ -529,45 +449,45 @@ export function useRemoveAttendee(slug: string) {
 /** POST /events/:slug/waitlist/:memberSlug/promote — manage-attendees /
  *  guest-list "Promote". */
 export function usePromoteAttendee(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const { apiTarget } = useEventHostScope();
   const queryClient = useQueryClient();
   return useMutation<void, Error, string>({
     // The caller words this failure itself (gatheringActionErrors.ts), so the
     // app-wide mutation toast would only repeat it.
     meta: { silentError: true },
-    mutationFn: async (memberSlug) => {
-      if (demoMode) return;
-      await promoteAttendee(slug, memberSlug, apiTarget);
-    },
+    mutationFn: (memberSlug) =>
+      source.promoteAttendee(slug, memberSlug, apiTarget),
     onSuccess: () => {
-      if (demoMode) return;
+      if (!isServerReconciled) return;
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.attendees(slug, demoMode, apiTarget),
+        queryKey: keys.attendees(slug, apiTarget),
       });
-      void queryClient.invalidateQueries({ queryKey: eventKeys.detailRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.detailRoot });
     },
   });
 }
 
 /** PATCH /events/:slug/rsvp/details — `RsvpDetailsModal`'s "Save". `slug` may
  *  be `undefined` briefly while the modal's target event is still resolving;
- *  the mutation simply no-ops in live mode until it's set. */
+ *  the mutation simply no-ops until it's set. */
 export function useUpdateRsvpDetails(slug: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useEventSource();
+  const keys = eventKeysFor(source.scope);
+  const isServerReconciled = source.capabilities.isServerReconciled;
   const queryClient = useQueryClient();
   return useMutation<RsvpDetailsDTO | void, Error, UpdateRsvpDetailsDto>({
     // The caller words this failure itself (gatheringActionErrors.ts), so the
     // app-wide mutation toast would only repeat it.
     meta: { silentError: true },
-    mutationFn: async (dto) => {
-      if (demoMode || !slug) return;
-      return updateRsvpDetails(slug, dto);
-    },
+    mutationFn: (dto) =>
+      slug ? source.updateRsvpDetails(slug, dto) : Promise.resolve(undefined),
     onSuccess: () => {
-      if (demoMode || !slug) return;
+      if (!isServerReconciled || !slug) return;
       void queryClient.invalidateQueries({
-        queryKey: eventKeys.rsvpDetails(slug, demoMode),
+        queryKey: keys.rsvpDetails(slug),
       });
     },
   });

@@ -3,9 +3,9 @@ import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useHasStaffRole } from "../auth/api/useMyStaffRoles";
 import { adminListingEditPath } from "../admin/api/adminListingEdit.api";
+import { useDirectorySource } from "./api/useDirectorySource";
 import type { DirectoryPlace } from "./directoryPlaces";
 import {
   StaffBandChips,
@@ -38,7 +38,8 @@ function reportableSafeSpaceStatus(
  *
  * Demo mode grants every staff role (see `useMyStaffRoles`), so every demo
  * visitor sees this band. That is intended: the sandbox is meant to show the
- * gated surfaces.
+ * gated surfaces, the admin listing editor link included
+ * (`capabilities.isListingEditorOpenToModerators`).
  */
 export function DirectoryStaffBand({
   place,
@@ -69,7 +70,7 @@ function StaffBandForModerators({
   const { t } = useTranslation();
   const isDirectoryModerator = useHasStaffRole("directory_moderator");
   const { role } = useAuth();
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   if (!isDirectoryModerator) return null;
 
   const listingReference = place.ref;
@@ -79,7 +80,8 @@ function StaffBandForModerators({
   // admin role never sees the link. An owned listing is edited by its owner
   // (the PATCH answers 409 LISTING_HAS_OWNER), so the link needs an ownerless
   // listing too.
-  const isAdmin = demoMode || role === "admin";
+  const isAdmin =
+    source.capabilities.isListingEditorOpenToModerators || role === "admin";
   const isEditableByAdmin = isAdmin && place.isUnclaimed === true;
 
   return (
