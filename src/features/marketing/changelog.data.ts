@@ -108,6 +108,11 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
     year: "2026",
     entries: [
       {
+        id: "homepage-faces-load-every-time",
+        category: "fix",
+        date: "3 Dec 2026",
+      },
+      {
         id: "member-photos-members-only",
         category: "improvement",
         date: "2 Dec 2026",

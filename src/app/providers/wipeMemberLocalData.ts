@@ -1,5 +1,8 @@
 import { queryClient } from "../../shared/api/queryClient";
-import { purgeMessagingCache } from "../../shared/api/queryPersistence/messagingCachePersistence";
+import {
+  purgeMessagingCache,
+  removeMessagingQueries,
+} from "../../shared/api/queryPersistence/messagingCachePersistence";
 import { logWarn } from "../../shared/observability/logger";
 import { safeStorage } from "../../shared/storage/safeStorage";
 import { clearStoredGatheringDrafts } from "../../features/gatherings/createGatheringDraftStorage";
@@ -183,6 +186,24 @@ export function wipeMemberLocalData(scopeId: string | null): void {
  */
 export function wipeAfterConfirmedSessionLoss(): void {
   runEach({ wipeFixedKeyMemberStores, wipeMemberSessionCaches });
+}
+
+/**
+ * A session the server refused in a tab that never confirmed one (a signed-out
+ * visitor whose launch `/auth/me` and refresh both answered 401). This tab
+ * holds no member's cached reads, so the query cache stays: clearing it would
+ * destroy the public queries still in flight (the signed-out homepage's
+ * `/landing/features`), and TanStack cancels those silently and leaves them
+ * loading forever. The only member traces such a tab can hold go: the
+ * fixed-key stores, the persisted offline messaging record and any messaging
+ * queries a cold offline boot restored from it.
+ */
+export function wipeAfterUnconfirmedSessionRefused(): void {
+  runEach({
+    wipeFixedKeyMemberStores,
+    purgeMessagingCache: () => void purgeMessagingCache(),
+    removeMessagingQueries: () => removeMessagingQueries(queryClient),
+  });
 }
 
 /**

@@ -40,6 +40,12 @@ export const changelog: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} infrastructure changes",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-12-03.headline":
+    "The signed-out homepage shows all its sections after every refresh.",
+  "changelog.entries.homepage-faces-load-every-time.title":
+    "Faces of queer Lisbon load on every visit",
+  "changelog.entries.homepage-faces-load-every-time.body":
+    "Signed-out visitors keep the homepage's featured sections after a refresh.",
   "changelog.releases.2026-12-02.headline":
     "Cinema across QueerPulse, blocks that hold everywhere and private Standalone personas.",
   "changelog.entries.member-photos-members-only.title":

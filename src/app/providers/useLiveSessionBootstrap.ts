@@ -22,6 +22,7 @@ import type { AuthErrorCode } from "./authContext";
 import {
   adoptConfirmedMember,
   wipeAfterConfirmedSessionLoss,
+  wipeAfterUnconfirmedSessionRefused,
   wipeFixedKeyMemberStores,
 } from "./wipeMemberLocalData";
 
@@ -109,10 +110,20 @@ export function useReconcileSession({
       setSessionState("none");
       setUser(null);
       setLoggedIn(false);
-      // An involuntary loss the server confirmed (a refresh it rejected, a
-      // 401, a remote sign-out): the fixed-key stores name no member, and the
-      // session caches would keep showing the member's data, so both go now.
-      if (isSessionRejected) wipeAfterConfirmedSessionLoss();
+      // A session the server refused (a refresh it rejected, a 401, a remote
+      // sign-out). In a tab that confirmed a session before, the fixed-key
+      // stores and the session caches would keep showing the member's data,
+      // so both go now. A tab that never confirmed one holds no member's
+      // cached reads, so it keeps its query cache (clearing it would strand
+      // the public queries still loading) and drops only the fixed-key stores
+      // and the persisted messaging cache.
+      if (isSessionRejected) {
+        if (hasEverLoggedIn()) {
+          wipeAfterConfirmedSessionLoss();
+        } else {
+          wipeAfterUnconfirmedSessionRefused();
+        }
+      }
       // Only a tab that previously confirmed a real session can "expire" —
       // otherwise this is just a never-signed-in visitor, the same treatment the
       // bootstrap below gives its own signed-out case.

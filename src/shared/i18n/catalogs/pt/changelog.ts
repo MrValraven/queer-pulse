@@ -41,6 +41,12 @@ export const changelog: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} alterações de infraestrutura",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-12-03.headline":
+    "A página inicial mostra todas as secções depois de cada atualização, mesmo sem sessão.",
+  "changelog.entries.homepage-faces-load-every-time.title":
+    "Os rostos da Lisboa queer aparecem em todas as visitas",
+  "changelog.entries.homepage-faces-load-every-time.body":
+    "Sem sessão iniciada, as secções em destaque da página inicial ficam visíveis depois de atualizares.",
   "changelog.releases.2026-12-02.headline":
     "O Cinema em toda a QueerPulse, bloqueios que valem em todo o lado e personas autónomas privadas.",
   "changelog.entries.member-photos-members-only.title":
