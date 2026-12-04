@@ -1,5 +1,5 @@
 import { Button, Outro } from "../../shared/components/ui";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import { Translation } from "../../shared/i18n/Translation";
 import { useFormat } from "../../shared/i18n/format";
@@ -14,8 +14,8 @@ import { CinemaOpenCallsBody } from "./CinemaOpenCallsBody";
 import { CinemaOpenCallsHowItWorks } from "./CinemaOpenCallsHowItWorks";
 
 export function CinemaOpenCallsPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaComingSoon />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoCinemaOpenCallsPage />;
 }
 

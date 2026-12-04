@@ -1,9 +1,9 @@
 import {
   keepPreviousData,
+  useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import type {
   AcceptCinemaSubmissionBody,
   AdminCinemaSubmission,
@@ -14,17 +14,7 @@ import type {
   SetCinemaSubmissionStatusBody,
 } from "../../../cinema/api/cinema.types";
 import { isCinemaErrorCode } from "../../../cinema/cinemaErrors.data";
-import {
-  acceptAdminCinemaSubmission,
-  declineAdminCinemaSubmission,
-  getAdminCinemaSubmission,
-  getAdminCinemaSubmissions,
-  setAdminCinemaSubmissionStatus,
-} from "../../api/cinemaAdminSubmissions.api";
-import { cinemaAdminKeys } from "../../api/cinemaAdmin.keys";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
-
-const loadDemo = () => import("../demo/cinemaAdminDemoQueues");
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
 
 /** Every console mutation shows its own line, so the global toast stays quiet.
  *  None of these mutations sets `logLabel` or `logContext`: the screener URL
@@ -34,31 +24,26 @@ const SILENT_META = { silentError: true } as const;
 /** One page of the staff submissions list. The previous page stays on screen
  *  while the next one loads, so changing the status filter does not blank it. */
 export function useCinemaAdminSubmissions(query: AdminCinemaSubmissionsQuery) {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCinemaAdminWorkspace();
   return useQuery<Paginated<AdminCinemaSubmissionRow>>({
-    queryKey: cinemaAdminKeys.submissions(demoMode, query),
+    queryKey: keys.submissions(query),
     placeholderData: keepPreviousData,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : 30_000,
-    queryFn: async () =>
-      demoMode
-        ? (await loadDemo()).demoGetAdminCinemaSubmissions(query)
-        : getAdminCinemaSubmissions(query),
+    staleTime: storeStaleTimeMs,
+    queryFn: () => source.readSubmissions(query),
   });
 }
 
 /** One submission in full, read when the sheet opens (`null` reads nothing). */
 export function useCinemaAdminSubmission(submissionId: string | null) {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCinemaAdminWorkspace();
   return useQuery<AdminCinemaSubmission>({
-    queryKey: cinemaAdminKeys.submission(demoMode, submissionId ?? ""),
+    queryKey: keys.submission(submissionId ?? ""),
     enabled: submissionId !== null,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : 30_000,
+    staleTime: storeStaleTimeMs,
     queryFn: async () => {
       if (submissionId === null)
         throw new Error("No submission is open, so there is nothing to read.");
-      return demoMode
-        ? (await loadDemo()).demoGetAdminCinemaSubmission(submissionId)
-        : getAdminCinemaSubmission(submissionId);
+      return source.readSubmission(submissionId);
     },
   });
 }
@@ -66,21 +51,18 @@ export function useCinemaAdminSubmission(submissionId: string | null) {
 /** What a decision changes elsewhere: the written submission, every list page
  *  and filter (the row's status moved), and the received count on the tab. */
 function useSubmissionSync() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCinemaAdminWorkspace();
   const queryClient = useQueryClient();
   const refreshLists = () => {
     void queryClient.invalidateQueries({
-      queryKey: cinemaAdminKeys.submissionsAll(demoMode),
+      queryKey: keys.submissionsAll(),
     });
     void queryClient.invalidateQueries({
-      queryKey: cinemaAdminKeys.counts(demoMode),
+      queryKey: keys.counts(),
     });
   };
   const writeSubmission = (submission: AdminCinemaSubmission) => {
-    queryClient.setQueryData(
-      cinemaAdminKeys.submission(demoMode, submission.id),
-      submission,
-    );
+    queryClient.setQueryData(keys.submission(submission.id), submission);
     refreshLists();
   };
   /** Another console already decided it: read it again so the sheet shows the
@@ -88,11 +70,11 @@ function useSubmissionSync() {
   const readAgainWhenDecided = (error: unknown, submissionId: string) => {
     if (!isCinemaErrorCode(error, "cinema_submission_not_open")) return;
     void queryClient.invalidateQueries({
-      queryKey: cinemaAdminKeys.submission(demoMode, submissionId),
+      queryKey: keys.submission(submissionId),
     });
     refreshLists();
   };
-  return { demoMode, queryClient, writeSubmission, readAgainWhenDecided };
+  return { source, keys, queryClient, writeSubmission, readAgainWhenDecided };
 }
 
 export interface SetCinemaAdminSubmissionStatusVariables {
@@ -102,25 +84,21 @@ export interface SetCinemaAdminSubmissionStatusVariables {
 
 /** POST /admin/cinema/submissions/:id/status: received or in review. */
 export function useSetCinemaAdminSubmissionStatus() {
-  const { demoMode, writeSubmission, readAgainWhenDecided } =
-    useSubmissionSync();
-  return useDemoAwareMutation<
+  const { source, writeSubmission, readAgainWhenDecided } = useSubmissionSync();
+  return useMutation<
     AdminCinemaSubmission,
     unknown,
     SetCinemaAdminSubmissionStatusVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ submissionId, status }) =>
-      (await loadDemo()).demoSetAdminCinemaSubmissionStatus(submissionId, {
-        status,
-      }),
-    live: ({ submissionId, status }) =>
-      setAdminCinemaSubmissionStatus(submissionId, { status }),
-    onSuccess: (submission) => writeSubmission(submission),
-    onError: (error, { submissionId }) =>
-      readAgainWhenDecided(error, submissionId),
+    mutationFn: ({ submissionId, status }) =>
+      source.setSubmissionStatus(submissionId, { status }),
+    onSuccess: (submission) => {
+      writeSubmission(submission);
+    },
+    onError: (error, { submissionId }) => {
+      readAgainWhenDecided(error, submissionId);
+    },
   });
 }
 
@@ -132,29 +110,26 @@ export interface AcceptCinemaAdminSubmissionVariables {
 /** POST /admin/cinema/submissions/:id/accept. With `createDraftTitle` the
  *  server also creates a draft film, so the film list reads again. */
 export function useAcceptCinemaAdminSubmission() {
-  const { demoMode, queryClient, writeSubmission, readAgainWhenDecided } =
+  const { source, keys, queryClient, writeSubmission, readAgainWhenDecided } =
     useSubmissionSync();
-  return useDemoAwareMutation<
+  return useMutation<
     AdminCinemaSubmission,
     unknown,
     AcceptCinemaAdminSubmissionVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ submissionId, body }) =>
-      (await loadDemo()).demoAcceptAdminCinemaSubmission(submissionId, body),
-    live: ({ submissionId, body }) =>
-      acceptAdminCinemaSubmission(submissionId, body),
+    mutationFn: ({ submissionId, body }) =>
+      source.acceptSubmission(submissionId, body),
     onSuccess: (submission, { body }) => {
       writeSubmission(submission);
       if (body.createDraftTitle)
         void queryClient.invalidateQueries({
-          queryKey: cinemaAdminKeys.titlesAll(demoMode),
+          queryKey: keys.titlesAll(),
         });
     },
-    onError: (error, { submissionId }) =>
-      readAgainWhenDecided(error, submissionId),
+    onError: (error, { submissionId }) => {
+      readAgainWhenDecided(error, submissionId);
+    },
   });
 }
 
@@ -165,22 +140,20 @@ export interface DeclineCinemaAdminSubmissionVariables {
 
 /** POST /admin/cinema/submissions/:id/decline: the note reaches the submitter. */
 export function useDeclineCinemaAdminSubmission() {
-  const { demoMode, writeSubmission, readAgainWhenDecided } =
-    useSubmissionSync();
-  return useDemoAwareMutation<
+  const { source, writeSubmission, readAgainWhenDecided } = useSubmissionSync();
+  return useMutation<
     AdminCinemaSubmission,
     unknown,
     DeclineCinemaAdminSubmissionVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ submissionId, body }) =>
-      (await loadDemo()).demoDeclineAdminCinemaSubmission(submissionId, body),
-    live: ({ submissionId, body }) =>
-      declineAdminCinemaSubmission(submissionId, body),
-    onSuccess: (submission) => writeSubmission(submission),
-    onError: (error, { submissionId }) =>
-      readAgainWhenDecided(error, submissionId),
+    mutationFn: ({ submissionId, body }) =>
+      source.declineSubmission(submissionId, body),
+    onSuccess: (submission) => {
+      writeSubmission(submission);
+    },
+    onError: (error, { submissionId }) => {
+      readAgainWhenDecided(error, submissionId);
+    },
   });
 }

@@ -1,25 +1,11 @@
 import {
-  useMutation,
-  useQueryClient,
-  type InfiniteData,
-  type QueryKey,
-} from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { logInfo } from "../../../shared/observability/logger";
-import {
   approveReadingGroupProposal,
   archiveReadingGroupProposal,
   declineReadingGroupProposal,
-  type AdminReadingGroupProposalListDTO,
   type ReadingGroupProposalDecision,
   type ReadingGroupProposalStatus,
 } from "./adminReadingGroupProposals.api";
-import { DEMO_LATENCY_MS } from "./demoAwareMutation";
-
-/** Shared prefix for every `useAdminReadingGroupProposals` infinite query (the
- *  full key also carries `demoMode` + the active filter). Patched/invalidated
- *  by decision so the row's status updates across every filter tab at once. */
-const PROPOSALS_QUERY_KEY = ["admin-reading-group-proposals"] as const;
+import { readingGroupProposalQueue } from "./useAdminReadingGroupProposals";
 
 const STATUS_BY_DECISION: Record<
   ReadingGroupProposalDecision,
@@ -59,12 +45,6 @@ export interface DecideReadingGroupProposalVars {
   note?: string;
 }
 
-type ProposalsData = InfiniteData<AdminReadingGroupProposalListDTO>;
-type CachedEntry = [QueryKey, ProposalsData | undefined];
-interface DecideContext {
-  previous: CachedEntry[];
-}
-
 /**
  * Approve / decline / archive a reading-group proposal from the admin oversight
  * page. Dual-mode: in demo mode the optimistic cache patch IS the source of
@@ -77,76 +57,27 @@ interface DecideContext {
  * outcome that landed.
  */
 export function useAdminReadingGroupProposalMutations() {
-  const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
-
-  const patchStatus = (
-    id: string,
-    status: ReadingGroupProposalStatus,
-    note?: string,
-  ) => {
-    queryClient.setQueriesData<ProposalsData>(
-      { queryKey: PROPOSALS_QUERY_KEY },
-      (data) =>
-        data
-          ? {
-              ...data,
-              pages: data.pages.map((page) => ({
-                ...page,
-                items: page.items.map((item) =>
-                  item.id === id
-                    ? {
-                        ...item,
-                        status,
-                        decidedAt: item.decidedAt ?? new Date().toISOString(),
-                        decisionNote: note ?? item.decisionNote,
-                      }
-                    : item,
-                ),
-              })),
-            }
-          : data,
-    );
-  };
-
-  const mutation = useMutation<
-    ReadingGroupProposalStatus,
-    Error,
+  const mutation = readingGroupProposalQueue.useDecision<
     DecideReadingGroupProposalVars,
-    DecideContext
+    ReadingGroupProposalStatus
   >({
-    mutationFn: async ({ id, decision, note }) => {
-      const status = STATUS_BY_DECISION[decision];
-      if (demoMode) {
-        await new Promise((resolve) => setTimeout(resolve, DEMO_LATENCY_MS));
-        logInfo("admin.readingGroupProposal.decide (demo — no network)", {
-          id,
-          decision,
-        });
-        return status;
-      }
+    live: async ({ id, decision, note }) => {
       await LIVE_CALL[decision](id, note);
-      return status;
+      return STATUS_BY_DECISION[decision];
     },
-    onMutate: async ({ id, decision, note }) => {
-      await queryClient.cancelQueries({ queryKey: PROPOSALS_QUERY_KEY });
-      const previous = queryClient.getQueriesData<ProposalsData>({
-        queryKey: PROPOSALS_QUERY_KEY,
-      });
-      patchStatus(id, STATUS_BY_DECISION[decision], note?.trim() || undefined);
-      return { previous };
+    demoResult: ({ decision }) => STATUS_BY_DECISION[decision],
+    logLabel: "admin.readingGroupProposal.decide",
+    logContext: ({ id, decision }) => ({ id, decision }),
+    rowChange: {
+      kind: "optimisticUpdate",
+      rowId: ({ id }) => id,
+      update: (item, { decision, note }) => ({
+        ...item,
+        status: STATUS_BY_DECISION[decision],
+        decidedAt: item.decidedAt ?? new Date().toISOString(),
+        decisionNote: note?.trim() || item.decisionNote,
+      }),
     },
-    onError: (_error, _vars, context) => {
-      context?.previous.forEach(([key, data]) => {
-        queryClient.setQueryData(key, data);
-      });
-    },
-    onSettled: () => {
-      if (!demoMode) {
-        void queryClient.invalidateQueries({ queryKey: PROPOSALS_QUERY_KEY });
-      }
-    },
-    meta: { silentError: true },
   });
 
   return { decide: mutation.mutate, pending: mutation.isPending };

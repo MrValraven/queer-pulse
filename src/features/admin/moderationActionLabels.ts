@@ -38,6 +38,10 @@ export const AUDIT_ACTION_LABEL_KEY: Partial<Record<string, string>> = {
   // its owner.
   studio_access_granted: "admin:moderation.action.studioAccessGranted",
   studio_access_revoked: "admin:moderation.action.studioAccessRevoked",
+  // A staff member dismissed a Studio access request; the trail names the
+  // member, the same as a grant.
+  studio_access_request_dismissed:
+    "admin:moderation.action.studioAccessRequestDismissed",
   // Early access: an admin turned an unlaunched feature on or off for one
   // member; the note names the feature.
   early_access_granted: "admin:moderation.action.earlyAccessGranted",

@@ -1,27 +1,26 @@
 import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { getSignups } from "./volunteering.api";
-import { opportunityKeys } from "./opportunityKeys";
-import { signupToRow, type SignupRow } from "./volunteering.adapters";
-import { DEMO_POSTER_OPPORTUNITY_SLUG } from "../volunteerDemoPoster";
-import { VOLUNTEER_APPLICANTS_DEMO } from "../volunteerApplicants.data";
+import { opportunityKeysFor } from "./opportunityKeys";
+import { useOpportunitySource } from "./useOpportunitySource";
+import type { SignupRow } from "./volunteering.adapters";
 
 /**
- * The applicant roster (GET /volunteering/:slug/signups). Only enabled for the
- * review tier — the poster, or an owner/mod of the community the opportunity
- * is attributed to (`OpportunityDetailDTO.canReviewApplicants`), which is the
- * same tier the endpoint itself guards on. Demo mode serves a static mock deck
- * for the one designated demo-poster opportunity (see `volunteerDemoPoster.ts`),
- * so the roster card and manage-applicants dashboard are reachable standalone;
- * every other slug resolves to an empty list.
+ * The applicant roster (GET /volunteering/:slug/signups), read through the
+ * volunteering source port. Only enabled for the review tier: the poster, or
+ * an owner/mod of the community the opportunity is attributed to
+ * (`OpportunityDetailDTO.canReviewApplicants`), which is the same tier the
+ * endpoint itself guards on. The demo source serves a static mock deck for the
+ * one designated demo-poster opportunity (see `volunteerDemoPoster.ts`), so the
+ * roster card and manage-applicants dashboard are reachable standalone; every
+ * other slug resolves to an empty list.
  */
 export function useSignups(
   slug: string | undefined,
   canReviewApplicants: boolean,
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
+  const keys = opportunityKeysFor(source.scope);
   const { t } = useTranslation();
   // The cache keeps an empty name for a nulled-out member, and `select` names
   // them at read time: the query key carries no language, so a translated
@@ -36,17 +35,9 @@ export function useSignups(
     [t],
   );
   return useQuery<SignupRow[]>({
-    queryKey: opportunityKeys.signups(slug, demoMode),
+    queryKey: keys.signups(slug),
     enabled: Boolean(slug) && canReviewApplicants,
-    queryFn: async () => {
-      if (demoMode) {
-        if (slug !== DEMO_POSTER_OPPORTUNITY_SLUG) return [];
-        return VOLUNTEER_APPLICANTS_DEMO.map(signupToRow);
-      }
-      if (!slug) return [];
-      const rows = await getSignups(slug);
-      return rows.map(signupToRow);
-    },
+    queryFn: () => source.readSignups(slug),
     select: nameUnknownMembers,
   });
 }

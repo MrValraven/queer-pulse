@@ -5,8 +5,7 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { LinkPreviewResponse } from "../../../shared/contracts/contracts";
 import { getLinkPreview } from "../../messages/api/link-preview.api";
 import { demoLinkPreview } from "../../messages/linkPreview.data";
-import { isOwnStudioUrl } from "../../messages/internalLinkTargets";
-import { isOwnCinemaUrl } from "../../cinema/share/cinemaLinkTarget";
+import { isOwnPostLinkUrl } from "../../../shared/links/postLinkCards/postLinkCards";
 
 /**
  * Link unfurls for forum posts (PRD-171).
@@ -140,14 +139,14 @@ export function useForumLinkPreview(url: string | null) {
   // Studio card, a `/studio/preview/<token>` link is a bearer secret, and an
   // artist page would only unfurl the app shell.
   // Own Cinema URLs join them: a film slug carries the title, so a film URL
-  // never reaches `/link-preview/batch` either.
-  const isOwnStudioLink = url !== null && isOwnStudioUrl(url);
-  const isOwnCinemaLink = url !== null && isOwnCinemaUrl(url);
+  // never reaches `/link-preview/batch` either. `isOwnPostLinkUrl` covers
+  // both kinds.
+  const isOwnPostLink = url !== null && isOwnPostLinkUrl(url);
   return useQuery<LinkPreviewResponse>({
     // Deliberately the SAME key the messaging hook uses, so a link shared in
     // both places is fetched once.
     queryKey: ["link-preview", url, demoMode],
-    enabled: !!url && !isOwnStudioLink && !isOwnCinemaLink,
+    enabled: !!url && !isOwnPostLink,
     queryFn: async () => {
       const target = url as string;
       // Demo has no network at all: the prototype synthesizes its card.
@@ -174,16 +173,16 @@ const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
  * First, and only the first: a resource-sharing post can carry a dozen links,
  * and one card under it is a preview while twelve is a wall. This is also the
  * per-post half of the rate discipline described at the top of this file. Every
- * own Studio URL is passed over: a card link gets the Studio card
- * (`forumPostLink`), and a preview or artist link keeps its plain text.
+ * own Studio and Cinema URL is passed over (`isOwnPostLinkUrl`): a card link
+ * gets its Studio or film card (`forumPostLink`), and any other own link (a
+ * Studio preview or artist page, a Cinema page) keeps its plain text.
  */
 export function firstLinkIn(paragraphs: string[]): string | null {
   for (const paragraph of paragraphs) {
     for (const match of paragraph.matchAll(URL_PATTERN)) {
       const candidate = match[0].replace(TRAILING_PUNCTUATION, "");
       if (candidate.length > 2048) continue;
-      if (isOwnStudioUrl(candidate)) continue;
-      if (isOwnCinemaUrl(candidate)) continue;
+      if (isOwnPostLinkUrl(candidate)) continue;
       return candidate;
     }
   }

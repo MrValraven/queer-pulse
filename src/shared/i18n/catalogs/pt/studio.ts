@@ -5231,6 +5231,8 @@ export const studio: Catalog = {
   "errors.reason.studio_access_already_granted": "Já tens acesso ao Studio",
   "errors.reason.studio_access_request_not_found":
     "Este pedido já não está à espera",
+  "errors.reason.studio_member_not_found":
+    "Esta pessoa já não tem conta ou não foi encontrada",
   // Studio purchases: Help and terms on buying and selling
   "helpLive.cat.buying.heading": "Comprar e <em>vender</em>",
   "helpLive.cat.buying.blurb": "Preços, pagar a artistas e transferências",

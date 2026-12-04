@@ -28,18 +28,19 @@ import {
   type QuizshowClientState,
   type QuizshowPendingAnswer,
 } from "./quizshowClientStore";
+import { createQuizshowDemoTransport } from "./quizshowDemoTransport";
 import type {
-  QuizshowAckFor,
   QuizshowClientFrameName,
   QuizshowClientPayload,
 } from "./quizshowFrames";
+import { createQuizshowSocketTransport } from "./quizshowSocketTransport";
 import {
-  QuizshowSendTimeoutError,
-  QuizshowSocketClient,
-} from "./quizshowSocket";
+  QUIZSHOW_TRANSPORT_TIMEOUT,
+  type QuizshowSendResult,
+  type QuizshowTransport,
+} from "./quizshowTransport";
 
-export type QuizshowSendResult<Name extends QuizshowClientFrameName> =
-  QuizshowAckFor<Name> | { ok: false; code: "transport_timeout" };
+export type { QuizshowSendResult } from "./quizshowTransport";
 
 export interface QuizshowSessionController {
   state: QuizshowClientState;
@@ -58,8 +59,6 @@ export interface QuizshowSessionController {
   demoScreenState: QuizshowClientState | null;
   restartDemo: () => void;
 }
-
-const TRANSPORT_TIMEOUT = { ok: false, code: "transport_timeout" } as const;
 
 /** An `answer:submit` whose ack never came back, and how many `session:state` replays had arrived when it went out. */
 interface LostAnswerAck {
@@ -195,7 +194,7 @@ export function useQuizshowSession(
     createQuizshowClientState,
   );
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
-  const clientRef = useRef<QuizshowSocketClient | null>(null);
+  const liveTransportRef = useRef<QuizshowTransport | null>(null);
   /** Counts live `session:state` replays, so a lost answer resends only after a newer replay. */
   const replayCountRef = useRef(0);
   const resentKeysRef = useRef(new Set<string>());
@@ -215,24 +214,28 @@ export function useQuizshowSession(
   useEffect(() => {
     if (!isLive || sessionId === null) return undefined;
     resentKeysRef.current.clear();
-    const client = new QuizshowSocketClient({
+    const transport = createQuizshowSocketTransport({
       sessionId,
       role,
+      deviceTicket,
+    });
+    liveTransportRef.current = transport;
+    const stop = transport.start({
       onAction: (action) => {
         if (action.event === "session:state") replayCountRef.current += 1;
         // In step before the render, so a ping ack in the same burst compares the new phase.
         phaseIdRef.current = phaseIdAfter(phaseIdRef.current, action);
         dispatch(action);
       },
+      onScreenAction: null,
       onClockOffset: setClockOffsetMs,
       currentPhaseId: () => phaseIdRef.current,
-      deviceTicket,
     });
-    clientRef.current = client;
-    client.connect();
     return () => {
-      client.dispose();
-      if (clientRef.current === client) clientRef.current = null;
+      stop();
+      if (liveTransportRef.current === transport) {
+        liveTransportRef.current = null;
+      }
     };
   }, [isLive, sessionId, role, deviceTicket]);
 
@@ -246,40 +249,36 @@ export function useQuizshowSession(
     demoMode,
   );
 
-  useEffect(() => {
-    if (demoEngine === null) return undefined;
-    dispatch({
-      event: "session:state",
-      payload: demoEngine.sessionStateFor(role),
-    });
-    return demoEngine.subscribe(dispatch);
-  }, [demoEngine, role]);
+  const demoTransport = useMemo(
+    () =>
+      demoEngine === null
+        ? null
+        : createQuizshowDemoTransport(demoEngine, role),
+    [demoEngine, role],
+  );
 
-  useEffect(() => {
-    if (demoEngine === null || role !== "host") return undefined;
-    dispatchScreen({
-      event: "session:state",
-      payload: demoEngine.sessionStateFor("screen"),
-    });
-    return demoEngine.subscribeScreen(dispatchScreen);
-  }, [demoEngine, role]);
+  useEffect(
+    () =>
+      demoTransport?.start({
+        onAction: dispatch,
+        onScreenAction: role === "host" ? dispatchScreen : null,
+        onClockOffset: () => undefined,
+        currentPhaseId: () => phaseIdRef.current,
+      }),
+    [demoTransport, role],
+  );
 
   const send = useCallback(
     async <Name extends QuizshowClientFrameName>(
       name: Name,
       payload: QuizshowClientPayload<Name>,
     ): Promise<QuizshowSendResult<Name>> => {
-      if (demoEngine !== null) return demoEngine.send(name, payload);
-      const client = clientRef.current;
-      if (client === null) return TRANSPORT_TIMEOUT;
-      try {
-        return await client.send(name, payload);
-      } catch (error) {
-        if (error instanceof QuizshowSendTimeoutError) return TRANSPORT_TIMEOUT;
-        throw error;
-      }
+      if (demoTransport !== null) return demoTransport.send(name, payload);
+      const transport = liveTransportRef.current;
+      if (transport === null) return QUIZSHOW_TRANSPORT_TIMEOUT;
+      return transport.send(name, payload);
     },
-    [demoEngine],
+    [demoTransport],
   );
 
   const currentPhaseId = state.session?.cursor.phaseId ?? null;
@@ -360,8 +359,8 @@ export function useQuizshowSession(
   }, [status, pendingAnswer, lostAck, session, send]);
 
   const restartDemo = useCallback(() => {
-    demoEngine?.restart();
-  }, [demoEngine]);
+    demoTransport?.restart();
+  }, [demoTransport]);
 
   const isDemoScreenShown = demoEngine !== null && role === "host";
 

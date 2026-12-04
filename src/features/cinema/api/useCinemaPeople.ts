@@ -1,14 +1,11 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getCinemaCurator, getCinemaFilmmaker } from "./cinema.api";
 import type { CinemaCurator, CinemaFilmmaker } from "./cinema.types";
-import { demoCurator, demoFilmmaker } from "./cinemaDemo.data";
 import {
   INLINE_ERROR_PRIVATE_READ_META,
-  cinemaQueryKeys,
-  demoNotFound,
+  cinemaKeysFor,
   retryUnlessNotFound,
 } from "./cinemaQueryKeys";
+import { useCinemaSource } from "./useCinemaSource";
 
 const PEOPLE_STALE_MS = 60_000;
 
@@ -16,18 +13,13 @@ const PEOPLE_STALE_MS = 60_000;
 export function useCinemaFilmmaker(
   handle: string | undefined,
 ): UseQueryResult<CinemaFilmmaker> {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   return useQuery({
-    queryKey: cinemaQueryKeys.filmmaker(demoMode, handle ?? ""),
+    queryKey: keys.filmmaker(handle ?? ""),
     enabled: Boolean(handle),
-    queryFn: ({ signal }): Promise<CinemaFilmmaker> => {
-      const personaHandle = handle ?? "";
-      if (!demoMode) return getCinemaFilmmaker(personaHandle, signal);
-      const filmmaker = demoFilmmaker(personaHandle);
-      return filmmaker
-        ? Promise.resolve(filmmaker)
-        : Promise.reject(demoNotFound("cinema_filmmaker_not_found"));
-    },
+    queryFn: ({ signal }): Promise<CinemaFilmmaker> =>
+      source.readFilmmaker(handle ?? "", signal),
     staleTime: PEOPLE_STALE_MS,
     retry: retryUnlessNotFound,
     meta: INLINE_ERROR_PRIVATE_READ_META,
@@ -38,18 +30,13 @@ export function useCinemaFilmmaker(
 export function useCinemaCurator(
   handle: string | undefined,
 ): UseQueryResult<CinemaCurator> {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   return useQuery({
-    queryKey: cinemaQueryKeys.curator(demoMode, handle ?? ""),
+    queryKey: keys.curator(handle ?? ""),
     enabled: Boolean(handle),
-    queryFn: ({ signal }): Promise<CinemaCurator> => {
-      const personaHandle = handle ?? "";
-      if (!demoMode) return getCinemaCurator(personaHandle, signal);
-      const curator = demoCurator(personaHandle);
-      return curator
-        ? Promise.resolve(curator)
-        : Promise.reject(demoNotFound("cinema_curator_not_found"));
-    },
+    queryFn: ({ signal }): Promise<CinemaCurator> =>
+      source.readCurator(handle ?? "", signal),
     staleTime: PEOPLE_STALE_MS,
     retry: retryUnlessNotFound,
     meta: INLINE_ERROR_PRIVATE_READ_META,

@@ -3,20 +3,13 @@ import {
   useQuery,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import {
-  getCulturalTask,
-  getCulturalTasks,
-  shouldRetryCulturalRead,
-} from "./culturalProduction.api";
+import { shouldRetryCulturalRead } from "./culturalProduction.api";
 import {
   type CulturalTaskDTO,
   type CulturalTaskFilters,
   type CulturalTaskListDTO,
 } from "./culturalProduction.types";
-import { culturalKeys } from "./culturalProductionKeys";
-
-const LIVE_STALE_MS = 30_000;
+import { useCulturalWorkspace } from "./useCulturalWorkspace";
 
 /** The task list for one set of filters, with the todo, doing and done
  *  counts under `assignedTo`. Demo reads the demo store, which only demo
@@ -27,21 +20,14 @@ const LIVE_STALE_MS = 30_000;
 export function useCulturalTasks(
   filters: CulturalTaskFilters,
 ): UseQueryResult<CulturalTaskListDTO, Error> {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCulturalWorkspace();
   return useQuery<CulturalTaskListDTO, Error>({
-    queryKey: culturalKeys.tasks(filters, demoMode),
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    queryKey: keys.tasks(filters),
+    staleTime: storeStaleTimeMs,
     retry: shouldRetryCulturalRead,
     placeholderData: keepPreviousData,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoListCulturalTasks } =
-          await import("../culturalProductionDemoStore");
-        return demoListCulturalTasks(filters);
-      }
-      return getCulturalTasks(filters, signal);
-    },
+    queryFn: ({ signal }) => source.readTasks(filters, signal),
   });
 }
 
@@ -51,21 +37,13 @@ export function useCulturalTasks(
 export function useCulturalTask(
   taskId: string | null,
 ): UseQueryResult<CulturalTaskDTO, Error> {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCulturalWorkspace();
   return useQuery<CulturalTaskDTO, Error>({
-    queryKey: culturalKeys.task(taskId ?? "", demoMode),
+    queryKey: keys.task(taskId ?? ""),
     enabled: taskId !== null,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    staleTime: storeStaleTimeMs,
     retry: shouldRetryCulturalRead,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      const requestedId = taskId ?? "";
-      if (demoMode) {
-        const { demoGetCulturalTask } =
-          await import("../culturalProductionDemoStore");
-        return demoGetCulturalTask(requestedId);
-      }
-      return getCulturalTask(requestedId, signal);
-    },
+    queryFn: ({ signal }) => source.readTask(taskId ?? "", signal),
   });
 }

@@ -1,13 +1,11 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getCinemaPersonaFilms } from "./cinema.api";
 import type { CinemaPersonaFilms } from "./cinema.types";
-import { demoPersonaFilms } from "./cinemaPersonaFilms.data";
 import {
   INLINE_ERROR_READ_META,
-  cinemaQueryKeys,
+  cinemaKeysFor,
   retryUnlessNotFound,
 } from "./cinemaQueryKeys";
+import { useCinemaSource } from "./useCinemaSource";
 
 const PERSONA_FILMS_STALE_MS = 60_000;
 
@@ -20,13 +18,12 @@ export function useCinemaPersonaFilms(
   subprofileId: string,
   options: { isEnabled: boolean },
 ): UseQueryResult<CinemaPersonaFilms> {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   return useQuery({
-    queryKey: cinemaQueryKeys.personaFilms(demoMode, subprofileId),
+    queryKey: keys.personaFilms(subprofileId),
     queryFn: ({ signal }): Promise<CinemaPersonaFilms> =>
-      demoMode
-        ? Promise.resolve(demoPersonaFilms(subprofileId))
-        : getCinemaPersonaFilms(subprofileId, signal),
+      source.readPersonaFilms(subprofileId, signal),
     enabled: options.isEnabled,
     staleTime: PERSONA_FILMS_STALE_MS,
     retry: retryUnlessNotFound,

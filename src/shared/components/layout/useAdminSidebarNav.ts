@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import { useAuth } from "../../../app/providers/authContext";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "../../../features/admin/staffCapabilities/useStaffCapabilities";
 import { useMyStaffRoles } from "../../../features/auth/api/useMyStaffRoles";
 import { useAdminNavFeatures } from "./useAdminNavFeatures";
 import { visibleAdminNavSections } from "./adminNav.data";
@@ -12,29 +11,27 @@ import { visibleAdminNavSections } from "./adminNav.data";
  * list from this, so the three always agree.
  */
 export function useAdminSidebarNav() {
-  const { role } = useAuth();
-  const { demoMode } = useDemoMode();
   const staffRoles = useMyStaffRoles();
   // A grant holder who is neither admin nor moderator sees only the sections
-  // their grants open (OPS-03); every tier keeps the rail it had.
-  const isFullConsole = demoMode || role === "admin" || role === "moderator";
-  // A moderator sees the full rail minus the entries whose backend is
+  // their grants open (OPS-03), so `seesFullConsole` is the moderator tier and
+  // up. A moderator sees the full rail minus the entries whose backend is
   // `@Roles(Admin)` alone (PRD-32's legal register), so the rail never offers a
-  // link the route gate then bounces.
-  const isAdmin = demoMode || role === "admin";
+  // link the route gate then bounces: `seesAdminOnlyRail` is the admin tier.
+  // In the demo both follow the role switcher.
+  const { seesFullConsole, seesAdminOnlyRail } = useStaffCapabilities();
   // Unlaunched features (Pulse Live) hide their items from staff who cannot
   // see the feature yet, admins included, as the backend `@Feature` guard does.
   const visibleFeatures = useAdminNavFeatures();
   const sections = useMemo(
     () =>
       visibleAdminNavSections({
-        isFullConsole,
-        isAdmin,
+        isFullConsole: seesFullConsole,
+        isAdmin: seesAdminOnlyRail,
         staffRoles,
         visibleFeatures,
       }),
-    [isFullConsole, isAdmin, staffRoles, visibleFeatures],
+    [seesFullConsole, seesAdminOnlyRail, staffRoles, visibleFeatures],
   );
 
-  return { sections, isFullConsole };
+  return { sections, isFullConsole: seesFullConsole };
 }

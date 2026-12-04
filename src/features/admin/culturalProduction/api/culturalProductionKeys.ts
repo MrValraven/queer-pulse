@@ -1,3 +1,7 @@
+import {
+  isDemoScope,
+  type SourceScope,
+} from "../../../../shared/api/sourceScope";
 import type { CulturalTaskFilters } from "./culturalProduction.types";
 
 /** Every Cultural Production query key (contract section 12.2). The mode
@@ -61,6 +65,37 @@ export const culturalKeys = {
       { demo: isDemoMode },
     ] as const,
 };
+
+/** The Cultural Production keys of one source scope, byte for byte the keys
+ *  `culturalKeys` builds from the demo flag, so a caller outside the
+ *  workspace that still passes the flag matches the same cache entries. The
+ *  roots carry no scope: an invalidation by root reaches both modes. */
+export function culturalKeysFor(scope: SourceScope) {
+  const isDemoMode = isDemoScope(scope);
+  return {
+    root: culturalKeys.root,
+    ideasRoot: culturalKeys.ideasRoot,
+    ideas: () => culturalKeys.ideas(isDemoMode),
+    ideaRoot: culturalKeys.ideaRoot,
+    idea: (ideaId: string) => culturalKeys.idea(ideaId, isDemoMode),
+    tasksRoot: culturalKeys.tasksRoot,
+    tasks: (filters: CulturalTaskFilters) =>
+      culturalKeys.tasks(filters, isDemoMode),
+    taskRoot: culturalKeys.taskRoot,
+    task: (taskId: string) => culturalKeys.task(taskId, isDemoMode),
+    dueCountRoot: culturalKeys.dueCountRoot,
+    dueCount: () => culturalKeys.dueCount(isDemoMode),
+    guidesRoot: culturalKeys.guidesRoot,
+    guides: () => culturalKeys.guides(isDemoMode),
+    guideRoot: culturalKeys.guideRoot,
+    guide: (guideId: string) => culturalKeys.guide(guideId, isDemoMode),
+    staffSearchRoot: culturalKeys.staffSearchRoot,
+    staffSearch: (term: string) => culturalKeys.staffSearch(term, isDemoMode),
+  };
+}
+
+/** The keys a Cultural Production hook reads from `useCulturalWorkspace()`. */
+export type CulturalKeys = ReturnType<typeof culturalKeysFor>;
 
 /** Every Cultural Production write shares this mutation key, so a page can
  *  tell a write is in flight and ignore a second press. */

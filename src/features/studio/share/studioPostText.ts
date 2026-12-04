@@ -1,6 +1,9 @@
 import {
+  SUMMARY_ELLIPSIS,
+  withoutCutLinkTail,
+} from "../../../shared/links/cutLinkTail";
+import {
   findStudioLinkAt,
-  isStudioLinkBoundary,
   parseStudioLink,
   textWithoutStudioLink,
   type StudioLinkMatch,
@@ -32,21 +35,8 @@ interface LocatedStudioLink {
   index: number;
 }
 
-/** The character a server-cut summary ends with (the feed's `truncate`). */
-const ELLIPSIS = "…";
-
 /** How a Studio link candidate starts (the link grammar's URL starts). */
 const LINK_STARTS: readonly string[] = ["https://", "http://", "/studio/"];
-
-/** A cut that stops inside a URL start counts once this much of it shows
- *  (`http`, `/stu`), so a short word like `/s` stays as written. */
-const MIN_CUT_PREFIX_LENGTH = 4;
-
-/** Openers a link may sit right after, dropped with a cut link. */
-const TRAILING_OPENERS = /[([{<«'"]+$/u;
-
-/** A markdown link the cut ran through: `[label](` and any URL characters. */
-const CUT_MARKDOWN_LINK = /(\s*)\[([^\]\n]*)\]\([^\s)]*$/u;
 
 /** Brackets, punctuation and spaces only (the note-text leftover rule). */
 const LEFTOVER_ONLY = /^[\s.,;:!?()[\]{}<>«»'"]*$/u;
@@ -94,55 +84,6 @@ function visibleTextAround(
   return isMarkdown ? text : draftWithoutStudioLink(text, link.match);
 }
 
-/** True when a cut piece is a URL start, or enough of one to read as the
- *  cut link (`https:/`, `/stud`). */
-function isCutLinkStart(piece: string): boolean {
-  const loweredPiece = piece.toLowerCase();
-  return LINK_STARTS.some(
-    (linkStart) =>
-      loweredPiece.startsWith(linkStart) ||
-      (loweredPiece.length >= MIN_CUT_PREFIX_LENGTH &&
-        linkStart.startsWith(loweredPiece)),
-  );
-}
-
-/** Where a cut link starts inside the summary's last word, at a grammar
- *  boundary, or -1. */
-function cutLinkStartIn(word: string): number {
-  for (let position = 0; position < word.length; position += 1) {
-    const isAtBoundary =
-      position === 0 || isStudioLinkBoundary(word.charAt(position - 1));
-    if (isAtBoundary && isCutLinkStart(word.slice(position))) return position;
-  }
-  return -1;
-}
-
-/** The kept words, with the ellipsis that says the summary goes on. */
-function withEllipsis(keptText: string): string {
-  const trimmedText = keptText.trimEnd();
-  return LEFTOVER_ONLY.test(trimmedText) ? "" : `${trimmedText}${ELLIPSIS}`;
-}
-
-/** A cut summary without the URL the cut ran through. A markdown link the
- *  cut ran through keeps its label as plain words. */
-function withoutCutLinkTail(summary: string): string {
-  const uncutText = summary.slice(0, -ELLIPSIS.length);
-  const markdownTail = CUT_MARKDOWN_LINK.exec(uncutText);
-  if (markdownTail) {
-    const leadingSpace = markdownTail[1] ?? "";
-    const label = markdownTail[2] ?? "";
-    return withEllipsis(
-      `${uncutText.slice(0, markdownTail.index)}${leadingSpace}${label}`,
-    );
-  }
-  const lastWordStart = uncutText.search(/\S*$/u);
-  const lastWord = uncutText.slice(lastWordStart);
-  const linkStart = cutLinkStartIn(lastWord);
-  if (linkStart === -1) return summary;
-  const keptWord = lastWord.slice(0, linkStart).replace(TRAILING_OPENERS, "");
-  return withEllipsis(`${uncutText.slice(0, lastWordStart)}${keptWord}`);
-}
-
 /** A whole post, reply or draft: the card and the words without its URL.
  *  Plain-text surfaces pass `{ isMarkdown: false }`. */
 export function splitStudioPostText(
@@ -185,8 +126,8 @@ export function splitStudioSummaryText(
   }
   return {
     target,
-    visibleText: summary.endsWith(ELLIPSIS)
-      ? withoutCutLinkTail(normalizedSummary)
+    visibleText: summary.endsWith(SUMMARY_ELLIPSIS)
+      ? withoutCutLinkTail(normalizedSummary, LINK_STARTS)
       : summary,
   };
 }

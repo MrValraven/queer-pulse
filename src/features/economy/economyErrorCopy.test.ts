@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../shared/api/client";
 import {
+  AFFIRMING_PLEDGE_OVERRIDES,
   BARTER_POST_STRIP_OVERRIDES,
   COMPANY_CREATE_OVERRIDES,
   FLATMATE_PROFILE_DELETE_OVERRIDES,
@@ -299,6 +300,20 @@ describe("economy override maps", () => {
         HOUSING_SAVE_SEARCH_OVERRIDES,
       ),
     ).toBe("shared:apiError.notFound");
+  });
+});
+
+describe("AFFIRMING_PLEDGE_OVERRIDES", () => {
+  it("names the caller's own account as gone", () => {
+    expect(
+      causeLine(
+        new ApiError(404, "Member not found", {
+          code: "AFFIRMING_PLEDGE_ACCOUNT_NOT_FOUND",
+        }),
+        echoTranslate,
+        AFFIRMING_PLEDGE_OVERRIDES,
+      ),
+    ).toBe("economy:affirmingPledge.accountGone");
   });
 });
 

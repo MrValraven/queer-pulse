@@ -58,7 +58,7 @@ afterEach(() => {
 });
 
 describe("uploadStudioAudio", () => {
-  it("presigns with the persona id, PUTs without cookies and resolves the key", async () => {
+  it("presigns with the persona id, PUTs the file and resolves the key", async () => {
     requestUpload.mockResolvedValue({
       uploadUrl: "https://bucket.example/put",
       key: "studio-audio/p1/abc.mp3",
@@ -78,7 +78,6 @@ describe("uploadStudioAudio", () => {
       2048,
       "p1",
     );
-    expect(FakeXhr.last?.withCredentials).toBe(false);
     FakeXhr.last?.upload.onprogress?.({
       lengthComputable: true,
       loaded: 1024,

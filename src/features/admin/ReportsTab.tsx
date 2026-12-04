@@ -3,7 +3,7 @@ import { FiFlag, FiExternalLink } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useCommunityCopy } from "../communities/useCommunityCopy";
-import { useAuth } from "../../app/providers/authContext";
+import { useStaffCapabilities } from "./staffCapabilities/useStaffCapabilities";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { describeErrorToast } from "../../shared/api/errorMessage";
@@ -45,7 +45,8 @@ export function ReportsTab({ slug }: { slug: string }) {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const { demoMode } = useDemoMode();
-  const { role } = useAuth();
+  const { canOpenPlatformReportQueue: isPlatformModerator } =
+    useStaffCapabilities();
   const incoming = useCommunityReports(slug);
   const deletePost = useDeleteCommunityPost(slug);
   const dismissReport = useDismissCommunityReport(slug);
@@ -57,7 +58,6 @@ export function ReportsTab({ slug }: { slug: string }) {
   const reports = incoming.items.filter(
     (report) => !resolvedIds.includes(report.id),
   );
-  const isPlatformModerator = role === "moderator" || role === "admin";
 
   const hideRow = (id: string) => setResolvedIds((prev) => [...prev, id]);
   const restoreRow = (id: string) =>

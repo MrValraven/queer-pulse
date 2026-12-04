@@ -8,6 +8,7 @@ import {
   type VjRefusalCode,
   type VjSocketErrorCode,
 } from "../../shared/contracts/vj";
+import { isUploadTransferTimedOut } from "../../shared/upload/uploadTransfer";
 import {
   studioReasonOf,
   type StudioFailureReason,
@@ -56,6 +57,11 @@ export const VJ_THUMBNAIL_TOO_LARGE_KEY = "vj:error.uploadThumbnailTooLarge";
 
 /** An animated preview over its own cap gets its own line too (C 4.1). */
 export const VJ_PREVIEW_TOO_LARGE_KEY = "vj:error.uploadPreviewTooLarge";
+
+/** A storage PUT (clip, thumbnail or preview) that hit the Upload transfer's
+ *  stall timeout. `VJ_FAILURE_KEY.timeout` stays the line for a request or a
+ *  socket command that QueerPulse answered too late. */
+export const VJ_UPLOAD_TIMED_OUT_KEY = "vj:error.uploadTimedOut";
 
 /** Socket ack reasons: `vj:error.socket.<lowerCamel without vj_>`. */
 export const VJ_SOCKET_REASON_KEY: Record<VjSocketErrorCode, string> =
@@ -213,6 +219,15 @@ export function vjErrorKeyOf(cause: unknown): string {
     isDeviceOffline()
   ) {
     return VJ_FAILURE_KEY.offline;
+  }
+  // A storage PUT that stalled keeps the transfer timeout as its `cause`;
+  // the stall is the cause the admin can act on, so the line names the upload.
+  if (
+    cause instanceof VjUploadFailure &&
+    cause.code === "VJ_UPLOAD_PUT_FAILED" &&
+    isUploadTransferTimedOut(cause)
+  ) {
+    return VJ_UPLOAD_TIMED_OUT_KEY;
   }
   const code = vjReasonOf(cause);
   if (code !== null) return keyOfReasonCode(code);

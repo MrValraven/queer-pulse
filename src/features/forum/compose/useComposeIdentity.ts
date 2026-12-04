@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useAuth } from "../../../app/providers/authContext";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "../../admin/staffCapabilities/useStaffCapabilities";
 import { currentUser, fullName } from "../../members/data/members";
 import type { ComposePostingAsAuthor } from "./ComposePostingAs";
 
@@ -22,13 +23,15 @@ import type { ComposePostingAsAuthor } from "./ComposePostingAs";
 export interface ComposeIdentity {
   /** The byline, or null while the session has not resolved one. */
   author: ComposePostingAsAuthor | null;
-  /** Staff only. Without it the QueerPulse Official switch is not offered. */
+  /** The `canUseOfficialByline` staff capability (the demo's simulated role
+   *  in the demo). Without it the QueerPulse Official switch is not offered. */
   canPostAsOfficial: boolean;
 }
 
 export function useComposeIdentity(): ComposeIdentity {
   const { demoMode } = useDemoMode();
-  const { user, role } = useAuth();
+  const { user } = useAuth();
+  const { canUseOfficialByline } = useStaffCapabilities();
 
   const author = useMemo<ComposePostingAsAuthor | null>(() => {
     if (demoMode)
@@ -46,5 +49,5 @@ export function useComposeIdentity(): ComposeIdentity {
     };
   }, [demoMode, user]);
 
-  return { author, canPostAsOfficial: role === "admin" };
+  return { author, canPostAsOfficial: canUseOfficialByline };
 }

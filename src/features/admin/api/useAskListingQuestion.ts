@@ -7,16 +7,13 @@ import {
   restoreDemoListingMutation,
   type DemoListingMutation,
 } from "../adminListings.data";
+import type { QueueSnapshot } from "../queue/adminQueue";
 import {
   listingDtoToQueueRow,
+  type AdminListingsPageVM,
   type ListingQueueRow,
 } from "./adminListings.api";
-import {
-  ADMIN_LISTINGS_KEY,
-  patchListingInCache,
-  restoreAdminListingsQueries,
-  snapshotAdminListingsQueries,
-} from "./useAdminListings";
+import { listingsQueue } from "./useAdminListings";
 import { listingHistoryQueryKey } from "./useListingHistory";
 import { useDemoAwareMutation } from "./demoAwareMutation";
 
@@ -26,7 +23,7 @@ export interface AskListingQuestionVars {
 }
 
 interface AskListingQuestionContext {
-  previousQueries: ReturnType<typeof snapshotAdminListingsQueries>;
+  previousQueries: QueueSnapshot<AdminListingsPageVM>;
   /** The registry's prior entry for this ref (demo mode only, else
    *  `undefined`) — see `onError` below. */
   previousDemoMutation: DemoListingMutation | undefined;
@@ -35,15 +32,17 @@ interface AskListingQuestionContext {
 /**
  * A moderator asks a listing's submitter a question. Optimistically patches
  * the cached queue row to `question` on `onMutate` (rolled back on `onError`)
- * so the row reflects the new status immediately with no local override map —
- * in demo mode that patch is the new truth (the fixture never mutates); in
- * live mode it's reconciled by the `invalidateQueries` below. Live mode POSTs
- * `/listings/:ref/question` (which DMs the submitter and moves the listing to
- * `question`).
+ * so the row reflects the new status immediately with no local override map.
+ * The patch goes through `listingsQueue`'s cache, so the row also leaves any
+ * cached status tab it no longer matches. In demo mode that patch is the new
+ * truth (the fixture never mutates); in live mode it's reconciled by the
+ * invalidation below. Live mode POSTs `/listings/:ref/question` (which DMs
+ * the submitter and moves the listing to `question`).
  */
 export function useAskListingQuestion() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const listingsCache = listingsQueue.useCache();
   return useDemoAwareMutation<
     ListingQueueRow,
     Error,
@@ -60,13 +59,8 @@ export function useAskListingQuestion() {
     logLabel: "admin.listing.askQuestion",
     logContext: ({ row, body }) => ({ ref: row.ref, length: body.length }),
     onMutate: async ({ row }) => {
-      await queryClient.cancelQueries({
-        queryKey: [ADMIN_LISTINGS_KEY, demoMode],
-      });
-      const previousQueries = snapshotAdminListingsQueries(
-        queryClient,
-        demoMode,
-      );
+      await listingsCache.cancel();
+      const previousQueries = listingsCache.snapshot();
       // See `useSetListingStatus` — the registry keeps a not-yet-visited
       // status tab's fresh fetch consistent with this ask, beyond what the
       // cache patch below alone can reach.
@@ -76,7 +70,7 @@ export function useAskListingQuestion() {
       if (demoMode) {
         recordDemoListingMutation(row.ref, { status: "question" });
       }
-      patchListingInCache(queryClient, demoMode, row.ref, (current) => ({
+      listingsCache.updateRow(row.ref, (current) => ({
         ...current,
         status: "question",
       }));
@@ -84,7 +78,7 @@ export function useAskListingQuestion() {
     },
     onError: (_error, { row }, context) => {
       if (context?.previousQueries) {
-        restoreAdminListingsQueries(queryClient, context.previousQueries);
+        listingsCache.restore(context.previousQueries);
       }
       if (demoMode) {
         restoreDemoListingMutation(row.ref, context?.previousDemoMutation);
@@ -94,7 +88,7 @@ export function useAskListingQuestion() {
     // `DEMO_LISTING_HISTORY` is static and doesn't model this ask, so there's
     // nothing to invalidate/reconcile (hence live-only).
     onLiveSuccess: (_data, { row }) => {
-      void queryClient.invalidateQueries({ queryKey: [ADMIN_LISTINGS_KEY] });
+      void listingsCache.invalidate();
       void queryClient.invalidateQueries({
         queryKey: listingHistoryQueryKey(row.ref, false),
       });

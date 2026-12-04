@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import { Button } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
@@ -15,8 +15,8 @@ import styles from "./CinemaCollectionPage.module.css";
 import { routes } from "../../app/routeMap";
 
 export function CinemaCollectionPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaComingSoon />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoCinemaCollectionPage />;
 }
 

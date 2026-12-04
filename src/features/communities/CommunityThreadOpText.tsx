@@ -1,8 +1,6 @@
 import { MarkdownLite } from "../../shared/markdown";
-import { splitStudioPostText } from "../studio/share/studioPostText";
-import { StudioPostCard } from "../studio/share/StudioPostCard";
-import { CinemaPostCard } from "../cinema/share/CinemaPostCard";
-import { splitCinemaPostText } from "../cinema/share/cinemaPostText";
+import { splitPostLinks } from "../../shared/links/postLinkCards/postLinkCards";
+import { PostLinkCardList } from "../../shared/links/postLinkCards/PostLinkCardList";
 import detail from "./CommunityDetailPage.module.css";
 import styles from "./CommunityThreadOpText.module.css";
 
@@ -10,9 +8,8 @@ import styles from "./CommunityThreadOpText.module.css";
  *  Studio link taken out of the words and shown as its card under them. The
  *  body is markdown-lite, so a markdown link around that link stays whole. */
 export function CommunityThreadOpText({ text }: { text: string }) {
-  const { target, visibleText: studioVisibleText } = splitStudioPostText(text);
-  const cinemaText = splitCinemaPostText(studioVisibleText);
-  const visibleText = cinemaText.visibleText;
+  // One card per kind, Studio then Cinema, each out of the words.
+  const { visibleText, links } = splitPostLinks(text);
   return (
     <>
       {visibleText && (
@@ -20,10 +17,7 @@ export function CommunityThreadOpText({ text }: { text: string }) {
           <MarkdownLite text={visibleText} />
         </div>
       )}
-      {target && <StudioPostCard target={target} />}
-      {cinemaText.target && cinemaText.url && (
-        <CinemaPostCard target={cinemaText.target} url={cinemaText.url} />
-      )}
+      <PostLinkCardList links={links} />
     </>
   );
 }

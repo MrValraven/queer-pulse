@@ -5,10 +5,7 @@ import { useMotionPrefs } from "../../../app/providers/motionPrefs";
 import { Button, Collapse } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { formatDate } from "../../../shared/lib/date";
-import {
-  leadStaffInitialsOf,
-  leadStaffToneOf,
-} from "../leads/leadAssignees.model";
+import { staffInitialsOf, staffToneOf } from "../staffWorkspace/staffAssignees";
 import { AdminAvatar, AdminNotice } from "../ui";
 import type { CulturalStaffSummaryDTO } from "./api/culturalProduction.types";
 import type { GuideBatchPreviewResult } from "./guideBatch.model";
@@ -137,7 +134,7 @@ export function GuideBatchAssigneeChips({
         {people.map((person, index) => {
           const isViewer = person.id === viewerId;
           const isRefused = person.id === refusedPersonId;
-          const initials = leadStaffInitialsOf(person.displayName);
+          const initials = staffInitialsOf(person.displayName);
           return (
             <m.li
               key={person.id}
@@ -159,7 +156,7 @@ export function GuideBatchAssigneeChips({
                     src={person.avatarUrl ?? undefined}
                     alt=""
                     initials={initials === "" ? <FiUser /> : initials}
-                    tone={leadStaffToneOf(person.id)}
+                    tone={staffToneOf(person.id)}
                   />
                 </span>
                 <span className={styles.chipName}>

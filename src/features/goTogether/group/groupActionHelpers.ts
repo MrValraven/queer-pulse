@@ -11,6 +11,10 @@ export function groupErrorKey(error: unknown): string {
       return "goTogether:group.error.checkInClosed";
     case "GO_TOGETHER_MERGE_EXPIRED":
       return "goTogether:group.error.mergeExpired";
+    case "GO_TOGETHER_MEMBER_NOT_IN_GROUP":
+      return "goTogether:group.member.gone";
+    case "GO_TOGETHER_MEMBER_ACCOUNT_GONE":
+      return "goTogether:group.member.accountGone";
     default:
       return goTogetherCauseKey(error);
   }
@@ -57,10 +61,19 @@ export function groupBlockTiming(
   return "afterStart";
 }
 
-/** Copy for a failed Block or Report. A 404 means the member left the group
- *  (or their ref is gone), which a retry cannot fix, so it gets its own
- *  line. */
+/** Copy for a failed Block or Report. The 404 codes name the cause: the
+ *  member left the group (`GO_TOGETHER_MEMBER_NOT_IN_GROUP`) or their account
+ *  is gone (`GO_TOGETHER_MEMBER_ACCOUNT_GONE`). An uncoded 404 (the caller
+ *  is no longer in the group, or an older backend) keeps the left-the-group
+ *  line, which a retry cannot fix either. */
 export function memberActionErrorKey(error: unknown): string {
+  const code = goTogetherErrorCode(error);
+  if (
+    code === "GO_TOGETHER_MEMBER_NOT_IN_GROUP" ||
+    code === "GO_TOGETHER_MEMBER_ACCOUNT_GONE"
+  ) {
+    return groupErrorKey(error);
+  }
   return isGroupNotFoundError(error)
     ? "goTogether:group.member.gone"
     : groupErrorKey(error);

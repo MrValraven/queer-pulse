@@ -1,7 +1,7 @@
 import { AnimatePresence } from "motion/react";
 import { Collapse, SkeletonLine } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { lisbonLeadDay } from "../leads/leadDates";
+import { lisbonStaffDay } from "../staffWorkspace/staffDays";
 import { adminTableClasses } from "../ui";
 import type {
   CulturalTaskListDTO,
@@ -107,7 +107,7 @@ export function TasksRows({
   onOpenTask: (taskId: string) => void;
 }) {
   const { t } = useTranslation();
-  const today = lisbonLeadDay();
+  const today = lisbonStaffDay();
   const groups = taskGroupsOf(statusView, list.items);
   const rowOf = (task: CulturalTaskListItemDTO) => (
     <TaskListItem key={task.id} className={styles.rowItem}>

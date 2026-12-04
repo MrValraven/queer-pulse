@@ -1,18 +1,19 @@
 import { useNavigate } from "react-router-dom";
 import { SuccessPanel } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { routes } from "../../app/routeMap";
 import { CinemaShell } from "./CinemaShell";
 import { CinemaSubmitHeader } from "./CinemaSubmitHeader";
 import { DemoCinemaSubmitPage } from "./CinemaSubmitDemo";
 import styles from "./CinemaSubmitPage.module.css";
 
-/** Demo renders the mock wizard. Live renders the honest coming-soon state
- * until the live wizard (`LiveCinemaSubmitPage`) is mounted by the routes. */
+/** The showcase renders the mock wizard. Live renders the honest coming-soon
+ * state until the live wizard (`LiveCinemaSubmitPage`) is mounted by the
+ * routes. */
 export function CinemaSubmitPage() {
-  const { demoMode } = useDemoMode();
-  if (demoMode) return <DemoCinemaSubmitPage />;
+  const { capabilities } = useCinemaSource();
+  if (capabilities.hasShowcasePages) return <DemoCinemaSubmitPage />;
   return (
     <CinemaShell>
       <div className={styles.surface}>

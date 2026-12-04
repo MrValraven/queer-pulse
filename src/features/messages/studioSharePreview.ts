@@ -1,5 +1,9 @@
 import type { TFunction } from "../../shared/i18n/types";
 import {
+  POST_LINK_KINDS,
+  type PostLinkKind,
+} from "../../shared/links/postLinkCards/postLinkCards";
+import {
   findStudioLink,
   isStudioLinkBoundary,
   resolvedOwnOriginUrl,
@@ -41,9 +45,7 @@ export function studioSharePreviewText(
   // A Cinema link beside the Studio one carries a film slug (a title), and a
   // preview link carries a bearer token; the first Studio link names the
   // label, and every Studio, film and preview link leaves the note (SEC-163).
-  const note = withoutEveryHiddenLink(
-    withoutEveryCinemaLink(withoutEveryStudioLink(text)),
-  );
+  const note = withoutEveryHiddenLink(withoutEveryPostLink(text));
   return joinedWithLabel(note, match.target.kind, translate);
 }
 
@@ -82,9 +84,7 @@ export function studioSnippetPreviewText(
   const label = snippetLabelOf(text, translate);
   if (label === null) return text;
   const note = withoutCutLinkAtTail(
-    withoutEveryHiddenLink(
-      withoutEveryCinemaLink(withoutEveryStudioLink(text)),
-    ),
+    withoutEveryHiddenLink(withoutEveryPostLink(text)),
   );
   return note ? `${note} · ${label}` : label;
 }
@@ -188,6 +188,26 @@ function withoutEveryStudioLink(text: string): string {
     const shorter = textWithoutStudioLink(remaining, match);
     if (shorter.length >= remaining.length) return remaining;
     remaining = shorter;
+  }
+  return remaining;
+}
+
+/**
+ * SEC-123/163: security text. Each card kind's redaction for a preview note.
+ * The map is complete over `PostLinkKind`, so a new kind fails to compile
+ * until its redaction is decided.
+ */
+const WITHOUT_EVERY_LINK_BY_KIND = {
+  studio: withoutEveryStudioLink,
+  cinema: withoutEveryCinemaLink,
+} satisfies Record<PostLinkKind, (text: string) => string>;
+
+/** The text with every whole card link of every kind taken out, kind by
+ *  kind in `POST_LINK_KINDS` order (Studio, then Cinema). */
+function withoutEveryPostLink(text: string): string {
+  let remaining = text;
+  for (const kind of POST_LINK_KINDS) {
+    remaining = WITHOUT_EVERY_LINK_BY_KIND[kind](remaining);
   }
   return remaining;
 }

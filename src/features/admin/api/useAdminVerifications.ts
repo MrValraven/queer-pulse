@@ -3,15 +3,12 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
-  type InfiniteData,
   type QueryClient,
-  type QueryKey,
 } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useAuth } from "../../../app/providers/authContext";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { logInfo } from "../../../shared/observability/logger";
 import type {
   VerificationLevel,
   VerificationRequestStatus,
@@ -21,12 +18,19 @@ import {
   ADMIN_VERIFICATION_HISTORY,
   filterDemoVerifications,
 } from "../adminVerifications.data";
+import { filterDemoVerificationRequests } from "../verificationRequests.data";
 import {
-  DEMO_VERIFICATION_REQUESTS,
-  DEMO_VERIFICATION_REQUEST_DETAIL,
-  filterDemoVerificationRequests,
-} from "../verificationRequests.data";
-import { DEMO_LATENCY_MS, useDemoAwareMutation } from "./demoAwareMutation";
+  demoVerificationRequestDetail,
+  demoVerificationRequests,
+  recordDemoVerificationDecision,
+} from "../verificationRequestsDemoDecisions";
+import { useDemoAwareMutation } from "./demoAwareMutation";
+import {
+  adminQueue,
+  cursorRowsPage,
+  type QueueCache,
+  type QueueSnapshot,
+} from "../queue/adminQueue";
 import { bulkRefusalLines } from "../staffActionRefusals";
 import {
   bulkDecideVerificationRequests,
@@ -188,6 +192,66 @@ export interface UseVerificationRequestsFilter {
   assignedTo?: "me" | "unassigned";
 }
 
+/** What the demo page needs beside the filter: the signed-in staff member,
+ *  for "assigned to me". Kept out of the key, as before. */
+interface VerificationRequestDemoInput {
+  currentUserId: string | null;
+}
+
+type VerificationRequestQueueCache = QueueCache<
+  AdminVerificationRequestDTO,
+  UseVerificationRequestsFilter,
+  AdminVerificationRequestListDTO
+>;
+
+/**
+ * The review request queue, keyed `[prefix, demoMode, filter]` with the
+ * filter object hashed whole. Cursor pages carry the status `counts`, so demo
+ * mode builds its whole page with the shared fixture helper, over the
+ * fixture with this session's demo decisions applied. A decided row keeps
+ * its place on every tab until the refetch each decision starts, in both
+ * modes; that refetch moves the row and the tab counts together.
+ */
+export const verificationRequestQueue = adminQueue<
+  AdminVerificationRequestDTO,
+  UseVerificationRequestsFilter,
+  AdminVerificationRequestListDTO,
+  string | undefined,
+  VerificationRequestDemoInput
+>({
+  keyPrefix: ADMIN_VERIFICATION_REQUESTS_KEY,
+  keyLayout: "filterObject",
+  filterFields: ["status", "type", "query", "sort", "assignedTo"],
+  pageShape: cursorRowsPage<
+    AdminVerificationRequestDTO,
+    AdminVerificationRequestListDTO
+  >(),
+  shouldDropRowsLeavingFilter: false,
+  fetchPage: ({ filter, pageParam }) =>
+    getAdminVerificationRequests({
+      status: filter.status,
+      type: filter.type,
+      query: filter.query || undefined,
+      sort: filter.sort,
+      assignedTo: filter.assignedTo,
+      cursor: pageParam,
+    }),
+  demoPage: ({ status, type, query, sort, assignedTo }, { currentUserId }) =>
+    filterDemoVerificationRequests(
+      {
+        status,
+        type,
+        query,
+        sort,
+        assignedTo,
+        // Demo mode has no server to resolve "me" against, so the signed-in
+        // demo user is passed in. The live branch never sends an id at all.
+        currentUserId,
+      },
+      demoVerificationRequests(),
+    ),
+});
+
 /**
  * The Phase 2 manual-review request queue for the admin console's "Review
  * queue" segment — filterable by status, type, free-text search, and sort,
@@ -210,58 +274,26 @@ export function useVerificationRequests(
   filter: UseVerificationRequestsFilter,
   { isEnabled = true }: { isEnabled?: boolean } = {},
 ) {
-  const { demoMode } = useDemoMode();
   const { user } = useAuth();
-  const { status, type, query, sort, assignedTo } = filter;
-
-  const infiniteQuery = useInfiniteQuery<AdminVerificationRequestListDTO>({
-    queryKey: [ADMIN_VERIFICATION_REQUESTS_KEY, demoMode, filter],
-    enabled: isEnabled,
-    initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => {
-      if (demoMode) {
-        return Promise.resolve(
-          filterDemoVerificationRequests({
-            status,
-            type,
-            query,
-            sort,
-            assignedTo,
-            // Demo mode has no server to resolve "me" against, so the signed-in
-            // demo user is passed in. The live branch never sends an id at all.
-            currentUserId: user?.id ?? null,
-          }),
-        );
-      }
-      return getAdminVerificationRequests({
-        status,
-        type,
-        query: query || undefined,
-        sort,
-        assignedTo,
-        cursor: pageParam as string | undefined,
-      });
-    },
-    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+  const { query, rows, firstPage } = verificationRequestQueue.useList(filter, {
+    isEnabled,
+    demoInput: { currentUserId: user?.id ?? null },
   });
+  const counts = firstPage?.counts ?? EMPTY_VERIFICATION_REQUEST_COUNTS;
 
-  const rows = infiniteQuery.data?.pages.flatMap((page) => page.rows) ?? [];
-  const counts =
-    infiniteQuery.data?.pages[0]?.counts ?? EMPTY_VERIFICATION_REQUEST_COUNTS;
-
-  return { ...infiniteQuery, rows, counts };
+  return { ...query, rows, counts };
 }
 
 /** A single request's full detail (context, evidence, signals, history) for
- *  the review drawer. Demo returns the colocated fixture and never hits the
- *  (admin-only) network. */
+ *  the review drawer. Demo returns the colocated fixture with this session's
+ *  demo decision applied and never hits the (admin-only) network. */
 export function useVerificationRequestDetail(id: string) {
   const { demoMode } = useDemoMode();
   const query = useQuery<AdminVerificationRequestDetailDTO | null>({
     queryKey: [ADMIN_VERIFICATION_REQUEST_DETAIL_KEY, demoMode, id],
     queryFn: () =>
       demoMode
-        ? Promise.resolve(DEMO_VERIFICATION_REQUEST_DETAIL[id] ?? null)
+        ? Promise.resolve(demoVerificationRequestDetail(id))
         : getAdminVerificationRequestDetail(id),
     enabled: Boolean(id),
   });
@@ -288,39 +320,26 @@ export interface DecideVerificationRequestVars {
   reason?: string;
 }
 
-type RequestsData = InfiniteData<AdminVerificationRequestListDTO>;
-type CachedListEntry = [QueryKey, RequestsData | undefined];
 interface DecideRequestContext {
-  previousLists: CachedListEntry[];
+  previousLists: QueueSnapshot<AdminVerificationRequestListDTO>;
   previousDetail: AdminVerificationRequestDetailDTO | null | undefined;
 }
 
-/** Patches one request row's `status` across every cached queue filter —
- *  module-level (not a hook-local closure) so both the single-row
- *  `useDecideVerificationRequest` and the bulk `useBulkDecideVerificationRequests`
- *  below share the exact same cache-patch logic instead of drifting apart. */
+/** Patches one request row's `status` on every cached queue filter of the
+ *  current mode that holds it, in place. Shared by the single-row
+ *  `useDecideVerificationRequest` and the bulk
+ *  `useBulkDecideVerificationRequests` below so the two patches stay the
+ *  same. */
 function patchRequestRowStatus(
-  queryClient: QueryClient,
+  cache: VerificationRequestQueueCache,
   id: string,
   status: VerificationRequestStatus,
 ) {
-  queryClient.setQueriesData<RequestsData>(
-    { queryKey: [ADMIN_VERIFICATION_REQUESTS_KEY] },
-    (data) =>
-      data
-        ? {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              rows: page.rows.map((row) =>
-                row.id === id
-                  ? { ...row, status, updatedAt: new Date().toISOString() }
-                  : row,
-              ),
-            })),
-          }
-        : data,
-  );
+  cache.updateRow(id, (row) => ({
+    ...row,
+    status,
+    updatedAt: new Date().toISOString(),
+  }));
 }
 
 /** Patches the open detail drawer's cache entry for one request, if one is
@@ -348,13 +367,15 @@ function patchRequestDetailStatus(
 
 /**
  * Decide a request from the review drawer — mark in-review, approve, or
- * reject. Dual-mode like `useAdminReadingGroupProposalMutations`/
- * `useAdminConcernMutations`: in demo mode the optimistic cache patch IS the
- * source of truth (no network, no invalidation of the request itself — the
- * fixture never goes stale); in live mode it calls
- * `PATCH /admin/verifications/requests/:id` and reconciles by invalidating on
- * settle. Both modes patch the row's `status` across every cached queue
- * filter AND the open detail drawer optimistically, and roll back on error.
+ * reject. Live mode calls `PATCH /admin/verifications/requests/:id`; demo
+ * mode keeps the decision in the session's demo decisions
+ * (`verificationRequestsDemoDecisions`). Both modes then reconcile the same
+ * way, by invalidating the queue and the detail on settle, so the status tab
+ * counts move with the decided row. Both modes patch the row's `status` on
+ * every cached queue filter
+ * of the current mode (through `verificationRequestQueue`'s cache, keeping
+ * the row on each tab) AND the open detail drawer optimistically, and roll
+ * both back on error. The detail patch keeps this hook hand-written.
  *
  * Approve raises the member's level via the Phase 1 override path
  * server-side, so on a successful approve this ALSO invalidates the level
@@ -364,9 +385,10 @@ function patchRequestDetailStatus(
 export function useDecideVerificationRequest() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const cache = verificationRequestQueue.useCache();
 
   const patchRow = (id: string, status: VerificationRequestStatus) =>
-    patchRequestRowStatus(queryClient, id, status);
+    patchRequestRowStatus(cache, id, status);
 
   const patchDetail = (
     id: string,
@@ -374,34 +396,27 @@ export function useDecideVerificationRequest() {
     reason: string | undefined,
   ) => patchRequestDetailStatus(queryClient, demoMode, id, status, reason);
 
-  const mutation = useMutation<
+  const mutation = useDemoAwareMutation<
     AdminVerificationRequestDTO,
     Error,
     DecideVerificationRequestVars,
     DecideRequestContext
   >({
-    mutationFn: async ({ id, action, reason }) => {
+    demoMode,
+    demoResult: ({ id, action, reason }) => {
       const status = STATUS_BY_DECISION_ACTION[action];
-      if (demoMode) {
-        await new Promise((resolve) => setTimeout(resolve, DEMO_LATENCY_MS));
-        logInfo("admin.verificationRequest.decide (demo — no network)", {
-          id,
-          action,
-        });
-        const base =
-          DEMO_VERIFICATION_REQUESTS.find((row) => row.id === id) ??
-          DEMO_VERIFICATION_REQUESTS[0]!;
-        return { ...base, status, updatedAt: new Date().toISOString() };
-      }
-      return decideVerificationRequest(id, action, reason);
+      recordDemoVerificationDecision(id, status, reason);
+      const demoRows = demoVerificationRequests();
+      const decided = demoRows.find((row) => row.id === id) ?? demoRows[0]!;
+      return { ...decided, status };
     },
+    live: ({ id, action, reason }) =>
+      decideVerificationRequest(id, action, reason),
+    logLabel: "admin.verificationRequest.decide",
+    logContext: ({ id, action }) => ({ id, action }),
     onMutate: async ({ id, action, reason }) => {
-      await queryClient.cancelQueries({
-        queryKey: [ADMIN_VERIFICATION_REQUESTS_KEY],
-      });
-      const previousLists = queryClient.getQueriesData<RequestsData>({
-        queryKey: [ADMIN_VERIFICATION_REQUESTS_KEY],
-      });
+      await cache.cancel();
+      const previousLists = cache.snapshot();
       const previousDetail =
         queryClient.getQueryData<AdminVerificationRequestDetailDTO | null>([
           ADMIN_VERIFICATION_REQUEST_DETAIL_KEY,
@@ -414,18 +429,16 @@ export function useDecideVerificationRequest() {
       return { previousLists, previousDetail };
     },
     onError: (_error, { id }, context) => {
-      context?.previousLists.forEach(([key, data]) => {
-        queryClient.setQueryData(key, data);
-      });
       if (context) {
+        cache.restore(context.previousLists);
         queryClient.setQueryData(
           [ADMIN_VERIFICATION_REQUEST_DETAIL_KEY, demoMode, id],
           context.previousDetail,
         );
       }
     },
-    onSuccess: (updated) => {
-      if (!demoMode && updated.status === "approved") {
+    onLiveSuccess: (updated) => {
+      if (updated.status === "approved") {
         void queryClient.invalidateQueries({
           queryKey: [ADMIN_VERIFICATIONS_KEY, false],
         });
@@ -434,15 +447,13 @@ export function useDecideVerificationRequest() {
         });
       }
     },
+    // Both modes: the demo reads answer the recorded decision, so the
+    // refetch brings the status counts up to date there too.
     onSettled: (_data, _error, { id }) => {
-      if (!demoMode) {
-        void queryClient.invalidateQueries({
-          queryKey: [ADMIN_VERIFICATION_REQUESTS_KEY],
-        });
-        void queryClient.invalidateQueries({
-          queryKey: [ADMIN_VERIFICATION_REQUEST_DETAIL_KEY, false, id],
-        });
-      }
+      void cache.invalidate();
+      void queryClient.invalidateQueries({
+        queryKey: [ADMIN_VERIFICATION_REQUEST_DETAIL_KEY, demoMode, id],
+      });
     },
     meta: { silentError: true },
   });
@@ -465,14 +476,14 @@ export interface BulkDecideVerificationRequestsVars {
  * Dual-mode like `useBulkListingAction`:
  *
  * - Demo mode never hits the network. It waits out the same demo latency,
- *   then for EACH id patches the row status across every cached queue filter
- *   AND the open detail drawer (the same pair `useDecideVerificationRequest`
- *   patches per row, just looped) — so a bulk decision stays consistent
- *   across every open tab/filter for the rest of the demo session, same as a
- *   single-row decision.
+ *   then for EACH id records the decision in the session's demo decisions
+ *   and patches the row status across every cached queue filter AND the
+ *   open detail drawer (the same pair `useDecideVerificationRequest`
+ *   patches per row, just looped).
  * - Live mode calls the bulk endpoint once (one request server-side,
- *   returning which ids succeeded and which failed per-id) and invalidates
- *   the shared queue cache on success. No optimistic patch: unlike a
+ *   returning which ids succeeded and which failed per-id).
+ * - Both modes invalidate the shared queue cache on success, so the status
+ *   tab counts follow the decided rows. Live has no optimistic patch: unlike a
  *   single-row decision, a bulk request can partially fail, and which ids
  *   actually landed is only known after the round trip.
  *
@@ -491,6 +502,7 @@ export interface BulkDecideVerificationRequestsVars {
 export function useBulkDecideVerificationRequests() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const cache = verificationRequestQueue.useCache();
   const { t } = useTranslation();
   const { showToast } = useToast();
 
@@ -530,7 +542,8 @@ export function useBulkDecideVerificationRequests() {
     demoResult: ({ ids, action, reason }) => {
       const status = STATUS_BY_DECISION_ACTION[action];
       for (const id of ids) {
-        patchRequestRowStatus(queryClient, id, status);
+        recordDemoVerificationDecision(id, status, reason);
+        patchRequestRowStatus(cache, id, status);
         patchRequestDetailStatus(queryClient, demoMode, id, status, reason);
       }
       return { succeeded: ids, failed: [] };
@@ -539,11 +552,10 @@ export function useBulkDecideVerificationRequests() {
       bulkDecideVerificationRequests(ids, action, reason),
     onSuccess: (result) => {
       reportOutcome(result);
+      // Both modes: the demo reads answer the recorded decisions.
+      void cache.invalidate();
     },
     onLiveSuccess: (result, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: [ADMIN_VERIFICATION_REQUESTS_KEY],
-      });
       // Only a bulk APPROVE raises a member's level server-side — a bulk
       // reject or mark-in-review has nothing for the level console to
       // reflect, so gate this on the action, not just on "something

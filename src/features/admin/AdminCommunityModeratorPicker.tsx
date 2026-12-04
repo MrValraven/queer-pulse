@@ -4,6 +4,7 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { AdminModeratorCandidateDTO } from "./api/adminCommunities.api";
 import { useAddModerator } from "./api/useAdminModerators";
+import { adminCommunityMemberErrorKey } from "./adminCommunityMemberErrors";
 import type { Moderator } from "./adminCommunities.data";
 import {
   ModeratorCandidateSearchField,
@@ -90,11 +91,13 @@ export function AdminCommunityModeratorPicker({
           showAddedToast(candidate.name);
           closePicker();
         },
-        onError: () =>
+        onError: (error) =>
           showToast(
-            t("admin:communities.settings.mod.addFailedToast", {
-              name: candidate.name,
-            }),
+            t(
+              adminCommunityMemberErrorKey(error) ??
+                "admin:communities.settings.mod.addFailedToast",
+              { name: candidate.name },
+            ),
             "error",
           ),
       },

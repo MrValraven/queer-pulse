@@ -30,6 +30,16 @@ describe("communityCause: coded refusals", () => {
     ).toEqual({ key: "communities:error.setupChecklistSpaces" });
   });
 
+  it("names a member who is off the roster by the roster code", () => {
+    expect(
+      communityCause(
+        new ApiError(404, "Member not found", {
+          code: "COMMUNITY_MEMBER_NOT_ON_ROSTER",
+        }),
+      ),
+    ).toEqual({ key: "communities:error.memberGone" });
+  });
+
   it("names the missing book", () => {
     expect(
       communityCause(

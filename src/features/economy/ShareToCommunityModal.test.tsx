@@ -27,6 +27,26 @@ vi.mock("../studio/share/StudioPostCard", () => ({
   ),
 }));
 
+vi.mock("../cinema/share/CinemaPostCard", () => ({
+  CinemaPostCard: ({
+    target,
+    url,
+    isInteractive,
+  }: {
+    target: { slug: string };
+    url: string;
+    isInteractive?: boolean;
+  }) => (
+    <div
+      data-testid="cinema-post-card"
+      data-slug={target.slug}
+      data-url={url}
+      data-interactive={String(isInteractive)}
+    />
+  ),
+}));
+
+const FILM_URL = "https://queerpulse.com/cinema/films/salt-water";
 const SHARED_URL =
   "https://queerpulse.com/studio/album?id=3f0c2a52-8d1e-4c6b-9a57-2b7f1e9d4c10";
 const OWN_PERSONA_NOTICE =
@@ -91,7 +111,29 @@ describe("ShareToCommunityModal", () => {
     expect(card).toHaveAttribute("data-interactive", "false");
   });
 
-  it("shows no card for a link outside Studio", async () => {
+  it("previews the film card under the note, inert, and posts the film link", async () => {
+    render(
+      <TestProviders>
+        <ShareToCommunityModal
+          title="Salt Water"
+          url={FILM_URL}
+          defaultNote="watch this one"
+          onClose={vi.fn()}
+        />
+      </TestProviders>,
+    );
+    const card = await screen.findByTestId("cinema-post-card");
+    expect(card).toHaveAttribute("data-slug", "salt-water");
+    expect(card).toHaveAttribute("data-url", FILM_URL);
+    expect(card).toHaveAttribute("data-interactive", "false");
+    expect(screen.queryByTestId("studio-post-card")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    const [input] = mutateAsync.mock.calls[0] ?? [];
+    expect(input?.body).toBe(`watch this one\n\n${FILM_URL}`);
+  });
+
+  it("shows no card for a link outside Studio and Cinema", async () => {
     render(
       <TestProviders>
         <ShareToCommunityModal
@@ -104,6 +146,7 @@ describe("ShareToCommunityModal", () => {
     );
     await screen.findByLabelText("Say something about it");
     expect(screen.queryByTestId("studio-post-card")).toBeNull();
+    expect(screen.queryByTestId("cinema-post-card")).toBeNull();
   });
 
   it("ties the notice line to the Post it button", async () => {

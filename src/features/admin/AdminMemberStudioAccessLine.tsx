@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Button, ConfirmDialog } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
+import { useToast } from "../../shared/components/feedback/useToast";
 import {
   useGrantStudioAccess,
   useMemberStudioAccess,
   useRevokeStudioAccess,
 } from "./api/useAdminStudio";
 import { AdminAccessRow } from "./AdminAccessRow";
+import { studioAdminSaveErrorKeyOf } from "./studioAdmin.model";
 
 const DATE_OPTIONS: Intl.DateTimeFormatOptions = {
   day: "numeric",
@@ -20,7 +22,9 @@ const DATE_OPTIONS: Intl.DateTimeFormatOptions = {
  * panel: who granted Studio access and when, or that there is none, with
  * Grant or Revoke. Renders nothing until the grant is read, so "Not granted"
  * never flashes for a member who has it. Grant is an outlined button: it is
- * a minor, reversible action in a drawer full of heavier ones.
+ * a minor, reversible action in a drawer full of heavier ones. A refused
+ * grant or revoke toasts the reason (`studioAdminSaveErrorKeyOf`); the
+ * mutations stay quiet in the global handler so it shows once.
  */
 export function AdminMemberStudioAccessLine({
   memberId,
@@ -28,8 +32,11 @@ export function AdminMemberStudioAccessLine({
   memberId: string;
 }) {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const formatters = useFormat();
   const access = useMemberStudioAccess(memberId);
+  const showRefusal = (cause: unknown) =>
+    showToast(t(studioAdminSaveErrorKeyOf(cause)), "error");
   const grant = useGrantStudioAccess();
   const revoke = useRevokeStudioAccess();
   const [isConfirmingRevoke, setIsConfirmingRevoke] = useState(false);
@@ -110,8 +117,9 @@ export function AdminMemberStudioAccessLine({
                 grant.mutate(
                   { memberId },
                   {
-                    onError: () => {
+                    onError: (cause) => {
                       shouldFocusSwappedButton.current = false;
+                      showRefusal(cause);
                     },
                   },
                 );
@@ -134,6 +142,7 @@ export function AdminMemberStudioAccessLine({
                 shouldFocusSwappedButton.current = true;
                 setIsConfirmingRevoke(false);
               },
+              onError: showRefusal,
             },
           )
         }

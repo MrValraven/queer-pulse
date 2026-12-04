@@ -1,17 +1,15 @@
-import { useEffect, useId, useMemo } from "react";
+import { useEffect, useId } from "react";
 import { Avatar } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { useMessageLinkCard } from "../api/useMessageLinkCard";
 import type { Conversation } from "../data";
 import { MessageLinkCard } from "../MessageLinkCard";
-import { firstLinkUrl, renderWithLinks } from "../linkify";
-import { resolveChatEventLink, resolveChatPlaceLink } from "../chatPlaceLink";
+import { renderWithLinks } from "../linkify";
+import { useTextBubbleLinkCard } from "../useTextBubbleLinkCard";
 import { useWallpaper } from "../wallpaper";
+import { LazyCinemaShareCard } from "../../cinema/share/LazyCinemaShareCard";
+import { textWithoutCinemaLink } from "../../cinema/share/cinemaLinkTarget";
 import { LazyStudioShareCard } from "../../studio/share/LazyStudioShareCard";
-import {
-  findStudioLink,
-  textWithoutStudioLink,
-} from "../../studio/share/studioLinkTarget";
+import { textWithoutStudioLink } from "../../studio/share/studioLinkTarget";
 import styles from "./ShareToChatPreview.module.css";
 
 export type ShareRecipient = Pick<
@@ -46,7 +44,9 @@ export interface ShareToChatPreviewProps {
  * on its own, with the note under it.
  * A Studio track, release or playlist link shows the live Studio card the
  * same way, with the note under it and the URL hidden, as `StudioShareBubble`
- * renders it once sent.
+ * renders it once sent. A Cinema film link shows the film card the same way,
+ * as `CinemaShareBubble` renders it once sent. The bubble shows one card,
+ * Studio first, and the preview reads the same choice.
  * Styling is a local miniature, following `WallpaperPreview`, so the real
  * bubble classes (avatars, receipts, reaction slots) stay out of this chunk.
  *
@@ -70,43 +70,32 @@ export function ShareToChatPreview({
     void import("../chat-wallpaper.css");
   }, []);
 
-  // Same choice `TextBubble` makes, so the preview and the sent bubble agree.
-  const studioMatch = findStudioLink(body);
-  const previewUrl = studioMatch?.url ?? firstLinkUrl(body);
-  const linkCard = useMessageLinkCard(previewUrl);
-  // Same swap `TextBubble` applies (MessageBubbleBody.tsx), through the same
-  // `resolveChatPlaceLink` helper, so a place share's live preview can never
-  // show the raw URL a moment before the real sent bubble drops it.
-  // `linkCard` itself is a fresh object every render (a React Query result);
-  // only its `placeSlug`/`place` fields decide what `resolveChatPlaceLink`
-  // returns.
-  const placeLink = useMemo(
-    () => resolveChatPlaceLink(previewUrl, linkCard),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [previewUrl, linkCard.placeSlug, linkCard.place],
-  );
-  // A settled event link (its card, or the neutral card) takes the same
-  // card-first layout, through the same helper `TextBubble` uses, so the
-  // preview shows the event card exactly as the sent `EventShareBubble` will.
-  const eventLink = resolveChatEventLink(
-    previewUrl,
+  // The decision `TextBubble` (MessageBubbleBody.tsx) makes for the sent
+  // bubble, read through the same hook, so the preview and the bubble always
+  // pick the same card: Studio first, then a Cinema film, then a place, an
+  // event or the OpenGraph unfurl. The sender's own message is never a
+  // stranger's link, so the card always resolves.
+  const {
+    studioMatch,
+    cinemaMatch,
+    cardUrl,
     linkCard,
-    t("messages:linkPreview.eventUnavailableTitle"),
-  );
+    placeLink,
+    eventLink,
+    shouldRenderText,
+  } = useTextBubbleLinkCard({
+    text: body,
+    isSent: true,
+    isPendingConnection: false,
+  });
   const cardLink = placeLink ?? eventLink;
-  const trimmedBody = body.trim();
-  const isLinkOnlyMessage =
-    !!previewUrl &&
-    (trimmedBody === previewUrl || `https://${trimmedBody}` === previewUrl);
-  // A bare `www.` Studio link stays text, as it does in `TextBubble`.
-  const isPreviewResolved =
-    !linkCard.isLoading &&
-    linkCard.hasContent &&
-    (studioMatch !== null || linkCard.studioTarget === null);
-  const shouldRenderText = !(isLinkOnlyMessage && isPreviewResolved);
   const studioTarget = studioMatch ? linkCard.studioTarget : null;
   const studioCaption = studioMatch
     ? textWithoutStudioLink(body, studioMatch)
+    : "";
+  const cinemaTarget = cinemaMatch ? (linkCard.cinemaTarget ?? null) : null;
+  const cinemaCaption = cinemaMatch
+    ? textWithoutCinemaLink(body, cinemaMatch)
     : "";
 
   return (
@@ -156,6 +145,24 @@ export function ShareToChatPreview({
               {t("messages:share.previewTime")}
             </span>
           </>
+        ) : cinemaMatch && cinemaTarget ? (
+          <>
+            <div className={styles.placeGroup}>
+              <LazyCinemaShareCard
+                target={cinemaTarget}
+                url={cinemaMatch.url}
+                surface="chat"
+              />
+              {cinemaCaption && (
+                <div className={styles.placeCaption}>
+                  {renderWithLinks(cinemaCaption)}
+                </div>
+              )}
+            </div>
+            <span className={styles.placeTime}>
+              {t("messages:share.previewTime")}
+            </span>
+          </>
         ) : cardLink ? (
           <>
             <div className={styles.placeGroup}>
@@ -172,8 +179,8 @@ export function ShareToChatPreview({
           </>
         ) : (
           <div className={styles.bubble}>
-            {previewUrl && (
-              <MessageLinkCard url={previewUrl} state={linkCard} isSent />
+            {cardUrl && (
+              <MessageLinkCard url={cardUrl} state={linkCard} isSent />
             )}
             {shouldRenderText && (
               <span className={styles.text}>

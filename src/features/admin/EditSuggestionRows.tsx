@@ -19,7 +19,7 @@ import {
   type EditSuggestionStatus,
 } from "./api/editSuggestions.api";
 import { EditSuggestionOverrideField } from "./EditSuggestionOverrideField";
-import { useTeamRole } from "./adminRole";
+import { useStaffCapabilities } from "./staffCapabilities/useStaffCapabilities";
 import { useStaffActionErrorToast } from "./useStaffActionErrorToast";
 import styles from "./EditSuggestions.module.css";
 
@@ -74,7 +74,7 @@ function EditSuggestionRow({
   const { showToast } = useToast();
   const showStaffActionError = useStaffActionErrorToast();
   const resolve = useResolveEditSuggestion();
-  const { role } = useTeamRole();
+  const { canOverrideEditSuggestion } = useStaffCapabilities();
   const [overrideValue, setOverrideValue] = useState("");
   const submitter = memberRefToPerson(suggestion.submittedBy);
   const isPending = suggestion.status === "pending";
@@ -82,7 +82,7 @@ function EditSuggestionRow({
   // field shows to admins alone, and only where a column takes the value.
   const isOverrideShown =
     isPending &&
-    role === "admin" &&
+    canOverrideEditSuggestion &&
     isOverridableSuggestionField(suggestion.field);
 
   function decide(status: "accepted" | "dismissed") {

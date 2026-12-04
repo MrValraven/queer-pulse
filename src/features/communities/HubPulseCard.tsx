@@ -9,8 +9,10 @@ import { communityPath } from "../../app/routeMap";
 import type { Post } from "./community.model";
 import { photoOf } from "./communityPeople";
 import { useCommunityTime } from "./communityTime";
-import { splitStudioPostText } from "../studio/share/studioPostText";
-import { studioShareLabelKey } from "../studio/share/studioShareLabel";
+import {
+  postLinkLabelKey,
+  splitPostLinks,
+} from "../../shared/links/postLinkCards/postLinkCards";
 import type { CommunityKind } from "./api/communities.api";
 import styles from "./CommunitiesHomePage.module.css";
 
@@ -37,16 +39,19 @@ export function HubPulseCard({ item }: { item: HubPost }) {
   const communityTime = useCommunityTime();
   const { post, communityName, communitySlug, parentName = null } = item;
   const reactionTotal = post.reactions.reduce((sum, r) => sum + r.count, 0);
-  // A link-only post reads as its card's label ("Studio release"); a post
-  // with neither words nor a link renders no body line at all.
-  const { target, visibleText } = splitStudioPostText(post.body, {
+  // A link-only post reads as its card's label ("Studio release", "Film"); a
+  // post with neither words nor a link renders no body line at all. Every
+  // card link (Studio and Cinema film) leaves the snippet, as the community
+  // post takes it out of its words.
+  const { visibleText, links } = splitPostLinks(post.body, {
     isMarkdown: false,
   });
+  const firstLink = links[0];
   // The card is a clamped snippet, so the body's formatting marks come off
   // and only the words show.
   const bodyText =
     markdownLitePlainText(visibleText) ||
-    (target ? t(studioShareLabelKey(target.kind)) : "");
+    (firstLink ? t(postLinkLabelKey(firstLink)) : "");
   return (
     <article className={styles.pulseCard}>
       <Link to={communityPath(communitySlug)} className={styles.pulseFrom}>

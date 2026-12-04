@@ -83,6 +83,18 @@ describe("hostToolErrorMessage", () => {
     ).toBe("gatherings:actionError.hostOnly");
   });
 
+  it("names a waitlisted member who left the space hosting the event", () => {
+    expect(
+      hostToolErrorCopy(
+        new ApiError(
+          409,
+          "That member no longer has a role in the space hosting this event, so they cannot be promoted",
+          { code: "WAITLIST_MEMBER_OUTSIDE_SPACE" },
+        ),
+      ),
+    ).toEqual({ key: "gatherings:actionError.memberOutsideSpace" });
+  });
+
   it("keeps a restriction and an inactive membership ahead of the 403 line", () => {
     expect(
       hostToolErrorCopy(

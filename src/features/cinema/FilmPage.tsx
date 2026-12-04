@@ -1,4 +1,4 @@
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import { CinemaShell } from "./CinemaShell";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -23,10 +23,10 @@ import { routes } from "../../app/routeMap";
 import styles from "./FilmPage.module.css";
 
 export function FilmPage() {
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useCinemaSource();
   // Mock film-detail page; live mode mounts LiveCinemaFilmPage from the route
   // table. Until that lands, live shows coming-soon.
-  if (!demoMode) return <CinemaComingSoon />;
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoFilmPage />;
 }
 

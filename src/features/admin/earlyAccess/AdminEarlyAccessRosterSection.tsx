@@ -1,7 +1,6 @@
 import { useRef, useState, type RefObject } from "react";
 import { AnimatePresence } from "motion/react";
-import { useAuth } from "../../../app/providers/authContext";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "../staffCapabilities/useStaffCapabilities";
 import { routes } from "../../../app/routeMap";
 import {
   Button,
@@ -101,9 +100,7 @@ export function AdminEarlyAccessLoadFailed({
  *  at the note. */
 function RosterEmptyNote({ featureName }: { featureName: string }) {
   const { t } = useTranslation();
-  const { role } = useAuth();
-  const { demoMode } = useDemoMode();
-  const canGrant = demoMode || role === "admin";
+  const { canGrantEarlyAccess: canGrant } = useStaffCapabilities();
   return (
     <AdminEmptyState
       size="inline"

@@ -1,27 +1,23 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getCinemaOpenCall, getCinemaOpenCalls } from "./cinema.api";
 import type { CinemaOpenCall } from "./cinema.types";
-import { DEMO_CINEMA_OPEN_CALLS } from "./cinemaDemo.data";
 import {
   INLINE_ERROR_PRIVATE_READ_META,
   INLINE_ERROR_READ_META,
-  cinemaQueryKeys,
-  demoNotFound,
+  cinemaKeysFor,
   retryUnlessNotFound,
 } from "./cinemaQueryKeys";
+import { useCinemaSource } from "./useCinemaSource";
 
 const OPEN_CALLS_STALE_MS = 60_000;
 
 /** Every open call, open or closed (GET /cinema/open-calls). */
 export function useCinemaOpenCalls(): UseQueryResult<CinemaOpenCall[]> {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   return useQuery({
-    queryKey: cinemaQueryKeys.openCalls(demoMode),
+    queryKey: keys.openCalls(),
     queryFn: ({ signal }): Promise<CinemaOpenCall[]> =>
-      demoMode
-        ? Promise.resolve(DEMO_CINEMA_OPEN_CALLS)
-        : getCinemaOpenCalls(signal),
+      source.readOpenCalls(signal),
     staleTime: OPEN_CALLS_STALE_MS,
     retry: retryUnlessNotFound,
     meta: INLINE_ERROR_READ_META,
@@ -30,26 +26,19 @@ export function useCinemaOpenCalls(): UseQueryResult<CinemaOpenCall[]> {
 
 /**
  * One open call (GET /cinema/open-calls/:slug), for the submit wizard's
- * `?call=` link. Waits for a slug; null means no call is chosen. Demo answers
- * an unknown slug with the API's own 404 code.
+ * `?call=` link. Waits for a slug; null means no call is chosen. Both
+ * adapters answer an unknown slug with the API's own 404 code.
  */
 export function useCinemaOpenCall(
   slug: string | null,
 ): UseQueryResult<CinemaOpenCall> {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   return useQuery({
-    queryKey: cinemaQueryKeys.openCall(demoMode, slug ?? ""),
+    queryKey: keys.openCall(slug ?? ""),
     enabled: Boolean(slug),
-    queryFn: ({ signal }): Promise<CinemaOpenCall> => {
-      const callSlug = slug ?? "";
-      if (!demoMode) return getCinemaOpenCall(callSlug, signal);
-      const openCall = DEMO_CINEMA_OPEN_CALLS.find(
-        (call) => call.slug === callSlug,
-      );
-      return openCall
-        ? Promise.resolve(openCall)
-        : Promise.reject(demoNotFound("cinema_open_call_not_found"));
-    },
+    queryFn: ({ signal }): Promise<CinemaOpenCall> =>
+      source.readOpenCall(slug ?? "", signal),
     staleTime: OPEN_CALLS_STALE_MS,
     retry: retryUnlessNotFound,
     meta: INLINE_ERROR_PRIVATE_READ_META,

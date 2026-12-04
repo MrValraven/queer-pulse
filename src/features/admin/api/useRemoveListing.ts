@@ -3,7 +3,7 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { deleteListingAsModerator } from "../../marketing/listBusiness/api/listings.api";
 import { recordDemoListingMutation } from "../adminListings.data";
 import type { ListingQueueRow } from "./adminListings.api";
-import { ADMIN_LISTINGS_KEY, patchListingInCache } from "./useAdminListings";
+import { listingsQueue } from "./useAdminListings";
 import { listingHistoryQueryKey } from "./useListingHistory";
 import { useDemoAwareMutation } from "./demoAwareMutation";
 
@@ -24,12 +24,13 @@ export interface RemoveListingVars {
  * error is the one failure surface, which is why `meta.silentError` quiets
  * the app-wide MutationCache toast. In demo mode the success patch is the
  * new truth (the fixture never mutates); in live mode it is reconciled by the
- * `invalidateQueries` in `onLiveSuccess`. Live mode DELETEs
- * `/admin/listings/:ref`.
+ * invalidation in `onLiveSuccess`. Live mode DELETEs `/admin/listings/:ref`.
+ * Every cache write goes through `listingsQueue`'s cache.
  */
 export function useRemoveListing() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const listingsCache = listingsQueue.useCache();
   return useDemoAwareMutation<void, Error, RemoveListingVars>({
     demoMode,
     meta: { silentError: true },
@@ -40,21 +41,19 @@ export function useRemoveListing() {
     onMutate: async () => {
       // Stop an in-flight queue fetch from landing after the success patch
       // below and putting the removed row back.
-      await queryClient.cancelQueries({
-        queryKey: [ADMIN_LISTINGS_KEY, demoMode],
-      });
+      await listingsCache.cancel();
     },
     onSuccess: (_data, { row }) => {
       // See `useSetListingStatus`: the registry keeps a not-yet-visited tab's
       // fresh fetch from resurrecting a row this session already removed.
       if (demoMode) recordDemoListingMutation(row.ref, { removed: true });
-      patchListingInCache(queryClient, demoMode, row.ref, () => null);
+      listingsCache.removeRow(row.ref);
     },
     // Demo mode has no server-side history to go stale against: the fixture in
     // `DEMO_LISTING_HISTORY` is static and doesn't model this removal, so
     // there's nothing to invalidate/reconcile (hence live-only).
     onLiveSuccess: (_data, { row }) => {
-      void queryClient.invalidateQueries({ queryKey: [ADMIN_LISTINGS_KEY] });
+      void listingsCache.invalidate();
       void queryClient.invalidateQueries({
         queryKey: listingHistoryQueryKey(row.ref, false),
       });

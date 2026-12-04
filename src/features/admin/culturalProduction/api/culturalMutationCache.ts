@@ -1,11 +1,16 @@
 import { useIsMutating, type QueryClient } from "@tanstack/react-query";
+import { putStaffRecordIfNotOlder } from "../../staffWorkspace/staffCache";
 import {
   culturalReasonOf,
   type CulturalGuideDTO,
   type CulturalIdeaDTO,
   type CulturalTaskDTO,
 } from "./culturalProduction.types";
-import { CULTURAL_WRITE_KEY, culturalKeys } from "./culturalProductionKeys";
+import {
+  CULTURAL_WRITE_KEY,
+  culturalKeys,
+  type CulturalKeys,
+} from "./culturalProductionKeys";
 
 /**
  * The Cultural Production cache after a write: one function per row of the
@@ -29,29 +34,16 @@ function invalidate(queryClient: QueryClient, queryKey: readonly unknown[]) {
   void queryClient.invalidateQueries({ queryKey });
 }
 
-// An answer older than the cached one (a slow write settling after a newer
-// one) leaves the cache alone, so the newer record stays on screen.
-function putIfNotOlder<Answer extends { updatedAt: string }>(
-  queryClient: QueryClient,
-  queryKey: readonly unknown[],
-  answer: Answer,
-) {
-  const cached = queryClient.getQueryData<Answer>(queryKey);
-  const isOlderAnswer =
-    cached !== undefined &&
-    Date.parse(cached.updatedAt) > Date.parse(answer.updatedAt);
-  if (!isOlderAnswer) queryClient.setQueryData(queryKey, answer);
-}
-
 /** Idea create, update, back, unback, comment add or delete. A deliberate
  *  addition to contract 12.2: task rows and task details show the linked
- *  idea's title, so the task reads follow too. */
+ *  idea's title, so the task reads follow too. `keys` are the workspace's,
+ *  so the answer lands under the scope it was read from. */
 export function saveCulturalIdeaAnswer(
   queryClient: QueryClient,
   idea: CulturalIdeaDTO,
-  isDemoMode: boolean,
+  keys: CulturalKeys,
 ): void {
-  putIfNotOlder(queryClient, culturalKeys.idea(idea.id, isDemoMode), idea);
+  putStaffRecordIfNotOlder(queryClient, keys.idea(idea.id), idea);
   invalidate(queryClient, culturalKeys.ideasRoot);
   invalidate(queryClient, culturalKeys.tasksRoot);
   invalidate(queryClient, culturalKeys.taskRoot);
@@ -73,9 +65,9 @@ export function dropCulturalIdea(
 export function saveCulturalTaskAnswer(
   queryClient: QueryClient,
   task: CulturalTaskDTO,
-  isDemoMode: boolean,
+  keys: CulturalKeys,
 ): void {
-  putIfNotOlder(queryClient, culturalKeys.task(task.id, isDemoMode), task);
+  putStaffRecordIfNotOlder(queryClient, keys.task(task.id), task);
   invalidate(queryClient, culturalKeys.tasksRoot);
   invalidate(queryClient, culturalKeys.dueCountRoot);
   invalidate(queryClient, culturalKeys.ideasRoot);
@@ -100,9 +92,9 @@ export function dropCulturalTask(
 export function saveCulturalGuideAnswer(
   queryClient: QueryClient,
   guide: CulturalGuideDTO,
-  isDemoMode: boolean,
+  keys: CulturalKeys,
 ): void {
-  putIfNotOlder(queryClient, culturalKeys.guide(guide.id, isDemoMode), guide);
+  putStaffRecordIfNotOlder(queryClient, keys.guide(guide.id), guide);
   invalidate(queryClient, culturalKeys.guidesRoot);
   invalidate(queryClient, culturalKeys.tasksRoot);
   invalidate(queryClient, culturalKeys.taskRoot);

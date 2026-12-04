@@ -16,8 +16,9 @@ import { UNBLOCK_TO_CONTACT_CODE } from "../messages/api/firstContactError";
  * `causeErrorKey` (no connection, signed out, restricted, inactive membership, rate
  * limited, server fault, timeout).
  *
- * The routes behind these maps send no machine `code`, so they are keyed by
- * HTTP status, read from the controllers in queerpulse-backend.
+ * Most routes behind these maps send no machine `code`, so those maps are
+ * keyed by HTTP status, read from the controllers in queerpulse-backend. A
+ * map for a coded route keys its lines by the code.
  */
 
 /** The toast a failed action shows: a short title over the specific cause. */
@@ -150,6 +151,12 @@ export const FLATMATE_DECISION_OVERRIDES: CauseErrorOverrides = {
 /** Mark filled, extend, edit or delete one of your own housing listings: 404 is a listing no longer in your list. */
 export const MY_HOUSING_LISTING_OVERRIDES: CauseErrorOverrides = {
   404: "economy:myHousingListings.cause.missing",
+};
+
+/** `GET` and `POST /housing/affirming-pledge`: the 404 code names the
+ *  caller's own account as gone (deleted after the session began). */
+export const AFFIRMING_PLEDGE_OVERRIDES: CauseErrorOverrides = {
+  AFFIRMING_PLEDGE_ACCOUNT_NOT_FOUND: "economy:affirmingPledge.accountGone",
 };
 
 /** `POST /verification/requests`: 409 is a request that is already open. */

@@ -1,5 +1,5 @@
 import { Reveal } from "../../shared/components/ui";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { LiveCinemaRightsPage } from "./live/LiveCinemaRightsPage";
 import { CinemaShell } from "./CinemaShell";
 import { RightsHero } from "./RightsHero";
@@ -8,10 +8,10 @@ import { RightsContractCard } from "./RightsContractCard";
 import { RightsFaq } from "./RightsFaq";
 import styles from "./CinemaRightsPage.module.css";
 
-/** Demo keeps the full mock page; live renders the live Rights page. */
+/** The showcase keeps the full mock page; live renders the live Rights page. */
 export function CinemaRightsPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <LiveCinemaRightsPage />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <LiveCinemaRightsPage />;
   return <DemoCinemaRightsPage />;
 }
 

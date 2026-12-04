@@ -2,8 +2,11 @@ import { useId, useState } from "react";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useFormat } from "../../../shared/i18n/format";
 import { toPlainText } from "../../../shared/markdown";
-import { StudioPostCard } from "../../studio/share/StudioPostCard";
-import { splitStudioPostText } from "../../studio/share/studioPostText";
+import { PostLinkCardList } from "../../../shared/links/postLinkCards/PostLinkCardList";
+import {
+  splitPostLinks,
+  type PostLink,
+} from "../../../shared/links/postLinkCards/postLinkCards";
 import { firstLinkIn } from "./composeText";
 import { PreviewAudience, PreviewByline } from "./ComposePreviewByline";
 import {
@@ -91,15 +94,20 @@ export function ComposePreviewCard({
   const excerptId = useId();
   const [isWarningRevealed, setWarningRevealed] = useState(false);
 
-  // A Studio card link leaves the excerpt and shows as the card it becomes.
-  const { target: studioTarget, visibleText } = splitStudioPostText(body);
+  // A card link (Studio first, then a Cinema film) leaves the excerpt and
+  // shows as the card it becomes, one card as the thread draws it
+  // (`forumPostLink`).
+  const { visibleText, links } = splitPostLinks(body, {
+    precedence: "firstKindOnly",
+  });
+  const cardLink = links[0] ?? null;
   const excerpt = toPlainText(visibleText).slice(0, EXCERPT_MAX_LENGTH);
   // Only a written excerpt is covered. Blurring the placeholder would hide a
   // sentence explaining what the excerpt is, which helps nobody.
   const hasCoverableExcerpt = contentWarnings.length > 0 && excerpt.length > 0;
   const isExcerptCovered = hasCoverableExcerpt && !isWarningRevealed;
-  // One card per post, as the thread draws it: the Studio card wins.
-  const linkHost = studioTarget ? null : hostOf(firstLinkIn(body));
+  // One card per post, as the thread draws it: the card link wins.
+  const linkHost = cardLink ? null : hostOf(firstLinkIn(body));
   const hasBadges = !!category || tags.length > 0 || contentWarnings.length > 0;
   const hasPollOptions =
     !!poll && poll.options.some((option) => option.trim().length > 0);
@@ -182,11 +190,11 @@ export function ComposePreviewCard({
         />
       </article>
 
-      <PreviewSlot isOpen={studioTarget !== null}>
-        {studioTarget && (
-          <StudioPostCard
-            key={`${studioTarget.kind}:${studioTarget.id}`}
-            target={studioTarget}
+      <PreviewSlot isOpen={cardLink !== null}>
+        {cardLink && (
+          <PostLinkCardList
+            key={cardLinkKey(cardLink)}
+            links={[cardLink]}
             isInteractive={false}
           />
         )}
@@ -197,6 +205,16 @@ export function ComposePreviewCard({
       </PreviewSlot>
     </section>
   );
+}
+
+/** One key per card target, so a draft that swaps its link remounts the card. */
+function cardLinkKey(link: PostLink): string {
+  switch (link.kind) {
+    case "studio":
+      return `studio:${link.target.kind}:${link.target.id}`;
+    case "cinema":
+      return `cinema:${link.target.slug}`;
+  }
 }
 
 /** The hostname of the first link in the body, without `www.`, or null. */

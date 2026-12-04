@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { cinemaQueryKeys } from "./api/cinemaQueryKeys";
+import { cinemaKeysFor } from "./api/cinemaQueryKeys";
 import { useReportProgress } from "./api/useCinemaPlayback";
+import { useCinemaSource } from "./api/useCinemaSource";
 
 /** Persist the watch position at most this often while playing. */
 export const PROGRESS_INTERVAL_SECONDS = 15;
@@ -30,7 +30,7 @@ export const PROGRESS_INTERVAL_SECONDS = 15;
  */
 export function useProgressReporter(titleId: string | null) {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
+  const { scope } = useCinemaSource();
   /** Whole seconds already persisted. Doubles as the double-flush guard. */
   const lastReportedRef = useRef(0);
   /** Mirror of the player's clock, read on unmount. */
@@ -40,16 +40,17 @@ export function useProgressReporter(titleId: string | null) {
   const inFlightCountRef = useRef(0);
 
   const refreshWatchedQueries = useCallback(() => {
+    const keys = cinemaKeysFor(scope);
     void queryClient.invalidateQueries({
-      queryKey: cinemaQueryKeys.home(demoMode),
+      queryKey: keys.home(),
     });
     void queryClient.invalidateQueries({
-      queryKey: cinemaQueryKeys.madeHere(demoMode),
+      queryKey: keys.madeHere(),
     });
     void queryClient.invalidateQueries({
-      queryKey: cinemaQueryKeys.titlePrefix,
+      queryKey: keys.titlePrefix,
     });
-  }, [demoMode, queryClient]);
+  }, [scope, queryClient]);
 
   const refreshWatchedQueriesRef = useRef(refreshWatchedQueries);
   useEffect(() => {

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "./staffCapabilities/useStaffCapabilities";
 import { FadeIn } from "../../shared/components/ui";
 import { AdminShell } from "../../shared/components/layout/AdminShell";
 import { Translation } from "../../shared/i18n/Translation";
@@ -35,10 +34,8 @@ type PaneId = "nominations" | "flags" | "listings";
  */
 export function AdminSafeSpacesPage() {
   const { t } = useTranslation();
-  const { role } = useAuth();
-  const { demoMode } = useDemoMode();
+  const { canReadSafeSpaceFlags: canReadFlags } = useStaffCapabilities();
   const [pane, setPane] = useState<PaneId>("nominations");
-  const canReadFlags = demoMode || role === "admin" || role === "moderator";
   const activePane = pane === "flags" && !canReadFlags ? "nominations" : pane;
 
   return (

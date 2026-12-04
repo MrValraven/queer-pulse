@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { Button, DatePicker, FormField } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { lisbonLeadDay } from "../leads/leadDates";
+import { lisbonStaffDay } from "../staffWorkspace/staffDays";
 import { AdminModal } from "../ui";
 import {
   CULTURAL_DATE_MAX,
@@ -69,7 +69,7 @@ export function CreateTasksFromGuideDialog({
   const preview =
     eventOn === null
       ? null
-      : previewGuideBatch(guide, eventOn, lisbonLeadDay());
+      : previewGuideBatch(guide, eventOn, lisbonStaffDay());
   const refusedPersonId =
     refusal === null ? null : culturalRefusalDetailOf(refusal).userId;
 

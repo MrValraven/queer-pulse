@@ -7,18 +7,14 @@ import { gatheringSlugFromParam } from "../../gatherings/gatheringPaths";
 import { useDirectoryPlace } from "../../marketing/api/useDirectory";
 import type { DirectoryPlace } from "../../marketing/directoryPlaces";
 import {
-  isOwnCinemaUrl,
-  parseCinemaLink,
-  type CinemaLinkTarget,
-} from "../../cinema/share/cinemaLinkTarget";
-import {
-  parseStudioLink,
-  type StudioLinkTarget,
-} from "../../studio/share/studioLinkTarget";
+  isOwnPostLinkUrl,
+  postLinkForUrl,
+} from "../../../shared/links/postLinkCards/postLinkCards";
+import type { CinemaLinkTarget } from "../../cinema/share/cinemaLinkTarget";
+import type { StudioLinkTarget } from "../../studio/share/studioLinkTarget";
 import {
   internalGatheringParam,
   internalPlaceSlug,
-  isOwnStudioUrl,
 } from "../internalLinkTargets";
 import { hasPreviewContent, useLinkPreview } from "./useLinkPreview";
 
@@ -113,14 +109,16 @@ export interface MessageLinkCardState {
 export function useMessageLinkCard(url: string | null): MessageLinkCardState {
   // Branches before the place and OpenGraph paths, so a Studio URL is never
   // sent to GET /link-preview (spec section 2; a preview token is a bearer
-  // secret).
-  const isOwnStudio = url !== null && isOwnStudioUrl(url);
-  const studioTarget = isOwnStudio && url ? parseStudioLink(url) : null;
-  // The same for a Cinema URL: the backend refuses a preview for every own
-  // `/cinema` URL, so asking would only cost a failed request.
-  const isOwnCinema = url !== null && isOwnCinemaUrl(url);
-  const cinemaTarget = isOwnCinema && url ? parseCinemaLink(url) : null;
-  const isOwnCard = isOwnStudio || isOwnCinema;
+  // secret). The same for a Cinema URL: the backend refuses a preview for
+  // every own `/cinema` URL, so asking would only cost a failed request.
+  const isOwnCard = url !== null && isOwnPostLinkUrl(url);
+  // A card URL always sits in its own kind's area, so reading the card only
+  // for an own URL gives each kind's target exactly.
+  const ownPostLink = isOwnCard && url ? postLinkForUrl(url) : null;
+  const studioTarget =
+    ownPostLink?.kind === "studio" ? ownPostLink.target : null;
+  const cinemaTarget =
+    ownPostLink?.kind === "cinema" ? ownPostLink.target : null;
   const eventParam = url && !isOwnCard ? internalGatheringParam(url) : null;
   const isEventLink = eventParam !== null;
   const placeSlug =

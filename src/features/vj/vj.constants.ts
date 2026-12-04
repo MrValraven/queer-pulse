@@ -1,14 +1,5 @@
 // Timing, storage and demo constants for the VJ feature. Wire vocabulary lives in shared/contracts/vj.ts.
-
-/** Contract 6.2. */
-export const VJ_ACK_TIMEOUT_MS = 5_000;
-export const VJ_REAUTH_LEAD_MS = 60_000;
-export const VJ_REAUTH_MIN_DELAY_MS = 5_000;
-export const VJ_REAUTH_ACK_TIMEOUT_MS = 10_000;
-export const VJ_REAUTH_RATE_LIMITED_RETRY_MS = 10_000;
-export const VJ_TICKET_MINT_RETRY_MS = 5_000;
-export const VJ_RECONNECT_BASE_DELAY_MS = 2_000;
-export const VJ_RECONNECT_MAX_DELAY_MS = 60_000;
+// The socket timings of contract 6.2 (ack timeout, reauth, reconnect backoff) live in REALTIME_TIMING (shared/realtime/realtimeTiming.ts).
 
 /** Contract 3.3. */
 export const VJ_UPLOAD_CONCURRENCY = 2;

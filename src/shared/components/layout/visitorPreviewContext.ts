@@ -41,8 +41,9 @@ export function useIsInVisitorPreview(): boolean {
 /**
  * Whether the URL asks for the visitor preview AND the real session may have
  * it: signed in, holding a grant that reaches `/admin/landing` (the same
- * capabilities the route gate checks, admins included; demo grants every
- * one). Anyone else gets the ordinary page and the parameter does nothing.
+ * capabilities the route gate checks, admins included; demo follows the
+ * simulated role). Anyone else gets the ordinary page and the parameter does
+ * nothing.
  *
  * Inside an active `VisitorPreview` the auth context is the signed-out stand-in,
  * so the session checks below would read false there. The context flag covers

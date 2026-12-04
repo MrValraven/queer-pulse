@@ -52,7 +52,7 @@
   margin-bottom: var(--gap-lg);
 }
 /* The load error / not-found panel as a raised panel on the dark surface: a
-   faint wash and a solid hairline in place of the shared dashed empty frame.
+   faint wash and a solid hairline, its own frame on the dark page.
    Built on --ink-rgb / --line-rgb so the light page (My credits without a
    Cinema grant) keeps a plum-on-cream version of the same panel. */
 .queryStage > .queryPanel {

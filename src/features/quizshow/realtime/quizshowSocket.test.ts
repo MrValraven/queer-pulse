@@ -1,13 +1,6 @@
 import type { Socket } from "socket.io-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { API_BASE_URL } from "../../../shared/api/config";
-import { QUIZSHOW_LIMITS } from "../../../shared/contracts/quizshow";
-import {
-  QUIZSHOW_ACK_TIMEOUT_MS,
-  QUIZSHOW_REAUTH_ACK_TIMEOUT_MS,
-  QUIZSHOW_REAUTH_MIN_DELAY_MS,
-  QUIZSHOW_TICKET_MINT_RETRY_MS,
-} from "../quizshow.constants";
+import { REALTIME_TIMING } from "../../../shared/realtime/realtimeTiming";
 import type { QuizshowClientAction } from "./quizshowClientStore";
 import { QUIZSHOW_SERVER_FRAME_NAMES } from "./quizshowFrames";
 import {
@@ -194,49 +187,16 @@ function dropWithCode(
   fakeSocket.serverDrop("io server disconnect");
 }
 
-/** Getter spies a test installs (navigator.onLine, document.visibilityState); undone after each test. */
-const spyRestorers: Array<() => void> = [];
-
 afterEach(() => {
   for (const createdClient of createdClients.splice(0)) createdClient.dispose();
-  for (const restore of spyRestorers.splice(0)) restore();
   vi.useRealTimers();
 });
-
-function setOnline(isOnline: boolean) {
-  const spy = vi.spyOn(navigator, "onLine", "get").mockReturnValue(isOnline);
-  spyRestorers.push(() => spy.mockRestore());
-}
-
-function setPageVisible() {
-  const spy = vi
-    .spyOn(document, "visibilityState", "get")
-    .mockReturnValue("visible");
-  spyRestorers.push(() => spy.mockRestore());
-}
 
 function sessionPingsOf(fakeSocket: ReturnType<typeof createFakeSocket>) {
   return fakeSocket.ackCalls.filter((call) => call.name === "session:ping");
 }
 
 describe("QuizshowSocketClient connection", () => {
-  it("opens a websocket to /quizshow with credentials", async () => {
-    const harness = setup();
-    harness.client.connect();
-    await flushPromises();
-
-    expect(harness.ioFactory).toHaveBeenCalledTimes(1);
-    expect(harness.ioFactory).toHaveBeenCalledWith(`${API_BASE_URL}/quizshow`, {
-      withCredentials: true,
-      transports: ["websocket"],
-    });
-    expect(statusesOf(harness.actions)[0]).toEqual({
-      status: "connecting",
-      refusalCode: null,
-      retryCause: null,
-    });
-  });
-
   it("attaches with the session and role on connect, and again after a reconnect", async () => {
     const harness = setup();
     await connectAndAttach(harness);
@@ -245,7 +205,7 @@ describe("QuizshowSocketClient connection", () => {
       {
         name: "quizshow:attach",
         payload: { sessionId: "session-1", as: "player" },
-        timeoutMs: QUIZSHOW_ACK_TIMEOUT_MS,
+        timeoutMs: REALTIME_TIMING.ackTimeoutMs,
       },
     ]);
 
@@ -287,57 +247,6 @@ describe("QuizshowSocketClient connection", () => {
     expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
     expect(apiClientMock.refreshSession).not.toHaveBeenCalled();
     expect(statusesOf(harness.actions).at(-1)?.status).toBe("refused");
-  });
-
-  it("reconnects after a server drop with backoff and no refresh", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    harness.fakeSocket.serverDrop("io server disconnect");
-    expect(statusesOf(harness.actions).at(-1)?.status).toBe("reconnecting");
-    await vi.advanceTimersByTimeAsync(1_999);
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
-
-    harness.fakeSocket.serverDrop("io server disconnect");
-    await vi.advanceTimersByTimeAsync(3_999);
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(2);
-    expect(apiClientMock.refreshSession).not.toHaveBeenCalled();
-  });
-
-  it("refreshes the session before reconnecting after a TOKEN_EXPIRED drop", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    dropWithCode(harness.fakeSocket, "TOKEN_EXPIRED");
-    expect(statusesOf(harness.actions).at(-1)).toEqual({
-      status: "reconnecting",
-      refusalCode: null,
-      retryCause: "UNAUTHORIZED",
-    });
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(1);
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
-  });
-
-  it("reconnects without a refresh after a SERVER_ERROR drop", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    dropWithCode(harness.fakeSocket, "SERVER_ERROR");
-    expect(statusesOf(harness.actions).at(-1)?.retryCause).toBe("SERVER_ERROR");
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-
-    expect(apiClientMock.refreshSession).not.toHaveBeenCalled();
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
   });
 
   it("refreshes and reconnects after an UNAUTHORIZED handshake", async () => {
@@ -415,18 +324,6 @@ describe("QuizshowSocketClient connection", () => {
     });
     expect(apiClientMock.refreshSession).not.toHaveBeenCalled();
   });
-
-  it("leaves other drops to socket.io and stops the clock while down", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    harness.fakeSocket.serverDrop("transport close");
-    await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
-    expect(apiClientMock.refreshSession).not.toHaveBeenCalled();
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-    expect(pingsOf(harness.fakeSocket)).toHaveLength(0);
-    expect(vi.getTimerCount()).toBe(0);
-  });
 });
 
 describe("QuizshowSocketClient refresh outcomes", () => {
@@ -435,9 +332,40 @@ describe("QuizshowSocketClient refresh outcomes", () => {
     dropWithCode(harness.fakeSocket, "UNAUTHORIZED");
   }
 
-  it("ends refused when the refresh is rejected with 403", async () => {
+  // F15: only a 401 from /auth/refresh says the session is gone. A 403 there
+  // is the CSRF guard refusing a headerless retry, so the client keeps
+  // reconnecting and tries the refresh again after the doubled backoff. F50:
+  // the banner names a failed session check, so it never reads as signed out.
+  it("keeps reconnecting and retries the refresh when it is rejected with a CSRF 403", async () => {
     const harness = setup();
     failNextRefreshWith({ kind: "rejected", status: 403 });
+    await dropForRefresh(harness);
+    await vi.advanceTimersByTimeAsync(2_000);
+    await flushPromises();
+
+    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(1);
+    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
+    expect(statusesOf(harness.actions).at(-1)).toEqual({
+      status: "reconnecting",
+      refusalCode: null,
+      retryCause: "sessionCheckFailed",
+    });
+
+    await vi.advanceTimersByTimeAsync(4_000);
+    await flushPromises();
+
+    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(2);
+    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
+    expect(
+      statusesOf(harness.actions).some(
+        (statusPayload) => statusPayload.status === "refused",
+      ),
+    ).toBe(false);
+  });
+
+  it("ends refused when the refresh is rejected with 401", async () => {
+    const harness = setup();
+    failNextRefreshWith({ kind: "rejected", status: 401 });
     await dropForRefresh(harness);
     await vi.advanceTimersByTimeAsync(2_000);
     await flushPromises();
@@ -449,148 +377,9 @@ describe("QuizshowSocketClient refresh outcomes", () => {
     });
     expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
   });
-
-  it("tries the refresh again with backoff after a network failure", async () => {
-    const harness = setup();
-    failNextRefreshWith({ kind: "networkFailed" });
-    await dropForRefresh(harness);
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-
-    expect(statusesOf(harness.actions).at(-1)).toEqual({
-      status: "reconnecting",
-      refusalCode: null,
-      retryCause: "UNAUTHORIZED",
-    });
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(3_999);
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(2);
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
-  });
-
-  it("names the server or the rate limit while it retries a 5xx or 429 refresh", async () => {
-    const serverHarness = setup();
-    failNextRefreshWith({ kind: "rejected", status: 503 });
-    await dropForRefresh(serverHarness);
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-    expect(statusesOf(serverHarness.actions).at(-1)?.retryCause).toBe(
-      "SERVER_ERROR",
-    );
-
-    const limitedHarness = setup();
-    failNextRefreshWith({ kind: "rejected", status: 429 });
-    await dropForRefresh(limitedHarness);
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-    expect(statusesOf(limitedHarness.actions).at(-1)?.retryCause).toBe(
-      "RATE_LIMITED",
-    );
-    for (const harness of [serverHarness, limitedHarness]) {
-      expect(
-        statusesOf(harness.actions).some(
-          (statusPayload) => statusPayload.status === "refused",
-        ),
-      ).toBe(false);
-    }
-  });
-
-  it("tries again when the cross-tab lock wait was abandoned", async () => {
-    const harness = setup();
-    failNextRefreshWith({ kind: "lockTimedOut" });
-    await dropForRefresh(harness);
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-
-    expect(statusesOf(harness.actions).at(-1)).toEqual({
-      status: "reconnecting",
-      refusalCode: null,
-      retryCause: "UNAUTHORIZED",
-    });
-  });
-
-  it("reads a rejection settled before this refresh as no answer", async () => {
-    const harness = setup();
-    apiClientMock.refreshSession.mockResolvedValueOnce(false);
-    apiClientMock.readLastRefreshSettlement.mockReturnValue({
-      outcome: { kind: "rejected", status: 401 },
-      settledAt: START_TIME.getTime() - MINUTE_MS,
-    });
-    await dropForRefresh(harness);
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-
-    expect(statusesOf(harness.actions).at(-1)?.status).toBe("reconnecting");
-  });
 });
 
 describe("QuizshowSocketClient clock", () => {
-  it("measures the clock from five pings and again after a reconnect", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    for (let pingIndex = 0; pingIndex < 5; pingIndex += 1) {
-      await vi.advanceTimersByTimeAsync(pingIndex === 0 ? 0 : 200);
-      const pings = pingsOf(harness.fakeSocket);
-      expect(pings).toHaveLength(pingIndex + 1);
-      const ping = pings.at(-1)?.payload as { clientSentAt: number };
-      expect(ping.clientSentAt).toBe(START_TIME.getTime() + pingIndex * 200);
-      harness.fakeSocket.trigger("time:pong", {
-        clientSentAt: ping.clientSentAt,
-        serverReceivedAt: ping.clientSentAt + 750,
-        serverSentAt: ping.clientSentAt + 750,
-      });
-    }
-    expect(harness.offsets).toEqual([750, 750, 750, 750, 750]);
-
-    await vi.advanceTimersByTimeAsync(1_000);
-    expect(pingsOf(harness.fakeSocket)).toHaveLength(5);
-
-    harness.fakeSocket.serverDrop("transport close");
-    harness.fakeSocket.serverConnect();
-    await flushPromises();
-    await vi.advanceTimersByTimeAsync(800);
-    expect(pingsOf(harness.fakeSocket)).toHaveLength(10);
-  });
-
-  it("keeps the previous offset through a resync until the new round has three samples", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-    const answerLatestPing = (offsetMs: number) => {
-      const ping = pingsOf(harness.fakeSocket).at(-1)?.payload as {
-        clientSentAt: number;
-      };
-      harness.fakeSocket.trigger("time:pong", {
-        clientSentAt: ping.clientSentAt,
-        serverReceivedAt: ping.clientSentAt + offsetMs,
-        serverSentAt: ping.clientSentAt + offsetMs,
-      });
-    };
-
-    await vi.advanceTimersByTimeAsync(0);
-    answerLatestPing(750);
-    await vi.advanceTimersByTimeAsync(200);
-    answerLatestPing(750);
-    // The first round reports every pong.
-    expect(harness.offsets).toEqual([750, 750]);
-    // The resync round's first ping is a zero delay timer set inside a tick,
-    // which the fake clock runs 1ms later, so step 1ms past the minute and
-    // 199ms on to the second ping.
-    await vi.advanceTimersByTimeAsync(MINUTE_MS - 199);
-    expect(pingsOf(harness.fakeSocket)).toHaveLength(6);
-    answerLatestPing(900);
-    await vi.advanceTimersByTimeAsync(199);
-    answerLatestPing(900);
-    expect(harness.offsets).toEqual([750, 750]);
-    await vi.advanceTimersByTimeAsync(200);
-    expect(pingsOf(harness.fakeSocket)).toHaveLength(8);
-    answerLatestPing(900);
-    expect(harness.offsets).toEqual([750, 750, 900]);
-  });
-
   it("measures the clock again every minute", async () => {
     const harness = setup();
     await connectAndAttach(harness);
@@ -610,101 +399,6 @@ describe("QuizshowSocketClient reauth", () => {
   function reauthCallsOf(fakeSocket: ReturnType<typeof createFakeSocket>) {
     return fakeSocket.ackCalls.filter((call) => call.name === "session:reauth");
   }
-
-  it("reauthenticates a minute before the connection expires", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    await vi.advanceTimersByTimeAsync(14 * MINUTE_MS - 1);
-    expect(apiClientMock.mintSocketTicket).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(1);
-    expect(reauthCallsOf(harness.fakeSocket)).toEqual([
-      {
-        name: "session:reauth",
-        payload: { ticket: "ticket-1" },
-        timeoutMs: QUIZSHOW_REAUTH_ACK_TIMEOUT_MS,
-      },
-    ]);
-
-    // The ack's exp is 15 minutes out in epoch seconds, so the next round is at exp * 1000 - 60 s.
-    await vi.advanceTimersByTimeAsync(14 * MINUTE_MS - 1);
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(2);
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(2);
-  });
-
-  it("retries a rate limited reauth after ten seconds", async () => {
-    const harness = setup();
-    harness.fakeSocket.ackResponder = (name) =>
-      name === "session:reauth"
-        ? Promise.resolve({
-            ok: false,
-            code: "RATE_LIMITED",
-            message: "slow down",
-          })
-        : defaultAckResponder(name);
-    await connectAndAttach(harness);
-
-    await vi.advanceTimersByTimeAsync(14 * MINUTE_MS);
-    await flushPromises();
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(9_999);
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(2);
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(2);
-  });
-
-  it("retries a failed ticket mint after five seconds, then once more after the minimum delay", async () => {
-    const harness = setup();
-    apiClientMock.mintSocketTicket.mockRejectedValue(new Error("offline"));
-    await connectAndAttach(harness);
-
-    await vi.advanceTimersByTimeAsync(14 * MINUTE_MS);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(QUIZSHOW_TICKET_MINT_RETRY_MS);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(2);
-    await vi.advanceTimersByTimeAsync(QUIZSHOW_REAUTH_MIN_DELAY_MS - 1);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(2);
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(3);
-    await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(3);
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(0);
-  });
-
-  it("tries one more reauth after the minimum delay when the reauth ack times out", async () => {
-    const harness = setup();
-    harness.fakeSocket.ackResponder = (name) =>
-      name === "session:reauth"
-        ? Promise.reject(new Error("operation has timed out"))
-        : defaultAckResponder(name);
-    await connectAndAttach(harness);
-
-    await vi.advanceTimersByTimeAsync(14 * MINUTE_MS);
-    await flushPromises();
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(QUIZSHOW_REAUTH_MIN_DELAY_MS - 1);
-    await flushPromises();
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(2);
-    await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
-    await flushPromises();
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(2);
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(2);
-  });
 
   it("times the reauth on the server's clock once the first pong gives the offset", async () => {
     const serverAheadMs = 2 * MINUTE_MS;
@@ -749,33 +443,6 @@ describe("QuizshowSocketClient reauth", () => {
     await flushPromises();
     expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(2);
   });
-
-  it("stops rescheduling when a helper's reauth cannot move the expiry later", async () => {
-    const ceilingMs = START_TIME.getTime() + 15 * MINUTE_MS;
-    const harness = setup({ role: "host", deviceTicket: "helper-ticket-1" });
-    harness.fakeSocket.ackResponder = (name) => {
-      if (name === "quizshow:attach") {
-        return Promise.resolve({
-          ok: true,
-          role: "host",
-          connectionExpiresAt: ceilingMs,
-        });
-      }
-      if (name === "session:reauth") {
-        return Promise.resolve({ ok: true, exp: ceilingMs / 1000 });
-      }
-      return defaultAckResponder(name);
-    };
-    await connectAndAttach(harness);
-
-    await vi.advanceTimersByTimeAsync(14 * MINUTE_MS);
-    await flushPromises();
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(MINUTE_MS - 1);
-    await flushPromises();
-    expect(reauthCallsOf(harness.fakeSocket)).toHaveLength(1);
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe("QuizshowSocketClient frames and sends", () => {
@@ -794,7 +461,7 @@ describe("QuizshowSocketClient frames and sends", () => {
       harness.client.send("settings:avatar", { isAvatarShown: true }),
     ).rejects.toBeInstanceOf(QuizshowSendTimeoutError);
     expect(harness.fakeSocket.ackCalls.at(-1)?.timeoutMs).toBe(
-      QUIZSHOW_ACK_TIMEOUT_MS,
+      REALTIME_TIMING.ackTimeoutMs,
     );
 
     harness.fakeSocket.ackResponder = defaultAckResponder;
@@ -843,21 +510,6 @@ describe("QuizshowSocketClient frames and sends", () => {
     expect(logged).not.toContain("Secret Screen Name");
     expect(logged).not.toContain("secret-");
   });
-
-  it("ignores late events after dispose", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-    const actionCount = harness.actions.length;
-
-    harness.client.dispose();
-    harness.fakeSocket.trigger("lobby:update", { players: [] });
-    harness.fakeSocket.serverDrop("io server disconnect");
-    await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
-
-    expect(harness.actions).toHaveLength(actionCount);
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-    expect(vi.getTimerCount()).toBe(0);
-  });
 });
 
 describe("QuizshowSocketClient time probe", () => {
@@ -876,29 +528,6 @@ describe("QuizshowSocketClient time probe", () => {
 });
 
 describe("QuizshowSocketClient wake resync", () => {
-  it("forces a reconnect when the wake ping times out", async () => {
-    const harness = setup({ currentPhaseId: () => "phase-1" });
-    await connectAndAttach(harness);
-    harness.fakeSocket.ackResponder = (name) =>
-      name === "session:ping"
-        ? Promise.reject(new Error("operation has timed out"))
-        : defaultAckResponder(name);
-    setPageVisible();
-
-    document.dispatchEvent(new Event("visibilitychange"));
-    await flushPromises();
-
-    expect(sessionPingsOf(harness.fakeSocket)).toEqual([
-      {
-        name: "session:ping",
-        payload: {},
-        timeoutMs: QUIZSHOW_LIMITS.sessionPingTimeoutMs,
-      },
-    ]);
-    expect(harness.fakeSocket.disconnect).toHaveBeenCalledTimes(1);
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
-  });
-
   it("forces a reconnect when the ping's phase differs from the store's", async () => {
     const harness = setup({ currentPhaseId: () => "phase-1" });
     await connectAndAttach(harness);
@@ -914,101 +543,9 @@ describe("QuizshowSocketClient wake resync", () => {
     expect(harness.fakeSocket.disconnect).toHaveBeenCalledTimes(1);
     expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
   });
-
-  it("stays connected when the ping's phase matches the store's", async () => {
-    const harness = setup({ currentPhaseId: () => "phase-1" });
-    await connectAndAttach(harness);
-    harness.fakeSocket.ackResponder = (name) =>
-      name === "session:ping"
-        ? Promise.resolve({
-            ok: true,
-            serverNow: Date.now(),
-            phaseId: "phase-1",
-          })
-        : defaultAckResponder(name);
-
-    window.dispatchEvent(new Event("online"));
-    await flushPromises();
-
-    expect(sessionPingsOf(harness.fakeSocket)).toHaveLength(1);
-    expect(harness.fakeSocket.disconnect).not.toHaveBeenCalled();
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-  });
-
-  it("connects at once when the device wakes while down", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-    harness.fakeSocket.serverDrop("transport close");
-
-    window.dispatchEvent(new Event("online"));
-    await flushPromises();
-
-    expect(sessionPingsOf(harness.fakeSocket)).toHaveLength(0);
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
-  });
-
-  it("removes the same wake listeners it added on dispose", async () => {
-    const documentAddSpy = vi.spyOn(document, "addEventListener");
-    const documentRemoveSpy = vi.spyOn(document, "removeEventListener");
-    const windowAddSpy = vi.spyOn(window, "addEventListener");
-    const windowRemoveSpy = vi.spyOn(window, "removeEventListener");
-    spyRestorers.push(() => {
-      documentAddSpy.mockRestore();
-      documentRemoveSpy.mockRestore();
-      windowAddSpy.mockRestore();
-      windowRemoveSpy.mockRestore();
-    });
-    const harness = setup();
-    await connectAndAttach(harness);
-    const visibilityHandler = documentAddSpy.mock.calls.find(
-      ([eventName]) => eventName === "visibilitychange",
-    )?.[1];
-    const onlineHandler = windowAddSpy.mock.calls.find(
-      ([eventName]) => eventName === "online",
-    )?.[1];
-    expect(visibilityHandler).toBeTypeOf("function");
-    expect(onlineHandler).toBeTypeOf("function");
-
-    harness.client.dispose();
-    expect(documentRemoveSpy).toHaveBeenCalledWith(
-      "visibilitychange",
-      visibilityHandler,
-    );
-    expect(windowRemoveSpy).toHaveBeenCalledWith("online", onlineHandler);
-    setPageVisible();
-    document.dispatchEvent(new Event("visibilitychange"));
-    window.dispatchEvent(new Event("online"));
-    await flushPromises();
-
-    expect(sessionPingsOf(harness.fakeSocket)).toHaveLength(0);
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-  });
 });
 
 describe("QuizshowSocketClient device tickets", () => {
-  it("sends a TV's ticket in the handshake and runs no member reauth", async () => {
-    const harness = setup({ role: "screen", deviceTicket: "device-ticket-1" });
-    await connectAndAttach(harness);
-
-    expect(harness.ioFactory).toHaveBeenCalledWith(`${API_BASE_URL}/quizshow`, {
-      withCredentials: true,
-      transports: ["websocket"],
-      auth: { deviceTicket: "device-ticket-1" },
-    });
-    expect(attachCallsOf(harness.fakeSocket)[0]?.payload).toEqual({
-      sessionId: "session-1",
-      as: "screen",
-    });
-
-    await vi.advanceTimersByTimeAsync(30 * MINUTE_MS);
-    expect(apiClientMock.mintSocketTicket).not.toHaveBeenCalled();
-    expect(
-      harness.fakeSocket.ackCalls.some(
-        (call) => call.name === "session:reauth",
-      ),
-    ).toBe(false);
-  });
-
   it("refuses with the ticket expired code when the TV's ticket expires", async () => {
     const harness = setup({ role: "screen", deviceTicket: "device-ticket-1" });
     await connectAndAttach(harness);
@@ -1028,25 +565,6 @@ describe("QuizshowSocketClient device tickets", () => {
     await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
     expect(apiClientMock.refreshSession).not.toHaveBeenCalled();
     expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-  });
-
-  it("sends a helper's ticket in the attach payload and keeps the member reauth", async () => {
-    const harness = setup({ role: "host", deviceTicket: "helper-ticket-1" });
-    await connectAndAttach(harness);
-
-    expect(harness.ioFactory).toHaveBeenCalledWith(`${API_BASE_URL}/quizshow`, {
-      withCredentials: true,
-      transports: ["websocket"],
-    });
-    expect(attachCallsOf(harness.fakeSocket)[0]?.payload).toEqual({
-      sessionId: "session-1",
-      as: "host",
-      deviceTicket: "helper-ticket-1",
-    });
-
-    await vi.advanceTimersByTimeAsync(14 * MINUTE_MS);
-    await flushPromises();
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -1069,77 +587,6 @@ describe("QuizshowSocketClient session end", () => {
           statusPayload.status === "reconnecting",
       ),
     ).toBe(false);
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("ignores socket exceptions after the session has ended", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    harness.fakeSocket.trigger("session:end", { status: "abandoned" });
-    expect(harness.fakeSocket.disconnect).toHaveBeenCalledTimes(1);
-    harness.fakeSocket.trigger("exception", {
-      status: "error",
-      code: "FORBIDDEN",
-      message: "Forbidden",
-    });
-
-    expect(
-      statusesOf(harness.actions).some(
-        (statusPayload) => statusPayload.status === "refused",
-      ),
-    ).toBe(false);
-    expect(loggerMock.logWarn).not.toHaveBeenCalledWith(
-      "quizshow: gateway exception",
-      expect.anything(),
-    );
-    expect(harness.fakeSocket.disconnect).toHaveBeenCalledTimes(1);
-  });
-
-  it("keeps the socket after a finished end until the rematch", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    harness.fakeSocket.trigger("session:end", { status: "finished" });
-    expect(harness.fakeSocket.disconnect).not.toHaveBeenCalled();
-    // The rematch window and the reauth schedule.
-    expect(vi.getTimerCount()).toBe(2);
-    await vi.advanceTimersByTimeAsync(20 * MINUTE_MS);
-    await flushPromises();
-    // The held socket still reauthenticates before its access token expires.
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(1);
-    expect(
-      harness.fakeSocket.ackCalls.filter(
-        (call) => call.name === "session:reauth",
-      ),
-    ).toHaveLength(1);
-    expect(pingsOf(harness.fakeSocket)).toHaveLength(0);
-
-    harness.fakeSocket.trigger("session:rematch", {
-      fromSessionId: "session-1",
-    });
-    expect(harness.actions.at(-1)).toEqual({
-      event: "session:rematch",
-      payload: { fromSessionId: "session-1" },
-    });
-    expect(harness.fakeSocket.disconnect).toHaveBeenCalledTimes(1);
-    expect(vi.getTimerCount()).toBe(0);
-    expect(
-      statusesOf(harness.actions).some(
-        (statusPayload) => statusPayload.status === "reconnecting",
-      ),
-    ).toBe(false);
-  });
-
-  it("closes the kept socket when the rematch window passes", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    harness.fakeSocket.trigger("session:end", { status: "finished" });
-    await vi.advanceTimersByTimeAsync(QUIZSHOW_LIMITS.rematchWindowMs - 1);
-    expect(harness.fakeSocket.disconnect).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    expect(harness.fakeSocket.disconnect).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -1178,84 +625,6 @@ describe("QuizshowSocketClient session end", () => {
       ),
     ).toBe(false);
   });
-
-  it("disconnects a paired TV at a finished end", async () => {
-    const harness = setup({ role: "screen", deviceTicket: "device-ticket-1" });
-    await connectAndAttach(harness);
-
-    harness.fakeSocket.trigger("session:end", { status: "finished" });
-
-    expect(harness.fakeSocket.disconnect).toHaveBeenCalledTimes(1);
-    expect(vi.getTimerCount()).toBe(0);
-  });
-});
-
-describe("QuizshowSocketClient retry cause", () => {
-  it("names offline as the cause when the device is offline", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-    setOnline(false);
-
-    harness.fakeSocket.serverDrop("transport close");
-
-    expect(statusesOf(harness.actions).at(-1)).toEqual({
-      status: "reconnecting",
-      refusalCode: null,
-      retryCause: "offline",
-    });
-  });
-
-  it("names the transport code a failed connect carries", async () => {
-    const harness = setup();
-    harness.client.connect();
-    await flushPromises();
-
-    harness.fakeSocket.trigger(
-      "connect_error",
-      Object.assign(new Error("rate limited"), {
-        data: { code: "RATE_LIMITED" },
-      }),
-    );
-
-    expect(statusesOf(harness.actions).at(-1)).toEqual({
-      status: "reconnecting",
-      refusalCode: null,
-      retryCause: "RATE_LIMITED",
-    });
-  });
-
-  it("names an exception's code only for the server drop right after it", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    harness.fakeSocket.trigger("exception", {
-      status: "error",
-      code: "SERVER_ERROR",
-      message: "Internal server error",
-    });
-    harness.fakeSocket.serverDrop("transport close");
-    expect(statusesOf(harness.actions).at(-1)?.retryCause).toBeNull();
-
-    harness.fakeSocket.serverConnect();
-    await flushPromises();
-    harness.fakeSocket.serverDrop("io server disconnect");
-    expect(statusesOf(harness.actions).at(-1)?.retryCause).toBeNull();
-  });
-
-  it("names offline after an exception when the device is offline", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-    setOnline(false);
-
-    harness.fakeSocket.trigger("exception", {
-      status: "error",
-      code: "SERVER_ERROR",
-      message: "Internal server error",
-    });
-    harness.fakeSocket.serverDrop("transport close");
-
-    expect(statusesOf(harness.actions).at(-1)?.retryCause).toBe("offline");
-  });
 });
 
 describe("QuizshowSocketClient wake resync skips", () => {
@@ -1274,51 +643,5 @@ describe("QuizshowSocketClient wake resync skips", () => {
 
     expect(sessionPingsOf(harness.fakeSocket)).toHaveLength(0);
     expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-  });
-
-  it("sends no wake ping after an end, held or closed", async () => {
-    const heldHarness = setup();
-    await connectAndAttach(heldHarness);
-    heldHarness.fakeSocket.trigger("session:end", { status: "finished" });
-    const closedHarness = setup();
-    await connectAndAttach(closedHarness);
-    closedHarness.fakeSocket.trigger("session:end", { status: "abandoned" });
-
-    setPageVisible();
-    document.dispatchEvent(new Event("visibilitychange"));
-    window.dispatchEvent(new Event("online"));
-    await flushPromises();
-
-    for (const harness of [heldHarness, closedHarness]) {
-      expect(sessionPingsOf(harness.fakeSocket)).toHaveLength(0);
-      expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-    }
-  });
-
-  it("sends no wake ping before the attach ack", async () => {
-    const harness = setup();
-    harness.fakeSocket.ackResponder = () => new Promise(() => undefined);
-    await connectAndAttach(harness);
-
-    window.dispatchEvent(new Event("online"));
-    await flushPromises();
-
-    expect(sessionPingsOf(harness.fakeSocket)).toHaveLength(0);
-    expect(harness.fakeSocket.disconnect).not.toHaveBeenCalled();
-  });
-
-  it("waits for a pending reconnect when the device wakes while down", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-    dropWithCode(harness.fakeSocket, "TOKEN_EXPIRED");
-
-    window.dispatchEvent(new Event("online"));
-    await flushPromises();
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(1);
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
   });
 });

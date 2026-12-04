@@ -5,6 +5,7 @@ import {
   type CauseErrorCopy,
 } from "../../../shared/api/causeErrorKey";
 import { foldForSearch } from "../../../shared/lib/foldForSearch";
+import { isUploadTransferTimedOut } from "../../../shared/upload/uploadTransfer";
 import type { useTranslation } from "../../../shared/i18n/useTranslation";
 import {
   CINEMA_HUB_TIMEZONE,
@@ -357,10 +358,16 @@ function bareStatusOf(error: unknown): number | null {
 }
 
 /** The catalog line that names why a console action failed: a local caption
- *  file problem, a refused storage PUT by its status, or a Cinema code. */
+ *  file problem, a caption PUT that stalled, a refused storage PUT by its
+ *  status, or a Cinema code. */
 export function cinemaFailureCopyOf(error: unknown): CauseErrorCopy {
   if (error instanceof CinemaCaptionFileError) {
     return { key: `admin:cinema.captions.problem.${error.problem}` };
+  }
+  // A stalled caption PUT: the bytes stopped moving, which the shared
+  // "timed out" line (a request whose outcome is unknown) does not say.
+  if (isUploadTransferTimedOut(error)) {
+    return { key: "admin:cinema.captions.problem.uploadTimedOut" };
   }
   const status = bareStatusOf(error);
   if (status !== null) return causeErrorKeyForStatus(status);

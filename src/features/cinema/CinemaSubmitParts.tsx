@@ -6,8 +6,8 @@ import styles from "./CinemaSubmitPage.module.css";
 
 /** Numbered form-block header (circle + serif title + sub). `heading` is
  * built by the caller (through <Translation> when it carries a coral <em> run,
- * or a plain `t()` string otherwise) instead of being assembled here from
- * separate title/em parts: word order (and where the emphasis lands)
+ * or a plain `t()` string otherwise), whole and ready to render: word order
+ * (and where the emphasis lands)
  * differs in pt-PT, so the whole heading must resolve as one catalog
  * string, never be concatenated from fragments (see the sweep brief §5.8). */
 export function FbHead({

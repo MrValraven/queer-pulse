@@ -21,6 +21,12 @@ describe("auditActionLabel", () => {
     );
   });
 
+  it("labels a dismissed Studio access request", () => {
+    expect(
+      auditActionLabel(actionOf("studio_access_request_dismissed"), echoKey),
+    ).toBe("admin:moderation.action.studioAccessRequestDismissed");
+  });
+
   it("labels the quiz template staff actions", () => {
     expect(
       auditActionLabel(actionOf("quizshow_template_published"), echoKey),

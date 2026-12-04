@@ -5,10 +5,11 @@ import {
   useQuery,
   useQueryClient,
   type InfiniteData,
-  type QueryKey,
 } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import type { ItemsPage } from "../../../shared/api/pagination";
 import { useDebouncedValue } from "../../../shared/hooks/useDebouncedValue";
+import { adminQueue, type QueueCache } from "../queue/adminQueue";
 import { useDemoAwareMutation } from "./demoAwareMutation";
 import {
   deleteAdminInvite,
@@ -33,63 +34,79 @@ import {
 
 export type AdminInviteFilter = AdminInviteStatus | "all";
 
-interface AdminInvitesPageVM {
-  items: AdminInviteDTO[];
-  total: number;
-  page: number;
-  pageSize: number;
+const ADMIN_INVITES_KEY = "admin-invites";
+
+interface InviteQueueFilter {
+  status: AdminInviteFilter;
+  inviterSlug: string | null;
+}
+
+type InviteQueueCache = QueueCache<
+  AdminInviteDTO,
+  InviteQueueFilter,
+  ItemsPage<AdminInviteDTO>
+>;
+
+/** Whether a row with `status` belongs in a list filtered by `filter`: the
+ *  "all" list holds every status, every other filter holds only its own. */
+export function isInviteInFilter(
+  filter: AdminInviteFilter,
+  status: AdminInviteStatus,
+): boolean {
+  return filter === "all" || filter === status;
 }
 
 /**
  * Platform-wide invite list for the admin oversight page, paginated and
- * optionally filtered by status. Demo mode returns the colocated
+ * optionally filtered by status and sender. Demo mode returns the colocated
  * `ADMIN_INVITES` fixture (filtered client-side) as a single synthetic page and
  * never hits the network: this is an admin-only endpoint that 403s otherwise,
  * and the fixture is fabricated data that must not surface as platform truth in
- * live mode. Live mode calls `GET /admin/invites?page&status`, stopping once
- * `page * pageSize` reaches the server's real `total`.
+ * live mode. Live mode calls `GET /admin/invites?page&status&inviterSlug`,
+ * stopping once `page * pageSize` reaches the server's real `total`.
+ *
+ * A decided invite keeps its place on every list while its drawer is open:
+ * dropping it would make the row vanish mid-read for the admin who just acted
+ * on it. The status chip changing to "Revoked" is the honest signal while the
+ * drawer stays open; membership is settled when the drawer closes (see
+ * {@link useReconcileAdminInviteMembership}), and each list that drops the row
+ * lowers its `total` by one, which paging reads on every page. The sender
+ * narrows the demo rows only; a settled row leaves a list by its status.
  */
+export const inviteQueue = adminQueue<AdminInviteDTO, InviteQueueFilter>({
+  keyPrefix: ADMIN_INVITES_KEY,
+  filterFields: ["status", "inviterSlug"],
+  fetchPage: ({ filter, pageParam }) =>
+    getAdminInvites({
+      page: pageParam,
+      status: filter.status === "all" ? undefined : filter.status,
+      inviterSlug: filter.inviterSlug ?? undefined,
+    }),
+  demoRows: async ({ inviterSlug }) => {
+    const { ADMIN_INVITES } = await import("../adminInvites.data");
+    return ADMIN_INVITES.filter(
+      (invite) => !inviterSlug || invite.inviter.slug === inviterSlug,
+    );
+  },
+  matchesFilter: (invite, { status }) =>
+    isInviteInFilter(status, invite.status),
+  shouldDropRowsLeavingFilter: false,
+  adjustPageAfterRowChange: (page, change) =>
+    change.nextRow === null
+      ? { ...page, total: Math.max(0, page.total - 1) }
+      : page,
+});
+
+/** One status and sender view of the platform-wide invite list. */
 export function useAdminInvites(
   filter: AdminInviteFilter,
   inviterSlug: string | null,
 ) {
-  const { demoMode } = useDemoMode();
-  const statusArg = filter === "all" ? undefined : filter;
-  const inviterArg = inviterSlug ?? undefined;
-  const query = useInfiniteQuery<AdminInvitesPageVM>({
-    queryKey: ["admin-invites", demoMode, filter, inviterArg ?? null],
-    initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      if (demoMode) {
-        const { ADMIN_INVITES } = await import("../adminInvites.data");
-        const filtered = ADMIN_INVITES.filter(
-          (invite) =>
-            (!statusArg || invite.status === statusArg) &&
-            (!inviterArg || invite.inviter.slug === inviterArg),
-        );
-        // pageSize === filtered.length (min 1) so getNextPageParam yields
-        // undefined, so demo never issues a page-2 fetch.
-        return {
-          items: filtered,
-          total: filtered.length,
-          page: 1,
-          pageSize: filtered.length || 1,
-        };
-      }
-      return getAdminInvites({
-        page: pageParam as number,
-        status: statusArg,
-        inviterSlug: inviterArg,
-      });
-    },
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+  const { query, rows, total } = inviteQueue.useList({
+    status: filter,
+    inviterSlug,
   });
-  const invites = query.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = query.data?.pages[0]?.total ?? 0;
-  return { ...query, invites, total };
+  return { ...query, invites: rows, total };
 }
 
 /**
@@ -442,53 +459,9 @@ export function useUpdateInviteQuota({
 }
 
 /**
- * Replace one invite everywhere the paginated `admin-invites` cache holds it.
- *
- * The cache is an infinite query keyed by `[key, demoMode, filter, inviterSlug]`,
- * so the same invite can sit in several cached filter/sender combinations at
- * once. `setQueriesData` with a partial key patches all of them in one pass, and
- * a row that no longer matches its query's filter stays where it is: dropping
- * it would make the row vanish mid-read for the admin who just acted on it. The status chip changing to "Revoked" is the honest signal
- * while the drawer stays open; membership is reconciled when the drawer closes
- * (see {@link useReconcileAdminInviteMembership}).
- */
-function patchInviteInCache(
-  queryClient: ReturnType<typeof useQueryClient>,
-  demoMode: boolean,
-  invite: AdminInviteDTO,
-) {
-  queryClient.setQueriesData<{ pages: AdminInvitesPageVM[] }>(
-    { queryKey: ["admin-invites", demoMode] },
-    (current) =>
-      current && {
-        ...current,
-        pages: current.pages.map((page) => ({
-          ...page,
-          items: page.items.map((row) => (row.id === invite.id ? invite : row)),
-        })),
-      },
-  );
-}
-
-/** Whether a row with `status` belongs in a list filtered by `filter`: the
- *  "all" list holds every status, every other filter holds only its own. */
-export function isInviteInFilter(
-  filter: AdminInviteFilter,
-  status: AdminInviteStatus,
-): boolean {
-  return filter === "all" || filter === status;
-}
-
-/** The filter segment of an `["admin-invites", demoMode, filter, inviterSlug]`
- *  key. */
-function filterFromQueryKey(queryKey: QueryKey): AdminInviteFilter {
-  return queryKey[2] as AdminInviteFilter;
-}
-
-/**
  * Settles list membership for an invite whose status changed while its drawer
- * was open, called once that drawer closes. `patchInviteInCache` deliberately
- * leaves the row where it was so it does not vanish mid-read; this is the
+ * was open, called once that drawer closes. Revoke and refresh deliberately
+ * leave the row where it was so it does not vanish mid-read; this is the
  * second half of that.
  *
  * Every cached `admin-invites` list whose filter no longer admits the new
@@ -506,7 +479,11 @@ export function useReconcileAdminInviteMembership() {
   const queryClient = useQueryClient();
   return useCallback(
     (invite: AdminInviteDTO) =>
-      settleInviteMembership(queryClient, demoMode, invite),
+      settleInviteMembership(
+        inviteQueue.cacheFor(queryClient, demoMode),
+        demoMode,
+        invite,
+      ),
     [queryClient, demoMode],
   );
 }
@@ -517,35 +494,14 @@ export function useReconcileAdminInviteMembership() {
  * `onSuccess`, where a hook cannot be called.
  */
 function settleInviteMembership(
-  queryClient: ReturnType<typeof useQueryClient>,
+  cache: InviteQueueCache,
   demoMode: boolean,
   invite: AdminInviteDTO,
 ) {
-  const cachedLists = queryClient.getQueriesData<
-    InfiniteData<AdminInvitesPageVM>
-  >({ queryKey: ["admin-invites", demoMode] });
-  for (const [queryKey, cachedList] of cachedLists) {
-    if (
-      !cachedList ||
-      isInviteInFilter(filterFromQueryKey(queryKey), invite.status)
-    )
-      continue;
-    const hasRow = cachedList.pages.some((page) =>
-      page.items.some((row) => row.id === invite.id),
-    );
-    if (!hasRow) continue;
-    queryClient.setQueryData<InfiniteData<AdminInvitesPageVM>>(queryKey, {
-      ...cachedList,
-      pages: cachedList.pages.map((page) => ({
-        ...page,
-        items: page.items.filter((row) => row.id !== invite.id),
-        total: Math.max(0, page.total - 1),
-      })),
-    });
-  }
+  cache.settleMembership(invite);
   if (demoMode) return;
-  void queryClient.invalidateQueries({
-    queryKey: ["admin-invites", demoMode, invite.status],
+  void cache.invalidate({
+    leadingFilter: { status: invite.status },
     refetchType: "none",
   });
 }
@@ -559,25 +515,22 @@ function settleInviteMembership(
  * otherwise) and resolves a synthetic revoked row; live mode calls
  * `DELETE /admin/invites/:id`. Either way the cache is patched from the RESULT
  * in `onSuccess`, after the server answers, so the row only reads "Revoked" once
- * the revoke is real.
+ * the revoke is real. The row stays on every list that holds it until the
+ * drawer closes, and nothing is refetched.
  */
 export function useRevokeAdminInvite() {
-  const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
-  return useDemoAwareMutation<AdminInviteDTO, unknown, AdminInviteDTO>({
-    demoMode,
-    mutationKey: ["admin-invites", "revoke"],
+  return inviteQueue.useDecision<AdminInviteDTO, AdminInviteDTO, unknown>({
+    mutationKey: [ADMIN_INVITES_KEY, "revoke"],
     // This write owns its error UI: the caller tells a 409 ("the invite moved
     // on") apart from a real failure, which the app-wide MutationCache handler
-    // would flatten into one generic toast (and double up on).
-    meta: { silentError: true },
+    // would flatten into one generic toast (and double up on). The queue keeps
+    // the global toast quiet by default.
     demoResult: (invite) => ({ ...invite, status: "revoked" as const }),
     live: (invite) => deleteAdminInvite(invite.id),
     logLabel: "admin.invite.revoke",
     logContext: (invite) => ({ id: invite.id }),
-    onSuccess: (revoked) => {
-      patchInviteInCache(queryClient, demoMode, revoked);
-    },
+    rowChange: { kind: "resultRow", row: (revoked) => revoked },
+    invalidateWhen: "never",
   });
 }
 
@@ -594,17 +547,14 @@ const REFRESHED_INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
  * otherwise) and resolves a synthetic valid row; live mode calls
  * `POST /admin/invites/:id/refresh`. Either way the cache is patched from the
  * RESULT in `onSuccess`, after the server answers, so the row only reads
- * "Pending" once the refresh is real.
+ * "Pending" once the refresh is real. Like the revoke, the row stays put until
+ * the drawer closes, and nothing is refetched.
  */
 export function useRefreshAdminInvite() {
-  const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
-  return useDemoAwareMutation<AdminInviteDTO, unknown, AdminInviteDTO>({
-    demoMode,
-    mutationKey: ["admin-invites", "refresh"],
+  return inviteQueue.useDecision<AdminInviteDTO, AdminInviteDTO, unknown>({
+    mutationKey: [ADMIN_INVITES_KEY, "refresh"],
     // Same reason as the revoke: the caller tells a 409 apart from a real
     // failure, so the app-wide generic toast stays out of it.
-    meta: { silentError: true },
     demoResult: (invite) => ({
       ...invite,
       status: "valid" as const,
@@ -615,9 +565,8 @@ export function useRefreshAdminInvite() {
     live: (invite) => postAdminInviteRefresh(invite.id),
     logLabel: "admin.invite.refresh",
     logContext: (invite) => ({ id: invite.id }),
-    onSuccess: (refreshed) => {
-      patchInviteInCache(queryClient, demoMode, refreshed);
-    },
+    rowChange: { kind: "resultRow", row: (refreshed) => refreshed },
+    invalidateWhen: "never",
   });
 }
 
@@ -672,13 +621,13 @@ function demoBulkResult(
  *  straight away: a bulk action has no open drawer to wait for, so acted-on
  *  cards leave a filtered list now and each list's `total` stays right. */
 function applyChangedInvites(
-  queryClient: ReturnType<typeof useQueryClient>,
+  cache: InviteQueueCache,
   demoMode: boolean,
   changedInvites: AdminInviteDTO[],
 ) {
   for (const invite of changedInvites) {
-    patchInviteInCache(queryClient, demoMode, invite);
-    settleInviteMembership(queryClient, demoMode, invite);
+    cache.writeRow(invite);
+    settleInviteMembership(cache, demoMode, invite);
   }
 }
 
@@ -710,14 +659,14 @@ export interface BulkAdminInviteActionVars {
  */
 export function useBulkAdminInviteAction() {
   const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
+  const cache = inviteQueue.useCache();
   return useDemoAwareMutation<
     AdminInviteBulkResultDTO,
     unknown,
     BulkAdminInviteActionVars
   >({
     demoMode,
-    mutationKey: ["admin-invites", "bulk"],
+    mutationKey: [ADMIN_INVITES_KEY, "bulk"],
     meta: { silentError: true },
     demoResult: ({ action, invites }) => demoBulkResult(action, invites),
     live: ({ action, invites }) =>
@@ -728,13 +677,12 @@ export function useBulkAdminInviteAction() {
     logLabel: "admin.invite.bulk",
     logContext: ({ action, invites }) => ({ action, count: invites.length }),
     onSuccess: (result) => {
-      applyChangedInvites(queryClient, demoMode, result.updated);
+      applyChangedInvites(cache, demoMode, result.updated);
     },
     onLiveSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ["admin-invites", demoMode],
-        refetchType: "active",
-      });
+      // Every list of this mode: an empty leading filter keys
+      // `["admin-invites", demoMode]`.
+      void cache.invalidate({ leadingFilter: {}, refetchType: "active" });
     },
   });
 }
@@ -743,17 +691,13 @@ export function useBulkAdminInviteAction() {
  *  one sender when `inviterSlug` is given. Demo mode's whole invite graph is
  *  what the cache holds, so this is the set a refresh-all would touch. */
 function collectCachedExpiredInvites(
-  queryClient: ReturnType<typeof useQueryClient>,
-  demoMode: boolean,
+  cache: InviteQueueCache,
   inviterSlug: string | null,
 ): AdminInviteDTO[] {
   const expiredById = new Map<string, AdminInviteDTO>();
-  const cachedLists = queryClient.getQueriesData<
-    InfiniteData<AdminInvitesPageVM>
-  >({ queryKey: ["admin-invites", demoMode] });
-  for (const [, cachedList] of cachedLists) {
-    for (const page of cachedList?.pages ?? []) {
-      for (const row of page.items) {
+  for (const [, cachedList] of cache.snapshot()) {
+    for (const page of cachedList.pages) {
+      for (const row of inviteQueue.pageShape.rowsOf(page)) {
         const isFromSender = !inviterSlug || row.inviter.slug === inviterSlug;
         if (row.status === "expired" && isFromSender) {
           expiredById.set(row.id, row);
@@ -784,23 +728,23 @@ export interface RefreshAllExpiredAdminInvitesVars {
 export function useRefreshAllExpiredAdminInvites() {
   const { demoMode } = useDemoMode();
   const queryClient = useQueryClient();
+  const cache = inviteQueue.useCache();
   return useDemoAwareMutation<
     AdminInviteRefreshExpiredResultDTO,
     unknown,
     RefreshAllExpiredAdminInvitesVars
   >({
     demoMode,
-    mutationKey: ["admin-invites", "refresh-expired"],
+    mutationKey: [ADMIN_INVITES_KEY, "refresh-expired"],
     meta: { silentError: true },
     // The cache write sits here, in the demo branch alone, because demo mode
     // has no server to count for it: the rows it changes are the count.
     demoResult: ({ inviterSlug }) => {
       const refreshedInvites = collectCachedExpiredInvites(
-        queryClient,
-        demoMode,
+        cache,
         inviterSlug,
       ).map(refreshedInvite);
-      applyChangedInvites(queryClient, demoMode, refreshedInvites);
+      applyChangedInvites(cache, demoMode, refreshedInvites);
       return { refreshedCount: refreshedInvites.length };
     },
     live: ({ inviterSlug }) =>
@@ -808,9 +752,7 @@ export function useRefreshAllExpiredAdminInvites() {
     logLabel: "admin.invite.refreshExpired",
     logContext: ({ inviterSlug }) => ({ inviterSlug }),
     onLiveSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ["admin-invites", demoMode],
-      });
+      void cache.invalidate({ leadingFilter: {} });
       void queryClient.invalidateQueries({
         queryKey: ["admin-invite-inviters", demoMode],
       });

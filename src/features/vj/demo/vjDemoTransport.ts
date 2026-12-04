@@ -30,11 +30,8 @@ import {
   type VjTransport,
   type VjTransportOptions,
 } from "../realtime/vjTransport";
-import {
-  VJ_ACK_TIMEOUT_MS,
-  VJ_DEMO_HEARTBEAT_MS,
-  VJ_DEMO_SILENCE_MS,
-} from "../vj.constants";
+import { REALTIME_TIMING } from "../../../shared/realtime/realtimeTiming";
+import { VJ_DEMO_HEARTBEAT_MS, VJ_DEMO_SILENCE_MS } from "../vj.constants";
 import {
   createVjDemoUuid,
   openVjDemoChannel,
@@ -220,7 +217,7 @@ export class VjDemoTransport implements VjTransport {
     const timer = setTimeout(() => {
       this.pending.delete(requestId);
       handlers.fail(new VjSendError(name, "timeout"));
-    }, VJ_ACK_TIMEOUT_MS);
+    }, REALTIME_TIMING.ackTimeoutMs);
     const settle = (ack: unknown) => {
       const sample = vjClockSampleOf(sentAt, this.localNow(), ack);
       if (sample !== null && !this.isDisposed) {

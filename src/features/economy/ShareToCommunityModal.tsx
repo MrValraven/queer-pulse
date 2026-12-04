@@ -5,10 +5,10 @@ import { Button, Select } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { TFunction } from "../../shared/i18n/types";
+import { PostLinkCardList } from "../../shared/links/postLinkCards/PostLinkCardList";
+import { postLinkForUrl } from "../../shared/links/postLinkCards/postLinkCards";
 import { useMyCommunityOptions } from "../communities/api/useMyCommunityOptions";
 import { communityOptionLabel } from "../communities/communityKind";
-import { StudioPostCard } from "../studio/share/StudioPostCard";
-import { parseStudioLink } from "../studio/share/studioLinkTarget";
 import { ModalShell, Sending, SuccessPanel } from "./ModalKit";
 import { useShareToCommunity } from "./api/useShareToCommunity";
 import styles from "./ApplicationModals.module.css";
@@ -27,12 +27,13 @@ function refusalMessage(error: unknown, t: TFunction): string {
 
 /**
  * Share something to one of the communities you belong to: a job, a Studio
- * release or anything with a link back to it.
+ * release, a Cinema film or anything with a link back to it.
  *
  * It writes a COMMUNITY POST (`note`, a blank line, then `url`), so the share
  * lands in a community with a moderation owner and reaches the feed through
  * the existing read-time aggregation. There is no standalone feed-post
- * content type, and this deliberately does not invent one. A Studio link
+ * content type, and this deliberately does not invent one. A card link (a
+ * Studio item or a Cinema film, read through the post link cards seam)
  * previews its card under the note, as the post will show it; any other link
  * (a job) posts as plain text.
  */
@@ -59,7 +60,7 @@ export function ShareToCommunityModal({
   const share = useShareToCommunity();
   // The notice (who the post shows you run) is read with the button that posts.
   const noticeId = useId();
-  const studioTarget = parseStudioLink(url);
+  const cardLink = postLinkForUrl(url);
 
   const [communitySlug, setCommunitySlug] = useState<string | null>(
     communities[0]?.slug ?? null,
@@ -156,9 +157,9 @@ export function ShareToCommunityModal({
               placeholder={t("economy:shareToCommunity.notePlaceholder")}
             />
           </div>
-          {studioTarget && (
+          {cardLink && (
             <div className={localStyles.preview}>
-              <StudioPostCard target={studioTarget} isInteractive={false} />
+              <PostLinkCardList links={[cardLink]} isInteractive={false} />
             </div>
           )}
 

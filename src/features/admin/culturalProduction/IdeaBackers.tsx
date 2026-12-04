@@ -7,10 +7,7 @@ import {
   CollapseListItem,
 } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import {
-  leadStaffInitialsOf,
-  leadStaffToneOf,
-} from "../leads/leadAssignees.model";
+import { staffInitialsOf, staffToneOf } from "../staffWorkspace/staffAssignees";
 import { AdminAvatar } from "../ui";
 import type {
   CulturalIdeaDTO,
@@ -47,7 +44,7 @@ export function IdeaStaffIdentity({
     : knownName === ""
       ? t("admin:culturalProduction.common.formerTeamMember")
       : knownName;
-  const initials = leadStaffInitialsOf(knownName);
+  const initials = staffInitialsOf(knownName);
   return (
     <span className={styles.identity}>
       <span className={styles.identityAvatar} aria-hidden>
@@ -55,7 +52,7 @@ export function IdeaStaffIdentity({
           size="sm"
           src={person?.avatarUrl ?? undefined}
           alt=""
-          tone={person === null ? "anon" : leadStaffToneOf(person.id)}
+          tone={person === null ? "anon" : staffToneOf(person.id)}
           initials={initials === "" ? <FiUser /> : initials}
         />
       </span>

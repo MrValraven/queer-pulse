@@ -8,8 +8,8 @@ import { routes } from "../../app/routeMap";
 /**
  * Content-advisory gate shown before playback. Rendered through the shared
  * `ModalSheet` (plum success surface) so its focus-trap, Escape-to-dismiss,
- * focus-restore and modal-stack come from the one audited primitive instead of
- * a hand-rolled copy. `onDismiss` clears the gate and reveals the player.
+ * focus-restore and modal-stack all come from the one audited primitive.
+ * `onDismiss` clears the gate and reveals the player.
  */
 export function WatchOverlay({ onDismiss }: { onDismiss: () => void }) {
   const { t } = useTranslation();

@@ -1,25 +1,18 @@
 import {
   useInfiniteQuery,
+  useMutation,
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../../shared/api/client";
 import type {
   AdminCinemaProgrammeWeek,
   SaveCinemaProgrammeWeekBody,
 } from "../../../cinema/api/cinema.types";
-import {
-  deleteAdminCinemaProgrammeWeek,
-  getAdminCinemaProgramme,
-  saveAdminCinemaProgrammeWeek,
-} from "../../api/cinemaAdminCuration.api";
-import { cinemaAdminKeys } from "../../api/cinemaAdmin.keys";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
+import type { CinemaAdminKeys } from "../../api/cinemaAdmin.keys";
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
 
 type ProgrammePages = InfiniteData<AdminCinemaProgrammeWeek[]>;
-
-const loadDemo = () => import("../demo/cinemaAdminDemoCuration");
 
 /** Every console mutation shows its own line, so the global toast stays quiet. */
 const SILENT_META = { silentError: true } as const;
@@ -33,15 +26,15 @@ const SILENT_META = { silentError: true } as const;
  * the list, so a live answer made only of future weeks cannot loop.
  */
 export function useCinemaAdminProgramme() {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCinemaAdminWorkspace();
   return useInfiniteQuery<
     AdminCinemaProgrammeWeek[],
     Error,
     ProgrammePages,
-    ReturnType<typeof cinemaAdminKeys.programme>,
+    ReturnType<CinemaAdminKeys["programme"]>,
     string | null
   >({
-    queryKey: cinemaAdminKeys.programme(demoMode),
+    queryKey: keys.programme(),
     initialPageParam: null,
     getNextPageParam: (page, _allPages, lastPageParam) => {
       const oldestWeek = page[page.length - 1];
@@ -50,11 +43,8 @@ export function useCinemaAdminProgramme() {
         lastPageParam !== null && oldestWeek.weekStartsOn >= lastPageParam;
       return isNoFurtherBack ? undefined : oldestWeek.weekStartsOn;
     },
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : 30_000,
-    queryFn: async ({ pageParam }) =>
-      demoMode
-        ? (await loadDemo()).demoGetAdminCinemaProgramme(pageParam)
-        : getAdminCinemaProgramme(pageParam),
+    staleTime: storeStaleTimeMs,
+    queryFn: ({ pageParam }) => source.readProgramme(pageParam),
   });
 }
 
@@ -96,13 +86,13 @@ function assertMonday(weekStartsOn: string): void {
 }
 
 function useRefreshProgramme() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCinemaAdminWorkspace();
   const queryClient = useQueryClient();
   return {
-    demoMode,
+    source,
     refreshProgramme: () => {
       void queryClient.invalidateQueries({
-        queryKey: cinemaAdminKeys.programme(demoMode),
+        queryKey: keys.programme(),
       });
     },
   };
@@ -115,27 +105,20 @@ export interface SaveCinemaAdminProgrammeWeekVariables {
 
 /** PUT /admin/cinema/programme/:weekStartsOn: replaces the week. */
 export function useSaveCinemaAdminProgrammeWeek() {
-  const { demoMode, refreshProgramme } = useRefreshProgramme();
-  return useDemoAwareMutation<
+  const { source, refreshProgramme } = useRefreshProgramme();
+  return useMutation<
     AdminCinemaProgrammeWeek,
     unknown,
     SaveCinemaAdminProgrammeWeekVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ weekStartsOn, body }) => {
+    mutationFn: async ({ weekStartsOn, body }) => {
       assertMonday(weekStartsOn);
-      return (await loadDemo()).demoSaveAdminCinemaProgrammeWeek(
-        weekStartsOn,
-        body,
-      );
+      return source.saveProgrammeWeek(weekStartsOn, body);
     },
-    live: ({ weekStartsOn, body }) => {
-      assertMonday(weekStartsOn);
-      return saveAdminCinemaProgrammeWeek(weekStartsOn, body);
+    onSuccess: () => {
+      refreshProgramme();
     },
-    onSuccess: () => refreshProgramme(),
   });
 }
 
@@ -145,18 +128,12 @@ export interface DeleteCinemaAdminProgrammeWeekVariables {
 
 /** DELETE /admin/cinema/programme/:weekStartsOn */
 export function useDeleteCinemaAdminProgrammeWeek() {
-  const { demoMode, refreshProgramme } = useRefreshProgramme();
-  return useDemoAwareMutation<
-    void,
-    unknown,
-    DeleteCinemaAdminProgrammeWeekVariables
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, refreshProgramme } = useRefreshProgramme();
+  return useMutation<void, unknown, DeleteCinemaAdminProgrammeWeekVariables>({
     meta: SILENT_META,
-    demoResult: async ({ weekStartsOn }) =>
-      (await loadDemo()).demoDeleteAdminCinemaProgrammeWeek(weekStartsOn),
-    live: ({ weekStartsOn }) => deleteAdminCinemaProgrammeWeek(weekStartsOn),
-    onSuccess: () => refreshProgramme(),
+    mutationFn: ({ weekStartsOn }) => source.deleteProgrammeWeek(weekStartsOn),
+    onSuccess: () => {
+      refreshProgramme();
+    },
   });
 }

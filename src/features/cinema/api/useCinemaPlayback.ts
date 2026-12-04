@@ -1,14 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  createCinemaPlaybackSession,
-  reportCinemaProgress,
-} from "./cinema.api";
 import type {
   CinemaPlaybackSession,
   CinemaProgressResult,
 } from "./cinema.types";
-import { demoNotFound } from "./cinemaQueryKeys";
+import { useCinemaSource } from "./useCinemaSource";
 
 /**
  * Mint a playback session (POST /cinema/titles/:id/playback) when the member
@@ -27,12 +22,9 @@ import { demoNotFound } from "./cinemaQueryKeys";
  * 404 the API answers for a film without one.
  */
 export function usePlaybackSession() {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
   return useMutation<CinemaPlaybackSession, Error, string>({
-    mutationFn: async (titleId: string) => {
-      if (demoMode) throw demoNotFound("cinema_title_no_playable_asset");
-      return createCinemaPlaybackSession(titleId);
-    },
+    mutationFn: (titleId: string) => source.createPlaybackSession(titleId),
     meta: { silentError: true },
   });
 }
@@ -47,12 +39,10 @@ export function usePlaybackSession() {
  * unmounted before the request finished.
  */
 export function useReportProgress(titleId: string, onSettled?: () => void) {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
   return useMutation<CinemaProgressResult, Error, number>({
-    mutationFn: async (positionSeconds: number) => {
-      if (demoMode) return { positionSeconds, viewCounted: false };
-      return reportCinemaProgress(titleId, positionSeconds);
-    },
+    mutationFn: (positionSeconds: number) =>
+      source.reportProgress(titleId, positionSeconds),
     onSettled,
     meta: { silentError: true },
   });

@@ -8,7 +8,7 @@ export type Access = "free" | "member" | "rent";
 export interface CinemaFilm {
   id: string;
   access: Access;
-  /** Only set when `access === "rent"` — the price `accessLabel()` formats. */
+  /** Only set when `access === "rent"`: the price `accessLabel()` formats. */
   rentPrice?: number;
   kicker: string;
   /** Title parts: plain + emphasised + trailing. */
@@ -172,7 +172,7 @@ export function filmRelationReason(film: CinemaFilm, t: TFunction): string {
  * "Series", "Experimental") stored on `CinemaFilm` in English so filtering/
  * sorting logic (cinemaBrowse.data.ts) keeps a stable canonical value; this
  * resolves the *displayed* label through the catalog. Unknown values (there
- * shouldn't be any) fall back to the raw string rather than crashing.
+ * shouldn't be any) fall back to the raw string, so the page keeps rendering.
  */
 const FORMAT_LABEL_KEYS: Record<string, string> = {
   Feature: "cinema:format.feature",
@@ -190,7 +190,7 @@ export function formatLabel(format: string, t: TFunction): string {
 /**
  * `access` is the canonical (untranslated) enum used for filtering; this
  * resolves the displayed badge text, formatting the rent price through
- * `useFormat().currency()` so pt-PT renders `3,00 €` rather than a baked `€3`.
+ * `useFormat().currency()` so pt-PT renders `3,00 €` from the number itself.
  */
 export function accessLabel(
   film: Pick<CinemaFilm, "access" | "rentPrice">,
@@ -294,9 +294,9 @@ export const shorts: CinemaShort[] = [
 
 /**
  * `date` is a real `Date` (mock, but real) so `LiveSection` can format the
- * day/weekday through `useFormat()` instead of baking an English weekday
- * abbreviation ("Wed") into the record. `badgeKey` is chrome (a small fixed
- * set of event-type badges); `titlePre/titleEm/titlePost`, `sub` and `tags`
+ * day/weekday through `useFormat()` in the reader's locale, and the record
+ * holds no English weekday abbreviation ("Wed"). `badgeKey` is chrome (a
+ * small fixed set of event-type badges); `titlePre/titleEm/titlePost`, `sub` and `tags`
  * are organizer-authored event copy and stay in English.
  */
 export const liveEvents = [

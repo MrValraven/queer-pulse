@@ -47,8 +47,8 @@ export interface AuthContextValue {
    * Additive staff-role grants (e.g. `magazine_editor`) held on top of `role` —
    * `[]` when logged out or when the signed-in user holds none. Read this via
    * `useMyStaffRoles`/`useHasStaffRole` (`features/auth/api/useMyStaffRoles.ts`)
-   * rather than directly, since those also apply the demo-mode "grant everything"
-   * override and the admin-superset rule.
+   * and skip reading it directly, since those also answer for the role
+   * switcher's simulated role in demo mode and apply the admin-superset rule.
    */
   staffRoles: string[];
   /**

@@ -1,5 +1,9 @@
 import type { IconType } from "react-icons";
 import { FiCalendar, FiClock, FiPlus } from "react-icons/fi";
+import {
+  STAFF_ROW_DATE_OPTIONS,
+  STAFF_ROW_DATE_WITH_YEAR_OPTIONS,
+} from "../staffWorkspace/staffDays";
 import type { LeadRowFollowUpState } from "./leadRowDates";
 
 /** Row-shaped placeholders while the first page of leads loads. */
@@ -30,18 +34,13 @@ export const LEAD_FOLLOW_UP_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
   year: "numeric",
 };
 
-/** How a day reads in a list cell this year: "Nov 8". */
-export const LEAD_ROW_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
-  day: "numeric",
-  month: "short",
-};
+/** How a day reads in a list cell this year: "Nov 8". The lead name of
+ *  `STAFF_ROW_DATE_OPTIONS`. */
+export const LEAD_ROW_DATE_OPTIONS = STAFF_ROW_DATE_OPTIONS;
 
-/** How a day from another year reads in a list cell: "Nov 8, 2025". */
-export const LEAD_ROW_DATE_WITH_YEAR_OPTIONS: Intl.DateTimeFormatOptions = {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-};
+/** How a day from another year reads in a list cell: "Nov 8, 2025". The
+ *  lead name of `STAFF_ROW_DATE_WITH_YEAR_OPTIONS`. */
+export const LEAD_ROW_DATE_WITH_YEAR_OPTIONS = STAFF_ROW_DATE_WITH_YEAR_OPTIONS;
 
 /** How many days back the Last activity column still reads as a span of
  *  time ("3 days ago"); anything older reads as its date. */

@@ -33,7 +33,7 @@ export const SUBMIT_STEPS: StepKeyDef[] = [
  * (Pattern A). The numeric rows' `em` is a bare percentage fixed by the co-op
  * deed and stays a plain display field; the two word-valued rows resolve
  * `valueKey` instead (with an embedded <em> run) since "Weekly" /
- * "Non-exclusive" are real translatable words, not numbers. */
+ * "Non-exclusive" are real translatable words. */
 export const PROMISE_ROWS: {
   labelKey: string;
   pre?: string;
@@ -173,12 +173,11 @@ export const CAPTION_OPTIONS: RadioOption[] = [
   },
 ];
 
-/** Caption *track* languages the filmmaker can supply — distinct from the
- * UI/original-language pickers above. "Brazilian PT" describes a specific
- * existing caption file (pt-BR), not the platform's own language; it is
- * translated like any other option label, never conflated with pt-PT UI
- * copy (see docs/i18n/glossary-pt.md's pt-PT-only rule, which governs the
- * platform's own chrome, not a captioned file's dialect). */
+/** Caption *track* languages the filmmaker can supply, a list separate from
+ * the UI/original-language pickers above. "Brazilian PT" describes a specific
+ * existing caption file (pt-BR); it is translated like any other option
+ * label, never conflated with pt-PT UI copy (see docs/i18n/glossary-pt.md's
+ * pt-PT-only rule, which governs only the platform's own chrome). */
 export const CAPTION_LANGS: OptionKeyDef[] = [
   { value: "pt", labelKey: "cinema:submit.option.captionLang.pt" },
   { value: "en", labelKey: "cinema:submit.option.captionLang.en" },
@@ -202,8 +201,8 @@ export const AD_OPTIONS: RadioOption[] = [
 ];
 
 /** LGP/ASL/BSL are sign-language names, kept as their established
- * abbreviations in both catalogs (like "PT"/"EN" — proper-noun-shaped, not
- * prose); only "None yet" is translated chrome. */
+ * abbreviations in both catalogs (proper-noun-shaped, like "PT"/"EN"); only
+ * "None yet" is translated chrome. */
 export const SIGN_TRACKS: OptionKeyDef[] = [
   { value: "lgp", labelKey: "cinema:submit.option.signTrack.lgp" },
   { value: "asl", labelKey: "cinema:submit.option.signTrack.asl" },
@@ -298,7 +297,7 @@ export const REVENUE_MODELS: RevenueModel[] = [
 ];
 
 /* ── Sidebar ── */
-/** i18n Pattern A — reassurance points, resolved via t() in the consumer. */
+/** i18n Pattern A: reassurance points, resolved via t() in the consumer. */
 export const NEXT_POINTS: { strongKey: string; restKey: string }[] = [
   {
     strongKey: "cinema:submit.aside.next.point1.strong",

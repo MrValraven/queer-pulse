@@ -7,7 +7,7 @@ import {
   CollapseListItem,
 } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { lisbonLeadDay } from "../leads/leadDates";
+import { lisbonStaffDay } from "../staffWorkspace/staffDays";
 import type { CulturalIdeaDTO } from "./api/culturalProduction.types";
 import { TaskFormDialog } from "./TaskFormDialog";
 import { TaskRow } from "./TaskRow";
@@ -28,7 +28,7 @@ export function IdeaLinkedTasks({
   const { t } = useTranslation();
   const [isAddOpen, setIsAddOpen] = useState(false);
   // The Lisbon day the overdue and due-today states read, as the badge does.
-  const today = useMemo(() => lisbonLeadDay(), []);
+  const today = useMemo(() => lisbonStaffDay(), []);
   const headingId = `cultural-idea-${idea.id}-tasks`;
   const initialIdea = useMemo(
     () => ({ id: idea.id, title: idea.title }),

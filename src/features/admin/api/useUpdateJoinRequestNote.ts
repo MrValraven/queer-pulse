@@ -6,6 +6,7 @@ import {
   type JoinRequestDTO,
 } from "../../auth/api/joinRequest.api";
 import { useDemoAwareMutation } from "./demoAwareMutation";
+import { recordDemoJoinRequestNote } from "./joinRequestDemoNotes";
 import { noteFieldsFromDto, type JoinRequestView } from "./useJoinRequests";
 import { demoRow } from "./useReissueJoinRequestInvite";
 
@@ -40,14 +41,15 @@ export function isPlatformQueueQuery(query: Query): boolean {
  * applicant never sees it.
  *
  * Live mode PATCHes `/join-requests/:id/note` (moderator or admin); demo mode
- * synthesizes the same updated row, credited to the signed-in reviewer, so
- * the editor is exercisable with no backend.
+ * synthesizes the same updated row, credited to the signed-in reviewer, and
+ * keeps its note for the session (`joinRequestDemoNotes`), so the editor is
+ * exercisable with no backend.
  *
  * On success the saved note is laid onto every loaded queue row with that id
- * at once, so the row shows the new text the moment the editor closes. Live
- * mode then invalidates to reconcile with the server. Demo mode skips that
- * refetch, because its queue is re-derived from a fixture that never changes
- * and a refetch there would put the old note straight back.
+ * at once, so the row shows the new text the moment the editor closes. On
+ * settle, success or failure, both modes invalidate the queue to reconcile:
+ * live with the server, demo with the fixture plus the session's notes, so a
+ * refetch there keeps the saved note.
  */
 export function useUpdateJoinRequestNote() {
   const { demoMode } = useDemoMode();
@@ -68,7 +70,7 @@ export function useUpdateJoinRequestNote() {
           ? `${user.profile.firstName} ${user.profile.lastName}`.trim() ||
             "Member"
           : DEMO_EDITOR_NAME;
-        return {
+        const updatedRow: JoinRequestDTO = {
           ...demoRow(id),
           status: "declined",
           internalNote: hasNote ? trimmedNote : null,
@@ -76,6 +78,8 @@ export function useUpdateJoinRequestNote() {
           internalNoteUpdatedBy: hasNote ? (user?.id ?? DEMO_EDITOR_ID) : null,
           internalNoteUpdatedByName: hasNote ? editorName : undefined,
         };
+        recordDemoJoinRequestNote(updatedRow);
+        return updatedRow;
       },
       live: ({ id, note }) => updateJoinRequestNote(id, note.trim()),
       logLabel: "admin.joinRequest.updateNote",
@@ -97,7 +101,10 @@ export function useUpdateJoinRequestNote() {
               : rows,
         );
       },
-      onLiveSuccess: () => {
+      // Both modes, on success and on failure: a refused save (the request
+      // moved on, or was erased) refetches the queue so the row shows what
+      // is really stored.
+      onSettled: () => {
         void queryClient.invalidateQueries({ queryKey: ["join-requests"] });
       },
     },

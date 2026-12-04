@@ -1,6 +1,6 @@
 /**
  * "Next up" poster overrides, keyed by film id. The watch-page rail shows a
- * still rather than the shared poster, so images live here. Falls back to
+ * still of its own, so images live here. Falls back to
  * `film.image` when absent.
  */
 export const NEXT_UP_STILL_BY_ID: Record<string, string> = {

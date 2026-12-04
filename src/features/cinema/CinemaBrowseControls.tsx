@@ -17,8 +17,8 @@ import styles from "./CinemaBrowsePage.module.css";
 
 /**
  * A labelled filter block. The label is already on screen, so the group inside
- * is named by pointing at it (`aria-labelledby`) rather than repeating the
- * string — hence the render-prop child, which hands down the label's `id`.
+ * is named by pointing at it (`aria-labelledby`) with the string said once.
+ * Hence the render-prop child, which hands down the label's `id`.
  */
 export function FilterGroup({
   label,

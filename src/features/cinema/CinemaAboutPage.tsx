@@ -3,7 +3,7 @@ import { routes } from "../../app/routeMap";
 import { Translation } from "../../shared/i18n/Translation";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { LiveCinemaAboutPage } from "./live/LiveCinemaAboutPage";
 import { CinemaShell } from "./CinemaShell";
 import {
@@ -15,10 +15,10 @@ import {
   TheDeed,
 } from "./CinemaAboutSections";
 
-/** Demo keeps the full mock page; live renders the live About page. */
+/** The showcase keeps the full mock page; live renders the live About page. */
 export function CinemaAboutPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <LiveCinemaAboutPage />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <LiveCinemaAboutPage />;
   return <DemoCinemaAboutPage />;
 }
 

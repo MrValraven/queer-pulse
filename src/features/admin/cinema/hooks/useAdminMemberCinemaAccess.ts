@@ -1,23 +1,15 @@
 import {
+  useMutation,
   useQuery,
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import type {
   AdminCinemaAccessRequestPage,
   CinemaAccessGrant,
 } from "../../../cinema/api/cinema.types";
-import {
-  cinemaAccessRequestPagesWithout,
-  getAdminMemberCinemaAccess,
-  grantAdminMemberCinemaAccess,
-  revokeAdminMemberCinemaAccess,
-} from "../../api/cinemaAdminAccess.api";
-import { cinemaAdminKeys } from "../../api/cinemaAdmin.keys";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
-
-const loadDemo = () => import("../demo/cinemaAdminDemoQueues");
+import { cinemaAccessRequestPagesWithout } from "../../api/cinemaAdminAccess.api";
+import { useCinemaAdminPartsWorkspace } from "../source/useCinemaAdminPartsWorkspace";
 
 /** The member drawer shows its own line, so the global toast stays quiet. */
 const SILENT_META = { silentError: true } as const;
@@ -26,79 +18,64 @@ export interface AdminMemberCinemaAccessVariables {
   memberId: string;
 }
 
-/** The member's Cinema grant, or null. No grant is an empty 200 that the
- *  client reads as undefined, so undefined and null both mean "no grant". */
+/** The member's Cinema grant, or null when they hold none. */
 export function useAdminMemberCinemaAccess(memberId: string) {
-  const { demoMode } = useDemoMode();
+  // The narrow seam: the member drawer loads the access adapter on first
+  // read, so its chunk carries no Cinema console adapter.
+  const { source, keys, storeStaleTimeMs } = useCinemaAdminPartsWorkspace();
   return useQuery<CinemaAccessGrant | null>({
-    queryKey: cinemaAdminKeys.memberAccess(demoMode, memberId),
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : 30_000,
-    queryFn: async () =>
-      demoMode
-        ? (await loadDemo()).demoGetAdminMemberCinemaAccess(memberId)
-        : ((await getAdminMemberCinemaAccess(memberId)) ?? null),
+    queryKey: keys.memberAccess(memberId),
+    staleTime: storeStaleTimeMs,
+    queryFn: () => source.readMemberAccess(memberId),
   });
 }
 
 /** POST /admin/members/:id/cinema-access: idempotent. */
 export function useGrantAdminMemberCinemaAccess() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCinemaAdminPartsWorkspace();
   const queryClient = useQueryClient();
-  return useDemoAwareMutation<
+  return useMutation<
     CinemaAccessGrant,
     unknown,
     AdminMemberCinemaAccessVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ memberId }) =>
-      (await loadDemo()).demoGrantAdminMemberCinemaAccess(memberId),
-    live: ({ memberId }) => grantAdminMemberCinemaAccess(memberId),
+    mutationFn: ({ memberId }) => source.grantMemberAccess(memberId),
     onSuccess: (grant, { memberId }) => {
-      queryClient.setQueryData(
-        cinemaAdminKeys.memberAccess(demoMode, memberId),
-        grant,
-      );
+      queryClient.setQueryData(keys.memberAccess(memberId), grant);
       void queryClient.invalidateQueries({
-        queryKey: cinemaAdminKeys.counts(demoMode),
+        queryKey: keys.counts(),
       });
       // A grant files away the member's Waiting request (the server deletes
-      // it in the same transaction). Live reads the list again; the demo
-      // drops the member's rows from the cache, since a re-read would answer
-      // the store without the session's page loads.
-      if (demoMode)
+      // it in the same transaction). A server-kept source reads the list
+      // again. The demo drops the member's rows from the cache, since a
+      // re-read would answer the store without the session's page loads.
+      if (source.capabilities.isServerKept)
+        void queryClient.invalidateQueries({
+          queryKey: keys.accessRequests(),
+        });
+      else
         queryClient.setQueriesData<InfiniteData<AdminCinemaAccessRequestPage>>(
-          { queryKey: cinemaAdminKeys.accessRequests(true) },
+          { queryKey: keys.accessRequests() },
           (data) =>
             cinemaAccessRequestPagesWithout(
               data,
               (request) => request.member.id === memberId,
             ),
         );
-      else
-        void queryClient.invalidateQueries({
-          queryKey: cinemaAdminKeys.accessRequests(false),
-        });
     },
   });
 }
 
 /** DELETE /admin/members/:id/cinema-access: idempotent. */
 export function useRevokeAdminMemberCinemaAccess() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCinemaAdminPartsWorkspace();
   const queryClient = useQueryClient();
-  return useDemoAwareMutation<void, unknown, AdminMemberCinemaAccessVariables>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<void, unknown, AdminMemberCinemaAccessVariables>({
     meta: SILENT_META,
-    demoResult: async ({ memberId }) =>
-      (await loadDemo()).demoRevokeAdminMemberCinemaAccess(memberId),
-    live: ({ memberId }) => revokeAdminMemberCinemaAccess(memberId),
-    onSuccess: (_result, { memberId }) =>
-      queryClient.setQueryData(
-        cinemaAdminKeys.memberAccess(demoMode, memberId),
-        null,
-      ),
+    mutationFn: ({ memberId }) => source.revokeMemberAccess(memberId),
+    onSuccess: (_result, { memberId }) => {
+      queryClient.setQueryData(keys.memberAccess(memberId), null);
+    },
   });
 }

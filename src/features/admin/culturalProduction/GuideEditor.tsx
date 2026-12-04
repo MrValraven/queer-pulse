@@ -9,7 +9,6 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import { FiPlus } from "react-icons/fi";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useMotionPrefs } from "../../../app/providers/motionPrefs";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useUnsavedChangesGuard } from "../../../shared/hooks";
@@ -26,11 +25,11 @@ import {
   culturalReasonOf,
   type CulturalGuideDTO,
 } from "./api/culturalProduction.types";
-import { culturalKeys } from "./api/culturalProductionKeys";
 import {
   useIsCulturalWriteInFlight,
   useReplaceCulturalGuide,
 } from "./api/useCulturalGuideMutations";
+import { useCulturalWorkspace } from "./api/useCulturalWorkspace";
 import { CulturalRefusalLine } from "./CulturalRefusalLine";
 import {
   bodyFromDraft,
@@ -262,7 +261,7 @@ export function GuideEditor({
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const { keys } = useCulturalWorkspace();
   const queryClient = useQueryClient();
   const idPrefix = `guide-editor-${useId()}`;
   const [startedFrom] = useState(guide);
@@ -344,9 +343,9 @@ export function GuideEditor({
   const discard = () => {
     if (pendingLeave === "reload") {
       void queryClient.invalidateQueries({
-        queryKey: culturalKeys.guide(guide.id, demoMode),
+        queryKey: keys.guide(guide.id),
       });
-      void queryClient.invalidateQueries({ queryKey: culturalKeys.guidesRoot });
+      void queryClient.invalidateQueries({ queryKey: keys.guidesRoot });
     }
     setPendingLeave(null);
     onDone(null);

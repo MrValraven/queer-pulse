@@ -6,8 +6,6 @@ import {
   type UseInfiniteQueryResult,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getCinemaFacets, getCinemaTitles } from "./cinema.api";
 import type {
   CinemaBrowseFacets,
   CinemaTitleCard,
@@ -19,13 +17,14 @@ import {
   normalizeBrowseQuery,
   type CinemaBrowseQuery,
 } from "./cinemaBrowseQuery";
-import { demoFacets, demoTitlesPage } from "./cinemaDemo.data";
 import {
   INLINE_ERROR_PRIVATE_READ_META,
   INLINE_ERROR_READ_META,
-  cinemaQueryKeys,
+  cinemaKeysFor,
   retryUnlessNotFound,
+  type CinemaKeys,
 } from "./cinemaQueryKeys";
+import { useCinemaSource } from "./useCinemaSource";
 
 const FACETS_STALE_MS = 5 * 60 * 1000;
 
@@ -46,28 +45,26 @@ export function useCinemaTitlesInfinite(
   query: CinemaBrowseQuery,
   options?: { enabled?: boolean },
 ): UseInfiniteQueryResult<InfiniteData<Paginated<CinemaTitleCard>>> {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   const normalizedQuery = normalizeBrowseQuery(query);
   return useInfiniteQuery<
     Paginated<CinemaTitleCard>,
     Error,
     InfiniteData<Paginated<CinemaTitleCard>>,
-    ReturnType<typeof cinemaQueryKeys.titles>,
+    ReturnType<CinemaKeys["titles"]>,
     number
   >({
-    queryKey: cinemaQueryKeys.titles(demoMode, normalizedQuery),
+    queryKey: keys.titles(normalizedQuery),
     enabled: options?.enabled ?? true,
     initialPageParam: 1,
-    queryFn: async ({ pageParam, signal }) => {
-      if (demoMode)
-        return demoTitlesPage(normalizedQuery, pageParam, BROWSE_PAGE_SIZE);
-      return getCinemaTitles(
+    queryFn: ({ pageParam, signal }) =>
+      source.readTitlesPage(
         normalizedQuery,
         pageParam,
         BROWSE_PAGE_SIZE,
         signal,
-      );
-    },
+      ),
     getNextPageParam: (lastPage) =>
       lastPage.page * lastPage.pageSize < lastPage.total
         ? lastPage.page + 1
@@ -84,13 +81,11 @@ export function useCinemaTitlesInfinite(
 export function useCinemaFacets(
   kind: CinemaTitleKind | null,
 ): UseQueryResult<CinemaBrowseFacets> {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   return useQuery<CinemaBrowseFacets>({
-    queryKey: cinemaQueryKeys.facets(demoMode, kind),
-    queryFn: async ({ signal }) => {
-      if (demoMode) return demoFacets(kind);
-      return getCinemaFacets(kind, signal);
-    },
+    queryKey: keys.facets(kind),
+    queryFn: ({ signal }) => source.readFacets(kind, signal),
     staleTime: FACETS_STALE_MS,
     retry: retryUnlessNotFound,
   });

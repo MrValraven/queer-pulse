@@ -62,7 +62,9 @@ describe("StudioArtistPickStep", () => {
   it("lists Studio artists with their persona names", async () => {
     renderStep();
     expect(await screen.findByText("Marta Reis")).toBeInTheDocument();
-    expect(screen.getByText("As DJ Maré")).toBeInTheDocument();
+    // The persona line is admin catalog copy, which loads on demand after the
+    // names (they come straight from the search) are already on screen.
+    expect(await screen.findByText("As DJ Maré")).toBeInTheDocument();
     expect(screen.getByText("As Lola Vaz, Vaz Trio")).toBeInTheDocument();
   });
 

@@ -1,5 +1,4 @@
-import { isOwnStudioUrl } from "../../messages/internalLinkTargets";
-import { isOwnCinemaUrl } from "../../cinema/share/cinemaLinkTarget";
+import { firstLinkIn as firstThreadLinkIn } from "../api/useForumLinkPreview";
 
 // ── Reading the draft as text ───────────────────────────────────────────────
 // The checklist, the word count, the similarity search and every nudge all ask
@@ -58,12 +57,11 @@ export function normalizeTitle(title: string): string {
 }
 
 /** The first link in the body that gets an OpenGraph card, or null. Drives
- *  the rail's unfurl placeholder. Own Studio URLs are passed over: a card link
- *  shows the Studio card, and the rest stay plain links. Own Cinema URLs are
- *  passed over too, so a film URL never reaches the unfurl. */
+ *  the rail's unfurl placeholder. It reads the thread's own rule
+ *  (`firstLinkIn` in `useForumLinkPreview`), so the draft names the link the
+ *  published post unfurls: every own Studio and Cinema URL is passed over,
+ *  trailing punctuation comes off, and quotes or closing brackets end a
+ *  link. */
 export function firstLinkIn(body: string): string | null {
-  for (const match of body.matchAll(/https?:\/\/[^\s)]+/g)) {
-    if (!isOwnStudioUrl(match[0]) && !isOwnCinemaUrl(match[0])) return match[0];
-  }
-  return null;
+  return firstThreadLinkIn([body]);
 }

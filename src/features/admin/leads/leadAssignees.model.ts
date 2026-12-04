@@ -1,9 +1,12 @@
 import { isLanguage, intlLocale } from "../../../shared/i18n/locale";
 import type { TFunction } from "../../../shared/i18n/types";
 import type { MemberSelectPerson } from "../../../shared/components/ui/MemberSelectList";
-import type { AvatarTone } from "../ui";
+import {
+  isStaffViewer,
+  staffInitialsOf,
+  staffToneOf,
+} from "../staffWorkspace/staffAssignees";
 import type { LeadStaffSummaryDTO } from "./api/leads.types";
-import { LEAD_STAFF_AVATAR_TONES } from "./leadAssignees.data";
 import {
   LEAD_UNKNOWN_AUTHOR_KEY,
   LEAD_UNKNOWN_SUBJECT_KEY,
@@ -16,29 +19,17 @@ export function isLeadViewer(
   summary: LeadStaffSummaryDTO,
   viewerId: string | null,
 ): boolean {
-  return viewerId !== null && summary.id === viewerId;
+  return isStaffViewer(summary, viewerId);
 }
 
 /** Up to two capitals: the first and last word's first letters. A blank
- *  name gives "", so the avatar draws its plain fallback. */
-export function leadStaffInitialsOf(displayName: string): string {
-  const words = displayName.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "";
-  const firstLetterOf = (word: string): string => Array.from(word)[0] ?? "";
-  const firstWord = words[0] ?? "";
-  const lastWord = words.length > 1 ? (words.at(-1) ?? "") : "";
-  return (firstLetterOf(firstWord) + firstLetterOf(lastWord)).toUpperCase();
-}
+ *  name gives "", so the avatar draws its plain fallback. The lead name of
+ *  `staffInitialsOf`. */
+export const leadStaffInitialsOf = staffInitialsOf;
 
-/** One steady initials tone per person, picked from the user id. */
-export function leadStaffToneOf(userId: string): AvatarTone {
-  let codePointSum = 0;
-  for (const character of userId) codePointSum += character.codePointAt(0) ?? 0;
-  return (
-    LEAD_STAFF_AVATAR_TONES[codePointSum % LEAD_STAFF_AVATAR_TONES.length] ??
-    "plum"
-  );
-}
+/** One steady initials tone per person, picked from the user id. The lead
+ *  name of `staffToneOf`. */
+export const leadStaffToneOf = staffToneOf;
 
 /** The name a staff member reads as: "You" for the viewer, the unknown
  *  author line for a blank name. */

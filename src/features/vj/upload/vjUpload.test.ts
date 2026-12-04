@@ -1,5 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from "vitest";
 import { ApiError } from "../../../shared/api/client";
+import {
+  UPLOAD_STALL_TIMEOUT_MS,
+  isUploadTransferTimedOut,
+} from "../../../shared/upload/uploadTransfer";
 import { confirmUpload, requestUpload } from "../../members/api/uploads.api";
 import { createVjClip } from "../api/vj.api";
 import { vjErrorKeyOf } from "../vjErrors";
@@ -244,10 +256,19 @@ describe("vjClipTitleOf", () => {
   });
 });
 
-type FakePutOutcome = { status: number } | "network";
+type FakePutOutcome = { status: number } | "network" | "stall";
 
-/** A stand-in XMLHttpRequest whose PUT answers with `outcome`. */
-function fakeXhrClass(outcome: FakePutOutcome) {
+/** Every stand-in request built since the last `fakeXhrClass`, in order. */
+let fakeRequests: Array<{
+  withCredentials: boolean;
+  open: Mock;
+  setRequestHeader: Mock;
+}> = [];
+
+/** A stand-in XMLHttpRequest. The n-th PUT answers with the n-th outcome
+ *  (the thumbnail, then the clip); the last outcome repeats. */
+function fakeXhrClass(...outcomes: FakePutOutcome[]) {
+  fakeRequests = [];
   return class FakeXhr {
     status = 0;
     withCredentials = true;
@@ -257,10 +278,20 @@ function fakeXhrClass(outcome: FakePutOutcome) {
     onload: (() => void) | null = null;
     onerror: (() => void) | null = null;
     onabort: (() => void) | null = null;
+    ontimeout: (() => void) | null = null;
     open = vi.fn();
     setRequestHeader = vi.fn();
     abort = vi.fn();
+    readonly outcome: FakePutOutcome;
+    constructor() {
+      this.outcome = outcomes[
+        Math.min(fakeRequests.length, outcomes.length - 1)
+      ] ?? { status: 200 };
+      fakeRequests.push(this);
+    }
     send = vi.fn(() => {
+      const outcome = this.outcome;
+      if (outcome === "stall") return;
       queueMicrotask(() => {
         if (outcome === "network") {
           this.onerror?.();
@@ -304,20 +335,15 @@ function presignAnswers(): void {
   });
 }
 
-function stubFetch(answer: () => Promise<Response>): void {
-  vi.stubGlobal("fetch", vi.fn(answer));
-}
-
-const OK_RESPONSE = { ok: true, status: 200 } as Response;
-
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("uploadVjClip", () => {
   it("names a refused thumbnail PUT as an upload that never arrived", async () => {
     presignAnswers();
-    stubFetch(() => Promise.resolve({ ok: false, status: 403 } as Response));
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass({ status: 403 }));
     const error = await liveUpload();
     expect(error).toBeInstanceOf(VjUploadFailure);
     expect((error as VjUploadFailure).code).toBe("VJ_UPLOAD_PUT_FAILED");
@@ -326,16 +352,47 @@ describe("uploadVjClip", () => {
 
   it("names a thumbnail PUT with no answer as an upload that never arrived", async () => {
     presignAnswers();
-    stubFetch(() => Promise.reject(new TypeError("Failed to fetch")));
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass("network"));
     const error = await liveUpload();
     expect((error as VjUploadFailure).code).toBe("VJ_UPLOAD_PUT_FAILED");
     expect(vjErrorKeyOf(error)).toBe("vj:error.uploadMissing");
   });
 
+  it("PUTs the thumbnail as WebP without cookies", async () => {
+    presignAnswers();
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass({ status: 403 }));
+    await liveUpload();
+    const [thumbnailRequest] = fakeRequests;
+    expect(thumbnailRequest?.open).toHaveBeenCalledWith(
+      "PUT",
+      "https://storage.test/put",
+    );
+    expect(thumbnailRequest?.setRequestHeader).toHaveBeenCalledWith(
+      "Content-Type",
+      "image/webp",
+    );
+    expect(thumbnailRequest?.withCredentials).toBe(false);
+  });
+
+  it("fails a thumbnail PUT that stalls and keeps the timeout as its cause", async () => {
+    vi.useFakeTimers();
+    presignAnswers();
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass("stall"));
+    const pending = liveUpload();
+    await vi.advanceTimersByTimeAsync(UPLOAD_STALL_TIMEOUT_MS);
+    const error = await pending;
+    expect(error).toBeInstanceOf(VjUploadFailure);
+    expect((error as VjUploadFailure).code).toBe("VJ_UPLOAD_PUT_FAILED");
+    expect(isUploadTransferTimedOut(error)).toBe(true);
+    expect(confirmUpload).not.toHaveBeenCalled();
+  });
+
   it("names a refused clip PUT as an upload that never arrived", async () => {
     presignAnswers();
-    stubFetch(() => Promise.resolve(OK_RESPONSE));
-    vi.stubGlobal("XMLHttpRequest", fakeXhrClass({ status: 403 }));
+    vi.stubGlobal(
+      "XMLHttpRequest",
+      fakeXhrClass({ status: 200 }, { status: 403 }),
+    );
     const error = await liveUpload();
     expect((error as VjUploadFailure).code).toBe("VJ_UPLOAD_PUT_FAILED");
     expect(vjErrorKeyOf(error)).toBe("vj:error.uploadMissing");
@@ -343,8 +400,7 @@ describe("uploadVjClip", () => {
 
   it("names a clip PUT that lost the network as an upload that never arrived", async () => {
     presignAnswers();
-    stubFetch(() => Promise.resolve(OK_RESPONSE));
-    vi.stubGlobal("XMLHttpRequest", fakeXhrClass("network"));
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass({ status: 200 }, "network"));
     const error = await liveUpload();
     expect((error as VjUploadFailure).code).toBe("VJ_UPLOAD_PUT_FAILED");
     expect(vjErrorKeyOf(error)).toBe("vj:error.uploadMissing");
@@ -352,7 +408,7 @@ describe("uploadVjClip", () => {
 
   it("does not confirm a thumbnail whose PUT failed", async () => {
     presignAnswers();
-    stubFetch(() => Promise.resolve({ ok: false, status: 403 } as Response));
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass({ status: 403 }));
     await liveUpload();
     expect(confirmUpload).not.toHaveBeenCalled();
   });
@@ -388,7 +444,6 @@ function presignAnswersInOrder(): void {
 /** Both PUTs land, so every outcome below comes from the confirm step. */
 function bothPutsLand(): void {
   presignAnswersInOrder();
-  stubFetch(() => Promise.resolve(OK_RESPONSE));
   vi.stubGlobal("XMLHttpRequest", fakeXhrClass({ status: 200 }));
 }
 

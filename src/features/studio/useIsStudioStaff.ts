@@ -1,10 +1,7 @@
-import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "../admin/staffCapabilities/useStaffCapabilities";
 
 /** Moderators and admins review Studio reports and disputes (spec 7.2).
- *  The demo opens every staff surface, as `useMyStaffRoles` does. */
+ *  In the demo, the role the switcher simulates decides. */
 export function useIsStudioStaff(): boolean {
-  const { demoMode } = useDemoMode();
-  const { role } = useAuth();
-  return demoMode || role === "moderator" || role === "admin";
+  return useStaffCapabilities().canReviewStudioReports;
 }

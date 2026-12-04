@@ -8,8 +8,7 @@ import { formatDate } from "../../shared/lib/date";
 import { memberRefToPerson } from "../../shared/api/refs";
 import { routes } from "../../app/routeMap";
 import { describeErrorToast } from "../../shared/api/errorMessage";
-import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "./staffCapabilities/useStaffCapabilities";
 import {
   AdminChip,
   AdminAvatar,
@@ -192,12 +191,10 @@ function ClaimListingTitle({
   titleId: string;
 }) {
   const { t } = useTranslation();
-  const { role } = useAuth();
-  const { demoMode } = useDemoMode();
-  const isAdmin = demoMode || role === "admin";
+  const { canEditPlatformListing } = useStaffCapabilities();
   return (
     <h3 id={titleId} className={styles.rowTitle}>
-      {isAdmin ? (
+      {canEditPlatformListing ? (
         <Link
           className={styles.rowTitleLink}
           to={adminListingEditPath(claim.listingRef)}

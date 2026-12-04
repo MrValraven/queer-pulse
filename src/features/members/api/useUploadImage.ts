@@ -12,6 +12,8 @@ import {
   isIdentityCrop,
   type CropRect,
 } from "../../../shared/components/ui/cropGeometry";
+import { UploadTransferError } from "../../../shared/upload/uploadTransfer";
+import { transferToPresignedUrl } from "../../../shared/upload/xhrUploadTransfer";
 import {
   confirmUpload,
   requestUpload,
@@ -119,45 +121,46 @@ function storagePutFailureCopy(status: number): CauseErrorCopy {
   return causeErrorKeyForStatus(status, STORAGE_PUT_CAUSE_OVERRIDES);
 }
 
+/** The `UploadError` for a transfer that stopped with `error`, or null for an
+ *  abort (this hook passes no signal, so none happens). */
+function transferFailure(error: UploadTransferError): UploadError | null {
+  switch (error.reason) {
+    case "rejected": {
+      const status = error.status ?? 0;
+      // 5xx is transient (worth a retry); 4xx is the request's fault.
+      return new UploadError(storagePutFailureCopy(status), status >= 500);
+    }
+    case "network":
+      return new UploadError({ key: SHARED_CAUSE_KEY.noConnection }, true);
+    case "timeout":
+      return new UploadError({ key: SHARED_CAUSE_KEY.timedOut }, true);
+    case "aborted":
+      return null;
+  }
+}
+
 /**
- * `PUT` the blob to the presigned URL via `XMLHttpRequest` (needed for upload
- * progress — `fetch` can't report it). `withCredentials = false` mirrors the old
- * `credentials: "omit"`: the presign signature authorizes the request and no
- * cookies/CSRF may be sent cross-origin. A retried PUT reuses the same URL —
- * fine within the presign TTL (single-use TTLs would need a fresh presign).
+ * `PUT` the blob to the presigned URL through the shared Upload transfer
+ * module (`transferToPresignedUrl` in `shared/upload/xhrUploadTransfer.ts`),
+ * which carries the progress and sends no cookies. A retried PUT reuses the
+ * same URL, which is fine within the presign TTL (single-use TTLs would need
+ * a fresh presign).
  */
-function putOnce(
+async function putOnce(
   url: string,
   blob: Blob,
   onProgress?: (percent: number) => void,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", url);
-    xhr.withCredentials = false;
-    xhr.setRequestHeader("Content-Type", blob.type);
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && onProgress) {
-        onProgress(Math.round((e.loaded / e.total) * 100));
-      }
-    };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        onProgress?.(100);
-        resolve();
-      } else {
-        // 5xx is transient (worth a retry); 4xx is the request's fault.
-        reject(
-          new UploadError(storagePutFailureCopy(xhr.status), xhr.status >= 500),
-        );
-      }
-    };
-    xhr.onerror = () =>
-      reject(new UploadError({ key: SHARED_CAUSE_KEY.noConnection }, true));
-    xhr.ontimeout = () =>
-      reject(new UploadError({ key: SHARED_CAUSE_KEY.timedOut }, true));
-    xhr.send(blob);
-  });
+  try {
+    await transferToPresignedUrl(url, blob, {
+      onProgress,
+      contentType: blob.type,
+    });
+  } catch (error) {
+    const uploadError =
+      error instanceof UploadTransferError ? transferFailure(error) : null;
+    throw uploadError ?? error;
+  }
 }
 
 /** One automatic retry on a transient failure, then surface the error. */
@@ -168,13 +171,13 @@ async function putWithRetry(
 ): Promise<void> {
   try {
     await putOnce(url, blob, onProgress);
-  } catch (err) {
-    if (err instanceof UploadError && err.transient) {
+  } catch (error) {
+    if (error instanceof UploadError && error.transient) {
       onProgress?.(0);
       await putOnce(url, blob, onProgress);
       return;
     }
-    throw err;
+    throw error;
   }
 }
 

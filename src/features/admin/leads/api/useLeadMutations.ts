@@ -1,22 +1,10 @@
 import {
   useIsMutating,
+  useMutation,
   useQueryClient,
   type UseMutationResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
-import {
-  addLeadNote,
-  assignLeadStaff,
-  createLead,
-  deleteLead,
-  deleteLeadNote,
-  editLeadNote,
-  revertLeadStageChange,
-  unassignLeadStaff,
-  updateLead,
-} from "./leads.api";
-import { leadKeys } from "./leadKeys";
+import { putStaffRecordIfNotOlder } from "../../staffWorkspace/staffCache";
 import {
   leadReasonOf,
   type CreateLeadBody,
@@ -25,6 +13,7 @@ import {
   type LeadStage,
   type UpdateLeadBody,
 } from "./leads.types";
+import { useLeadWorkspace } from "./useLeadWorkspace";
 
 /** Every lead write shares this key, so a page can tell a write is in
  *  flight and ignore a second press. */
@@ -50,17 +39,14 @@ const STALE_STAFF_REASONS: ReadonlySet<LeadReasonCode> = new Set([
  *  No write passes a `logLabel`: lead text never reaches a log. */
 const SILENT_META = { silentError: true } as const;
 
-function loadDemoStore() {
-  return import("../leadsDemoStore");
-}
-
 /**
- * The leads cache. A write that answers with the lead puts it in the detail
- * cache, then the list and the due count read again. In demo the store is
- * the source, so this runs in both modes.
+ * The leads cache and the source every write goes through. A write that
+ * answers with the lead puts it in the detail cache, then the list and the
+ * due count read again. In demo the store is the source, so this runs in
+ * both modes.
  */
 function useLeadCache() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useLeadWorkspace();
   const queryClient = useQueryClient();
   const invalidate = (queryKey: readonly unknown[]) => {
     void queryClient.invalidateQueries({ queryKey });
@@ -68,17 +54,12 @@ function useLeadCache() {
   // An answer older than the cached lead (a slow write settling after a
   // newer one) leaves the cache alone, so the newer lead stays on screen.
   const putLead = (lead: LeadDTO) => {
-    const detailKey = leadKeys.detail(lead.id, demoMode);
-    const cachedLead = queryClient.getQueryData<LeadDTO>(detailKey);
-    const isOlderAnswer =
-      cachedLead !== undefined &&
-      Date.parse(cachedLead.updatedAt) > Date.parse(lead.updatedAt);
-    if (!isOlderAnswer) queryClient.setQueryData(detailKey, lead);
+    putStaffRecordIfNotOlder(queryClient, keys.detail(lead.id), lead);
   };
   const saveLead = (lead: LeadDTO) => {
     putLead(lead);
-    invalidate(leadKeys.listRoot);
-    invalidate(leadKeys.dueCountRoot);
+    invalidate(keys.listRoot);
+    invalidate(keys.dueCountRoot);
   };
   // A list row write waits for the list to read again before it settles,
   // so the row keeps its pending value until the new one arrives and never
@@ -86,17 +67,17 @@ function useLeadCache() {
   const saveLeadAndReread = async (lead: LeadDTO): Promise<LeadDTO> => {
     putLead(lead);
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: leadKeys.listRoot }),
-      queryClient.invalidateQueries({ queryKey: leadKeys.dueCountRoot }),
+      queryClient.invalidateQueries({ queryKey: keys.listRoot }),
+      queryClient.invalidateQueries({ queryKey: keys.dueCountRoot }),
     ]);
     return lead;
   };
-  const refreshPersonaSearch = () => invalidate(leadKeys.personaSearchRoot);
+  const refreshPersonaSearch = () => invalidate(keys.personaSearchRoot);
   const dropLead = (leadId: string) => {
-    queryClient.removeQueries({ queryKey: [...leadKeys.detailRoot, leadId] });
-    invalidate(leadKeys.listRoot);
-    invalidate(leadKeys.dueCountRoot);
-    invalidate(leadKeys.personaSearchRoot);
+    queryClient.removeQueries({ queryKey: [...keys.detailRoot, leadId] });
+    invalidate(keys.listRoot);
+    invalidate(keys.dueCountRoot);
+    invalidate(keys.personaSearchRoot);
   };
   // A lead, a note or a history line changed in another tab: the page reads
   // the lead again (a deleted lead lands on its not-found state), and the
@@ -104,9 +85,9 @@ function useLeadCache() {
   const refetchIfGone = (cause: unknown, leadId: string) => {
     const reason = leadReasonOf(cause);
     if (reason === null || !STALE_LEAD_REASONS.has(reason)) return;
-    invalidate([...leadKeys.detailRoot, leadId]);
-    invalidate(leadKeys.listRoot);
-    invalidate(leadKeys.dueCountRoot);
+    invalidate([...keys.detailRoot, leadId]);
+    invalidate(keys.listRoot);
+    invalidate(keys.dueCountRoot);
   };
   // An assignee refusal means the picker or the lead was stale: the person
   // left staff or is gone, so the staff search reads again; the lead filled
@@ -115,14 +96,14 @@ function useLeadCache() {
     refetchIfGone(cause, leadId);
     const reason = leadReasonOf(cause);
     if (reason !== null && STALE_STAFF_REASONS.has(reason)) {
-      invalidate(leadKeys.staffSearchRoot);
+      invalidate(keys.staffSearchRoot);
     }
     if (reason === "LEAD_TOO_MANY_ASSIGNEES") {
-      invalidate([...leadKeys.detailRoot, leadId]);
+      invalidate([...keys.detailRoot, leadId]);
     }
   };
   return {
-    demoMode,
+    source,
     saveLead,
     saveLeadAndReread,
     refreshPersonaSearch,
@@ -143,14 +124,11 @@ export function useCreateLead(): UseMutationResult<
   Error,
   CreateLeadBody
 > {
-  const { demoMode, saveLead } = useLeadCache();
-  return useDemoAwareMutation<LeadDTO, Error, CreateLeadBody>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveLead } = useLeadCache();
+  return useMutation<LeadDTO, Error, CreateLeadBody>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async (body) => (await loadDemoStore()).demoCreateLead(body),
-    live: (body) => createLead(body),
+    mutationFn: (body) => source.createLead(body),
     onSuccess: (lead) => saveLead(lead),
   });
 }
@@ -168,16 +146,12 @@ const STALE_PERSONA_REASONS: ReadonlySet<string> = new Set([
 export function useUpdateLead(
   leadId: string,
 ): UseMutationResult<LeadDTO, Error, UpdateLeadBody> {
-  const { demoMode, saveLead, refreshPersonaSearch, refetchIfGone } =
+  const { source, saveLead, refreshPersonaSearch, refetchIfGone } =
     useLeadCache();
-  return useDemoAwareMutation<LeadDTO, Error, UpdateLeadBody>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<LeadDTO, Error, UpdateLeadBody>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoUpdateLead(leadId, body),
-    live: (body) => updateLead(leadId, body),
+    mutationFn: (body) => source.updateLead(leadId, body),
     onError: (cause) => {
       refetchIfGone(cause, leadId);
       if (STALE_PERSONA_REASONS.has(leadReasonOf(cause) ?? "")) {
@@ -211,16 +185,12 @@ export function useQuickUpdateLead(): UseMutationResult<
   Error,
   LeadQuickUpdate
 > {
-  const { demoMode, saveLeadAndReread, refetchIfGone } = useLeadCache();
-  return useDemoAwareMutation<LeadDTO, Error, LeadQuickUpdate>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveLeadAndReread, refetchIfGone } = useLeadCache();
+  return useMutation<LeadDTO, Error, LeadQuickUpdate>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async ({ leadId, body }) =>
-      saveLeadAndReread((await loadDemoStore()).demoUpdateLead(leadId, body)),
-    live: async ({ leadId, body }) =>
-      saveLeadAndReread(await updateLead(leadId, body)),
+    mutationFn: async ({ leadId, body }) =>
+      saveLeadAndReread(await source.updateLead(leadId, body)),
     onError: (cause, { leadId }) => refetchIfGone(cause, leadId),
   });
 }
@@ -245,18 +215,12 @@ export function useRevertLeadStageChange(): UseMutationResult<
   Error,
   LeadStageRevert
 > {
-  const { demoMode, saveLeadAndReread, refetchIfGone } = useLeadCache();
-  return useDemoAwareMutation<LeadDTO, Error, LeadStageRevert>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveLeadAndReread, refetchIfGone } = useLeadCache();
+  return useMutation<LeadDTO, Error, LeadStageRevert>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async ({ leadId, entryId }) =>
-      saveLeadAndReread(
-        (await loadDemoStore()).demoRevertLeadStageChange(leadId, entryId),
-      ),
-    live: async ({ leadId, entryId }) =>
-      saveLeadAndReread(await revertLeadStageChange(leadId, entryId)),
+    mutationFn: async ({ leadId, entryId }) =>
+      saveLeadAndReread(await source.revertStageChange(leadId, entryId)),
     onError: (cause, { leadId }) => refetchIfGone(cause, leadId),
   });
 }
@@ -267,15 +231,11 @@ export function useDeleteLead(): UseMutationResult<
   Error,
   { leadId: string }
 > {
-  const { demoMode, dropLead, refetchIfGone } = useLeadCache();
-  return useDemoAwareMutation<{ ok: true }, Error, { leadId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, dropLead, refetchIfGone } = useLeadCache();
+  return useMutation<{ ok: true }, Error, { leadId: string }>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async ({ leadId }) =>
-      (await loadDemoStore()).demoDeleteLead(leadId),
-    live: ({ leadId }) => deleteLead(leadId),
+    mutationFn: ({ leadId }) => source.deleteLead(leadId),
     onError: (cause, { leadId }) => refetchIfGone(cause, leadId),
     onSuccess: (_answer, { leadId }) => dropLead(leadId),
   });
@@ -285,15 +245,11 @@ export function useDeleteLead(): UseMutationResult<
 export function useAddLeadNote(
   leadId: string,
 ): UseMutationResult<LeadDTO, Error, { body: string }> {
-  const { demoMode, saveLead, refetchIfGone } = useLeadCache();
-  return useDemoAwareMutation<LeadDTO, Error, { body: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveLead, refetchIfGone } = useLeadCache();
+  return useMutation<LeadDTO, Error, { body: string }>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoAddLeadNote(leadId, body),
-    live: (body) => addLeadNote(leadId, body),
+    mutationFn: (body) => source.addNote(leadId, body),
     onError: (cause) => refetchIfGone(cause, leadId),
     onSuccess: (lead) => saveLead(lead),
   });
@@ -303,19 +259,12 @@ export function useAddLeadNote(
 export function useEditLeadNote(
   leadId: string,
 ): UseMutationResult<LeadDTO, Error, { entryId: string; body: string }> {
-  const { demoMode, saveLead, refetchIfGone } = useLeadCache();
-  return useDemoAwareMutation<
-    LeadDTO,
-    Error,
-    { entryId: string; body: string }
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveLead, refetchIfGone } = useLeadCache();
+  return useMutation<LeadDTO, Error, { entryId: string; body: string }>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async ({ entryId, body }) =>
-      (await loadDemoStore()).demoEditLeadNote(leadId, entryId, { body }),
-    live: ({ entryId, body }) => editLeadNote(leadId, entryId, { body }),
+    mutationFn: ({ entryId, body }) =>
+      source.editNote(leadId, entryId, { body }),
     onError: (cause) => refetchIfGone(cause, leadId),
     onSuccess: (lead) => saveLead(lead),
   });
@@ -325,15 +274,11 @@ export function useEditLeadNote(
 export function useDeleteLeadNote(
   leadId: string,
 ): UseMutationResult<LeadDTO, Error, { entryId: string }> {
-  const { demoMode, saveLead, refetchIfGone } = useLeadCache();
-  return useDemoAwareMutation<LeadDTO, Error, { entryId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveLead, refetchIfGone } = useLeadCache();
+  return useMutation<LeadDTO, Error, { entryId: string }>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async ({ entryId }) =>
-      (await loadDemoStore()).demoDeleteLeadNote(leadId, entryId),
-    live: ({ entryId }) => deleteLeadNote(leadId, entryId),
+    mutationFn: ({ entryId }) => source.deleteNote(leadId, entryId),
     onError: (cause) => refetchIfGone(cause, leadId),
     onSuccess: (lead) => saveLead(lead),
   });
@@ -344,15 +289,11 @@ export function useDeleteLeadNote(
 export function useAssignLeadStaff(
   leadId: string,
 ): UseMutationResult<LeadDTO, Error, { userId: string }> {
-  const { demoMode, saveLead, refreshAfterAssigneeRefusal } = useLeadCache();
-  return useDemoAwareMutation<LeadDTO, Error, { userId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveLead, refreshAfterAssigneeRefusal } = useLeadCache();
+  return useMutation<LeadDTO, Error, { userId: string }>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async ({ userId }) =>
-      (await loadDemoStore()).demoAssignLeadStaff(leadId, { userId }),
-    live: ({ userId }) => assignLeadStaff(leadId, { userId }),
+    mutationFn: ({ userId }) => source.assignStaff(leadId, { userId }),
     onError: (cause) => refreshAfterAssigneeRefusal(cause, leadId),
     onSuccess: (lead) => saveLead(lead),
   });
@@ -362,15 +303,11 @@ export function useAssignLeadStaff(
 export function useUnassignLeadStaff(
   leadId: string,
 ): UseMutationResult<LeadDTO, Error, { userId: string }> {
-  const { demoMode, saveLead, refreshAfterAssigneeRefusal } = useLeadCache();
-  return useDemoAwareMutation<LeadDTO, Error, { userId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveLead, refreshAfterAssigneeRefusal } = useLeadCache();
+  return useMutation<LeadDTO, Error, { userId: string }>({
     meta: SILENT_META,
     mutationKey: LEAD_WRITE_KEY,
-    demoResult: async ({ userId }) =>
-      (await loadDemoStore()).demoUnassignLeadStaff(leadId, userId),
-    live: ({ userId }) => unassignLeadStaff(leadId, userId),
+    mutationFn: ({ userId }) => source.unassignStaff(leadId, userId),
     onError: (cause) => refreshAfterAssigneeRefusal(cause, leadId),
     onSuccess: (lead) => saveLead(lead),
   });

@@ -4,6 +4,7 @@ import {
   type DemoSubprofile,
 } from "../../subprofiles/data/subprofiles.data";
 import { demoPersonaPublicState } from "../../subprofiles/personaWallDemoStore";
+import { sanitizeStaffText } from "../staffWorkspace/staffText";
 import { leadLinkKey } from "./api/leadLinkKey";
 import {
   isLeadAssignedToFilter,
@@ -79,14 +80,10 @@ const codePointLength = (text: string): number => Array.from(text).length;
 const fieldOf = (body: object, field: string): unknown =>
   Reflect.get(body, field);
 
-/** A UTF-16 surrogate half with its partner missing. */
-const UNPAIRED_SURROGATE =
-  /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
-
 /** The server's `sanitizeLeadText`: every U+0000 goes and every unpaired
- *  surrogate becomes U+FFFD, before any trim or check. */
-export const sanitizeLeadText = (value: string): string =>
-  value.replaceAll("\u0000", "").replace(UNPAIRED_SURROGATE, "\uFFFD");
+ *  surrogate becomes U+FFFD, before any trim or check. The lead name of
+ *  `sanitizeStaffText`. */
+export const sanitizeLeadText = sanitizeStaffText;
 
 /** The server's `trimmedIfText`: a string is trimmed, anything else stays. */
 const trimmedIfText = (value: unknown): unknown =>

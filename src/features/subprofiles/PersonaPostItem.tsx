@@ -7,8 +7,8 @@ import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { formatRelative } from "../../shared/lib/date";
 import { useFallbackImage } from "../../shared/lib/publicFileUrl";
-import { parseStudioLink } from "../studio/share/studioLinkTarget";
-import { StudioPostCard } from "../studio/share/StudioPostCard";
+import { PostLinkCardList } from "../../shared/links/postLinkCards/PostLinkCardList";
+import { postLinkForUrl } from "../../shared/links/postLinkCards/postLinkCards";
 import type { PersonaPostView } from "./api/personaPosts.adapters";
 import { PersonaPostComposer } from "./PersonaPostComposer";
 import { PersonaPostMenu, type PersonaPostMenuItem } from "./PersonaPostMenu";
@@ -24,7 +24,7 @@ const ABSOLUTE_DATE: Intl.DateTimeFormatOptions = {
 };
 
 /** The post's own content: body as written, a 4:3 photo frame, and the
- *  Studio card or a link card (inert in the editor preview). A photo the
+ *  Studio or Cinema card or a link card (inert in the editor preview). A photo the
  *  viewer may not load, or one that fails, drops the frame with it, so the
  *  post closes up around its text. */
 function PersonaPostContent({
@@ -35,9 +35,10 @@ function PersonaPostContent({
   isInteractive: boolean;
 }) {
   const { t } = useTranslation();
-  // A Studio link gets the Studio card; any other https link keeps the host
-  // card. Signed out, the card shows its no-access state and asks nothing.
-  const studioTarget = post.linkUrl ? parseStudioLink(post.linkUrl) : null;
+  // A Studio or Cinema link gets its card; any other https link keeps the
+  // host card. Signed out, the card shows its no-access state and asks
+  // nothing.
+  const postLink = post.linkUrl ? postLinkForUrl(post.linkUrl) : null;
   const { imageSrc, handleImageError } = useFallbackImage(post.imageUrl);
   return (
     <>
@@ -56,8 +57,8 @@ function PersonaPostContent({
           />
         </span>
       )}
-      {studioTarget ? (
-        <StudioPostCard target={studioTarget} isInteractive={isInteractive} />
+      {postLink ? (
+        <PostLinkCardList links={[postLink]} isInteractive={isInteractive} />
       ) : (
         post.link &&
         (isInteractive ? (

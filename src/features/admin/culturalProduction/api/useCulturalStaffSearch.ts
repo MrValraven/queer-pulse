@@ -1,18 +1,15 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import {
   isDebounceSettling,
   useDebouncedValue,
 } from "../../../../shared/hooks/useDebouncedValue";
-import { searchCulturalStaff } from "./culturalProduction.api";
 import {
   CULTURAL_SEARCH_QUERY_MAX,
   type CulturalStaffSummaryDTO,
 } from "./culturalProduction.types";
-import { culturalKeys } from "./culturalProductionKeys";
+import { useCulturalWorkspace } from "./useCulturalWorkspace";
 
 const SEARCH_DEBOUNCE_MS = 250;
-const LIVE_STALE_MS = 30_000;
 
 /** The staff picker's search state (the `LeadStaffSearch` shape). */
 export interface CulturalStaffSearch {
@@ -35,7 +32,7 @@ const NO_RESULTS: CulturalStaffSummaryDTO[] = [];
  * it stays out of error reports.
  */
 export function useCulturalStaffSearch(query: string): CulturalStaffSearch {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCulturalWorkspace();
   const typedTerm = Array.from(query.trim())
     .slice(0, CULTURAL_SEARCH_QUERY_MAX)
     .join("");
@@ -43,18 +40,11 @@ export function useCulturalStaffSearch(query: string): CulturalStaffSearch {
   // A cleared field skips the debounce, so the preview list asks at once.
   const term = typedTerm === "" ? "" : debouncedTerm;
   const searchQuery = useQuery<CulturalStaffSummaryDTO[]>({
-    queryKey: culturalKeys.staffSearch(term, demoMode),
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    queryKey: keys.staffSearch(term),
+    staleTime: storeStaleTimeMs,
     placeholderData: keepPreviousData,
     meta: { silentError: true, isPrivateQueryKey: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoSearchCulturalStaff } =
-          await import("../culturalProductionDemoStore");
-        return demoSearchCulturalStaff(term);
-      }
-      return searchCulturalStaff(term, signal);
-    },
+    queryFn: ({ signal }) => source.searchStaff(term, signal),
   });
   const isWaitingForDebounce =
     typedTerm !== "" && isDebounceSettling(typedTerm, term);

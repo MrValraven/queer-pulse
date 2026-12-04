@@ -241,7 +241,7 @@ export interface FundStep {
   bodyKey: string;
 }
 
-/** i18n Pattern A — this evergreen "how it works" copy is platform chrome,
+/** i18n Pattern A: this evergreen "how it works" copy is platform chrome,
  * translated via titleKey/bodyKey; the consumer resolves via t()/<Translation>. */
 export const fundSteps: FundStep[] = [
   {

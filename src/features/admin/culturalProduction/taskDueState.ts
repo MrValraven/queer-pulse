@@ -5,7 +5,7 @@ import type { CulturalTaskListItemDTO } from "./api/culturalProduction.types";
 export type TaskDueState = "done" | "overdue" | "today" | "upcoming" | "none";
 
 /** The due state of a task on `today` (`YYYY-MM-DD`, read with
- *  `lisbonLeadDay()` so the row and the server badge agree). */
+ *  `lisbonStaffDay()` so the row and the server badge agree). */
 export function taskDueStateOf(
   task: Pick<CulturalTaskListItemDTO, "status" | "dueOn">,
   today: string,

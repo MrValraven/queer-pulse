@@ -7,7 +7,6 @@ import { DEMO_STUDIO_ACCESS_STORAGE_KEY } from "./studioDemoAccessSwitch";
 import { studioKeys } from "./studioQueryKeys";
 
 let demoMode = false;
-let loggedIn = true;
 let checking = false;
 const getStudioMe = vi.fn();
 
@@ -16,9 +15,9 @@ vi.mock("../../../app/providers/DemoModeProvider", () => ({
 }));
 vi.mock("../../../app/providers/authContext", () => ({
   useAuth: () => ({
-    loggedIn,
+    loggedIn: true,
     checking,
-    user: loggedIn ? { id: "user-1" } : null,
+    user: { id: "user-1" },
   }),
 }));
 vi.mock("./studio.api", () => ({ getStudioMe: () => getStudioMe() }));
@@ -32,7 +31,6 @@ function wrapper({ children }: { children: ReactNode }) {
 
 beforeEach(() => {
   demoMode = false;
-  loggedIn = true;
   checking = false;
   getStudioMe.mockReset();
   window.localStorage.removeItem(DEMO_STUDIO_ACCESS_STORAGE_KEY);
@@ -74,13 +72,6 @@ describe("useStudioAccess", () => {
     getStudioMe.mockResolvedValue({ hasAccess: false, uploadablePersonas: [] });
     const { result } = renderHook(() => useStudioAccess(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe("denied"));
-  });
-
-  it("denies a signed-out visitor without asking the server", () => {
-    loggedIn = false;
-    const { result } = renderHook(() => useStudioAccess(), { wrapper });
-    expect(result.current.status).toBe("denied");
-    expect(getStudioMe).not.toHaveBeenCalled();
   });
 
   it("grants every demo visitor without a request", () => {

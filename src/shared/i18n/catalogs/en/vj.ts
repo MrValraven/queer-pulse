@@ -459,6 +459,8 @@ export const vj: Catalog = {
     "The uploaded file doesn't match its format, so it may be damaged. Export it again and upload the new file",
   "error.uploadMissing":
     "The upload stopped before the file reached the server. Upload it again",
+  "error.uploadTimedOut":
+    "The upload timed out: no part of the file moved for a minute. Check your connection and upload it again",
   "error.uploadHevc":
     "This MP4 uses HEVC, which browsers can't play. Export it as H.264",
   "error.uploadUnplayable":

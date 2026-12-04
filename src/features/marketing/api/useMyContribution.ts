@@ -1,9 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getMyContribution } from "./volunteering.api";
 import type { MyVolunteerContributionDTO } from "./volunteering.api";
-import { opportunityKeys } from "./opportunityKeys";
-import { VOLUNTEER_CONTRIBUTION_DEMO } from "../volunteerApplicants.data";
+import { opportunityKeysFor } from "./opportunityKeys";
+import { useOpportunitySource } from "./useOpportunitySource";
 
 /**
  * The viewer's OWN confirmed volunteer sessions and hours
@@ -15,16 +13,15 @@ import { VOLUNTEER_CONTRIBUTION_DEMO } from "../volunteerApplicants.data";
  * would 401 for a signed-out visitor, exactly as `useMyOpportunities` handles
  * the same problem.
  *
- * Demo mode serves a static stand-in and never touches the network.
+ * Read through the volunteering source port; the demo source serves a static
+ * stand-in and never touches the network.
  */
 export function useMyContribution(options: { enabled?: boolean } = {}) {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
+  const keys = opportunityKeysFor(source.scope);
   return useQuery<MyVolunteerContributionDTO>({
-    queryKey: opportunityKeys.contribution(demoMode),
+    queryKey: keys.contribution(),
     enabled: options.enabled ?? true,
-    queryFn: async () => {
-      if (demoMode) return VOLUNTEER_CONTRIBUTION_DEMO;
-      return getMyContribution();
-    },
+    queryFn: () => source.readMyContribution(),
   });
 }

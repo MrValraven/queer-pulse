@@ -2303,6 +2303,8 @@ export const gatherings: Catalog = {
     "Essa pessoa já não está na lista de espera, por isso não pode subir. Atualiza a lista para veres como está.",
   "actionError.atCapacity":
     "Todos os lugares estão ocupados, por isso ninguém pode subir da lista de espera. Aumenta a capacidade ou retira primeiro uma pessoa.",
+  "actionError.memberOutsideSpace":
+    "Essa pessoa já não tem um papel no espaço que organiza este evento, por isso não pode subir da lista de espera. Mantém o lugar e pode subir quando voltar a entrar no espaço.",
   "actionError.cannotBanYourself":
     "Não podes impedir-te de vir ao teu próprio evento.",
   "actionError.cannotBanHost":

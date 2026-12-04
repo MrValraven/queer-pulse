@@ -1062,6 +1062,8 @@ export const messages: Catalog = {
   "shareMenu.shareToCommunity": "Share to a community",
   "shareToCommunity.studioDefaultNote":
     "Been playing this on Studio and I think some of you will love it",
+  "shareToCommunity.cinemaDefaultNote":
+    "Just watched this on Cinema and I think some of you will love it",
   "shareToCommunity.ownPersonaNote":
     "Posting this from your account shows everyone in that community that you run {persona}",
   "shareMenu.copyFallbackToast":

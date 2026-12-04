@@ -1,15 +1,9 @@
-import {
-  useInfiniteQuery,
-  useQuery,
-  useQueryClient,
-  type InfiniteData,
-  type QueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../shared/api/client";
-import type { ItemsPage } from "../../../shared/api/pagination";
 import type { AmbassadorFocusArea } from "../../../shared/ambassadors/ambassadorFocusAreas.data";
 import { useDemoAwareMutation } from "../api/demoAwareMutation";
+import { adminQueue } from "../queue/adminQueue";
 import {
   getAdminAmbassadorHistory,
   getAdminAmbassadors,
@@ -43,65 +37,61 @@ function statusOf(row: AdminAmbassadorDTO): AdminAmbassadorStatus {
   return row.revokedAt ? "past" : "active";
 }
 
+type GrantDateField = "grantedAt" | "revokedAt";
+
 /** Newest first by `field`, the order the backend pages in. ISO timestamps
  *  sort as strings. */
+function compareNewestFirst(
+  left: AdminAmbassadorDTO,
+  right: AdminAmbassadorDTO,
+  field: GrantDateField,
+): number {
+  return (right[field] ?? "").localeCompare(left[field] ?? "");
+}
+
 function newestFirst(
   rows: AdminAmbassadorDTO[],
-  field: "grantedAt" | "revokedAt",
+  field: GrantDateField,
 ): AdminAmbassadorDTO[] {
   return [...rows].sort((left, right) =>
-    (right[field] ?? "").localeCompare(left[field] ?? ""),
+    compareNewestFirst(left, right, field),
   );
 }
 
-/** Demo mode answers the whole filtered list as one page, so
- *  `getNextPageParam` yields undefined and no page 2 is ever asked for. */
-function singlePage(rows: AdminAmbassadorDTO[]): ItemsPage<AdminAmbassadorDTO> {
-  return {
-    items: rows,
-    total: rows.length,
-    page: 1,
-    pageSize: rows.length || 1,
-  };
-}
-
-type AmbassadorPages = InfiniteData<ItemsPage<AdminAmbassadorDTO>>;
-
-function invalidateAmbassadors(queryClient: QueryClient) {
-  void queryClient.invalidateQueries({ queryKey: [ADMIN_AMBASSADORS_KEY] });
-  void queryClient.invalidateQueries({
-    queryKey: [ADMIN_AMBASSADOR_CIRCLE_KEY],
-  });
-  void queryClient.invalidateQueries({ queryKey: [PLATFORM_AMBASSADORS_KEY] });
+/** The other caches a decision refreshes beside the queue: the circle panel
+ *  and the platform-wide tag map. */
+function ambassadorSideKeys() {
+  return [[ADMIN_AMBASSADOR_CIRCLE_KEY], [PLATFORM_AMBASSADORS_KEY]];
 }
 
 /**
- * Rewrites every cached page of one tab, demo and live alike. `update` gets
- * each page's rows and whether it is the first page, the one a new row joins
- * at the top of.
+ * The grants queue, one tab per status, keyed
+ * `["admin-ambassadors", status, demoMode]` (status ahead of the mode). Live
+ * mode calls `GET /admin/ambassadors?status&page`; demo mode answers the
+ * writable fixture as a single page. A decided row leaves the tab it no longer
+ * matches and joins the top of the first page of a tab that now admits it and
+ * did not hold it yet.
  */
-function patchRows(
-  queryClient: QueryClient,
-  status: AdminAmbassadorStatus,
-  update: (
-    rows: AdminAmbassadorDTO[],
-    isFirstPage: boolean,
-  ) => AdminAmbassadorDTO[],
-) {
-  queryClient.setQueriesData<AmbassadorPages>(
-    { queryKey: [ADMIN_AMBASSADORS_KEY, status] },
-    (cache) =>
-      cache
-        ? {
-            ...cache,
-            pages: cache.pages.map((page, pageIndex) => ({
-              ...page,
-              items: update(page.items, pageIndex === 0),
-            })),
-          }
-        : cache,
-  );
-}
+export const ambassadorQueue = adminQueue<
+  AdminAmbassadorDTO,
+  { status: AdminAmbassadorStatus }
+>({
+  keyPrefix: ADMIN_AMBASSADORS_KEY,
+  filterFields: ["status"],
+  keyLayout: "filterThenDemoMode",
+  fetchPage: ({ filter, pageParam, signal }) =>
+    getAdminAmbassadors(filter.status, pageParam, signal),
+  // Read at fetch time: the decisions below rewrite `demoRows`.
+  demoRows: () => demoRows,
+  demoOrder: (first, second, { status }) =>
+    compareNewestFirst(
+      first,
+      second,
+      status === "past" ? "revokedAt" : "grantedAt",
+    ),
+  matchesFilter: (row, { status }) => statusOf(row) === status,
+  rowsEnteringFilter: "prependToFirstPage",
+});
 
 /**
  * One tab of grants, paginated, newest first (active by grant date, past by
@@ -109,28 +99,7 @@ function patchRows(
  * mode answers the writable fixture as a single page.
  */
 export function useAdminAmbassadors(status: AdminAmbassadorStatus) {
-  const { demoMode } = useDemoMode();
-  const query = useInfiniteQuery<ItemsPage<AdminAmbassadorDTO>>({
-    queryKey: [ADMIN_AMBASSADORS_KEY, status, demoMode],
-    initialPageParam: 1,
-    queryFn: ({ pageParam, signal }) =>
-      demoMode
-        ? Promise.resolve(
-            singlePage(
-              newestFirst(
-                demoRows.filter((row) => statusOf(row) === status),
-                status === "past" ? "revokedAt" : "grantedAt",
-              ),
-            ),
-          )
-        : getAdminAmbassadors(status, pageParam as number, signal),
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
-  });
-  const rows = query.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = query.data?.pages[0]?.total ?? 0;
+  const { query, rows, total } = ambassadorQueue.useList({ status });
   return { ...query, rows, total };
 }
 
@@ -211,41 +180,38 @@ function demoGrant({
   return row;
 }
 
+/**
+ * Grant waits for the server, then puts the new row at the top of the first
+ * page of Active, in `onSuccess`, and refreshes the queue, the circle and the
+ * tag map in both modes.
+ */
 export function useGrantAmbassador() {
-  const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
-  return useDemoAwareMutation<
-    AdminAmbassadorDTO,
-    Error,
-    GrantAmbassadorVariables
+  return ambassadorQueue.useDecision<
+    GrantAmbassadorVariables,
+    AdminAmbassadorDTO
   >({
-    demoMode,
-    meta: { silentError: true },
     demoResult: demoGrant,
     live: ({ member, focusArea, reason }) =>
       grantAmbassador({ memberSlug: member.slug, focusArea, reason }),
     logLabel: "admin.ambassador.grant",
     logContext: ({ member, focusArea }) => ({ slug: member.slug, focusArea }),
-    onSuccess: (row) => {
-      patchRows(queryClient, "active", (rows, isFirstPage) => {
-        const others = rows.filter((existing) => existing.id !== row.id);
-        return isFirstPage ? [row, ...others] : others;
-      });
-      invalidateAmbassadors(queryClient);
-    },
+    rowChange: { kind: "resultRow", row: (granted) => granted },
+    invalidateWhen: "successInBothModes",
+    alsoInvalidate: ambassadorSideKeys,
   });
 }
 
+/**
+ * A focus change waits for the server, then replaces the row where a cached
+ * tab already holds it (a tab missing the row is left alone), and refreshes
+ * the queue, the circle and the tag map in both modes.
+ */
 export function useChangeAmbassadorFocus() {
-  const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
-  return useDemoAwareMutation<
-    AdminAmbassadorDTO,
-    Error,
-    { row: AdminAmbassadorDTO; focusArea: AmbassadorFocusArea }
+  const ambassadorCache = ambassadorQueue.useCache();
+  return ambassadorQueue.useDecision<
+    { row: AdminAmbassadorDTO; focusArea: AmbassadorFocusArea },
+    AdminAmbassadorDTO
   >({
-    demoMode,
-    meta: { silentError: true },
     demoResult: ({ row, focusArea }) => {
       const updated = { ...row, focusArea };
       demoRows = demoRows.map((existing) =>
@@ -257,31 +223,24 @@ export function useChangeAmbassadorFocus() {
     logLabel: "admin.ambassador.focus",
     logContext: ({ row, focusArea }) => ({ id: row.id, focusArea }),
     onSuccess: (updated) => {
-      patchRows(queryClient, "active", (rows) =>
-        rows.map((existing) =>
-          existing.id === updated.id ? updated : existing,
-        ),
-      );
-      invalidateAmbassadors(queryClient);
+      ambassadorCache.updateRow(updated.id, () => updated);
     },
+    invalidateWhen: "successInBothModes",
+    alsoInvalidate: ambassadorSideKeys,
   });
 }
 
 /**
- * Revoke waits for the server and then moves the row from Active to Past in
- * the cache, in `onSuccess`. The row unmounts at that moment, which is why the
- * page hosts the confirm modal and moves focus to its heading afterwards.
+ * Revoke waits for the server and then moves the row from Active to the top
+ * of the first page of Past in the cache, in `onSuccess`. The row unmounts at
+ * that moment, which is why the page hosts the confirm modal and moves focus
+ * to its heading afterwards.
  */
 export function useRevokeAmbassador() {
-  const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
-  return useDemoAwareMutation<
-    AdminAmbassadorDTO,
-    Error,
-    { row: AdminAmbassadorDTO; reason: string }
+  return ambassadorQueue.useDecision<
+    { row: AdminAmbassadorDTO; reason: string },
+    AdminAmbassadorDTO
   >({
-    demoMode,
-    meta: { silentError: true },
     demoResult: ({ row, reason }) => {
       const revoked: AdminAmbassadorDTO = {
         ...row,
@@ -300,16 +259,9 @@ export function useRevokeAmbassador() {
     live: ({ row, reason }) => revokeAmbassador(row.id, reason),
     logLabel: "admin.ambassador.revoke",
     logContext: ({ row }) => ({ id: row.id }),
-    onSuccess: (revoked) => {
-      patchRows(queryClient, "active", (rows) =>
-        rows.filter((existing) => existing.id !== revoked.id),
-      );
-      patchRows(queryClient, "past", (rows, isFirstPage) => {
-        const others = rows.filter((existing) => existing.id !== revoked.id);
-        return isFirstPage ? [revoked, ...others] : others;
-      });
-      invalidateAmbassadors(queryClient);
-    },
+    rowChange: { kind: "resultRow", row: (revoked) => revoked },
+    invalidateWhen: "successInBothModes",
+    alsoInvalidate: ambassadorSideKeys,
   });
 }
 

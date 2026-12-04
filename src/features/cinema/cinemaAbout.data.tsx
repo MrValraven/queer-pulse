@@ -5,7 +5,7 @@ import type { TFunction } from "../../shared/i18n/types";
 
 /**
  * i18n Pattern B. The deed/principles/split/governance copy is
- * platform-authored co-op chrome — it ships in the bundle in both demo and
+ * platform-authored co-op chrome. It ships in the bundle in both demo and
  * live mode, so every paragraph here is translated. Curator names, roles,
  * pronouns, bios and focus tags below are that person's own profile content
  * and stay in English (docs/i18n/extraction-brief.md §1).
@@ -70,9 +70,8 @@ const PRINCIPLE_KEYS = [
 
 /**
  * Every title/body here renders via `<Translation>`, which resolves its own
- * string from the i18n context when mounted — there's no `t()` call to make
- * here, so (unlike the other builders in this file) this one takes no
- * translate function.
+ * string from the i18n context when mounted. With no `t()` call to make here,
+ * this builder is the one in this file that takes no translate function.
  */
 export function buildPrinciples(): Principle[] {
   return PRINCIPLE_KEYS.map(({ num, titleKey, bodyKey }) => ({
@@ -82,8 +81,8 @@ export function buildPrinciples(): Principle[] {
   }));
 }
 
-/** Revenue-split visual — how a rental divides. Percentages are fixed by the
- * co-op deed (see about.split.body1/2/3), not computed from these segments. */
+/** Revenue-split visual: how a rental divides. The co-op deed fixes the
+ * percentages (see about.split.body1/2/3); these segments only draw them. */
 export const splitSegments = [
   { pct: 80, tone: "fm" as const },
   { pct: 12, tone: "pay" as const },
@@ -184,9 +183,9 @@ export const curators: Curator[] = [
   },
 ];
 
-/** Governance tables — public ledger + how decisions get made. Chrome labels
+/** Governance tables: public ledger + how decisions get made. Chrome labels
  * and figures; `buildLedgerRows`/`buildDecisionRows` take `t`/`fmt` so
- * amounts format per locale instead of baking a currency/number in. */
+ * amounts format per locale from plain numbers. */
 export function buildLedgerRows(
   t: TFunction,
   fmt: Formatters,

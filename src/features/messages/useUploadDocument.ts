@@ -7,6 +7,8 @@ import {
   SHARED_CAUSE_KEY,
   type CauseErrorOverrides,
 } from "../../shared/api/causeErrorKey";
+import { UploadTransferError } from "../../shared/upload/uploadTransfer";
+import { transferToPresignedUrl } from "../../shared/upload/xhrUploadTransfer";
 import { confirmUpload, requestUpload } from "../members/api/uploads.api";
 import {
   DocumentProcessingError,
@@ -83,68 +85,52 @@ function storagePutFailure(status: number): DocumentProcessingError {
   return new DocumentProcessingError(copy.key, copy.values);
 }
 
-/** `PUT` the file to the presigned URL. No canvas/EXIF pipeline here (see
+/** The document error for a transfer that stopped with `error`. */
+function transferFailure(error: UploadTransferError): Error {
+  switch (error.reason) {
+    case "aborted":
+      return new DocumentUploadAbortedError();
+    case "rejected":
+      return storagePutFailure(error.status ?? 0);
+    case "network":
+      return new DocumentProcessingError(SHARED_CAUSE_KEY.noConnection);
+    case "timeout":
+      return new DocumentProcessingError(SHARED_CAUSE_KEY.timedOut);
+  }
+}
+
+/** `PUT` the file to the presigned URL through the shared Upload transfer
+ *  module (`transferToPresignedUrl`), which carries the progress, the abort
+ *  and the stall timeout. No canvas/EXIF pipeline here (see
  *  `DocumentComposerButton`'s own doc for why a document's metadata is
  *  shipped as-is): the raw `File` is the body, unlike `useUploadImage`'s
- *  processed `Blob`. One automatic retry on a transient (5xx/network)
- *  failure, mirroring `useUploadImage`'s own retry contract; an abort never
- *  retries. */
-function putOnce(
+ *  processed `Blob`. */
+async function putOnce(
   url: string,
   file: File,
   contentType: string,
   onProgress?: (percent: number) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    // Checked at the START of every attempt (the first one AND the one
-    // retry), not just once before the caller's first call: an abort that
-    // lands between two attempts must stop the retry from ever opening a new
-    // request rather than only catching an abort mid-flight.
-    if (signal?.aborted) {
-      reject(new DocumentUploadAbortedError());
-      return;
-    }
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", url);
-    xhr.withCredentials = false;
-    xhr.setRequestHeader("Content-Type", contentType);
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && onProgress) {
-        onProgress(Math.round((e.loaded / e.total) * 100));
-      }
-    };
-    // The abort listener stays attached until ONE of these fires (success,
-    // failure, or the abort itself) rather than only on
-    // `xhr.upload.onloadend`, so a settle path that skips the upload phase
-    // entirely (an immediate network failure) can't leave it attached past
-    // the point this promise has already settled.
-    function settle() {
-      signal?.removeEventListener("abort", onAbort);
-    }
-    function onAbort() {
-      settle();
-      xhr.abort();
-      reject(new DocumentUploadAbortedError());
-    }
-    xhr.onload = () => {
-      settle();
-      if (xhr.status >= 200 && xhr.status < 300) {
-        onProgress?.(100);
-        resolve();
-      } else {
-        reject(storagePutFailure(xhr.status));
-      }
-    };
-    xhr.onerror = () => {
-      settle();
-      reject(new DocumentProcessingError(SHARED_CAUSE_KEY.noConnection));
-    };
-    signal?.addEventListener("abort", onAbort);
-    xhr.send(file);
-  });
+  // Checked at the START of every attempt (the first one AND the one
+  // retry): an abort that lands between two attempts must stop the retry
+  // from ever opening a new request, on top of the abort the transfer
+  // itself catches mid-flight.
+  if (signal?.aborted) throw new DocumentUploadAbortedError();
+  try {
+    await transferToPresignedUrl(url, file, {
+      signal,
+      onProgress,
+      contentType,
+    });
+  } catch (error) {
+    if (error instanceof UploadTransferError) throw transferFailure(error);
+    throw error;
+  }
 }
 
+/** One automatic retry on any failure but an abort, mirroring
+ *  `useUploadImage`'s own retry contract; an abort never retries. */
 export async function putWithRetry(
   url: string,
   file: File,
@@ -154,8 +140,8 @@ export async function putWithRetry(
 ): Promise<void> {
   try {
     await putOnce(url, file, contentType, onProgress, signal);
-  } catch (err) {
-    if (err instanceof DocumentUploadAbortedError) throw err;
+  } catch (error) {
+    if (error instanceof DocumentUploadAbortedError) throw error;
     onProgress?.(0);
     await putOnce(url, file, contentType, onProgress, signal);
   }

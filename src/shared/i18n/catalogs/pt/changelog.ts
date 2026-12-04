@@ -41,8 +41,26 @@ export const changelog: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} alterações de infraestrutura",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-12-04.headline":
+    "As listas de espera ficam no espaço e as páginas de persona escondem eventos removidos.",
+  "changelog.entries.waitlists-follow-spaces.title":
+    "As listas de espera ficam no espaço",
+  "changelog.entries.waitlists-follow-spaces.body":
+    "Quem saiu de um espaço mantém o lugar na lista de espera, e as páginas de persona escondem eventos removidos.",
   "changelog.releases.2026-12-03.headline":
     "A página inicial mostra todas as secções depois de cada atualização, mesmo sem sessão.",
+  "changelog.entries.space-events-stay-inside.title":
+    "Os eventos de um espaço ficam no espaço",
+  "changelog.entries.space-events-stay-inside.body":
+    "Lembretes, avisos de alteração ou cancelamento e as presenças no perfil chegam só a quem está no espaço.",
+  "changelog.entries.removed-events-stay-hidden.title":
+    "Eventos removidos ficam escondidos e links de filmes ganham cartão",
+  "changelog.entries.removed-events-stay-hidden.body":
+    "Os eventos que a moderação removeu saem das listas de guardados, de presenças e passados, das caixas de entrada dos locais e dos cartões de comunidade, os eventos de um espaço chegam só a quem lá está, os links de filmes mostram o cartão nos fóruns e nas pré-visualizações de partilha, e os envios parados terminam ao fim de um minuto.",
+  "changelog.entries.persona-film-cards-steadier-vj.title":
+    "Cartões de filmes nos posts de personas e ecrãs de VJ mais estáveis",
+  "changelog.entries.persona-film-cards-steadier-vj.body":
+    "Um post de persona com um link de filme mostra agora o cartão, e os ecrãs de VJ voltam a ligar-se quando o servidor falha.",
   "changelog.entries.small-fixes-events-quizzes-pushes.title":
     "Linhas de eventos e quizzes mais arrumados",
   "changelog.entries.small-fixes-events-quizzes-pushes.body":

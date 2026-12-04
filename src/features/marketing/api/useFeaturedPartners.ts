@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../app/providers/authContext";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getPartners } from "./partners.api";
-import { cardToPartner } from "./partners.adapters";
+import { isDemoScope } from "../../../shared/api/sourceScope";
 import type { Partner } from "../partnerDetails.types";
 import type { PartnerTestimonial } from "../partnerDetails.types";
+import { usePartnershipSource } from "./usePartnershipSource";
 
 export interface FeaturedPartnersResult {
   partners: Partner[];
@@ -25,27 +24,19 @@ function firstTestimonial(partners: Partner[]): PartnerTestimonial | null {
 }
 
 /**
- * Featured partners for the For Organisations proof rail. Demo mode returns
- * the colocated FEATURED_PARTNERS_DEMO; live mode calls GET /partners?featured=true
- * (approved + featured only) and adapts each card. Partners are for signed-in
- * members only in both modes, so a signed-out visitor runs no query and gets
- * an empty rail, which the page leaves out.
+ * Featured partners for the For Organisations proof rail. The demo adapter
+ * returns the colocated FEATURED_PARTNERS_DEMO; the live adapter calls GET
+ * /partners?featured=true (approved + featured only) and adapts each card.
+ * Partners are for signed-in members only in both modes, so a signed-out
+ * visitor runs no query and gets an empty rail, which the page leaves out.
  */
 export function useFeaturedPartners(): FeaturedPartnersResult {
-  const { demoMode } = useDemoMode();
+  const source = usePartnershipSource();
   const { loggedIn } = useAuth();
   const query = useQuery<Partner[]>({
-    queryKey: ["featured-partners", demoMode, loggedIn],
+    queryKey: ["featured-partners", isDemoScope(source.scope), loggedIn],
     enabled: loggedIn,
-    queryFn: async () => {
-      if (demoMode) {
-        const { FEATURED_PARTNERS_DEMO } =
-          await import("../forOrganisationsProof.data");
-        return FEATURED_PARTNERS_DEMO;
-      }
-      const page = await getPartners({ featured: true });
-      return page.items.map(cardToPartner);
-    },
+    queryFn: () => source.readFeaturedPartners(),
   });
   const partners = query.data ?? [];
   return {

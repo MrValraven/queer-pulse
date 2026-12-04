@@ -1,12 +1,8 @@
-import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
 import {
-  createCulturalGuide,
-  createCulturalTaskBatch,
-  deleteCulturalGuide,
-  replaceCulturalGuide,
-} from "./culturalProduction.api";
+  useMutation,
+  useQueryClient,
+  type UseMutationResult,
+} from "@tanstack/react-query";
 import type {
   CreateCulturalGuideBody,
   CreateCulturalTaskBatchBody,
@@ -22,21 +18,19 @@ import {
   refreshAfterCulturalTaskBatch,
   saveCulturalGuideAnswer,
 } from "./culturalMutationCache";
+import { useCulturalWorkspace } from "./useCulturalWorkspace";
 
 export { useIsCulturalWriteInFlight } from "./culturalMutationCache";
 
-function loadDemoStore() {
-  return import("../culturalProductionDemoStore");
-}
-
-/** The mode and the cache handlers every guide write shares. */
+/** The source and the cache handlers every guide write shares. In demo the
+ *  store is the source, so the handlers run in both modes. */
 function useGuideCache() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCulturalWorkspace();
   const queryClient = useQueryClient();
   return {
-    demoMode,
+    source,
     saveGuide: (guide: CulturalGuideDTO) =>
-      saveCulturalGuideAnswer(queryClient, guide, demoMode),
+      saveCulturalGuideAnswer(queryClient, guide, keys),
     dropGuide: (guideId: string) => dropCulturalGuide(queryClient, guideId),
     refreshAfterBatch: () => refreshAfterCulturalTaskBatch(queryClient),
     onRefusal: (cause: unknown, guideId: string) =>
@@ -50,19 +44,13 @@ export function useCreateCulturalGuide(): UseMutationResult<
   Error,
   CreateCulturalGuideBody
 > {
-  const { demoMode, saveGuide } = useGuideCache();
-  return useDemoAwareMutation<CulturalGuideDTO, Error, CreateCulturalGuideBody>(
-    {
-      demoMode,
-      demoLatencyMs: 0,
-      meta: CULTURAL_SILENT_META,
-      mutationKey: CULTURAL_WRITE_KEY,
-      demoResult: async (body) =>
-        (await loadDemoStore()).demoCreateCulturalGuide(body),
-      live: (body) => createCulturalGuide(body),
-      onSuccess: (guide) => saveGuide(guide),
-    },
-  );
+  const { source, saveGuide } = useGuideCache();
+  return useMutation<CulturalGuideDTO, Error, CreateCulturalGuideBody>({
+    meta: CULTURAL_SILENT_META,
+    mutationKey: CULTURAL_WRITE_KEY,
+    mutationFn: (body) => source.createGuide(body),
+    onSuccess: (guide) => saveGuide(guide),
+  });
 }
 
 /** PUT guides/:id. A CULTURAL_GUIDE_EDIT_CONFLICT changes no cache: the
@@ -70,19 +58,11 @@ export function useCreateCulturalGuide(): UseMutationResult<
 export function useReplaceCulturalGuide(
   guideId: string,
 ): UseMutationResult<CulturalGuideDTO, Error, ReplaceCulturalGuideBody> {
-  const { demoMode, saveGuide, onRefusal } = useGuideCache();
-  return useDemoAwareMutation<
-    CulturalGuideDTO,
-    Error,
-    ReplaceCulturalGuideBody
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveGuide, onRefusal } = useGuideCache();
+  return useMutation<CulturalGuideDTO, Error, ReplaceCulturalGuideBody>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoReplaceCulturalGuide(guideId, body),
-    live: (body) => replaceCulturalGuide(guideId, body),
+    mutationFn: (body) => source.replaceGuide(guideId, body),
     onError: (cause) => onRefusal(cause, guideId),
     onSuccess: (guide) => saveGuide(guide),
   });
@@ -92,15 +72,11 @@ export function useReplaceCulturalGuide(
 export function useDeleteCulturalGuide(
   guideId: string,
 ): UseMutationResult<{ ok: true }, Error, void> {
-  const { demoMode, dropGuide, onRefusal } = useGuideCache();
-  return useDemoAwareMutation<{ ok: true }, Error, void>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, dropGuide, onRefusal } = useGuideCache();
+  return useMutation<{ ok: true }, Error, void>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async () =>
-      (await loadDemoStore()).demoDeleteCulturalGuide(guideId),
-    live: () => deleteCulturalGuide(guideId),
+    mutationFn: () => source.deleteGuide(guideId),
     onError: (cause) => onRefusal(cause, guideId),
     onSuccess: () => dropGuide(guideId),
   });
@@ -110,19 +86,11 @@ export function useDeleteCulturalGuide(
 export function useCreateCulturalTaskBatch(
   guideId: string,
 ): UseMutationResult<CulturalTaskBatchDTO, Error, CreateCulturalTaskBatchBody> {
-  const { demoMode, refreshAfterBatch, onRefusal } = useGuideCache();
-  return useDemoAwareMutation<
-    CulturalTaskBatchDTO,
-    Error,
-    CreateCulturalTaskBatchBody
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, refreshAfterBatch, onRefusal } = useGuideCache();
+  return useMutation<CulturalTaskBatchDTO, Error, CreateCulturalTaskBatchBody>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoCreateCulturalTaskBatch(guideId, body),
-    live: (body) => createCulturalTaskBatch(guideId, body),
+    mutationFn: (body) => source.createTaskBatch(guideId, body),
     onError: (cause) => onRefusal(cause, guideId),
     onSuccess: () => refreshAfterBatch(),
   });

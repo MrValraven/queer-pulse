@@ -1,4 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  UPLOAD_STALL_TIMEOUT_MS,
+  UploadTransferError,
+  isUploadTransferTimedOut,
+} from "../../../shared/upload/uploadTransfer";
 import {
   readCinemaCaptionFileProblem,
   uploadCinemaCaptionFile,
@@ -68,19 +73,70 @@ describe("readCinemaCaptionFileProblem", () => {
   });
 });
 
+type FakePutOutcome = { status: number } | "network" | "stall";
+
+/** A stand-in XMLHttpRequest whose PUT answers with `outcome`; every request
+ *  it builds is kept in `requests`. */
+function fakeXhrClass(outcome: FakePutOutcome) {
+  const requests: FakeXhr[] = [];
+  class FakeXhr {
+    status = 0;
+    withCredentials = true;
+    upload: { onprogress: ((event: ProgressEvent) => void) | null } = {
+      onprogress: null,
+    };
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    onabort: (() => void) | null = null;
+    ontimeout: (() => void) | null = null;
+    open = vi.fn();
+    setRequestHeader = vi.fn();
+    abort = vi.fn();
+    send = vi.fn(() => {
+      if (outcome === "stall") return;
+      queueMicrotask(() => {
+        if (outcome === "network") {
+          this.onerror?.();
+          return;
+        }
+        this.status = outcome.status;
+        this.onload?.();
+      });
+    });
+    constructor() {
+      requests.push(this);
+    }
+  }
+  return { FakeXhr, requests };
+}
+
+function presignAnswers(): void {
+  requestUpload.mockResolvedValue({
+    uploadUrl: "https://bucket.example/put",
+    key: "cinema-captions/abc.vtt",
+  });
+}
+
+function captionFailureOf(work: Promise<string>): Promise<unknown> {
+  return work.then(
+    () => null,
+    (reason: unknown) => reason,
+  );
+}
+
 describe("uploadCinemaCaptionFile", () => {
   beforeEach(() => {
     requestUpload.mockReset();
+  });
+  afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   it("presigns the cinema-captions kind and PUTs the bytes without cookies", async () => {
-    requestUpload.mockResolvedValue({
-      uploadUrl: "https://bucket.example/put",
-      key: "cinema-captions/abc.vtt",
-    });
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
-    vi.stubGlobal("fetch", fetchMock);
+    presignAnswers();
+    const { FakeXhr, requests } = fakeXhrClass({ status: 200 });
+    vi.stubGlobal("XMLHttpRequest", FakeXhr);
     const file = vttFile("WEBVTT\n");
     await expect(uploadCinemaCaptionFile(file, false)).resolves.toBe(
       "cinema-captions/abc.vtt",
@@ -90,34 +146,66 @@ describe("uploadCinemaCaptionFile", () => {
       "text/vtt",
       file.size,
     );
-    expect(fetchMock).toHaveBeenCalledWith("https://bucket.example/put", {
-      method: "PUT",
-      headers: { "Content-Type": "text/vtt" },
-      body: file,
-      credentials: "omit",
-    });
+    expect(requests).toHaveLength(1);
+    const [request] = requests;
+    expect(request?.open).toHaveBeenCalledWith(
+      "PUT",
+      "https://bucket.example/put",
+    );
+    expect(request?.setRequestHeader).toHaveBeenCalledWith(
+      "Content-Type",
+      "text/vtt",
+    );
+    expect(request?.send).toHaveBeenCalledWith(file);
+    expect(request?.withCredentials).toBe(false);
   });
 
   it("throws the storage status when the PUT is refused", async () => {
-    requestUpload.mockResolvedValue({
-      uploadUrl: "https://b.example/p",
-      key: "k",
-    });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({ ok: false, status: 403 }),
-    );
-    await expect(
+    presignAnswers();
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass({ status: 403 }).FakeXhr);
+    const error = await captionFailureOf(
       uploadCinemaCaptionFile(vttFile("WEBVTT\n"), false),
-    ).rejects.toMatchObject({ status: 403 });
+    );
+    expect(error).toBeInstanceOf(Error);
+    expect(error).toMatchObject({
+      message: "Caption file upload failed",
+      status: 403,
+    });
+    expect(isUploadTransferTimedOut(error)).toBe(false);
+  });
+
+  it("rejects a PUT with no answer as a network transfer failure", async () => {
+    presignAnswers();
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass("network").FakeXhr);
+    const error = await captionFailureOf(
+      uploadCinemaCaptionFile(vttFile("WEBVTT\n"), false),
+    );
+    expect(error).toBeInstanceOf(UploadTransferError);
+    expect(error).toMatchObject({ reason: "network", status: null });
+  });
+
+  it("fails a PUT that stalls for the transfer's stall timeout as a timeout", async () => {
+    vi.useFakeTimers();
+    presignAnswers();
+    vi.stubGlobal("XMLHttpRequest", fakeXhrClass("stall").FakeXhr);
+    const pending = captionFailureOf(
+      uploadCinemaCaptionFile(vttFile("WEBVTT\n"), false),
+    );
+    await vi.advanceTimersByTimeAsync(UPLOAD_STALL_TIMEOUT_MS);
+    const error = await pending;
+    expect(error).toBeInstanceOf(UploadTransferError);
+    expect(error).toMatchObject({ reason: "timeout" });
+    expect(isUploadTransferTimedOut(error)).toBe(true);
   });
 
   it("returns a demo key after 300 ms without a request", async () => {
     vi.useFakeTimers();
+    const { FakeXhr, requests } = fakeXhrClass({ status: 200 });
+    vi.stubGlobal("XMLHttpRequest", FakeXhr);
     const pending = uploadCinemaCaptionFile(vttFile("WEBVTT\n"), true);
     await vi.advanceTimersByTimeAsync(300);
     await expect(pending).resolves.toMatch(/^demo-captions\/.+\.vtt$/);
     expect(requestUpload).not.toHaveBeenCalled();
-    vi.useRealTimers();
+    expect(requests).toHaveLength(0);
   });
 });

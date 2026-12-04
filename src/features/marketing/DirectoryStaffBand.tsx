@@ -2,8 +2,8 @@ import { FiEdit2, FiShield } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { useAuth } from "../../app/providers/authContext";
 import { useHasStaffRole } from "../auth/api/useMyStaffRoles";
+import { useStaffCapabilities } from "../admin/staffCapabilities/useStaffCapabilities";
 import { adminListingEditPath } from "../admin/api/adminListingEdit.api";
 import { useDirectorySource } from "./api/useDirectorySource";
 import type { DirectoryPlace } from "./directoryPlaces";
@@ -36,9 +36,9 @@ function reportableSafeSpaceStatus(
  * the moderator surface, so a band there would point at the console its reader
  * is already standing in.
  *
- * Demo mode grants every staff role (see `useMyStaffRoles`), so every demo
- * visitor sees this band. That is intended: the sandbox is meant to show the
- * gated surfaces, the admin listing editor link included
+ * In the demo only a simulated admin holds `directory_moderator` (see
+ * `useMyStaffRoles`), so the band follows the role switcher. That admin sees
+ * the admin listing editor link too
  * (`capabilities.isListingEditorOpenToModerators`).
  */
 export function DirectoryStaffBand({
@@ -69,7 +69,7 @@ function StaffBandForModerators({
 }) {
   const { t } = useTranslation();
   const isDirectoryModerator = useHasStaffRole("directory_moderator");
-  const { role } = useAuth();
+  const { canEditPlatformListing } = useStaffCapabilities();
   const source = useDirectorySource();
   if (!isDirectoryModerator) return null;
 
@@ -81,7 +81,8 @@ function StaffBandForModerators({
   // (the PATCH answers 409 LISTING_HAS_OWNER), so the link needs an ownerless
   // listing too.
   const isAdmin =
-    source.capabilities.isListingEditorOpenToModerators || role === "admin";
+    source.capabilities.isListingEditorOpenToModerators ||
+    canEditPlatformListing;
   const isEditableByAdmin = isAdmin && place.isUnclaimed === true;
 
   return (

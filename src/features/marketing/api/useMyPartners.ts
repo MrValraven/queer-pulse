@@ -1,11 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  getMyPartners,
-  updateMyPartner,
-  type OwnedPartnerDTO,
-  type UpdatePartnerProfileDto,
-} from "./partners.api";
+import { isDemoScope } from "../../../shared/api/sourceScope";
+import type { OwnedPartnerDTO, UpdatePartnerProfileDto } from "./partners.api";
+import { usePartnershipSource } from "./usePartnershipSource";
 
 export const MY_PARTNERS_KEY = "my-partners";
 
@@ -26,17 +22,11 @@ export const MY_PARTNERS_KEY = "my-partners";
  * behind `ActiveMemberGuard` and 401s a signed-out visitor.
  */
 export function useMyPartners(options: { enabled?: boolean } = {}) {
-  const { demoMode } = useDemoMode();
+  const source = usePartnershipSource();
   return useQuery<OwnedPartnerDTO[]>({
-    queryKey: [MY_PARTNERS_KEY, demoMode],
+    queryKey: [MY_PARTNERS_KEY, isDemoScope(source.scope)],
     enabled: options.enabled ?? true,
-    queryFn: async () => {
-      if (demoMode) {
-        const { MY_PARTNERS_DEMO } = await import("./myPartners.mock.data");
-        return MY_PARTNERS_DEMO;
-      }
-      return getMyPartners();
-    },
+    queryFn: () => source.readMyPartners(),
   });
 }
 
@@ -46,22 +36,16 @@ export interface UpdateMyPartnerVars {
 }
 
 /**
- * A partner saving its own profile. No network in demo mode (the editor still
- * runs its full save/success path against the mock), and in live mode the
+ * A partner saving its own profile. The demo adapter touches no network (the
+ * editor still runs its full save/success path against the mock), and the
  * partner queries are invalidated alongside the owner's own, because the
  * edit changes the page members see, which is the whole point of it.
  */
 export function useUpdateMyPartner() {
-  const { demoMode } = useDemoMode();
+  const source = usePartnershipSource();
   const queryClient = useQueryClient();
   return useMutation<OwnedPartnerDTO | null, Error, UpdateMyPartnerVars>({
-    mutationFn: async ({ id, dto }) => {
-      if (demoMode) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        return null;
-      }
-      return updateMyPartner(id, dto);
-    },
+    mutationFn: ({ id, dto }) => source.updateMyPartner(id, dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [MY_PARTNERS_KEY] });
       void queryClient.invalidateQueries({ queryKey: ["partners"] });

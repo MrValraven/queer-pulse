@@ -7,7 +7,7 @@ export interface ContentNote {
 }
 
 export interface SubmitDraft {
-  // Step 1 — the film
+  // Step 1: the film
   title: string;
   originalTitle: string;
   year: string;
@@ -21,17 +21,17 @@ export interface SubmitDraft {
   notes: ContentNote[];
   poster: string | null;
   screener: string;
-  // Step 2 — accessibility
+  // Step 2: accessibility
   captions: string;
   captionLangs: string[];
   ad: string;
   signTracks: string[];
   accessNotes: string;
-  // Step 3 — rights
+  // Step 3: rights
   territory: string;
   term: string;
   rightsConfirmed: boolean;
-  // Step 4 — revenue
+  // Step 4: revenue
   revenue: string;
   rentPrice: string;
   buyPrice: string;
@@ -46,8 +46,8 @@ const INITIAL: SubmitDraft = {
   originalTitle: "",
   year: "",
   runtime: "",
-  // Canonical ISO codes, not display labels — see cinemaSubmit.data.ts's
-  // OptionKeyDef comment for why (i18n stored-value trap).
+  // Canonical ISO codes, the stored value whatever the language; see
+  // cinemaSubmit.data.ts's OptionKeyDef comment for why (i18n stored-value trap).
   country: "pt",
   language: "pt",
   format: "documentary",

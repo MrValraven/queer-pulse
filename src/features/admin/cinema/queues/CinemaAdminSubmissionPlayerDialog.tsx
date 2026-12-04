@@ -1,4 +1,3 @@
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import {
   Button,
   Collapse,
@@ -14,13 +13,15 @@ import { CinemaPlayer } from "../../../cinema/player/CinemaPlayer";
 import { cinemaFailureLine } from "../cinemaAdmin.model";
 import { useCinemaAdminSessionMint } from "../hooks/useCinemaAdminSessionMint";
 import { useCinemaAdminSubmissionPlayback } from "../hooks/useCinemaAdminSubmissionPlayback";
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
 import css from "./CinemaAdminQueues.module.css";
 
 /**
  * The staff player for a submission's uploaded file: mints a playback session
  * on open and plays it with the filmmaker's content notes. When the signed
  * session runs out it mints a fresh one at the same position; a refused mint
- * names its cause with "Start playback again". Demo paints the poster still.
+ * names its cause with "Start playback again". Without streaming playback it
+ * paints the poster still.
  */
 export function CinemaAdminSubmissionPlayerDialog({
   submission,
@@ -30,7 +31,7 @@ export function CinemaAdminSubmissionPlayerDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { source } = useCinemaAdminWorkspace();
   const playback = useCinemaAdminSubmissionPlayback(submission.id);
   // Only the newest mint applies, and nothing applies after close (ENG-709).
   const { session, start, remintAfterExpiry, retry } =
@@ -69,7 +70,7 @@ export function CinemaAdminSubmissionPlayerDialog({
             hasPhotosensitivityWarning={false}
             startPositionSeconds={start.positionSeconds}
             isGatePassed={start.isGatePassed}
-            isStill={demoMode}
+            isStill={!source.capabilities.hasStreamingPlayback}
             onSessionExpired={remintAfterExpiry}
           />
         )}

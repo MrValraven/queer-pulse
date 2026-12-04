@@ -524,6 +524,8 @@ export const quizshow: Catalog = {
   "stage.retry.refreshingSignIn": "Refreshing your sign-in",
   "stage.retry.rateLimited": "Too many tries. Waiting a moment",
   "stage.retry.serverError": "The server hit a problem. Trying again",
+  "stage.retry.sessionCheckFailed":
+    "We couldn't check your session. Trying again",
   "stage.retry.offline": "You're offline. Waiting for a connection",
   "stage.revealNote": "Fun fact",
   "stage.pollResults": "How everyone voted",

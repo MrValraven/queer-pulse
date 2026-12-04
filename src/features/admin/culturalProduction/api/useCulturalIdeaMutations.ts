@@ -1,15 +1,8 @@
-import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
 import {
-  addCulturalIdeaComment,
-  backCulturalIdea,
-  createCulturalIdea,
-  deleteCulturalIdea,
-  deleteCulturalIdeaComment,
-  unbackCulturalIdea,
-  updateCulturalIdea,
-} from "./culturalProduction.api";
+  useMutation,
+  useQueryClient,
+  type UseMutationResult,
+} from "@tanstack/react-query";
 import type {
   CreateCulturalIdeaBody,
   CulturalIdeaDTO,
@@ -22,21 +15,19 @@ import {
   refreshAfterCulturalRefusal,
   saveCulturalIdeaAnswer,
 } from "./culturalMutationCache";
+import { useCulturalWorkspace } from "./useCulturalWorkspace";
 
 export { useIsCulturalWriteInFlight } from "./culturalMutationCache";
 
-function loadDemoStore() {
-  return import("../culturalProductionDemoStore");
-}
-
-/** The mode and the cache handlers every idea write shares. */
+/** The source and the cache handlers every idea write shares. In demo the
+ *  store is the source, so the handlers run in both modes. */
 function useIdeaCache() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCulturalWorkspace();
   const queryClient = useQueryClient();
   return {
-    demoMode,
+    source,
     saveIdea: (idea: CulturalIdeaDTO) =>
-      saveCulturalIdeaAnswer(queryClient, idea, demoMode),
+      saveCulturalIdeaAnswer(queryClient, idea, keys),
     dropIdea: (ideaId: string) => dropCulturalIdea(queryClient, ideaId),
     onRefusal: (cause: unknown, ideaId: string | null) =>
       refreshAfterCulturalRefusal(queryClient, cause, { ideaId }),
@@ -49,15 +40,11 @@ export function useCreateCulturalIdea(): UseMutationResult<
   Error,
   CreateCulturalIdeaBody
 > {
-  const { demoMode, saveIdea } = useIdeaCache();
-  return useDemoAwareMutation<CulturalIdeaDTO, Error, CreateCulturalIdeaBody>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveIdea } = useIdeaCache();
+  return useMutation<CulturalIdeaDTO, Error, CreateCulturalIdeaBody>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoCreateCulturalIdea(body),
-    live: (body) => createCulturalIdea(body),
+    mutationFn: (body) => source.createIdea(body),
     onSuccess: (idea) => saveIdea(idea),
   });
 }
@@ -66,15 +53,11 @@ export function useCreateCulturalIdea(): UseMutationResult<
 export function useUpdateCulturalIdea(
   ideaId: string,
 ): UseMutationResult<CulturalIdeaDTO, Error, UpdateCulturalIdeaBody> {
-  const { demoMode, saveIdea, onRefusal } = useIdeaCache();
-  return useDemoAwareMutation<CulturalIdeaDTO, Error, UpdateCulturalIdeaBody>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveIdea, onRefusal } = useIdeaCache();
+  return useMutation<CulturalIdeaDTO, Error, UpdateCulturalIdeaBody>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoUpdateCulturalIdea(ideaId, body),
-    live: (body) => updateCulturalIdea(ideaId, body),
+    mutationFn: (body) => source.updateIdea(ideaId, body),
     onError: (cause) => onRefusal(cause, ideaId),
     onSuccess: (idea) => saveIdea(idea),
   });
@@ -84,15 +67,11 @@ export function useUpdateCulturalIdea(
 export function useDeleteCulturalIdea(
   ideaId: string,
 ): UseMutationResult<{ ok: true }, Error, void> {
-  const { demoMode, dropIdea, onRefusal } = useIdeaCache();
-  return useDemoAwareMutation<{ ok: true }, Error, void>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, dropIdea, onRefusal } = useIdeaCache();
+  return useMutation<{ ok: true }, Error, void>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async () =>
-      (await loadDemoStore()).demoDeleteCulturalIdea(ideaId),
-    live: () => deleteCulturalIdea(ideaId),
+    mutationFn: () => source.deleteIdea(ideaId),
     onError: (cause) => onRefusal(cause, ideaId),
     onSuccess: () => dropIdea(ideaId),
   });
@@ -102,20 +81,12 @@ export function useDeleteCulturalIdea(
 export function useToggleCulturalIdeaBacking(
   ideaId: string,
 ): UseMutationResult<CulturalIdeaDTO, Error, { isBacking: boolean }> {
-  const { demoMode, saveIdea, onRefusal } = useIdeaCache();
-  return useDemoAwareMutation<CulturalIdeaDTO, Error, { isBacking: boolean }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveIdea, onRefusal } = useIdeaCache();
+  return useMutation<CulturalIdeaDTO, Error, { isBacking: boolean }>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async ({ isBacking }) => {
-      const store = await loadDemoStore();
-      return isBacking
-        ? store.demoBackCulturalIdea(ideaId)
-        : store.demoUnbackCulturalIdea(ideaId);
-    },
-    live: ({ isBacking }) =>
-      isBacking ? backCulturalIdea(ideaId) : unbackCulturalIdea(ideaId),
+    mutationFn: ({ isBacking }) =>
+      isBacking ? source.backIdea(ideaId) : source.unbackIdea(ideaId),
     onError: (cause) => onRefusal(cause, ideaId),
     onSuccess: (idea) => saveIdea(idea),
   });
@@ -125,15 +96,11 @@ export function useToggleCulturalIdeaBacking(
 export function useAddCulturalIdeaComment(
   ideaId: string,
 ): UseMutationResult<CulturalIdeaDTO, Error, { body: string }> {
-  const { demoMode, saveIdea, onRefusal } = useIdeaCache();
-  return useDemoAwareMutation<CulturalIdeaDTO, Error, { body: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveIdea, onRefusal } = useIdeaCache();
+  return useMutation<CulturalIdeaDTO, Error, { body: string }>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoAddCulturalIdeaComment(ideaId, body),
-    live: (body) => addCulturalIdeaComment(ideaId, body),
+    mutationFn: (body) => source.addIdeaComment(ideaId, body),
     onError: (cause) => onRefusal(cause, ideaId),
     onSuccess: (idea) => saveIdea(idea),
   });
@@ -143,15 +110,11 @@ export function useAddCulturalIdeaComment(
 export function useDeleteCulturalIdeaComment(
   ideaId: string,
 ): UseMutationResult<CulturalIdeaDTO, Error, { commentId: string }> {
-  const { demoMode, saveIdea, onRefusal } = useIdeaCache();
-  return useDemoAwareMutation<CulturalIdeaDTO, Error, { commentId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveIdea, onRefusal } = useIdeaCache();
+  return useMutation<CulturalIdeaDTO, Error, { commentId: string }>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async ({ commentId }) =>
-      (await loadDemoStore()).demoDeleteCulturalIdeaComment(ideaId, commentId),
-    live: ({ commentId }) => deleteCulturalIdeaComment(ideaId, commentId),
+    mutationFn: ({ commentId }) => source.deleteIdeaComment(ideaId, commentId),
     onError: (cause) => onRefusal(cause, ideaId),
     onSuccess: (idea) => saveIdea(idea),
   });

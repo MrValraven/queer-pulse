@@ -22,6 +22,7 @@ import {
   DEMO_MOD_SLUG,
   type TeamRole,
 } from "../../../features/admin/adminRole";
+import { staffCapabilitiesFor } from "../../../features/admin/staffCapabilities/staffCapabilities";
 import type { NavMode } from "../../../app/providers/navModeContext";
 import styles from "./AccountMenu.module.css";
 
@@ -37,8 +38,8 @@ import styles from "./AccountMenu.module.css";
  * non-admin member (via `AdminMembersService.grantStaffRole`) already gives
  * them backend access and passes the matching authGate — the menu just needs
  * to surface a link to it. Admins remain covered because `useHasStaffRole`
- * treats them as a superset, and demo mode grants every staff role so the
- * sandbox stays explorable.
+ * treats them as a superset, and demo mode answers for the simulated role so
+ * the sandbox follows the role switcher.
  *
  * The VJ link follows the `vj_operator` grant the same way, for every viewer
  * below admin: VJ is the one console surface that grant opens, so the link
@@ -229,15 +230,15 @@ export function AccountLanguageRow() {
  * switch, and — in demo mode only — the simulated team role switch.
  *
  * All of it is QueerPulse-staff tooling, so it renders only for platform admins
- * (`role === "admin"`, the same gate as the Admin link in {@link RoleLinks}).
- * "Populate platform" swaps the whole app between mock and live data, and the
- * navigation-layout switch is a maintainer choice; a member should be handed
- * neither. Demo mode is the one exception: the simulated role there is a fiction
- * the viewer can set to `member`, and gating on it would strand them with no way
- * back to live data or to the role switch itself, so the sandbox keeps the
- * controls (mirroring how demo grants every staff role). A production build
- * without `VITE_DEMO=1` cannot reach demo mode at all, so there this is exactly
- * "admins only". */
+ * (the `seesMaintainerControls` capability, the same tier as the Admin link in
+ * {@link RoleLinks}). "Populate platform" swaps the whole app between mock and
+ * live data, and the navigation-layout switch is a maintainer choice; a member
+ * should be handed neither. Demo mode is the one exception: the simulated role
+ * there is a fiction the viewer can set to `member`, and gating on it would
+ * strand them with no way back to live data or to the role switch itself, so
+ * the capability table marks it `staysOnWhileSimulated` and the sandbox keeps
+ * the controls. A production build without `VITE_DEMO=1` cannot reach demo mode
+ * at all, so there this is exactly "admins only". */
 export function AccountMenuControls({
   demoMode,
   available,
@@ -267,7 +268,10 @@ export function AccountMenuControls({
   onNavigate?: () => void;
 }) {
   const { t } = useTranslation();
-  const isMaintainer = demoMode || role === "admin";
+  const isMaintainer = staffCapabilitiesFor({
+    role,
+    isRoleSimulated: canSwitch,
+  }).seesMaintainerControls;
   // Dev-only entry point into the /simulations sandbox (see
   // features/simulations/routes.tsx, which is itself a no-op in production):
   // it never reaches a member's build, so it stays available to whoever is

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api/client";
+import { UploadTransferError } from "../../../shared/upload/uploadTransfer";
 import {
   CINEMA_CAPTION_AVAILABILITY,
   CINEMA_CAPTION_TRACK_STATUSES,
@@ -231,6 +232,13 @@ describe("cinemaAdmin.model", () => {
       const refused = Object.assign(new Error("PUT failed"), { status: 403 });
       expect(cinemaFailureLine(t, "admin:cinema.x", refused)).toBe(
         "admin:cinema.x. shared:apiError.forbidden",
+      );
+    });
+
+    it("names a caption PUT that stalled as a stalled caption upload", () => {
+      const stalled = new UploadTransferError("timeout");
+      expect(cinemaFailureLine(t, "admin:cinema.x", stalled)).toBe(
+        "admin:cinema.x. admin:cinema.captions.problem.uploadTimedOut",
       );
     });
   });

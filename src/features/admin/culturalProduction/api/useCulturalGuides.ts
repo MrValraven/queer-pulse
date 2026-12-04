@@ -1,17 +1,10 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import {
-  getCulturalGuide,
-  getCulturalGuides,
-  shouldRetryCulturalRead,
-} from "./culturalProduction.api";
+import { shouldRetryCulturalRead } from "./culturalProduction.api";
 import {
   type CulturalGuideDTO,
   type CulturalGuideListDTO,
 } from "./culturalProduction.types";
-import { culturalKeys } from "./culturalProductionKeys";
-
-const LIVE_STALE_MS = 30_000;
+import { useCulturalWorkspace } from "./useCulturalWorkspace";
 
 /** Every guide in both languages. Demo reads the demo store, which only
  *  demo writes change, so it never goes stale there. */
@@ -19,20 +12,13 @@ export function useCulturalGuides(): UseQueryResult<
   CulturalGuideListDTO,
   Error
 > {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCulturalWorkspace();
   return useQuery<CulturalGuideListDTO, Error>({
-    queryKey: culturalKeys.guides(demoMode),
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    queryKey: keys.guides(),
+    staleTime: storeStaleTimeMs,
     retry: shouldRetryCulturalRead,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoListCulturalGuides } =
-          await import("../culturalProductionDemoStore");
-        return demoListCulturalGuides();
-      }
-      return getCulturalGuides(signal);
-    },
+    queryFn: ({ signal }) => source.readGuides(signal),
   });
 }
 
@@ -42,21 +28,13 @@ export function useCulturalGuides(): UseQueryResult<
 export function useCulturalGuide(
   guideId: string | null,
 ): UseQueryResult<CulturalGuideDTO, Error> {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCulturalWorkspace();
   return useQuery<CulturalGuideDTO, Error>({
-    queryKey: culturalKeys.guide(guideId ?? "", demoMode),
+    queryKey: keys.guide(guideId ?? ""),
     enabled: guideId !== null,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    staleTime: storeStaleTimeMs,
     retry: shouldRetryCulturalRead,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      const requestedId = guideId ?? "";
-      if (demoMode) {
-        const { demoGetCulturalGuide } =
-          await import("../culturalProductionDemoStore");
-        return demoGetCulturalGuide(requestedId);
-      }
-      return getCulturalGuide(requestedId, signal);
-    },
+    queryFn: ({ signal }) => source.readGuide(guideId ?? "", signal),
   });
 }

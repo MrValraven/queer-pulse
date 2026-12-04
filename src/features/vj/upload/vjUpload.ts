@@ -5,6 +5,12 @@ import {
   type VjClipDTO,
   type VjRefusalCode,
 } from "../../../shared/contracts/vj";
+import { createDemoUploadTransfer } from "../../../shared/upload/demoUploadTransfer";
+import {
+  UploadTransferError,
+  isUploadTransferAborted,
+} from "../../../shared/upload/uploadTransfer";
+import { transferToPresignedUrl } from "../../../shared/upload/xhrUploadTransfer";
 import { sanitizeGif } from "../../members/api/uploadProcessing";
 import {
   confirmUpload,
@@ -51,8 +57,6 @@ const DEFAULT_SEAMS: VjPrepareSeams = {
 };
 
 const SNIFF_BYTE_COUNT = 16;
-const DEMO_PROGRESS_STEP = 20;
-const DEMO_PROGRESS_STEP_MS = 120;
 
 /**
  * The clip title from a file name: the last extension dropped, trimmed and cut
@@ -226,80 +230,57 @@ function abortError(): DOMException {
   return new DOMException("vj-upload-aborted", "AbortError");
 }
 
-async function putThumbnail(
-  uploadUrl: string,
-  thumbnail: Blob,
-  signal: AbortSignal,
-): Promise<void> {
-  let response: Response;
-  try {
-    response = await fetch(uploadUrl, {
-      method: "PUT",
-      body: thumbnail,
-      headers: { "Content-Type": "image/webp" },
-      credentials: "omit",
-      signal,
-    });
-  } catch (error) {
-    if (signal.aborted) throw error;
-    throw new VjUploadFailure("VJ_UPLOAD_PUT_FAILED", { cause: error });
-  }
-  if (!response.ok) {
-    throw new VjUploadFailure("VJ_UPLOAD_PUT_FAILED", {
-      cause: new ApiError(response.status, "vj-thumbnail-put-failed"),
+/** The VJ object a storage PUT carries; it names the cause the row keeps. */
+export type VjPutObject = "clip" | "thumbnail" | "preview";
+
+/**
+ * A VJ transfer failure as this module names it: an abort is the
+ * DOMException AbortError, a storage refusal or a lost or stalled transfer
+ * is `VJ_UPLOAD_PUT_FAILED` with the cause kept for the row (a stall keeps
+ * the `UploadTransferError`, so `isUploadTransferTimedOut` reads it).
+ */
+function vjPutErrorOf(error: unknown, object: VjPutObject): unknown {
+  if (!(error instanceof UploadTransferError)) return error;
+  if (isUploadTransferAborted(error)) return abortError();
+  if (error.reason === "rejected") {
+    return new VjUploadFailure("VJ_UPLOAD_PUT_FAILED", {
+      cause: new ApiError(error.status ?? 0, `vj-${object}-put-failed`),
     });
   }
+  if (error.reason === "network") {
+    return new VjUploadFailure("VJ_UPLOAD_PUT_FAILED", {
+      cause: new TypeError(`vj-${object}-put-network`),
+    });
+  }
+  return new VjUploadFailure("VJ_UPLOAD_PUT_FAILED", { cause: error });
 }
 
-/** The clip PUT through XMLHttpRequest for upload progress (the studioAudioUpload shape). */
-function putClip(
+export interface VjPutOptions {
+  signal: AbortSignal;
+  contentType: string;
+  onProgress?: (percent: number) => void;
+}
+
+/**
+ * One VJ object PUT to its presigned URL through the shared live Upload
+ * transfer: no cookies, the stall timeout, and the caller's signal. Every
+ * failure is named by `vjPutErrorOf`.
+ */
+export async function putVjObject(
   uploadUrl: string,
-  prepared: VjPreparedClip,
-  options: VjUploadClipOptions,
+  body: Blob,
+  object: VjPutObject,
+  options: VjPutOptions,
 ): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
-    if (options.signal.aborted) {
-      reject(abortError());
-      return;
-    }
-    const request = new XMLHttpRequest();
-    const onAbort = () => request.abort();
-    options.signal.addEventListener("abort", onAbort, { once: true });
-    const settle = (error: Error | null) => {
-      options.signal.removeEventListener("abort", onAbort);
-      if (error === null) resolve();
-      else reject(error);
-    };
-    request.open("PUT", uploadUrl);
-    request.withCredentials = false;
-    request.setRequestHeader("Content-Type", prepared.contentType);
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) {
-        options.onProgress(
-          "uploading",
-          Math.round((event.loaded / event.total) * 100),
-        );
-      }
-    };
-    request.onload = () => {
-      if (request.status >= 200 && request.status < 300) settle(null);
-      else {
-        settle(
-          new VjUploadFailure("VJ_UPLOAD_PUT_FAILED", {
-            cause: new ApiError(request.status, "vj-clip-put-failed"),
-          }),
-        );
-      }
-    };
-    request.onerror = () =>
-      settle(
-        new VjUploadFailure("VJ_UPLOAD_PUT_FAILED", {
-          cause: new TypeError("vj-clip-put-network"),
-        }),
-      );
-    request.onabort = () => settle(abortError());
-    request.send(prepared.body);
-  });
+  try {
+    await transferToPresignedUrl(uploadUrl, body, {
+      signal: options.signal,
+      contentType: options.contentType,
+      onProgress: options.onProgress,
+    });
+  } catch (error) {
+    throw vjPutErrorOf(error, object);
+  }
 }
 
 /** The confirm refusals the VJ catalog has a line of its own for, as the VJ
@@ -349,10 +330,11 @@ async function uploadVjClipLive(
     prepared.thumbnail.size,
   );
   options.signal.throwIfAborted();
-  await putThumbnail(
+  await putVjObject(
     thumbnailPresign.uploadUrl,
     prepared.thumbnail,
-    options.signal,
+    "thumbnail",
+    { signal: options.signal, contentType: "image/webp" },
   );
   await confirmVjUpload(thumbnailPresign.key, "thumbnailStorageKey");
   options.signal.throwIfAborted();
@@ -362,7 +344,11 @@ async function uploadVjClipLive(
     prepared.byteSize,
   );
   options.signal.throwIfAborted();
-  await putClip(clipPresign.uploadUrl, prepared, options);
+  await putVjObject(clipPresign.uploadUrl, prepared.body, "clip", {
+    signal: options.signal,
+    contentType: prepared.contentType,
+    onProgress: (percent) => options.onProgress("uploading", percent),
+  });
   await confirmVjUpload(clipPresign.key, "storageKey");
   options.signal.throwIfAborted();
   options.onProgress("saving", 100);
@@ -378,38 +364,30 @@ async function uploadVjClipLive(
   });
 }
 
-function demoStepProgress(options: VjUploadClipOptions): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
-    let percent = 0;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const onAbort = () => {
-      if (timer !== null) clearTimeout(timer);
-      reject(abortError());
-    };
-    if (options.signal.aborted) {
-      reject(abortError());
-      return;
-    }
-    options.signal.addEventListener("abort", onAbort, { once: true });
-    const step = () => {
-      percent = Math.min(100, percent + DEMO_PROGRESS_STEP);
-      options.onProgress("uploading", percent);
-      if (percent === 100) {
-        options.signal.removeEventListener("abort", onAbort);
-        resolve();
-        return;
-      }
-      timer = setTimeout(step, DEMO_PROGRESS_STEP_MS);
-    };
-    timer = setTimeout(step, DEMO_PROGRESS_STEP_MS);
-  });
+/** 20 percent every 120 ms, so a demo clip upload ends in 600 ms. */
+const demoClipTransfer = createDemoUploadTransfer();
+
+/** Walks the demo upload progress; an abort is the DOMException AbortError. */
+async function demoStepProgress(
+  prepared: VjPreparedClip,
+  options: VjUploadClipOptions,
+): Promise<void> {
+  try {
+    // The demo adapter ignores the url and the body.
+    await demoClipTransfer("", prepared.body, {
+      signal: options.signal,
+      onProgress: (percent) => options.onProgress("uploading", percent),
+    });
+  } catch (error) {
+    throw isUploadTransferAborted(error) ? abortError() : error;
+  }
 }
 
 async function uploadVjClipDemo(
   prepared: VjPreparedClip,
   options: VjUploadClipOptions,
 ): Promise<VjClipDTO> {
-  await demoStepProgress(options);
+  await demoStepProgress(prepared, options);
   options.onProgress("saving", 100);
   const { demoCreateVjClip } = await import("../demo/vjDemoStore");
   options.signal.throwIfAborted();

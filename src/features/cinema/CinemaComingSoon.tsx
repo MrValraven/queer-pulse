@@ -23,10 +23,9 @@ import styles from "./CinemaComingSoon.module.css";
  * idea only: no price, revenue split, membership or ledger appears anywhere
  * on it.
  *
- * Deliberately uses the marketing `PageShell` rather than `CinemaShell`: the
- * cinema frame carries a "Sustain from EUR 7/mo" button and a footer full of
- * membership links, so rendering it would make an offer this page does not
- * make. Same reasoning as the Studio landing (`StudioUngrantedPage`).
+ * Deliberately uses the marketing `PageShell`: the `CinemaShell` frame carries
+ * a "Sustain from EUR 7/mo" button and a footer full of membership links, so
+ * rendering it would make an offer this page does not make. Same reasoning as the Studio landing (`StudioUngrantedPage`).
  */
 export function CinemaComingSoon() {
   const { t } = useTranslation();

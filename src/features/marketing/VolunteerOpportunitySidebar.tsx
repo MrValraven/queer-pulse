@@ -6,7 +6,7 @@ import type { Person } from "../../shared/api/refs";
 import type { VolunteerOpportunity } from "./volunteerOpportunities";
 import type { SignupRow } from "./api/volunteering.adapters";
 import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useOpportunitySource } from "./api/useOpportunitySource";
 import { useMemberContact } from "../connect/useMemberContact";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
@@ -35,8 +35,9 @@ const SIGN_IN = routes.signIn;
  * Renders nothing when there is nobody to address: a signed-out reader, an
  * erased poster, or the reader BEING the poster (belt and braces — the poster
  * is always inside `canReviewApplicants`, which suppresses this whole block).
- * Demo mode is the one fallback to the plain inbox: the mock registry has no
- * poster records at all, and the prototype inbox it lands in is populated.
+ * A source without poster records (`capabilities.hasPosterRecords` false, the
+ * demo registry) is the one fallback to the plain inbox, and the prototype
+ * inbox it lands in is populated.
  */
 function PosterContactCta({
   poster,
@@ -51,7 +52,7 @@ function PosterContactCta({
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useOpportunitySource();
   const viewerSlug = user?.profile?.slug ?? null;
   const contactablePoster =
     poster && poster.slug !== viewerSlug ? poster : null;
@@ -77,7 +78,7 @@ function PosterContactCta({
       </Button>
     );
   }
-  if (demoMode) {
+  if (!capabilities.hasPosterRecords) {
     return (
       <Button variant={variant} className={styles.ctaBtn} to={MESSAGES}>
         {messageLabel}
@@ -183,7 +184,7 @@ export function VolunteerOpportunitySidebar({
   /**
    * The member who posted this opportunity, so "message the team" opens a real
    * conversation with them. `null` when the API carried no poster (erased) and
-   * in demo mode, whose mock registry has no ownership records.
+   * when the source has no poster records (`capabilities.hasPosterRecords`).
    */
   poster: Person | null;
   /**

@@ -1,10 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  getListingContact,
-  type ListingContactDTO,
-} from "./listingEnquiries.api";
+import { isDemoScope } from "../../../shared/api/sourceScope";
+import type { ListingContactDTO } from "./listingEnquiries.api";
 import { DIRECTORY_KEY } from "./directoryQueryKey";
+import { useDirectorySource } from "./useDirectorySource";
 
 /** Query key segment for the per-caller contact read, so the send mutation can
  *  invalidate it by slug after a message lands or a cap bites. */
@@ -28,9 +26,10 @@ interface ListingContactOptions {
    */
   isEnabled: boolean;
   /**
-   * Demo mode only: whether the fixture's owner is on QueerPulse. The demo
-   * personas never reach the network, so the answer is built from the fixture
-   * the page is already rendering. A live read never consults this.
+   * Read by the demo adapter only: whether the fixture's owner is on
+   * QueerPulse. The demo personas never reach the network, so the answer is
+   * built from the fixture the page is already rendering. A live read never
+   * consults this.
    */
   isDemoOwnerOnPlatform: boolean;
 }
@@ -53,28 +52,18 @@ export function useListingContact({
   isEnabled,
   isDemoOwnerOnPlatform,
 }: ListingContactOptions): ListingContactResult {
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
 
   const contactQuery = useQuery<ListingContactDTO>({
-    queryKey: [DIRECTORY_KEY, LISTING_CONTACT_KEY, slug, demoMode],
+    queryKey: [
+      DIRECTORY_KEY,
+      LISTING_CONTACT_KEY,
+      slug,
+      isDemoScope(source.scope),
+    ],
     enabled: isEnabled,
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        return {
-          canMessageOwner: isDemoOwnerOnPlatform,
-          unavailableReason: isDemoOwnerOnPlatform ? null : "unclaimed",
-          replyRequiresConnection: true,
-          followUpAwaitsReply: true,
-          existingConversationId: null,
-          // The demo personas never send anything, so nothing counts against
-          // them and there is no cap to report.
-          hasReachedEnquiryLimit: false,
-          enquiryLimitReason: null,
-          enquiryLimitClearsAt: null,
-        };
-      }
-      return getListingContact(slug, signal);
-    },
+    queryFn: ({ signal }) =>
+      source.listingContact(slug, isDemoOwnerOnPlatform, signal),
   });
 
   return {

@@ -60,6 +60,8 @@ export function useGrantStudioAccess() {
     demoMode,
     demoLatencyMs: 0,
     mutationKey: ["admin-members", "studio-access", "grant"],
+    // The member drawer's Studio line toasts the reason itself.
+    meta: { silentError: true },
     demoResult: ({ memberId }) => ({
       userId: memberId,
       grantedAt: new Date().toISOString(),
@@ -96,6 +98,8 @@ export function useRevokeStudioAccess() {
     demoMode,
     demoLatencyMs: 0,
     mutationKey: ["admin-members", "studio-access", "revoke"],
+    // The member drawer's Studio line toasts the reason itself.
+    meta: { silentError: true },
     demoResult: () => undefined,
     live: ({ memberId }) => revokeMemberStudioAccess(memberId),
     onSuccess: (_result, { memberId }) =>

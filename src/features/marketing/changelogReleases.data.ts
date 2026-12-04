@@ -15,7 +15,14 @@ export const CHANGELOG_RELEASE_NOTES: Record<
   string,
   { highlights: string[]; pushes?: number }
 > = {
-  "3 Dec 2026": { highlights: [], pushes: 4 },
+  "3 Dec 2026": {
+    highlights: [
+      "event-hosts-see-real-counts",
+      "homepage-faces-load-every-time",
+      "removed-events-stay-hidden",
+    ],
+    pushes: 5,
+  },
   "2 Dec 2026": {
     highlights: [
       "cinema-across-queerpulse",

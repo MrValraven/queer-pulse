@@ -25,6 +25,7 @@ import {
   DEMO_VERIFICATION_REQUESTS,
   DEMO_VERIFICATION_REQUEST_COUNTS,
 } from "../verificationRequests.data";
+import { resetDemoVerificationDecisions } from "../verificationRequestsDemoDecisions";
 // Statically imported (unlike the live-mode hooks below, which are
 // re-imported per test via `loadLive()`) so this shares its module graph —
 // and therefore its `DemoModeContext`/`I18nContext` instances — with
@@ -64,6 +65,7 @@ afterAll(() => server.close());
 
 beforeEach(() => {
   window.localStorage.clear();
+  resetDemoVerificationDecisions();
 });
 
 /**

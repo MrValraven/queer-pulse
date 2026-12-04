@@ -452,8 +452,8 @@
   .shortCard {
     padding: 20px;
   }
-  /* Label over value: the serif value gets the full width instead of
-     wrapping ragged against a label column. */
+  /* Label over value: the serif value gets the full width and wraps evenly
+     under its label. */
   .shortRow {
     grid-template-columns: 1fr;
     row-gap: 4px;

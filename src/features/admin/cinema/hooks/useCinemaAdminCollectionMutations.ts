@@ -1,5 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   AdminCinemaCollection,
   CinemaCollectionBody,
@@ -7,20 +6,7 @@ import type {
   ReplaceCinemaCollectionCuratorsBody,
   ReplaceCinemaCollectionTitlesBody,
 } from "../../../cinema/api/cinema.types";
-import {
-  createAdminCinemaCollection,
-  deleteAdminCinemaCollection,
-  publishAdminCinemaCollection,
-  reorderAdminCinemaCollections,
-  replaceAdminCinemaCollectionCurators,
-  replaceAdminCinemaCollectionTitles,
-  unpublishAdminCinemaCollection,
-  updateAdminCinemaCollection,
-} from "../../api/cinemaAdminCuration.api";
-import { cinemaAdminKeys } from "../../api/cinemaAdmin.keys";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
-
-const loadDemo = () => import("../demo/cinemaAdminDemoCuration");
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
 
 /** Every console mutation shows its own line, so the global toast stays quiet. */
 const SILENT_META = { silentError: true } as const;
@@ -41,9 +27,9 @@ function collectionsInOrder(
 }
 
 function useCollectionsCache() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCinemaAdminWorkspace();
   const queryClient = useQueryClient();
-  const queryKey = cinemaAdminKeys.collections(demoMode);
+  const queryKey = keys.collections();
   const write = (collections: AdminCinemaCollection[]) =>
     queryClient.setQueryData<AdminCinemaCollection[]>(queryKey, collections);
   /** The answer replaces its row by id, or joins the end when it is new.
@@ -68,24 +54,18 @@ function useCollectionsCache() {
   const refetch = () => {
     void queryClient.invalidateQueries({ queryKey });
   };
-  return { demoMode, queryClient, queryKey, write, upsert, remove, refetch };
+  return { source, queryClient, queryKey, write, upsert, remove, refetch };
 }
 
 /** POST /admin/cinema/collections: a draft in the last position. */
 export function useCreateCinemaAdminCollection() {
-  const { demoMode, upsert } = useCollectionsCache();
-  return useDemoAwareMutation<
-    AdminCinemaCollection,
-    unknown,
-    CinemaCollectionBody
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, upsert } = useCollectionsCache();
+  return useMutation<AdminCinemaCollection, unknown, CinemaCollectionBody>({
     meta: SILENT_META,
-    demoResult: async (body) =>
-      (await loadDemo()).demoCreateAdminCinemaCollection(body),
-    live: (body) => createAdminCinemaCollection(body),
-    onSuccess: (collection) => upsert(collection),
+    mutationFn: (body) => source.createCollection(body),
+    onSuccess: (collection) => {
+      upsert(collection);
+    },
   });
 }
 
@@ -96,20 +76,18 @@ export interface UpdateCinemaAdminCollectionVariables {
 
 /** PATCH /admin/cinema/collections/:id */
 export function useUpdateCinemaAdminCollection() {
-  const { demoMode, upsert } = useCollectionsCache();
-  return useDemoAwareMutation<
+  const { source, upsert } = useCollectionsCache();
+  return useMutation<
     AdminCinemaCollection,
     unknown,
     UpdateCinemaAdminCollectionVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ collectionId, body }) =>
-      (await loadDemo()).demoUpdateAdminCinemaCollection(collectionId, body),
-    live: ({ collectionId, body }) =>
-      updateAdminCinemaCollection(collectionId, body),
-    onSuccess: (collection) => upsert(collection),
+    mutationFn: ({ collectionId, body }) =>
+      source.updateCollection(collectionId, body),
+    onSuccess: (collection) => {
+      upsert(collection);
+    },
   });
 }
 
@@ -120,23 +98,18 @@ export interface ReplaceCinemaAdminCollectionTitlesVariables {
 
 /** PUT /admin/cinema/collections/:id/titles: the order is the position. */
 export function useReplaceCinemaAdminCollectionTitles() {
-  const { demoMode, upsert } = useCollectionsCache();
-  return useDemoAwareMutation<
+  const { source, upsert } = useCollectionsCache();
+  return useMutation<
     AdminCinemaCollection,
     unknown,
     ReplaceCinemaAdminCollectionTitlesVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ collectionId, body }) =>
-      (await loadDemo()).demoReplaceAdminCinemaCollectionTitles(
-        collectionId,
-        body,
-      ),
-    live: ({ collectionId, body }) =>
-      replaceAdminCinemaCollectionTitles(collectionId, body),
-    onSuccess: (collection) => upsert(collection),
+    mutationFn: ({ collectionId, body }) =>
+      source.replaceCollectionTitles(collectionId, body),
+    onSuccess: (collection) => {
+      upsert(collection);
+    },
   });
 }
 
@@ -147,23 +120,18 @@ export interface ReplaceCinemaAdminCollectionCuratorsVariables {
 
 /** PUT /admin/cinema/collections/:id/curators */
 export function useReplaceCinemaAdminCollectionCurators() {
-  const { demoMode, upsert } = useCollectionsCache();
-  return useDemoAwareMutation<
+  const { source, upsert } = useCollectionsCache();
+  return useMutation<
     AdminCinemaCollection,
     unknown,
     ReplaceCinemaAdminCollectionCuratorsVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ collectionId, body }) =>
-      (await loadDemo()).demoReplaceAdminCinemaCollectionCurators(
-        collectionId,
-        body,
-      ),
-    live: ({ collectionId, body }) =>
-      replaceAdminCinemaCollectionCurators(collectionId, body),
-    onSuccess: (collection) => upsert(collection),
+    mutationFn: ({ collectionId, body }) =>
+      source.replaceCollectionCurators(collectionId, body),
+    onSuccess: (collection) => {
+      upsert(collection);
+    },
   });
 }
 
@@ -172,23 +140,20 @@ interface ReorderContext {
 }
 
 /** PUT /admin/cinema/collection-order. Optimistic: the list reads in the new
- *  order at once, a refusal puts the old order back, and a live refusal reads
- *  the server's own order again in case another console moved something. */
+ *  order at once, a refusal puts the old order back, and a server-kept
+ *  source then reads the server's own order again in case another console
+ *  moved something. */
 export function useReorderCinemaAdminCollections() {
-  const { demoMode, queryClient, queryKey, write, refetch } =
+  const { source, queryClient, queryKey, write, refetch } =
     useCollectionsCache();
-  return useDemoAwareMutation<
+  return useMutation<
     AdminCinemaCollection[],
     unknown,
     ReorderCinemaCollectionsBody,
     ReorderContext
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async (body) =>
-      (await loadDemo()).demoReorderAdminCinemaCollections(body),
-    live: (body) => reorderAdminCinemaCollections(body),
+    mutationFn: (body) => source.reorderCollections(body),
     onMutate: async ({ collectionIds }) => {
       await queryClient.cancelQueries({ queryKey });
       const previous =
@@ -198,9 +163,11 @@ export function useReorderCinemaAdminCollections() {
     },
     onError: (_error, _body, context) => {
       if (context?.previous) write(context.previous);
+      if (source.capabilities.isServerKept) refetch();
     },
-    onLiveError: () => refetch(),
-    onSuccess: (collections) => write(collections),
+    onSuccess: (collections) => {
+      write(collections);
+    },
   });
 }
 
@@ -211,26 +178,20 @@ export interface SetCinemaAdminCollectionPublishedVariables {
 
 /** POST /admin/cinema/collections/:id/publish or /unpublish. */
 export function useSetCinemaAdminCollectionPublished() {
-  const { demoMode, upsert } = useCollectionsCache();
-  return useDemoAwareMutation<
+  const { source, upsert } = useCollectionsCache();
+  return useMutation<
     AdminCinemaCollection,
     unknown,
     SetCinemaAdminCollectionPublishedVariables
   >({
-    demoMode,
-    demoLatencyMs: 0,
     meta: SILENT_META,
-    demoResult: async ({ collectionId, isPublished }) => {
-      const demo = await loadDemo();
-      return isPublished
-        ? demo.demoPublishAdminCinemaCollection(collectionId)
-        : demo.demoUnpublishAdminCinemaCollection(collectionId);
-    },
-    live: ({ collectionId, isPublished }) =>
+    mutationFn: ({ collectionId, isPublished }) =>
       isPublished
-        ? publishAdminCinemaCollection(collectionId)
-        : unpublishAdminCinemaCollection(collectionId),
-    onSuccess: (collection) => upsert(collection),
+        ? source.publishCollection(collectionId)
+        : source.unpublishCollection(collectionId),
+    onSuccess: (collection) => {
+      upsert(collection);
+    },
   });
 }
 
@@ -240,18 +201,12 @@ export interface DeleteCinemaAdminCollectionVariables {
 
 /** DELETE /admin/cinema/collections/:id: drafts only. */
 export function useDeleteCinemaAdminCollection() {
-  const { demoMode, remove } = useCollectionsCache();
-  return useDemoAwareMutation<
-    void,
-    unknown,
-    DeleteCinemaAdminCollectionVariables
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, remove } = useCollectionsCache();
+  return useMutation<void, unknown, DeleteCinemaAdminCollectionVariables>({
     meta: SILENT_META,
-    demoResult: async ({ collectionId }) =>
-      (await loadDemo()).demoDeleteAdminCinemaCollection(collectionId),
-    live: ({ collectionId }) => deleteAdminCinemaCollection(collectionId),
-    onSuccess: (_result, { collectionId }) => remove(collectionId),
+    mutationFn: ({ collectionId }) => source.deleteCollection(collectionId),
+    onSuccess: (_result, { collectionId }) => {
+      remove(collectionId);
+    },
   });
 }

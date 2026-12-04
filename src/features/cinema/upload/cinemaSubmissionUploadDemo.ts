@@ -1,3 +1,6 @@
+import { createDemoUploadTransfer } from "../../../shared/upload/demoUploadTransfer";
+import { isUploadTransferAborted } from "../../../shared/upload/uploadTransfer";
+
 /** How the demo upload steps: 10 percent every 150 ms, so it ends in 1.5 s. */
 const DEMO_STEP_MS = 150;
 const DEMO_STEP_PERCENT = 10;
@@ -15,21 +18,18 @@ export interface CinemaSubmissionUploadDemoCallbacks {
 export function startCinemaSubmissionUploadDemo(
   callbacks: CinemaSubmissionUploadDemoCallbacks,
 ): () => void {
-  let percent = 0;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const step = () => {
-    percent = Math.min(100, percent + DEMO_STEP_PERCENT);
-    callbacks.onProgress(percent);
-    if (percent === 100) {
-      timer = null;
-      callbacks.onFinished();
-      return;
-    }
-    timer = setTimeout(step, DEMO_STEP_MS);
-  };
-  timer = setTimeout(step, DEMO_STEP_MS);
-  return () => {
-    if (timer !== null) clearTimeout(timer);
-    timer = null;
-  };
+  const controller = new AbortController();
+  const demoTransfer = createDemoUploadTransfer({
+    stepPercent: DEMO_STEP_PERCENT,
+    stepMs: DEMO_STEP_MS,
+  });
+  // The demo adapter ignores the url and the body and sends no request.
+  const transfer = demoTransfer("", new Blob(), {
+    signal: controller.signal,
+    onProgress: callbacks.onProgress,
+  });
+  void transfer.then(callbacks.onFinished).catch((error: unknown) => {
+    if (!isUploadTransferAborted(error)) throw error;
+  });
+  return () => controller.abort();
 }

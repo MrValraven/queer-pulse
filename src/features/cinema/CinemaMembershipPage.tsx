@@ -1,7 +1,7 @@
 import { CinemaShell } from "./CinemaShell";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { LiveCinemaMembershipPage } from "./live/LiveCinemaMembershipPage";
 import {
   CinemaMembershipTiers,
@@ -10,10 +10,13 @@ import {
 } from "./CinemaMembershipPays";
 import styles from "./CinemaMembershipPage.module.css";
 
-/** Demo keeps the full mock page; live renders the live Membership page. */
+/**
+ * The showcase keeps the full mock page; live renders the live Membership
+ * page.
+ */
 export function CinemaMembershipPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <LiveCinemaMembershipPage />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <LiveCinemaMembershipPage />;
   return <DemoCinemaMembershipPage />;
 }
 

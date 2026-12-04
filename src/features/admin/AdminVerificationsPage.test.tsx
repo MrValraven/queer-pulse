@@ -1,11 +1,18 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { readableTextIs } from "../../test/readableText";
 import { TestProviders } from "../../test/TestProviders";
 import { AdminVerificationsPage } from "./AdminVerificationsPage";
 import { ADMIN_VERIFICATIONS_DEMO } from "./adminVerifications.data";
 import { DEMO_VERIFICATION_REQUESTS } from "./verificationRequests.data";
+import { resetDemoVerificationDecisions } from "./verificationRequestsDemoDecisions";
+
+// Demo decisions are kept for the session (module state), so each case
+// starts from the fixture as written.
+beforeEach(() => {
+  resetDemoVerificationDecisions();
+});
 
 /**
  * Demo-mode page contract for the two-segment console (Task 9): **Review

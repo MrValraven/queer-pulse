@@ -1,22 +1,11 @@
-import type { UseMutationResult } from "@tanstack/react-query";
+import { useMutation, type UseMutationResult } from "@tanstack/react-query";
 import type {
   AdminCinemaTitle,
   ReplaceCinemaContentNotesBody,
   UpdateCinemaCaptionTrackBody,
 } from "../../../cinema/api/cinema.types";
-import {
-  addAdminCinemaCaptionTrack,
-  removeAdminCinemaCaptionTrack,
-  replaceAdminCinemaCaptionFile,
-  replaceAdminCinemaContentNotes,
-  updateAdminCinemaCaptionTrack,
-} from "../../api/cinemaAdminTitles.api";
-import {
-  readCinemaCaptionFileProblem,
-  uploadCinemaCaptionFile,
-} from "../../api/cinemaCaptionUpload";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
 import { CinemaCaptionFileError } from "../cinemaAdmin.model";
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
 import { useCinemaAdminTitleWriter } from "./useCinemaAdminTitleMutations";
 
 // A caption file refused on this device. Its copy key is
@@ -25,20 +14,6 @@ export { CinemaCaptionFileError };
 
 const SILENT = { silentError: true } as const;
 
-const demoTitles = () => import("../demo/cinemaAdminDemoTitles");
-
-/** Checks the file on this device, then stores it. A local problem rejects
- *  with `CinemaCaptionFileError` before any request is made. A refused storage
- *  PUT rejects with an Error carrying a numeric `status`. */
-async function storedCaptionKey(
-  file: File,
-  demoMode: boolean,
-): Promise<string> {
-  const problem = await readCinemaCaptionFileProblem(file);
-  if (problem !== null) throw new CinemaCaptionFileError(problem);
-  return uploadCinemaCaptionFile(file, demoMode);
-}
-
 interface AddCaptionTrackVariables {
   file: File;
   language: string;
@@ -46,32 +21,19 @@ interface AddCaptionTrackVariables {
   isClosedCaptions: boolean;
 }
 
+/** Checks and stores the caption file first (`storeCaptionFile`), then adds
+ *  the track for the stored key. A wrong file reads the same whichever
+ *  adapter answers. */
 export function useAddCinemaAdminCaptionTrack(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, AddCaptionTrackVariables> {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<
-    AdminCinemaTitle,
-    unknown,
-    AddCaptionTrackVariables
-  >({
-    demoMode,
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, AddCaptionTrackVariables>({
     meta: SILENT,
-    // The demo store checks the file like the live path does, so a wrong file
-    // reads the same in both modes.
-    demoLatencyMs: 0,
-    demoResult: async ({ file, language, label, isClosedCaptions }) => {
-      const vttKey = await storedCaptionKey(file, true);
-      return (await demoTitles()).demoAddAdminCinemaCaptionTrack(titleId, {
-        language,
-        label,
-        isClosedCaptions,
-        vttKey,
-      });
-    },
-    live: async ({ file, language, label, isClosedCaptions }) => {
-      const vttKey = await storedCaptionKey(file, false);
-      return addAdminCinemaCaptionTrack(titleId, {
+    mutationFn: async ({ file, language, label, isClosedCaptions }) => {
+      const vttKey = await source.storeCaptionFile(file);
+      return source.addCaptionTrack(titleId, {
         language,
         label,
         isClosedCaptions,
@@ -90,17 +52,15 @@ export function useUpdateCinemaAdminCaptionTrack(
   { trackId: string; body: UpdateCinemaCaptionTrackBody }
 > {
   void titleId;
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<
     AdminCinemaTitle,
     unknown,
     { trackId: string; body: UpdateCinemaCaptionTrackBody }
   >({
-    demoMode,
     meta: SILENT,
-    demoResult: async ({ trackId, body }) =>
-      (await demoTitles()).demoUpdateAdminCinemaCaptionTrack(trackId, body),
-    live: ({ trackId, body }) => updateAdminCinemaCaptionTrack(trackId, body),
+    mutationFn: ({ trackId, body }) => source.updateCaptionTrack(trackId, body),
     onSuccess: keepTitle,
   });
 }
@@ -113,24 +73,17 @@ export function useReplaceCinemaAdminCaptionFile(
   { trackId: string; file: File }
 > {
   void titleId;
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<
     AdminCinemaTitle,
     unknown,
     { trackId: string; file: File }
   >({
-    demoMode,
     meta: SILENT,
-    demoLatencyMs: 0,
-    demoResult: async ({ trackId, file }) => {
-      const vttKey = await storedCaptionKey(file, true);
-      return (await demoTitles()).demoReplaceAdminCinemaCaptionFile(trackId, {
-        vttKey,
-      });
-    },
-    live: async ({ trackId, file }) => {
-      const vttKey = await storedCaptionKey(file, false);
-      return replaceAdminCinemaCaptionFile(trackId, { vttKey });
+    mutationFn: async ({ trackId, file }) => {
+      const vttKey = await source.storeCaptionFile(file);
+      return source.replaceCaptionFile(trackId, { vttKey });
     },
     onSuccess: keepTitle,
   });
@@ -140,13 +93,11 @@ export function useRemoveCinemaAdminCaptionTrack(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, { trackId: string }> {
   void titleId;
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<AdminCinemaTitle, unknown, { trackId: string }>({
-    demoMode,
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, { trackId: string }>({
     meta: SILENT,
-    demoResult: async ({ trackId }) =>
-      (await demoTitles()).demoRemoveAdminCinemaCaptionTrack(trackId),
-    live: ({ trackId }) => removeAdminCinemaCaptionTrack(trackId),
+    mutationFn: ({ trackId }) => source.removeCaptionTrack(trackId),
     onSuccess: keepTitle,
   });
 }
@@ -154,17 +105,11 @@ export function useRemoveCinemaAdminCaptionTrack(
 export function useReplaceCinemaAdminContentNotes(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, ReplaceCinemaContentNotesBody> {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<
-    AdminCinemaTitle,
-    unknown,
-    ReplaceCinemaContentNotesBody
-  >({
-    demoMode,
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, ReplaceCinemaContentNotesBody>({
     meta: SILENT,
-    demoResult: async (body) =>
-      (await demoTitles()).demoReplaceAdminCinemaContentNotes(titleId, body),
-    live: (body) => replaceAdminCinemaContentNotes(titleId, body),
+    mutationFn: (body) => source.replaceContentNotes(titleId, body),
     onSuccess: keepTitle,
   });
 }

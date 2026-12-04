@@ -10,9 +10,7 @@ import { EditSuggestionsSection } from "./EditSuggestionsSection";
 import { ListingClaimsSection } from "./ListingClaimsSection";
 import { ListingDraftsSection } from "./ListingDraftsSection";
 import { AdminDirectoryPartnersSection } from "./AdminDirectoryPartnersSection";
-import { listingViewsFor, type ListingViewTab } from "./adminListingViews";
-import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useListingViews, type ListingViewTab } from "./adminListingViews";
 import { AdminListingQueueView } from "./AdminListingQueueView";
 import { useListingQueueState } from "./useListingQueueState";
 import { LISTING_QUEUE_HEADING_ID } from "./listingQueueFocus";
@@ -32,17 +30,6 @@ function isViewTab(
   views: readonly ViewTab[],
 ): value is ViewTab {
   return views.some((viewOption) => viewOption === value);
-}
-
-/** The views this viewer may open. Unfinished drafts and directory
- *  partners are Admin only (their routes are `@Roles(Admin)`, and reaching
- *  out goes through the Admin-only official thread), so a moderator or a
- *  `directory_moderator` grant holder is never offered a tab the API refuses.
- *  Gated like `ListingPreviewDrawer`'s delegation section. */
-function useListingViews(): ViewTab[] {
-  const { role } = useAuth();
-  const { demoMode } = useDemoMode();
-  return listingViewsFor({ role, isDemoMode: demoMode });
 }
 
 /**

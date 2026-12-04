@@ -50,7 +50,8 @@ describe("StudioPage", () => {
   });
 
   it("the visitor preview gets the landing", async () => {
-    // Demo grants every staff role, so the preview parameter takes effect.
+    // The demo defaults to a simulated admin, so the preview parameter takes
+    // effect.
     renderStudioPage(["/studio?preview=visitor"]);
     expect(await screen.findByText("StudioLandingPage")).toBeInTheDocument();
     expect(screen.queryByText("StudioRoom")).toBeNull();

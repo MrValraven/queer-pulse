@@ -4,6 +4,7 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { foldForSearch } from "../connect/connectionsFilter";
 import { useReassignAdminCommunityOwner } from "./api/useAdminCommunityActions";
+import { adminCommunityMemberErrorKey } from "./adminCommunityMemberErrors";
 import type { Community } from "./adminCommunities.data";
 import {
   ModeratorCandidateSearchField,
@@ -102,9 +103,13 @@ export function AdminReassignOwnerModal({
           );
           onClose();
         },
-        onError: () =>
+        onError: (error) =>
           showToast(
-            t("admin:communities.settings.overrides.reassignFailedToast"),
+            t(
+              adminCommunityMemberErrorKey(error) ??
+                "admin:communities.settings.overrides.reassignFailedToast",
+              { name: selectedOption.name },
+            ),
             "error",
           ),
       },

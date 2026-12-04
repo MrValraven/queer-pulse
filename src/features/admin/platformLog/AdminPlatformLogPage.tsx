@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useAuth } from "../../../app/providers/authContext";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "../staffCapabilities/useStaffCapabilities";
 import { routes } from "../../../app/routeMap";
 import { AdminShell } from "../../../shared/components/layout/AdminShell";
 import { FadeIn } from "../../../shared/components/ui";
@@ -23,6 +22,7 @@ import {
   type PlatformLogFilters,
 } from "./platformLogFilters";
 import { rowForViewer } from "./platformLogViewer";
+import { usePlatformLogLinkAccess } from "./usePlatformLogLinkAccess";
 
 const NO_FILTERS: PlatformLogFilters = {
   categories: [],
@@ -43,22 +43,22 @@ interface PickedMember {
 export function AdminPlatformLogPage() {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const { role, staffRoles } = useAuth();
-  const { demoMode } = useDemoMode();
-  const isAdmin = demoMode || role === "admin";
+  const { seesMemberLogEntries } = useStaffCapabilities();
+  // Subject links follow the admin rail (see `usePlatformLogLinkAccess`).
+  const { isAdmin: isRailAdmin, staffRoles } = usePlatformLogLinkAccess();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(
-    () => readPlatformLogFilters(searchParams, isAdmin),
-    [searchParams, isAdmin],
+    () => readPlatformLogFilters(searchParams, seesMemberLogEntries),
+    [searchParams, seesMemberLogEntries],
   );
-  const query = usePlatformLog(filters, isAdmin);
+  const query = usePlatformLog(filters, seesMemberLogEntries);
   const memberId = filters.memberId;
   const rows = useMemo(() => {
-    const viewer = { isAdmin, staffRoles, memberId };
+    const viewer = { isAdmin: isRailAdmin, staffRoles, memberId };
     return (query.data?.pages ?? [])
       .flatMap((page) => page.data)
       .map((entry) => rowForViewer(toPlatformLogRow(entry, t, fmt), viewer));
-  }, [query.data, t, fmt, isAdmin, staffRoles, memberId]);
+  }, [query.data, t, fmt, isRailAdmin, staffRoles, memberId]);
   // The name clicked in a row, so the member chip can say who it filters by
   // while the narrowed log is still loading.
   const [pickedMember, setPickedMember] = useState<PickedMember | null>(null);
@@ -129,7 +129,7 @@ export function AdminPlatformLogPage() {
       <FadeIn delay={60}>
         <PlatformLogFilterBar
           filters={filters}
-          isAdmin={isAdmin}
+          isAdmin={seesMemberLogEntries}
           memberName={memberName}
           memberChipRef={memberChipRef}
           filterBarRef={filterBarRef}

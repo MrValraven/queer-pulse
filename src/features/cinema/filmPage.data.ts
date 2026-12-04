@@ -2,8 +2,8 @@
 export const FILM_POSTER =
   "https://images.unsplash.com/photo-1753944847480-92f369a5f00e?q=80&w=600&auto=format&fit=crop";
 
-/** Tip-jar quick amounts; `null` is the "···" custom-amount slot (decorative,
- * not user-facing copy). Amounts are plain numbers so the component can format
+/** Tip-jar quick amounts; `null` is the "···" custom-amount slot (a decorative
+ * mark with no copy). Amounts are plain numbers so the component can format
  * them with `fmt.currency()` per locale. */
 export const TIP_AMOUNTS: (number | null)[] = [3, 7, 15, 30, null];
 

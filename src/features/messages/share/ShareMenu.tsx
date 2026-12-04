@@ -27,7 +27,10 @@ import { MENU_ITEM_SELECTOR, moveMenuFocus } from "./shareMenuFocus";
 import { toAbsoluteShareUrl } from "./shareToChat.helpers";
 import { useShareMenuItems } from "./useShareMenuItems";
 import { useShareToChat } from "./useShareToChat";
-import { useShareToCommunityPicker } from "./useShareToCommunityPicker";
+import {
+  SHARE_TO_COMMUNITY_DEFAULT_NOTE_KEY,
+  useShareToCommunityPicker,
+} from "./useShareToCommunityPicker";
 import styles from "./ShareMenu.module.css";
 
 // Lazy: the community modal only matters on Studio menus, so its chunk stays
@@ -46,10 +49,10 @@ const MENU_EXIT_MS = 90;
 
 /**
  * Every way to pass something on, behind one Share trigger: a message inside
- * QueerPulse, a post in one of your communities (Studio links), WhatsApp,
- * the surface's own `extraItems`, the device's share sheet, the composed
- * message and the bare link (`useShareMenuItems` lists them). The caller
- * describes the thing once in `content`.
+ * QueerPulse, a post in one of your communities (Studio and film links),
+ * WhatsApp, the surface's own `extraItems`, the device's share sheet, the
+ * composed message and the bare link (`useShareMenuItems` lists them). The
+ * caller describes the thing once in `content`.
  *
  * ```tsx
  * <ShareMenu
@@ -249,7 +252,11 @@ export function ShareMenu({
               key="share-to-community"
               title={content.title}
               url={toAbsoluteShareUrl(content.path)}
-              defaultNote={t("messages:shareToCommunity.studioDefaultNote")}
+              defaultNote={t(
+                SHARE_TO_COMMUNITY_DEFAULT_NOTE_KEY[
+                  shareToCommunity.cardKind ?? "studio"
+                ],
+              )}
               notice={
                 shareToCommunity.ownPersonaName
                   ? t("messages:shareToCommunity.ownPersonaNote", {

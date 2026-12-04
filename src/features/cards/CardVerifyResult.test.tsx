@@ -47,14 +47,18 @@ describe("CardVerifyResult", () => {
     renderResult(active);
     expect(await screen.findByText("Rita Valente")).toBeInTheDocument();
     expect(screen.getByText("Lisboa Queer Collective")).toBeInTheDocument();
-    expect(screen.getByText("Role")).toBeInTheDocument();
+    expect(await screen.findByText("Role")).toBeInTheDocument();
     expect(screen.getByText("she/her")).toBeInTheDocument();
   });
 
   it("prints no role label and no fallback name for a revoked card", async () => {
     renderResult(revoked);
-    // The serial row proves the lazy `cards` namespace has resolved.
-    expect(await screen.findByText("LQC-7K4M2")).toBeInTheDocument();
+    // The serial's own label is `cards` copy that a revoked card still
+    // prints, so finding it proves the lazy namespace has loaded. Only then
+    // can the missing "Role" label mean the page left it out. The serial
+    // value alone is wire data and paints before the catalog arrives.
+    expect(await screen.findByText("Card no.")).toBeInTheDocument();
+    expect(screen.getByText("LQC-7K4M2")).toBeInTheDocument();
     expect(screen.queryByText("Role")).not.toBeInTheDocument();
     expect(screen.queryByText("Member")).not.toBeInTheDocument();
     expect(screen.queryByText("A member")).not.toBeInTheDocument();

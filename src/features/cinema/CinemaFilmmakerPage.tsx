@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import {
   FiArrowLeft,
@@ -20,8 +20,8 @@ import { FilmmakerAside } from "./FilmmakerAside";
 import styles from "./CinemaFilmmakerPage.module.css";
 
 export function CinemaFilmmakerPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaComingSoon />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoCinemaFilmmakerPage />;
 }
 

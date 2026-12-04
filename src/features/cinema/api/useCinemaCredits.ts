@@ -2,24 +2,16 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
-  type QueryClient,
   type UseMutationResult,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { CinemaIdentityTag, CinemaMyCredit } from "./cinema.types";
 import {
-  getMyCinemaCredits,
-  removeMyCinemaCredit,
-  setCinemaCreditIdentityTags,
-} from "./cinema.api";
-import { DEMO_CINEMA_MY_CREDITS } from "./cinemaDemo.data";
-import {
   INLINE_ERROR_READ_META,
-  cinemaQueryKeys,
-  demoNotFound,
+  cinemaKeysFor,
   retryUnlessNotFound,
 } from "./cinemaQueryKeys";
+import { useCinemaSource } from "./useCinemaSource";
 
 // The owner dialogs show the failure's named cause inside the dialog, so the
 // global toast stays off. Identity tags are sensitive: they travel only in the
@@ -29,39 +21,23 @@ const SILENT = { silentError: true } as const;
 
 /**
  * The credits on personas the member owns or co-owns (GET /cinema/credits/mine).
- * Open to every signed-in member, with or without a Cinema grant. Demo keeps
- * what the mutations wrote to the cache, so it never goes stale.
+ * Open to every signed-in member, with or without a Cinema grant. A source
+ * that is not server kept (`capabilities.isServerKept`) holds what the
+ * mutations wrote to the cache, so the list never goes stale.
  */
 export function useMyCinemaCredits(options?: {
   enabled?: boolean;
 }): UseQueryResult<CinemaMyCredit[]> {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   return useQuery({
-    queryKey: cinemaQueryKeys.creditsMine(demoMode),
-    queryFn: ({ signal }) =>
-      demoMode
-        ? Promise.resolve(DEMO_CINEMA_MY_CREDITS)
-        : getMyCinemaCredits(signal),
+    queryKey: keys.creditsMine(),
+    queryFn: ({ signal }) => source.readMyCredits(signal),
     enabled: options?.enabled ?? true,
-    staleTime: demoMode ? Infinity : undefined,
+    staleTime: source.capabilities.isServerKept ? undefined : Infinity,
     retry: retryUnlessNotFound,
     meta: INLINE_ERROR_READ_META,
   });
-}
-
-/** The credit a demo write acts on: the cached row, else the fixture's. */
-function demoCreditById(
-  queryClient: QueryClient,
-  creditId: string,
-): CinemaMyCredit {
-  const cachedRows = queryClient.getQueryData<CinemaMyCredit[]>(
-    cinemaQueryKeys.creditsMine(true),
-  );
-  const row = (cachedRows ?? DEMO_CINEMA_MY_CREDITS).find(
-    (candidate) => candidate.id === creditId,
-  );
-  if (!row) throw demoNotFound("cinema_credit_not_found");
-  return row;
 }
 
 /**
@@ -75,7 +51,8 @@ export function useSetCreditIdentityTags(): UseMutationResult<
   Error,
   { creditId: string; identityTags: CinemaIdentityTag[] }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<
     CinemaMyCredit,
@@ -85,24 +62,15 @@ export function useSetCreditIdentityTags(): UseMutationResult<
     meta: SILENT,
     mutationFn: ({ creditId, identityTags }) => {
       const uniqueIdentityTags = [...new Set(identityTags)];
-      return demoMode
-        ? Promise.resolve({
-            ...demoCreditById(queryClient, creditId),
-            identityTags: uniqueIdentityTags,
-          })
-        : setCinemaCreditIdentityTags(creditId, {
-            identityTags: uniqueIdentityTags,
-          });
+      return source.setCreditIdentityTags(creditId, uniqueIdentityTags);
     },
     onSuccess: (updated) => {
       queryClient.setQueryData<CinemaMyCredit[]>(
-        cinemaQueryKeys.creditsMine(demoMode),
+        keys.creditsMine(),
         (current) =>
           current?.map((row) => (row.id === updated.id ? updated : row)),
       );
-      void queryClient.invalidateQueries({
-        queryKey: cinemaQueryKeys.titlePrefix,
-      });
+      void queryClient.invalidateQueries({ queryKey: keys.titlePrefix });
     },
   });
 }
@@ -117,28 +85,19 @@ export function useRemoveMyCredit(): UseMutationResult<
   Error,
   { creditId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useCinemaSource();
+  const keys = cinemaKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<void, Error, { creditId: string }>({
     meta: SILENT,
-    mutationFn: async ({ creditId }) => {
-      if (demoMode) {
-        demoCreditById(queryClient, creditId);
-        return;
-      }
-      await removeMyCinemaCredit(creditId);
-    },
+    mutationFn: ({ creditId }) => source.removeCredit(creditId),
     onSuccess: (_result, { creditId }) => {
       queryClient.setQueryData<CinemaMyCredit[]>(
-        cinemaQueryKeys.creditsMine(demoMode),
+        keys.creditsMine(),
         (current) => current?.filter((row) => row.id !== creditId),
       );
-      void queryClient.invalidateQueries({
-        queryKey: cinemaQueryKeys.titlePrefix,
-      });
-      void queryClient.invalidateQueries({
-        queryKey: cinemaQueryKeys.home(demoMode),
-      });
+      void queryClient.invalidateQueries({ queryKey: keys.titlePrefix });
+      void queryClient.invalidateQueries({ queryKey: keys.home() });
       void queryClient.invalidateQueries({ queryKey: ["cinema", "filmmaker"] });
       void queryClient.invalidateQueries({ queryKey: ["cinema", "titles"] });
     },

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getMyPartnerApplications } from "./partnerApplicationMine.api";
+import { isDemoScope } from "../../../shared/api/sourceScope";
 import type { MyPartnerApplicationDTO } from "./partnerApplicationMine.api";
+import { usePartnershipSource } from "./usePartnershipSource";
 
 export type { MyPartnerApplicationDTO } from "./partnerApplicationMine.api";
 
@@ -25,17 +25,10 @@ export type { MyPartnerApplicationDTO } from "./partnerApplicationMine.api";
  * a signed-out visitor.
  */
 export function useMyPartnerApplications(options: { enabled?: boolean } = {}) {
-  const { demoMode } = useDemoMode();
+  const source = usePartnershipSource();
   return useQuery<MyPartnerApplicationDTO[]>({
-    queryKey: ["my-partner-applications", demoMode],
+    queryKey: ["my-partner-applications", isDemoScope(source.scope)],
     enabled: options.enabled ?? true,
-    queryFn: async () => {
-      if (demoMode) {
-        const { MY_PARTNER_APPLICATIONS_DEMO } =
-          await import("./partnerApplicationMine.mock.data");
-        return MY_PARTNER_APPLICATIONS_DEMO;
-      }
-      return getMyPartnerApplications();
-    },
+    queryFn: () => source.readMyPartnerApplications(),
   });
 }

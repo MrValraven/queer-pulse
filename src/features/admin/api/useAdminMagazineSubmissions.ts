@@ -1,5 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { adminQueue } from "../queue/adminQueue";
 import {
   getAdminMagazineSubmissions,
   type AdminMagazineSubmissionDTO,
@@ -7,13 +6,6 @@ import {
 } from "./adminMagazineSubmissions.api";
 
 export type AdminMagazineSubmissionFilter = MagazineSubmissionStatus | "all";
-
-interface AdminMagazineSubmissionsPageVM {
-  items: AdminMagazineSubmissionDTO[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
 
 /**
  * Platform-wide story-submission list for the admin oversight page, paginated
@@ -23,42 +15,35 @@ interface AdminMagazineSubmissionsPageVM {
  * fabricated data that must not surface as platform truth in live mode. Live mode
  * calls `GET /admin/magazine-submissions?page&status`, stopping once
  * `page * pageSize` reaches the server's real `total`.
+ *
+ * A decided or reopened row stays on every tab that holds it until the next
+ * refetch.
  */
+export const magazineSubmissionQueue = adminQueue<
+  AdminMagazineSubmissionDTO,
+  { status: AdminMagazineSubmissionFilter }
+>({
+  keyPrefix: "admin-magazine-submissions",
+  filterFields: ["status"],
+  fetchPage: ({ filter, pageParam }) =>
+    getAdminMagazineSubmissions({
+      page: pageParam,
+      status: filter.status === "all" ? undefined : filter.status,
+    }),
+  demoRows: async () =>
+    (await import("../adminMagazineSubmissions.data"))
+      .ADMIN_MAGAZINE_SUBMISSIONS,
+  matchesFilter: (submission, { status }) =>
+    status === "all" || submission.status === status,
+  shouldDropRowsLeavingFilter: false,
+});
+
+/** One status tab of the story-submission queue. */
 export function useAdminMagazineSubmissions(
   filter: AdminMagazineSubmissionFilter,
 ) {
-  const { demoMode } = useDemoMode();
-  const statusArg = filter === "all" ? undefined : filter;
-  const query = useInfiniteQuery<AdminMagazineSubmissionsPageVM>({
-    queryKey: ["admin-magazine-submissions", demoMode, filter],
-    initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      if (demoMode) {
-        const { ADMIN_MAGAZINE_SUBMISSIONS } =
-          await import("../adminMagazineSubmissions.data");
-        const filtered = statusArg
-          ? ADMIN_MAGAZINE_SUBMISSIONS.filter(
-              (submission) => submission.status === statusArg,
-            )
-          : ADMIN_MAGAZINE_SUBMISSIONS;
-        return {
-          items: filtered,
-          total: filtered.length,
-          page: 1,
-          pageSize: filtered.length || 1,
-        };
-      }
-      return getAdminMagazineSubmissions({
-        page: pageParam as number,
-        status: statusArg,
-      });
-    },
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+  const { query, rows, total } = magazineSubmissionQueue.useList({
+    status: filter,
   });
-  const submissions = query.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = query.data?.pages[0]?.total ?? 0;
-  return { ...query, submissions, total };
+  return { ...query, submissions: rows, total };
 }

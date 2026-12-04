@@ -15,6 +15,16 @@ describe("vouchErrorMessageKey", () => {
     ).toBe("members:vouch.modal.error.alreadyVouched");
   });
 
+  it("maps the VOUCH_MEMBER_NOT_FOUND code to the unavailable key", () => {
+    expect(
+      vouchErrorMessageKey(
+        new ApiError(404, "Member not found", {
+          code: "VOUCH_MEMBER_NOT_FOUND",
+        }),
+      ),
+    ).toBe("members:vouch.modal.error.unavailable");
+  });
+
   it("maps a 404 to the unavailable key", () => {
     expect(vouchErrorMessageKey(new ApiError(404, "Member not found"))).toBe(
       "members:vouch.modal.error.unavailable",

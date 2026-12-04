@@ -1,19 +1,16 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import {
   isDebounceSettling,
   useDebouncedValue,
 } from "../../../../shared/hooks/useDebouncedValue";
-import { searchLeadStaff } from "./leads.api";
-import { leadKeys } from "./leadKeys";
 import {
   LEAD_SEARCH_QUERY_MAX,
   type LeadStaffSearch,
   type LeadStaffSummaryDTO,
 } from "./leads.types";
+import { useLeadWorkspace } from "./useLeadWorkspace";
 
 const SEARCH_DEBOUNCE_MS = 250;
-const LIVE_STALE_MS = 30_000;
 
 /** One shared empty list, so a caller's memo over `results` stays stable. */
 const NO_RESULTS: LeadStaffSummaryDTO[] = [];
@@ -25,7 +22,7 @@ const NO_RESULTS: LeadStaffSummaryDTO[] = [];
  * the next term loads, the previous results stay on screen.
  */
 export function useLeadStaffSearch(query: string): LeadStaffSearch {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useLeadWorkspace();
   const typedTerm = Array.from(query.trim())
     .slice(0, LEAD_SEARCH_QUERY_MAX)
     .join("");
@@ -33,17 +30,11 @@ export function useLeadStaffSearch(query: string): LeadStaffSearch {
   // A cleared field skips the debounce, so the preview list asks at once.
   const term = typedTerm === "" ? "" : debouncedTerm;
   const searchQuery = useQuery<LeadStaffSummaryDTO[]>({
-    queryKey: leadKeys.staffSearch(term, demoMode),
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    queryKey: keys.staffSearch(term),
+    staleTime: storeStaleTimeMs,
     placeholderData: keepPreviousData,
     meta: { silentError: true, isPrivateQueryKey: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoSearchLeadStaff } = await import("../leadsDemoStore");
-        return demoSearchLeadStaff(term);
-      }
-      return searchLeadStaff(term, signal);
-    },
+    queryFn: ({ signal }) => source.searchStaff(term, signal),
   });
   const isWaitingForDebounce =
     typedTerm !== "" && isDebounceSettling(typedTerm, term);

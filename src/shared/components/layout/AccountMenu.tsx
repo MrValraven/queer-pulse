@@ -10,7 +10,8 @@ import {
 } from "../../../app/providers/navModeContext";
 import { routes } from "../../../app/routeMap";
 import { isComingSoonLink } from "../../../app/authGate";
-import { useTeamRole, type TeamRole } from "../../../features/admin/adminRole";
+import { type TeamRole } from "../../../features/admin/adminRole";
+import { useStaffCapabilities } from "../../../features/admin/staffCapabilities/useStaffCapabilities";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useMotionPrefs } from "../../../app/providers/motionPrefs";
 import { useTranslation } from "../../i18n/useTranslation";
@@ -75,7 +76,7 @@ export function AccountMenu({
   const name = nameProp ?? identity.name;
   const photo = photoProp ?? identity.photo;
   const initials = initialsProp ?? identity.initials;
-  const { role, setRole, canSwitch } = useTeamRole();
+  const { role, setRole, canSwitch } = useStaffCapabilities();
   const { navMode, setNavMode } = useNavMode();
   const { t } = useTranslation();
   const { reducedMotion } = useMotionPrefs();

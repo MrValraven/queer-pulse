@@ -65,7 +65,7 @@ export function LiveBrowseResults({
         data: titles.data,
         error: titles.error,
         isPending: titles.isPending,
-        // A failed next page is the footer's to report, not the whole page's.
+        // A failed next page is the footer's to report; the page stays up.
         isError: titles.isError && !titles.isFetchNextPageError,
         isRefetching: titles.isRefetching,
         refetch: titles.refetch,

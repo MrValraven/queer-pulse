@@ -16,6 +16,21 @@ vi.mock("../../studio/share/LazyStudioShareCard", () => ({
     target: { kind: string; id: string };
   }) => <div data-testid="studio-card">{`${target.kind}:${target.id}`}</div>,
 }));
+vi.mock("../../cinema/share/LazyCinemaShareCard", () => ({
+  LazyCinemaShareCard: ({
+    target,
+    url,
+    surface,
+  }: {
+    target: { kind: string; slug: string };
+    url: string;
+    surface: string;
+  }) => (
+    <div data-testid="cinema-card" data-url={url} data-surface={surface}>
+      {`${target.kind}:${target.slug}`}
+    </div>
+  ),
+}));
 
 const PLAYLIST_URL =
   "https://queerpulse.com/studio/collection?id=3f2b8c1e-4d5a-4b6c-8e9f-0a1b2c3d4e5f";
@@ -35,6 +50,50 @@ describe("ShareToChatPreview with a Studio link", () => {
     );
     expect(screen.getByText("para a viagem")).toBeInTheDocument();
     expect(screen.queryByText(/queerpulse\.com/)).toBeNull();
+  });
+});
+
+describe("ShareToChatPreview with a Cinema film link", () => {
+  const FILM_PATH = "/cinema/films/salt-water";
+
+  it("shows the film card the sent bubble shows, with the note under it", () => {
+    const filmUrl = `${window.location.origin}${FILM_PATH}`;
+    render(
+      <TestProviders>
+        <ShareToChatPreview recipients={[]} body={`watch this\n${filmUrl}`} />
+      </TestProviders>,
+    );
+    const card = screen.getByTestId("cinema-card");
+    expect(card).toHaveTextContent("film:salt-water");
+    expect(card).toHaveAttribute("data-url", filmUrl);
+    expect(card).toHaveAttribute("data-surface", "chat");
+    expect(screen.getByText("watch this")).toBeInTheDocument();
+    expect(screen.queryByText(/cinema\/films/)).toBeNull();
+  });
+
+  it("shows the film card for a relative film link too", () => {
+    render(
+      <TestProviders>
+        <ShareToChatPreview recipients={[]} body={FILM_PATH} />
+      </TestProviders>,
+    );
+    expect(screen.getByTestId("cinema-card")).toHaveTextContent(
+      "film:salt-water",
+    );
+  });
+
+  it("shows only the Studio card when the note carries both links", () => {
+    const filmUrl = `${window.location.origin}${FILM_PATH}`;
+    render(
+      <TestProviders>
+        <ShareToChatPreview
+          recipients={[]}
+          body={`watch ${filmUrl} then ${PLAYLIST_URL}`}
+        />
+      </TestProviders>,
+    );
+    expect(screen.getByTestId("studio-card")).toBeInTheDocument();
+    expect(screen.queryByTestId("cinema-card")).toBeNull();
   });
 });
 

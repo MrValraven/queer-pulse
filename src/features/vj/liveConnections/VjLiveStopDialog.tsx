@@ -1,6 +1,6 @@
 import { ConfirmDialog } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { useTeamRole } from "../../admin/adminRole";
+import { useStaffCapabilities } from "../../admin/staffCapabilities/useStaffCapabilities";
 import { VjReasonLine } from "../VjReasonLine";
 import { useStopVjLive } from "./useVjLiveStop";
 
@@ -18,9 +18,8 @@ export function VjLiveStopDialog({
   onStopped: () => void;
 }) {
   const { t } = useTranslation();
-  const { role } = useTeamRole();
+  const { canStopEveryVjShow } = useStaffCapabilities();
   const stopEverything = useStopVjLive();
-  const isAdmin = role === "admin";
 
   const confirm = () => {
     if (stopEverything.isPending) return;
@@ -34,7 +33,7 @@ export function VjLiveStopDialog({
       initialFocus="cancel"
       title={t("vj:live.stopDialog.title")}
       description={
-        isAdmin
+        canStopEveryVjShow
           ? t("vj:live.stopDialog.bodyAdmin")
           : t("vj:live.stopDialog.body")
       }

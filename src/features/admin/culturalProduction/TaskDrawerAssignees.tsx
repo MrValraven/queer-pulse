@@ -7,10 +7,7 @@ import { Button, Collapse } from "../../../shared/components/ui";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { TFunction } from "../../../shared/i18n/types";
 import { AdminAvatar, AdminChip } from "../ui";
-import {
-  leadStaffInitialsOf,
-  leadStaffToneOf,
-} from "../leads/leadAssignees.model";
+import { staffInitialsOf, staffToneOf } from "../staffWorkspace/staffAssignees";
 import type {
   CulturalStaffSummaryDTO,
   CulturalTaskDTO,
@@ -105,7 +102,7 @@ export function TaskAssigneeChips({
       <AnimatePresence initial={false}>
         {people.map((person, index) => {
           const isRefused = person.id === refusedPersonId;
-          const initials = leadStaffInitialsOf(person.displayName);
+          const initials = staffInitialsOf(person.displayName);
           return (
             <m.li
               key={person.id}
@@ -125,7 +122,7 @@ export function TaskAssigneeChips({
                   src={person.avatarUrl ?? undefined}
                   alt=""
                   initials={initials === "" ? <FiUser /> : initials}
-                  tone={leadStaffToneOf(person.id)}
+                  tone={staffToneOf(person.id)}
                 />
                 <span className={styles.chipName}>
                   {culturalStaffNameOf(person, viewerId, t)}

@@ -9,7 +9,7 @@ import {
 } from "react-icons/fi";
 import { routes } from "../../../app/routeMap";
 import { useAuth } from "../../../app/providers/authContext";
-import { useTeamRole } from "../../../features/admin/adminRole";
+import { useStaffCapabilities } from "../../../features/admin/staffCapabilities/useStaffCapabilities";
 import { useMyStaffRoles } from "../../../features/auth/api/useMyStaffRoles";
 import { STAFF_ROLES } from "../../../features/admin/staffRoles.registry";
 import { useTranslation } from "../../i18n/useTranslation";
@@ -41,7 +41,7 @@ export function AdminAccountMenu({
   onNavigate?: () => void;
 }) {
   const { user, signOut } = useAuth();
-  const { role } = useTeamRole();
+  const { role } = useStaffCapabilities();
   const staffRoles = useMyStaffRoles();
   const { name, photo, initials } = useAccountIdentity();
   const { t } = useTranslation();

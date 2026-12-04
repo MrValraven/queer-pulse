@@ -6,8 +6,10 @@ import { adminCinemaFilmPath } from "../cinema/cinemaPaths";
 import { cinemaErrorMessageKeyOf } from "../cinema/cinemaErrors.data";
 import { cinemaFailureLine } from "./cinema/cinemaAdmin.model";
 import type { ModReport } from "./adminModeration.data";
-import { useCinemaAdminTitle } from "./cinema/hooks/useCinemaAdminTitles";
-import { useTakeDownCinemaAdminTitle } from "./cinema/hooks/useCinemaAdminTitleMutations";
+import {
+  useReportedCinemaAdminTitle,
+  useTakeDownReportedCinemaAdminTitle,
+} from "./cinema/hooks/useCinemaAdminReportedTitle";
 import styles from "./AdminModerationPage.module.css";
 import studioStyles from "./AdminStudio.module.css";
 
@@ -26,8 +28,8 @@ export function AdminCinemaTitleReportActions({
   report: ModReport;
 }) {
   const { t } = useTranslation();
-  const titleQuery = useCinemaAdminTitle(report.subjectId);
-  const takeDown = useTakeDownCinemaAdminTitle(report.subjectId);
+  const titleQuery = useReportedCinemaAdminTitle(report.subjectId);
+  const takeDown = useTakeDownReportedCinemaAdminTitle(report.subjectId);
   const [isConfirming, setIsConfirming] = useState(false);
   const [note, setNote] = useState("");
   const [isTakenDownNow, setIsTakenDownNow] = useState(false);

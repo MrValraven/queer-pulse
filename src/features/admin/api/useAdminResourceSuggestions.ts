@@ -1,5 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { adminQueue } from "../queue/adminQueue";
 import {
   getAdminResourceSuggestions,
   type AdminResourceSuggestionDTO,
@@ -9,11 +8,8 @@ import {
 export type AdminResourceSuggestionCategoryFilter =
   ResourceListingCategory | "all";
 
-interface AdminResourceSuggestionsPageVM {
-  items: AdminResourceSuggestionDTO[];
-  total: number;
-  page: number;
-  pageSize: number;
+interface ResourceSuggestionQueueFilter {
+  category: AdminResourceSuggestionCategoryFilter;
 }
 
 /**
@@ -23,42 +19,34 @@ interface AdminResourceSuggestionsPageVM {
  * never hits the network. Live mode calls
  * `GET /admin/resource-suggestions?page&category`, stopping once
  * `page * pageSize` reaches the server's real `total`.
+ *
+ * A decided row stays on every tab that holds it until the next refetch.
  */
+export const resourceSuggestionQueue = adminQueue<
+  AdminResourceSuggestionDTO,
+  ResourceSuggestionQueueFilter
+>({
+  keyPrefix: "admin-resource-suggestions",
+  filterFields: ["category"],
+  fetchPage: ({ filter, pageParam }) =>
+    getAdminResourceSuggestions({
+      page: pageParam,
+      category: filter.category === "all" ? undefined : filter.category,
+    }),
+  demoRows: async () =>
+    (await import("../adminResourceSuggestions.data"))
+      .ADMIN_RESOURCE_SUGGESTIONS,
+  matchesFilter: (suggestion, { category }) =>
+    category === "all" || suggestion.category === category,
+  shouldDropRowsLeavingFilter: false,
+});
+
+/** One category tab of the resource-suggestion queue. */
 export function useAdminResourceSuggestions(
   filter: AdminResourceSuggestionCategoryFilter,
 ) {
-  const { demoMode } = useDemoMode();
-  const categoryArg = filter === "all" ? undefined : filter;
-  const query = useInfiniteQuery<AdminResourceSuggestionsPageVM>({
-    queryKey: ["admin-resource-suggestions", demoMode, filter],
-    initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      if (demoMode) {
-        const { ADMIN_RESOURCE_SUGGESTIONS } =
-          await import("../adminResourceSuggestions.data");
-        const filtered = categoryArg
-          ? ADMIN_RESOURCE_SUGGESTIONS.filter(
-              (suggestion) => suggestion.category === categoryArg,
-            )
-          : ADMIN_RESOURCE_SUGGESTIONS;
-        return {
-          items: filtered,
-          total: filtered.length,
-          page: 1,
-          pageSize: filtered.length || 1,
-        };
-      }
-      return getAdminResourceSuggestions({
-        page: pageParam as number,
-        category: categoryArg,
-      });
-    },
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+  const { query, rows, total } = resourceSuggestionQueue.useList({
+    category: filter,
   });
-  const suggestions = query.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = query.data?.pages[0]?.total ?? 0;
-  return { ...query, suggestions, total };
+  return { ...query, suggestions: rows, total };
 }

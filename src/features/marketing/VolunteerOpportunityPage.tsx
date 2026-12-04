@@ -8,11 +8,11 @@ import {
 import { PageShell } from "../../shared/components/layout";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { PageMeta } from "../../shared/seo";
 import { ReportSubjectControl } from "../safety/ReportSubjectControl";
 import { useOpportunity } from "./api/useOpportunity";
+import { useOpportunitySource } from "./api/useOpportunitySource";
 import { useOpportunities } from "./api/useOpportunities";
 import { useSignups } from "./api/useSignups";
 import {
@@ -42,7 +42,7 @@ export function VolunteerOpportunityPage() {
   // a logged-out visitor; the session only decides whether the sidebar offers
   // to apply or offers to sign in.
   const { loggedIn } = useAuth();
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
   const { data, isPending, dataUpdatedAt } = useOpportunity(slug);
   const { items: allOpportunities } = useOpportunities();
 
@@ -58,18 +58,19 @@ export function VolunteerOpportunityPage() {
 
   const baseOpp = data?.opportunity;
   // A freshly-saved edit arrives from EditOpportunityFlow so the page
-  // reflects it instantly, which is load-bearing in demo mode (no server to
-  // refetch from). Router state carries only `{ editedSlug }`; the view comes
-  // from `editedOpportunityHandoff`, read once on mount. Guarded by slug here
-  // and below, so a stale edit from a previously viewed opportunity can never
-  // bleed into this one. In live mode it yields to the first server copy
-  // fetched after the save, so a history-back never pins the remembered save.
+  // reflects it instantly, which is load-bearing for a source that is not
+  // server-reconciled (no server to refetch from). Router state carries only
+  // `{ editedSlug }`; the view comes from `editedOpportunityHandoff`, read once
+  // on mount. Guarded by slug here and below, so a stale edit from a
+  // previously viewed opportunity can never bleed into this one. With a
+  // server-reconciled source it yields to the first server copy fetched after
+  // the save, so a history-back never pins the remembered save.
   const [editedEntry] = useState(() =>
     editedOpportunityFor(slug, location.state),
   );
   const opp =
     isEditedOpportunityCurrent(editedEntry, {
-      isDemoMode: demoMode,
+      isServerReconciled: source.capabilities.isServerReconciled,
       dataUpdatedAt,
     }) &&
     baseOpp &&

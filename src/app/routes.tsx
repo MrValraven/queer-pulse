@@ -17,6 +17,7 @@ import {
   isQuizshowStaffPath,
 } from "./authGate";
 import { useAuth } from "./providers/authContext";
+import { useStaffCapabilities } from "../features/admin/staffCapabilities/useStaffCapabilities";
 import { useDemoMode } from "./providers/DemoModeProvider";
 import { useReleaseStudioBootTheme } from "./providers/themeContext";
 import { useRouteTransitionScope } from "../shared/components/layout/routeTransitionScope";
@@ -104,7 +105,10 @@ if (typeof window !== "undefined" && !isPrerendering()) {
 export function AppRoutes() {
   // Walled-garden gate: bounce logged-out visitors off member-only routes to
   // sign-in (with a ?next= back-link). Public/marketing pages fall through.
-  const { checking, role } = useAuth();
+  const { checking } = useAuth();
+  // The staff home below follows the demo role switcher, like every staff
+  // screen (see `useStaffCapabilities`).
+  const { opensAdminHome } = useStaffCapabilities();
   const gateRedirect = useAuthGateRedirect();
   const liveLocation = useLocation();
   // A first load onto a Studio URL starts dark (ThemeProvider). If a gate
@@ -166,7 +170,7 @@ export function AppRoutes() {
   // read for them: an admin lands on the admin home, and a moderator lands on
   // the queues console, because the admin home is admin-only.
   if (!isQuizshowVisible && isQuizshowStaffPath(pathname)) {
-    const staffHome = role === "admin" ? routes.admin : routes.adminQueues;
+    const staffHome = opensAdminHome ? routes.admin : routes.adminQueues;
     return isExitingPlane ? null : <Navigate to={staffHome} replace />;
   }
 

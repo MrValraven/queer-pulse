@@ -6,8 +6,11 @@ import type { DirectoryAdultPort } from "./directorySource/adult";
 import type { DirectoryCatalogPort } from "./directorySource/catalog";
 import type { DirectoryDetailPort } from "./directorySource/detail";
 import type { DirectoryDetailExtrasPort } from "./directorySource/detailExtras";
+import type { DirectoryListingContactPort } from "./directorySource/listingContact";
+import type { DirectoryListingFilingsPort } from "./directorySource/listingFilings";
 import type { DirectoryPartnersPort } from "./directorySource/partners";
 import type { DirectoryPlacesPagePort } from "./directorySource/places";
+import type { DirectoryReviewsPort } from "./directorySource/reviews";
 
 /** Who is reading, as far as a directory adapter needs to know. */
 export interface DirectorySourceViewer {
@@ -67,8 +70,8 @@ export interface DirectorySourceCapabilities {
   readonly hasFiledClaimsPage: boolean;
   /**
    * True when the detail page's staff band offers the admin listing editor
-   * link to every directory moderator, because this side grants every staff
-   * role, the admin one included (demo, see `useMyStaffRoles`). Live answers
+   * link to every directory moderator, because in the demo only a simulated
+   * admin holds a directory grant (see `useMyStaffRoles`). Live answers
    * false: the edit route and its PATCH are Admin only, so the link needs the
    * viewer's own admin role.
    */
@@ -80,6 +83,14 @@ export interface DirectorySourceCapabilities {
    * listing by its `ref`, so without one both paths stay hidden.
    */
   readonly isListingFilingLocal: boolean;
+  /**
+   * True when a write lands on a server whose reads the hook refetches
+   * after it: a sent enquiry refreshes the inbox and the contact read, and a
+   * review edit or owner reply refreshes the listing detail. Demo answers
+   * false: nothing persists, so the hook patches the cached detail itself
+   * and refetches nothing.
+   */
+  readonly isServerReconciled: boolean;
 }
 
 /**
@@ -96,4 +107,7 @@ export type DirectorySource = {
   DirectoryCatalogPort &
   DirectoryPlacesPagePort &
   DirectoryAdultPort &
-  DirectoryPartnersPort;
+  DirectoryPartnersPort &
+  DirectoryListingFilingsPort &
+  DirectoryListingContactPort &
+  DirectoryReviewsPort;

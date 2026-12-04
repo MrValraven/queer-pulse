@@ -1,9 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import { getCulturalTaskDueCount } from "./culturalProduction.api";
-import { culturalKeys } from "./culturalProductionKeys";
-
-const LIVE_STALE_MS = 30_000;
+import { useCulturalWorkspace } from "./useCulturalWorkspace";
 
 /**
  * How many of the caller's open tasks are due today or earlier (the Lisbon
@@ -13,19 +9,12 @@ const LIVE_STALE_MS = 30_000;
 export function useCulturalTaskDueCount(options: {
   isEnabled: boolean;
 }): UseQueryResult<number, Error> {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCulturalWorkspace();
   return useQuery<number, Error>({
-    queryKey: culturalKeys.dueCount(demoMode),
+    queryKey: keys.dueCount(),
     enabled: options.isEnabled,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    staleTime: storeStaleTimeMs,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoCulturalTaskDueCount } =
-          await import("../culturalProductionDemoStore");
-        return demoCulturalTaskDueCount().count;
-      }
-      return (await getCulturalTaskDueCount(signal)).count;
-    },
+    queryFn: ({ signal }) => source.readTaskDueCount(signal),
   });
 }

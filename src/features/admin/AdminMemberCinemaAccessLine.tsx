@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button, ConfirmDialog } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useFormat } from "../../shared/i18n/format";
+import { useToast } from "../../shared/components/feedback/useToast";
+import { cinemaFailureCopyOf } from "./cinema/cinemaAdmin.model";
 import {
   useAdminMemberCinemaAccess,
   useGrantAdminMemberCinemaAccess,
@@ -29,8 +31,15 @@ export function AdminMemberCinemaAccessLine({
   memberId: string;
 }) {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const formatters = useFormat();
   const access = useAdminMemberCinemaAccess(memberId);
+  // The grant and revoke hooks keep the global toast quiet, so the reason
+  // a write was refused is toasted here.
+  const showRefusal = (cause: unknown) => {
+    const copy = cinemaFailureCopyOf(cause);
+    showToast(t(copy.key, copy.values), "error");
+  };
   const grant = useGrantAdminMemberCinemaAccess();
   const revoke = useRevokeAdminMemberCinemaAccess();
   const [isConfirmingRevoke, setIsConfirmingRevoke] = useState(false);
@@ -111,8 +120,9 @@ export function AdminMemberCinemaAccessLine({
                 grant.mutate(
                   { memberId },
                   {
-                    onError: () => {
+                    onError: (cause) => {
                       shouldFocusSwappedButton.current = false;
+                      showRefusal(cause);
                     },
                   },
                 );
@@ -135,6 +145,7 @@ export function AdminMemberCinemaAccessLine({
                 shouldFocusSwappedButton.current = true;
                 setIsConfirmingRevoke(false);
               },
+              onError: showRefusal,
             },
           )
         }

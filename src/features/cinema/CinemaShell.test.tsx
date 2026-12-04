@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { routes } from "../../app/routeMap";
 import { API } from "../../test/msw/handlers";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { TestProviders } from "../../test/TestProviders";
@@ -20,6 +21,12 @@ describe("CinemaShell", () => {
     );
     await awaitCatalog("cinema");
     expect(screen.getByRole("link", { name: /sustain/i })).toBeInTheDocument();
+    // The showcase footer keeps the ledger link; the live case below asserts
+    // the same href is gone, so both sides pin the real route.
+    expect(screen.getByRole("link", { name: "Public ledger" })).toHaveAttribute(
+      "href",
+      routes.governance,
+    );
   });
 
   it("live shows no money and links my submissions and credits", async () => {
@@ -39,6 +46,9 @@ describe("CinemaShell", () => {
       document.querySelector('a[href="/cinema/submit/mine"]'),
     ).not.toBeNull();
     expect(document.querySelector('a[href="/cinema/credits"]')).not.toBeNull();
-    expect(document.querySelector('a[href="/governance"]')).toBeNull();
+    expect(document.querySelector(`a[href="${routes.governance}"]`)).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: "Public ledger" }),
+    ).not.toBeInTheDocument();
   });
 });

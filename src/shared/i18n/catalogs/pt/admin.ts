@@ -3047,6 +3047,10 @@ export const admin: Catalog = {
     "Não foi possível adicionar {name} à moderação",
   "communities.settings.mod.removeFailedToast":
     "Não foi possível remover {name} da moderação",
+  "communities.settings.memberError.notOnRoster":
+    "{name} já não está na lista de membros desta comunidade. Atualiza para ver a lista atual.",
+  "communities.settings.memberError.accountInactive":
+    "A conta de {name} já não está ativa (fechada, suspensa ou à espera de ser apagada), por isso esta alteração não pode avançar.",
   "communities.settings.mod.searchLabel": "Pesquisar pessoas",
   "communities.settings.mod.searchPlaceholder": "Nome ou identificador",
   "communities.settings.mod.pickerNoMatches": "Ninguém corresponde a “{query}”",
@@ -3711,6 +3715,8 @@ export const admin: Catalog = {
   "governance.audit.actionType.studio_access_granted": "Acesso ao Studio dado",
   "governance.audit.actionType.studio_access_revoked":
     "Acesso ao Studio retirado",
+  "governance.audit.actionType.studio_access_request_dismissed":
+    "Pedido de acesso ao Studio dispensado",
   "governance.audit.actionType.studio_release_taken_down":
     "Lançamento do Studio retirado",
   "governance.audit.actionType.studio_release_restored":
@@ -5312,6 +5318,7 @@ export const admin: Catalog = {
     "Procura uma história publicada e adiciona-a à página inicial.",
   "landing.hidden.cancelled": "Oculto: cancelado",
   "landing.hidden.ended": "Oculto: já terminou",
+  "landing.hidden.space_event": "Oculto: o evento pertence a um espaço",
   "landing.editor.kickerLabel": "Linha de destaque",
   "landing.editor.kickerHelper":
     "Opcional: uma linha curta por cima do título, até {max} caracteres.",
@@ -5503,6 +5510,8 @@ export const admin: Catalog = {
   "landing.errors.ineligibleReason.deleted": "foi eliminado",
   "landing.errors.ineligibleReason.cancelled": "foi cancelado",
   "landing.errors.ineligibleReason.ended": "já terminou",
+  "landing.errors.ineligibleReason.space_event":
+    "o evento pertence a um espaço e só quem está nesse espaço o pode ver",
   "landing.errors.ineligibleReason.unknown":
     "não cumpre as regras da página inicial",
   "landing.errors.landing_target_already_featured":
@@ -9313,6 +9322,8 @@ export const admin: Catalog = {
   "moderation.category.copyright": "Direitos de autor",
   "moderation.action.studioAccessGranted": "Deu acesso ao Studio",
   "moderation.action.studioAccessRevoked": "Retirou o acesso ao Studio",
+  "moderation.action.studioAccessRequestDismissed":
+    "Dispensou um pedido de acesso ao Studio",
   "moderation.action.studioReleaseTakenDown": "Retirou um lançamento do Studio",
   "moderation.action.studioReleaseRestored": "Repôs um lançamento do Studio",
   "moderation.action.studioTrackMarkedExplicit":
@@ -11675,6 +11686,8 @@ export const admin: Catalog = {
     "Os ficheiros de legendas têm de ter menos de 2 MB.",
   "cinema.captions.problem.notWebvtt":
     "Este ficheiro não começa por WEBVTT, por isso não é um ficheiro WebVTT.",
+  "cinema.captions.problem.uploadTimedOut":
+    "O envio das legendas expirou: nenhuma parte do ficheiro avançou durante um minuto. Verifica a tua ligação e envia-o de novo.",
   "cinema.captions.saveCta": "Guardar faixa de legendas",
   "cinema.captions.saveFailed": "A faixa de legendas não foi guardada",
   "cinema.video.heading": "Vídeo",

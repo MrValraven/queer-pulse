@@ -1,4 +1,7 @@
 import { apiErrorCode } from "../../../shared/api/causeErrorKey";
+import { createDemoUploadTransfer } from "../../../shared/upload/demoUploadTransfer";
+import { UploadTransferError } from "../../../shared/upload/uploadTransfer";
+import { transferToPresignedUrl } from "../../../shared/upload/xhrUploadTransfer";
 import { confirmUpload, requestUpload } from "../../members/api/uploads.api";
 import type { StudioAudioContentType } from "./studio.types";
 
@@ -65,8 +68,6 @@ interface UploadOptions {
   onProgress: (percent: number) => void;
 }
 
-const DEMO_STEP_MS = 120;
-
 function statusOf(error: unknown): number | null {
   if (error && typeof error === "object" && "status" in error) {
     const status = (error as { status?: unknown }).status;
@@ -75,30 +76,33 @@ function statusOf(error: unknown): number | null {
   return null;
 }
 
+/** The `put` stage error for a stopped transfer: an abort is cancelled, a
+ *  storage refusal keeps its status, and a lost or stalled transfer has no
+ *  status. Any other error passes through as it came. */
+function putStageErrorOf(error: unknown): unknown {
+  if (!(error instanceof UploadTransferError)) return error;
+  if (error.reason === "aborted")
+    return new StudioAudioUploadError("put", null, true);
+  if (error.reason === "rejected")
+    return new StudioAudioUploadError("put", error.status);
+  return new StudioAudioUploadError("put", null);
+}
+
 function demoUpload(options: UploadOptions): StudioAudioUploadHandle {
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let rejectUpload: ((reason: unknown) => void) | null = null;
-  const promise = new Promise<string>((resolve, reject) => {
-    rejectUpload = reject;
-    let percent = 0;
-    const step = () => {
-      percent = Math.min(100, percent + 20);
-      options.onProgress(percent);
-      if (percent === 100) {
-        resolve(`demo-audio:${options.file.size}:${options.file.name}`);
-        return;
-      }
-      timer = setTimeout(step, DEMO_STEP_MS);
-    };
-    timer = setTimeout(step, DEMO_STEP_MS);
+  const controller = new AbortController();
+  const demoTransfer = createDemoUploadTransfer();
+  // The demo adapter ignores the url and the body and sends no request.
+  const transfer = demoTransfer("", options.file, {
+    signal: controller.signal,
+    onProgress: options.onProgress,
   });
-  return {
-    promise,
-    abort: () => {
-      if (timer) clearTimeout(timer);
-      rejectUpload?.(new StudioAudioUploadError("put", null, true));
+  const promise = transfer.then(
+    () => `demo-audio:${options.file.size}:${options.file.name}`,
+    (error: unknown) => {
+      throw putStageErrorOf(error);
     },
-  };
+  );
+  return { promise, abort: () => controller.abort() };
 }
 
 /**
@@ -125,7 +129,7 @@ export async function confirmStudioAudioUpload(key: string): Promise<string> {
 /**
  * Presign (`kind: "studio_audio"`, scoped to the persona so no key carries
  * the uploader's user id), then PUT the bytes straight to storage with
- * progress. XMLHttpRequest, because fetch cannot report upload progress.
+ * progress through the shared Upload transfer (`transferToPresignedUrl`).
  * Once the PUT lands, the server checks the stored bytes (`confirmUpload`)
  * before the key is handed on; a refusal there is a `confirm` stage error
  * whose `cause` carries the server's code (`confirmStudioAudioUpload`). An
@@ -136,8 +140,8 @@ export function uploadStudioAudio(
   options: UploadOptions,
 ): StudioAudioUploadHandle {
   if (options.demoMode) return demoUpload(options);
-  let request: XMLHttpRequest | null = null;
-  let isAborted = false;
+  const controller = new AbortController();
+  const signal = controller.signal;
   const promise = (async () => {
     let presigned: { uploadUrl: string; key: string };
     try {
@@ -155,44 +159,27 @@ export function uploadStudioAudio(
         error,
       );
     }
-    if (isAborted) throw new StudioAudioUploadError("put", null, true);
-    await new Promise<void>((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      request = xhr;
-      xhr.open("PUT", presigned.uploadUrl);
-      xhr.withCredentials = false;
-      xhr.setRequestHeader("Content-Type", options.contentType);
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable)
-          options.onProgress(Math.round((event.loaded / event.total) * 100));
-      };
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          options.onProgress(100);
-          resolve();
-        } else {
-          reject(new StudioAudioUploadError("put", xhr.status));
-        }
-      };
-      xhr.onerror = () => reject(new StudioAudioUploadError("put", null));
-      xhr.onabort = () => reject(new StudioAudioUploadError("put", null, true));
-      xhr.send(options.file);
-    });
-    if (isAborted) throw new StudioAudioUploadError("put", null, true);
+    if (signal.aborted) throw new StudioAudioUploadError("put", null, true);
+    try {
+      await transferToPresignedUrl(presigned.uploadUrl, options.file, {
+        signal,
+        onProgress: options.onProgress,
+        contentType: options.contentType,
+      });
+    } catch (error) {
+      throw putStageErrorOf(error);
+    }
+    if (signal.aborted) throw new StudioAudioUploadError("put", null, true);
     try {
       await confirmStudioAudioUpload(presigned.key);
     } catch (error) {
-      if (isAborted) throw new StudioAudioUploadError("confirm", null, true);
+      if (signal.aborted) {
+        throw new StudioAudioUploadError("confirm", null, true);
+      }
       throw error;
     }
-    if (isAborted) throw new StudioAudioUploadError("confirm", null, true);
+    if (signal.aborted) throw new StudioAudioUploadError("confirm", null, true);
     return presigned.key;
   })();
-  return {
-    promise,
-    abort: () => {
-      isAborted = true;
-      request?.abort();
-    },
-  };
+  return { promise, abort: () => controller.abort() };
 }

@@ -8,7 +8,7 @@ import { useSimulatedLoad } from "../../shared/hooks";
 import { Translation } from "../../shared/i18n/Translation";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaShell } from "./CinemaShell";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import { CinemaBrowseGridSkeleton } from "./CinemaBrowseSkeleton";
@@ -109,13 +109,13 @@ function FilmCard({
 }
 
 /**
- * The browse/programme catalogue. Demo mode keeps the full mock experience
- * (rich filters, sort, curator notes) below; live mode shows the teaser until
- * the live browse page replaces it.
+ * The browse/programme catalogue. The showcase keeps the full mock experience
+ * (rich filters, sort, curator notes) below; live shows the teaser until the
+ * live browse page replaces it.
  */
 export function CinemaBrowsePage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaComingSoon />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoCinemaBrowsePage />;
 }
 

@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -9,7 +8,7 @@ import {
   bulkSetListingStatus,
   type BulkListingResultDTO,
 } from "./adminListings.api";
-import { ADMIN_LISTINGS_KEY, patchListingInCache } from "./useAdminListings";
+import { listingsQueue } from "./useAdminListings";
 import { useDemoAwareMutation } from "./demoAwareMutation";
 
 interface BulkStatusVars {
@@ -32,7 +31,8 @@ interface BulkRemoveVars {
  *   single-row mutation (the `demoAwareMutation` default), then for EACH ref
  *   calls `recordDemoListingMutation`
  *   (the demo-session overlay that survives a not-yet-fetched status tab) and
- *   `patchListingInCache` (the instant same-tab cache patch) — exactly the pair
+ *   patches the row through `listingsQueue`'s cache (the instant same-tab
+ *   patch, dropping it from tabs it no longer matches). That is the same pair
  *   `useSetListingStatus`/`useRemoveListing` call per row, just looped, so a
  *   bulk move/remove stays consistent across every open tab/filter for the
  *   rest of the demo session the same way a single-row action does.
@@ -48,7 +48,7 @@ interface BulkRemoveVars {
  */
 export function useBulkListingAction() {
   const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
+  const listingsCache = listingsQueue.useCache();
   const { t } = useTranslation();
   const { showToast } = useToast();
 
@@ -87,10 +87,7 @@ export function useBulkListingAction() {
     demoResult: ({ refs, status }) => {
       for (const ref of refs) {
         recordDemoListingMutation(ref, { status });
-        patchListingInCache(queryClient, demoMode, ref, (row) => ({
-          ...row,
-          status,
-        }));
+        listingsCache.updateRow(ref, (row) => ({ ...row, status }));
       }
       return { updated: refs, failed: [] };
     },
@@ -100,7 +97,7 @@ export function useBulkListingAction() {
       reportOutcome(result);
     },
     onLiveSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [ADMIN_LISTINGS_KEY] });
+      void listingsCache.invalidate();
     },
   });
 
@@ -115,7 +112,7 @@ export function useBulkListingAction() {
     demoResult: ({ refs }) => {
       for (const ref of refs) {
         recordDemoListingMutation(ref, { removed: true });
-        patchListingInCache(queryClient, demoMode, ref, () => null);
+        listingsCache.removeRow(ref);
       }
       return { updated: refs, failed: [] };
     },
@@ -124,7 +121,7 @@ export function useBulkListingAction() {
       reportOutcome(result);
     },
     onLiveSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [ADMIN_LISTINGS_KEY] });
+      void listingsCache.invalidate();
     },
   });
 

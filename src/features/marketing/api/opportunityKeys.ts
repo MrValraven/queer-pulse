@@ -1,3 +1,4 @@
+import { isDemoScope, type SourceScope } from "../../../shared/api/sourceScope";
 import type { Cause, Commit } from "./volunteering.api";
 
 /**
@@ -51,4 +52,43 @@ export const opportunityKeys = {
   teamInvitesRoot: ["volunteer-team-invites"] as const,
   teamInvites: (demoMode: boolean) =>
     ["volunteer-team-invites", demoMode] as const,
+
+  /** The review tier's own opportunities with their applicant counts (the
+   *  manage-applicants dashboard). A decision or a confirmed session changes
+   *  the counts, so those mutations invalidate the root. */
+  myOpportunitiesRoot: ["my-opportunities"] as const,
+  myOpportunities: (demoMode: boolean) =>
+    ["my-opportunities", demoMode] as const,
 };
+
+/**
+ * `opportunityKeys` with the mode slot filled from a source scope, for hooks
+ * that read through `useOpportunitySource`. Every array matches the one
+ * `opportunityKeys` builds for the same mode byte for byte, so a key written
+ * here and an invalidation written outside the seam still meet. The roots are
+ * copied as they are.
+ */
+export function opportunityKeysFor(scope: SourceScope) {
+  const demoMode = isDemoScope(scope);
+  return {
+    detailRoot: opportunityKeys.detailRoot,
+    detail: (slug: string | undefined, viewer: string) =>
+      opportunityKeys.detail(slug, viewer, demoMode),
+    listRoot: opportunityKeys.listRoot,
+    list: (params: { cause?: Cause; commit?: Commit }) =>
+      opportunityKeys.list(params, demoMode),
+    communityRoot: opportunityKeys.communityRoot,
+    community: (slug: string) => opportunityKeys.community(slug, demoMode),
+    signupsRoot: opportunityKeys.signupsRoot,
+    signups: (slug: string | undefined) =>
+      opportunityKeys.signups(slug, demoMode),
+    contributionRoot: opportunityKeys.contributionRoot,
+    contribution: () => opportunityKeys.contribution(demoMode),
+    teamInvitesRoot: opportunityKeys.teamInvitesRoot,
+    teamInvites: () => opportunityKeys.teamInvites(demoMode),
+    myOpportunitiesRoot: opportunityKeys.myOpportunitiesRoot,
+    myOpportunities: () => opportunityKeys.myOpportunities(demoMode),
+  };
+}
+
+export type OpportunityKeys = ReturnType<typeof opportunityKeysFor>;

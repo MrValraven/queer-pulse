@@ -1,3 +1,5 @@
+import { UploadTransferError } from "../../../shared/upload/uploadTransfer";
+import { transferToPresignedUrl } from "../../../shared/upload/xhrUploadTransfer";
 import { CINEMA_LIMITS } from "../../cinema/api/cinema.types";
 import { requestUpload } from "../../members/api/uploads.api";
 import type { CinemaCaptionsUploadContentType } from "../../members/api/uploads.api";
@@ -56,9 +58,25 @@ export async function readCinemaCaptionFileProblem(
 }
 
 /**
+ * The caption PUT's failure as the console reads it. A storage refusal is an
+ * Error with a numeric `status` (`cinemaFailureCopyOf` names it by status).
+ * A lost connection or a stall rejects with the `UploadTransferError` itself,
+ * so `isUploadTransferTimedOut` can name a stall.
+ */
+function captionPutErrorOf(error: unknown): unknown {
+  if (!(error instanceof UploadTransferError)) return error;
+  if (error.reason !== "rejected") return error;
+  return Object.assign(
+    new Error("Caption file upload failed", { cause: error }),
+    { status: error.status ?? 0 },
+  );
+}
+
+/**
  * Stores the caption file and resolves with its storage key. Live presigns
- * `cinema-captions` and PUTs the bytes with `fetch` (no progress needed for a
- * file of at most 2 MB, and no cookies go to storage). There is no
+ * `cinema-captions` and PUTs the bytes through the shared Upload transfer
+ * (`transferToPresignedUrl`: no cookies go to storage, and a PUT that stalls
+ * for `UPLOAD_STALL_TIMEOUT_MS` fails as `timeout`). There is no
  * `confirmUpload` call: the track endpoint checks the `WEBVTT` header itself.
  * Demo mode returns a made-up key after 300 ms.
  */
@@ -75,16 +93,12 @@ export async function uploadCinemaCaptionFile(
     CINEMA_CAPTION_FILE_TYPE,
     file.size,
   );
-  const response = await fetch(uploadUrl, {
-    method: "PUT",
-    headers: { "Content-Type": CINEMA_CAPTION_FILE_TYPE },
-    body: file,
-    credentials: "omit",
-  });
-  if (!response.ok) {
-    throw Object.assign(new Error("Caption file upload failed"), {
-      status: response.status,
+  try {
+    await transferToPresignedUrl(uploadUrl, file, {
+      contentType: CINEMA_CAPTION_FILE_TYPE,
     });
+  } catch (error) {
+    throw captionPutErrorOf(error);
   }
   return key;
 }

@@ -1,5 +1,5 @@
 import { ApiError } from "../../../shared/api/client";
-import { sanitizeLeadText } from "../leads/leadsDemoRules";
+import { sanitizeStaffText } from "../staffWorkspace/staffText";
 import {
   CULTURAL_COMMENT_MAX,
   CULTURAL_DATE_MAX,
@@ -73,7 +73,7 @@ const isSent = (body: object, field: string): boolean =>
 
 /** Sanitized, line ends made LF, then trimmed: the text every check reads. */
 const cleanText = (value: string): string =>
-  sanitizeLeadText(value).replace(/\r\n?/g, "\n").trim();
+  sanitizeStaffText(value).replace(/\r\n?/g, "\n").trim();
 
 /** Required text of 1 to `max` code points. */
 function requiredText(

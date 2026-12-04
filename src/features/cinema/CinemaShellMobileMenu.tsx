@@ -26,13 +26,13 @@ export function CinemaShellMobileMenu({
   isOpen,
   menuId,
   navLinks,
-  isDemo,
+  hasShowcasePages,
   onClose,
 }: {
   isOpen: boolean;
   menuId: string;
   navLinks: ShellLink[];
-  isDemo: boolean;
+  hasShowcasePages: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -80,7 +80,7 @@ export function CinemaShellMobileMenu({
               >
                 {t("cinema:nav.submitCta")}
               </Button>
-              {isDemo && (
+              {hasShowcasePages && (
                 <Button to={routes.cinemaMembership} onClick={onClose}>
                   {t("cinema:nav.sustainCta", { price: fmt.currency(7) })}
                 </Button>

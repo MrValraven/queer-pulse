@@ -1,81 +1,48 @@
-import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
+import {
+  useMutation,
+  useQueryClient,
+  type UseMutationResult,
+} from "@tanstack/react-query";
 import type {
   AdminCinemaTitle,
   CinemaTakedownBody,
   CreateCinemaTitleBody,
   UpdateCinemaTitleBody,
 } from "../../../cinema/api/cinema.types";
-import { cinemaAdminKeys } from "../../api/cinemaAdmin.keys";
-import {
-  createAdminCinemaTitle,
-  deleteAdminCinemaTitle,
-  publishAdminCinemaTitle,
-  restoreAdminCinemaTitle,
-  takeDownAdminCinemaTitle,
-  unpublishAdminCinemaTitle,
-  updateAdminCinemaTitle,
-} from "../../api/cinemaAdminTitles.api";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
+import { useCinemaAdminTitleWriter } from "./useCinemaAdminTitleWriter";
+
+// Kept on this path for the caption and credit hooks that import it here.
+export { useCinemaAdminTitleWriter };
 
 // The editor names the cause inline (cinemaFailureLine), so the global error
 // toast stays off for every write in the console.
 const SILENT = { silentError: true } as const;
-
-const demoTitles = () => import("../demo/cinemaAdminDemoTitles");
-
-/**
- * Writes a film the server just answered into the editor's cache and marks
- * every list page stale, so the Films tab, the editor and the collections
- * picker agree. Shared by every film write in the console.
- */
-export function useCinemaAdminTitleWriter(): {
-  demoMode: boolean;
-  keepTitle: (title: AdminCinemaTitle) => void;
-} {
-  const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
-  const keepTitle = (title: AdminCinemaTitle) => {
-    queryClient.setQueryData(cinemaAdminKeys.title(demoMode, title.id), title);
-    void queryClient.invalidateQueries({
-      queryKey: cinemaAdminKeys.titlesAll(demoMode),
-    });
-  };
-  return { demoMode, keepTitle };
-}
 
 export function useCreateCinemaAdminTitle(): UseMutationResult<
   AdminCinemaTitle,
   unknown,
   CreateCinemaTitleBody
 > {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<AdminCinemaTitle, unknown, CreateCinemaTitleBody>(
-    {
-      demoMode,
-      meta: SILENT,
-      demoResult: async (body) =>
-        (await demoTitles()).demoCreateAdminCinemaTitle(body),
-      live: createAdminCinemaTitle,
-      onSuccess: keepTitle,
-    },
-  );
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, CreateCinemaTitleBody>({
+    meta: SILENT,
+    mutationFn: (body) => source.createTitle(body),
+    onSuccess: keepTitle,
+  });
 }
 
 export function useUpdateCinemaAdminTitle(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, UpdateCinemaTitleBody> {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<AdminCinemaTitle, unknown, UpdateCinemaTitleBody>(
-    {
-      demoMode,
-      meta: SILENT,
-      demoResult: async (body) =>
-        (await demoTitles()).demoUpdateAdminCinemaTitle(titleId, body),
-      live: (body) => updateAdminCinemaTitle(titleId, body),
-      onSuccess: keepTitle,
-    },
-  );
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, UpdateCinemaTitleBody>({
+    meta: SILENT,
+    mutationFn: (body) => source.updateTitle(titleId, body),
+    onSuccess: keepTitle,
+  });
 }
 
 /** Publish (`isPublished: true`) or Unpublish; the server refuses a publish
@@ -83,24 +50,14 @@ export function useUpdateCinemaAdminTitle(
 export function useSetCinemaAdminTitlePublished(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, { isPublished: boolean }> {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<
-    AdminCinemaTitle,
-    unknown,
-    { isPublished: boolean }
-  >({
-    demoMode,
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, { isPublished: boolean }>({
     meta: SILENT,
-    demoResult: async ({ isPublished }) => {
-      const store = await demoTitles();
-      return isPublished
-        ? store.demoPublishAdminCinemaTitle(titleId)
-        : store.demoUnpublishAdminCinemaTitle(titleId);
-    },
-    live: ({ isPublished }) =>
+    mutationFn: ({ isPublished }) =>
       isPublished
-        ? publishAdminCinemaTitle(titleId)
-        : unpublishAdminCinemaTitle(titleId),
+        ? source.publishTitle(titleId)
+        : source.unpublishTitle(titleId),
     onSuccess: keepTitle,
   });
 }
@@ -108,13 +65,11 @@ export function useSetCinemaAdminTitlePublished(
 export function useTakeDownCinemaAdminTitle(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, CinemaTakedownBody> {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<AdminCinemaTitle, unknown, CinemaTakedownBody>({
-    demoMode,
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, CinemaTakedownBody>({
     meta: SILENT,
-    demoResult: async (body) =>
-      (await demoTitles()).demoTakeDownAdminCinemaTitle(titleId, body),
-    live: (body) => takeDownAdminCinemaTitle(titleId, body),
+    mutationFn: (body) => source.takeDownTitle(titleId, body),
     onSuccess: keepTitle,
   });
 }
@@ -122,13 +77,11 @@ export function useTakeDownCinemaAdminTitle(
 export function useRestoreCinemaAdminTitle(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, void> {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<AdminCinemaTitle, unknown, void>({
-    demoMode,
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, void>({
     meta: SILENT,
-    demoResult: async () =>
-      (await demoTitles()).demoRestoreAdminCinemaTitle(titleId),
-    live: () => restoreAdminCinemaTitle(titleId),
+    mutationFn: () => source.restoreTitle(titleId),
     onSuccess: keepTitle,
   });
 }
@@ -140,21 +93,17 @@ export function useDeleteCinemaAdminTitle(): UseMutationResult<
   unknown,
   { titleId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCinemaAdminWorkspace();
   const queryClient = useQueryClient();
-  return useDemoAwareMutation<void, unknown, { titleId: string }>({
-    demoMode,
+  return useMutation<void, unknown, { titleId: string }>({
     meta: SILENT,
-    demoResult: async ({ titleId }) => {
-      (await demoTitles()).demoDeleteAdminCinemaTitle(titleId);
-    },
-    live: ({ titleId }) => deleteAdminCinemaTitle(titleId),
+    mutationFn: ({ titleId }) => source.deleteTitle(titleId),
     onSuccess: (_data, { titleId }) => {
       queryClient.removeQueries({
-        queryKey: cinemaAdminKeys.title(demoMode, titleId),
+        queryKey: keys.title(titleId),
       });
       void queryClient.invalidateQueries({
-        queryKey: cinemaAdminKeys.titlesAll(demoMode),
+        queryKey: keys.titlesAll(),
       });
     },
   });

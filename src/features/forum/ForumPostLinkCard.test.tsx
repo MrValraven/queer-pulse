@@ -7,21 +7,41 @@ import type { ForumPostLink } from "./forumPostLink";
 vi.mock("../studio/share/LazyStudioShareCard", () => ({
   LazyStudioShareCard: () => <div data-testid="studio-share-card" />,
 }));
+vi.mock("../cinema/share/LazyCinemaShareCard", () => ({
+  LazyCinemaShareCard: ({ url }: { url: string }) => (
+    <div data-testid="cinema-share-card" data-url={url} />
+  ),
+}));
 
 const STUDIO_LINK: ForumPostLink = {
   visibleText: "Diogo you'll want this one",
-  studioTarget: {
-    kind: "track",
-    id: "3f0c2a52-8d1e-4c6b-9a57-2b7f1e9d4c10",
-    startAtSeconds: null,
+  cardLink: {
+    kind: "studio",
+    target: {
+      kind: "track",
+      id: "3f0c2a52-8d1e-4c6b-9a57-2b7f1e9d4c10",
+      startAtSeconds: null,
+    },
   },
   previewUrl: null,
 };
 
-function renderCard(isEnabled: boolean) {
+const FILM_PATH = "/cinema/films/salt-water";
+
+const FILM_LINK: ForumPostLink = {
+  visibleText: "watch this one",
+  cardLink: {
+    kind: "cinema",
+    target: { kind: "film", slug: "salt-water" },
+    url: FILM_PATH,
+  },
+  previewUrl: null,
+};
+
+function renderCard(isEnabled: boolean, link: ForumPostLink = STUDIO_LINK) {
   return render(
     <TestProviders>
-      <ForumPostLinkCard link={STUDIO_LINK} isEnabled={isEnabled} />
+      <ForumPostLinkCard link={link} isEnabled={isEnabled} />
     </TestProviders>,
   );
 }
@@ -38,5 +58,23 @@ describe("ForumPostLinkCard with a Studio link", () => {
   it("mounts the Studio card once the post is enabled", () => {
     renderCard(true);
     expect(screen.getByTestId("studio-share-card")).toBeInTheDocument();
+  });
+});
+
+describe("ForumPostLinkCard with a Cinema film link", () => {
+  it("holds the film card's fixed frame and loads nothing until the post is enabled", () => {
+    const { container } = renderCard(false, FILM_LINK);
+    expect(screen.queryByTestId("cinema-share-card")).toBeNull();
+    expect(
+      container.querySelector('[data-cinema-share-frame="post"]'),
+    ).not.toBeNull();
+  });
+
+  it("mounts the film card once the post is enabled", () => {
+    renderCard(true, FILM_LINK);
+    expect(screen.getByTestId("cinema-share-card")).toHaveAttribute(
+      "data-url",
+      FILM_PATH,
+    );
   });
 });

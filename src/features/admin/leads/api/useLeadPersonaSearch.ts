@@ -1,19 +1,16 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import {
   isDebounceSettling,
   useDebouncedValue,
 } from "../../../../shared/hooks/useDebouncedValue";
-import { searchLeadPersonas } from "./leads.api";
-import { leadKeys } from "./leadKeys";
 import {
   LEAD_SEARCH_QUERY_MAX,
   type LeadPersonaSearch,
   type LeadPersonaSearchResultDTO,
 } from "./leads.types";
+import { useLeadWorkspace } from "./useLeadWorkspace";
 
 const SEARCH_DEBOUNCE_MS = 250;
-const LIVE_STALE_MS = 30_000;
 
 /** One shared empty list, so a caller's memo over `results` stays stable. */
 const NO_RESULTS: LeadPersonaSearchResultDTO[] = [];
@@ -25,7 +22,7 @@ const NO_RESULTS: LeadPersonaSearchResultDTO[] = [];
  * loads, the previous results stay on screen.
  */
 export function useLeadPersonaSearch(query: string): LeadPersonaSearch {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useLeadWorkspace();
   const typedTerm = Array.from(query.trim())
     .slice(0, LEAD_SEARCH_QUERY_MAX)
     .join("");
@@ -35,18 +32,12 @@ export function useLeadPersonaSearch(query: string): LeadPersonaSearch {
   const term = typedTerm === "" ? "" : debouncedTerm;
   const isEnabled = term.length > 0;
   const searchQuery = useQuery<LeadPersonaSearchResultDTO[]>({
-    queryKey: leadKeys.personaSearch(term, demoMode),
+    queryKey: keys.personaSearch(term),
     enabled: isEnabled,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    staleTime: storeStaleTimeMs,
     placeholderData: keepPreviousData,
     meta: { silentError: true, isPrivateQueryKey: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoSearchLeadPersonas } = await import("../leadsDemoStore");
-        return demoSearchLeadPersonas(term);
-      }
-      return searchLeadPersonas(term, signal);
-    },
+    queryFn: ({ signal }) => source.searchPersonas(term, signal),
   });
   const isWaitingForDebounce =
     typedTerm !== "" && isDebounceSettling(typedTerm, term);

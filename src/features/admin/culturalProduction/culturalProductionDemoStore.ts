@@ -1,4 +1,4 @@
-import { lisbonLeadDay } from "../leads/leadDates";
+import { lisbonStaffDay } from "../staffWorkspace/staffDays";
 import {
   CULTURAL_LIST_LIMIT,
   CULTURAL_MAX_ASSIGNEES,
@@ -99,7 +99,7 @@ export function resetDemoCulturalProduction(
   seed: DemoCulturalProductionSeed = DEFAULT_SEED,
 ): void {
   const nowMs = Date.now();
-  const today = lisbonLeadDay();
+  const today = lisbonStaffDay();
   culturalState = {
     ideas: seed.ideas.map((idea) => seededIdea(idea, nowMs)),
     tasks: seed.tasks.map((task) => seededTask(task, nowMs, today)),
@@ -167,7 +167,7 @@ export function demoSearchCulturalStaff(
 
 /** `GET tasks/due-count` in demo: the viewer's open tasks due on or before
  *  today, the same rows Assigned to me, Open shows as overdue or today. */
-export function demoCulturalTaskDueCount(today: string = lisbonLeadDay()): {
+export function demoCulturalTaskDueCount(today: string = lisbonStaffDay()): {
   count: number;
 } {
   return {

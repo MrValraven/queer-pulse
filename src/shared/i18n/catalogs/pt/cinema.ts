@@ -1865,6 +1865,8 @@ export const cinema: Catalog = {
     "O envio não terminou em 24 horas. Envia de novo o ficheiro do filme.",
   "errors.videoUploadFailed":
     "O envio parou antes de chegar o ficheiro completo. Envia de novo o ficheiro do filme.",
+  "errors.videoUploadTimedOut":
+    "Nenhuma parte do ficheiro chegou ao nosso fornecedor de vídeo durante um minuto, por isso o envio parou. Verifica a tua ligação e envia de novo o ficheiro do filme.",
   "errors.videoProcessingFailed":
     "O nosso fornecedor de vídeo não conseguiu ler este ficheiro. Exporta-o de novo em MP4 e envia-o.",
   "errors.submissionVideoLocked":

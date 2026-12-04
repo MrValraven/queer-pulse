@@ -1,12 +1,9 @@
 import type { Formatters } from "../../../shared/i18n/format";
-import { formatDate, formatRelative } from "../../../shared/lib/date";
+import { formatRelative } from "../../../shared/lib/date";
+import { staffRowDay } from "../staffWorkspace/staffDays";
 import { OPEN_LEAD_STAGES, type LeadStage } from "./api/leads.types";
 import { lisbonLeadDay } from "./leadDates";
-import {
-  LEAD_ACTIVITY_RELATIVE_DAYS,
-  LEAD_ROW_DATE_OPTIONS,
-  LEAD_ROW_DATE_WITH_YEAR_OPTIONS,
-} from "./leadsList.data";
+import { LEAD_ACTIVITY_RELATIVE_DAYS } from "./leadsList.data";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -33,15 +30,8 @@ export function leadRowFollowUpState(
 }
 
 /** A `YYYY-MM-DD` day in a list cell: "Nov 8" this year (in Lisbon), with
- *  the year once it falls in another one. */
-export function leadRowDay(day: string, today: string, language: string) {
-  const isThisYear = day.slice(0, 4) === today.slice(0, 4);
-  return formatDate(
-    day,
-    language,
-    isThisYear ? LEAD_ROW_DATE_OPTIONS : LEAD_ROW_DATE_WITH_YEAR_OPTIONS,
-  );
-}
+ *  the year once it falls in another one. The lead name of `staffRowDay`. */
+export const leadRowDay = staffRowDay;
 
 /** When a lead last moved: "3 days ago" over the recent weeks, and the
  *  day itself once it is older ("Sep 2"). */

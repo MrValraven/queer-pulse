@@ -969,6 +969,8 @@ export const economy: Catalog = {
   "affirmingPledge.accepting": "Saving…",
   "affirmingPledge.error": "Couldn't save the pledge just now. Try again.",
   "affirmingPledge.errorTitle": "We couldn't save your pledge",
+  "affirmingPledge.accountGone":
+    "We can't find your account any more, so the pledge wasn't saved. Sign in again to carry on.",
   "affirmingBaseline.badge": "LGBTQ+ affirming",
   "affirmingBaseline.badgeTooltip":
     "Every home and housemate here is LGBTQ+ affirming. That is the baseline for the whole board.",

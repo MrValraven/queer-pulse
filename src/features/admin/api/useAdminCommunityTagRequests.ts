@@ -1,5 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { adminQueue } from "../queue/adminQueue";
 import {
   getAdminCommunityTagRequests,
   type AdminCommunityTagRequestDTO,
@@ -7,13 +6,6 @@ import {
 } from "./communityTagRequests.api";
 
 export type AdminCommunityTagRequestFilter = CommunityTagRequestStatus | "all";
-
-interface AdminCommunityTagRequestsPageVM {
-  items: AdminCommunityTagRequestDTO[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
 
 /**
  * Platform-wide community tag-request list for the admin review queue,
@@ -24,41 +16,30 @@ interface AdminCommunityTagRequestsPageVM {
  * stopping once `page * pageSize` reaches the server's real `total`. Mirrors
  * `useAdminResourceSuggestions`.
  */
+export const communityTagRequestQueue = adminQueue<
+  AdminCommunityTagRequestDTO,
+  { status: AdminCommunityTagRequestFilter }
+>({
+  keyPrefix: "admin-community-tag-requests",
+  filterFields: ["status"],
+  fetchPage: ({ filter, pageParam }) =>
+    getAdminCommunityTagRequests({
+      page: pageParam,
+      status: filter.status === "all" ? undefined : filter.status,
+    }),
+  demoRows: async () =>
+    (await import("../adminCommunityTagRequests.data"))
+      .ADMIN_COMMUNITY_TAG_REQUESTS,
+  matchesFilter: (request, { status }) =>
+    status === "all" || request.status === status,
+});
+
+/** One status tab of the community tag-request queue. */
 export function useAdminCommunityTagRequests(
   filter: AdminCommunityTagRequestFilter,
 ) {
-  const { demoMode } = useDemoMode();
-  const statusArg = filter === "all" ? undefined : filter;
-  const query = useInfiniteQuery<AdminCommunityTagRequestsPageVM>({
-    queryKey: ["admin-community-tag-requests", demoMode, filter],
-    initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      if (demoMode) {
-        const { ADMIN_COMMUNITY_TAG_REQUESTS } =
-          await import("../adminCommunityTagRequests.data");
-        const filtered = statusArg
-          ? ADMIN_COMMUNITY_TAG_REQUESTS.filter(
-              (request) => request.status === statusArg,
-            )
-          : ADMIN_COMMUNITY_TAG_REQUESTS;
-        return {
-          items: filtered,
-          total: filtered.length,
-          page: 1,
-          pageSize: filtered.length || 1,
-        };
-      }
-      return getAdminCommunityTagRequests({
-        page: pageParam as number,
-        status: statusArg,
-      });
-    },
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+  const { query, rows, total } = communityTagRequestQueue.useList({
+    status: filter,
   });
-  const requests = query.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = query.data?.pages[0]?.total ?? 0;
-  return { ...query, requests, total };
+  return { ...query, requests: rows, total };
 }

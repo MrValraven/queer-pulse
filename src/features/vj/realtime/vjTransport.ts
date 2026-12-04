@@ -50,7 +50,7 @@ export interface VjTransportOptions {
 
 export interface VjTransport {
   connect(): void;
-  /** Rejects with VjSendError while not attached or when no ack comes within VJ_ACK_TIMEOUT_MS. */
+  /** Rejects with VjSendError while not attached or when no ack comes within REALTIME_TIMING.ackTimeoutMs. */
   send<Name extends VjClientFrameName>(
     name: Name,
     payload: VjClientPayload<Name>,

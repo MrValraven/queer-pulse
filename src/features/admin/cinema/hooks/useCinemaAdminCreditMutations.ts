@@ -1,34 +1,27 @@
-import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  type UseMutationResult,
+} from "@tanstack/react-query";
 import type {
   AdminCinemaTitle,
   CinemaCreditBody,
 } from "../../../cinema/api/cinema.types";
 import { cinemaErrorCodeOf } from "../../../cinema/cinemaErrors.data";
-import { cinemaAdminKeys } from "../../api/cinemaAdmin.keys";
-import {
-  addAdminCinemaCredit,
-  removeAdminCinemaCredit,
-  reorderAdminCinemaCredits,
-  updateAdminCinemaCredit,
-} from "../../api/cinemaAdminTitles.api";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
 import { orderedByIds } from "../../studioAdmin.model";
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
 import { useCinemaAdminTitleWriter } from "./useCinemaAdminTitleMutations";
 
 const SILENT = { silentError: true } as const;
 
-const demoTitles = () => import("../demo/cinemaAdminDemoTitles");
-
 export function useAddCinemaAdminCredit(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, CinemaCreditBody> {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<AdminCinemaTitle, unknown, CinemaCreditBody>({
-    demoMode,
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, CinemaCreditBody>({
     meta: SILENT,
-    demoResult: async (body) =>
-      (await demoTitles()).demoAddAdminCinemaCredit(titleId, body),
-    live: (body) => addAdminCinemaCredit(titleId, body),
+    mutationFn: (body) => source.addCredit(titleId, body),
     onSuccess: keepTitle,
   });
 }
@@ -41,17 +34,15 @@ export function useUpdateCinemaAdminCredit(
   { creditId: string; body: Partial<CinemaCreditBody> }
 > {
   void titleId;
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<
     AdminCinemaTitle,
     unknown,
     { creditId: string; body: Partial<CinemaCreditBody> }
   >({
-    demoMode,
     meta: SILENT,
-    demoResult: async ({ creditId, body }) =>
-      (await demoTitles()).demoUpdateAdminCinemaCredit(creditId, body),
-    live: ({ creditId, body }) => updateAdminCinemaCredit(creditId, body),
+    mutationFn: ({ creditId, body }) => source.updateCredit(creditId, body),
     onSuccess: keepTitle,
   });
 }
@@ -60,13 +51,11 @@ export function useRemoveCinemaAdminCredit(
   titleId: string,
 ): UseMutationResult<AdminCinemaTitle, unknown, { creditId: string }> {
   void titleId;
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
-  return useDemoAwareMutation<AdminCinemaTitle, unknown, { creditId: string }>({
-    demoMode,
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
+  return useMutation<AdminCinemaTitle, unknown, { creditId: string }>({
     meta: SILENT,
-    demoResult: async ({ creditId }) =>
-      (await demoTitles()).demoRemoveAdminCinemaCredit(creditId),
-    live: ({ creditId }) => removeAdminCinemaCredit(creditId),
+    mutationFn: ({ creditId }) => source.removeCredit(creditId),
     onSuccess: keepTitle,
   });
 }
@@ -85,22 +74,19 @@ export function useReorderCinemaAdminCredits(
   { creditIds: string[] },
   ReorderContext
 > {
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
+  const { source, keys } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
   const queryClient = useQueryClient();
-  const titleKey = cinemaAdminKeys.title(demoMode, titleId);
-  return useDemoAwareMutation<
+  const titleKey = keys.title(titleId);
+  return useMutation<
     AdminCinemaTitle,
     unknown,
     { creditIds: string[] },
     ReorderContext
   >({
-    demoMode,
     meta: SILENT,
-    demoResult: async ({ creditIds }) =>
-      (await demoTitles()).demoReorderAdminCinemaCredits(titleId, {
-        creditIds,
-      }),
-    live: ({ creditIds }) => reorderAdminCinemaCredits(titleId, { creditIds }),
+    mutationFn: ({ creditIds }) =>
+      source.reorderCredits(titleId, { creditIds }),
     onMutate: async ({ creditIds }) => {
       await queryClient.cancelQueries({ queryKey: titleKey });
       const previousTitle =

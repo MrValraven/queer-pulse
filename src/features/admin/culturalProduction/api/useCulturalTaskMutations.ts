@@ -1,13 +1,8 @@
-import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
 import {
-  assignCulturalTask,
-  createCulturalTask,
-  deleteCulturalTask,
-  unassignCulturalTask,
-  updateCulturalTask,
-} from "./culturalProduction.api";
+  useMutation,
+  useQueryClient,
+  type UseMutationResult,
+} from "@tanstack/react-query";
 import type {
   CreateCulturalTaskBody,
   CulturalTaskDTO,
@@ -21,21 +16,19 @@ import {
   saveCulturalTaskAnswer,
   type CulturalRefusalSubject,
 } from "./culturalMutationCache";
+import { useCulturalWorkspace } from "./useCulturalWorkspace";
 
 export { useIsCulturalWriteInFlight } from "./culturalMutationCache";
 
-function loadDemoStore() {
-  return import("../culturalProductionDemoStore");
-}
-
-/** The mode and the cache handlers every task write shares. */
+/** The source and the cache handlers every task write shares. In demo the
+ *  store is the source, so the handlers run in both modes. */
 function useTaskCache() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCulturalWorkspace();
   const queryClient = useQueryClient();
   return {
-    demoMode,
+    source,
     saveTask: (task: CulturalTaskDTO) =>
-      saveCulturalTaskAnswer(queryClient, task, demoMode),
+      saveCulturalTaskAnswer(queryClient, task, keys),
     dropTask: (taskId: string) => dropCulturalTask(queryClient, taskId),
     onRefusal: (cause: unknown, subject: CulturalRefusalSubject) =>
       refreshAfterCulturalRefusal(queryClient, cause, subject),
@@ -48,15 +41,11 @@ export function useCreateCulturalTask(): UseMutationResult<
   Error,
   CreateCulturalTaskBody
 > {
-  const { demoMode, saveTask, onRefusal } = useTaskCache();
-  return useDemoAwareMutation<CulturalTaskDTO, Error, CreateCulturalTaskBody>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveTask, onRefusal } = useTaskCache();
+  return useMutation<CulturalTaskDTO, Error, CreateCulturalTaskBody>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoCreateCulturalTask(body),
-    live: (body) => createCulturalTask(body),
+    mutationFn: (body) => source.createTask(body),
     onError: (cause, body) =>
       onRefusal(cause, { ideaId: body.ideaId, guideId: body.guideId }),
     onSuccess: (task) => saveTask(task),
@@ -67,15 +56,11 @@ export function useCreateCulturalTask(): UseMutationResult<
 export function useUpdateCulturalTask(
   taskId: string,
 ): UseMutationResult<CulturalTaskDTO, Error, UpdateCulturalTaskBody> {
-  const { demoMode, saveTask, onRefusal } = useTaskCache();
-  return useDemoAwareMutation<CulturalTaskDTO, Error, UpdateCulturalTaskBody>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveTask, onRefusal } = useTaskCache();
+  return useMutation<CulturalTaskDTO, Error, UpdateCulturalTaskBody>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async (body) =>
-      (await loadDemoStore()).demoUpdateCulturalTask(taskId, body),
-    live: (body) => updateCulturalTask(taskId, body),
+    mutationFn: (body) => source.updateTask(taskId, body),
     onError: (cause, body) =>
       onRefusal(cause, { taskId, ideaId: body.ideaId, guideId: body.guideId }),
     onSuccess: (task) => saveTask(task),
@@ -86,15 +71,11 @@ export function useUpdateCulturalTask(
 export function useDeleteCulturalTask(
   taskId: string,
 ): UseMutationResult<{ ok: true }, Error, void> {
-  const { demoMode, dropTask, onRefusal } = useTaskCache();
-  return useDemoAwareMutation<{ ok: true }, Error, void>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, dropTask, onRefusal } = useTaskCache();
+  return useMutation<{ ok: true }, Error, void>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async () =>
-      (await loadDemoStore()).demoDeleteCulturalTask(taskId),
-    live: () => deleteCulturalTask(taskId),
+    mutationFn: () => source.deleteTask(taskId),
     onError: (cause) => onRefusal(cause, { taskId }),
     onSuccess: () => dropTask(taskId),
   });
@@ -104,15 +85,11 @@ export function useDeleteCulturalTask(
 export function useAssignCulturalTask(
   taskId: string,
 ): UseMutationResult<CulturalTaskDTO, Error, { userId: string }> {
-  const { demoMode, saveTask, onRefusal } = useTaskCache();
-  return useDemoAwareMutation<CulturalTaskDTO, Error, { userId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveTask, onRefusal } = useTaskCache();
+  return useMutation<CulturalTaskDTO, Error, { userId: string }>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async ({ userId }) =>
-      (await loadDemoStore()).demoAssignCulturalTask(taskId, { userId }),
-    live: ({ userId }) => assignCulturalTask(taskId, { userId }),
+    mutationFn: ({ userId }) => source.assignTask(taskId, { userId }),
     onError: (cause) => onRefusal(cause, { taskId }),
     onSuccess: (task) => saveTask(task),
   });
@@ -122,15 +99,11 @@ export function useAssignCulturalTask(
 export function useUnassignCulturalTask(
   taskId: string,
 ): UseMutationResult<CulturalTaskDTO, Error, { userId: string }> {
-  const { demoMode, saveTask, onRefusal } = useTaskCache();
-  return useDemoAwareMutation<CulturalTaskDTO, Error, { userId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  const { source, saveTask, onRefusal } = useTaskCache();
+  return useMutation<CulturalTaskDTO, Error, { userId: string }>({
     meta: CULTURAL_SILENT_META,
     mutationKey: CULTURAL_WRITE_KEY,
-    demoResult: async ({ userId }) =>
-      (await loadDemoStore()).demoUnassignCulturalTask(taskId, userId),
-    live: ({ userId }) => unassignCulturalTask(taskId, userId),
+    mutationFn: ({ userId }) => source.unassignTask(taskId, userId),
     onError: (cause) => onRefusal(cause, { taskId }),
     onSuccess: (task) => saveTask(task),
   });

@@ -47,6 +47,10 @@ function bannerLineKeyOf(
       return "quizshow:stage.retry.rateLimited";
     case "SERVER_ERROR":
       return "quizshow:stage.retry.serverError";
+    // The session refresh was refused without ending the session (a CSRF
+    // 403); the member is still signed in while the check runs again.
+    case "sessionCheckFailed":
+      return "quizshow:stage.retry.sessionCheckFailed";
     case "offline":
       return "quizshow:stage.retry.offline";
     default:

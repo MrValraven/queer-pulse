@@ -95,6 +95,10 @@ export const COMMUNITY_CODE_OVERRIDES: CauseErrorOverrides = {
   book_club_no_spaces: "communities:error.bookClubNoSpaces",
   community_kind_invalid: "communities:error.communityKindInvalid",
   book_club_cannot_be_featured: "communities:error.bookClubCannotBeFeatured",
+  // A roster route named a member who is not on this community's roster. The
+  // community routes answer an unknown account with the same code, so the
+  // line never says whether an account exists.
+  COMMUNITY_MEMBER_NOT_ON_ROSTER: "communities:error.memberGone",
   // PRD-514. Every refusal on the ownership offer routes has its own line.
   ...OWNERSHIP_OFFER_ERROR_KEYS,
 };

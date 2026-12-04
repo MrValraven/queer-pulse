@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { sampleJoinRequests } from "../../auth/api/joinRequest.api";
+import { withDemoJoinRequestNote } from "./joinRequestDemoNotes";
 import { dtoToView, type JoinRequestView } from "./useJoinRequests";
 
 /**
@@ -64,7 +65,7 @@ export function useJoinRequestSample(requestedSize = 10, rerollToken = 0) {
         const { JOIN_REQUESTS } = await import("./joinRequests.data");
         const decided = JOIN_REQUESTS.filter(
           (row) => row.status === "approved" || row.status === "declined",
-        );
+        ).map(withDemoJoinRequestNote);
         return seededShuffle(decided, rerollToken)
           .slice(0, size)
           .map((row) => dtoToView(row, t, language));

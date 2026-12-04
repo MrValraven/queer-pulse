@@ -435,21 +435,27 @@ function sortDemoVerificationRequests(
  * `createdAt` (the submission date, unlike the level console's `updatedAt`).
  * Returns one full synthetic page (`nextCursor: null`) — the fixture is small
  * enough that "load more" never triggers in demo mode.
+ *
+ * `rows` defaults to the fixture as written; the demo queue passes the rows
+ * with this session's decisions applied (`verificationRequestsDemoDecisions`).
  */
-export function filterDemoVerificationRequests(filter: {
-  status: VerificationRequestStatusFilter;
-  type?: VerificationType;
-  query: string;
-  sort: VerificationRequestSort;
-  /** OPS-04. `"me"` is the signed-in demo reviewer, whose id the caller passes
-   *  as `currentUserId` — demo mode has no session on this side of the wire,
-   *  and live mode resolves the same word against the real one. */
-  assignedTo?: "me" | "unassigned";
-  currentUserId?: string | null;
-}): AdminVerificationRequestListDTO {
+export function filterDemoVerificationRequests(
+  filter: {
+    status: VerificationRequestStatusFilter;
+    type?: VerificationType;
+    query: string;
+    sort: VerificationRequestSort;
+    /** OPS-04. `"me"` is the signed-in demo reviewer, whose id the caller
+     *  passes as `currentUserId`: demo mode has no session on this side of the
+     *  wire, and live mode resolves the same word against the real one. */
+    assignedTo?: "me" | "unassigned";
+    currentUserId?: string | null;
+  },
+  rows: readonly AdminVerificationRequestDTO[] = DEMO_VERIFICATION_REQUESTS,
+): AdminVerificationRequestListDTO {
   const typeMatched = filter.type
-    ? DEMO_VERIFICATION_REQUESTS.filter((row) => row.type === filter.type)
-    : DEMO_VERIFICATION_REQUESTS;
+    ? rows.filter((row) => row.type === filter.type)
+    : [...rows];
   const assignmentMatched =
     filter.assignedTo === "unassigned"
       ? typeMatched.filter((row) => row.assignedStaffId === null)

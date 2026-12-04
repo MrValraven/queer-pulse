@@ -1,8 +1,7 @@
 import { FiEdit2 } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "./staffCapabilities/useStaffCapabilities";
 import { adminListingEditPath } from "./api/adminListingEdit.api";
 import type { ListingQueueRow } from "./api/adminListings.api";
 import menuStyles from "./ListingOverflowMenu.module.css";
@@ -17,11 +16,9 @@ import menuStyles from "./ListingOverflowMenu.module.css";
  */
 export function ListingRowEditButton({ row }: { row: ListingQueueRow }) {
   const { t } = useTranslation();
-  const { role } = useAuth();
-  const { demoMode } = useDemoMode();
-  const isAdmin = demoMode || role === "admin";
+  const { canEditPlatformListing } = useStaffCapabilities();
   const isOwnerless = !row.detail.submittedBy;
-  if (!isAdmin || !isOwnerless) return null;
+  if (!canEditPlatformListing || !isOwnerless) return null;
 
   return (
     <Button

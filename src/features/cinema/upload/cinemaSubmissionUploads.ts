@@ -9,6 +9,11 @@ import {
   cinemaErrorMessageKeyOf,
 } from "../cinemaErrors.data";
 import { hasQuickExitStarted } from "../../../shared/hooks/useUnsavedChangesGuard";
+import {
+  UPLOAD_STALL_TIMEOUT_MS,
+  UploadTransferError,
+  isUploadTransferTimedOut,
+} from "../../../shared/upload/uploadTransfer";
 import { startCinemaSubmissionUploadDemo } from "./cinemaSubmissionUploadDemo";
 import { cinemaVideoFileProblem } from "./cinemaUploadFile";
 
@@ -17,7 +22,10 @@ import { cinemaVideoFileProblem } from "./cinemaUploadFile";
  * so an upload keeps going while the member moves between pages. The bytes go
  * straight to the video provider in chunks through `@mux/upchunk`: each chunk
  * is retried up to ten times, the upload waits while the device is offline
- * and carries on from the last whole chunk when it is back online.
+ * and carries on from the last whole chunk when it is back online. upchunk
+ * sets no request timeout, so this store adds the Upload transfer's stall
+ * rule: an online upload with no progress and no chunk answer for
+ * `UPLOAD_STALL_TIMEOUT_MS` is aborted and fails as timed out.
  *
  * The one-time upload URL lives only inside `runLiveUpload`, which hands it to
  * the uploader: it never reaches this store's state, React state, the query
@@ -70,6 +78,7 @@ const UPLOAD_SECONDS_BEFORE_ATTEMPT = 5;
 const UPLOAD_RETRY_CODES = [0, 408, 429, 500, 502, 503, 504];
 
 const VIDEO_UPLOAD_FAILED_KEY = "cinema:errors.videoUploadFailed";
+const VIDEO_UPLOAD_TIMED_OUT_KEY = "cinema:errors.videoUploadTimedOut";
 
 const ACTIVE_PHASES: ReadonlySet<CinemaSubmissionUploadPhase> = new Set([
   "preparing",
@@ -166,8 +175,12 @@ function statusOfUploadError(detail: unknown): number | null {
   return typeof statusCode === "number" && statusCode > 0 ? statusCode : null;
 }
 
-/** The line that names why the uploader gave up on the file. */
+/** The line that names why the uploader gave up on the file. A stall reaches
+ *  here as the Upload transfer's own `timeout` error. */
 function uploadErrorCopy(detail: unknown): CauseErrorCopy {
+  if (isUploadTransferTimedOut(detail)) {
+    return { key: VIDEO_UPLOAD_TIMED_OUT_KEY };
+  }
   if (isOffline()) return { key: SHARED_CAUSE_KEY.noConnection };
   const status = statusOfUploadError(detail);
   if (status !== null) return causeErrorKeyForStatus(status);
@@ -176,6 +189,34 @@ function uploadErrorCopy(detail: unknown): CauseErrorCopy {
 
 function isOffline(): boolean {
   return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+interface StallClock {
+  /** Starts the clock again from now. */
+  restart: () => void;
+  /** Stops the clock until the next restart. */
+  stop: () => void;
+}
+
+/** A clock that calls `onStall` once `UPLOAD_STALL_TIMEOUT_MS` passes with no
+ *  restart. It starts stopped. */
+function createStallClock(onStall: () => void): StallClock {
+  let stallTimer: ReturnType<typeof setTimeout> | null = null;
+  const stop = () => {
+    if (stallTimer === null) return;
+    clearTimeout(stallTimer);
+    stallTimer = null;
+  };
+  return {
+    restart: () => {
+      stop();
+      stallTimer = setTimeout(() => {
+        stallTimer = null;
+        onStall();
+      }, UPLOAD_STALL_TIMEOUT_MS);
+    },
+    stop,
+  };
 }
 
 /**
@@ -222,8 +263,27 @@ async function runLiveUpload(
     // each chunk into memory, so a 20 GB file still uploads.
     useLargeFileWorkaround: true,
   });
-  entry.stop = () => upload.abort();
+  // Every upchunk sign of life restarts the stall clock: a chunk attempt, its
+  // progress and its answer. Offline it stops, since upchunk waits for the
+  // connection on purpose and the page shows the upload paused.
+  const stallClock = createStallClock(() => {
+    if (!isCurrent(entry) || entry.state.phase !== "uploading") return;
+    upload.abort();
+    settle(
+      entry,
+      "failed",
+      uploadErrorCopy(new UploadTransferError("timeout")),
+    );
+  });
+  entry.stop = () => {
+    stallClock.stop();
+    upload.abort();
+  };
+  upload.on("attempt", () => stallClock.restart());
+  upload.on("chunkSuccess", () => stallClock.restart());
+  upload.on("attemptFailure", () => stallClock.restart());
   upload.on("progress", (event) => {
+    stallClock.restart();
     const percent = Number(event.detail);
     if (!Number.isFinite(percent)) return;
     if (entry.state.phase !== "uploading" && entry.state.phase !== "paused")
@@ -231,17 +291,25 @@ async function runLiveUpload(
     update(entry, { percent: Math.min(100, Math.max(0, Math.round(percent))) });
   });
   upload.on("offline", () => {
+    stallClock.stop();
     if (entry.state.phase === "uploading") update(entry, { phase: "paused" });
   });
   upload.on("online", () => {
+    stallClock.restart();
     if (entry.state.phase === "paused") update(entry, { phase: "uploading" });
   });
-  upload.on("success", () => settle(entry, "finished", null));
-  upload.on("error", (event) =>
-    settle(entry, "failed", uploadErrorCopy(event.detail)),
-  );
+  upload.on("success", () => {
+    stallClock.stop();
+    settle(entry, "finished", null);
+  });
+  upload.on("error", (event) => {
+    stallClock.stop();
+    settle(entry, "failed", uploadErrorCopy(event.detail));
+  });
   // upchunk waits on its own when the device starts offline.
-  update(entry, { phase: isOffline() ? "paused" : "uploading" });
+  const isStartingOffline = isOffline();
+  if (!isStartingOffline) stallClock.restart();
+  update(entry, { phase: isStartingOffline ? "paused" : "uploading" });
 }
 
 /**

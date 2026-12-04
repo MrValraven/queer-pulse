@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { DirectoryPlace, Review } from "../directoryPlaces";
-import { editReview, type EditReviewInput } from "./directory.api";
+import type { EditReviewInput } from "./directory.api";
 import { DIRECTORY_KEY } from "./directoryQueryKey";
+import { useDirectorySource } from "./useDirectorySource";
 
 /** Mean of a review set to one decimal, as the detail page displays it. */
 function recomputeRating(reviews: Review[]): { score: string; count: number } {
@@ -23,26 +23,24 @@ export interface EditReviewVariables extends EditReviewInput {
  * signed-in member (see `DirectoryReviewCard`). The API is the enforcement;
  * this is the matching signifier.
  *
- * Live mode PATCHes and invalidates the listing's detail query, so the edited
- * text, the recomputed star rating and the server-owned
- * `editedAt`/`isEditedAfterOwnerReply` flags all come straight from the server
- * rather than being guessed client-side. Demo mode never hits the network: it
- * patches the matching review in the cached detail directly, mirroring
- * `useSubmitReview`.
+ * The live adapter PATCHes and the hook invalidates the listing's detail
+ * query, so the edited text, the recomputed star rating and the server-owned
+ * `editedAt`/`isEditedAfterOwnerReply` flags all come straight from the
+ * server. The demo adapter never hits the network: without
+ * `isServerReconciled` the hook patches the matching review in the cached
+ * detail directly, mirroring `useSubmitReview`.
  */
 export function useEditReview(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   const queryClient = useQueryClient();
 
   return useMutation<Review | null, Error, EditReviewVariables>({
     // The composer toasts its own error, so silence the global duplicate.
     meta: { silentError: true },
-    mutationFn: async ({ reviewId, ...input }) => {
-      if (demoMode) return null;
-      return editReview(slug, reviewId, input);
-    },
+    mutationFn: ({ reviewId, ...input }) =>
+      source.editReview(slug, reviewId, input),
     onSuccess: (updated, variables) => {
-      if (demoMode) {
+      if (!source.capabilities.isServerReconciled) {
         const editedAt = new Date().toISOString();
         queryClient.setQueriesData<DirectoryPlace | undefined>(
           { queryKey: [DIRECTORY_KEY, "detail", slug] },

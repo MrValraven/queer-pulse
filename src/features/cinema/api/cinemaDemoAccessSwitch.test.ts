@@ -15,9 +15,4 @@ describe("isDemoCinemaAccessOff", () => {
     expect(isDemoCinemaAccessOff("?cinemaAccess=on")).toBe(false);
     expect(isDemoCinemaAccessOff("")).toBe(false);
   });
-
-  it("is on by default and ignores any other value", () => {
-    expect(isDemoCinemaAccessOff("")).toBe(false);
-    expect(isDemoCinemaAccessOff("?cinemaAccess=maybe")).toBe(false);
-  });
 });

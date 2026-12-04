@@ -6,6 +6,7 @@ import {
   useRemoveMember,
   useSetMemberRole,
 } from "../communities/api/useCommunityMutations";
+import { adminCommunityMemberErrorKey } from "./adminCommunityMemberErrors";
 
 /** The member a removal confirm is currently open for. */
 export interface RemovalTarget {
@@ -96,10 +97,14 @@ export function useMembersTabActions(slug: string) {
       { memberSlug, role },
       {
         onSuccess: done,
-        onError: () => {
+        onError: (error) => {
           revertLocally();
           showToast(
-            t("admin:modPanel.members.roleErrorToast", { name }),
+            t(
+              adminCommunityMemberErrorKey(error) ??
+                "admin:modPanel.members.roleErrorToast",
+              { name },
+            ),
             "error",
           );
         },
@@ -133,11 +138,15 @@ export function useMembersTabActions(slug: string) {
     setBusyKey(key);
     removeMemberMutation.mutate(target.memberSlug, {
       onSuccess: done,
-      onError: () => {
+      onError: (error) => {
         setRemoved((keys) => keys.filter((k) => k !== key));
         setRemovalTarget(null);
         showToast(
-          t("admin:modPanel.members.removeErrorToast", { name: target.name }),
+          t(
+            adminCommunityMemberErrorKey(error) ??
+              "admin:modPanel.members.removeErrorToast",
+            { name: target.name },
+          ),
           "error",
         );
       },

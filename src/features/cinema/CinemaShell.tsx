@@ -1,7 +1,6 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { FiArrowLeft, FiMenu, FiX } from "react-icons/fi";
 import { Link, NavLink } from "react-router-dom";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { Button, IconButton } from "../../shared/components/ui";
 import { DialogThemeContext } from "../../shared/components/ui/dialogThemeContext";
@@ -11,6 +10,7 @@ import { mediaMax } from "../../shared/theme/breakpoints";
 import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaShellMobileMenu } from "./CinemaShellMobileMenu";
 import { useCinemaCanvas } from "./useCinemaCanvas";
 import styles from "./CinemaShell.module.css";
@@ -23,19 +23,19 @@ import {
   LIVE_NAV_LINKS,
 } from "./cinemaShell.data";
 
-/** Dark co-op cinema frame: floating dark nav + cinema footer. Demo keeps the
- *  membership and ledger chrome; live carries no money surface.
+/** Dark co-op cinema frame: floating dark nav + cinema footer. The showcase
+ *  keeps the membership and ledger chrome; live carries no money surface.
  *
  *  Cinema is dark in both app themes. `data-theme="dark"` re-declares the dark
  *  token set on this subtree, so shared pieces inside (EmptyState, buttons,
- *  form fields, load errors) read the dark ink and paper even when the app is
- *  in light mode, instead of near-black text on the plum page.
+ *  form fields, load errors) read the dark ink and paper on the plum page even
+ *  when the app is in light mode.
  *
  *  A read that fails or 404s before the page has anything to show renders
  *  CinemaQueryState straight under `<main>`; `.main` gives that panel the
  *  page's stage (nav clearance, wrap width, a composed height). */
 export function CinemaShell({ children }: { children: ReactNode }) {
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useCinemaSource();
   const rootRef = useRef<HTMLDivElement>(null);
   useCinemaCanvas(rootRef);
 
@@ -44,24 +44,26 @@ export function CinemaShell({ children }: { children: ReactNode }) {
   return (
     <DialogThemeContext.Provider value="dark">
       <div ref={rootRef} className={styles.root} data-theme="dark">
-        <CinemaShellNav isDemo={demoMode} />
+        <CinemaShellNav hasShowcasePages={capabilities.hasShowcasePages} />
         <main className={styles.main}>{children}</main>
-        <CinemaShellFooter isDemo={demoMode} />
+        <CinemaShellFooter hasShowcasePages={capabilities.hasShowcasePages} />
       </div>
     </DialogThemeContext.Provider>
   );
 }
 
-function CinemaShellNav({ isDemo }: { isDemo: boolean }) {
+function CinemaShellNav({ hasShowcasePages }: { hasShowcasePages: boolean }) {
   const scrolled = useScrolled(8);
   const { t } = useTranslation();
   const fmt = useFormat();
-  const navLinks = isDemo ? DEMO_NAV_LINKS : LIVE_NAV_LINKS;
+  const navLinks = hasShowcasePages ? DEMO_NAV_LINKS : LIVE_NAV_LINKS;
   const menuId = useId();
   // The links fold into the menu sheet wherever they would crowd the pill,
   // which is wider than the phone cutover (see cinemaShell.data.ts).
   const isCompactNav = useMediaQuery(
-    mediaMax(isDemo ? DEMO_NAV_COMPACT_MAX_PX : LIVE_NAV_COMPACT_MAX_PX),
+    mediaMax(
+      hasShowcasePages ? DEMO_NAV_COMPACT_MAX_PX : LIVE_NAV_COMPACT_MAX_PX,
+    ),
   );
   const [isMenuToggled, setIsMenuToggled] = useState(false);
   const isMenuOpen = isMenuToggled && isCompactNav;
@@ -78,13 +80,13 @@ function CinemaShellNav({ isDemo }: { isDemo: boolean }) {
         isOpen={isMenuOpen}
         menuId={menuId}
         navLinks={navLinks}
-        isDemo={isDemo}
+        hasShowcasePages={hasShowcasePages}
         onClose={closeMenu}
       />
       <nav
         className={[
           styles.nav,
-          isDemo && styles.navDemo,
+          hasShowcasePages && styles.navDemo,
           scrolled && styles.scrolled,
         ]
           .filter(Boolean)
@@ -135,7 +137,7 @@ function CinemaShellNav({ isDemo }: { isDemo: boolean }) {
           <Button variant="ghost-dark" to={routes.cinemaSubmit}>
             {t("cinema:nav.submitCta")}
           </Button>
-          {isDemo && (
+          {hasShowcasePages && (
             <Button to={routes.cinemaMembership}>
               {t("cinema:nav.sustainCta", { price: fmt.currency(7) })}
             </Button>
@@ -157,13 +159,17 @@ function CinemaShellNav({ isDemo }: { isDemo: boolean }) {
   );
 }
 
-function CinemaShellFooter({ isDemo }: { isDemo: boolean }) {
+function CinemaShellFooter({
+  hasShowcasePages,
+}: {
+  hasShowcasePages: boolean;
+}) {
   const { t } = useTranslation();
-  const columns = isDemo ? DEMO_FOOTER_COLUMNS : LIVE_FOOTER_COLUMNS;
-  const taglineKey = isDemo
+  const columns = hasShowcasePages ? DEMO_FOOTER_COLUMNS : LIVE_FOOTER_COLUMNS;
+  const taglineKey = hasShowcasePages
     ? "cinema:footer.tagline"
     : "cinema:live.shell.footer.tagline";
-  const copyrightKey = isDemo
+  const copyrightKey = hasShowcasePages
     ? "cinema:footer.copyright"
     : "cinema:live.shell.footer.copyright";
 
@@ -198,7 +204,7 @@ function CinemaShellFooter({ isDemo }: { isDemo: boolean }) {
         </div>
         <div className={styles.footBase}>
           <div>{t(copyrightKey, { year: new Date().getFullYear() })}</div>
-          {isDemo && <div>{t("cinema:footer.split")}</div>}
+          {hasShowcasePages && <div>{t("cinema:footer.split")}</div>}
         </div>
       </div>
     </footer>

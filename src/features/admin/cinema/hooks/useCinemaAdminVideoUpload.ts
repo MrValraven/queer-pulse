@@ -2,13 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CauseErrorCopy } from "../../../../shared/api/causeErrorKey";
 import { useUnsavedChangesGuard } from "../../../../shared/hooks/useUnsavedChangesGuard";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import type { AdminCinemaTitle } from "../../../cinema/api/cinema.types";
-import { refreshAdminCinemaTitle } from "../../api/cinemaAdminTitles.api";
 import {
   cinemaMuxUploadFailureCopy,
-  uploadCinemaVideo,
   type CinemaMuxUploadHandle,
 } from "../../api/cinemaMuxUpload";
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
 import { useCinemaAdminTitleWriter } from "./useCinemaAdminTitleMutations";
 
 export type CinemaVideoUploadState =
@@ -19,25 +17,14 @@ export type CinemaVideoUploadState =
 
 const IDLE: CinemaVideoUploadState = { phase: "idle" };
 
-/** The title read once Mux has every byte. Demo has no Mux webhook, so it
- *  marks the upload received first; live asks the server to read Mux now. */
-async function titleAfterUpload(
-  titleId: string,
-  demoMode: boolean,
-): Promise<AdminCinemaTitle> {
-  if (!demoMode) return refreshAdminCinemaTitle(titleId);
-  const store = await import("../demo/cinemaAdminDemoTitles");
-  store.demoMarkAdminCinemaUploadReceived(titleId);
-  return store.demoRefreshAdminCinemaTitle(titleId);
-}
-
 /**
  * Sends a film file to Mux for the editor. `start` mints the one-time URL and
  * PUTs the bytes (`uploading`), then asks for the film's new state
- * (`finishing`) and returns to `idle`; the title's own polling takes over from
- * there. A failure names its cause and leaves the film `awaiting_upload`, so
- * `start` works again. `cancel` and unmount abort the request. While bytes
- * are in flight a leave prompt guards the page.
+ * (`finishing`, `readTitleAfterUpload`) and returns to `idle`; the title's
+ * own polling takes over from there. A failure names its cause and leaves
+ * the film `awaiting_upload`, so `start` works again. `cancel` and unmount
+ * abort the request. While bytes are in flight a leave prompt guards the
+ * page.
  */
 export function useCinemaAdminVideoUpload(titleId: string): {
   state: CinemaVideoUploadState;
@@ -45,7 +32,8 @@ export function useCinemaAdminVideoUpload(titleId: string): {
   cancel: () => void;
 } {
   const { t } = useTranslation();
-  const { demoMode, keepTitle } = useCinemaAdminTitleWriter();
+  const { source } = useCinemaAdminWorkspace();
+  const { keepTitle } = useCinemaAdminTitleWriter();
   const [state, setState] = useState<CinemaVideoUploadState>(IDLE);
   const handleRef = useRef<CinemaMuxUploadHandle | null>(null);
   const isRunningRef = useRef(false);
@@ -77,10 +65,9 @@ export function useCinemaAdminVideoUpload(titleId: string): {
       if (isRunningRef.current) return;
       isRunningRef.current = true;
       showState({ phase: "uploading", percent: 0 });
-      const handle = uploadCinemaVideo({
+      const handle = source.uploadTitleVideo({
         titleId,
         file,
-        demoMode,
         onProgress: (percent) => showState({ phase: "uploading", percent }),
       });
       handleRef.current = handle;
@@ -88,7 +75,7 @@ export function useCinemaAdminVideoUpload(titleId: string): {
         try {
           await handle.promise;
           showState({ phase: "finishing" });
-          const title = await titleAfterUpload(titleId, demoMode);
+          const title = await source.readTitleAfterUpload(titleId);
           if (isMountedRef.current) keepTitleRef.current(title);
           showState(IDLE);
         } catch (error) {
@@ -102,7 +89,7 @@ export function useCinemaAdminVideoUpload(titleId: string): {
         }
       })();
     },
-    [demoMode, showState, titleId],
+    [source, showState, titleId],
   );
 
   const cancel = useCallback(() => {

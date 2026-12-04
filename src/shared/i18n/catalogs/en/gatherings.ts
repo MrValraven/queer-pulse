@@ -2268,6 +2268,8 @@ export const gatherings: Catalog = {
     "That person isn't on the waitlist any more, so they can't be promoted. Refresh the list to see where it stands.",
   "actionError.atCapacity":
     "Every seat is taken, so nobody can move up from the waitlist. Raise the capacity or remove a guest first.",
+  "actionError.memberOutsideSpace":
+    "That person no longer has a role in the space hosting this event, so they can't move up from the waitlist. They keep their place and can move up once they rejoin the space.",
   "actionError.cannotBanYourself":
     "You can't ban yourself from your own event.",
   "actionError.cannotBanHost": "The host can't be banned from their own event.",

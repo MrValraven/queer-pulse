@@ -1,15 +1,16 @@
 import { SectionRoutes } from "../../app/SectionRoutes";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes } from "../../app/routeMap";
 import { useCinemaAccess } from "./api/useCinemaAccess";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { cinemaRoutes } from "./routes";
 
 /** Builds the Cinema route table from the same context the root used to read. */
 function useCinemaRouteTable() {
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useCinemaSource();
   const cinemaAccess = useCinemaAccess();
   return cinemaRoutes({
-    demoMode,
+    // The route table's option keeps its name: it picks the showcase table.
+    demoMode: capabilities.hasShowcasePages,
     hasCinemaAccess: cinemaAccess.hasAccess,
     isCinemaAccessPending: cinemaAccess.isPending,
   });

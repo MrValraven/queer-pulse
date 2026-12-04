@@ -4,39 +4,14 @@ import { FiUser } from "react-icons/fi";
 import { useMotionPrefs } from "../../../app/providers/motionPrefs";
 import { intlLocale, isLanguage } from "../../../shared/i18n/locale";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { AdminAvatar, type AvatarTone } from "../ui";
+import { AdminAvatar } from "../ui";
+import { staffInitialsOf, staffToneOf } from "../staffWorkspace/staffAssignees";
 import type { CulturalStaffSummaryDTO } from "./api/culturalProduction.types";
 import { useCulturalViewerId } from "./useCulturalViewerId";
 import styles from "./CulturalParts.module.css";
 
 const MOTION_SECONDS = 0.2;
 const MOTION_EASE = [0.22, 0.68, 0.16, 1] as const;
-
-/** The initials tones a staff avatar picks from, by user id. */
-const STAFF_AVATAR_TONES: readonly AvatarTone[] = [
-  "plum",
-  "coral",
-  "jade",
-  "violet",
-  "amber",
-];
-
-/** Up to two capitals: the first and last word's first letters. A blank
- *  name gives "", so the avatar draws a person icon. */
-function initialsOf(displayName: string): string {
-  const words = displayName.trim().split(/\s+/).filter(Boolean);
-  const firstLetterOf = (word: string): string => Array.from(word)[0] ?? "";
-  const firstWord = words[0] ?? "";
-  const lastWord = words.length > 1 ? (words.at(-1) ?? "") : "";
-  return (firstLetterOf(firstWord) + firstLetterOf(lastWord)).toUpperCase();
-}
-
-/** One steady initials tone per person, picked from the user id. */
-function toneOf(userId: string): AvatarTone {
-  let codePointSum = 0;
-  for (const character of userId) codePointSum += character.codePointAt(0) ?? 0;
-  return STAFF_AVATAR_TONES[codePointSum % STAFF_AVATAR_TONES.length] ?? "plum";
-}
 
 /** A short inline piece that fades as it comes and goes. */
 function FadeInline({
@@ -128,7 +103,7 @@ export function CulturalAssigneeStack({
       >
         <AnimatePresence initial={false}>
           {shownPeople.map((person) => {
-            const initials = initialsOf(person.displayName);
+            const initials = staffInitialsOf(person.displayName);
             return (
               <m.span
                 key={person.id}
@@ -142,7 +117,7 @@ export function CulturalAssigneeStack({
                   src={person.avatarUrl ?? undefined}
                   alt=""
                   initials={initials === "" ? <FiUser /> : initials}
-                  tone={toneOf(person.id)}
+                  tone={staffToneOf(person.id)}
                 />
               </m.span>
             );

@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useAuth } from "../../../app/providers/authContext";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { useStaffCapabilities } from "../../../features/admin/staffCapabilities/useStaffCapabilities";
 import { useAdminOverview } from "../../../features/admin/api/useAdminOverview";
 import { useModReports } from "../../../features/admin/api/useModReports";
 import { useJoinRequests } from "../../../features/admin/api/useJoinRequests";
@@ -87,29 +87,29 @@ export function useAdminNavBadgeStatus(): AdminNavBadgeStatus {
   //   `/admin/listings/claims`: `@Roles(Moderator, Admin)` or the
   //     `directory_moderator` staff grant (`RolesOrStaffGuard`).
   // A disabled query's badge reads 0 whatever its cache entry holds.
-  const { role } = useAuth();
   const { demoMode } = useDemoMode();
   // Grants come from the same source `AdminSidebar` filters the rail with. It
-  // already treats demo mode and an admin as holding every grant.
+  // already treats an admin (a simulated one in the demo) as holding every
+  // grant.
   const staffRoles = useMyStaffRoles();
-  // Demo mode reads fixtures from every hook and touches no network, so it
-  // keeps every badge on and takes the overview arm, matching `AdminSidebar`'s
-  // own `isAdmin` and `isFullConsole`.
-  const hasAdminOverviewAccess = demoMode || role === "admin";
-  const hasModeratorQueueAccess =
-    hasAdminOverviewAccess || role === "moderator";
+  // The badge access follows the same capabilities the rail reads, so in the
+  // demo it follows the role switcher.
+  const { readsAdminOverview, readsModeratorQueues } = useStaffCapabilities();
+  const hasAdminOverviewAccess = readsAdminOverview;
+  const hasModeratorQueueAccess = readsModeratorQueues;
   const hasPartnerApplicationsAccess = staffRoles.includes("partnerships");
   const hasListingClaimsAccess =
     hasModeratorQueueAccess || staffRoles.includes("directory_moderator");
   // `AdminMusicEventsController` admits an admin or the
   // `music_manager_producer` grant; `useMyStaffRoles` already lists every grant
-  // for an admin and in demo mode.
+  // for an admin, a simulated one in the demo included.
   const hasMusicEventsAccess = staffRoles.includes("music_manager_producer");
   // `AdminLeadsController` admits the same two: an admin or the
   // `music_manager_producer` grant.
   const hasLeadsAccess = staffRoles.includes("music_manager_producer");
   // `AdminCulturalProductionController` admits a moderator, an admin and
-  // either grant; demo and an admin hold every grant already.
+  // either grant; an admin, a simulated one in the demo included, holds every
+  // grant already.
   const hasCulturalProductionAccess =
     hasModeratorQueueAccess ||
     staffRoles.includes("cultural_producer") ||

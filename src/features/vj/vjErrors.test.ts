@@ -7,6 +7,7 @@ import {
 } from "../../shared/contracts/vj";
 import { loadNamespace } from "../../shared/i18n/catalogs";
 import { VjSendError } from "./realtime/vjTransport";
+import { UploadTransferError } from "../../shared/upload/uploadTransfer";
 import { VjUploadFailure } from "./upload/vjUploadFailure";
 import {
   isVjSilentSocketCode,
@@ -16,6 +17,7 @@ import {
   VJ_REASON_KEY,
   VJ_SOCKET_REASON_KEY,
   VJ_THUMBNAIL_TOO_LARGE_KEY,
+  VJ_UPLOAD_TIMED_OUT_KEY,
   vjErrorKeyOf,
   vjErrorValuesOf,
   vjReasonOf,
@@ -87,6 +89,20 @@ describe("vjErrors", () => {
     });
     expect(vjErrorKeyOf(failure)).toBe("vj:failure.offline");
     expect(vjErrorValuesOf(failure)).toEqual({});
+  });
+
+  it("names the upload timing out for a storage PUT that stalled", () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    const failure = new VjUploadFailure("VJ_UPLOAD_PUT_FAILED", {
+      cause: new UploadTransferError("timeout"),
+    });
+    expect(vjErrorKeyOf(failure)).toBe("vj:error.uploadTimedOut");
+    expect(VJ_UPLOAD_TIMED_OUT_KEY).toBe("vj:error.uploadTimedOut");
+  });
+
+  it("keeps the plain timeout line for a request that QueerPulse answered too late", () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    expect(vjErrorKeyOf(new ApiError(408, "x"))).toBe("vj:failure.timeout");
   });
 
   it("names a full pack and a full library raised before any request", () => {
@@ -204,6 +220,7 @@ describe("vjErrors", () => {
       ...Object.values(VJ_CONNECTION_REFUSAL_KEY),
       VJ_THUMBNAIL_TOO_LARGE_KEY,
       VJ_PREVIEW_TOO_LARGE_KEY,
+      VJ_UPLOAD_TIMED_OUT_KEY,
     ];
     for (const language of ["en", "pt"] as const) {
       const catalog = await loadNamespace(language, "vj");

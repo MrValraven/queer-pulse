@@ -43,6 +43,12 @@ const studioContent: ShareContent = {
   kind: "studio",
   text: "For the group chat",
 };
+const filmContent: ShareContent = {
+  path: "/cinema/films/salt-water",
+  title: "Salt Water",
+  kind: "generic",
+  text: "Salt Water",
+};
 
 function useItemKeys(content: ShareContent, shouldOfferSendInMessage = true) {
   const shareToChat = useShareToChat();
@@ -114,6 +120,22 @@ describe("Share to a community in the share menu", () => {
     expect(result.current.keys).toContain("copyLink");
   });
 
+  it("offers it for a Cinema film link and asks the Studio rules about nothing", () => {
+    const { result } = renderHook(() => useItemKeys(filmContent), {
+      wrapper,
+    });
+    expect(result.current).toContain("community");
+    expect(rulesFor).toHaveBeenCalledWith(null);
+  });
+
+  it("hides it for a film link from a member who belongs to no community yet", () => {
+    membershipsFor.mockReturnValue({});
+    const { result } = renderHook(() => useItemKeys(filmContent), {
+      wrapper,
+    });
+    expect(result.current).not.toContain("community");
+  });
+
   it("never offers it for other kinds and asks the rules about nothing", () => {
     const { result } = renderHook(
       () =>
@@ -153,5 +175,25 @@ describe("ShareMenu's community modal", () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
+  });
+
+  it("opens a film link with the Cinema note and no owner-persona line", async () => {
+    render(
+      <TestProviders>
+        <ShareMenu content={filmContent} />
+      </TestProviders>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Share" }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Share to a community" }),
+    );
+    expect(
+      await screen.findByDisplayValue(
+        "Just watched this on Cinema and I think some of you will love it",
+        undefined,
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/that you run/u)).not.toBeInTheDocument();
   });
 });

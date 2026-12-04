@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { FiChevronDown, FiUser } from "react-icons/fi";
-import { useTeamRole } from "../../../features/admin/adminRole";
+import { useStaffCapabilities } from "../../../features/admin/staffCapabilities/useStaffCapabilities";
 import { useToast } from "../feedback/useToast";
 import { useTranslation } from "../../i18n/useTranslation";
 import { modPanel } from "../../../app/routeMap";
@@ -77,7 +77,7 @@ export function AdminRoleSwitcher({
    * floats out to its own width rather than matching the 68px column. */
   isCollapsed?: boolean;
 } = {}) {
-  const { role, setRole, canSwitch } = useTeamRole();
+  const { role, setRole, canSwitch } = useStaffCapabilities();
   const { showToast } = useToast();
   const { t } = useTranslation();
   const navigate = useNavigate();

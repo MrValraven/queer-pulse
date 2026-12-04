@@ -20,9 +20,10 @@ export interface ShareMenuItemOptions {
 
 /**
  * A `ShareMenu`'s items, in order: a message inside QueerPulse (signed-in
- * members only), a post in one of your communities (Studio links), WhatsApp,
- * the surface's own extra items (`extraItems`), the device's share sheet
- * where it has one, the composed message, and the bare link.
+ * members only), a post in one of your communities (Studio and Cinema film
+ * links), WhatsApp, the surface's own extra items (`extraItems`), the
+ * device's share sheet where it has one, the composed message, and the bare
+ * link.
  */
 export function useShareMenuItems(
   content: ShareContent,

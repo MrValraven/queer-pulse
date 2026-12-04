@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { FiUsers } from "react-icons/fi";
 import { Avatar, Button } from "../../shared/components/ui";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useOpportunitySource } from "./api/useOpportunitySource";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { photoOf } from "../communities/communityPeople";
 import type { Tint } from "../communities/communityDetails";
@@ -39,7 +39,7 @@ export function VolunteerSignupsCard({
   opportunitySlug: string;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useOpportunitySource();
   const accepted = signups.filter((row) => row.status === "accepted");
   const pendingCount = signups.filter((row) => row.status === "pending").length;
 
@@ -75,7 +75,7 @@ export function VolunteerSignupsCard({
                         // communities/api/communities.adapters.ts.
                         photoOf(
                           { ...row.person, tint: row.person.tint as Tint },
-                          demoMode,
+                          capabilities.hasSampleMemberPhotos,
                         )
                       : undefined
                   }

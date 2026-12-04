@@ -49,6 +49,28 @@ describe("isGroupNotFoundError", () => {
   });
 });
 
+describe("memberActionErrorKey: coded 404s", () => {
+  it("names a member who left the group by its code", () => {
+    expect(
+      memberActionErrorKey(
+        new ApiError(404, "Member not found", {
+          code: "GO_TOGETHER_MEMBER_NOT_IN_GROUP",
+        }),
+      ),
+    ).toBe("goTogether:group.member.gone");
+  });
+
+  it("names a member whose account is gone by its code", () => {
+    expect(
+      memberActionErrorKey(
+        new ApiError(404, "Member not found", {
+          code: "GO_TOGETHER_MEMBER_ACCOUNT_GONE",
+        }),
+      ),
+    ).toBe("goTogether:group.member.accountGone");
+  });
+});
+
 describe("memberActionErrorKey", () => {
   it("says the member is gone on a 404 and falls back to the group copy", () => {
     expect(memberActionErrorKey(new ApiError(404, "Not found"))).toBe(

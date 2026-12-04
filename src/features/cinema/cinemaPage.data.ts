@@ -12,8 +12,8 @@ import { accessLabel, collections, coverFilm, films, shorts } from "./data";
 /**
  * i18n Pattern A. `SECTION_NAV_KEYS` are catalog keys, resolved by
  * `CinemaMast.tsx` with `t()`. The programme week is a real `Date` range so
- * the mast can format it with `useFormat()` instead of baking an
- * English month name into the catalog.
+ * the mast can format it with `useFormat()` in the reader's locale, and the
+ * catalog holds no English month name.
  */
 export const SECTION_NAV_KEYS = [
   "cinema:mast.sectionNav.thisWeek",

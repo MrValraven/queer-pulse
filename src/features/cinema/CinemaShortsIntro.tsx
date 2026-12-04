@@ -12,7 +12,7 @@ export function CuratorNote() {
   const { t } = useTranslation();
   return (
     <div className={styles.curatorNote}>
-      {/* eslint-disable-next-line local/no-literal-string -- curator's initials, derived from their own name (content, not chrome) */}
+      {/* eslint-disable-next-line local/no-literal-string -- curator's initials, derived from their own name, so this is content */}
       <div className={styles.cnAv}>JR</div>
       <div>
         <div className={styles.cnEb}>

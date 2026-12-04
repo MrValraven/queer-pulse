@@ -1,17 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../../app/providers/authContext";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  castRoadmapVote,
-  getMyRoadmapVotes,
-  removeRoadmapVote,
-  submitRoadmapIdea,
-} from "./roadmap.api";
+import { isDemoScope } from "../../../shared/api/sourceScope";
+import { castRoadmapVote, removeRoadmapVote } from "./roadmap.api";
+import { useRoadmapSource } from "./useRoadmapSource";
 
 // ── Roadmap vote + idea-submission mutations (public) ───────────────────────
 // Dual-mode: demo mode never touches the network (the page tracks its own
 // local optimistic "voted" state, exactly as before this feature existed);
-// live mode calls the real backend and lets react-query own the cache.
+// live mode calls the real backend and lets react-query own the cache. The
+// vote list and the idea submit go through the roadmap source; the vote
+// itself still reads the demo flag, which its callers branch on.
 
 /**
  * Ids of items/ideas the signed-in member has already voted for. Demo mode
@@ -40,13 +39,14 @@ export interface MyRoadmapVotesResult {
  * refused duplicate vote, never a wrong page of content.
  */
 export function useMyRoadmapVotesQuery(): MyRoadmapVotesResult {
-  const { demoMode } = useDemoMode();
+  const source = useRoadmapSource();
   const { loggedIn, checking } = useAuth();
   const query = useQuery({
-    queryKey: ["roadmap-my-votes", demoMode],
-    queryFn: async () => (demoMode ? [] : await getMyRoadmapVotes()),
-    // The route is member-only: a visitor's read would only 401.
-    enabled: demoMode || (loggedIn && !checking),
+    queryKey: ["roadmap-my-votes", isDemoScope(source.scope)],
+    queryFn: () => source.readMyVotes(),
+    // A members-only route: a visitor's read would only 401.
+    enabled:
+      !source.capabilities.isVoteListMemberOnly || (loggedIn && !checking),
   });
   return {
     votedIds: new Set(query.data ?? []),
@@ -95,15 +95,12 @@ export function useRoadmapVote() {
 }
 
 export function useSubmitRoadmapIdea() {
-  const { demoMode } = useDemoMode();
+  const source = useRoadmapSource();
   const mutation = useMutation({
     // SubmitIdea shows its own success/error toast, so silence the global
     // duplicate error toast.
     meta: { silentError: true },
-    mutationFn: (text: string) =>
-      demoMode
-        ? Promise.resolve({ status: "pending" as const })
-        : submitRoadmapIdea(text),
+    mutationFn: (text: string) => source.submitIdea(text),
   });
   return { submit: mutation.mutate, pending: mutation.isPending };
 }

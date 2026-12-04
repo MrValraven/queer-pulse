@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiChevronLeft, FiLock, FiShield, FiUnlock } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
-import { useAuth } from "../../app/providers/authContext";
+import { useStaffCapabilities } from "../admin/staffCapabilities/useStaffCapabilities";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { routes } from "../../app/routeMap";
@@ -16,9 +16,10 @@ import styles from "./ThreadPage.module.css";
 /** The breadcrumb bar above a thread: a "back to forum" link plus the thread's
  * category name. `categoryName` is already translated by the caller. When the
  * viewer is a moderator (`thread.canLock`), a lock/unlock control sits at the end
- * of the bar; when the viewer is an admin, a "QueerPulse Official" toggle joins
- * it. Demo threads never carry `canLock`/the real session role, so both
- * controls are live-only. */
+ * of the bar; when the viewer may use the official byline
+ * (`canUseOfficialByline`), a "QueerPulse Official" toggle joins it. Demo
+ * threads never carry `canLock`, so the lock is live-only; the official toggle
+ * follows the demo role switcher there. */
 export function ThreadTopbar({
   categoryName,
   thread,
@@ -31,14 +32,14 @@ export function ThreadTopbar({
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { role } = useAuth();
+  const { canUseOfficialByline } = useStaffCapabilities();
   const { lock, unlock, isPending } = useLockThread();
   const { setOfficial, isPending: officialPending } = useSetThreadOfficial();
   const [lockPromptOpen, setLockPromptOpen] = useState(false);
 
   const canLock = !!thread?.canLock && !!thread.slug;
   const isLocked = !!thread?.isLocked;
-  const canSetOfficial = role === "admin" && !!thread?.slug;
+  const canSetOfficial = canUseOfficialByline && !!thread?.slug;
   const isOfficial = !!thread?.author.official;
 
   // Locking opens a small prompt for an optional reason note (shown on the

@@ -24,6 +24,8 @@ export const LANDING_HIDDEN_REASONS = [
   "deleted",
   "cancelled",
   "ended",
+  // F47: the event belongs to a space, which keeps it off the homepage.
+  "space_event",
 ] as const;
 
 export type LandingHiddenReason = (typeof LANDING_HIDDEN_REASONS)[number];

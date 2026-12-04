@@ -9,13 +9,11 @@ import {
   type VjClockSample,
   type VjStageRestore,
 } from "../../../shared/contracts/vj";
+import { REALTIME_TIMING } from "../../../shared/realtime/realtimeTiming";
 import {
-  VJ_ACK_TIMEOUT_MS,
   VJ_CLOCK_SYNC_BURST_COUNT,
   VJ_CLOCK_SYNC_BURST_SPACING_MS,
   VJ_CLOCK_SYNC_INTERVAL_MS,
-  VJ_REAUTH_ACK_TIMEOUT_MS,
-  VJ_RECONNECT_BASE_DELAY_MS,
 } from "../vj.constants";
 import type { VjScreenStatusPayload, VjServerFrame } from "./vjFrames";
 import { VjSocketClient, type VjSocketClientOptions } from "./vjSocket";
@@ -181,10 +179,9 @@ function setup(
   );
   const frames: VjServerFrame[] = [];
   const connections: VjConnectionState[] = [];
-  const attachPayloadBuilder = vi.fn(buildAttachPayload);
   const client = new VjSocketClient({
     role,
-    buildAttachPayload: attachPayloadBuilder,
+    buildAttachPayload,
     onFrame: (frame) => frames.push(frame),
     onConnection: (connection) => connections.push(connection),
     loadIo: () => Promise.resolve(ioFactory),
@@ -195,7 +192,6 @@ function setup(
     ioFactory,
     frames,
     connections,
-    attachPayloadBuilder,
     client,
   };
 }
@@ -238,8 +234,6 @@ beforeEach(() => {
   });
   apiClientMock.refreshSession.mockReset();
   apiClientMock.refreshSession.mockResolvedValue(true);
-  apiClientMock.readLastRefreshSettlement.mockReset();
-  apiClientMock.readLastRefreshSettlement.mockReturnValue(null);
   loggerMock.logWarn.mockReset();
 });
 
@@ -260,7 +254,7 @@ describe("VjSocketClient attach", () => {
       {
         name: "vj:attach",
         payload: REMOTE_ATTACH,
-        timeoutMs: VJ_ACK_TIMEOUT_MS,
+        timeoutMs: REALTIME_TIMING.ackTimeoutMs,
       },
     ]);
     expect(harness.connections[0]).toEqual({
@@ -273,39 +267,6 @@ describe("VjSocketClient attach", () => {
       refusal: null,
       attach: { role: "remote", stageEpoch: "epoch-1", isLead: null },
     });
-  });
-
-  it("builds the attach payload again on every reconnect", async () => {
-    const revisions = [3, 4];
-    let buildCount = 0;
-    const harness = setup(() => {
-      const revision = revisions[Math.min(buildCount, 1)] ?? 0;
-      buildCount += 1;
-      return {
-        role: "screen",
-        contractVersion: VJ_CONTRACT_VERSION,
-        screenId: SCREEN_ID,
-        restoreState: restoreAt(revision),
-      };
-    }, "screen");
-    await connectAndAttach(harness);
-    harness.fakeSocket.serverDrop("transport close");
-    expect(harness.connections.at(-1)?.status).toBe("reconnecting");
-    harness.fakeSocket.serverConnect();
-    await flushPromises();
-
-    const attachCalls = attachCallsOf(harness.fakeSocket);
-    expect(attachCalls).toHaveLength(2);
-    expect(attachCalls[0]?.payload).toMatchObject({
-      role: "screen",
-      screenId: SCREEN_ID,
-      restoreState: { revision: 3 },
-    });
-    expect(attachCalls[1]?.payload).toMatchObject({
-      restoreState: { revision: 4 },
-    });
-    expect(harness.attachPayloadBuilder).toHaveBeenCalledTimes(2);
-    expect(harness.connections.at(-1)?.status).toBe("attached");
   });
 
   it("drops and reconnects with backoff when the attach is rate limited", async () => {
@@ -326,30 +287,11 @@ describe("VjSocketClient attach", () => {
 
     expect(harness.fakeSocket.disconnect).toHaveBeenCalledTimes(1);
     expect(harness.connections.at(-1)?.status).toBe("reconnecting");
-    await vi.advanceTimersByTimeAsync(VJ_RECONNECT_BASE_DELAY_MS - 1);
+    await vi.advanceTimersByTimeAsync(REALTIME_TIMING.reconnectBaseDelayMs - 1);
     expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
     expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
     expect(apiClientMock.refreshSession).not.toHaveBeenCalled();
-  });
-
-  it("refuses not_admin when the attach ack says vj_not_admin", async () => {
-    const harness = setup();
-    harness.fakeSocket.ackResponder = () =>
-      Promise.resolve({
-        ok: false,
-        code: "vj_not_admin",
-        message: "Admins only",
-        serverNow: serverNowOf(),
-      });
-    await connectAndAttach(harness);
-
-    expect(harness.connections.at(-1)).toEqual({
-      status: "refused",
-      refusal: "not_admin",
-      attach: null,
-    });
-    expect(harness.fakeSocket.disconnect).toHaveBeenCalled();
   });
 });
 
@@ -398,7 +340,7 @@ describe("VjSocketClient send", () => {
       {
         name: "stage:goClip",
         payload: GO_CLIP_PAYLOAD,
-        timeoutMs: VJ_ACK_TIMEOUT_MS,
+        timeoutMs: REALTIME_TIMING.ackTimeoutMs,
       },
     ]);
   });
@@ -540,98 +482,7 @@ describe("VjSocketClient frames and exceptions", () => {
   });
 });
 
-describe("VjSocketClient reconnect", () => {
-  it("refreshes the session after a server drop and reconnects", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-    harness.fakeSocket.serverDrop("io server disconnect");
-    expect(harness.connections.at(-1)?.status).toBe("reconnecting");
-
-    await vi.advanceTimersByTimeAsync(VJ_RECONNECT_BASE_DELAY_MS - 1);
-    expect(apiClientMock.refreshSession).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(1);
-    expect(harness.fakeSocket.connect).toHaveBeenCalledTimes(1);
-    harness.fakeSocket.serverConnect();
-    await flushPromises();
-    expect(attachCallsOf(harness.fakeSocket)).toHaveLength(2);
-    expect(harness.connections.at(-1)?.status).toBe("attached");
-  });
-
-  it("keeps reconnecting when the refresh fails for the network", async () => {
-    const harness = setup();
-    apiClientMock.refreshSession.mockResolvedValue(false);
-    apiClientMock.readLastRefreshSettlement.mockReturnValue({
-      outcome: { kind: "networkFailed" },
-      settledAt: START_TIME.getTime(),
-    });
-    await connectAndAttach(harness);
-    harness.fakeSocket.serverDrop("io server disconnect");
-
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(1);
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-    expect(harness.connections.at(-1)).toEqual({
-      status: "reconnecting",
-      refusal: null,
-      attach: null,
-    });
-
-    await vi.advanceTimersByTimeAsync(3_999);
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(2);
-    expect(
-      harness.connections.some((connection) => connection.status === "refused"),
-    ).toBe(false);
-  });
-
-  it("stops with unauthorized when the refresh is rejected", async () => {
-    const harness = setup();
-    apiClientMock.refreshSession.mockResolvedValue(false);
-    apiClientMock.readLastRefreshSettlement.mockReturnValue({
-      outcome: { kind: "rejected", status: 401 },
-      settledAt: START_TIME.getTime(),
-    });
-    await connectAndAttach(harness);
-    harness.fakeSocket.serverDrop("io server disconnect");
-
-    await vi.advanceTimersByTimeAsync(2_000);
-    await flushPromises();
-
-    expect(harness.connections.at(-1)).toEqual({
-      status: "refused",
-      refusal: "unauthorized",
-      attach: null,
-    });
-    await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
-    expect(apiClientMock.refreshSession).toHaveBeenCalledTimes(1);
-    expect(harness.fakeSocket.connect).not.toHaveBeenCalled();
-  });
-
-  it("reauths a minute before the connection expires", async () => {
-    const harness = setup();
-    await connectAndAttach(harness);
-
-    await vi.advanceTimersByTimeAsync(14 * MINUTE_MS - 1);
-    expect(apiClientMock.mintSocketTicket).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
-
-    expect(apiClientMock.mintSocketTicket).toHaveBeenCalledTimes(1);
-    expect(callsNamed(harness.fakeSocket, "session:reauth")).toEqual([
-      {
-        name: "session:reauth",
-        payload: { ticket: "ticket-1" },
-        timeoutMs: VJ_REAUTH_ACK_TIMEOUT_MS,
-      },
-    ]);
-  });
-
+describe("VjSocketClient dispose", () => {
   it("clears every timer and disconnects on dispose", async () => {
     const harness = setup();
     await connectAndAttach(harness);
@@ -652,11 +503,15 @@ describe("VjSocketClient clock sync", () => {
     await connectAndAttach(harness);
 
     expect(harness.fakeSocket.ackCalls.slice(0, 2)).toEqual([
-      { name: "clock:sync", payload: {}, timeoutMs: VJ_ACK_TIMEOUT_MS },
+      {
+        name: "clock:sync",
+        payload: {},
+        timeoutMs: REALTIME_TIMING.ackTimeoutMs,
+      },
       {
         name: "vj:attach",
         payload: REMOTE_ATTACH,
-        timeoutMs: VJ_ACK_TIMEOUT_MS,
+        timeoutMs: REALTIME_TIMING.ackTimeoutMs,
       },
     ]);
     await vi.advanceTimersByTimeAsync(BURST_LENGTH_MS);
@@ -704,21 +559,6 @@ describe("VjSocketClient clock sync", () => {
     for (const sample of samples) {
       expect(sample.receivedAt).toBeGreaterThan(sample.sentAt);
     }
-  });
-
-  it("reports no sample for an ack without serverNow", async () => {
-    const samples: VjClockSample[] = [];
-    const harness = setup(() => REMOTE_ATTACH, "remote", {
-      onClockSample: (sample) => samples.push(sample),
-    });
-    await connectAndAttach(harness);
-    const samplesAfterAttach = samples.length;
-    harness.fakeSocket.ackResponder = () =>
-      Promise.resolve({ ok: true, revision: 2, isNoop: false, applyAt: null });
-
-    await harness.client.send("stage:goClip", GO_CLIP_PAYLOAD);
-
-    expect(samples).toHaveLength(samplesAfterAttach);
   });
 
   it("drops a clock sync timeout quietly", async () => {

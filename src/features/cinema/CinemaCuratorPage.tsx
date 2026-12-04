@@ -5,7 +5,7 @@ import {
   FiFilm,
   FiChevronRight,
 } from "react-icons/fi";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import { CinemaShell } from "./CinemaShell";
 import { Button, EmptyState, FadeIn, Outro } from "../../shared/components/ui";
@@ -21,8 +21,8 @@ import { CinemaCuratorSkeleton } from "./CinemaCuratorSkeleton";
 import styles from "./CinemaCuratorPage.module.css";
 
 export function CinemaCuratorPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaComingSoon />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoCinemaCuratorPage />;
 }
 

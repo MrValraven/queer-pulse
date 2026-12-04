@@ -23,6 +23,7 @@ import { sourceLabelKey } from "../../auth/api/joinRequestSource";
 import { CINEMA_LANDING_JOIN_SOURCE } from "../../cinema/api/cinema.types";
 import type { AvatarTone } from "../ui";
 import { socialProfileHref } from "../socialProfileLink";
+import { withDemoJoinRequestNote } from "./joinRequestDemoNotes";
 
 /** Presentation-normalized join request for the mod review queue. */
 export interface JoinRequestView {
@@ -343,7 +344,11 @@ export function useJoinRequests(
       let rows: JoinRequestDTO[];
       if (demoMode) {
         const { JOIN_REQUESTS } = await import("./joinRequests.data");
-        rows = JOIN_REQUESTS.filter((r) => r.status === status);
+        // Notes saved in this demo session ride over the fixture, so the
+        // refetch after a note save keeps the note.
+        rows = JOIN_REQUESTS.filter((r) => r.status === status).map(
+          withDemoJoinRequestNote,
+        );
         // OPS-04's filter, applied over the fixture so demo mode agrees with
         // live. `me` is the signed-in demo user, matching what
         // `useQueueAssignment` writes when a demo claim is simulated.

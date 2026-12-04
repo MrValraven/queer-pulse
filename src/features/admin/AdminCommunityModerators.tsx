@@ -6,6 +6,7 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useRemoveModerator } from "./api/useAdminModerators";
 import { useRemoveAdminCommunityMember } from "./api/useAdminCommunityActions";
+import { adminCommunityMemberErrorKey } from "./adminCommunityMemberErrors";
 import {
   shortName,
   type Community,
@@ -163,11 +164,13 @@ function LiveModerators({
             }),
             "success",
           ),
-        onError: () =>
+        onError: (error) =>
           showToast(
-            t("admin:communities.settings.mod.removeFailedToast", {
-              name: moderator.name,
-            }),
+            t(
+              adminCommunityMemberErrorKey(error) ??
+                "admin:communities.settings.mod.removeFailedToast",
+              { name: moderator.name },
+            ),
             "error",
           ),
       },
@@ -298,11 +301,13 @@ function RemoveMemberConfirmModal({
           onClose();
           onRemoved();
         },
-        onError: () =>
+        onError: (error) =>
           showToast(
-            t("admin:communities.settings.mod.removeFromCommunityFailedToast", {
-              name: moderator.name,
-            }),
+            t(
+              adminCommunityMemberErrorKey(error) ??
+                "admin:communities.settings.mod.removeFromCommunityFailedToast",
+              { name: moderator.name },
+            ),
             "error",
           ),
       },

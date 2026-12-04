@@ -1,9 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import { getLeadDueCount } from "./leads.api";
-import { leadKeys } from "./leadKeys";
-
-const LIVE_STALE_MS = 30_000;
+import { useLeadWorkspace } from "./useLeadWorkspace";
 
 /**
  * How many open leads have a follow-up due today or earlier and are the
@@ -13,18 +9,12 @@ const LIVE_STALE_MS = 30_000;
 export function useLeadDueCount(options: {
   isEnabled: boolean;
 }): UseQueryResult<number, Error> {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useLeadWorkspace();
   return useQuery<number, Error>({
-    queryKey: leadKeys.dueCount(demoMode),
+    queryKey: keys.dueCount(),
     enabled: options.isEnabled,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    staleTime: storeStaleTimeMs,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoLeadDueCount } = await import("../leadsDemoStore");
-        return demoLeadDueCount().count;
-      }
-      return (await getLeadDueCount(signal)).count;
-    },
+    queryFn: ({ signal }) => source.readDueCount(signal),
   });
 }

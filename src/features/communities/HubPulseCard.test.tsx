@@ -5,6 +5,7 @@ import { HubPulseCard, type HubPost } from "./HubPulseCard";
 
 const RELEASE_URL =
   "https://queerpulse.com/studio/album?id=3f0c2a52-8d1e-4c6b-9a57-2b7f1e9d4c10";
+const FILM_URL = "https://queerpulse.com/cinema/films/salt-water";
 
 function hubItem(body: string): HubPost {
   return {
@@ -46,5 +47,23 @@ describe("HubPulseCard with a Studio link", () => {
   it("renders no body line for a post with neither words nor a link", () => {
     const { container } = renderCard("");
     expect(container.querySelectorAll("p")).toHaveLength(0);
+  });
+});
+
+describe("HubPulseCard with a Cinema film link", () => {
+  it("takes the film link out of the snippet", () => {
+    renderCard(`watch this tonight\n\n${FILM_URL}`);
+    expect(screen.getByText("watch this tonight")).toBeInTheDocument();
+    expect(screen.queryByText(/cinema\/films/)).toBeNull();
+  });
+
+  it("names the film card for a post that is only the link", () => {
+    renderCard(FILM_URL);
+    expect(screen.getByText("Cinema film")).toBeInTheDocument();
+  });
+
+  it("takes both card links out when the post carries a Studio and a film link", () => {
+    renderCard(`new one ${RELEASE_URL} and ${FILM_URL} tonight`);
+    expect(screen.queryByText(/queerpulse\.com/)).toBeNull();
   });
 });

@@ -5,8 +5,8 @@ import { SubmitStoryPage } from "./SubmitStoryPage";
 
 describe("SubmitStoryPage", () => {
   it("renders the pitch form for a member who already holds magazine_writer", async () => {
-    // Demo mode grants every staff role (see useMyStaffRoles), so the gate
-    // passes and the editor renders.
+    // The demo defaults to a simulated admin, who holds every staff role (see
+    // useMyStaffRoles), so the gate passes and the editor renders.
     render(
       <TestProviders initialEntries={["/magazine/submit-story"]}>
         <SubmitStoryPage />
@@ -18,8 +18,9 @@ describe("SubmitStoryPage", () => {
   });
 
   // This repo's TestProviders has no documented way to force demoMode: false
-  // with a mocked empty staffRoles list for a component test (useMyStaffRoles
-  // always grants every role in demo mode) — so the non-writer redirect
-  // branch isn't exercised by an automated test here. It's verified by
+  // with a mocked empty staffRoles list for a component test (the demo
+  // defaults to a simulated admin, and useMyStaffRoles gives that admin every
+  // role), so the non-writer redirect branch isn't exercised by an automated
+  // test here. It's verified by
   // reading SubmitStoryPage.tsx: `if (!isWriter) return <Navigate to={routes.magazineApplyToWrite} replace />;`.
 });

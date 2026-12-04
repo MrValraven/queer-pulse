@@ -5,7 +5,7 @@ import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { ModalShell, Sending } from "./ModalKit";
 import { useAcceptAffirmingPledge } from "./api/useAffirmingPledge";
-import { failureToast } from "./economyErrorCopy";
+import { AFFIRMING_PLEDGE_OVERRIDES, failureToast } from "./economyErrorCopy";
 import styles from "./AffirmingPledgeModal.module.css";
 
 const POINT_KEYS = [
@@ -39,7 +39,12 @@ export function AffirmingPledgeModal({
       onSuccess: () => onAccepted(),
       onError: (error) =>
         showToast(
-          failureToast(error, t, "economy:affirmingPledge.errorTitle"),
+          failureToast(
+            error,
+            t,
+            "economy:affirmingPledge.errorTitle",
+            AFFIRMING_PLEDGE_OVERRIDES,
+          ),
           "error",
         ),
     });

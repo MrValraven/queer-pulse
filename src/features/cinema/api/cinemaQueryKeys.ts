@@ -1,4 +1,5 @@
 import { ApiError } from "../../../shared/api/client";
+import { isDemoScope, type SourceScope } from "../../../shared/api/sourceScope";
 import type { CinemaBrowseQuery } from "./cinemaBrowseQuery";
 import type { CinemaTitleKind } from "./cinema.types";
 
@@ -40,6 +41,40 @@ export const cinemaQueryKeys = {
   personaFilms: (demoMode: boolean, subprofileId: string) =>
     ["cinema", "persona-films", demoMode, subprofileId] as const,
 };
+
+/**
+ * `cinemaQueryKeys` with the mode slot filled from a source scope, for hooks
+ * that read through `useCinemaSource`. Every array matches the one
+ * `cinemaQueryKeys` builds for the same mode byte for byte, so a key written
+ * here and one written outside the seam (the upload flow) still meet.
+ */
+export function cinemaKeysFor(scope: SourceScope) {
+  const demoMode = isDemoScope(scope);
+  return {
+    titlePrefix: cinemaQueryKeys.titlePrefix,
+    home: () => cinemaQueryKeys.home(demoMode),
+    titles: (query: CinemaBrowseQuery) =>
+      cinemaQueryKeys.titles(demoMode, query),
+    facets: (kind: CinemaTitleKind | null) =>
+      cinemaQueryKeys.facets(demoMode, kind),
+    titleBySlug: (slug: string) => cinemaQueryKeys.titleBySlug(demoMode, slug),
+    titleById: (id: string) => cinemaQueryKeys.titleById(demoMode, id),
+    collections: () => cinemaQueryKeys.collections(demoMode),
+    collection: (slug: string) => cinemaQueryKeys.collection(demoMode, slug),
+    filmmaker: (handle: string) => cinemaQueryKeys.filmmaker(demoMode, handle),
+    curator: (handle: string) => cinemaQueryKeys.curator(demoMode, handle),
+    openCalls: () => cinemaQueryKeys.openCalls(demoMode),
+    openCall: (slug: string) => cinemaQueryKeys.openCall(demoMode, slug),
+    madeHere: () => cinemaQueryKeys.madeHere(demoMode),
+    terms: () => cinemaQueryKeys.terms(demoMode),
+    submissionsMine: () => cinemaQueryKeys.submissionsMine(demoMode),
+    creditsMine: () => cinemaQueryKeys.creditsMine(demoMode),
+    personaFilms: (subprofileId: string) =>
+      cinemaQueryKeys.personaFilms(demoMode, subprofileId),
+  };
+}
+
+export type CinemaKeys = ReturnType<typeof cinemaKeysFor>;
 
 /** The API answered 404: the film, collection, person or call is not visible to this member. */
 export function isCinemaNotFound(error: unknown): boolean {

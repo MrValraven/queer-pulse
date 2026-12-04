@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { FiArrowRight } from "react-icons/fi";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import { Button, FadeIn, Outro } from "../../shared/components/ui";
 import { RollingNumber } from "../../shared/components/ui/RollingNumber";
@@ -26,8 +26,8 @@ import {
 import styles from "./CinemaCollectionsPage.module.css";
 
 export function CinemaCollectionsPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaComingSoon />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoCinemaCollectionsPage />;
 }
 

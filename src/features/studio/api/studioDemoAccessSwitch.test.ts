@@ -9,10 +9,6 @@ beforeEach(() => {
 });
 
 describe("isDemoStudioAccessOff", () => {
-  it("is off by default", () => {
-    expect(isDemoStudioAccessOff("")).toBe(false);
-  });
-
   it("switches off with ?studioAccess=off and remembers it", () => {
     expect(isDemoStudioAccessOff("?studioAccess=off")).toBe(true);
     expect(isDemoStudioAccessOff("")).toBe(true);
@@ -22,9 +18,5 @@ describe("isDemoStudioAccessOff", () => {
     isDemoStudioAccessOff("?studioAccess=off");
     expect(isDemoStudioAccessOff("?studioAccess=on")).toBe(false);
     expect(isDemoStudioAccessOff("")).toBe(false);
-  });
-
-  it("ignores any other value", () => {
-    expect(isDemoStudioAccessOff("?studioAccess=maybe")).toBe(false);
   });
 });

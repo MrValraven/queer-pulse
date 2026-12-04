@@ -1,7 +1,7 @@
 import type { IconType } from "react-icons";
 import { FiInbox, FiUser, FiUserCheck } from "react-icons/fi";
 import { mediaMax } from "../../../shared/theme/breakpoints";
-import type { AvatarTone } from "../ui";
+import { STAFF_AVATAR_TONES } from "../staffWorkspace/staffAssignees";
 import type { LeadAssignedToFilter } from "./api/leads.types";
 
 /** Below this width the staff picker opens as a sheet. */
@@ -11,14 +11,9 @@ export const LEAD_ASSIGNEE_PHONE_QUERY = mediaMax("md");
 export const LEAD_ASSIGNEE_MOTION_SECONDS = 0.2;
 export const LEAD_ASSIGNEE_MOTION_EASE = [0.22, 0.68, 0.16, 1] as const;
 
-/** The initials tones a staff avatar picks from, by user id. */
-export const LEAD_STAFF_AVATAR_TONES: readonly AvatarTone[] = [
-  "plum",
-  "coral",
-  "jade",
-  "violet",
-  "amber",
-];
+/** The initials tones a staff avatar picks from, by user id. The lead name
+ *  of `STAFF_AVATAR_TONES`. */
+export const LEAD_STAFF_AVATAR_TONES = STAFF_AVATAR_TONES;
 
 /** The list's In charge view with no `assignedTo` param. */
 export const LEAD_ASSIGNEE_EVERYONE = "everyone";

@@ -789,7 +789,7 @@ export interface ShortFilter {
   /**
    * i18n Pattern A / label-key indirection: `key` is the canonical id
    * matched/stored in `CatalogState.active` (URL-shareable filter state, per
-   * docs/i18n/extraction-brief.md — a language switch must not corrupt it).
+   * docs/i18n/extraction-brief.md; a language switch keeps it intact).
    * Only `labelKey` (the rendered chip text) resolves via `t()`.
    */
   labelKey: string;

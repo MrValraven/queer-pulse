@@ -40,8 +40,26 @@ export const changelog: Catalog = {
   "changelog.release.count.infrastructure_other":
     "{count} infrastructure changes",
   // Release headlines, one per shipping day (see changelogReleases.ts).
+  "changelog.releases.2026-12-04.headline":
+    "Waitlists keep to their space and persona pages hide removed events.",
+  "changelog.entries.waitlists-follow-spaces.title":
+    "Waitlists stay inside their space",
+  "changelog.entries.waitlists-follow-spaces.body":
+    "A member who left a space keeps their waitlist place, and persona pages hide removed events from everyone.",
   "changelog.releases.2026-12-03.headline":
     "The signed-out homepage shows all its sections after every refresh.",
+  "changelog.entries.space-events-stay-inside.title":
+    "Space events stay inside their space",
+  "changelog.entries.space-events-stay-inside.body":
+    "Reminders, change and cancel alerts and profile going-to lists now reach only people in that space.",
+  "changelog.entries.removed-events-stay-hidden.title":
+    "Removed events stay hidden and film links get their card",
+  "changelog.entries.removed-events-stay-hidden.body":
+    "Events a moderator removed leave saved, going and past lists, venue inboxes and community cards, a space's events reach only the people in it, film links show their card in forums and share previews, and stalled uploads stop after a minute.",
+  "changelog.entries.persona-film-cards-steadier-vj.title":
+    "Film cards on persona posts and steadier VJ screens",
+  "changelog.entries.persona-film-cards-steadier-vj.body":
+    "A persona post that links a film shows its card, and VJ screens keep reconnecting when the server stumbles.",
   "changelog.entries.small-fixes-events-quizzes-pushes.title":
     "Tidier event lines and quiz saves",
   "changelog.entries.small-fixes-events-quizzes-pushes.body":

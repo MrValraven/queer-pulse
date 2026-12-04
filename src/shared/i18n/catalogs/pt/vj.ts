@@ -461,6 +461,8 @@ export const vj: Catalog = {
     "O ficheiro carregado não corresponde ao formato, por isso pode estar danificado. Exporta-o de novo e carrega o ficheiro novo",
   "error.uploadMissing":
     "O carregamento parou antes de o ficheiro chegar ao servidor. Carrega-o de novo",
+  "error.uploadTimedOut":
+    "O carregamento expirou: nenhuma parte do ficheiro avançou durante um minuto. Verifica a ligação e carrega-o de novo",
   "error.uploadHevc":
     "Este MP4 usa HEVC, que os browsers não conseguem reproduzir. Exporta-o como H.264",
   "error.uploadUnplayable":

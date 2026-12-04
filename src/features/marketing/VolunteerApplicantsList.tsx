@@ -1,6 +1,6 @@
 import { FiCheckCircle } from "react-icons/fi";
 import { Avatar, Button } from "../../shared/components/ui";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useOpportunitySource } from "./api/useOpportunitySource";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { photoOf } from "../communities/communityPeople";
 import type { Tint } from "../communities/communityDetails";
@@ -39,7 +39,7 @@ export function VolunteerApplicantsList({
   completionError: string | null;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useOpportunitySource();
 
   if (loading) {
     return (
@@ -73,7 +73,7 @@ export function VolunteerApplicantsList({
                     // safe, same precedent as `VolunteerSignupsCard`.
                     photoOf(
                       { ...row.person, tint: row.person.tint as Tint },
-                      demoMode,
+                      capabilities.hasSampleMemberPhotos,
                     )
                   : undefined
               }

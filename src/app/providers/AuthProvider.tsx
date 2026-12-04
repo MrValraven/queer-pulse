@@ -28,9 +28,9 @@ const DEMO_USER: AuthUser = {
   email: "you@queerpulse.test",
   status: "active",
   role: "member",
-  // The demo account tier itself grants nothing here — `useMyStaffRoles`
-  // grants ALL staff roles in demo mode directly off `demoMode`, not off this
-  // field, so it stays an honest empty array.
+  // The demo account tier itself grants nothing here. `useMyStaffRoles`
+  // answers for the role switcher's simulated role in demo mode, so this
+  // field stays an honest empty array.
   staffRoles: [],
   // Demo shows every unlaunched feature through its own visibility check
   // (`isQuizshowVisible` reads `demoMode`), so the mock holds no grants.

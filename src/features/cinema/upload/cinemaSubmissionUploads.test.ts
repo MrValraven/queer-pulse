@@ -288,6 +288,69 @@ describe("cinema submission uploads (live)", () => {
   });
 });
 
+describe("cinema submission uploads (stall timeout)", () => {
+  it("aborts and names a timeout when nothing moves for a minute", async () => {
+    vi.useFakeTimers();
+    const fakeUpload = await startLive("s1");
+    fakeUpload.emit("progress", 10);
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(readCinemaSubmissionUpload("s1")?.phase).toBe("uploading");
+    expect(fakeUpload.abort).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fakeUpload.abort).toHaveBeenCalledTimes(1);
+    expect(readCinemaSubmissionUpload("s1")).toMatchObject({
+      phase: "failed",
+      failure: { key: "cinema:errors.videoUploadTimedOut" },
+    });
+  });
+
+  it("keeps a moving upload going past a minute", async () => {
+    vi.useFakeTimers();
+    const fakeUpload = await startLive("s1");
+    for (let step = 1; step <= 6; step += 1) {
+      fakeUpload.emit("progress", step * 10);
+      await vi.advanceTimersByTimeAsync(45_000);
+    }
+    fakeUpload.emit("chunkSuccess");
+    await vi.advanceTimersByTimeAsync(45_000);
+    fakeUpload.emit("attempt");
+    await vi.advanceTimersByTimeAsync(45_000);
+    expect(fakeUpload.abort).not.toHaveBeenCalled();
+    expect(readCinemaSubmissionUpload("s1")).toMatchObject({
+      phase: "uploading",
+      percent: 60,
+    });
+  });
+
+  it("holds the stall clock while offline and starts it again online", async () => {
+    vi.useFakeTimers();
+    const fakeUpload = await startLive("s1");
+    fakeUpload.emit("offline");
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(readCinemaSubmissionUpload("s1")?.phase).toBe("paused");
+    expect(fakeUpload.abort).not.toHaveBeenCalled();
+    fakeUpload.emit("online");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(readCinemaSubmissionUpload("s1")?.failure).toEqual({
+      key: "cinema:errors.videoUploadTimedOut",
+    });
+  });
+
+  it("stops the stall clock once the upload settles or is cancelled", async () => {
+    vi.useFakeTimers();
+    const finishedUpload = await startLive("s1");
+    finishedUpload.emit("success");
+    const cancelledUpload = await startLive("s2");
+    cancelCinemaSubmissionUpload("s2");
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(readCinemaSubmissionUpload("s1")?.phase).toBe("finished");
+    expect(readCinemaSubmissionUpload("s2")?.phase).toBe("cancelled");
+    expect(finishedUpload.abort).not.toHaveBeenCalled();
+    expect(cancelledUpload.abort).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("cinema submission uploads (sign-out clear)", () => {
   it("aborts an active upload and ignores its late events", async () => {
     const fakeUpload = await startLive("s1");

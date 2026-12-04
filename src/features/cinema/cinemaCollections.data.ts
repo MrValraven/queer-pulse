@@ -1,6 +1,6 @@
 /** Static data for the Cinema Collections index (`/cinema/collections`). */
 
-/** Shared poster pool — four are picked per collection for the mosaic thumb. */
+/** Shared poster pool: four are picked per collection for the mosaic thumb. */
 const POSTERS = [
   "https://images.unsplash.com/photo-1572188863110-46d457c9234d?q=80&w=400&auto=format&fit=crop",
   "https://images.unsplash.com/photo-1618410321132-9f4cebb2f7f5?q=80&w=400&auto=format&fit=crop",
@@ -88,8 +88,8 @@ export const collectionFilters = [
 /**
  * Label-key indirection (docs/i18n/extraction-brief.md): `collectionFilters`
  * and each collection's `filters: [...]` array keep the stable canonical
- * English id as the stored/matched value — a language switch must never
- * corrupt the active filter. Only the rendered chip label resolves via `t()`,
+ * English id as the stored/matched value, so a language switch keeps the
+ * active filter intact. Only the rendered chip label resolves via `t()`,
  * reusing already-translated cinema keys where the wording matches exactly.
  */
 export const COLLECTION_FILTER_LABEL_KEYS: Record<string, string> = {

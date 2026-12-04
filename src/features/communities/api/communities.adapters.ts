@@ -10,10 +10,10 @@ import { activeLocale } from "../../../shared/i18n/locale";
 import { markdownLitePlainText } from "../../../shared/markdown/markdownLitePlainText";
 import type { TFunction } from "../../../shared/i18n/types";
 import { gatheringWhen } from "../../gatherings/gatheringSchedule";
-import { splitCinemaPostText } from "../../cinema/share/cinemaPostText";
-import { CINEMA_SHARE_LABEL_KEY } from "../../cinema/share/cinemaShareLabel";
-import { splitStudioPostText } from "../../studio/share/studioPostText";
-import { studioShareLabelKey } from "../../studio/share/studioShareLabel";
+import {
+  postLinkLabelKey,
+  splitPostLinks,
+} from "../../../shared/links/postLinkCards/postLinkCards";
 import type { Community } from "../../homepage/data/types";
 import type {
   CommunityDetail,
@@ -463,13 +463,7 @@ export function threadHeadingFromBody(
   body: string,
   translate: TFunction,
 ): string {
-  const { target, visibleText: studioVisibleText } = splitStudioPostText(body, {
-    isMarkdown: false,
-  });
-  const { target: cinemaTarget, visibleText } = splitCinemaPostText(
-    studioVisibleText,
-    { isMarkdown: false },
-  );
+  const { visibleText, links } = splitPostLinks(body, { isMarkdown: false });
   // The body is markdown-lite: the heading is its first line as a reader
   // sees it, without the bold, list or quote marks around it.
   const plainText = markdownLitePlainText(visibleText);
@@ -478,12 +472,10 @@ export function threadHeadingFromBody(
       .split("\n")
       .map((line) => line.trim())
       .find(Boolean) ?? plainText.trim();
-  if (!firstLine && target) {
-    return translate(studioShareLabelKey(target.kind));
-  }
-  if (!firstLine && cinemaTarget) {
-    return translate(CINEMA_SHARE_LABEL_KEY);
-  }
+  // A post that is only its links takes the first card's label (Studio's
+  // when both kinds are there).
+  const firstLink = links[0];
+  if (!firstLine && firstLink) return translate(postLinkLabelKey(firstLink));
   return firstLine.length > 120 ? `${firstLine.slice(0, 119)}…` : firstLine;
 }
 

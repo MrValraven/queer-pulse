@@ -119,8 +119,9 @@ export function useVouchMutations({
       await unvouch(slug);
     },
     onError: (error, slug, context) => {
-      // A 404 ("No vouch to withdraw") means the vouch is already gone,
-      // withdrawn from another tab, or otherwise severed server-side. Settle
+      // A 404 means the vouch is already gone: `VOUCH_NOT_FOUND` (withdrawn
+      // from another tab, or otherwise severed server-side) or
+      // `VOUCH_MEMBER_NOT_FOUND` (the member's profile is gone). Settle
       // this the way a real success would: keep the optimistic removal, keep
       // the given-vouches cache as patched, and tell the caller `true`.
       // Rolling it back would show the vouch as still standing and invite a

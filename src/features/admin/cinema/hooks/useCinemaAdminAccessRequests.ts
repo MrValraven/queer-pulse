@@ -1,24 +1,19 @@
 import {
   useInfiniteQuery,
+  useMutation,
   useQueryClient,
   type InfiniteData,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import type {
   AdminCinemaAccessRequest,
   AdminCinemaAccessRequestPage,
   CinemaAccessGrant,
 } from "../../../cinema/api/cinema.types";
 import { isCinemaErrorCode } from "../../../cinema/cinemaErrors.data";
-import {
-  cinemaAccessRequestPagesWithout,
-  dismissAdminCinemaAccessRequest,
-  getAdminCinemaAccessRequests,
-  grantAdminCinemaAccessRequest,
-} from "../../api/cinemaAdminAccess.api";
-import { cinemaAdminKeys } from "../../api/cinemaAdmin.keys";
-import { useDemoAwareMutation } from "../../api/demoAwareMutation";
+import { cinemaAccessRequestPagesWithout } from "../../api/cinemaAdminAccess.api";
+import type { CinemaAdminKeys } from "../../api/cinemaAdmin.keys";
+import { useCinemaAdminWorkspace } from "../source/useCinemaAdminWorkspace";
 
 type AccessRequestPages = InfiniteData<AdminCinemaAccessRequestPage>;
 
@@ -34,37 +29,30 @@ const SILENT_META = { silentError: true } as const;
 export function useCinemaAdminAccessRequests(
   options: { isEnabled?: boolean } = {},
 ) {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCinemaAdminWorkspace();
   return useInfiniteQuery<
     AdminCinemaAccessRequestPage,
     Error,
     AccessRequestPages,
-    ReturnType<typeof cinemaAdminKeys.accessRequests>,
+    ReturnType<CinemaAdminKeys["accessRequests"]>,
     string | null
   >({
-    queryKey: cinemaAdminKeys.accessRequests(demoMode),
+    queryKey: keys.accessRequests(),
     initialPageParam: null,
     getNextPageParam: (page) => page.nextCursor,
     enabled: options.isEnabled ?? true,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : 30_000,
-    queryFn: async ({ pageParam }) =>
-      demoMode
-        ? (
-            await import("../demo/cinemaAdminDemoQueues")
-          ).demoGetAdminCinemaAccessRequests(pageParam)
-        : getAdminCinemaAccessRequests(pageParam),
+    staleTime: storeStaleTimeMs,
+    queryFn: ({ pageParam }) => source.readAccessRequests(pageParam),
   });
 }
 
 function removeRequestRow(
   queryClient: QueryClient,
-  demoMode: boolean,
+  keys: CinemaAdminKeys,
   requestId: string,
 ): void {
-  queryClient.setQueryData<AccessRequestPages>(
-    cinemaAdminKeys.accessRequests(demoMode),
-    (data) =>
-      cinemaAccessRequestPagesWithout(data, (row) => row.id === requestId),
+  queryClient.setQueryData<AccessRequestPages>(keys.accessRequests(), (data) =>
+    cinemaAccessRequestPagesWithout(data, (row) => row.id === requestId),
   );
 }
 
@@ -73,75 +61,59 @@ function removeRequestRow(
  *  the refusal. */
 function removeRowWhenAlreadyGone(
   queryClient: QueryClient,
-  demoMode: boolean,
+  keys: CinemaAdminKeys,
   error: unknown,
   requestId: string,
 ): void {
   if (isCinemaErrorCode(error, "cinema_access_request_not_found"))
-    removeRequestRow(queryClient, demoMode, requestId);
+    removeRequestRow(queryClient, keys, requestId);
 }
 
 /** POST /admin/cinema/access-requests/:id/grant. The row leaves every loaded
  *  page, the Waiting count reads again, and the member's drawer line takes
  *  the grant. */
 export function useGrantCinemaAccessRequest() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCinemaAdminWorkspace();
   const queryClient = useQueryClient();
-  return useDemoAwareMutation<
-    CinemaAccessGrant,
-    unknown,
-    AdminCinemaAccessRequest
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<CinemaAccessGrant, unknown, AdminCinemaAccessRequest>({
     meta: SILENT_META,
-    demoResult: async (request) =>
-      (
-        await import("../demo/cinemaAdminDemoQueues")
-      ).demoGrantAdminCinemaAccessRequest(request.id),
-    live: (request) => grantAdminCinemaAccessRequest(request.id),
+    mutationFn: (request) => source.grantAccessRequest(request.id),
     onSuccess: (grant, request) => {
-      removeRequestRow(queryClient, demoMode, request.id);
+      removeRequestRow(queryClient, keys, request.id);
       void queryClient.invalidateQueries({
-        queryKey: cinemaAdminKeys.counts(demoMode),
+        queryKey: keys.counts(),
       });
-      // The demo drawer reads the in-memory store through a cache that never
-      // goes stale, so it takes the grant as written; live reads it again.
-      if (demoMode)
-        queryClient.setQueryData(
-          cinemaAdminKeys.memberAccess(true, request.member.id),
-          grant,
-        );
-      else
+      // A server-kept drawer reads the grant again. The demo drawer reads
+      // the in-memory store through a cache that never goes stale, so it
+      // takes the grant as written.
+      if (source.capabilities.isServerKept)
         void queryClient.invalidateQueries({
-          queryKey: cinemaAdminKeys.memberAccess(false, request.member.id),
+          queryKey: keys.memberAccess(request.member.id),
         });
+      else
+        queryClient.setQueryData(keys.memberAccess(request.member.id), grant);
     },
-    onError: (error, request) =>
-      removeRowWhenAlreadyGone(queryClient, demoMode, error, request.id),
+    onError: (error, request) => {
+      removeRowWhenAlreadyGone(queryClient, keys, error, request.id);
+    },
   });
 }
 
 /** DELETE /admin/cinema/access-requests/:id. Quiet: the member hears nothing. */
 export function useDismissCinemaAccessRequest() {
-  const { demoMode } = useDemoMode();
+  const { source, keys } = useCinemaAdminWorkspace();
   const queryClient = useQueryClient();
-  return useDemoAwareMutation<void, unknown, AdminCinemaAccessRequest>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<void, unknown, AdminCinemaAccessRequest>({
     meta: SILENT_META,
-    demoResult: async (request) =>
-      (
-        await import("../demo/cinemaAdminDemoQueues")
-      ).demoDismissAdminCinemaAccessRequest(request.id),
-    live: (request) => dismissAdminCinemaAccessRequest(request.id),
+    mutationFn: (request) => source.dismissAccessRequest(request.id),
     onSuccess: (_result, request) => {
-      removeRequestRow(queryClient, demoMode, request.id);
+      removeRequestRow(queryClient, keys, request.id);
       void queryClient.invalidateQueries({
-        queryKey: cinemaAdminKeys.counts(demoMode),
+        queryKey: keys.counts(),
       });
     },
-    onError: (error, request) =>
-      removeRowWhenAlreadyGone(queryClient, demoMode, error, request.id),
+    onError: (error, request) => {
+      removeRowWhenAlreadyGone(queryClient, keys, error, request.id);
+    },
   });
 }

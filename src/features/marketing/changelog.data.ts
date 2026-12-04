@@ -108,6 +108,26 @@ const CHANGELOG_SOURCE: { year: string; entries: ChangelogEntrySource[] }[] = [
     year: "2026",
     entries: [
       {
+        id: "waitlists-follow-spaces",
+        category: "fix",
+        date: "4 Dec 2026",
+      },
+      {
+        id: "space-events-stay-inside",
+        category: "fix",
+        date: "3 Dec 2026",
+      },
+      {
+        id: "removed-events-stay-hidden",
+        category: "fix",
+        date: "3 Dec 2026",
+      },
+      {
+        id: "persona-film-cards-steadier-vj",
+        category: "fix",
+        date: "3 Dec 2026",
+      },
+      {
         id: "small-fixes-events-quizzes-pushes",
         category: "fix",
         date: "3 Dec 2026",

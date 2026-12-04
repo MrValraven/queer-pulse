@@ -537,6 +537,8 @@ export const quizshow: Catalog = {
   "stage.retry.refreshingSignIn": "A atualizar a tua sessão",
   "stage.retry.rateLimited": "Demasiadas tentativas. A aguardar um momento",
   "stage.retry.serverError": "O servidor teve um problema. A tentar outra vez",
+  "stage.retry.sessionCheckFailed":
+    "Não conseguimos verificar a tua sessão. A tentar outra vez",
   "stage.retry.offline": "Estás sem ligação. À espera de rede",
   "stage.revealNote": "Curiosidade",
   "stage.pollResults": "Como todos votaram",

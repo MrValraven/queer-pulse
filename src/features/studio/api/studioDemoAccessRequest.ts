@@ -1,3 +1,5 @@
+import { createDemoRequestStore } from "../../../shared/grantedArea/createDemoRequestStore";
+
 /** Demo only: with `?studioAccess=off` the Studio page offers "Request Studio
  *  access". The demo has no server, so the request lives in this module. It
  *  resets on a reload, the way a demo session does. */
@@ -11,35 +13,31 @@ const NO_REQUEST: DemoStudioAccessRequest = {
   wantsToRelease: false,
 };
 
-let current: DemoStudioAccessRequest = NO_REQUEST;
-const listeners = new Set<() => void>();
+const store = createDemoRequestStore<DemoStudioAccessRequest>(NO_REQUEST);
 
 /** The same object until the request changes, so it is a stable snapshot for
  *  `useSyncExternalStore`. */
 export function readDemoStudioAccessRequest(): DemoStudioAccessRequest {
-  return current;
+  return store.read();
 }
 
 export function subscribeDemoStudioAccessRequest(
   listener: () => void,
 ): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return store.subscribe(listener);
 }
 
 /** A request puts the member on the list; null cancels it. */
 export function setDemoStudioAccessRequest(
   next: { wantsToRelease: boolean } | null,
 ): void {
-  current = next
-    ? { hasPendingRequest: true, wantsToRelease: next.wantsToRelease }
-    : NO_REQUEST;
-  for (const listener of listeners) listener();
+  store.set(
+    next
+      ? { hasPendingRequest: true, wantsToRelease: next.wantsToRelease }
+      : NO_REQUEST,
+  );
 }
 
 export function resetDemoStudioAccessRequestForTests(): void {
-  current = NO_REQUEST;
-  listeners.clear();
+  store.resetForTests();
 }

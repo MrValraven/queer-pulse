@@ -13,16 +13,11 @@ import { photoOf } from "../communities/communityPeople";
 import type { CommunityKind } from "../communities/api/communities.api";
 import { CommunityKindTag } from "../communities/CommunityKindTag";
 import type { HubPost } from "../communities/HubPulseCard";
-import { LazyStudioShareCard } from "../studio/share/LazyStudioShareCard";
 import {
-  splitStudioPostText,
-  splitStudioSummaryText,
-} from "../studio/share/studioPostText";
-import { LazyCinemaShareCard } from "../cinema/share/LazyCinemaShareCard";
-import {
-  splitCinemaPostText,
-  splitCinemaSummaryText,
-} from "../cinema/share/cinemaPostText";
+  splitPostLinks,
+  splitPostSummaryLinks,
+} from "../../shared/links/postLinkCards/postLinkCards";
+import { PostLinkCardList } from "../../shared/links/postLinkCards/PostLinkCardList";
 import { FEED_POST, type FeedPost } from "./feed.data";
 import { relativeTime } from "./api/feed.adapters";
 import { formatDemoPostAge } from "./demoPostAge";
@@ -115,17 +110,17 @@ export function CommunityPostCard({
     ? photoOf(hub.post.author, demoMode)
     : (post.avatarUrl ?? undefined);
   // A hub item carries the whole body; a live item carries the server's
-  // 220-character summary with the Studio link path beside it, since the cut
-  // often falls inside the URL.
-  const studioText = hub
-    ? splitStudioPostText(hub.post.body, { isMarkdown: false })
-    : splitStudioSummaryText(post.body, post.studioLink);
+  // 220-character summary with the Studio and Cinema link paths beside it,
+  // since the cut often falls inside the URL.
+  const linkSplit = hub
+    ? splitPostLinks(hub.post.body, { isMarkdown: false })
+    : splitPostSummaryLinks(post.body, {
+        studio: post.studioLink,
+        cinema: post.cinemaLink,
+      });
   // The quote is a short preview of a markdown-lite body, so it shows the
   // words without their formatting marks.
-  const cinemaText = hub
-    ? splitCinemaPostText(studioText.visibleText, { isMarkdown: false })
-    : splitCinemaSummaryText(studioText.visibleText, post.cinemaLink);
-  const quoteText = markdownLitePlainText(cinemaText.visibleText);
+  const quoteText = markdownLitePlainText(linkSplit.visibleText);
   // A flat post arrives with an empty `context` (the server leaves its title
   // blank), so the card names the audience in the reader's language on its
   // meta line. It has no community to open, so its meta line is plain text.
@@ -220,17 +215,8 @@ export function CommunityPostCard({
         }
       />
       {quoteText && <FeedQuote>{quoteText}</FeedQuote>}
-      {/* LazyStudioShareCard directly: the shell's 12px gap spaces it, and StudioPostCard's margin would double that. */}
-      {studioText.target && (
-        <LazyStudioShareCard target={studioText.target} surface="post" />
-      )}
-      {cinemaText.target && cinemaText.url && (
-        <LazyCinemaShareCard
-          target={cinemaText.target}
-          url={cinemaText.url}
-          surface="post"
-        />
-      )}
+      {/* The bare frame: the shell's 12px gap spaces each card, and the post frame's margin would double that. */}
+      <PostLinkCardList links={linkSplit.links} frame="bare" />
       {signals?.reason !== "membership" && (
         <FeedReasonLine
           reason={signals?.reason}

@@ -48,6 +48,18 @@ describe("QuizshowConnectionBanner", () => {
     expect(bannerStatus()).not.toHaveTextContent("Sign in again");
   });
 
+  it("names a failed session check without saying the member is signed out", async () => {
+    await renderRetrying("sessionCheckFailed");
+
+    await waitFor(() =>
+      expect(bannerStatus()).toHaveTextContent(
+        "We couldn't check your session. Trying again",
+      ),
+    );
+    expect(bannerStatus()).not.toHaveTextContent("Sign in again");
+    expect(bannerStatus()).not.toHaveTextContent("Refreshing your sign-in");
+  });
+
   it("names a server fault while it retries", async () => {
     await renderRetrying("SERVER_ERROR");
 

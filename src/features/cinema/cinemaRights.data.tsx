@@ -5,16 +5,16 @@ import type { ReactNode } from "react";
  * card below are platform-authored chrome and are translated via Pattern B
  * builders (`buildShortVersion`/`buildSectionMeta`/`buildContractPoints`).
  * The FAQ question/answer pairs and the contact block's own title/body in
- * `sections`/`contact` below quote precise contract clauses — per the i18n
- * sweep brief's "stop and flag" rule for legal copy, they are deliberately
- * left in English rather than risk a mistranslated contractual term.
+ * `sections`/`contact` below quote precise contract clauses. Per the i18n
+ * sweep brief's "stop and flag" rule for legal copy, they deliberately stay
+ * in English, so no contractual term can be mistranslated.
  */
 export interface ShortRow {
   labelKey: string;
   valueKey: string;
 }
 
-/** Pattern A — labels/values are catalog keys; component resolves via <Translation>. */
+/** Pattern A: labels/values are catalog keys; component resolves via <Translation>. */
 export const shortVersionRows: ShortRow[] = [
   {
     labelKey: "cinema:rights.shortVersion.revenueSplit.label",
@@ -42,7 +42,7 @@ export const shortVersionRows: ShortRow[] = [
   },
 ];
 
-/** Pattern A — sole consumer resolves each key via `t()`. */
+/** Pattern A: sole consumer resolves each key via `t()`. */
 export const contractPointKeys: string[] = [
   "cinema:rights.contractCard.point.pay",
   "cinema:rights.contractCard.point.tips",

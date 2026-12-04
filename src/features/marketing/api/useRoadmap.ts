@@ -1,34 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  getRoadmap,
-  type HeroStatDTO,
-  type RoadmapResponseDTO,
-} from "./roadmap.api";
-import type {
-  BacklogItem,
-  BuildingItem,
-  IdeaItem,
-  NotBuildingItem,
-  PlannedItem,
-  ShippedItem,
-} from "../roadmap.data";
+import { isDemoScope } from "../../../shared/api/sourceScope";
+import type { RoadmapBoard } from "./roadmapSource";
+import { useRoadmapSource } from "./useRoadmapSource";
 
 // ── View model ──────────────────────────────────────────────────────────────
-// The Roadmap page and its cards render this directly. Both demo and live
-// converge on it, so the DTO-null → view-field fallback mapping (date/stage/eta
-// default to "") lives in this one adapter, never in the page or cards.
+// The Roadmap page and its cards render this directly. Both adapters converge
+// on the board (`RoadmapBoard`), and this hook adds the query state.
 
-export interface RoadmapView {
-  heroStats: HeroStatDTO[];
-  shipped: ShippedItem[];
-  building: BuildingItem[];
-  planned: PlannedItem[];
-  /** "Someday" — public backlog-column items. */
-  backlog: BacklogItem[];
-  topIdeas: IdeaItem[];
-  /** "Not building this, and why" — dismissed ideas with a public reason. */
-  notBuilding: NotBuildingItem[];
+export interface RoadmapView extends RoadmapBoard {
   /** True while the initial live fetch is in flight (demo resolves instantly). */
   loading: boolean;
   /**
@@ -41,56 +20,7 @@ export interface RoadmapView {
   refetch: () => void;
 }
 
-// Demo mode reshapes the page's own mocks into the view model — byte-for-byte
-// the same demo experience, no network. The `roadmap.data` mock is imported on
-// demand inside the demo queryFn (see below) so it never ships in the live
-// bundle.
-/** The data half of the view model: everything both modes resolve to, without
- *  the query-state fields the hook adds around it. */
-type RoadmapData = Omit<RoadmapView, "loading" | "isError" | "refetch">;
-
-async function buildDemo(): Promise<RoadmapData> {
-  const {
-    HERO_STATS,
-    SHIPPED,
-    BUILDING,
-    PLANNED,
-    BACKLOG,
-    TOP_IDEAS,
-    NOT_BUILDING,
-  } = await import("../roadmap.data");
-  return {
-    heroStats: HERO_STATS,
-    shipped: SHIPPED,
-    building: BUILDING,
-    planned: PLANNED,
-    backlog: BACKLOG,
-    topIdeas: TOP_IDEAS.map((idea) => ({ ...idea })),
-    notBuilding: NOT_BUILDING,
-  };
-}
-
-function fromDto(dto: RoadmapResponseDTO): RoadmapData {
-  return {
-    heroStats: dto.heroStats,
-    shipped: dto.shipped.map((item) => ({ ...item, date: item.date ?? "" })),
-    building: dto.building.map((item) => ({
-      ...item,
-      stage: item.stage ?? "",
-      eta: item.eta ?? "",
-    })),
-    planned: dto.planned,
-    backlog: dto.backlog,
-    topIdeas: dto.topIdeas.map((idea) => ({
-      id: idea.id,
-      text: idea.text,
-      votes: idea.votes,
-    })),
-    notBuilding: dto.notBuilding,
-  };
-}
-
-const EMPTY: RoadmapData = {
+const EMPTY: RoadmapBoard = {
   heroStats: [],
   shipped: [],
   building: [],
@@ -101,18 +31,18 @@ const EMPTY: RoadmapData = {
 };
 
 /**
- * Data source for the public `/about/roadmap` page — hero stats plus the
+ * Data source for the public `/about/roadmap` page: hero stats plus the
  * shipped / building / planned / backlog columns, the top-voted ideas list,
- * and the not-building list. Demo returns the page's own mocks; live calls
- * `GET /roadmap` once (the admin owns the content, this hook is the public
- * read).
+ * and the not-building list. The demo adapter returns the page's own mocks;
+ * the live one calls `GET /roadmap` once (the admin owns the content, this
+ * hook is the public read).
  */
 export function useRoadmap(): RoadmapView {
-  const { demoMode } = useDemoMode();
+  const source = useRoadmapSource();
 
-  const query = useQuery<RoadmapData>({
-    queryKey: ["roadmap", demoMode],
-    queryFn: async () => (demoMode ? buildDemo() : fromDto(await getRoadmap())),
+  const query = useQuery<RoadmapBoard>({
+    queryKey: ["roadmap", isDemoScope(source.scope)],
+    queryFn: () => source.readRoadmap(),
   });
 
   const refetch = () => void query.refetch();

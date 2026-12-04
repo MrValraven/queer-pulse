@@ -1,4 +1,4 @@
-import type { MemberRole } from "../auth/api/auth.api";
+import { useStaffCapabilities } from "./staffCapabilities/useStaffCapabilities";
 
 /** The views on the directory admin page (`/admin/listings`). */
 export type ListingViewTab =
@@ -19,14 +19,8 @@ const ADMIN_VIEWS: readonly ListingViewTab[] = [
   "partners",
 ];
 
-/** The views this viewer may open, in switcher order. Demo mode shows every
- *  view. */
-export function listingViewsFor({
-  role,
-  isDemoMode,
-}: {
-  role: MemberRole | null;
-  isDemoMode: boolean;
-}): ListingViewTab[] {
-  return isDemoMode || role === "admin" ? [...ADMIN_VIEWS] : [...REVIEW_VIEWS];
+/** The views the viewer may open; the demo follows the role switcher. */
+export function useListingViews(): ListingViewTab[] {
+  const { seesAdminListingViews } = useStaffCapabilities();
+  return seesAdminListingViews ? [...ADMIN_VIEWS] : [...REVIEW_VIEWS];
 }

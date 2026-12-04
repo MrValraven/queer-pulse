@@ -641,6 +641,8 @@ export const goTogether: Catalog = {
     "Deixas de receber as mensagens deste grupo, e as outras pessoas veem a nota habitual de que saíste. Continuas no grupo, por isso ainda podes dizer quem queres voltar a encontrar.",
   "group.leaveChatConfirm.confirm": "Sair da conversa",
   "group.member.gone": "Esta pessoa já não está no grupo.",
+  "group.member.accountGone":
+    "A conta desta pessoa já não existe, por isso não há ninguém a bloquear.",
   "group.block.pairMoves":
     "{partner} vem contigo, por isso muda de grupo contigo.",
   "group.block.pairEnds":

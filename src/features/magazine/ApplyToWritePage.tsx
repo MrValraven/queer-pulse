@@ -20,14 +20,14 @@ export function ApplyToWritePage() {
   const { application, isLoading, isError, refetch } = useMyWriterApplication();
   const [reapplying, setReapplying] = useState(false);
 
-  // Demo mode's `useHasStaffRole` grants every staff role (it's the "show
-  // the whole app unlocked" override), so `isWriter` is always true there —
-  // if this redirect fired in demo mode too, the apply flow would be
-  // permanently invisible in the showcase. Only redirect in LIVE mode, where
-  // `isWriter` reflects the signed-in member's real roles; demo mode instead
-  // renders based on `useMyWriterApplication`'s own fixture (`null` by
-  // default — see `applyToWrite.data.ts`), same as every other demo-mode
-  // page in this codebase.
+  // Demo mode's `useHasStaffRole` answers for the role switcher's simulated
+  // role, so a simulated admin is always a writer there. If this redirect
+  // fired in demo mode too, the apply flow would be invisible in the
+  // showcase for that admin. Only redirect in LIVE mode, where
+  // `isWriter` reflects the signed-in member's real roles. Demo mode renders
+  // from `useMyWriterApplication`'s own fixture (`null` by default, see
+  // `applyToWrite.data.ts`), like every other demo-mode page in this
+  // codebase.
   if (!demoMode && isWriter) {
     return <Navigate to={routes.submitStory} replace />;
   }

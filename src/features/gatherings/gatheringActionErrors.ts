@@ -120,6 +120,9 @@ const HOST_TOOL_SENTENCE_CAUSES: readonly SentenceCause[] = [
  *  restriction is also a 403, but `causeErrorKey` names that one first. */
 export const HOST_TOOL_OVERRIDES: CauseErrorOverrides = {
   403: "gatherings:actionError.hostOnly",
+  // F61: the waitlisted member left the space hosting the event
+  // (`rsvp.service.ts` `promoteAttendee`).
+  WAITLIST_MEMBER_OUTSIDE_SPACE: "gatherings:actionError.memberOutsideSpace",
 };
 
 /** An invite request answer (approve or decline) that finds the request

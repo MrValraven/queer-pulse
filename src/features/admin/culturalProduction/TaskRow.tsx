@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { FiBookOpen, FiFileText, FiFlag, FiZap } from "react-icons/fi";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { leadRowDay } from "../leads/leadRowDates";
+import { staffRowDay } from "../staffWorkspace/staffDays";
 import type { CulturalTaskListItemDTO } from "./api/culturalProduction.types";
 import { CulturalAssigneeStack } from "./CulturalAssigneeStack";
 import { CulturalRefusalLine } from "./CulturalRefusalLine";
@@ -51,7 +51,7 @@ function TaskRowMeta({
           <FiFlag className={styles.metaIcon} aria-hidden />
           <span className={styles.metaText}>
             {t(`${ROW_PREFIX}.forEvent`, {
-              date: leadRowDay(task.eventOn, today, language),
+              date: staffRowDay(task.eventOn, today, language),
             })}
           </span>
         </span>

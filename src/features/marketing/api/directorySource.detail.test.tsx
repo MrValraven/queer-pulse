@@ -45,6 +45,7 @@ function stubSource(overrides: Partial<DirectorySource>): DirectorySource {
       hasFiledClaimsPage: true,
       isListingEditorOpenToModerators: false,
       isListingFilingLocal: false,
+      isServerReconciled: true,
     },
     place: vi.fn<DirectorySource["place"]>(() => Promise.resolve(null)),
     placeSnapshot: vi.fn<DirectorySource["placeSnapshot"]>(() => undefined),
@@ -60,6 +61,28 @@ function stubSource(overrides: Partial<DirectorySource>): DirectorySource {
       Promise.resolve([]),
     ),
     partners: vi.fn<DirectorySource["partners"]>(() => Promise.resolve([])),
+    claimListing: vi.fn<DirectorySource["claimListing"]>(() =>
+      Promise.resolve(),
+    ),
+    disputeListing: vi.fn<DirectorySource["disputeListing"]>(() =>
+      Promise.resolve(),
+    ),
+    suggestEdit: vi.fn<DirectorySource["suggestEdit"]>(() => Promise.resolve()),
+    listingContact: vi.fn<DirectorySource["listingContact"]>(() =>
+      Promise.reject(new Error("listingContact is not stubbed")),
+    ),
+    sendListingEnquiry: vi.fn<DirectorySource["sendListingEnquiry"]>(() =>
+      Promise.reject(new Error("sendListingEnquiry is not stubbed")),
+    ),
+    reviewHelpful: vi.fn<DirectorySource["reviewHelpful"]>(() =>
+      Promise.reject(new Error("reviewHelpful is not stubbed")),
+    ),
+    editReview: vi.fn<DirectorySource["editReview"]>(() =>
+      Promise.resolve(null),
+    ),
+    replyToReview: vi.fn<DirectorySource["replyToReview"]>(() =>
+      Promise.resolve(),
+    ),
   };
   return { ...base, ...overrides };
 }
@@ -120,6 +143,7 @@ describe("useDirectoryPlace through the directory source", () => {
         hasFiledClaimsPage: false,
         isListingEditorOpenToModerators: true,
         isListingFilingLocal: true,
+        isServerReconciled: false,
       },
       placeSnapshot: vi.fn<DirectorySource["placeSnapshot"]>(() => snapshot),
       place: vi.fn<DirectorySource["place"]>(() => Promise.resolve(snapshot)),

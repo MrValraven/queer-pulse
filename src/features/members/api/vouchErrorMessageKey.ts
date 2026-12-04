@@ -1,6 +1,10 @@
 import { ApiError } from "../../../shared/api/client";
 import { NOT_ACTIVE_MEMBER_CODE } from "../../../shared/api/causeErrorKey";
 
+/** The 404 code `VouchService` answers for a member who cannot be vouched
+ *  for (queerpulse-backend `vouch/vouch.service.ts`). */
+export const VOUCH_MEMBER_NOT_FOUND_CODE = "VOUCH_MEMBER_NOT_FOUND";
+
 /**
  * Maps a failed vouch attempt to a specific, actionable message (PRD-425
  * replaced the single "try again" message every cause used to share).
@@ -9,10 +13,11 @@ import { NOT_ACTIVE_MEMBER_CODE } from "../../../shared/api/causeErrorKey";
  * message-text check for the daily cap's older backend:
  *
  * - 409 already vouched.
- * - 404 the member is gone or inactive (the vouchee lookup is an
- *   active-status join), or a block stands between the two members in either
- *   direction: the backend answers a block with the same 404 "Member not
- *   found", so the copy never reveals who blocked whom.
+ * - 404 `VOUCH_MEMBER_NOT_FOUND`: the member is gone or inactive (the
+ *   vouchee lookup is an active-status join), or a block stands between the
+ *   two members in either direction. The backend answers a block with the
+ *   same code, so the copy never reveals who blocked whom. An uncoded 404
+ *   from an older backend reads the same.
  * - 403 with `data.code === "ACCOUNT_RESTRICTED"` (`NotRestrictedGuard`): a
  *   moderation restriction, distinct from a block. This gets the shared,
  *   existing `shared:apiError.accountRestricted` copy, because that copy names the
@@ -36,6 +41,10 @@ export function vouchErrorMessageKey(error: unknown): string {
   if (!(error instanceof ApiError)) {
     return "members:vouch.modal.error";
   }
+  const code = (error.data as { code?: string } | null)?.code;
+  if (code === VOUCH_MEMBER_NOT_FOUND_CODE) {
+    return "members:vouch.modal.error.unavailable";
+  }
   if (error.status === 409) {
     return "members:vouch.modal.error.alreadyVouched";
   }
@@ -43,7 +52,6 @@ export function vouchErrorMessageKey(error: unknown): string {
     return "members:vouch.modal.error.unavailable";
   }
   if (error.status === 403) {
-    const code = (error.data as { code?: string } | null)?.code;
     if (code === "ACCOUNT_RESTRICTED") {
       return "shared:apiError.accountRestricted";
     }

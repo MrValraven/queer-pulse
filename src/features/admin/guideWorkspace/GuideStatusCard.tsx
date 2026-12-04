@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import { useAuth } from "../../../app/providers/authContext";
+import { useStaffCapabilities } from "../staffCapabilities/useStaffCapabilities";
 import { describeErrorToast } from "../../../shared/api/errorMessage";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { Button } from "../../../shared/components/ui";
@@ -31,7 +31,7 @@ export function GuideStatusCard({
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { role } = useAuth();
+  const { canPublishGuide } = useStaffCapabilities();
   const setPublished = useSetResourceGuidePublished();
   const [isReviewOpen, setIsReviewOpen] = useState(false);
 
@@ -140,7 +140,7 @@ export function GuideStatusCard({
         >
           {t("admin:adminResourceGuides.row.reviewCta")}
         </Button>
-        {role === "admin" && (
+        {canPublishGuide && (
           <Button
             variant="ghost"
             size="sm"

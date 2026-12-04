@@ -1,44 +1,30 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  closeOpportunity,
-  completeSignup,
-  createOpportunity,
-  decideSignup,
-  signUpForOpportunity,
-  updateOpportunity,
-  withdrawSignup,
-  type CreateOpportunityDto,
-  type UpdateOpportunityDto,
+import type {
+  CreateOpportunityDto,
+  UpdateOpportunityDto,
 } from "./volunteering.api";
-import { formatDate } from "../../../shared/lib/date";
 import type { SignupRow } from "./volunteering.adapters";
-import { opportunityKeys } from "./opportunityKeys";
+import { opportunityKeys, opportunityKeysFor } from "./opportunityKeys";
+import { useOpportunitySource } from "./useOpportunitySource";
 
 /**
- * Every mutation branches on `demoMode`: in demo it's a no-op (the calling
+ * Every mutation writes through the volunteering source port. The live source
+ * calls the API; the demo source keeps the prototype's beat (the calling
  * component keeps its optimistic local state / shows the success panel exactly
- * as the prototype already does), and in live mode it calls the API then
- * invalidates the affected query keys. Demo mode must never hit the network.
+ * as the prototype already does) and never hits the network. Where a write
+ * leaves the server to reconcile, the hook refetches only when
+ * `capabilities.isServerReconciled` says a server is there to read.
  */
 
 /** POST /volunteering: the "Post an opportunity" create flow submit. */
 export function useCreateOpportunity() {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
   const queryClient = useQueryClient();
   return useMutation<{ slug?: string }, Error, CreateOpportunityDto>({
     // PostVolunteerOpportunityPage toasts its own error, so silence the global
     // duplicate.
     meta: { silentError: true },
-    mutationFn: async (dto) => {
-      if (demoMode) {
-        // Preserve the "publishing…" beat, no network.
-        await new Promise((r) => setTimeout(r, 650));
-        return {};
-      }
-      const res = await createOpportunity(dto);
-      return { slug: res.slug };
-    },
+    mutationFn: (dto) => source.createOpportunity(dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: opportunityKeys.listRoot,
@@ -52,24 +38,18 @@ export function useCreateOpportunity() {
   });
 }
 
-/** PATCH /volunteering/:slug: poster edits an opportunity they posted. Demo
- * mode keeps the "saving…" beat with no network; the calling page applies
- * the draft to its own local view of the opportunity either way (there's no
- * mock store to refetch from), matching how `useCloseOpportunity` reflects
- * its demo-mode result through mutation state. */
+/** PATCH /volunteering/:slug: poster edits an opportunity they posted. The
+ * demo source keeps the "saving…" beat with no network; the calling page
+ * applies the draft to its own local view of the opportunity either way (the
+ * demo source has no store to refetch from), matching how
+ * `useCloseOpportunity` reflects its demo result through mutation state. */
 export function useUpdateOpportunity(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, UpdateOpportunityDto>({
     // EditOpportunityFlow words the failure itself (the cause line).
     meta: { silentError: true },
-    mutationFn: async (dto) => {
-      if (demoMode) {
-        await new Promise((r) => setTimeout(r, 500));
-        return;
-      }
-      await updateOpportunity(slug, dto);
-    },
+    mutationFn: (dto) => source.updateOpportunity(slug, dto),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: opportunityKeys.detailRoot,
@@ -90,13 +70,10 @@ export function useUpdateOpportunity(slug: string) {
 
 /** POST /volunteering/:slug/close: poster closes the opportunity. */
 export function useCloseOpportunity(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, void>({
-    mutationFn: async () => {
-      if (demoMode) return;
-      await closeOpportunity(slug);
-    },
+    mutationFn: () => source.closeOpportunity(slug),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: opportunityKeys.detailRoot,
@@ -117,19 +94,14 @@ export function useCloseOpportunity(slug: string) {
  * POST /volunteering/:slug/signups: the apply/express-interest action. The
  * server returns 409 when the opportunity is full OR the member already signed
  * up; the calling component reads `ApiError.status` to surface the right copy.
- * Demo keeps a short "sending…" beat and resolves so the success panel shows.
+ * The demo source keeps a short "sending…" beat and resolves so the success
+ * panel shows.
  */
 export function useSignup(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, { note?: string }>({
-    mutationFn: async (vars) => {
-      if (demoMode) {
-        await new Promise((r) => setTimeout(r, 700));
-        return;
-      }
-      await signUpForOpportunity(slug, vars.note);
-    },
+    mutationFn: (vars) => source.signUp(slug, vars.note),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: opportunityKeys.detailRoot,
@@ -143,13 +115,10 @@ export function useSignup(slug: string) {
 
 /** DELETE /volunteering/:slug/signups: withdraw the viewer's own signup. */
 export function useWithdrawSignup(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, void>({
-    mutationFn: async () => {
-      if (demoMode) return;
-      await withdrawSignup(slug);
-    },
+    mutationFn: () => source.withdrawSignup(slug),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: opportunityKeys.detailRoot,
@@ -179,23 +148,23 @@ export interface DecideSignupVars {
 /**
  * PATCH /volunteering/:slug/signups/:signupId: a poster accepts/declines an
  * applicant from the manage-applicants dashboard. Optimistically patches the
- * row's status in the cached signups list and rolls back on failure; demo
- * mode never calls the network (the optimistic patch is its whole result).
+ * row's status in the cached signups list and rolls back on failure; the demo
+ * source never calls the network (the optimistic patch is its whole result),
+ * so only a server-reconciled source refetches once the decision settles.
  */
 export function useDecideSignup(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
+  const keys = opportunityKeysFor(source.scope);
   const queryClient = useQueryClient();
-  const queryKey = opportunityKeys.signups(slug, demoMode);
+  const queryKey = keys.signups(slug);
 
   return useMutation<void, Error, DecideSignupVars, { previous?: SignupRow[] }>(
     {
       // The dashboard names the cause inline (`decideSignupErrorMessage`),
       // so silence the global toast.
       meta: { silentError: true },
-      mutationFn: async ({ signupId, status }) => {
-        if (demoMode) return;
-        await decideSignup(slug, signupId, status);
-      },
+      mutationFn: ({ signupId, status }) =>
+        source.decideSignup(slug, signupId, status),
       onMutate: ({ signupId, status }) => {
         void queryClient.cancelQueries({ queryKey });
         const previous = queryClient.getQueryData<SignupRow[]>(queryKey);
@@ -210,20 +179,20 @@ export function useDecideSignup(slug: string) {
         }
       },
       onSettled: () => {
-        if (!demoMode) {
+        if (source.capabilities.isServerReconciled) {
           void queryClient.invalidateQueries({
-            queryKey: opportunityKeys.signupsRoot,
+            queryKey: keys.signupsRoot,
           });
           void queryClient.invalidateQueries({
-            queryKey: ["my-opportunities"],
+            queryKey: keys.myOpportunitiesRoot,
           });
           // An accepted applicant can fill the last spot, which takes the
           // opportunity off the board and off its community's tab.
           void queryClient.invalidateQueries({
-            queryKey: opportunityKeys.listRoot,
+            queryKey: keys.listRoot,
           });
           void queryClient.invalidateQueries({
-            queryKey: opportunityKeys.communityRoot,
+            queryKey: keys.communityRoot,
           });
           // The community pulse lane lists open opportunities too.
           void queryClient.invalidateQueries({ queryKey: ["community-pulse"] });
@@ -251,52 +220,33 @@ export interface CompleteSignupVars {
  * `isPending` for the busy state and `error` for the failure, and the cache is
  * refreshed from the server on success.
  *
- * Demo mode keeps a short "saving" beat, patches its own cached row so the
- * prototype reflects the confirmation, and never calls the network.
+ * The demo source keeps a short "saving" beat, patches its own cached row so
+ * the prototype reflects the confirmation, and never calls the network, so
+ * only a server-reconciled source refetches afterwards.
  */
 export function useCompleteSignup(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useOpportunitySource();
+  const keys = opportunityKeysFor(source.scope);
   const queryClient = useQueryClient();
-  const queryKey = opportunityKeys.signups(slug, demoMode);
 
   return useMutation<void, Error, CompleteSignupVars>({
     // The dashboard renders its own inline error, so silence the global toast.
     meta: { silentError: true },
-    mutationFn: async ({ signupId, attended, hours }) => {
-      if (demoMode) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        const completedAt = new Date().toISOString();
-        queryClient.setQueryData<SignupRow[]>(queryKey, (rows) =>
-          rows?.map((row) =>
-            row.id === signupId
-              ? {
-                  ...row,
-                  attended,
-                  hoursContributed: attended ? hours : 0,
-                  completedWhen: formatDate(new Date(completedAt), undefined, {
-                    day: "numeric",
-                    month: "short",
-                  }),
-                  isAwaitingCompletion: false,
-                }
-              : row,
-          ),
-        );
-        return;
-      }
-      await completeSignup(slug, signupId, { attended, hours });
-    },
+    mutationFn: ({ signupId, attended, hours }) =>
+      source.completeSignup(slug, signupId, { attended, hours }),
     onSuccess: () => {
-      if (demoMode) return;
+      if (!source.capabilities.isServerReconciled) return;
       void queryClient.invalidateQueries({
-        queryKey: opportunityKeys.signupsRoot,
+        queryKey: keys.signupsRoot,
       });
       // The confirmer can be the volunteer on another opportunity, and the
       // hours the volunteer sees come from the same write.
       void queryClient.invalidateQueries({
-        queryKey: opportunityKeys.contributionRoot,
+        queryKey: keys.contributionRoot,
       });
-      void queryClient.invalidateQueries({ queryKey: ["my-opportunities"] });
+      void queryClient.invalidateQueries({
+        queryKey: keys.myOpportunitiesRoot,
+      });
     },
   });
 }

@@ -1,35 +1,21 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import {
-  getCulturalIdea,
-  getCulturalIdeas,
-  shouldRetryCulturalRead,
-} from "./culturalProduction.api";
+import { shouldRetryCulturalRead } from "./culturalProduction.api";
 import {
   type CulturalIdeaDTO,
   type CulturalIdeaListDTO,
 } from "./culturalProduction.types";
-import { culturalKeys } from "./culturalProductionKeys";
-
-const LIVE_STALE_MS = 30_000;
+import { useCulturalWorkspace } from "./useCulturalWorkspace";
 
 /** Every idea, newest first. Demo reads the demo store, which only demo
  *  writes change, so it never goes stale there. */
 export function useCulturalIdeas(): UseQueryResult<CulturalIdeaListDTO, Error> {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCulturalWorkspace();
   return useQuery<CulturalIdeaListDTO, Error>({
-    queryKey: culturalKeys.ideas(demoMode),
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    queryKey: keys.ideas(),
+    staleTime: storeStaleTimeMs,
     retry: shouldRetryCulturalRead,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoListCulturalIdeas } =
-          await import("../culturalProductionDemoStore");
-        return demoListCulturalIdeas();
-      }
-      return getCulturalIdeas(signal);
-    },
+    queryFn: ({ signal }) => source.readIdeas(signal),
   });
 }
 
@@ -39,21 +25,13 @@ export function useCulturalIdeas(): UseQueryResult<CulturalIdeaListDTO, Error> {
 export function useCulturalIdea(
   ideaId: string | null,
 ): UseQueryResult<CulturalIdeaDTO, Error> {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useCulturalWorkspace();
   return useQuery<CulturalIdeaDTO, Error>({
-    queryKey: culturalKeys.idea(ideaId ?? "", demoMode),
+    queryKey: keys.idea(ideaId ?? ""),
     enabled: ideaId !== null,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    staleTime: storeStaleTimeMs,
     retry: shouldRetryCulturalRead,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      const requestedId = ideaId ?? "";
-      if (demoMode) {
-        const { demoGetCulturalIdea } =
-          await import("../culturalProductionDemoStore");
-        return demoGetCulturalIdea(requestedId);
-      }
-      return getCulturalIdea(requestedId, signal);
-    },
+    queryFn: ({ signal }) => source.readIdea(ideaId ?? "", signal),
   });
 }

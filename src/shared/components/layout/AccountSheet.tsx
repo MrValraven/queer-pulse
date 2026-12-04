@@ -26,7 +26,8 @@ import {
 } from "../../../app/providers/navModeContext";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useDisplayMode } from "../../../app/providers/displayModeContext";
-import { useTeamRole, type TeamRole } from "../../../features/admin/adminRole";
+import { type TeamRole } from "../../../features/admin/adminRole";
+import { useStaffCapabilities } from "../../../features/admin/staffCapabilities/useStaffCapabilities";
 import { routes } from "../../../app/routeMap";
 import { isComingSoonLink } from "../../../app/authGate";
 import { useTranslation } from "../../i18n/useTranslation";
@@ -78,7 +79,7 @@ export function AccountSheet() {
   const { activeSheet, closeSheet, closeSheetForNavigation } = useNavDrawer();
   const { signOut } = useAuth();
   const { name, photo, initials } = useAccountIdentity();
-  const { role, setRole, canSwitch } = useTeamRole();
+  const { role, setRole, canSwitch } = useStaffCapabilities();
   const { navMode, setNavMode } = useNavMode();
   const { demoMode, available, toggle } = useDemoMode();
   const { t } = useTranslation();

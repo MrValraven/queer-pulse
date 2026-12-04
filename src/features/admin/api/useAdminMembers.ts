@@ -681,12 +681,14 @@ type StaffRolesSnapshot = Array<[QueryKey, unknown]>;
 /**
  * Does `queryKey` (an `["admin-members", …]` query) belong to `demoMode`?
  * `demoMode` sits at a different position depending on the query's own
- * shape — position 1 for the roster (`["admin-members", demoMode, filter,
- * language]`), position 3 for the drawer detail (`["admin-members",
- * "detail", memberId, demoMode, language]`) and for a single member card
- * (`["admin-members", "card", memberId, demoMode, language]`), position 2 for
- * the flagged queue (`["admin-members", "flagged", demoMode, language]`) — so
- * this reads the right slot per shape rather than assuming one fixed position.
+ * shape. Position 1 for the roster (`["admin-members", demoMode, filter,
+ * language, sort, debouncedSearch]`, built in `useAdminMembers`); position 3
+ * for the drawer detail (`["admin-members", "detail", memberId, demoMode,
+ * language]`) and for a single member card (`["admin-members", "card",
+ * memberId, demoMode, language]`); position 2 for the flagged queue
+ * (`["admin-members", "flagged", demoMode, language]`). So this reads the
+ * slot each shape uses. Keys holding no staff roles (the sign-in email and
+ * the restriction reads) never match: their position 1 is a string.
  */
 function staffRolesQueryMatchesMode(
   queryKey: QueryKey,

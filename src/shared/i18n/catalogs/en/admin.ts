@@ -3032,6 +3032,10 @@ export const admin: Catalog = {
     "Couldn't add {name} as a moderator",
   "communities.settings.mod.removeFailedToast":
     "Couldn't remove {name} as a moderator",
+  "communities.settings.memberError.notOnRoster":
+    "{name} isn't on this community's roster any more. Refresh to see the current list.",
+  "communities.settings.memberError.accountInactive":
+    "{name}'s account isn't active any more (closed, suspended or waiting to be deleted), so this change can't go through.",
   "communities.settings.mod.searchLabel": "Search members",
   "communities.settings.mod.searchPlaceholder": "Name or handle",
   "communities.settings.mod.pickerNoMatches": "No members match “{query}”",
@@ -3690,6 +3694,8 @@ export const admin: Catalog = {
   // Studio staff decisions (`STUDIO_AUDIT_ACTIONS` in the backend).
   "governance.audit.actionType.studio_access_granted": "Studio access granted",
   "governance.audit.actionType.studio_access_revoked": "Studio access revoked",
+  "governance.audit.actionType.studio_access_request_dismissed":
+    "Studio access request dismissed",
   "governance.audit.actionType.studio_release_taken_down":
     "Studio release taken down",
   "governance.audit.actionType.studio_release_restored":
@@ -5247,6 +5253,7 @@ export const admin: Catalog = {
     "Search for a published story and add it to the homepage.",
   "landing.hidden.cancelled": "Hidden: cancelled",
   "landing.hidden.ended": "Hidden: already ended",
+  "landing.hidden.space_event": "Hidden: the event belongs to a space",
   "landing.editor.kickerLabel": "Kicker line",
   "landing.editor.kickerHelper":
     "Optional: a short line shown above the title, up to {max} characters.",
@@ -5428,6 +5435,8 @@ export const admin: Catalog = {
   "landing.errors.ineligibleReason.deleted": "it was deleted",
   "landing.errors.ineligibleReason.cancelled": "it was cancelled",
   "landing.errors.ineligibleReason.ended": "it already ended",
+  "landing.errors.ineligibleReason.space_event":
+    "the event belongs to a space, so only people in that space can see it",
   "landing.errors.ineligibleReason.unknown":
     "it doesn't meet the homepage rules",
   "landing.errors.landing_target_already_featured":
@@ -9183,6 +9192,8 @@ export const admin: Catalog = {
   "moderation.category.copyright": "Copyright",
   "moderation.action.studioAccessGranted": "Granted Studio access",
   "moderation.action.studioAccessRevoked": "Revoked Studio access",
+  "moderation.action.studioAccessRequestDismissed":
+    "Dismissed a Studio access request",
   "moderation.action.studioReleaseTakenDown": "Took down a Studio release",
   "moderation.action.studioReleaseRestored": "Restored a Studio release",
   "moderation.action.studioTrackMarkedExplicit":
@@ -11470,6 +11481,8 @@ export const admin: Catalog = {
   "cinema.captions.problem.tooLarge": "Caption files stay under 2 MB.",
   "cinema.captions.problem.notWebvtt":
     "This file does not start with WEBVTT, so it is not a WebVTT file.",
+  "cinema.captions.problem.uploadTimedOut":
+    "The caption upload timed out: no part of the file moved for a minute. Check your connection and upload it again.",
   "cinema.captions.saveCta": "Save caption track",
   "cinema.captions.saveFailed": "The caption track was not saved",
   "cinema.video.heading": "Video",

@@ -4,7 +4,7 @@ import { FiArrowLeft } from "react-icons/fi";
 import { Button, ImageSlot } from "../../shared/components/ui";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import { WatchOverlay } from "./WatchOverlay";
 import { WatchControls, WatchPlayState } from "./WatchControls";
@@ -15,12 +15,12 @@ import styles from "./WatchPage.module.css";
 import { routes } from "../../app/routeMap";
 
 /**
- * The watch page. Demo mode keeps the byte-for-byte mock player below; live
- * mode shows the teaser until the live watch page replaces it.
+ * The watch page. The showcase keeps the byte-for-byte mock player below;
+ * live shows the teaser until the live watch page replaces it.
  */
 export function WatchPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaComingSoon />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoWatchPage />;
 }
 

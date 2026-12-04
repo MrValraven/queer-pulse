@@ -38,9 +38,15 @@ export interface QuizshowPendingAnswer {
   payload: QuizshowAnswerPayload;
 }
 
-/** Why the socket is retrying (item 42). */
+/** Why the socket is retrying (item 42). `sessionCheckFailed`: the session
+ *  refresh was refused with a status that does not end the session (a CSRF
+ *  403 today), so the socket checks the session again after its backoff. */
 export type QuizshowRetryCause =
-  "UNAUTHORIZED" | "RATE_LIMITED" | "SERVER_ERROR" | "offline";
+  | "UNAUTHORIZED"
+  | "RATE_LIMITED"
+  | "SERVER_ERROR"
+  | "sessionCheckFailed"
+  | "offline";
 
 export interface QuizshowReactionBurst {
   counts: QuizshowReactionsFrame["counts"];

@@ -1,14 +1,11 @@
 // src/features/messages/useTextBubbleLinkCard.ts
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import {
-  findCinemaLink,
-  isOwnCinemaUrl,
-  type CinemaLinkMatch,
-} from "../cinema/share/cinemaLinkTarget";
-import {
-  findStudioLink,
-  type StudioLinkMatch,
-} from "../studio/share/studioLinkTarget";
+  findPostLinks,
+  isOwnPostLinkUrl,
+} from "../../shared/links/postLinkCards/postLinkCards";
+import type { CinemaLinkMatch } from "../cinema/share/cinemaLinkTarget";
+import type { StudioLinkMatch } from "../studio/share/studioLinkTarget";
 import {
   useMessageLinkCard,
   type MessageLinkCardState,
@@ -17,7 +14,6 @@ import { resolveChatEventLink, resolveChatPlaceLink } from "./chatPlaceLink";
 import {
   internalGatheringParam,
   internalPlaceSlug,
-  isOwnStudioUrl,
 } from "./internalLinkTargets";
 import { firstLinkUrl, type ChatPlaceLinkInfo } from "./linkify";
 
@@ -55,11 +51,15 @@ export function useTextBubbleLinkCard({
   isPendingConnection: boolean;
 }): TextBubbleLinkCard {
   const { t } = useTranslation();
-  // A Studio link wins the card slot even when another link comes first: it
-  // is the one link this bubble turns into a player (Studio rich cards).
-  const studioMatch = findStudioLink(text);
-  // A Cinema film link takes the slot only when no Studio link did.
-  const cinemaMatch = studioMatch ? null : findCinemaLink(text);
+  // The bubble shows one card (`firstKindOnly`), Studio first. A Studio link
+  // wins the card slot even when another link comes first: it is the one link
+  // this bubble turns into a player (Studio rich cards). A Cinema film link
+  // takes the slot only when no Studio link did.
+  const [cardLinkMatch] = findPostLinks(text, { precedence: "firstKindOnly" });
+  const studioMatch =
+    cardLinkMatch?.kind === "studio" ? cardLinkMatch.match : null;
+  const cinemaMatch =
+    cardLinkMatch?.kind === "cinema" ? cardLinkMatch.match : null;
   const previewUrl = studioMatch?.url ?? cinemaMatch?.url ?? firstLinkUrl(text);
   // SEC-23: a stranger's external link gets no card. Unfurling it on this
   // reader's render would tell the linked host when the thread was opened;
@@ -69,8 +69,7 @@ export function useTextBubbleLinkCard({
     isPendingConnection &&
     !isSent &&
     !!previewUrl &&
-    !isOwnStudioUrl(previewUrl) &&
-    !isOwnCinemaUrl(previewUrl) &&
+    !isOwnPostLinkUrl(previewUrl) &&
     internalPlaceSlug(previewUrl) === null &&
     internalGatheringParam(previewUrl) === null;
   const cardUrl = isStrangerExternalLink ? null : previewUrl;
@@ -97,8 +96,9 @@ export function useTextBubbleLinkCard({
   // Only drop the text once the card has genuinely resolved to something:
   // never mid-flight (the link would vanish with nothing to replace it yet)
   // and never for an empty/failed unfurl (the link stays the only content).
-  // A Studio target counts only when `findStudioLink` matched too: a bare
-  // `www.` Studio link reaches the hook through `firstLinkUrl` and stays text.
+  // A Studio target counts only when `findPostLinks` gave `studioMatch` too:
+  // a bare `www.` Studio link reaches the hook through `firstLinkUrl` and
+  // stays text.
   // The same holds for a Cinema target and `cinemaMatch`. An event link
   // counts once it settles, resolved or unavailable.
   const isPreviewResolved =

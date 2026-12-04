@@ -9,9 +9,12 @@ import type {
 } from "./api/platformLog.adapters";
 
 export interface PlatformLogViewer {
-  /** An admin, or the demo sandbox, which reaches every admin page. */
+  /** Holds the admin tier the rail's admin-only entries need
+   *  (`seesAdminOnlyRail`): the account's own role live, the simulated role
+   *  in the demo. */
   isAdmin: boolean;
-  /** Additive staff-role grants held on top of the moderator tier. */
+  /** Additive staff-role grants held on top of the moderator tier, as
+   *  `useMyStaffRoles` answers them for the rail. */
   staffRoles: readonly string[];
   /** The member the log is filtered by, if any. */
   memberId: string | null;

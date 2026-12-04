@@ -1,6 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { lisbonLeadDay } from "../leads/leadDates";
-import { leadRowDay } from "../leads/leadRowDates";
+import { lisbonStaffDay, staffRowDay } from "../staffWorkspace/staffDays";
 import type { CulturalTaskListItemDTO } from "./api/culturalProduction.types";
 import { CULTURAL_TASK_STATUS_KEY } from "./culturalProductionLabels.data";
 import { taskDueStateOf } from "./taskDueState";
@@ -18,7 +17,7 @@ type TaskDueFields = Pick<
  *  done (in Lisbon), or the bare status when the day is missing. */
 function useDueText(task: TaskDueFields, today: string): string {
   const { t, language } = useTranslation();
-  const dayOf = (day: string) => leadRowDay(day, today, language);
+  const dayOf = (day: string) => staffRowDay(day, today, language);
   const state = taskDueStateOf(task, today);
   if (state === "done") {
     const completedAt =
@@ -26,7 +25,7 @@ function useDueText(task: TaskDueFields, today: string): string {
     return Number.isNaN(completedAt)
       ? t(CULTURAL_TASK_STATUS_KEY.done)
       : t(`${DUE_PREFIX}.done`, {
-          date: dayOf(lisbonLeadDay(new Date(completedAt))),
+          date: dayOf(lisbonStaffDay(new Date(completedAt))),
         });
   }
   if (state === "none") return t(`${DUE_PREFIX}.noDue`);
@@ -38,7 +37,7 @@ function useDueText(task: TaskDueFields, today: string): string {
 }
 
 /**
- * Where a task's due day stands, read against `today` (`lisbonLeadDay()`,
+ * Where a task's due day stands, read against `today` (`lisbonStaffDay()`,
  * so the row and the server badge agree): overdue with an alert icon and
  * due today with a clock, both in the leads list's amber ink, a later day
  * muted, no

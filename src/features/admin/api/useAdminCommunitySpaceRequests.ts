@@ -1,21 +1,20 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { adminQueue } from "../queue/adminQueue";
 import {
   getAdminCommunitySpaceRequests,
-  type AdminCommunitySpaceRequestListDTO,
+  type AdminCommunitySpaceRequestDTO,
   type AdminCommunitySpaceRequestStatus,
 } from "./adminCommunitySpaceRequests.api";
 
 export type AdminCommunitySpaceRequestFilter =
   AdminCommunitySpaceRequestStatus | "all";
 
+const SPACE_REQUESTS_KEY_PREFIX = "admin-community-space-requests";
+
 /** Shared prefix for every `useAdminCommunitySpaceRequests` infinite query
- *  (the full key also carries `demoMode` + the active filter). Shared so
- *  `useDecideCommunitySpaceRequest` can patch/invalidate every filter tab's
- *  cache at once without the key drifting out of sync. */
-export const SPACE_REQUESTS_QUERY_KEY = [
-  "admin-community-space-requests",
-] as const;
+ *  (the full key also carries `demoMode` + the active filter). Exported so
+ *  `useUpdateAdminCommunity` can refetch every filter tab at once without
+ *  the key drifting out of sync. */
+export const SPACE_REQUESTS_QUERY_KEY = [SPACE_REQUESTS_KEY_PREFIX] as const;
 
 /**
  * Platform-wide "Request spaces" list for the admin review queue, paginated
@@ -26,43 +25,30 @@ export const SPACE_REQUESTS_QUERY_KEY = [
  * `page * pageSize` reaches the server's real `total`. Mirrors
  * `useAdminCommunityTagRequests`.
  */
+export const communitySpaceRequestQueue = adminQueue<
+  AdminCommunitySpaceRequestDTO,
+  { status: AdminCommunitySpaceRequestFilter }
+>({
+  keyPrefix: SPACE_REQUESTS_KEY_PREFIX,
+  filterFields: ["status"],
+  fetchPage: ({ filter, pageParam }) =>
+    getAdminCommunitySpaceRequests({
+      page: pageParam,
+      status: filter.status === "all" ? undefined : filter.status,
+    }),
+  demoRows: async () =>
+    (await import("../adminCommunitySpaceRequests.data"))
+      .ADMIN_COMMUNITY_SPACE_REQUESTS,
+  matchesFilter: (request, { status }) =>
+    status === "all" || request.status === status,
+});
+
+/** One status tab of the "Request spaces" queue. */
 export function useAdminCommunitySpaceRequests(
   filter: AdminCommunitySpaceRequestFilter,
 ) {
-  const { demoMode } = useDemoMode();
-  const query = useInfiniteQuery({
-    queryKey: [...SPACE_REQUESTS_QUERY_KEY, demoMode, filter],
-    initialPageParam: 1,
-    queryFn: async ({
-      pageParam,
-    }): Promise<AdminCommunitySpaceRequestListDTO> => {
-      if (demoMode) {
-        const { ADMIN_COMMUNITY_SPACE_REQUESTS } =
-          await import("../adminCommunitySpaceRequests.data");
-        const items =
-          filter === "all"
-            ? ADMIN_COMMUNITY_SPACE_REQUESTS
-            : ADMIN_COMMUNITY_SPACE_REQUESTS.filter(
-                (request) => request.status === filter,
-              );
-        return {
-          items,
-          total: items.length,
-          page: 1,
-          pageSize: items.length || 1,
-        };
-      }
-      return getAdminCommunitySpaceRequests({
-        page: pageParam,
-        status: filter === "all" ? undefined : filter,
-      });
-    },
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+  const { query, rows, total } = communitySpaceRequestQueue.useList({
+    status: filter,
   });
-  const requests = query.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = query.data?.pages[0]?.total ?? 0;
-  return { ...query, requests, total };
+  return { ...query, requests: rows, total };
 }

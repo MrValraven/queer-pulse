@@ -26,6 +26,7 @@ class FakeXhr {
   onload: null | (() => void) = null;
   onerror: null | (() => void) = null;
   onabort: null | (() => void) = null;
+  ontimeout: null | (() => void) = null;
   status = 0;
   withCredentials = true;
   open = vi.fn();
@@ -137,6 +138,17 @@ describe("uploadCinemaVideo", () => {
     const error = await handle.promise.catch((caught: unknown) => caught);
     expect(cinemaMuxUploadFailureCopy(error)).toEqual({
       key: "shared:apiError.noConnection",
+    });
+  });
+
+  it("names a stalled film upload when the PUT times out", async () => {
+    const handle = startLiveUpload();
+    await vi.waitFor(() => expect(FakeXhr.last?.send).toHaveBeenCalled());
+    FakeXhr.last?.ontimeout?.();
+    const error = await handle.promise.catch((caught: unknown) => caught);
+    expect(error).toMatchObject({ stage: "put", status: null });
+    expect(cinemaMuxUploadFailureCopy(error)).toEqual({
+      key: "cinema:errors.videoUploadTimedOut",
     });
   });
 

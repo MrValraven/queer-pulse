@@ -5113,6 +5113,8 @@ export const studio: Catalog = {
     "You already have Studio access",
   "errors.reason.studio_access_request_not_found":
     "This request is no longer waiting",
+  "errors.reason.studio_member_not_found":
+    "This member has no account any more or could not be found",
   // Studio purchases: Help and terms on buying and selling
   "helpLive.cat.buying.heading": "Buying and <em>selling</em>",
   "helpLive.cat.buying.blurb": "Prices, paying artists and downloads",

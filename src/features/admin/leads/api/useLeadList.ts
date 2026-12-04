@@ -1,15 +1,11 @@
 import { useMemo } from "react";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import { getLeads } from "./leads.api";
-import { leadKeys } from "./leadKeys";
 import type {
   LeadListFilters,
   LeadListItemDTO,
   LeadStage,
 } from "./leads.types";
-
-const LIVE_STALE_MS = 30_000;
+import { useLeadWorkspace } from "./useLeadWorkspace";
 
 export interface LeadListResult {
   rows: LeadListItemDTO[];
@@ -46,20 +42,15 @@ export interface LeadListResult {
  * it never goes stale there. While new filters load, the previous rows stay.
  */
 export function useLeadList(filters: LeadListFilters): LeadListResult {
-  const { demoMode } = useDemoMode();
+  const { source, keys, storeStaleTimeMs } = useLeadWorkspace();
   const query = useInfiniteQuery({
-    queryKey: leadKeys.list(filters, demoMode),
+    queryKey: keys.list(filters),
     initialPageParam: null as string | null,
-    queryFn: async ({ pageParam, signal }) => {
-      if (demoMode) {
-        const { demoListLeads } = await import("../leadsDemoStore");
-        return demoListLeads(filters);
-      }
-      return getLeads(filters, pageParam, signal);
-    },
+    queryFn: ({ pageParam, signal }) =>
+      source.readLeads(filters, pageParam, signal),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : LIVE_STALE_MS,
+    staleTime: storeStaleTimeMs,
     meta: { silentError: true, isPrivateQueryKey: true },
   });
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =

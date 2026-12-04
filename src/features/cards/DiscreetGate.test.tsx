@@ -8,9 +8,9 @@ import { DiscreetGate } from "./DiscreetGate";
 // pattern elsewhere in the repo).
 //
 // The child stands in for MembershipCardFace, which mounts the gate's
-// quick-hide in its own corner cluster. The gate hands the callback down
-// rather than drawing the control, so the hand-off is the part worth
-// covering here.
+// quick-hide in its own corner cluster. The gate hands the callback down and
+// draws no control of its own, so the hand-off is the part worth covering
+// here.
 function renderGate(onVisibilityChange = vi.fn()) {
   render(
     <DiscreetGate onVisibilityChange={onVisibilityChange}>
@@ -29,8 +29,13 @@ function renderGate(onVisibilityChange = vi.fn()) {
 }
 
 describe("DiscreetGate", () => {
-  it("keeps the card covered until the member reveals it", () => {
+  it("keeps the card covered until the member reveals it", async () => {
     renderGate();
+    // The cover's translated "Show" control proves the gate has painted with
+    // its copy loaded, so the missing contents mean the gate held them back.
+    expect(
+      await screen.findByRole("button", { name: /show/i }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("card contents")).not.toBeInTheDocument();
   });
 

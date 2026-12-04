@@ -1,13 +1,8 @@
-import {
-  useInfiniteQuery,
-  useQueryClient,
-  type InfiniteData,
-} from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { apiErrorCode } from "../../../shared/api/causeErrorKey";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import type { Paginated } from "../../../shared/contracts/contracts";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { adminQueue, cursorDataPage } from "../queue/adminQueue";
 import {
   getForumReviewQueue,
   isForumReviewConflict,
@@ -15,7 +10,6 @@ import {
   type AdminForumReviewThread,
   type ForumReviewDecision,
 } from "./adminForumReview.api";
-import { useDemoAwareMutation } from "./demoAwareMutation";
 
 /** The backend's code for an approval refused because the thread's community
  *  is archived (ENG-764). Declining stays open, so the row stays in the queue. */
@@ -28,46 +22,38 @@ const FORUM_REVIEW_QUERY_KEY = "admin-forum-review";
  *  drops as soon as a decision lands. */
 const ADMIN_QUEUES_QUERY_KEY = "admin-queues";
 
-type ForumReviewPages = InfiniteData<Paginated<AdminForumReviewThread>>;
+/** The review queue has one tab, so its key holds no filter values. */
+type ForumReviewQueueFilter = Record<string, never>;
 
 /**
- * The threads waiting on a moderator, newest first, one cursor page at a time.
+ * The threads waiting on a moderator, newest first, one cursor page at a
+ * time, keyed `["admin-forum-review", demoMode]` and identified by slug.
  *
  * Demo mode serves the colocated fixture as a single page and never touches the
  * network: the route is staff-only and the fixture is invented. The cached copy
  * is demo mode's local state, so it never goes stale, and a decision removes its
  * row from that cache (see `useReviewForumThread`).
  */
+export const forumReviewQueue = adminQueue<
+  AdminForumReviewThread,
+  ForumReviewQueueFilter,
+  Paginated<AdminForumReviewThread>,
+  string | undefined
+>({
+  keyPrefix: FORUM_REVIEW_QUERY_KEY,
+  filterFields: [],
+  pageShape: cursorDataPage<AdminForumReviewThread>(),
+  rowId: (thread) => thread.slug,
+  fetchPage: ({ pageParam }) => getForumReviewQueue(pageParam),
+  demoRows: async () =>
+    (await import("../adminForumReview.data")).ADMIN_FORUM_REVIEW_THREADS,
+  staleTimeInDemo: Infinity,
+});
+
+/** The forum review queue, every cursor page loaded so far. */
 export function useAdminForumReview() {
-  const { demoMode } = useDemoMode();
-  const query = useInfiniteQuery<
-    Paginated<AdminForumReviewThread>,
-    Error,
-    ForumReviewPages,
-    [string, boolean],
-    string | undefined
-  >({
-    queryKey: [FORUM_REVIEW_QUERY_KEY, demoMode],
-    initialPageParam: undefined,
-    queryFn: async ({ pageParam }) => {
-      if (demoMode) {
-        const { ADMIN_FORUM_REVIEW_THREADS } =
-          await import("../adminForumReview.data");
-        return {
-          data: ADMIN_FORUM_REVIEW_THREADS,
-          pageInfo: { nextCursor: null, hasMore: false },
-        };
-      }
-      return getForumReviewQueue(pageParam);
-    },
-    getNextPageParam: (lastPage) =>
-      lastPage.pageInfo.hasMore && lastPage.pageInfo.nextCursor
-        ? lastPage.pageInfo.nextCursor
-        : undefined,
-    staleTime: demoMode ? Infinity : undefined,
-  });
-  const threads = query.data?.pages.flatMap((page) => page.data) ?? [];
-  return { ...query, threads };
+  const { query, rows } = forumReviewQueue.useList({});
+  return { ...query, threads: rows };
 }
 
 export interface ReviewForumThreadVariables {
@@ -80,40 +66,21 @@ export interface ReviewForumThreadVariables {
 /**
  * Approve or reject one queued thread, with the toast for each outcome.
  *
- * The row leaves the cache only once the decision succeeds, in both modes. A
- * 409 means another moderator decided first: it gets its own toast, and the
- * live settle refetches the queue so the stale row disappears. An approval in
- * an archived community gets a toast that says declining still works. Live
- * mode also refreshes the triage console's counts.
+ * The row leaves the cache by its slug only once the decision succeeds, in
+ * both modes, and the success toast follows. A 409 means another moderator
+ * decided first: it gets its own toast, and the live settle refetches the
+ * queue so the stale row disappears. An approval in an archived community
+ * gets a toast that says declining still works. Live mode also refreshes the
+ * triage console's counts.
  */
 export function useReviewForumThread() {
-  const { demoMode } = useDemoMode();
-  const queryClient = useQueryClient();
   const { showToast } = useToast();
   const { t } = useTranslation();
 
-  const removeRow = (slug: string) => {
-    queryClient.setQueriesData<ForumReviewPages>(
-      { queryKey: [FORUM_REVIEW_QUERY_KEY] },
-      (cached) =>
-        cached
-          ? {
-              ...cached,
-              pages: cached.pages.map((page) => ({
-                ...page,
-                data: page.data.filter((thread) => thread.slug !== slug),
-              })),
-            }
-          : cached,
-    );
-  };
-
-  const mutation = useDemoAwareMutation<
-    ForumReviewDecision,
-    Error,
-    ReviewForumThreadVariables
+  const mutation = forumReviewQueue.useDecision<
+    ReviewForumThreadVariables,
+    ForumReviewDecision
   >({
-    demoMode,
     demoResult: ({ decision }) => decision,
     live: async ({ slug, decision, note }) => {
       await reviewForumThread(slug, decision, note);
@@ -121,8 +88,11 @@ export function useReviewForumThread() {
     },
     logLabel: "admin.forumReview.decide",
     logContext: ({ slug, decision }) => ({ slug, decision }),
-    onSuccess: (decision, { slug }) => {
-      removeRow(slug);
+    rowChange: {
+      kind: "resultRemoval",
+      rowId: (_decision, { slug }) => slug,
+    },
+    onSuccess: (decision) => {
       showToast(
         t(
           decision === "approve"
@@ -135,15 +105,7 @@ export function useReviewForumThread() {
     onError: (error) => {
       showToast(t(reviewErrorKey(error)), "error");
     },
-    onLiveSettled: () => {
-      void queryClient.invalidateQueries({
-        queryKey: [FORUM_REVIEW_QUERY_KEY],
-      });
-      void queryClient.invalidateQueries({
-        queryKey: [ADMIN_QUEUES_QUERY_KEY],
-      });
-    },
-    meta: { silentError: true },
+    alsoInvalidate: () => [[ADMIN_QUEUES_QUERY_KEY]],
   });
 
   return { review: mutation.mutate, isPending: mutation.isPending };

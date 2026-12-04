@@ -1,6 +1,6 @@
 export interface Feature {
   yes: boolean;
-  /** Catalog key — Pattern A, resolved via t() in the consumer. */
+  /** Catalog key (Pattern A), resolved via t() in the consumer. */
   textKey: string;
 }
 
@@ -10,7 +10,7 @@ export interface Tier {
   amount: string;
   per: string;
   /** Numeric monthly price, for `{price}` interpolation in desc/cta (via
-   * `useFormat().currency()`) — kept separate from the display-only `amount`. */
+   * `useFormat().currency()`); the display-only `amount` stays its own field. */
   priceValue?: number;
   descKey: string;
   features: Feature[];
@@ -26,7 +26,7 @@ export interface Tier {
  * for `{poolShare}` interpolation. */
 export const PATRON_POOL_SHARE = 4.8;
 
-/** i18n Pattern A — every tier's copy is platform pricing chrome; the
+/** i18n Pattern A: every tier's copy is platform pricing chrome; the
  * consumer resolves each key via t()/<Translation> and formats `amount` via
  * `useFormat().currency()`. */
 export const TIERS: Tier[] = [

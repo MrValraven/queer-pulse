@@ -1,12 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../shared/api/client";
 import { reasonFor } from "../../../shared/api/errorMessage";
-import {
-  sendListingEnquiry,
-  type ListingEnquirySentDTO,
-} from "./listingEnquiries.api";
+import type { ListingEnquirySentDTO } from "./listingEnquiries.api";
 import { DIRECTORY_KEY } from "./directoryQueryKey";
+import { useDirectorySource } from "./useDirectorySource";
 import { LISTING_CONTACT_KEY } from "./useListingContact";
 
 /** The backend's own minimum on an enquiry body (`CreateListingEnquiryDto`).
@@ -77,30 +74,20 @@ export function readListingEnquiryRefusal(
  *
  * Every outcome invalidates the contact read: a success gives the member an
  * `existingConversationId` they did not have, and a refusal may mean the owner
- * stopped being reachable while the composer was open. Demo mode never touches
- * the network, mirroring `useClaimListing`.
+ * stopped being reachable while the composer was open. The demo adapter never
+ * touches the network and stores nothing, so nothing refetches there,
+ * mirroring `useClaimListing`.
  */
 export function useSendListingEnquiry(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useDirectorySource();
   const queryClient = useQueryClient();
 
   return useMutation<ListingEnquirySentDTO, Error, string>({
     // The composer renders the refusal itself, so silence the global toast.
     meta: { silentError: true },
-    mutationFn: async (body) => {
-      if (demoMode) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        return {
-          conversationId: "",
-          enquiryId: "",
-          replyRequiresConnection: true,
-          followUpAwaitsReply: true,
-        };
-      }
-      return sendListingEnquiry(slug, body);
-    },
+    mutationFn: (body) => source.sendListingEnquiry(slug, body),
     onSuccess: () => {
-      if (demoMode) return;
+      if (!source.capabilities.isServerReconciled) return;
       // PRD-342: the same gap housing's enquiry mutation had. Without this,
       // a member who had the inbox open (or cached) within react-query's
       // staleness window sees the success panel's "Open thread" link land on
@@ -109,7 +96,7 @@ export function useSendListingEnquiry(slug: string) {
       void queryClient.invalidateQueries({ queryKey: ["conversations"] });
     },
     onSettled: () => {
-      if (demoMode) return;
+      if (!source.capabilities.isServerReconciled) return;
       void queryClient.invalidateQueries({
         queryKey: [DIRECTORY_KEY, LISTING_CONTACT_KEY, slug],
       });

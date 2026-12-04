@@ -3,6 +3,7 @@ import { memberRefToPerson, type Person } from "../../../shared/api/refs";
 import { formatDate } from "../../../shared/lib/date";
 import { orgBadgeInitials } from "../../../shared/lib/initials";
 import type {
+  MyTeamStatus,
   OpportunityCardDTO,
   OpportunityDetailDTO,
   SignupStatus,
@@ -219,6 +220,78 @@ export function detailToOpportunity(
         }
       : null,
   };
+}
+
+// ── the detail page's view model ─────────────────────────────────────────────
+
+export interface OpportunityResult {
+  opportunity: VolunteerOpportunity | undefined;
+  spotsFilled: number;
+  spotsTotal: number;
+  /** True when every spot is taken: apply is blocked (409 on the server). */
+  isFull: boolean;
+  status: "open" | "closed";
+  /** The review tier: the poster, or an owner/mod of the community this
+   *  opportunity is attributed to. Reveals the roster + manage entry point and
+   *  withdraws the apply offer. */
+  canReviewApplicants: boolean;
+  /** Poster-only. Edit and close never widen to the community's organisers. */
+  canEditOpportunity: boolean;
+  /** The member to address about this opportunity, `null` when the API carried
+   *  no poster (an erased poster) or when the source has no poster records
+   *  (`OpportunitySourceCapabilities.hasPosterRecords` is false). */
+  poster: Person | null;
+  /** The viewer already signed up → the "you're on the list" state shows. */
+  mySignup: boolean;
+  /** True when the opportunity has a team on record. A signed-out reader is
+   *  named nobody (`team` is empty), so this is what offers them the "see
+   *  who's in" prompt. */
+  hasTeam: boolean;
+  /** SEC-112. The viewer's own place on the team (`invited`, `accepted`), or
+   *  null. The demo source has no invites, so it is always null there. */
+  myTeamStatus: MyTeamStatus;
+  /** SEC-112. Poster-only: invited members who have not answered yet. */
+  pendingTeam: Person[];
+}
+
+/** What `toOpportunityResult` needs: every view model field but `isFull`,
+ *  which it derives. */
+export type OpportunityResultFacts = Omit<OpportunityResult, "isFull">;
+
+/**
+ * The detail page's view model, built the same way by both volunteering
+ * adapters. An opportunity is full once its filled count reaches its total; a
+ * slug that resolves to no opportunity is never full.
+ */
+export function toOpportunityResult(
+  facts: OpportunityResultFacts,
+): OpportunityResult {
+  return {
+    opportunity: facts.opportunity,
+    spotsFilled: facts.spotsFilled,
+    spotsTotal: facts.spotsTotal,
+    isFull:
+      facts.opportunity !== undefined && facts.spotsFilled >= facts.spotsTotal,
+    status: facts.status,
+    canReviewApplicants: facts.canReviewApplicants,
+    canEditOpportunity: facts.canEditOpportunity,
+    poster: facts.poster,
+    mySignup: facts.mySignup,
+    hasTeam: facts.hasTeam,
+    myTeamStatus: facts.myTeamStatus,
+    pendingTeam: facts.pendingTeam,
+  };
+}
+
+/** Parse a mock "18 / 24" spots string into its two numbers. A string without
+ *  that pattern reads as zero of zero. */
+export function spotsFromText(text: string): {
+  filled: number;
+  total: number;
+} {
+  const match = /(\d+)\s*\/\s*(\d+)/.exec(text);
+  if (!match) return { filled: 0, total: 0 };
+  return { filled: Number(match[1]), total: Number(match[2]) };
 }
 
 // ── opportunity ⇄ the shared create/edit form state ──────────────────────────

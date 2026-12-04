@@ -1,5 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { adminQueue } from "../queue/adminQueue";
 import {
   getAdminWriterApplications,
   type AdminWriterApplicationDTO,
@@ -9,42 +8,38 @@ import type { WriterApplicationStatus } from "../../magazine/api/writerApplicati
 
 export type AdminWriterApplicationFilter = WriterApplicationStatus | "all";
 
+/**
+ * Magazine writer applications for the admin queue, keyed
+ * `["admin-writer-applications", demoMode, filter]`. Demo mode serves the
+ * colocated fixture, filtered by status, as one synthetic page and never
+ * touches the network; live mode pages through
+ * `GET /admin/magazine-writer-applications?page&status`. A triaged row stays
+ * on every tab that holds it until the next refetch.
+ */
+export const writerApplicationQueue = adminQueue<
+  AdminWriterApplicationDTO,
+  { status: AdminWriterApplicationFilter },
+  AdminWriterApplicationsPageDTO
+>({
+  keyPrefix: "admin-writer-applications",
+  filterFields: ["status"],
+  fetchPage: ({ filter, pageParam }) =>
+    getAdminWriterApplications({
+      page: pageParam,
+      status: filter.status === "all" ? undefined : filter.status,
+    }),
+  demoRows: async () =>
+    (await import("../adminWriterApplications.data")).ADMIN_WRITER_APPLICATIONS,
+  matchesFilter: (application, { status }) =>
+    status === "all" || application.status === status,
+  shouldDropRowsLeavingFilter: false,
+});
+
 export function useAdminWriterApplications(
   filter: AdminWriterApplicationFilter,
 ) {
-  const { demoMode } = useDemoMode();
-  const statusArg = filter === "all" ? undefined : filter;
-  const query = useInfiniteQuery<AdminWriterApplicationsPageDTO>({
-    queryKey: ["admin-writer-applications", demoMode, filter],
-    initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      if (demoMode) {
-        const { ADMIN_WRITER_APPLICATIONS } =
-          await import("../adminWriterApplications.data");
-        const filtered = statusArg
-          ? ADMIN_WRITER_APPLICATIONS.filter(
-              (item) => item.status === statusArg,
-            )
-          : ADMIN_WRITER_APPLICATIONS;
-        return {
-          items: filtered,
-          total: filtered.length,
-          page: 1,
-          pageSize: filtered.length || 1,
-        };
-      }
-      return getAdminWriterApplications({
-        page: pageParam as number,
-        status: statusArg,
-      });
-    },
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.total
-        ? lastPage.page + 1
-        : undefined,
+  const { query, rows, total } = writerApplicationQueue.useList({
+    status: filter,
   });
-  const applications: AdminWriterApplicationDTO[] =
-    query.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = query.data?.pages[0]?.total ?? 0;
-  return { ...query, applications, total };
+  return { ...query, applications: rows, total };
 }

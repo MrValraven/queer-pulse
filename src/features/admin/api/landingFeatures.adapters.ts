@@ -20,6 +20,7 @@ const HIDDEN_REASON_KEY: Record<LandingHiddenReason, string> = {
   deleted: "admin:landing.hidden.deleted",
   cancelled: "admin:landing.hidden.cancelled",
   ended: "admin:landing.hidden.ended",
+  space_event: "admin:landing.hidden.space_event",
 };
 
 /** What a member slot overrides on the homepage (the wire DTO's fields). */

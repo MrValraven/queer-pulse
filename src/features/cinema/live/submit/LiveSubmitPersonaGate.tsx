@@ -28,8 +28,8 @@ interface LiveSubmitPersonaGateProps {
 }
 
 /**
- * In place of the submit wizard until the member owns a film or video persona,
- * since every film is credited to one. While the personas load it holds a
+ * Holds the submit wizard's place until the member owns a film or video
+ * persona, since every film is credited to one. While the personas load it holds a
  * quiet spinner, so the wizard never shows first; a failed read names the
  * cause with a retry. "Create a persona" opens the create wizard limited to
  * the film and video crafts and stays on this page. With every persona slot
@@ -79,7 +79,7 @@ function PersonaGatePanel({
   const { t } = useTranslation();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   // Held until the create wizard has finished closing, so the gate gives way
-  // to the form after the dialog's exit instead of cutting it short.
+  // to the form once the dialog's exit has played out in full.
   const createdPersonaIdRef = useRef<string | null>(null);
   const handOverCreatedPersona = () => {
     const createdPersonaId = createdPersonaIdRef.current;

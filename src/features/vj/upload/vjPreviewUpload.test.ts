@@ -1,6 +1,18 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from "vitest";
 import type { VjClipDTO } from "../../../shared/contracts/vj";
 import { ApiError } from "../../../shared/api/client";
+import {
+  UPLOAD_STALL_TIMEOUT_MS,
+  isUploadTransferTimedOut,
+} from "../../../shared/upload/uploadTransfer";
 import { confirmUpload, requestUpload } from "../../members/api/uploads.api";
 import { setVjClipPreview } from "../api/vj.api";
 import { demoSetVjClipPreview } from "../demo/vjDemoStore";
@@ -37,10 +49,49 @@ function madePreview(): VjMadePreview {
 
 const SAVED_CLIP = { id: CLIP_ID } as VjClipDTO;
 
-function stubFetch(answer: () => Promise<Response>) {
-  const fetchMock = vi.fn(answer);
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
+type FakePutOutcome = { status: number } | "network" | "stall";
+
+interface FakeRequest {
+  withCredentials: boolean;
+  open: Mock;
+  setRequestHeader: Mock;
+  send: Mock;
+}
+
+/** Stands in for XMLHttpRequest: every PUT answers with `outcome`, and the
+ *  requests built are returned for assertions. */
+function stubXhr(outcome: FakePutOutcome): FakeRequest[] {
+  const requests: FakeRequest[] = [];
+  class FakeXhr {
+    status = 0;
+    withCredentials = true;
+    upload: { onprogress: ((event: ProgressEvent) => void) | null } = {
+      onprogress: null,
+    };
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    onabort: (() => void) | null = null;
+    ontimeout: (() => void) | null = null;
+    open = vi.fn();
+    setRequestHeader = vi.fn();
+    abort = vi.fn();
+    send = vi.fn(() => {
+      if (outcome === "stall") return;
+      queueMicrotask(() => {
+        if (outcome === "network") {
+          this.onerror?.();
+          return;
+        }
+        this.status = outcome.status;
+        this.onload?.();
+      });
+    });
+    constructor() {
+      requests.push(this);
+    }
+  }
+  vi.stubGlobal("XMLHttpRequest", FakeXhr);
+  return requests;
 }
 
 const originalCreateObjectUrl = Object.getOwnPropertyDescriptor(
@@ -82,13 +133,12 @@ afterEach(() => {
   restoreUrlStatic("createObjectURL", originalCreateObjectUrl);
   restoreUrlStatic("revokeObjectURL", originalRevokeObjectUrl);
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("attachVjPreview", () => {
   it("presigns vj_preview with the recorded type and size, PUTs, then attaches the key", async () => {
-    const fetchMock = stubFetch(() =>
-      Promise.resolve(new Response(null, { status: 200 })),
-    );
+    const requests = stubXhr({ status: 200 });
     const preview = madePreview();
     const clip = await attachVjPreview({
       clipId: CLIP_ID,
@@ -101,15 +151,15 @@ describe("attachVjPreview", () => {
       "video/webm",
       4096,
     );
-    expect(fetchMock).toHaveBeenCalledWith(
-      UPLOAD_URL,
-      expect.objectContaining({
-        method: "PUT",
-        body: preview.blob,
-        headers: { "Content-Type": "video/webm" },
-        credentials: "omit",
-      }),
+    expect(requests).toHaveLength(1);
+    const [request] = requests;
+    expect(request?.open).toHaveBeenCalledWith("PUT", UPLOAD_URL);
+    expect(request?.setRequestHeader).toHaveBeenCalledWith(
+      "Content-Type",
+      "video/webm",
     );
+    expect(request?.send).toHaveBeenCalledWith(preview.blob);
+    expect(request?.withCredentials).toBe(false);
     expect(setVjClipPreview).toHaveBeenCalledWith(CLIP_ID, {
       previewStorageKey: PREVIEW_KEY,
     });
@@ -129,7 +179,7 @@ describe("attachVjPreview", () => {
   ])(
     "answers a %i %s confirm refusal as %s on the preview field and saves nothing",
     async (status, confirmCode, vjCode) => {
-      stubFetch(() => Promise.resolve(new Response(null, { status: 200 })));
+      stubXhr({ status: 200 });
       vi.mocked(confirmUpload).mockRejectedValue(
         new ApiError(status, "refused", { code: confirmCode }),
       );
@@ -153,7 +203,7 @@ describe("attachVjPreview", () => {
   );
 
   it("does not confirm a preview whose PUT failed", async () => {
-    stubFetch(() => Promise.resolve(new Response(null, { status: 403 })));
+    stubXhr({ status: 403 });
     await attachVjPreview({
       clipId: CLIP_ID,
       preview: madePreview(),
@@ -164,7 +214,7 @@ describe("attachVjPreview", () => {
   });
 
   it("names a failed PUT as VJ_UPLOAD_PUT_FAILED", async () => {
-    stubFetch(() => Promise.resolve(new Response(null, { status: 403 })));
+    stubXhr({ status: 403 });
     const error: unknown = await attachVjPreview({
       clipId: CLIP_ID,
       preview: madePreview(),
@@ -180,7 +230,7 @@ describe("attachVjPreview", () => {
   });
 
   it("names a PUT with no answer as VJ_UPLOAD_PUT_FAILED", async () => {
-    stubFetch(() => Promise.reject(new TypeError("Failed to fetch")));
+    stubXhr("network");
     const error: unknown = await attachVjPreview({
       clipId: CLIP_ID,
       preview: madePreview(),
@@ -193,10 +243,48 @@ describe("attachVjPreview", () => {
     expect((error as VjUploadFailure).code).toBe("VJ_UPLOAD_PUT_FAILED");
   });
 
-  it("attaches a blob URL in demo", async () => {
-    const fetchMock = stubFetch(() =>
-      Promise.resolve(new Response(null, { status: 200 })),
+  it("fails a PUT that stalls as VJ_UPLOAD_PUT_FAILED with the timeout as its cause", async () => {
+    vi.useFakeTimers();
+    stubXhr("stall");
+    const pending = attachVjPreview({
+      clipId: CLIP_ID,
+      preview: madePreview(),
+      isDemoMode: false,
+      signal: new AbortController().signal,
+    }).then(
+      () => null,
+      (reason: unknown) => reason,
     );
+    await vi.advanceTimersByTimeAsync(UPLOAD_STALL_TIMEOUT_MS);
+    const error: unknown = await pending;
+    expect((error as VjUploadFailure).code).toBe("VJ_UPLOAD_PUT_FAILED");
+    expect(isUploadTransferTimedOut(error)).toBe(true);
+    expect(confirmUpload).not.toHaveBeenCalled();
+    expect(setVjClipPreview).not.toHaveBeenCalled();
+  });
+
+  it("stops the PUT with an AbortError when the caller's signal aborts", async () => {
+    const requests = stubXhr("stall");
+    const controller = new AbortController();
+    const pending = attachVjPreview({
+      clipId: CLIP_ID,
+      preview: madePreview(),
+      isDemoMode: false,
+      signal: controller.signal,
+    }).then(
+      () => null,
+      (reason: unknown) => reason,
+    );
+    await vi.waitFor(() => expect(requests).toHaveLength(1));
+    controller.abort();
+    const error: unknown = await pending;
+    expect(error).toBeInstanceOf(DOMException);
+    expect((error as DOMException).name).toBe("AbortError");
+    expect(confirmUpload).not.toHaveBeenCalled();
+  });
+
+  it("attaches a blob URL in demo", async () => {
+    const requests = stubXhr({ status: 200 });
     const preview = madePreview();
     const clip = await attachVjPreview({
       clipId: CLIP_ID,
@@ -211,7 +299,7 @@ describe("attachVjPreview", () => {
     expect(clip).toBe(SAVED_CLIP);
     expect(requestUpload).not.toHaveBeenCalled();
     expect(confirmUpload).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(requests).toHaveLength(0);
   });
 
   it("revokes the demo blob URL when the demo store refuses", async () => {
@@ -233,7 +321,7 @@ describe("attachVjPreview", () => {
 
 describe("makeAndAttachVjPreview", () => {
   it("reports recording, uploading and saving in order", async () => {
-    stubFetch(() => Promise.resolve(new Response(null, { status: 200 })));
+    stubXhr({ status: 200 });
     const stages: string[] = [];
     vi.mocked(makeVjPreview).mockImplementation(() => {
       stages.push("makeVjPreview");

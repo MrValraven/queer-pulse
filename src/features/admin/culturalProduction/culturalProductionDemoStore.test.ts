@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api/client";
-import { lisbonLeadDay } from "../leads/leadDates";
+import { lisbonStaffDay } from "../staffWorkspace/staffDays";
 import { DEMO_CULTURAL_GUIDES } from "./culturalGuidesDemo.data";
 import {
   DEMO_CULTURAL_IDEAS,
@@ -115,7 +115,7 @@ describe("culturalProductionDemoStore ideas", () => {
 
 describe("culturalProductionDemoStore tasks", () => {
   it("reads 2 on the badge and lists the same two overdue or due-today rows under me and open", () => {
-    const today = lisbonLeadDay();
+    const today = lisbonStaffDay();
     expect(demoCulturalTaskDueCount(today)).toEqual({ count: 2 });
     const mineOpen = demoListCulturalTasks({
       assignedTo: "me",

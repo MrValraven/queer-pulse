@@ -273,7 +273,7 @@
   letter-spacing: 0;
 }
 /* With a "why" line the label wraps it onto its own row with flex order, so
-   the required star stays beside the field name instead of under the line. */
+   the required star stays beside the field name on the first line. */
 span:has(> .fieldWhy) {
   display: flex;
   flex-wrap: wrap;
@@ -467,7 +467,7 @@ span:has(> .fieldWhy) {
 .cnEntry:last-of-type {
   border-bottom: none;
 }
-/* Scoped `.cnEntry .cnInput` (0,2,0), NOT bare `.cnInput` (0,1,0): this compact
+/* Scoped `.cnEntry .cnInput` (0,2,0) to outrank a bare `.cnInput` (0,1,0): this compact
    grid input sits inside a `<FormField>` (CinemaSubmitStep1), whose descendant
    `.field input` (0,1,1) would otherwise override it to full 16px/13-15px chrome
    and break the 1fr 1fr 130px row. See FormField.module.css's GOTCHA note. */
@@ -686,8 +686,8 @@ span:has(> .fieldWhy) {
   flex-direction: column;
   gap: 2px;
 }
-/* Label, value, edit: the value reads from a fixed left edge instead of
-   floating between the other two. */
+/* Label, value, edit: the value reads from a fixed left edge between the
+   other two. */
 .reviewRow {
   display: grid;
   grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto;

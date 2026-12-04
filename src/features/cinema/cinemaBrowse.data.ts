@@ -2,8 +2,8 @@ import { films, type Access, type CinemaFilm } from "./data";
 
 /**
  * Browse-only poster overrides, keyed by film id. The browse grid shows a
- * different crop than the cinema-home thumbnail, so posters live here rather
- * than on the shared film record. Falls back to `film.image` when absent.
+ * different crop than the cinema-home thumbnail, so posters live here beside
+ * the grid. Falls back to `film.image` when absent.
  */
 const BROWSE_POSTER_BY_ID: Record<string, string> = {
   cascais:
@@ -28,7 +28,7 @@ export function browsePoster(film: CinemaFilm): string | undefined {
 /**
  * i18n Pattern A. `value` is the canonical (untranslated) identifier used by
  * `filterFilms()`/`sortFilms()` and by the "made by"/mood per-film lookups
- * below — it never changes. `labelKey` is what the sidebar/active-chips UI
+ * below; it never changes. `labelKey` is what the sidebar/active-chips UI
  * displays, resolved with `t()` in `CinemaBrowseControls.tsx` /
  * `CinemaBrowsePage.tsx`.
  */

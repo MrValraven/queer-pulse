@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "../../shared/api/client";
 import { awaitCatalog } from "../../test/awaitCatalog";
 import { TestProviders } from "../../test/TestProviders";
 import { AdminMemberStudioAccessLine } from "./AdminMemberStudioAccessLine";
@@ -15,6 +16,10 @@ import { AdminMemberStudioAccessLine } from "./AdminMemberStudioAccessLine";
 // this override; every other test reads the real hook.
 const accessOverride = vi.hoisted(() => ({
   current: null as Record<string, unknown> | null,
+}));
+// A refused grant: set to the error the grant should fail with.
+const grantRefusal = vi.hoisted((): { current: unknown } => ({
+  current: null,
 }));
 
 vi.mock("./api/useAdminStudio", async (importOriginal) => {
@@ -25,11 +30,24 @@ vi.mock("./api/useAdminStudio", async (importOriginal) => {
       const realQuery = actual.useMemberStudioAccess(memberId);
       return accessOverride.current ?? realQuery;
     },
+    useGrantStudioAccess: () => {
+      const realMutation = actual.useGrantStudioAccess();
+      if (grantRefusal.current === null) return realMutation;
+      return {
+        ...realMutation,
+        isPending: false,
+        mutate: (
+          _variables: { memberId: string },
+          options?: { onError?: (cause: unknown) => void },
+        ) => options?.onError?.(grantRefusal.current),
+      };
+    },
   };
 });
 
 afterEach(() => {
   accessOverride.current = null;
+  grantRefusal.current = null;
 });
 
 const lineFor = (memberId: string) => (
@@ -98,6 +116,23 @@ describe("AdminMemberStudioAccessLine (demo)", () => {
       name: "Revoke Studio access",
     });
     await waitFor(() => expect(revokeButton).toHaveFocus());
+  });
+
+  it("toasts the reason a grant was refused", async () => {
+    grantRefusal.current = new ApiError(404, "Not Found", {
+      code: "studio_member_not_found",
+    });
+    renderLine("member-without-grant");
+    await awaitCatalog("admin", "studio");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Grant Studio access" }),
+    );
+    expect(
+      await screen.findByText(
+        "This member has no account any more or could not be found",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Not granted")).toBeInTheDocument();
   });
 
   it("keeps a failed first load and its focused Retry mounted while the retry runs", async () => {

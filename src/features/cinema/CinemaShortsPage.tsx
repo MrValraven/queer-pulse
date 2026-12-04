@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCinemaSource } from "./api/useCinemaSource";
 import { useSaved } from "../../app/providers/useSaved";
 import { CinemaComingSoon } from "./CinemaComingSoon";
 import { Button, Outro } from "../../shared/components/ui";
@@ -34,10 +34,10 @@ import {
 } from "./cinemaShorts.data";
 import styles from "./CinemaShortsPage.module.css";
 
-/** Made Here — the community catalogue of member-made queer short films. */
+/** Made Here: the community catalogue of member-made queer short films. */
 export function CinemaShortsPage() {
-  const { demoMode } = useDemoMode();
-  if (!demoMode) return <CinemaComingSoon />;
+  const { capabilities } = useCinemaSource();
+  if (!capabilities.hasShowcasePages) return <CinemaComingSoon />;
   return <DemoCinemaShortsPage />;
 }
 
@@ -47,8 +47,8 @@ function DemoCinemaShortsPage() {
   const { isSaved, toggleSave } = useSaved();
 
   // The shelf still speaks in bare film ids, but its saved-state is now backed
-  // by the real, backend-wired SavedProvider (kind "film") instead of throwaway
-  // local state. Scope the derived list to shorts ids so other saved films
+  // by the real, backend-wired SavedProvider (kind "film"), so a save outlives
+  // the page. Scope the derived list to shorts ids so other saved films
   // don't leak into the catalogue's "Saved" filter.
   const savedFilmIds = useMemo(
     () =>

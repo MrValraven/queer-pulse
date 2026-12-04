@@ -1802,6 +1802,8 @@ export const cinema: Catalog = {
     "The upload did not finish within 24 hours. Upload the film file again.",
   "errors.videoUploadFailed":
     "The upload stopped before the whole file arrived. Upload the film file again.",
+  "errors.videoUploadTimedOut":
+    "No part of the file reached our video provider for a minute, so the upload stopped. Check your connection and upload the film file again.",
   "errors.videoProcessingFailed":
     "Our video provider could not read this file. Export it again as an MP4 file and upload it.",
   "errors.submissionVideoLocked":

@@ -972,6 +972,8 @@ export const economy: Catalog = {
   "affirmingPledge.error":
     "Não foi possível guardar o compromisso agora. Tenta de novo.",
   "affirmingPledge.errorTitle": "Não conseguimos guardar o teu compromisso",
+  "affirmingPledge.accountGone":
+    "Já não encontramos a tua conta, por isso o compromisso não foi guardado. Inicia sessão de novo para continuar.",
   "affirmingBaseline.badge": "Afirmativo LGBTQ+",
   "affirmingBaseline.badgeTooltip":
     "Todas as casas aqui, e todas as pessoas que as partilham, são afirmativas LGBTQ+. É o mínimo exigido em todos os anúncios.",

@@ -479,6 +479,8 @@ export const STUDIO_ERROR_CODES = [
   "studio_access_request_exists",
   "studio_access_already_granted",
   "studio_access_request_not_found",
+  // Staff Studio access drawer: the member id names no account (404).
+  "studio_member_not_found",
   // Studio readable links: a code and name that fit more than one item (404).
   "studio_link_ambiguous",
   // Studio safety and moderation (contract "Error codes").
