@@ -4,10 +4,10 @@ import {
   type QueryKey,
   type UseMutationResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useCommunityEdits } from "../../../app/providers/useCommunityEdits";
-import { updateCommunity, type CommunityDetailDTO } from "./communities.api";
+import type { CommunityDetailDTO } from "./communities.api";
+import { communityKeyRoots } from "./communityQueryKeys";
 import type { CommunityResult } from "./useCommunity";
+import { useCommunitySource } from "./useCommunitySource";
 
 export interface DismissSetupChecklistVariables {
   slug: string;
@@ -47,9 +47,8 @@ export function useDismissSetupChecklist(): UseMutationResult<
   DismissSetupChecklistVariables,
   DismissSetupChecklistContext | undefined
 > {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
-  const { applyOverride } = useCommunityEdits();
   return useMutation<
     CommunityDetailDTO | null,
     Error,
@@ -60,8 +59,10 @@ export function useDismissSetupChecklist(): UseMutationResult<
     // quiet.
     meta: { silentError: true },
     onMutate: async ({ slug }) => {
-      if (demoMode) return undefined;
-      const communityKey = ["community", slug];
+      // Demo has no cache entry to patch: its detail reads the session
+      // override back.
+      if (!source.capabilities.isServerKept) return undefined;
+      const communityKey = communityKeyRoots.detail(slug);
       await queryClient.cancelQueries({ queryKey: communityKey });
       const previousEntries = queryClient.getQueriesData<CommunityResult>({
         queryKey: communityKey,
@@ -72,13 +73,7 @@ export function useDismissSetupChecklist(): UseMutationResult<
       );
       return { previousEntries };
     },
-    mutationFn: async ({ slug }) => {
-      if (demoMode) {
-        applyOverride(slug, { setupChecklistDismissed: true });
-        return null;
-      }
-      return updateCommunity(slug, { setupChecklistDismissed: true });
-    },
+    mutationFn: ({ slug }) => source.dismissSetupChecklist(slug),
     onError: (_error, _variables, context) => {
       if (!context) return;
       for (const [queryKey, previousResult] of context.previousEntries) {
@@ -86,8 +81,10 @@ export function useDismissSetupChecklist(): UseMutationResult<
       }
     },
     onSettled: (_data, _error, { slug }) => {
-      if (demoMode) return;
-      void queryClient.invalidateQueries({ queryKey: ["community", slug] });
+      if (!source.capabilities.isServerKept) return;
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.detail(slug),
+      });
     },
   });
 }

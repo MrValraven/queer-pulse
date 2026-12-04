@@ -15,7 +15,7 @@ import styles from "./CommunityDetailPage.module.css";
 export function CommunityThreadReplyRow({
   reply,
   communitySlug,
-  demoMode,
+  hasServerContentPermissions,
   isEditing,
   isSavingEdit,
   canReport,
@@ -29,7 +29,8 @@ export function CommunityThreadReplyRow({
 }: {
   reply: Reply;
   communitySlug: string;
-  demoMode: boolean;
+  /** Edit, delete, restore and history follow the row's server flags. */
+  hasServerContentPermissions: boolean;
   isEditing: boolean;
   /** True while this row's edit is being saved. */
   isSavingEdit: boolean;
@@ -46,11 +47,19 @@ export function CommunityThreadReplyRow({
   const communityTime = useCommunityTime();
   // Demo replies carry no timestamp, so their head simply ends at the name.
   const postedAgo = communityTime.plain(reply);
-  const owned = demoMode && reply.name === "You";
-  const canEdit = demoMode ? owned && !reply.deleted : !!reply.canEdit;
-  const canDelete = demoMode ? owned && !reply.deleted : !!reply.canDelete;
-  const canRestore = demoMode ? owned && !!reply.deleted : !!reply.canRestore;
-  const canViewHistory = demoMode ? false : !!reply.canViewHistory;
+  const owned = !hasServerContentPermissions && reply.name === "You";
+  const canEdit = !hasServerContentPermissions
+    ? owned && !reply.deleted
+    : !!reply.canEdit;
+  const canDelete = !hasServerContentPermissions
+    ? owned && !reply.deleted
+    : !!reply.canDelete;
+  const canRestore = !hasServerContentPermissions
+    ? owned && !!reply.deleted
+    : !!reply.canRestore;
+  const canViewHistory = !hasServerContentPermissions
+    ? false
+    : !!reply.canViewHistory;
   const author = {
     slug: reply.authorSlug,
     name: reply.name,

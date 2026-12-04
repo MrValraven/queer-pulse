@@ -1,3 +1,4 @@
+import { apiErrorCode } from "../../../shared/api/causeErrorKey";
 import { ApiError, apiGet, apiPost } from "../../../shared/api/client";
 import { toPage } from "../../../shared/api/pagination";
 import type { Paginated } from "../../../shared/contracts/contracts";
@@ -78,7 +79,16 @@ export function reviewForumThread(
   );
 }
 
+/** The backend's code for a write refused because the community is archived
+ *  (read-only). It answers 409 too, so the conflict check below leaves it out:
+ *  an archived community is no sign that someone else decided first. */
+export const COMMUNITY_ARCHIVED_CODE = "COMMUNITY_ARCHIVED";
+
 /** True when the server refused a review because someone already decided. */
 export function isForumReviewConflict(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 409;
+  return (
+    error instanceof ApiError &&
+    error.status === 409 &&
+    apiErrorCode(error) !== COMMUNITY_ARCHIVED_CODE
+  );
 }

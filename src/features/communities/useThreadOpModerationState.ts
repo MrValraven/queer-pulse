@@ -23,7 +23,8 @@ import { communityErrorText } from "./communityErrors";
 export function useThreadOpModerationState(
   slug: string,
   data: ThreadData,
-  demoMode: boolean,
+  isServerKept: boolean,
+  hasServerContentPermissions: boolean,
   user: AuthUser | null,
   canModerate: boolean,
   isMember: boolean,
@@ -37,7 +38,8 @@ export function useThreadOpModerationState(
   const restorePost = useRestoreCommunityPost(slug);
 
   const [editingOp, setEditingOp] = useState(false);
-  // Demo-only local overrides (live refetches after each mutation instead).
+  // Local overrides when writes are not server kept (a server-kept write
+  // refetches after each mutation).
   const [opOverride, setOpOverride] = useState<OpOverride>({});
 
   const onError = (error: unknown) =>
@@ -57,7 +59,8 @@ export function useThreadOpModerationState(
     opCanReport,
   } = deriveOpFlags({
     data,
-    demoMode,
+    isServerKept,
+    hasServerContentPermissions,
     user,
     opOverride,
     canModerate,
@@ -65,7 +68,7 @@ export function useThreadOpModerationState(
   });
 
   function saveOpEdit(next: string) {
-    if (demoMode) {
+    if (!isServerKept) {
       setEditingOp(false);
       setOpOverride((prev) => ({
         ...prev,
@@ -110,7 +113,7 @@ export function useThreadOpModerationState(
           : t("communities:detail.thread.deletedToast"),
         "success",
       );
-    if (demoMode) {
+    if (!isServerKept) {
       setConfirmDelete(null);
       setOpOverride((prev) => ({ ...prev, deleted: true }));
       successToast();
@@ -138,7 +141,7 @@ export function useThreadOpModerationState(
   }
 
   function runRestorePost() {
-    if (demoMode) {
+    if (!isServerKept) {
       setOpOverride((prev) => ({ ...prev, deleted: false }));
       showToast(t("communities:detail.thread.restoredToast"), "success");
       return;
@@ -165,7 +168,7 @@ export function useThreadOpModerationState(
         ),
         "success",
       );
-    if (demoMode) {
+    if (!isServerKept) {
       setOpOverride((prev) => ({ ...prev, pinned: next }));
       pinToast();
       return;

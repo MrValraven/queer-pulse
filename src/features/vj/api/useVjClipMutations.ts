@@ -1,52 +1,39 @@
 import {
   type QueryClient,
   type UseMutationResult,
+  useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../admin/api/demoAwareMutation";
+import { isDemoScope } from "../../../shared/api/sourceScope";
 import type {
   UpdateVjClipBody,
   VjClipDTO,
   VjClipDeletedDTO,
   VjPackClipsDTO,
 } from "../../../shared/contracts/vj";
-import {
-  addVjPackClip,
-  deleteVjClip,
-  removeVjPackClip,
-  updateVjClip,
-} from "./vj.api";
 import { VJ_WRITE_KEY, vjKeys } from "./vjKeys";
 import { useVjCacheWriter } from "./useVjPackMutations";
+import { useVjSource } from "./useVjSource";
 
 export function useMoveVjClip(): UseMutationResult<
   VjPackClipsDTO,
   Error,
   { clipId: string; fromPackId: string; toPackId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<
+  return useMutation<
     VjPackClipsDTO,
     Error,
     { clipId: string; fromPackId: string; toPackId: string }
   >({
-    demoMode,
-    demoLatencyMs: 0,
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
     // The add runs first, so a refusal on it (already there, pack full, gone)
     // leaves the source pack untouched. The answer is the target's clip list.
-    demoResult: async ({ clipId, fromPackId, toPackId }) => {
-      const store = await import("../demo/vjDemoStore");
-      const added = store.demoAddVjPackClip(toPackId, { clipId });
-      store.demoRemoveVjPackClip(fromPackId, clipId);
-      return added;
-    },
-    live: async ({ clipId, fromPackId, toPackId }) => {
-      const added = await addVjPackClip(toPackId, { clipId });
-      await removeVjPackClip(fromPackId, clipId);
+    mutationFn: async ({ clipId, fromPackId, toPackId }) => {
+      const added = await source.addPackClip(toPackId, { clipId });
+      await source.removePackClip(fromPackId, clipId);
       return added;
     },
     onSuccess: () => {
@@ -106,26 +93,17 @@ export function useUpdateVjClip(): UseMutationResult<
   Error,
   { clipId: string } & UpdateVjClipBody
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const isDemoMode = isDemoScope(source.scope);
   const queryClient = useQueryClient();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<
-    VjClipDTO,
-    Error,
-    { clipId: string } & UpdateVjClipBody
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjClipDTO, Error, { clipId: string } & UpdateVjClipBody>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async (variables) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoUpdateVjClip(variables.clipId, vjClipPatchOf(variables));
-    },
-    live: (variables) =>
-      updateVjClip(variables.clipId, vjClipPatchOf(variables)),
+    mutationFn: (variables) =>
+      source.updateClip(variables.clipId, vjClipPatchOf(variables)),
     onSuccess: (updated) => {
-      patchVjClipCaches(queryClient, demoMode, updated.id, () => updated);
+      patchVjClipCaches(queryClient, isDemoMode, updated.id, () => updated);
       // The patch shows the answer at once; the pack lists still read again,
       // the v1 settle for anything a single clip answer leaves out.
       cache.invalidatePackClipsExcept(null);
@@ -141,18 +119,12 @@ export function useDeleteVjClip(): UseMutationResult<
   Error,
   { clipId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<VjClipDeletedDTO, Error, { clipId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjClipDeletedDTO, Error, { clipId: string }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ clipId }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoDeleteVjClip(clipId);
-    },
-    live: ({ clipId }) => deleteVjClip(clipId),
+    mutationFn: ({ clipId }) => source.deleteClip(clipId),
     onSuccess: () => {
       cache.invalidateRoot();
     },

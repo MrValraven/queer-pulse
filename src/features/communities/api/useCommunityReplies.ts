@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getPostReplies, type CommunityReplyDTO } from "./communities.api";
+import type { ItemsPage } from "../../../shared/api/pagination";
+import type { CommunityReplyDTO } from "./communities.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunityPagedRead } from "./useCommunityPagedRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 export interface CommunityRepliesResult {
   /** Replies beyond the post's embedded preview, oldest-first, in the order
@@ -24,8 +26,9 @@ export interface CommunityRepliesResult {
  *
  * Lazy by design: nothing fetches until `loadMore()` is called once (a click
  * on "Load more replies"), so simply expanding a thread never issues an extra
- * request for posts that fit entirely in the preview. Demo mode never has
- * more than the mock's own full array, so this is always inert there.
+ * request for posts that fit entirely in the preview. The demo snapshot
+ * answers no replies past the preview (a mock post embeds its full array),
+ * so this is always inert there.
  */
 export function useCommunityReplies(
   slug: string,
@@ -33,37 +36,47 @@ export function useCommunityReplies(
   replyCount: number,
   previewCount: number,
 ): CommunityRepliesResult {
-  const { demoMode } = useDemoMode();
-  const [triggered, setTriggered] = useState(false);
-  const live = !demoMode && Boolean(postId) && previewCount < replyCount;
+  const source = useCommunitySource();
+  const [hasRequestedMore, setHasRequestedMore] = useState(false);
 
-  const query = useInfiniteQuery({
-    queryKey: ["community-post-replies", slug, postId],
-    // Never auto-fetches on mount/enable — every fetch (first page and every
+  const paged = useCommunityPagedRead<
+    ItemsPage<CommunityReplyDTO>,
+    CommunityReplyDTO[]
+  >({
+    queryKey: communityKeysFor(source.scope).postReplies(slug, postId),
+    snapshot: source.postRepliesSnapshot(slug, postId),
+    // Never auto-fetches on mount/enable: every fetch (first page and every
     // "load more" after) is driven explicitly by `loadMore()` below, so
     // simply expanding a thread never issues a request on its own.
     enabled: false,
     initialPageParam: 2,
-    queryFn: ({ pageParam }) => getPostReplies(slug, postId!, pageParam),
-    getNextPageParam: (last, all) => {
-      const loaded = previewCount + all.reduce((n, p) => n + p.items.length, 0);
-      return loaded < last.total ? last.page + 1 : undefined;
+    // `loadMore` only runs with a post id (`canLoadMore` below).
+    readPage: (page) => source.readPostRepliesPage(slug, postId!, page),
+    getNextPageParam: (lastPage, allPages) => {
+      const loadedCount =
+        previewCount +
+        allPages.reduce((count, page) => count + page.items.length, 0);
+      return loadedCount < lastPage.total ? lastPage.page + 1 : undefined;
     },
   });
+  const canLoadMore =
+    !paged.isSnapshotAnswered && Boolean(postId) && previewCount < replyCount;
 
+  const snapshotReplies = paged.snapshot;
   const extraReplies = useMemo(
-    () => (query.data?.pages ?? []).flatMap((page) => page.items),
-    [query.data],
+    () => snapshotReplies ?? (paged.pages ?? []).flatMap((page) => page.items),
+    [snapshotReplies, paged.pages],
   );
 
   return {
     extraReplies,
-    hasMore: live && (!triggered || Boolean(query.hasNextPage)),
+    hasMore: canLoadMore && (!hasRequestedMore || paged.hasNextPage),
     loadMore: () => {
-      if (!live) return;
-      setTriggered(true);
-      void query.fetchNextPage();
+      if (!canLoadMore) return;
+      setHasRequestedMore(true);
+      paged.fetchNextPage();
     },
-    isLoadingMore: triggered && (query.isLoading || query.isFetchingNextPage),
+    isLoadingMore:
+      hasRequestedMore && (paged.isLoading || paged.isFetchingNextPage),
   };
 }

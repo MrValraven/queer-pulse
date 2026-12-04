@@ -45,7 +45,7 @@ export function AdminPlatformLogPage() {
   const fmt = useFormat();
   const { seesMemberLogEntries } = useStaffCapabilities();
   // Subject links follow the admin rail (see `usePlatformLogLinkAccess`).
-  const { isAdmin: isRailAdmin, staffRoles } = usePlatformLogLinkAccess();
+  const { role, staffRoles } = usePlatformLogLinkAccess();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(
     () => readPlatformLogFilters(searchParams, seesMemberLogEntries),
@@ -54,11 +54,11 @@ export function AdminPlatformLogPage() {
   const query = usePlatformLog(filters, seesMemberLogEntries);
   const memberId = filters.memberId;
   const rows = useMemo(() => {
-    const viewer = { isAdmin: isRailAdmin, staffRoles, memberId };
+    const viewer = { role, staffRoles, memberId };
     return (query.data?.pages ?? [])
       .flatMap((page) => page.data)
       .map((entry) => rowForViewer(toPlatformLogRow(entry, t, fmt), viewer));
-  }, [query.data, t, fmt, isRailAdmin, staffRoles, memberId]);
+  }, [query.data, t, fmt, role, staffRoles, memberId]);
   // The name clicked in a row, so the member chip can say who it filters by
   // while the narrowed log is still loading.
   const [pickedMember, setPickedMember] = useState<PickedMember | null>(null);

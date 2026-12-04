@@ -17,6 +17,7 @@ import {
   type VjSetlistItemKind,
   type VjStepDuration,
 } from "../../../shared/contracts/vj";
+import { isUuidString } from "../../../shared/contracts/generated/vj/stage/vj-rule-kit";
 import { vjRefusal } from "./vjDemoRefusals";
 
 export { vjRefusal } from "./vjDemoRefusals";
@@ -148,12 +149,11 @@ export function normalizeVjDurationMs(
   return value;
 }
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-/** Whether a value is text in the shape of a uuid. */
+/** Whether a value is text in the shape of a uuid. It is the check the backend
+ *  runs (`isUuidText` in `src/vj/vj-input.ts`, class-validator `isUUID` with no
+ *  version), emitted as `isUuidString`, so the nil and max uuids pass here too. */
 export function isVjUuid(value: unknown): value is string {
-  return typeof value === "string" && UUID_PATTERN.test(value);
+  return isUuidString(value);
 }
 
 /** Whether a value is a list of at most `max` uuid strings. Pass

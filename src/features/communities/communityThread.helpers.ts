@@ -24,42 +24,55 @@ export interface OpOverride {
   pinned?: boolean;
 }
 
-/** OP effective values + flags. Live: DTO flags on `data`. Demo: the "You"
- *  persona (the discussion widget authors new threads as { name: "You" }). */
+/** OP effective values + flags. With server content permissions the flags
+ *  are the DTO flags on `data`. Without them the viewer's own post is the
+ *  "You" persona (the discussion widget authors new threads as
+ *  { name: "You" }). Without a server-kept write, edits, deletes and pins
+ *  live in `opOverride`. */
 export function deriveOpFlags({
   data,
-  demoMode,
+  isServerKept,
+  hasServerContentPermissions,
   user,
   opOverride,
   canModerate,
   isMember,
 }: {
   data: ThreadData;
-  demoMode: boolean;
+  isServerKept: boolean;
+  hasServerContentPermissions: boolean;
   user: AuthUser | null;
   opOverride: OpOverride;
   canModerate: boolean;
   isMember: boolean;
 }) {
-  const opOwned = demoMode && data.author.name === "You";
+  const opOwned = !hasServerContentPermissions && data.author.name === "You";
   // Live "is this my post" check — no DTO flag says so directly (`canEdit` is
   // also true for a mod editing someone else's post), so compare the viewer's
   // own slug to the author's. Drives hiding "Report" on your own post.
-  const opIsMine = demoMode
+  const opIsMine = !hasServerContentPermissions
     ? opOwned
     : !!user?.profile.slug && user.profile.slug === data.author.slug;
-  const opDeleted = demoMode ? !!opOverride.deleted : !!data.deleted;
-  const opPinned = demoMode
+  const opDeleted = !isServerKept ? !!opOverride.deleted : !!data.deleted;
+  const opPinned = !isServerKept
     ? (opOverride.pinned ?? !!data.pinned)
     : !!data.pinned;
-  const opBody = demoMode ? (opOverride.post ?? data.post) : data.post;
-  const opEditedAt = demoMode
+  const opBody = !isServerKept ? (opOverride.post ?? data.post) : data.post;
+  const opEditedAt = !isServerKept
     ? (opOverride.editedAt ?? data.editedAt ?? null)
     : (data.editedAt ?? null);
-  const opCanEdit = demoMode ? opOwned && !opDeleted : !!data.canEdit;
-  const opCanDelete = demoMode ? opOwned && !opDeleted : !!data.canDelete;
-  const opCanRestore = demoMode ? opOwned && opDeleted : !!data.canRestore;
-  const opCanViewHistory = demoMode ? false : !!data.canViewHistory;
+  const opCanEdit = !hasServerContentPermissions
+    ? opOwned && !opDeleted
+    : !!data.canEdit;
+  const opCanDelete = !hasServerContentPermissions
+    ? opOwned && !opDeleted
+    : !!data.canDelete;
+  const opCanRestore = !hasServerContentPermissions
+    ? opOwned && opDeleted
+    : !!data.canRestore;
+  const opCanViewHistory = !hasServerContentPermissions
+    ? false
+    : !!data.canViewHistory;
   // Pin/unpin is owner/mod-only, regardless of who authored the post.
   const opCanPin = canModerate && !opDeleted;
   // Report is offered to any member on content that isn't their own.
@@ -114,15 +127,15 @@ export function buildRepliesList({
 }
 
 /** A reply belongs to the viewer when its author slug matches the session
- *  (live) or it's the demo "You" persona — the same own-content check as
- *  `deriveOpFlags`'s `opIsMine`, applied per-reply since replies don't share
- *  the OP's flags. */
+ *  (server content permissions) or it's the "You" persona (without them).
+ *  It is the same own-content check as `deriveOpFlags`'s `opIsMine`, applied
+ *  per-reply since replies don't share the OP's flags. */
 export function isReplyMine(
   reply: Reply,
-  demoMode: boolean,
+  hasServerContentPermissions: boolean,
   user: AuthUser | null,
 ): boolean {
-  return demoMode
+  return !hasServerContentPermissions
     ? reply.name === "You"
     : !!user?.profile.slug && user.profile.slug === reply.authorSlug;
 }
@@ -134,9 +147,17 @@ export function canReportReplyContent(
   reply: Reply,
   {
     isMember,
-    demoMode,
+    hasServerContentPermissions,
     user,
-  }: { isMember: boolean; demoMode: boolean; user: AuthUser | null },
+  }: {
+    isMember: boolean;
+    hasServerContentPermissions: boolean;
+    user: AuthUser | null;
+  },
 ): boolean {
-  return isMember && !isReplyMine(reply, demoMode, user) && !reply.deleted;
+  return (
+    isMember &&
+    !isReplyMine(reply, hasServerContentPermissions, user) &&
+    !reply.deleted
+  );
 }

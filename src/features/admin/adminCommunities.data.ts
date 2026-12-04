@@ -181,6 +181,10 @@ export interface Moderator {
   /** Whether this moderator is the community's founder (owner). The founder
    *  cannot be demoted, so live mode hides their remove control. */
   isOwner?: boolean;
+  /** Whether this moderator-list entry is a co-owner. A co-owner holds a staff
+   *  seat of its own, so live mode shows the seat label and hides the demote
+   *  control (the backend answers that demote with a 400). */
+  isCoOwner?: boolean;
 }
 
 export interface Community {

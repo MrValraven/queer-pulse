@@ -4,13 +4,12 @@
 // read from the state. Mirrors VjStageTimers of
 // queerpulse-backend/src/vj/stage/vj-stage-timers.ts: a timer never arms
 // again for the target it last fired for, and a retry arms a fired target
-// later. The owner reduces the fired stage event and syncs again.
+// later. The owner reduces the fired stage event and syncs again. The state
+// targets come from the backend's own `vjTimerTargets`, generated into
+// shared/contracts/generated/vj/stage/vj-timer-targets.
 
-import {
-  VJ_LIMITS,
-  vjSetlistTimerTargetAt,
-  type VjStageState,
-} from "../../../shared/contracts/vj";
+import { vjTimerTargets } from "../../../shared/contracts/generated/vj/stage/vj-timer-targets";
+import { VJ_LIMITS, type VjStageState } from "../../../shared/contracts/vj";
 
 /** One timeout armed for a server time. */
 export interface VjDemoTimer {
@@ -124,36 +123,6 @@ export function createVjDemoTimer(
   };
 }
 
-/** The server times the stage timers want for a state, null when off. */
-export interface VjDemoTimerTargets {
-  strobeEndsAt: number | null;
-  overlayHidesAt: number | null;
-  countdownEndsAt: number | null;
-  /** The step timer: quantizedAdvanceEarlyMs before stepEndsAt while playing. */
-  setlistAdvancesAt: number | null;
-}
-
-/** The timer targets of C 7.14 and sequences 5.7, read from a state: the
- *  strobe 10 s after its stamp while strobing, the overlay at hideAt while
- *  visible, the countdown 10 s after zero while visible, and the step timer
- *  quantizedAdvanceEarlyMs before the step end while a sequence plays. */
-export function vjDemoTimerTargetsOf(state: VjStageState): VjDemoTimerTargets {
-  const { effects, overlay, countdown } = state;
-  return {
-    strobeEndsAt:
-      effects.isStrobing && effects.strobeStartedAt !== null
-        ? effects.strobeStartedAt + VJ_LIMITS.strobeMaxDurationMs
-        : null,
-    overlayHidesAt:
-      overlay.isVisible && overlay.hideAt !== null ? overlay.hideAt : null,
-    countdownEndsAt:
-      countdown.isVisible && countdown.targetAt !== null
-        ? countdown.targetAt + VJ_LIMITS.countdownHoldMs
-        : null,
-    setlistAdvancesAt: vjSetlistTimerTargetAt(state),
-  };
-}
-
 /** The stage event each timer's fire dispatches (vjDemoStage.ts). */
 export type VjDemoTimerEventKind =
   "strobeTimeout" | "overlayTimeout" | "countdownEnd" | "setlistTimer";
@@ -209,11 +178,11 @@ export function createVjDemoStageTimers(
 
   return {
     sync(state) {
-      const targets = vjDemoTimerTargetsOf(state);
-      timers.strobeTimeout.arm(strobeTargetOf(state, targets.strobeEndsAt));
-      timers.overlayTimeout.arm(targets.overlayHidesAt);
-      timers.countdownEnd.arm(targets.countdownEndsAt);
-      timers.setlistTimer.arm(targets.setlistAdvancesAt);
+      const targets = vjTimerTargets(state);
+      timers.strobeTimeout.arm(strobeTargetOf(state, targets.strobe));
+      timers.overlayTimeout.arm(targets.overlay);
+      timers.countdownEnd.arm(targets.countdown);
+      timers.setlistTimer.arm(targets.setlist);
     },
     retry(kind, fireAtServerMs) {
       timers[kind].retry(fireAtServerMs);

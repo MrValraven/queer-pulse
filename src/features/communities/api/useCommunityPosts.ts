@@ -1,14 +1,13 @@
 import { useMemo } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { apiGet } from "../../../shared/api/client";
-import { toItemsPage } from "../../../shared/api/pagination";
-import type { Paginated } from "../../../shared/api/refs";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { getCommunityPosts, type CommunityPostDTO } from "./communities.api";
 import { postsToPulse } from "./communities.adapters";
-import { getLiving } from "../livingCommunities.data";
-import { useDemoSharedPosts } from "../demoSharedPosts";
+import { communityKeysFor } from "./communityQueryKeys";
+import type {
+  CommunityPostsPage,
+  CommunityPostsSnapshot,
+} from "./source/posts";
+import { useCommunityPagedRead } from "./useCommunityPagedRead";
+import { useCommunitySource } from "./useCommunitySource";
 import type { Post } from "../community.model";
 
 /** The Pulse feed's pagination controls, threaded down to the Pulse tab.
@@ -48,39 +47,25 @@ export interface CommunityPostsResult extends PulsePaging {
   isLoading: boolean;
 }
 
-interface PostsPageVM {
-  items: CommunityPostDTO[];
-  total: number;
-  page: number;
+/** The next posts page, or undefined once the loaded posts reach the
+ *  server's `total`. */
+function nextPostsPage(
+  lastPage: CommunityPostsPage,
+  allPages: CommunityPostsPage[],
+): number | undefined {
+  const loadedCount = allPages.reduce(
+    (count, page) => count + page.items.length,
+    0,
+  );
+  return loadedCount < lastPage.total ? lastPage.page + 1 : undefined;
 }
 
 /**
- * `GET /communities/:slug/posts` with an optional `q`.
- *
- * A local call rather than `communities.api.ts`'s `getCommunityPosts`, which
- * predates the search parameter and only builds `page`. Same response
- * envelope, normalized through the shared `toItemsPage` so a bare-array answer
- * still becomes one full page.
- */
-async function fetchCommunityPostsPage(
-  slug: string,
-  page: number,
-  searchTerm: string,
-) {
-  const params = new URLSearchParams();
-  if (page) params.set("page", String(page));
-  if (searchTerm) params.set("q", searchTerm);
-  const query = params.toString();
-  const response = await apiGet<
-    CommunityPostDTO[] | Paginated<CommunityPostDTO>
-  >(`/communities/${slug}/posts${query ? `?${query}` : ""}`);
-  return toItemsPage(response);
-}
-
-/**
- * A community's Pulse feed, paginated. Demo returns the flagship's mock
- * pinned/pulse posts synchronously with `hasNextPage: false`, so the Pulse tab
- * renders exactly as it does today and never touches the network.
+ * A community's Pulse feed, paginated, read through the communities port
+ * (`source/posts.ts`). Demo answers the flagship's mock pinned/pulse posts
+ * synchronously with `hasNextPage: false`, with this session's "Share to a
+ * community" posts above the mock board, so the Pulse tab never touches the
+ * network.
  *
  * Live mode calls GET /communities/:slug/posts?page= and appends each page,
  * stopping at the server `total`. Pages are kept as raw DTOs and flattened
@@ -92,64 +77,46 @@ async function fetchCommunityPostsPage(
 export function useCommunityPosts(
   slug: string | undefined,
 ): CommunityPostsResult {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { t } = useTranslation();
-  const query = useInfiniteQuery<PostsPageVM>({
-    // `demoMode` is part of the key so demo and live caches never cross.
-    queryKey: ["community-posts", slug, demoMode],
-    enabled: !demoMode && Boolean(slug),
+  const paged = useCommunityPagedRead<
+    CommunityPostsPage,
+    CommunityPostsSnapshot
+  >({
+    // The scope is part of the key so demo and live caches never cross.
+    queryKey: communityKeysFor(source.scope).posts(slug),
+    snapshot: source.postsSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    readPage: (page) => source.readPostsPage(slug!, page),
     initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      const res = await getCommunityPosts(slug!, pageParam as number);
-      return { items: res.items, total: res.total, page: res.page };
-    },
-    getNextPageParam: (last, all) => {
-      const loaded = all.reduce((n, p) => n + p.items.length, 0);
-      return loaded < last.total ? last.page + 1 : undefined;
-    },
+    getNextPageParam: nextPostsPage,
+    enabled: Boolean(slug),
   });
 
-  const raw = useMemo(
-    () => (query.data?.pages ?? []).flatMap((p) => p.items),
-    [query.data],
+  const rawPosts = useMemo(
+    () => (paged.pages ?? []).flatMap((page) => page.items),
+    [paged.pages],
   );
-  // Mapped outside `queryFn` (pages stay raw DTOs), so the adapter's
+  // Mapped outside the read (pages stay raw DTOs), so the adapter's
   // translated fallbacks follow a language switch with no refetch.
-  const split = useMemo(() => postsToPulse(raw, slug ?? "", t), [raw, slug, t]);
-  // Demo only: this session's "Share to a community" posts sit above the
-  // mock board (see `demoSharedPosts`).
-  const demoSharedPosts = useDemoSharedPosts(demoMode ? slug : undefined);
-  const demoPulse = useMemo(() => {
-    const mockPulse = demoMode ? (getLiving(slug)?.pulse ?? []) : [];
-    return demoSharedPosts.length > 0
-      ? [...demoSharedPosts, ...mockPulse]
-      : mockPulse;
-  }, [demoMode, demoSharedPosts, slug]);
+  const split = useMemo(
+    () => postsToPulse(rawPosts, slug ?? "", t),
+    [rawPosts, slug, t],
+  );
 
-  if (demoMode) {
-    const living = getLiving(slug);
-    return {
-      pinned: living?.pinned ?? [],
-      pulse: demoPulse,
-      hasNextPage: false,
-      fetchNextPage: () => {},
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      isLoading: false,
-      isError: false,
-      refetch: () => {},
-    };
-  }
+  // The demo board comes whole from the snapshot, and the paging fields
+  // below are inert then (`hasNextPage` false, no-op fetches).
+  const board = paged.snapshot ?? split;
   return {
-    pinned: split.pinned,
-    pulse: split.pulse,
-    hasNextPage: query.hasNextPage,
-    fetchNextPage: () => void query.fetchNextPage(),
-    isFetchingNextPage: query.isFetchingNextPage,
-    isFetchNextPageError: query.isFetchNextPageError,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    refetch: () => void query.refetch(),
+    pinned: board.pinned,
+    pulse: board.pulse,
+    hasNextPage: paged.hasNextPage,
+    fetchNextPage: paged.fetchNextPage,
+    isFetchingNextPage: paged.isFetchingNextPage,
+    isFetchNextPageError: paged.isFetchNextPageError,
+    isLoading: paged.isLoading,
+    isError: paged.isError,
+    refetch: paged.refetch,
   };
 }
 
@@ -174,52 +141,49 @@ export interface CommunityPostSearchResult extends PulsePaging {
  * to an empty search restores the untouched feed from cache instead of
  * refetching it.
  *
- * Disabled in demo mode and for an empty term, so the Pulse tab can call it
+ * The demo snapshot answers no matches (demo has no server search), and the
+ * query waits for a non-empty term, so the Pulse tab can call it
  * unconditionally and simply ignore the result while nobody is searching.
  */
 export function useCommunityPostSearch(
   slug: string | undefined,
   searchTerm: string,
 ): CommunityPostSearchResult {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { t } = useTranslation();
   const trimmedTerm = searchTerm.trim();
-  const query = useInfiniteQuery<PostsPageVM>({
-    queryKey: ["community-posts-search", slug, trimmedTerm, demoMode],
-    enabled: !demoMode && Boolean(slug) && trimmedTerm.length > 0,
+  const paged = useCommunityPagedRead<CommunityPostsPage, Post[]>({
+    queryKey: communityKeysFor(source.scope).postSearch(slug, trimmedTerm),
+    snapshot: source.postSearchSnapshot(slug, trimmedTerm),
+    // `enabled` holds the slug back, so the read only runs with one.
+    readPage: (page) => source.searchPostsPage(slug!, trimmedTerm, page),
     initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      const res = await fetchCommunityPostsPage(
-        slug!,
-        pageParam as number,
-        trimmedTerm,
-      );
-      return { items: res.items, total: res.total, page: res.page };
-    },
-    getNextPageParam: (last, all) => {
-      const loaded = all.reduce((n, p) => n + p.items.length, 0);
-      return loaded < last.total ? last.page + 1 : undefined;
-    },
+    getNextPageParam: nextPostsPage,
+    enabled: Boolean(slug) && trimmedTerm.length > 0,
   });
 
-  const raw = useMemo(
-    () => (query.data?.pages ?? []).flatMap((p) => p.items),
-    [query.data],
+  const rawPosts = useMemo(
+    () => (paged.pages ?? []).flatMap((page) => page.items),
+    [paged.pages],
   );
-  const split = useMemo(() => postsToPulse(raw, slug ?? "", t), [raw, slug, t]);
+  const split = useMemo(
+    () => postsToPulse(rawPosts, slug ?? "", t),
+    [rawPosts, slug, t],
+  );
+  const snapshotMatches = paged.snapshot;
   const matches = useMemo(
-    () => [...split.pinned, ...split.pulse],
-    [split.pinned, split.pulse],
+    () => snapshotMatches ?? [...split.pinned, ...split.pulse],
+    [snapshotMatches, split.pinned, split.pulse],
   );
 
   return {
     matches,
-    hasNextPage: query.hasNextPage,
-    fetchNextPage: () => void query.fetchNextPage(),
-    isFetchingNextPage: query.isFetchingNextPage,
-    isLoading: query.isLoading,
-    isError: query.isError,
+    hasNextPage: paged.hasNextPage,
+    fetchNextPage: paged.fetchNextPage,
+    isFetchingNextPage: paged.isFetchingNextPage,
+    isLoading: paged.isLoading,
+    isError: paged.isError,
     // ENG-501: also sets `isError`; the results keep their loaded matches.
-    isFetchNextPageError: query.isFetchNextPageError,
+    isFetchNextPageError: paged.isFetchNextPageError,
   };
 }

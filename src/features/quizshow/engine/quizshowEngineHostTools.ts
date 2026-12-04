@@ -13,7 +13,7 @@ import {
 } from "../../../shared/contracts/quizshow";
 import { isQuizRoundKind } from "../quizshowWheel";
 import type { QuizshowClientPayload } from "../realtime/quizshowFrames";
-import { normaliseTypedAnswer } from "./quizshowScoring";
+import { normaliseAnswerText } from "../../../shared/contracts/generated/quizshow/quizshow-answer-normaliser";
 import {
   ackFailure,
   activePlayers,
@@ -162,7 +162,7 @@ function hostAcceptAnswer(
       );
       return (
         answer?.payload.type === "type_answer" &&
-        normaliseTypedAnswer(answer.payload.text) === normalisedText
+        normaliseAnswerText(answer.payload.text) === normalisedText
       );
     });
   if (normalisedText === "" || matchingPlayerIds.length === 0) {

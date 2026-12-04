@@ -2,24 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   QUIZSHOW_JOIN_CODE_ALPHABET,
   QUIZSHOW_JOIN_CODE_PATTERN,
-  QUIZSHOW_LIMITS,
   QUIZSHOW_OPEN_SESSION_STATUSES,
-  QUIZSHOW_PARTY_ROUND_KINDS,
   QUIZSHOW_PHASES,
-  QUIZSHOW_PLAYABLE_ROUND_KINDS,
   QUIZSHOW_QUIZ_PROBLEM_CODES,
-  QUIZSHOW_ROUND_KINDS,
-  QUIZSHOW_WHEEL_BONUS_VALUES,
-  QUIZSHOW_WHEEL_PICKS,
-  QUIZSHOW_WHEEL_SETTINGS_DEFAULTS,
-  QUIZSHOW_TEAM_COLOR_KEYS,
   QUIZSHOW_TIMED_PHASES,
   QUIZSHOW_ERROR_CODES,
-  QUIZSHOW_GAMES_PER_MEMBER_MAX,
-  QUIZSHOW_LOBBY_OPENS_PER_HOUR_MAX,
-  QUIZSHOW_PAIRING_CODE_PATTERN,
-  QUIZSHOW_TEMPLATE_CARD_FIELDS,
-  QUIZSHOW_TEMPLATE_STATUSES,
   type QuizshowImportInput,
   type QuizshowCursor,
   type QuizshowMyReveal,
@@ -96,21 +83,6 @@ describe("quizshow contract mirror", () => {
     expect(QUIZSHOW_JOIN_CODE_PATTERN.test("qz7kp4")).toBe(false);
     expect(QUIZSHOW_JOIN_CODE_PATTERN.test("QZ7KP")).toBe(false);
   });
-  it("carries the scoring numbers the server uses", () => {
-    expect(QUIZSHOW_LIMITS.streakStep).toBe(100);
-    expect(QUIZSHOW_LIMITS.streakCap).toBe(500);
-    expect(QUIZSHOW_LIMITS.answerGraceMs).toBe(500);
-    expect(QUIZSHOW_LIMITS.extraTimeFactor).toBe(1.5);
-    expect(QUIZSHOW_LIMITS.readPhaseBaseMs).toBe(1500);
-    expect(QUIZSHOW_LIMITS.readPhaseMsPerChar).toBe(25);
-    expect(QUIZSHOW_LIMITS.readPhaseMinMs).toBe(3000);
-    expect(QUIZSHOW_LIMITS.readPhaseMaxMs).toBe(8000);
-    expect("readPhaseMs" in QUIZSHOW_LIMITS).toBe(false);
-    expect("closestNumberBand" in QUIZSHOW_LIMITS).toBe(false);
-    expect(QUIZSHOW_LIMITS.pointsValues).toEqual([500, 1000, 2000]);
-    expect(QUIZSHOW_LIMITS.lieDetectorFooledPoints).toBe(500);
-    expect(QUIZSHOW_LIMITS.partyVotePoints).toBe(250);
-  });
   it("lists the wheel phase after the leaderboard and keeps it untimed, with the open statuses in contract order", () => {
     expect(QUIZSHOW_PHASES).toEqual([
       "lobby",
@@ -133,17 +105,6 @@ describe("quizshow contract mirror", () => {
       "running",
       "paused",
     ]);
-  });
-  it("offers one team key per team a session can hold", () => {
-    expect(QUIZSHOW_TEAM_COLOR_KEYS).toHaveLength(24);
-    expect(QUIZSHOW_TEAM_COLOR_KEYS.length).toBe(
-      QUIZSHOW_LIMITS.teamsPerSessionMax,
-    );
-  });
-  it("accepts a pairing code of six digits from 2 to 9 only", () => {
-    expect(QUIZSHOW_PAIRING_CODE_PATTERN.test("234567")).toBe(true);
-    expect(QUIZSHOW_PAIRING_CODE_PATTERN.test("123456")).toBe(false);
-    expect(QUIZSHOW_PAIRING_CODE_PATTERN.test("23456")).toBe(false);
   });
   it("carries the shared screen mute on the state base", () => {
     const base: Pick<
@@ -187,10 +148,6 @@ describe("quizshow contract mirror", () => {
     );
     expect(QUIZSHOW_ERROR_CODES.at(-1)).toBe("ACCOUNT_RESTRICTED");
   });
-  it("caps games at 50 and lobbies at 10 an hour", () => {
-    expect(QUIZSHOW_GAMES_PER_MEMBER_MAX).toBe(50);
-    expect(QUIZSHOW_LOBBY_OPENS_PER_HOUR_MAX).toBe(10);
-  });
   it("appends the template codes after the game adults code", () => {
     const adultsSwitchIndex = QUIZSHOW_ERROR_CODES.indexOf(
       "quizshow_game_adults_rounds_need_switch",
@@ -206,22 +163,6 @@ describe("quizshow contract mirror", () => {
         "quizshow_pack_not_found",
       ),
     ).toBe(false);
-  });
-  it("caps template cards and staff notes", () => {
-    expect(QUIZSHOW_LIMITS.templateCardTitleMax).toBe(120);
-    expect(QUIZSHOW_LIMITS.templateCardDescriptionMax).toBe(300);
-    expect(QUIZSHOW_LIMITS.templateStaffNotesMax).toBe(20000);
-  });
-  it("lists the card fields in refusal order", () => {
-    expect(QUIZSHOW_TEMPLATE_CARD_FIELDS).toEqual([
-      "title.en",
-      "title.pt",
-      "description.en",
-      "description.pt",
-    ]);
-  });
-  it("lists the template statuses", () => {
-    expect(QUIZSHOW_TEMPLATE_STATUSES).toEqual(["draft", "published"]);
   });
   it("drops the starter packs from the contract", () => {
     // Kept on one line so the expected error lands on the line below the directive.
@@ -239,46 +180,6 @@ describe("quizshow contract mirror", () => {
 });
 
 describe("quizshow contract mirror, wheel vocabulary", () => {
-  it("adds the wheel kind and keeps it out of the playable and party kinds", () => {
-    expect(QUIZSHOW_ROUND_KINDS).toEqual([
-      "quiz",
-      "lie_detector",
-      "caption_this",
-      "drag_name",
-      "wheel",
-    ]);
-    expect(QUIZSHOW_PLAYABLE_ROUND_KINDS).toEqual([
-      "quiz",
-      "lie_detector",
-      "caption_this",
-      "drag_name",
-    ]);
-    expect(QUIZSHOW_PARTY_ROUND_KINDS).not.toContain("wheel");
-  });
-  it("carries the wheel picks, bonus values and settings defaults", () => {
-    expect(QUIZSHOW_WHEEL_PICKS).toEqual(["round", "question"]);
-    expect(QUIZSHOW_WHEEL_BONUS_VALUES).toEqual([0, 250, 500, 1000]);
-    expect(QUIZSHOW_WHEEL_SETTINGS_DEFAULTS).toEqual({
-      wheelBonus: 0,
-      wheelPick: "round",
-      sliceCount: null,
-    });
-  });
-  it("carries the wheel limits the server uses", () => {
-    expect(QUIZSHOW_LIMITS.roundsMax).toBe(10);
-    expect(QUIZSHOW_LIMITS.roundRowsMax).toBe(13);
-    expect(QUIZSHOW_LIMITS.wheelStepsMax).toBe(3);
-    expect(QUIZSHOW_LIMITS.wheelSlicesMin).toBe(2);
-    expect(QUIZSHOW_LIMITS.wheelSlicesMax).toBe(8);
-    expect(QUIZSHOW_LIMITS.wheelSpinMs).toBe(5500);
-    expect(QUIZSHOW_LIMITS.wheelSpinReducedMotionMs).toBe(1200);
-    expect(QUIZSHOW_LIMITS.wheelTurnsMin).toBe(5);
-    expect(QUIZSHOW_LIMITS.wheelTurnsMax).toBe(6);
-    expect(QUIZSHOW_LIMITS.wheelJitterSeedMax).toBe(1000);
-    expect(QUIZSHOW_LIMITS.wheelJitterSpread).toBe(0.7);
-    expect(QUIZSHOW_LIMITS.wheelPointerAngle).toBe(270);
-    expect(QUIZSHOW_LIMITS.wheelLandingToleranceMs).toBe(250);
-  });
   it("appends the wheel problem codes and the wheel socket codes", () => {
     const wheelProblemIndex =
       QUIZSHOW_QUIZ_PROBLEM_CODES.indexOf("too_many_wheels");
@@ -340,15 +241,5 @@ describe("quizshow contract mirror, Pulse Live v2 codes", () => {
         QUIZSHOW_ERROR_CODES.filter((listed) => listed === code),
       ).toHaveLength(1);
     }
-  });
-  it("appends the six v2 problem codes after the wheel problems", () => {
-    expect(QUIZSHOW_QUIZ_PROBLEM_CODES.slice(-6)).toEqual([
-      "correct_option_missing",
-      "too_many_correct_options",
-      "tolerance_out_of_range",
-      "poll_in_party_round",
-      "slow_reveal_needs_picture",
-      "warm_up_not_first",
-    ]);
   });
 });

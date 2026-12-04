@@ -216,7 +216,7 @@ describe("stage:goClip", () => {
     expect(
       result.state.recentClipIds.filter((clipId) => clipId === clipAt(5)),
     ).toHaveLength(1);
-    expect(result.stamps.isLiveSourceSet).toBe(true);
+    expect(result.isNoop).toBe(false);
   });
 
   it("a re-tap of the live clip still changes the stage", () => {
@@ -279,7 +279,7 @@ describe("stage:goGenerator", () => {
     expect(result.state.liveClipId).toBeNull();
     expect(result.state.liveGeneratorId).toBe("plasma");
     expect(result.state.liveGeneratorVariant).toBeNull();
-    expect(result.stamps.isLiveSourceSet).toBe(true);
+    expect(result.isNoop).toBe(false);
   });
 
   it("goGenerator twice with the same variant still bumps clipSequence", () => {
@@ -466,10 +466,9 @@ describe("stage:setStrobe", () => {
     ).toBe("vj_effect_flag_invalid");
   });
 
-  it("turning it on marks the strobe start", () => {
+  it("turning it on sets the strobe flag", () => {
     const result = applied(run("stage:setStrobe", { isStrobing: true }));
     expect(result.state.effects.isStrobing).toBe(true);
-    expect(result.stamps.isStrobeStarted).toBe(true);
   });
 
   it("on while on is a noop that keeps the first start", () => {

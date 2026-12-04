@@ -1,7 +1,15 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TFunction } from "../../../shared/i18n/types";
 import { TestProviders } from "../../../test/TestProviders";
+import type {
+  CommunitySource,
+  CommunitySourceCapabilities,
+} from "../api/communitySource";
+import { createHttpCommunitySource } from "../api/communitySource.http";
+import { CommunitySourceProvider } from "../api/useCommunitySource";
 import { awaitCatalog } from "../../../test/awaitCatalog";
 import { currentUserSlug } from "../../members/data/members";
 import type {
@@ -20,7 +28,8 @@ import { ModToolsBadges } from "./ModToolsBadges";
 const mocks = vi.hoisted(() => ({
   getCommunityBadgeAdmin: vi.fn(),
   updateCommunityBadge: vi.fn(),
-  /** When set, every `useDemoMode` reader sees this mode. */
+  /** When set, every `useDemoMode` reader sees this mode, so the
+   *  communities seam picks the demo or the live adapter from it. */
   demoOverride: { demoMode: null as boolean | null },
 }));
 
@@ -89,6 +98,49 @@ async function renderPane(slug = RUNNERS, viewerRole: CommunityRole = "mod") {
         communityName="Queer Runners"
         viewerRole={viewerRole}
       />
+    </TestProviders>,
+  );
+  await awaitCatalog("communities");
+  return screen.findByRole("list");
+}
+
+const translateKey: TFunction = (key: string) => key;
+
+/** The live adapter with some capabilities swapped, injected through the
+ *  seam's provider so a spec can pull one capability apart from the mode. */
+function liveSourceWith(
+  capabilities: Partial<CommunitySourceCapabilities>,
+): CommunitySource {
+  const liveSource = createHttpCommunitySource({
+    queryClient: new QueryClient(),
+    t: translateKey,
+    language: "en",
+    session: {
+      membership: null,
+      edits: null,
+      created: [],
+      sharedPostsBySlug: {},
+    },
+  });
+  return {
+    ...liveSource,
+    capabilities: { ...liveSource.capabilities, ...capabilities },
+  };
+}
+
+async function renderPaneWithSource(
+  source: CommunitySource,
+  viewerRole: CommunityRole,
+) {
+  render(
+    <TestProviders>
+      <CommunitySourceProvider source={source}>
+        <ModToolsBadges
+          slug="club"
+          communityName="Queer Runners"
+          viewerRole={viewerRole}
+        />
+      </CommunitySourceProvider>
     </TestProviders>,
   );
   await awaitCatalog("communities");
@@ -343,6 +395,36 @@ describe("ModToolsBadges create form in demo", () => {
     expect(
       within(dialog).getByRole("spinbutton", { name: "Events attended" }),
     ).toHaveValue(30);
+  });
+});
+
+describe("ModToolsBadges through an injected port", () => {
+  it("opens the controls to a moderator when the port opens owner editors to moderators", async () => {
+    mocks.demoOverride.demoMode = false;
+    mocks.getCommunityBadgeAdmin.mockResolvedValue({
+      canManage: true,
+      limit: 12,
+      badges: [liveBadge()],
+    } satisfies CommunityBadgeAdminResponse);
+    await renderPaneWithSource(
+      liveSourceWith({ isOwnerEditorOpenToModerators: true }),
+      "mod",
+    );
+    expect(screen.getByRole("button", { name: "Create badge" })).toBeEnabled();
+  });
+
+  it("keeps the controls closed to a moderator when the port keeps them to owners", async () => {
+    mocks.demoOverride.demoMode = true;
+    mocks.getCommunityBadgeAdmin.mockResolvedValue({
+      canManage: true,
+      limit: 12,
+      badges: [liveBadge()],
+    } satisfies CommunityBadgeAdminResponse);
+    await renderPaneWithSource(liveSourceWith({}), "mod");
+    expect(mocks.getCommunityBadgeAdmin).toHaveBeenCalledWith("club");
+    expect(
+      screen.queryByRole("button", { name: "Create badge" }),
+    ).not.toBeInTheDocument();
   });
 });
 

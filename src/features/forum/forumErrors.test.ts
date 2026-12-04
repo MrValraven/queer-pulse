@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../shared/api/client";
+import { communities as communitiesEn } from "../../shared/i18n/catalogs/en/communities";
+import { communities as communitiesPt } from "../../shared/i18n/catalogs/pt/communities";
+import { forum as forumEn } from "../../shared/i18n/catalogs/en/forum";
+import { forum as forumPt } from "../../shared/i18n/catalogs/pt/forum";
 import {
   FORUM_CODE_OVERRIDES,
   forumCause,
@@ -30,49 +34,153 @@ describe("forumCause: funding refusals", () => {
   );
 });
 
-describe("forumCause: refusals worded only as a sentence", () => {
+describe("forumCause: sentences other domains still send uncoded", () => {
+  it.each([[404, "Post not found", "forum:error.postGone"]])(
+    "reads %i %j as %s",
+    (status, message, key) => {
+      expect(forumCause(new ApiError(status, message)).key).toBe(key);
+    },
+  );
+
+  it("names a gone community by its code now that no route sends the sentence uncoded", () => {
+    expect(
+      forumCause(
+        new ApiError(404, "Community not found", {
+          code: "COMMUNITY_NOT_FOUND",
+        }),
+      ).key,
+    ).toBe("forum:error.communityGone");
+    expect(
+      forumCause(
+        new ApiError(404, "Community not found", {
+          code: "FORUM_COMMUNITY_NOT_FOUND",
+        }),
+      ).key,
+    ).toBe("forum:error.communityGone");
+    // The sentence rule is gone: an uncoded body reads as the shared 404.
+    expect(forumCause(new ApiError(404, "Community not found")).key).toBe(
+      "shared:apiError.notFound",
+    );
+  });
+});
+
+describe("forumCause: archived and frozen communities (D1, D2)", () => {
   it.each([
-    [403, "This thread is locked", "forum:locked.replyBlockedToast"],
+    [409, "COMMUNITY_ARCHIVED", "forum:error.archived"],
+    [403, "COMMUNITY_UNDER_REVIEW_FROZEN", "forum:error.frozen"],
+  ])(
+    "reads %i %s on a forum surface as the shared community line %s",
+    (status, code, key) => {
+      const cause = forumCause(new ApiError(status, "x", { code }));
+      expect(cause.key).toBe(key);
+      expect(FORUM_CODE_OVERRIDES[code]).toBe(key);
+    },
+  );
+
+  it("words the forum lines exactly as the community lines in both languages", () => {
+    for (const [forumCatalog, communitiesCatalog] of [
+      [forumEn, communitiesEn],
+      [forumPt, communitiesPt],
+    ]) {
+      expect(forumCatalog?.["error.archived"]).toBeTruthy();
+      expect(forumCatalog?.["error.archived"]).toBe(
+        communitiesCatalog?.["error.archived"],
+      );
+      expect(forumCatalog?.["error.frozen"]).toBeTruthy();
+      expect(forumCatalog?.["error.frozen"]).toBe(
+        communitiesCatalog?.["error.frozen"],
+      );
+    }
+  });
+
+  it("names the archive on a reply to a thread the page knows is locked", () => {
+    expect(
+      replyCause(new ApiError(409, "x", { code: "COMMUNITY_ARCHIVED" }), true)
+        .key,
+    ).toBe("forum:error.archived");
+  });
+});
+
+describe("forumCause: each catalog code keeps the line its sentence had", () => {
+  it.each([
+    [403, "FORUM_THREAD_LOCKED", "forum:locked.replyBlockedToast"],
+    [403, "FORUM_THREAD_CLOSED_BY_AUTHOR", "forum:error.closedByAuthor"],
+    [403, "FORUM_REPLY_MEMBERS_ONLY", "forum:error.notCommunityMember"],
     [
       403,
-      "This thread has closed to new replies",
-      "forum:error.closedByAuthor",
-    ],
-    [
-      403,
-      "Only members of this community can reply in its threads",
+      "COMMUNITY_ROSTER_MEMBERSHIP_REQUIRED",
       "forum:error.notCommunityMember",
     ],
-    [403, "Only roster members can do that", "forum:error.notCommunityMember"],
-    [400, "Cannot reply to a deleted post", "forum:error.replyToDeleted"],
-    [404, "Parent post not found", "forum:error.replyToDeleted"],
-    [404, "Community not found", "forum:error.communityGone"],
-    [404, "Thread not found", "forum:error.threadGone"],
-    [404, "Post not found", "forum:error.postGone"],
-    [409, "Could not allocate a unique thread slug", "forum:error.slugBusy"],
+    [400, "FORUM_REPLY_TO_DELETED_POST", "forum:error.replyToDeleted"],
+    [404, "FORUM_PARENT_POST_NOT_FOUND", "forum:error.replyToDeleted"],
+    [404, "FORUM_THREAD_NOT_FOUND", "forum:error.threadGone"],
+    [409, "FORUM_THREAD_SLUG_UNAVAILABLE", "forum:error.slugBusy"],
+    [403, "FORUM_CATEGORY_MOVE_WINDOW_CLOSED", "forum:error.moveWindowClosed"],
+    [400, "FORUM_CO_AUTHOR_UNKNOWN", "forum:error.coAuthorUnknown"],
+    [400, "FORUM_CO_AUTHOR_SELF", "forum:error.coAuthorSelf"],
+    [403, "FORUM_POLL_CLOSED", "forum:poll.voteFailedClosed"],
+    [400, "FORUM_POLL_SINGLE_CHOICE", "forum:poll.errorSingleChoice"],
+    [400, "FORUM_POLL_CHOICE_REQUIRED", "forum:poll.errorNoChoice"],
+    [404, "FORUM_THREAD_HAS_NO_POLL", "forum:poll.errorOptionGone"],
+    [404, "FORUM_POLL_OPTION_NOT_FOUND", "forum:poll.errorOptionGone"],
+    [400, "FORUM_DELETED_POST_NOT_ANSWER", "forum:answer.errorDeleted"],
+  ])("reads %i %s as %s", (status, code, key) => {
+    expect(forumCause(new ApiError(status, "x", { code })).key).toBe(key);
+  });
+});
+
+describe("forumCause: moderator and author-or-moderator refusals", () => {
+  it.each([
+    [403, "FORUM_LOCK_MODERATOR_ONLY", "forum:error.moderatorOnly"],
+    [403, "FORUM_PIN_MODERATOR_ONLY", "forum:error.moderatorOnly"],
+    [403, "FORUM_RESTORE_MODERATOR_ONLY", "forum:error.moderatorOnly"],
+    [403, "FORUM_REVIEW_MODERATOR_ONLY", "forum:error.moderatorOnly"],
     [
       403,
-      "A thread can only be moved to another category in its first 24 hours. Ask a moderator to move it.",
-      "forum:error.moveWindowClosed",
+      "FORUM_CATEGORY_CHANGE_AUTHOR_OR_MODERATOR",
+      "forum:error.authorOrModeratorOnly",
     ],
     [
-      400,
-      "No member with that handle to credit as co-author",
-      "forum:error.coAuthorUnknown",
+      403,
+      "FORUM_THREAD_DELETE_AUTHOR_OR_MODERATOR",
+      "forum:error.authorOrModeratorOnly",
     ],
     [
-      400,
-      "You are already credited on this thread, so you cannot be its co-author",
-      "forum:error.coAuthorSelf",
+      403,
+      "FORUM_POST_AUTHOR_OR_MODERATOR",
+      "forum:error.authorOrModeratorOnly",
     ],
-    [403, "This poll has closed", "forum:poll.voteFailedClosed"],
-    [400, "This poll takes exactly one answer", "forum:poll.errorSingleChoice"],
-    [400, "Pick at least one option", "forum:poll.errorNoChoice"],
-    [404, "This thread has no poll", "forum:poll.errorOptionGone"],
-    [404, "That option is not on this poll", "forum:poll.errorOptionGone"],
-    [400, "A deleted post cannot be the answer", "forum:answer.errorDeleted"],
-  ])("reads %i %j as %s", (status, message, key) => {
-    expect(forumCause(new ApiError(status, message)).key).toBe(key);
+    [
+      403,
+      "FORUM_FUNDING_EDIT_AUTHOR_OR_MODERATOR",
+      "forum:error.authorOrModeratorOnly",
+    ],
+    [
+      403,
+      "FORUM_TAGS_EDIT_AUTHOR_OR_MODERATOR",
+      "forum:error.authorOrModeratorOnly",
+    ],
+    [
+      403,
+      "FORUM_ANSWER_AUTHOR_OR_MODERATOR",
+      "forum:error.authorOrModeratorOnly",
+    ],
+  ])("reads %i %s as %s", (status, code, key) => {
+    const cause = forumCause(new ApiError(status, "x", { code }));
+    expect(cause.key).toBe(key);
+    expect(cause.key).not.toBe("shared:apiError.forbidden");
+  });
+
+  it("keeps the locked-thread line for a bare 403 and names a coded moderator refusal on a locked thread", () => {
+    expect(replyCause(new ApiError(403, "Nope"), true).key).toBe(
+      "forum:locked.replyBlockedToast",
+    );
+    expect(
+      replyCause(
+        new ApiError(403, "x", { code: "FORUM_POST_AUTHOR_OR_MODERATOR" }),
+        true,
+      ).key,
+    ).toBe("forum:error.authorOrModeratorOnly");
   });
 });
 
@@ -167,7 +275,12 @@ describe("replyCause", () => {
 
   it("gives only a real locked-thread 403 the locked line", () => {
     expect(
-      replyCause(new ApiError(403, "This thread is locked"), false).key,
+      replyCause(
+        new ApiError(403, "This thread is locked", {
+          code: "FORUM_THREAD_LOCKED",
+        }),
+        false,
+      ).key,
     ).toBe("forum:locked.replyBlockedToast");
   });
 
@@ -177,6 +290,7 @@ describe("replyCause", () => {
         new ApiError(
           403,
           "Only members of this community can reply in its threads",
+          { code: "FORUM_REPLY_MEMBERS_ONLY" },
         ),
         false,
       ).key,
@@ -194,8 +308,12 @@ describe("replyCause", () => {
 
   it("names a reply to a deleted post", () => {
     expect(
-      replyCause(new ApiError(400, "Cannot reply to a deleted post"), false)
-        .key,
+      replyCause(
+        new ApiError(400, "Cannot reply to a deleted post", {
+          code: "FORUM_REPLY_TO_DELETED_POST",
+        }),
+        false,
+      ).key,
     ).toBe("forum:error.replyToDeleted");
   });
 

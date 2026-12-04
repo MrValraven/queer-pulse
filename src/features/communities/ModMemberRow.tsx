@@ -8,11 +8,10 @@ import {
 } from "react-icons/fi";
 import { Avatar } from "../../shared/components/ui";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import type { LivingCommunity } from "./community.model";
 import type { CommunityRole } from "./membership.types";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { RoleBadge } from "./CommunityBadges";
 import { ModMemberMenu, type ModMemberMenuAction } from "./ModMemberMenu";
 import { CommunityMemberAvatarRing } from "./badges/CommunityMemberAvatarRing";
@@ -68,7 +67,7 @@ export function ModMemberRow({
   actions: ModMemberRowActions;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
 
   const isOwner = role === "owner";
   const isCoOwner = role === "co_owner";
@@ -141,7 +140,7 @@ export function ModMemberRow({
         <Avatar
           initials={member.initials}
           tint={member.tint}
-          src={photoOf(member, demoMode)}
+          src={source.photoOf(member)}
           size={38}
           alt={member.name}
         />

@@ -1,15 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  getCommunityGovernanceLog,
-  type CommunityGovernanceLogAction,
-  type CommunityGovernanceLogPageDTO,
+import type {
+  CommunityGovernanceLogAction,
+  CommunityGovernanceLogPageDTO,
 } from "./communityGovernanceLog.api";
+import {
+  communityKeyRoots,
+  communityKeysFor,
+  communityQueryKeys,
+} from "./communityQueryKeys";
+import { useCommunitySource } from "./useCommunitySource";
 
-/** Mirrors the backend's `PAGE_SIZE` (`src/common/pagination.ts`), which this
- *  endpoint paginates by and does not accept as a query param. The response
- *  echoes `pageSize` back, so the pane prefers that and only falls back here. */
-export const COMMUNITY_GOVERNANCE_LOG_PAGE_SIZE = 20;
+/** The page size lives with the port's demo answer; the pane keeps reading it
+ *  from here. */
+export { COMMUNITY_GOVERNANCE_LOG_PAGE_SIZE } from "./source/moderation";
 
 /**
  * The exact key one page of this community's governance trail caches under.
@@ -24,19 +27,14 @@ export function communityGovernanceLogQueryKey(
   page: number,
   action: CommunityGovernanceLogAction | undefined,
 ) {
-  return [
-    ...communityGovernanceLogPrefix(slug),
-    demoMode,
-    page,
-    action ?? "all",
-  ] as const;
+  return communityQueryKeys.governanceLog(demoMode, slug, page, action);
 }
 
 /** Every cached page of one community's trail, for anything that writes a new
  *  entry to invalidate. Slug sits ahead of `demoMode` so this stays a usable
  *  prefix, the same ordering the admin twin uses. */
 export function communityGovernanceLogPrefix(slug: string | undefined) {
-  return ["community-governance-log", slug] as const;
+  return communityKeyRoots.governanceLog(slug);
 }
 
 /**
@@ -59,18 +57,11 @@ export function useCommunityGovernanceLog(
   action: CommunityGovernanceLogAction | undefined,
   isEnabled = true,
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   return useQuery<CommunityGovernanceLogPageDTO>({
-    queryKey: communityGovernanceLogQueryKey(slug, demoMode, page, action),
+    queryKey: communityKeysFor(source.scope).governanceLog(slug, page, action),
     enabled: isEnabled && Boolean(slug),
-    queryFn: () =>
-      demoMode
-        ? Promise.resolve({
-            items: [],
-            total: 0,
-            page,
-            pageSize: COMMUNITY_GOVERNANCE_LOG_PAGE_SIZE,
-          })
-        : getCommunityGovernanceLog(slug!, { page, action }),
+    // `enabled` holds the slug back, so the read only runs with one.
+    queryFn: () => source.readCommunityGovernanceLog(slug!, { page, action }),
   });
 }

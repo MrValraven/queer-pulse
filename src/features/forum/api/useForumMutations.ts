@@ -246,8 +246,8 @@ interface VoteContext {
  * `opPostId`) and the post in every mounted `["forum-thread-posts", …]` query
  * (found by `id`). In LIVE mode it then POSTs the vote and rolls both caches
  * back to their snapshots on error, then toasts the cause through
- * `forumErrorText` (ENG-751: a vote in an archived community names the
- * archive, with `FORUM_COMMUNITY_ARCHIVED`), so this write owns its error UI.
+ * `forumErrorText` (ENG-751, D1: a vote in an archived community answers 409
+ * `COMMUNITY_ARCHIVED` and names the archive), so this write owns its error UI.
  *
  * DEMO patches only — no API call, no rollback. The demo THREAD LIST *is* cached
  * (its `queryFn` returns the mock as a single page) and its mock cards now carry

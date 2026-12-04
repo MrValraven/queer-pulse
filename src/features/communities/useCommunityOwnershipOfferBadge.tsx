@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Badge } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import { useMyCommunityOwnershipOffers } from "./api/useCommunityOwnershipOffers";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { COMMUNITY_INVITATIONS_PATH } from "./communityInvitations.path";
 
 /**
@@ -12,14 +12,16 @@ import { COMMUNITY_INVITATIONS_PATH } from "./communityInvitations.path";
  *
  * GATE: this mounts on every page, so `GET /me/community-ownership-offers`
  * waits for a settled, signed-in, active session, with `retry: false` so a
- * guard rejection is not retried. Demo reads the colocated mock inbox. Every
- * caller shares the one query, so the badge, the row link and the trigger
- * dot never disagree.
+ * guard rejection is not retried. An adapter without `isServerKept` has no
+ * guard to wait for and reads the colocated mock inbox. Every caller shares
+ * the one query, so the badge, the row link and the trigger dot never
+ * disagree.
  */
 export function useWaitingOwnershipOfferCount(): number {
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useCommunitySource().capabilities;
   const { loggedIn, checking, status } = useAuth();
-  const canFetch = demoMode || (!checking && loggedIn && status === "active");
+  const canFetch =
+    !isServerKept || (!checking && loggedIn && status === "active");
   const { offers } = useMyCommunityOwnershipOffers({
     enabled: canFetch,
     retry: false,

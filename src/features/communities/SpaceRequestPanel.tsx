@@ -5,6 +5,7 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { EmptyState, SkeletonLine } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { communityKeyRoots } from "./api/communityQueryKeys";
 import {
   spaceRequestPrefix,
   useCreateSpaceRequest,
@@ -68,7 +69,7 @@ export function SpaceRequestPanel({
     if (request?.status !== "approved" || hasSettledApprovalRefresh) return;
     const requestId = request.id;
     void queryClient
-      .invalidateQueries({ queryKey: ["community", slug] })
+      .invalidateQueries({ queryKey: communityKeyRoots.detail(slug) })
       .then(() => setSettledApprovalRequestId(requestId));
   }, [
     request?.status,
@@ -113,7 +114,9 @@ export function SpaceRequestPanel({
         }
         if (code === "SPACES_ALREADY_ALLOWED") {
           showToast(t("communities:spaces.request.alreadyAllowed"), "success");
-          void queryClient.invalidateQueries({ queryKey: ["community", slug] });
+          void queryClient.invalidateQueries({
+            queryKey: communityKeyRoots.detail(slug),
+          });
           void queryClient.invalidateQueries({
             queryKey: spaceRequestPrefix(slug),
           });

@@ -1,6 +1,4 @@
 import { useParams } from "react-router-dom";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { useCommunity } from "./api/useCommunity";
 import { useCommunityPost } from "./api/useCommunityPost";
 import { useRoster } from "./api/useRoster";
@@ -23,8 +21,6 @@ import { usePulseTabActions } from "./usePulseTabActions";
  */
 export function useCommunityPostState() {
   const { slug, postId } = useParams();
-  const { demoMode } = useDemoMode();
-  const { isMember, roleIn } = useCommunityMembership();
 
   const {
     community,
@@ -73,12 +69,12 @@ export function useCommunityPostState() {
     return { status: "loading" as const, slug };
   }
 
-  // Membership: the session provider is the demo source of truth, live mode
-  // reads the viewer's role off the community DTO. Identical to
+  // Membership: the viewer's role off the community result, which the demo
+  // snapshot fills from the session membership store. Identical to
   // `useCommunityDetailState`, so the permalink grants exactly what the
   // timeline grants and nothing more.
-  const isJoined = demoMode ? (slug ? isMember(slug) : false) : myRole != null;
-  const role = demoMode ? (slug ? roleIn(slug) : null) : myRole;
+  const isJoined = myRole != null;
+  const role = myRole;
 
   return {
     status: "ready" as const,

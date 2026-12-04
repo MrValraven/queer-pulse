@@ -1,8 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjPackEventDTO } from "../../../shared/contracts/vj";
-import { getVjPackEvent } from "./vj.api";
-import { vjKeys } from "./vjKeys";
+import { useVjSource } from "./useVjSource";
+import { vjKeysFor } from "./vjKeys";
 import { VJ_LIVE_STALE_MS } from "./useVjPacks";
 
 /** The one event card query (contract 6.2 "Pack event card", key 9.3
@@ -13,21 +12,19 @@ export function useVjPackEvent(
   packId: string | null,
   options?: { isEnabled?: boolean },
 ): UseQueryResult<VjPackEventDTO, Error> {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const keys = vjKeysFor(source.scope);
+  const isServerKept = source.capabilities.isServerKept;
   return useQuery<VjPackEventDTO, Error>({
     // The disabled branch never runs, so its placeholder id never asks anyone.
-    queryKey: vjKeys.packEvent(packId ?? "", demoMode),
+    queryKey: keys.packEvent(packId ?? ""),
     enabled: packId !== null && options?.isEnabled !== false,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : VJ_LIVE_STALE_MS,
-    refetchOnWindowFocus: !demoMode,
+    staleTime: isServerKept ? VJ_LIVE_STALE_MS : Number.POSITIVE_INFINITY,
+    refetchOnWindowFocus: isServerKept,
     meta: { silentError: true },
     queryFn: async ({ signal }) => {
       if (packId === null) throw new Error("VJ_PACK_NOT_FOUND");
-      if (demoMode) {
-        const { demoGetVjPackEvent } = await import("../demo/vjDemoStore");
-        return demoGetVjPackEvent(packId);
-      }
-      return getVjPackEvent(packId, signal);
+      return source.readPackEvent(packId, signal);
     },
   });
 }

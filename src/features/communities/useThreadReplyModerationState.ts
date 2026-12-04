@@ -22,7 +22,8 @@ import { communityErrorText } from "./communityErrors";
 export function useThreadReplyModerationState(
   slug: string,
   data: ThreadData,
-  demoMode: boolean,
+  isServerKept: boolean,
+  hasServerContentPermissions: boolean,
   user: AuthUser | null,
   isMember: boolean,
   setConfirmDelete: (target: DeleteTarget | null) => void,
@@ -35,7 +36,8 @@ export function useThreadReplyModerationState(
   const restoreReply = useRestoreCommunityReply(slug);
 
   const [editingReplyId, setEditingReplyId] = useState<string | null>(null);
-  // Demo-only local overrides (live refetches after each mutation instead).
+  // Local overrides when writes are not server kept (a server-kept write
+  // refetches after each mutation).
   const [replyOverrides, setReplyOverrides] = useState<
     Record<string, Partial<Reply>>
   >({});
@@ -44,7 +46,7 @@ export function useThreadReplyModerationState(
     showToast(communityErrorText(t, error), "error");
 
   function saveReplyEdit(replyId: string, next: string) {
-    if (demoMode) {
+    if (!isServerKept) {
       setEditingReplyId(null);
       setReplyOverrides((prev) => ({
         ...prev,
@@ -90,7 +92,7 @@ export function useThreadReplyModerationState(
           : t("communities:detail.thread.deletedToast"),
         "success",
       );
-    if (demoMode) {
+    if (!isServerKept) {
       setConfirmDelete(null);
       setReplyOverrides((prev) => ({
         ...prev,
@@ -121,7 +123,7 @@ export function useThreadReplyModerationState(
   }
 
   function runRestoreReply(replyId: string) {
-    if (demoMode) {
+    if (!isServerKept) {
       setReplyOverrides((prev) => ({
         ...prev,
         [replyId]: { ...prev[replyId], deleted: false },
@@ -150,14 +152,18 @@ export function useThreadReplyModerationState(
   }
 
   function canReportReply(reply: Reply): boolean {
-    return canReportReplyContent(reply, { isMember, demoMode, user });
+    return canReportReplyContent(reply, {
+      isMember,
+      hasServerContentPermissions,
+      user,
+    });
   }
 
   /** Whether one reply belongs to the viewer. The delete confirmation branches
    *  on it: the author gets the plain confirm, anybody else (which can only be
    *  a moderator, since nobody else may delete it) gets the takedown dialog. */
   function isOwnReply(reply: Reply): boolean {
-    return isReplyMine(reply, demoMode, user);
+    return isReplyMine(reply, hasServerContentPermissions, user);
   }
 
   return {

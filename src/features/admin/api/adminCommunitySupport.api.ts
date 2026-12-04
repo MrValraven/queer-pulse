@@ -1,3 +1,4 @@
+import { apiErrorCode } from "../../../shared/api/causeErrorKey";
 import { apiPost } from "../../../shared/api/client";
 import type {
   CommunitySupportOfferDTO,
@@ -34,3 +35,11 @@ export const offerCommunitySupport = (
     `/admin/communities/${slug}/support-offers`,
     input,
   );
+
+/** True when the offer was refused because this community already has one
+ *  waiting for an answer (backend `COMMUNITY_SUPPORT_OFFER_ALREADY_WAITING`,
+ *  409). Read by code, so any other 409 keeps the toast that names its own
+ *  cause. */
+export function isSupportOfferAlreadyWaiting(error: unknown): boolean {
+  return apiErrorCode(error) === "COMMUNITY_SUPPORT_OFFER_ALREADY_WAITING";
+}

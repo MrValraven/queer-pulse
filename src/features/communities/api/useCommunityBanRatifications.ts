@@ -1,13 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  decideCommunityBanRatification,
-  getCommunityBanRatifications,
-  type CommunityBanRatificationDTO,
-  type CommunityBanRatificationListDTO,
-  type CommunityBanRatificationStatus,
-  type DecideCommunityBanRatificationInput,
+import type {
+  CommunityBanRatificationDTO,
+  CommunityBanRatificationListDTO,
+  CommunityBanRatificationStatus,
+  DecideCommunityBanRatificationInput,
 } from "./communityBanRatifications.api";
+import {
+  communityKeyRoots,
+  communityKeysFor,
+  communityQueryKeys,
+} from "./communityQueryKeys";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * Every cached page of one community's ratification queue, for anything that
@@ -15,7 +18,7 @@ import {
  * a usable prefix, the same ordering the governance trail uses.
  */
 export function communityBanRatificationsPrefix(slug: string | undefined) {
-  return ["community-ban-ratifications", slug] as const;
+  return communityKeyRoots.banRatifications(slug);
 }
 
 /**
@@ -28,7 +31,7 @@ export function communityBanRatificationsQueryKey(
   demoMode: boolean,
   status: CommunityBanRatificationStatus,
 ) {
-  return [...communityBanRatificationsPrefix(slug), demoMode, status] as const;
+  return communityQueryKeys.banRatifications(demoMode, slug, status);
 }
 
 /**
@@ -52,22 +55,12 @@ export function useCommunityBanRatifications(
   status: CommunityBanRatificationStatus = "pending",
   isEnabled = true,
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   return useQuery<CommunityBanRatificationListDTO>({
-    queryKey: communityBanRatificationsQueryKey(slug, demoMode, status),
+    queryKey: communityKeysFor(source.scope).banRatifications(slug, status),
     enabled: isEnabled && Boolean(slug),
-    queryFn: () =>
-      demoMode
-        ? // The prototype's stand-in. The two numbers mirror the server
-          // constants so the pane's own copy reads correctly in demo; nothing
-          // in a live path ever reads them, because live gets the real ones.
-          Promise.resolve({
-            ratifications: [],
-            total: 0,
-            windowHours: 72,
-            fallbackDays: 30,
-          })
-        : getCommunityBanRatifications(slug!, status),
+    // `enabled` holds the slug back, so the read only runs with one.
+    queryFn: () => source.readCommunityBanRatifications(slug!, status),
   });
 }
 
@@ -103,7 +96,7 @@ export function signableRatificationCount(
  * the demo queue is empty, so there is no row for this to be reached from.
  */
 export function useDecideCommunityBanRatification(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<
     CommunityBanRatificationDTO | null,
@@ -113,16 +106,14 @@ export function useDecideCommunityBanRatification(slug: string) {
     // The pane owns its own error copy (it tells a refusal apart from a lost
     // connection), so the app-wide handler must not stack a second toast.
     meta: { silentError: true },
-    mutationFn: async ({ ratificationId, input }) => {
-      if (demoMode) return null;
-      return decideCommunityBanRatification(slug, ratificationId, input);
-    },
+    mutationFn: ({ ratificationId, input }) =>
+      source.decideCommunityBanRatification(slug, ratificationId, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: communityBanRatificationsPrefix(slug),
+        queryKey: communityKeyRoots.banRatifications(slug),
       });
       void queryClient.invalidateQueries({
-        queryKey: ["community-bans", slug],
+        queryKey: communityKeyRoots.bans(slug),
       });
     },
   });

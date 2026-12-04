@@ -127,7 +127,8 @@ describe("QuizshowPlayerEnd podium", () => {
     );
     const ownTeamName = await screen.findByText("Quokkas");
     expect(ownTeamName.closest('[aria-current="true"]')).not.toBeNull();
-    expect(screen.getByText("+1 more")).toBeInTheDocument();
+    // A lazy catalog line: wait for its namespace to load.
+    expect(await screen.findByText("+1 more")).toBeInTheDocument();
     // The fourth tied team gives up its line to the player's own.
     expect(screen.queryByText("Queens of Trivia")).toBeNull();
   });

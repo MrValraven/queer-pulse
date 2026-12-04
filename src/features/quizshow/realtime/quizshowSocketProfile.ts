@@ -22,7 +22,7 @@ import type {
 } from "./quizshowClientStore";
 import {
   QUIZSHOW_SERVER_FRAME_NAMES,
-  type QuizshowAckFor,
+  type QuizshowPingAck,
 } from "./quizshowFrames";
 
 export type QuizshowRefusalCode = QuizshowErrorCode | QuizshowWsTransportCode;
@@ -257,10 +257,11 @@ export function createQuizshowSocketProfile(input: {
       pingFrameName: "session:ping",
       timeoutMs: QUIZSHOW_LIMITS.sessionPingTimeoutMs,
       isInStep: (ack) => {
-        const pingAck = ack as QuizshowAckFor<"session:ping">;
+        const pingAck = ack as QuizshowPingAck;
         const expectedPhaseId = input.currentPhaseId?.();
+        // The type has no failure arm; the check still guards a malformed ack.
         return (
-          pingAck.ok &&
+          pingAck.ok === true &&
           (expectedPhaseId === undefined || pingAck.phaseId === expectedPhaseId)
         );
       },

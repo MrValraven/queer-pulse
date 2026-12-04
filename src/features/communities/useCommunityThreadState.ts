@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import { viewerPerson } from "./communityPeople";
 import { useCommunityReplies } from "./api/useCommunityReplies";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { replyDtoToThreadReply } from "./api/communities.adapters";
 import { buildRepliesList } from "./communityThread.helpers";
 import { useThreadVoteState } from "./useThreadVoteState";
@@ -34,7 +34,8 @@ export function useCommunityThreadState(
   isMember: boolean,
 ) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { isServerKept, hasServerContentPermissions } =
+    useCommunitySource().capabilities;
   const { user } = useAuth();
 
   const [open, setOpen] = useState(false);
@@ -47,12 +48,13 @@ export function useCommunityThreadState(
   );
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
 
-  const { voted, toggleVote } = useThreadVoteState(slug, data, demoMode);
-  const composer = useThreadComposerState(slug, data, demoMode, user);
+  const { voted, toggleVote } = useThreadVoteState(slug, data, isServerKept);
+  const composer = useThreadComposerState(slug, data, isServerKept, user);
   const opModeration = useThreadOpModerationState(
     slug,
     data,
-    demoMode,
+    isServerKept,
+    hasServerContentPermissions,
     user,
     canModerate,
     isMember,
@@ -62,7 +64,8 @@ export function useCommunityThreadState(
   const replyModeration = useThreadReplyModerationState(
     slug,
     data,
-    demoMode,
+    isServerKept,
+    hasServerContentPermissions,
     user,
     isMember,
     setConfirmDelete,
@@ -126,7 +129,7 @@ export function useCommunityThreadState(
 
   return {
     t,
-    demoMode,
+    hasServerContentPermissions,
     viewer: viewerPerson(user),
     deletePost: opModeration.deletePost,
     deleteReply: replyModeration.deleteReply,

@@ -1,3 +1,4 @@
+import { apiErrorCode } from "../../../shared/api/causeErrorKey";
 import { ApiError, apiGet, apiPatch } from "../../../shared/api/client";
 import type { MemberRefDTO } from "../../../shared/api/refs";
 import type { CommunityBanRuleCitationDTO } from "./communityBans.api";
@@ -70,7 +71,7 @@ export interface CommunityBanRatificationDTO {
 /**
  * The queue for one community, soonest to lapse first.
  *
- * `windowHours` and `fallbackDays` are served rather than assumed so no copy
+ * `windowHours` and `fallbackDays` come from the server so no copy
  * hard-codes "72 hours" or "30 days" and then drifts when the server changes
  * its mind.
  */
@@ -117,8 +118,8 @@ export const decideCommunityBanRatification = (
  *    fallback term, or the bar was lifted underneath the hold.
  *  - `gone` (404): the hold is not there any more.
  *
- * Read off the HTTP status rather than the server's prose, which is
- * server-worded English and not translatable.
+ * Read off the HTTP status, because the server's prose is
+ * untranslatable English.
  */
 export type CommunityBanRatificationRefusal =
   "ownProposal" | "alreadyDecided" | "gone";
@@ -133,24 +134,22 @@ export function communityBanRatificationRefusalFor(
   return null;
 }
 
+/** The machine code a `makePermanent` PATCH is refused with when this
+ *  community has nobody else who could sign it. */
+export const NO_SECOND_SIGNATORY_CODE = "COMMUNITY_BAR_NO_SECOND_SIGNATORY";
+
 /**
  * True when a `makePermanent` PATCH was refused because this community has
  * nobody else who could sign it (a solo owner, the case the whole control
- * exists for). The bar stands at the fallback term and the proposer has to be
- * told so rather than shown a generic failure.
+ * exists for). The bar stands at the fallback term and the proposer is told
+ * so with the specific line.
  *
- * The backend answers 400 with prose and no machine code, so the status alone
- * is not enough: a rule index outside the community's current rules is also a
- * 400 on the same route. The caller therefore passes whether it asked for a
- * permanent bar at all, and the server's sentence is matched as a second,
- * narrowing check. A miss falls through to the generic error, never the other
- * way round.
+ * The backend answers 400 with the machine code
+ * `COMMUNITY_BAR_NO_SECOND_SIGNATORY`, and the code alone decides: the
+ * server's wording can change, and the same route's other 400s (a rule index
+ * outside the community's current rules) carry their own codes. A miss falls
+ * through to the cause line the code table gives.
  */
-export function isNoSecondSignatoryError(
-  error: unknown,
-  wasPermanentRequested: boolean,
-): boolean {
-  if (!wasPermanentRequested) return false;
-  if (!(error instanceof ApiError) || error.status !== 400) return false;
-  return /second signature/i.test(error.message);
+export function isNoSecondSignatoryError(error: unknown): boolean {
+  return apiErrorCode(error) === NO_SECOND_SIGNATORY_CODE;
 }

@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { SectionHead, FadeIn } from "../../shared/components/ui";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import type { Community } from "../homepage/data/types";
 import { CommunityJoinFlowModal } from "./CommunityJoinFlowModal";
 import { CommunityCard } from "./CommunityCard";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useSimilarCommunities } from "./api/useSimilarCommunities";
 import styles from "./SimilarCommunitiesSection.module.css";
 
@@ -28,8 +27,7 @@ export function SimilarCommunitiesSection({
   currentSlug: string;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
-  const { isMember } = useCommunityMembership();
+  const source = useCommunitySource();
   const { communities, isLoading } = useSimilarCommunities(currentSlug);
   const [joining, setJoining] = useState<Community | null>(null);
 
@@ -44,13 +42,7 @@ export function SimilarCommunitiesSection({
             <FadeIn key={community.slug} delay={Math.min(index, 8) * 60}>
               <CommunityCard
                 community={community}
-                joined={
-                  demoMode
-                    ? community.slug
-                      ? isMember(community.slug)
-                      : false
-                    : community.myRole != null
-                }
+                joined={source.isJoined(community)}
                 onJoin={setJoining}
               />
             </FadeIn>

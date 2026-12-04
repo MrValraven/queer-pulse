@@ -2,11 +2,16 @@
 // 6.8): attach, detach, numbering, the lead and the frames the stage sends,
 // pure.
 
+import { vjAttachApplyAt } from "../../../shared/contracts/generated/vj/stage/vj-quantize";
+import {
+  adoptVjRestore,
+  vjRestoreLookups,
+} from "../../../shared/contracts/generated/vj/stage/vj-restore";
 import {
   VJ_CONTRACT_VERSION,
-  canonicalVjStageState,
   type VjAttachRole,
   type VjAttachSuccess,
+  type VjExceptionFrame,
   type VjScreenHealth,
   type VjScreenMicReport,
   type VjScreenPreload,
@@ -16,7 +21,7 @@ import {
 } from "../../../shared/contracts/vj";
 import { VJ_SCREEN_OFFLINE_RETENTION_MS } from "../vj.constants";
 import type { VjDemoLibraryLookup } from "./vjDemoCommandKit";
-import { vjDemoAttachApplyAt } from "./vjDemoQuantize";
+import { resolveVjDemoLookups } from "./vjDemoLookupResolver";
 import { isVjUuid } from "./vjDemoRules";
 import type { VjDemoSetlistLoopingWrite } from "./vjDemoSceneCommands";
 import {
@@ -28,7 +33,6 @@ import {
   vjDemoAckSuccess,
   type VjDemoOutgoing,
 } from "./vjDemoStageInput";
-import { restoreVjDemoStageWithSetlist } from "./vjDemoStageRestore";
 
 export interface VjDemoScreenEntry {
   screenId: string;
@@ -223,7 +227,7 @@ function attachFrameTo(
   tabId: string,
   now: number,
 ): VjDemoOutgoing {
-  const applyAt = vjDemoAttachApplyAt(stage.pendingApplyAt, now);
+  const applyAt = vjAttachApplyAt(stage.pendingApplyAt, now);
   return frameTo(
     "stage:state",
     stageFrame(stage.state, "attach", null, applyAt),
@@ -254,29 +258,36 @@ function attachRemote(
   };
 }
 
-/** Contract 7.13 adoption at revision 0: the restored state, canonical, no
- *  pending applyAt, and the set list's item ids from the restore read
- *  (sequences contract 5.4). Null when the stage keeps its state. */
+/** Contract 7.13 adoption at revision 0 through the generated
+ *  `adoptVjRestore`, its reads answered by the demo library: the restored
+ *  state, canonical, no pending applyAt, and the set list's item ids from the
+ *  restore read (sequences contract 5.4). Null when the stage keeps its
+ *  state; the library is read only for a stage still at revision 0. */
 function restoredStageOf(
   stage: VjDemoStage,
   restoreState: unknown,
   context: VjDemoStageContext,
 ): Pick<VjDemoStage, "state" | "pendingApplyAt" | "setlistItemIds"> | null {
   if (stage.state.revision !== 0 || !isVjRecord(restoreState)) return null;
-  const restored = restoreVjDemoStageWithSetlist(
+  const reads = resolveVjDemoLookups(
+    vjRestoreLookups(restoreState, context.now),
+    context.library,
+  );
+  const adoption = adoptVjRestore(
     stage.state,
     restoreState,
-    context.library,
+    reads,
     context.now,
   );
-  const state = canonicalVjStageState(restored.state);
+  if (adoption === null) return null;
+  const { state, setlistRead } = adoption;
   return {
     state,
     pendingApplyAt: null,
     setlistItemIds:
-      state.activeSetlistId === null || restored.setlistRead === null
+      state.activeSetlistId === null || setlistRead === null
         ? null
-        : [...restored.setlistRead.itemIds],
+        : [...setlistRead.itemIds],
   };
 }
 
@@ -344,7 +355,7 @@ function attachScreen(
     existing.tabId !== null &&
     existing.tabId !== tabId
   ) {
-    const replaced = {
+    const replaced: VjExceptionFrame = {
       status: "error",
       code: "BAD_REQUEST",
       message: "replaced",
@@ -401,7 +412,7 @@ export function reduceAttach(
   if (record.role === "screen")
     return attachScreen(stage, tabId, record, context);
   // The live ValidationPipe answers a malformed attach with an exception and no ack.
-  const exception = {
+  const exception: VjExceptionFrame = {
     status: "error",
     code: "BAD_REQUEST",
     message: "invalid attach",

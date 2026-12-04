@@ -13,7 +13,6 @@ import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useDebouncedValue, useSimulatedLoad } from "../../shared/hooks";
 import { ReportReplyModal } from "../forum/ReportReplyModal";
 import type { LivingCommunity } from "./community.model";
@@ -22,6 +21,7 @@ import {
   useCommunityPostSearch,
   type PulsePaging,
 } from "./api/useCommunityPosts";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { PulseComposerArea } from "./PulseComposerArea";
 import { PulseFeedList } from "./PulseFeedList";
 import { PulseFeedPost } from "./PulseFeedPost";
@@ -70,14 +70,16 @@ export function PulseTab({
   paging: PulsePaging;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { hasSkeletonBeat, hasServerSearch } =
+    useCommunitySource().capabilities;
   const communityTime = useCommunityTime();
   const actions = usePulseTabActions(community);
-  // The 500ms placeholder skeleton is a demo-prototype device. Live mode reads
-  // the real first-page fetch state instead, so cached data paints at once and
-  // a slow fetch is shown honestly for as long as it actually takes.
+  // The 500ms placeholder skeleton is a demo-prototype device
+  // (`hasSkeletonBeat`). Without it the tab reads the real first-page fetch
+  // state, so cached data paints at once and a slow fetch is shown honestly
+  // for as long as it actually takes.
   const isSimulatedLoading = useSimulatedLoad(500);
-  const isLoading = demoMode ? isSimulatedLoading : !!paging.isLoading;
+  const isLoading = hasSkeletonBeat ? isSimulatedLoading : !!paging.isLoading;
 
   // Server-side search across the community's whole history, so a match on
   // page 40 is found without the member ever loading page 40. The term is
@@ -117,9 +119,9 @@ export function PulseTab({
         actions={actions}
       />
 
-      {/* Live only: demo mode has no server to search, and its whole feed is
-          already on screen. */}
-      {!demoMode && (
+      {/* Only with `hasServerSearch`: the demo has no server to search, and
+          its whole feed is already on screen. */}
+      {hasServerSearch && (
         <div className={styles.searchRow}>
           <SearchInput
             value={searchTerm}

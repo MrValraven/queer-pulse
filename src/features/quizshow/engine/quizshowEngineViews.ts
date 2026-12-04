@@ -61,7 +61,11 @@ import {
   wheelBonusViewForCursor,
   wheelViewForCursor,
 } from "../quizshowWheel";
-import { closestNumberOutcomes, normaliseAnswerText } from "./quizshowScoring";
+import { normaliseAnswerText } from "../../../shared/contracts/generated/quizshow/quizshow-answer-normaliser";
+import {
+  closestNumberOutcomes,
+  type ClosestOutcome,
+} from "../../../shared/contracts/generated/quizshow/quizshow-scoring";
 import {
   activePlayerOf,
   activePlayers,
@@ -736,9 +740,9 @@ function closestDistribution(
           answerKey.tolerance,
           submittedValues,
         )
-      : new Map<string, { isClosest: boolean; isWithinBand: boolean }>();
+      : new Map<string, ClosestOutcome>();
   const closestPlayers = eligiblePlayers.filter(
-    (player) => outcomes.get(player.playerId)?.isClosest === true,
+    (player) => outcomes.get(player.playerId) === "closest",
   );
   const firstClosestPlayer = closestPlayers[0];
   return {
@@ -751,7 +755,7 @@ function closestDistribution(
           )?.value ?? null),
     closestNames: closestPlayers.map((player) => player.screenName),
     withinBandCount: [...outcomes.values()].filter(
-      (outcome) => outcome.isWithinBand && !outcome.isClosest,
+      (outcome) => outcome === "band",
     ).length,
   };
 }

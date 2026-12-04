@@ -196,7 +196,6 @@ export function applyGoClip(
   }
   return vjDemoChange(withVjLiveClip(state, liveClipId), {
     isAlwaysChange: true,
-    stamps: { isLiveSourceSet: true },
   });
 }
 
@@ -213,7 +212,6 @@ export function applyGoGenerator(
     }
     return vjDemoChange(withVjLiveGenerator(state, null, null), {
       isAlwaysChange: true,
-      stamps: { isLiveSourceSet: true },
     });
   }
   const choice = readVjGeneratorChoice(
@@ -224,7 +222,7 @@ export function applyGoGenerator(
   if ("error" in choice) return choice;
   return vjDemoChange(
     withVjLiveGenerator(state, choice.generatorId, choice.generatorVariant),
-    { isAlwaysChange: true, stamps: { isLiveSourceSet: true } },
+    { isAlwaysChange: true },
   );
 }
 
@@ -364,10 +362,10 @@ export function applySetStrobe(
   if (typeof isStrobing !== "boolean") {
     return { error: "vj_effect_flag_invalid" };
   }
-  return vjDemoChange(
-    { ...state, effects: { ...state.effects, isStrobing } },
-    { stamps: { isStrobeStarted: isStrobing && !state.effects.isStrobing } },
-  );
+  return vjDemoChange({
+    ...state,
+    effects: { ...state.effects, isStrobing },
+  });
 }
 
 // The dispatcher.

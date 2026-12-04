@@ -1,9 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  actOnCommunityReport,
-  type CommunityModActionInput,
-} from "./communities.api";
+import type { CommunityModActionInput } from "./communities.api";
+import { communityKeyRoots } from "./communityQueryKeys";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * The community reports queue's write path (TS-07 / TS-08).
@@ -22,25 +20,24 @@ import {
  * replaces; the caller reflects the result with its own toast.
  */
 export function useActOnCommunityReport(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, { id: string } & CommunityModActionInput>({
     // The mod tools name the cause on the row's own toast.
     meta: { silentError: true },
     mutationFn: async ({ id, ...body }) => {
-      if (demoMode) return;
-      await actOnCommunityReport(id, body);
+      await source.actOnCommunityReport(id, body);
     },
     onSuccess: () => {
-      if (demoMode) return;
+      if (!source.capabilities.isServerKept) return;
       void queryClient.invalidateQueries({
-        queryKey: ["community-reports", slug],
+        queryKey: communityKeyRoots.reports(slug),
       });
       // A removal changes what the discussion tab renders (the post comes back
       // blanked as a tombstone), so the post feed is stale the moment this
       // lands.
       void queryClient.invalidateQueries({
-        queryKey: ["community-posts", slug],
+        queryKey: communityKeyRoots.posts(slug),
       });
     },
   });

@@ -12,7 +12,8 @@ import { communityErrorText } from "./communityErrors";
 export function useThreadVoteState(
   slug: string,
   data: ThreadData,
-  demoMode: boolean,
+  /** The adapter's `isServerKept`: without it the vote stays local. */
+  isServerKept: boolean,
 ) {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
@@ -23,7 +24,7 @@ export function useThreadVoteState(
   function toggleVote() {
     const next = !voted;
     setVoted(next);
-    if (demoMode || !data.id) return;
+    if (!isServerKept || !data.id) return;
     // A refused vote puts the arrow (and the count derived from it) back where
     // it was, and the toast names the cause, so the UI never keeps showing a
     // vote the server never recorded.

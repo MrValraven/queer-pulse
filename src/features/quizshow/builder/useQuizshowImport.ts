@@ -1,7 +1,6 @@
 import { createElement, useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { ConfirmDialog } from "../../../shared/components/ui";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useFormat } from "../../../shared/i18n/format";
@@ -16,8 +15,9 @@ import {
   quizshowErrorKeyOf,
   quizshowQuizChangedDetailsOf,
 } from "../api/quizshowErrors";
-import { quizshowKeys } from "../api/quizshowKeys";
+import { quizshowKeysFor } from "../api/quizshowKeys";
 import { useImportQuizshowQuiz } from "../api/useQuizshowMutations";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import type { QuizshowSessionScope } from "../quizshowScope";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
@@ -118,7 +118,7 @@ export function useQuizshowImport(
   const format = useFormat();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
+  const keys = quizshowKeysFor(useQuizshowSource().scope);
   const importMutation = useImportQuizshowQuiz(scope);
   const [pendingInput, setPendingInput] = useState<QuizshowImportInput | null>(
     null,
@@ -155,7 +155,7 @@ export function useQuizshowImport(
     if (errorCode === "quizshow_template_not_found") {
       // Unpublished or deleted since the picker loaded, so its card leaves the picker.
       void queryClient.invalidateQueries({
-        queryKey: quizshowKeys.templateCards(demoMode),
+        queryKey: keys.templateCards(),
       });
     }
     showToast(t(quizshowErrorKeyOf(errorCode)), "error");
@@ -166,7 +166,7 @@ export function useQuizshowImport(
   // append sends the new stamp.
   async function showAppendConflict(error: unknown): Promise<void> {
     await queryClient.invalidateQueries({
-      queryKey: quizshowKeys.quizFor(scope, demoMode),
+      queryKey: keys.quizFor(scope),
     });
     showToast(
       appendConflictCopyOf(error, scope, t, (value) => format.time(value)),
@@ -209,9 +209,8 @@ export function useQuizshowImport(
     // Read after the save above lands: the stamp of the quiz the draft now stands on.
     const expectedUpdatedAt = options.readExpectedUpdatedAt
       ? options.readExpectedUpdatedAt()
-      : (queryClient.getQueryData<QuizshowQuizResponse>(
-          quizshowKeys.quizFor(scope, demoMode),
-        )?.quiz?.updatedAt ?? null);
+      : (queryClient.getQueryData<QuizshowQuizResponse>(keys.quizFor(scope))
+          ?.quiz?.updatedAt ?? null);
     try {
       const response = await importMutation.mutateAsync(
         appendInputOf(input, roundIndexes, expectedUpdatedAt),

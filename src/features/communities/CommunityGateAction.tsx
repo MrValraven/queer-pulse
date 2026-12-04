@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { FiCheckCircle, FiClock, FiKey } from "react-icons/fi";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { communityHref } from "../../app/routeMap";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { Button } from "../../shared/components/ui";
 import type { AccessTier, JoinRequestStatus } from "./api/communities.api";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useWithdrawJoinRequestWithFeedback } from "./api/useWithdrawJoinRequestWithFeedback";
 import { useCommunityCopy } from "./useCommunityCopy";
 import { WithdrawJoinRequestModal } from "./WithdrawJoinRequestModal";
@@ -111,14 +111,14 @@ function PendingRequestAction({
   onConfirmingWithdrawChange: (isConfirming: boolean) => void;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useCommunitySource().capabilities;
   const { withdrawRequest } = useCommunityMembership();
   const { showToast } = useToast();
   const withdrawFlow = useWithdrawJoinRequestWithFeedback(slug);
 
   const closeConfirm = () => onConfirmingWithdrawChange(false);
   const confirmWithdraw = () => {
-    if (demoMode) {
+    if (!isServerKept) {
       withdrawRequest(slug);
       showToast(t("communities:detail.withdraw.doneToast"), "success");
       closeConfirm();

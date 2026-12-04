@@ -1,13 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  acceptCommunityRules,
-  getCommunityPreferences,
-  markCommunityWelcomeSeen,
-  setCommunityNotificationLevel,
-  type CommunityNotificationLevel,
-  type CommunityPreferencesDTO,
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type {
+  CommunityNotificationLevel,
+  CommunityPreferencesDTO,
 } from "./communityPreferences.api";
+import { communityKeysFor, communityQueryKeys } from "./communityQueryKeys";
+import { DEFAULT_NOTIFICATION_LEVEL } from "./source/detail";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
+
+export { DEFAULT_NOTIFICATION_LEVEL } from "./source/detail";
 
 /**
  * The viewer's own relationship with one community: how loudly they want to
@@ -32,71 +33,56 @@ export interface CommunityPreferencesResult {
   isError: boolean;
 }
 
-/** The platform default a member starts on: the important thing stays loud,
- *  ordinary chatter does not. Mirrors the backend column default, so the
- *  control never shows a level the server would disagree with while the first
- *  read is still in flight. */
-export const DEFAULT_NOTIFICATION_LEVEL: CommunityNotificationLevel =
-  "announcements";
-
-/** `["community-preferences", slug, demoMode]` — the one key both mutations
+/** `["community-preferences", slug, demoMode]`: the one key both mutations
  *  below invalidate. Exported so a caller can seed or drop it. */
 export const communityPreferencesKey = (
   slug: string | undefined,
   demoMode: boolean,
-) => ["community-preferences", slug, demoMode] as const;
+) => communityQueryKeys.preferences(demoMode, slug);
 
+/** Read through the communities port (`source/detail.ts`). Demo answers the
+ *  default preferences in render and never fetches. */
 export function useCommunityPreferences(
   slug: string | undefined,
   options: { enabled?: boolean } = {},
 ): CommunityPreferencesResult {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
-  const query = useQuery<CommunityPreferencesDTO>({
-    queryKey: communityPreferencesKey(slug, demoMode),
-    enabled: enabled && !demoMode && Boolean(slug),
-    queryFn: () => getCommunityPreferences(slug!),
+  const source = useCommunitySource();
+  const read = useCommunityRead<CommunityPreferencesDTO>({
+    queryKey: communityKeysFor(source.scope).preferences(slug),
+    snapshot: source.communityPreferencesSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    read: () => source.readCommunityPreferences(slug!),
+    enabled: enabled && Boolean(slug),
   });
-
-  if (demoMode) {
-    return {
-      notificationLevel: DEFAULT_NOTIFICATION_LEVEL,
-      welcomeMessage: null,
-      shouldShowWelcome: false,
-      rulesVersion: 1,
-      shouldReacceptRules: false,
-      isLoading: false,
-      isError: false,
-    };
-  }
   return {
     notificationLevel:
-      query.data?.notificationLevel ?? DEFAULT_NOTIFICATION_LEVEL,
-    welcomeMessage: query.data?.welcomeMessage ?? null,
-    shouldShowWelcome: query.data?.shouldShowWelcome ?? false,
-    rulesVersion: query.data?.rulesVersion ?? 1,
+      read.data?.notificationLevel ?? DEFAULT_NOTIFICATION_LEVEL,
+    welcomeMessage: read.data?.welcomeMessage ?? null,
+    shouldShowWelcome: read.data?.shouldShowWelcome ?? false,
+    rulesVersion: read.data?.rulesVersion ?? 1,
     // Defaults to false so a member is never prompted on a failed or in-flight
     // read. Being asked a visit later is better than being asked wrongly.
-    shouldReacceptRules: query.data?.shouldReacceptRules ?? false,
-    isLoading: query.isLoading,
-    isError: query.isError,
+    shouldReacceptRules: read.data?.shouldReacceptRules ?? false,
+    isLoading: read.isLoading,
+    isError: read.isError,
   };
 }
 
-/** PATCH /communities/:slug/preferences — the member's own level. */
+/** PATCH /communities/:slug/preferences: the member's own level. */
 export function useSetCommunityNotificationLevel(slug: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, CommunityNotificationLevel>({
     // The picker toasts its own failure, so silence the global duplicate.
     meta: { silentError: true },
     mutationFn: async (notificationLevel) => {
-      if (demoMode || !slug) return;
-      await setCommunityNotificationLevel(slug, notificationLevel);
+      if (!slug) return;
+      await source.setCommunityNotificationLevel(slug, notificationLevel);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: communityPreferencesKey(slug, demoMode),
+        queryKey: communityKeysFor(source.scope).preferences(slug),
       });
     },
   });
@@ -112,19 +98,19 @@ export function useSetCommunityNotificationLevel(slug: string | undefined) {
  * someone mid-read. It is hidden by the card's own dismissal instead.
  */
 export function useMarkCommunityWelcomeSeen(slug: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, void>({
     // Bookkeeping the member never asked for: a failure must not raise a toast.
     // The worst case is being greeted once more on the next visit.
     meta: { silentError: true },
     mutationFn: async () => {
-      if (demoMode || !slug) return;
-      await markCommunityWelcomeSeen(slug);
+      if (!slug) return;
+      await source.markCommunityWelcomeSeen(slug);
     },
     onSuccess: () => {
       queryClient.setQueryData<CommunityPreferencesDTO>(
-        communityPreferencesKey(slug, demoMode),
+        communityKeysFor(source.scope).preferences(slug),
         (previous) =>
           previous ? { ...previous, shouldShowWelcome: false } : previous,
       );
@@ -142,18 +128,18 @@ export function useMarkCommunityWelcomeSeen(slug: string | undefined) {
  * across their devices.
  */
 export function useAcceptCommunityRules(slug: string | undefined) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, number>({
     // The notice toasts its own outcome, so silence the global duplicate.
     meta: { silentError: true },
     mutationFn: async (acceptedRulesVersion) => {
-      if (demoMode || !slug) return;
-      await acceptCommunityRules(slug, acceptedRulesVersion);
+      if (!slug) return;
+      await source.acceptCommunityRules(slug, acceptedRulesVersion);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: communityPreferencesKey(slug, demoMode),
+        queryKey: communityKeysFor(source.scope).preferences(slug),
       });
     },
   });

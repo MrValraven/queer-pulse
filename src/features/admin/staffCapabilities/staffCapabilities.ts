@@ -50,7 +50,8 @@ export const STAFF_CAPABILITIES = {
   canDeleteFilm: { tier: "admin" },
   /** The VJ stop dialog says it stops every operator's show. */
   canStopEveryVjShow: { tier: "admin" },
-  /** Admin rail entries whose backend is `@Roles(Admin)` alone (PRD-32's
+  /** No reader since the admin rail follows the route gate (R3-18). It once
+   *  gated the rail entries whose backend is `@Roles(Admin)` alone (PRD-32's
    *  legal register). */
   seesAdminOnlyRail: { tier: "admin" },
   /** `/admin/overview` (`@Roles(Admin)`) as the rail's badge source. */
@@ -68,7 +69,9 @@ export const STAFF_CAPABILITIES = {
   seesMaintainerControls: { tier: "admin", staysOnWhileSimulated: true },
 
   // Moderator tier.
-  /** The whole admin rail, the Overview link included (OPS-03). */
+  /** No reader outside tests since the admin rail follows the route gate
+   *  (R3-18): `isRouteOpenToViewer` decides each rail entry and the Overview
+   *  link now. It once gated the whole rail (OPS-03). */
   seesFullConsole: { tier: "mod" },
   /** The rail badges behind `@Roles(Moderator, Admin)` queues. */
   readsModeratorQueues: { tier: "mod" },

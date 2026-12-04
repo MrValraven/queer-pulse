@@ -1,8 +1,7 @@
 import { FiCheck, FiArrowRight } from "react-icons/fi";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { Community } from "../homepage/data/types";
-import { getLiving } from "./livingCommunities.data";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { AccessTierBadge } from "./CommunityBadges";
 import { CommunityCardShell } from "./CommunityCardShell";
 import styles from "./CommunitiesPage.module.css";
@@ -17,16 +16,14 @@ export function CommunityCard({
   onJoin: (c: Community) => void;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
-  const living = demoMode ? getLiving(community.slug) : undefined;
-  // Live trusts the card's own DTO tier. The mock living registry is a demo
-  // fixture and would otherwise describe a real community whose slug happens
-  // to match one of the prototype's (an instant-join door on a space that
-  // actually reviews requests, or the reverse).
-  const tier =
-    living?.accessTier ??
-    community.accessTier ??
-    (community.privateBadge ? "private" : "public");
+  const source = useCommunitySource();
+  const living = source.livingFor(community.slug);
+  // `source.accessTierOf`: live trusts the card's own DTO tier. The mock
+  // living registry is a demo fixture and would otherwise describe a real
+  // community whose slug happens to match one of the prototype's (an
+  // instant-join door on a space that actually reviews requests, or the
+  // reverse), so only the demo adapter reads it.
+  const tier = source.accessTierOf(community);
   const isPrivate = tier === "private";
   const roster = living?.roster.slice(0, 4) ?? [];
   // Demo's flagship communities carry their week on the `living` mock; every
@@ -58,8 +55,8 @@ export function CommunityCard({
       /* The community's own square mark, on the same terms as the cover: only
          the live card DTO carries one, so a demo card and a live community that
          set none draw no mark at all. A placeholder mark would misrepresent an
-         unset one. Always read off the view-model: `getLiving` is a demo
-         registry, gated on `demoMode` above. */
+         unset one. Always read off the view-model: `source.livingFor` answers
+         the demo registry, and the live adapter answers no fixture. */
       avatarImageUrl={community.avatarImageUrl}
       tags={community.tags}
       roster={roster}

@@ -164,7 +164,8 @@ export function PulseReplyThread({
   thread,
   viewer,
   isMember,
-  demoMode,
+  isServerKept,
+  hasServerContentPermissions,
   isOwnLiveReply,
   onReportReply,
 }: {
@@ -172,17 +173,19 @@ export function PulseReplyThread({
   thread: PulseReplyThreadState;
   viewer: Person | null;
   isMember: boolean;
-  demoMode: boolean;
+  isServerKept: boolean;
+  hasServerContentPermissions: boolean;
   isOwnLiveReply: (reply: PostReply) => boolean;
   onReportReply?: (reply: PostReply) => void;
 }) {
-  const replyActions = usePulseReplyActions(post, demoMode);
+  const replyActions = usePulseReplyActions(post, isServerKept);
   const entries = buildPulseReplyEntries({
     replies: thread.replies,
     overrides: replyActions.overrides,
     locallyAddedReplyIds: thread.locallyAddedReplyIds,
     isMember,
-    demoMode,
+    isServerKept,
+    hasServerContentPermissions,
     isOwnLiveReply,
   });
   const deleteTarget = replyActions.deleteTarget;

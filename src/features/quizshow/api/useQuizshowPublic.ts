@@ -1,15 +1,13 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../shared/api/client";
 import {
   QUIZSHOW_JOIN_CODE_PATTERN,
   type QuizshowJoinPreview,
 } from "../../../shared/contracts/quizshow";
 import { normaliseJoinCode } from "../quizshowPaths";
-import { getQuizshowJoinPreview } from "./quizshow.api";
-import { quizshowKeys } from "./quizshowKeys";
-import { demoJoinPreview } from "./quizshowDemoStore";
+import { quizshowKeysFor } from "./quizshowKeys";
 import { shouldRetryQuizshowRead } from "./useQuizshowQuiz";
+import { useQuizshowSource } from "./useQuizshowSource";
 
 /** A finished session (410) and a rate limit (429) answer the same on an
  *  immediate retry, on top of the shared rule's access and absence refusals. */
@@ -47,10 +45,11 @@ function shapedJoinCodeOf(code: string | null): string | null {
 export function useQuizshowJoinPreview(
   code: string | null,
 ): UseQueryResult<QuizshowJoinPreview> {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const shapedCode = shapedJoinCodeOf(code);
   return useQuery<QuizshowJoinPreview>({
-    queryKey: quizshowKeys.joinPreview(shapedCode ?? "", demoMode),
+    queryKey: keys.joinPreview(shapedCode ?? ""),
     enabled: shapedCode !== null,
     staleTime: 0,
     retry: shouldRetryJoinPreview,
@@ -60,9 +59,7 @@ export function useQuizshowJoinPreview(
       if (shapedCode === null) {
         throw new Error("A join preview needs a six-character join code");
       }
-      return demoMode
-        ? demoJoinPreview(shapedCode)
-        : getQuizshowJoinPreview(shapedCode, signal);
+      return source.readJoinPreview(shapedCode, signal);
     },
   });
 }

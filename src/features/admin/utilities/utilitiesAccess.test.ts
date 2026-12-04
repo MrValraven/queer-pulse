@@ -4,8 +4,7 @@ import { routes } from "../../../app/routeMap";
 import { visibleAdminNavSections } from "../../../shared/components/layout/adminNav.data";
 
 function navDestinations(options: {
-  isFullConsole: boolean;
-  isAdmin: boolean;
+  role: "member" | "moderator" | "admin";
   staffRoles: Parameters<typeof visibleAdminNavSections>[0]["staffRoles"];
 }): string[] {
   return visibleAdminNavSections(options).flatMap((section) =>
@@ -26,8 +25,7 @@ describe("Utilities access", () => {
 
   it("shows the Utilities link to a moderator", () => {
     const destinations = navDestinations({
-      isFullConsole: true,
-      isAdmin: false,
+      role: "moderator",
       staffRoles: [],
     });
     expect(destinations).toContain(routes.adminUtilities);
@@ -35,8 +33,7 @@ describe("Utilities access", () => {
 
   it("hides the Utilities link from a member who holds only a staff grant", () => {
     const destinations = navDestinations({
-      isFullConsole: false,
-      isAdmin: false,
+      role: "member",
       staffRoles: ["product_manager", "housing_moderator", "editorial"],
     });
     expect(destinations).not.toContain(routes.adminUtilities);

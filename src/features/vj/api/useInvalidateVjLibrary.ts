@@ -1,36 +1,36 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjLibraryChange } from "../../../shared/contracts/vj";
 import {
   vjInvalidationTargetsOf,
   type VjInvalidationTarget,
 } from "./vjLibraryInvalidation";
-import { vjKeys } from "./vjKeys";
+import { useVjSource } from "./useVjSource";
+import { vjKeysFor, type VjKeys } from "./vjKeys";
 
 /** The query key a target marks stale. The two roots match every pack in both
  *  modes; the rest carry the current mode flag. */
 function queryKeyOf(
   target: VjInvalidationTarget,
-  isDemoMode: boolean,
+  keys: VjKeys,
 ): readonly unknown[] {
   switch (target.kind) {
     case "root":
-      return vjKeys.root;
+      return keys.root;
     case "packs":
-      return vjKeys.packs(isDemoMode);
+      return keys.packs();
     case "clips":
-      return vjKeys.clips(isDemoMode);
+      return keys.clips();
     case "packClipsRoot":
-      return vjKeys.packClipsRoot;
+      return keys.packClipsRoot;
     case "packClips":
-      return vjKeys.packClips(target.packId, isDemoMode);
+      return keys.packClips(target.packId);
     case "packEventRoot":
-      return vjKeys.packEventRoot;
+      return keys.packEventRoot;
     case "scenes":
-      return vjKeys.scenes(isDemoMode);
+      return keys.scenes();
     case "setlists":
-      return vjKeys.setlists(isDemoMode);
+      return keys.setlists();
   }
 }
 
@@ -46,15 +46,16 @@ export function useInvalidateVjLibrary(): (
   change: VjLibraryChange | null,
 ) => void {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
+  const { scope } = useVjSource();
   return useCallback(
     (change) => {
+      const keys = vjKeysFor(scope);
       for (const target of vjInvalidationTargetsOf(change)) {
         void queryClient.invalidateQueries({
-          queryKey: queryKeyOf(target, demoMode),
+          queryKey: queryKeyOf(target, keys),
         });
       }
     },
-    [queryClient, demoMode],
+    [queryClient, scope],
   );
 }

@@ -1,12 +1,14 @@
-import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import {
+  useMutation,
+  useQueryClient,
+  type UseMutationResult,
+} from "@tanstack/react-query";
 import type { VjLiveDTO, VjLiveStoppedDTO } from "../../../shared/contracts/vj";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import type { TFunction } from "../../../shared/i18n/types";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { useDemoAwareMutation } from "../../admin/api/demoAwareMutation";
-import { stopVjLive, stopVjLiveConnection } from "../api/vj.api";
-import { vjKeys } from "../api/vjKeys";
+import { useVjSource } from "../api/useVjSource";
+import { vjKeysFor } from "../api/vjKeys";
 import { vjLiveCountLine } from "./vjLiveCounts";
 
 /** The live list without one connection; a stage left empty leaves too. */
@@ -56,40 +58,32 @@ export function useStopVjLive(): UseMutationResult<
   void,
   VjLiveStopContext
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const liveKey = vjKeys.live(demoMode);
-  return useDemoAwareMutation<VjLiveStoppedDTO, Error, void, VjLiveStopContext>(
-    {
-      demoMode,
-      demoLatencyMs: 0,
-      meta: { silentError: true },
-      demoResult: async () => {
-        const { demoStopVjLive } = await import("../demo/vjDemoLive");
-        return demoStopVjLive();
-      },
-      live: () => stopVjLive(),
-      onMutate: () => ({
-        idleStageCountBefore:
-          queryClient.getQueryData<VjLiveDTO>(liveKey)?.idleStageCount ?? 0,
-      }),
-      onSuccess: (stopped, _variables, context) => {
-        queryClient.setQueryData<VjLiveDTO>(liveKey, {
-          stages: [],
-          idleStageCount: 0,
-        });
-        showToast(
-          stoppedLineOf(t, stopped, context?.idleStageCountBefore ?? 0),
-          "success",
-        );
-      },
-      onSettled: () => {
-        void queryClient.invalidateQueries({ queryKey: liveKey });
-      },
+  const liveKey = vjKeysFor(source.scope).live();
+  return useMutation<VjLiveStoppedDTO, Error, void, VjLiveStopContext>({
+    meta: { silentError: true },
+    mutationFn: () => source.stopLive(),
+    onMutate: () => ({
+      idleStageCountBefore:
+        queryClient.getQueryData<VjLiveDTO>(liveKey)?.idleStageCount ?? 0,
+    }),
+    onSuccess: (stopped, _variables, context) => {
+      queryClient.setQueryData<VjLiveDTO>(liveKey, {
+        stages: [],
+        idleStageCount: 0,
+      });
+      showToast(
+        stoppedLineOf(t, stopped, context?.idleStageCountBefore ?? 0),
+        "success",
+      );
     },
-  );
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: liveKey });
+    },
+  });
 }
 
 /** Stops one screen or remote. Its row leaves at once on success, and on a
@@ -99,22 +93,12 @@ export function useStopVjLiveConnection(): UseMutationResult<
   Error,
   { connectionId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const queryClient = useQueryClient();
-  const liveKey = vjKeys.live(demoMode);
-  return useDemoAwareMutation<
-    VjLiveStoppedDTO,
-    Error,
-    { connectionId: string }
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  const liveKey = vjKeysFor(source.scope).live();
+  return useMutation<VjLiveStoppedDTO, Error, { connectionId: string }>({
     meta: { silentError: true },
-    demoResult: async ({ connectionId }) => {
-      const { demoStopVjLiveConnection } = await import("../demo/vjDemoLive");
-      return demoStopVjLiveConnection(connectionId);
-    },
-    live: ({ connectionId }) => stopVjLiveConnection(connectionId),
+    mutationFn: ({ connectionId }) => source.stopLiveConnection(connectionId),
     onSuccess: (_stopped, { connectionId }) => {
       queryClient.setQueryData<VjLiveDTO>(liveKey, (live) =>
         live === undefined ? live : withoutConnection(live, connectionId),

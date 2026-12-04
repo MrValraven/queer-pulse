@@ -1,5 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useCanOpenRoute } from "../../../app/authGate";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { routes } from "../../../app/routeMap";
 import { useStaffCapabilities } from "../../../features/admin/staffCapabilities/useStaffCapabilities";
 import { useAdminOverview } from "../../../features/admin/api/useAdminOverview";
 import { useModReports } from "../../../features/admin/api/useModReports";
@@ -14,7 +16,6 @@ import {
 } from "../../../features/admin/musicEvents/api/useMusicEvents";
 import { useLeadDueCount } from "../../../features/admin/leads/api/useLeadDueCount";
 import { useCulturalTaskDueCount } from "../../../features/admin/culturalProduction/api/useCulturalTaskDueCount";
-import { useMyStaffRoles } from "../../../features/auth/api/useMyStaffRoles";
 import type { AdminNavBadgeUnavailable } from "./AdminAlertsPopover";
 import type { AdminNavBadgeCounts } from "./adminNavMatching";
 
@@ -69,8 +70,8 @@ export function useAdminNavBadgeStatus(): AdminNavBadgeStatus {
   // builds `triage.openReports` from exactly that filter.
   //
   // THE ROLE SPLIT IS LOAD-BEARING. `/admin/overview` is `@Roles(Admin)`
-  // alone, while this rail also renders for a moderator (`AdminSidebar`'s
-  // `isFullConsole`) and for a grant holder. Pointing every viewer at the
+  // alone, while this rail also renders for a moderator and for a grant
+  // holder. Pointing every viewer at the
   // overview would 403 for a moderator on every admin page and quietly show
   // them a zero on the queue they work daily. So a moderator keeps the
   // `/mod/reports` source, which their role can read. A grant holder can read
@@ -85,35 +86,43 @@ export function useAdminNavBadgeStatus(): AdminNavBadgeStatus {
   //     staff grant (`RolesOrStaffGuard`).
   //   `/admin/housing/join-requests`, `/admin/overview`: `@Roles(Admin)` alone.
   //   `/admin/listings/claims`: `@Roles(Moderator, Admin)` or the
-  //     `directory_moderator` staff grant (`RolesOrStaffGuard`).
+  //     `directory_moderator` staff grant (`RolesOrStaffGuard`); the page
+  //     gate below opens `/admin/listings` to the same viewers.
   // A disabled query's badge reads 0 whatever its cache entry holds.
   const { demoMode } = useDemoMode();
-  // Grants come from the same source `AdminSidebar` filters the rail with. It
-  // already treats an admin (a simulated one in the demo) as holding every
-  // grant.
-  const staffRoles = useMyStaffRoles();
-  // The badge access follows the same capabilities the rail reads, so in the
-  // demo it follows the role switcher.
-  const { readsAdminOverview, readsModeratorQueues } = useStaffCapabilities();
+  // The role is the one the rail reads, so in the demo it follows the role
+  // switcher. The grants behind each page badge come from `useCanOpenRoute`.
+  const { role, readsAdminOverview, readsModeratorQueues } =
+    useStaffCapabilities();
+  // The page badges below follow the route gate for their page, the same
+  // rule the rail and the gate itself read, so a badge counts exactly when
+  // its page opens to the viewer's role and grants.
+  const canOpenRoute = useCanOpenRoute(role);
   const hasAdminOverviewAccess = readsAdminOverview;
   const hasModeratorQueueAccess = readsModeratorQueues;
-  const hasPartnerApplicationsAccess = staffRoles.includes("partnerships");
-  const hasListingClaimsAccess =
-    hasModeratorQueueAccess || staffRoles.includes("directory_moderator");
-  // `AdminMusicEventsController` admits an admin or the
-  // `music_manager_producer` grant; `useMyStaffRoles` already lists every grant
-  // for an admin, a simulated one in the demo included.
-  const hasMusicEventsAccess = staffRoles.includes("music_manager_producer");
-  // `AdminLeadsController` admits the same two: an admin or the
-  // `music_manager_producer` grant.
-  const hasLeadsAccess = staffRoles.includes("music_manager_producer");
-  // `AdminCulturalProductionController` admits a moderator, an admin and
-  // either grant; an admin, a simulated one in the demo included, holds every
-  // grant already.
-  const hasCulturalProductionAccess =
-    hasModeratorQueueAccess ||
-    staffRoles.includes("cultural_producer") ||
-    staffRoles.includes("music_manager_producer");
+  // The gate opens /admin/partner-applications to an admin or the
+  // `partnerships` grant, the pair `RolesOrStaffGuard` admits.
+  const hasPartnerApplicationsAccess = canOpenRoute(
+    routes.adminPartnerApplications,
+  );
+  // The gate opens /admin/listings to a moderator (user decision D8,
+  // 2026-12-04), an admin and the `directory_moderator` grant, the set
+  // `AdminListingsController` admits. The badge follows the page's gate like
+  // the others, so a member without the grant sends no claims request.
+  const hasListingClaimsAccess = canOpenRoute(routes.adminListings);
+  // The gate opens /admin/music-events to an admin or the
+  // `music_manager_producer` grant, the pair `AdminMusicEventsController`
+  // admits.
+  const hasMusicEventsAccess = canOpenRoute(routes.adminMusicEvents);
+  // The gate opens /admin/leads to the same two, the pair
+  // `AdminLeadsController` admits.
+  const hasLeadsAccess = canOpenRoute(routes.adminLeads);
+  // The gate opens /admin/cultural-production to a moderator, an admin and
+  // either the `cultural_producer` or the `music_manager_producer` grant, the
+  // set `AdminCulturalProductionController` admits.
+  const hasCulturalProductionAccess = canOpenRoute(
+    routes.adminCulturalProduction,
+  );
   const overview = useAdminOverview({ isEnabled: hasAdminOverviewAccess });
   const modReports = useModReports(
     undefined,

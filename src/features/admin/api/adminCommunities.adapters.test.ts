@@ -218,6 +218,32 @@ describe("detailDtoToCommunity", () => {
     expect(community.moderators[1]?.isOwner).toBe(false);
   });
 
+  it("maps a co_owner moderator entry onto a co-owner seat", () => {
+    const community = detailDtoToCommunity(
+      {
+        ...baseDetailDto,
+        moderators: [
+          {
+            ...baseModeratorDto,
+            userId: "00000000-0000-0000-0000-0000000000a3",
+            slug: "mara-costa",
+            name: "Mara Costa",
+            initials: "MC",
+            role: "co_owner",
+            joinedAt: "2024-06-01T00:00:00.000Z",
+          },
+        ],
+      },
+      translate,
+      fmt,
+    );
+    expect(community.moderators[0]).toMatchObject({
+      role: "Co-owner since Jun 2024",
+      isOwner: false,
+      isCoOwner: true,
+    });
+  });
+
   it("maps the scoped queue onto the QueueItem view shape", () => {
     const community = detailDtoToCommunity(
       {

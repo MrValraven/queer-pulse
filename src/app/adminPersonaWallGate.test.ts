@@ -8,8 +8,7 @@ import { elevatingCapabilities, requiredRole } from "./authGate";
 import { routes } from "./routeMap";
 
 function navDestinations(options: {
-  isFullConsole: boolean;
-  isAdmin: boolean;
+  role: "member" | "moderator" | "admin";
   staffRoles: StaffRoleId[];
 }): string[] {
   return visibleAdminNavSections(options).flatMap((section) =>
@@ -37,22 +36,21 @@ describe("Directory wall console gate", () => {
   });
 
   it("puts it on an admin's rail", () => {
-    expect(
-      navDestinations({ isFullConsole: true, isAdmin: true, staffRoles: [] }),
-    ).toContain(routes.adminPersonaWall);
+    expect(navDestinations({ role: "admin", staffRoles: [] })).toContain(
+      routes.adminPersonaWall,
+    );
   });
 
   it("leaves it off a moderator's rail", () => {
     expect(
-      navDestinations({ isFullConsole: true, isAdmin: false, staffRoles: [] }),
+      navDestinations({ role: "moderator", staffRoles: [] }),
     ).not.toContain(routes.adminPersonaWall);
   });
 
   it("leaves it off a directory moderator's rail", () => {
     expect(
       navDestinations({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["directory_moderator"],
       }),
     ).not.toContain(routes.adminPersonaWall);

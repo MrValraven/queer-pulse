@@ -1,53 +1,55 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../shared/api/client";
-import { governanceCause, governanceErrorText } from "./governanceErrors";
+import { USE_SHARED_CAUSE } from "../../shared/api/causeErrorKey";
+import {
+  GOVERNANCE_REFUSAL_KEYS,
+  governanceCause,
+  governanceErrorText,
+} from "./governanceErrors";
 
 const restricted = () =>
   new ApiError(403, "Your account is restricted", {
     code: "ACCOUNT_RESTRICTED",
   });
 
-describe("governanceCause: proposal rules", () => {
+describe("governanceCause: sentences other domains still send uncoded", () => {
+  it("reads the barter routes' uncoded 404 as the gone proposal", () => {
+    expect(governanceCause(new ApiError(404, "Proposal not found"))).toEqual({
+      key: "governance:error.proposalGone",
+    });
+  });
+});
+
+describe("governanceCause: each catalog code keeps the line its sentence had", () => {
   it.each([
-    [
-      400,
-      "Voting is closed for this proposal",
-      "governance:error.votingClosed",
-    ],
-    [
-      400,
-      "Voting has not opened for this proposal yet",
-      "governance:error.votingNotOpen",
-    ],
+    [400, "GOVERNANCE_VOTING_CLOSED", "governance:error.votingClosed"],
+    [400, "GOVERNANCE_VOTING_NOT_OPEN", "governance:error.votingNotOpen"],
+    [403, "GOVERNANCE_VOTE_ON_SELF", "governance:error.voteOnSelf"],
+    [400, "GOVERNANCE_NOT_GATHERING", "governance:error.notGathering"],
+    [400, "GOVERNANCE_COSIGN_WINDOW_CLOSED", "governance:error.windowClosed"],
     [
       403,
-      "You cannot vote on a proposal about yourself",
-      "governance:error.voteOnSelf",
-    ],
-    [404, "Proposal not found", "governance:error.proposalGone"],
-    [
-      400,
-      "This proposal is not gathering co-signatures",
-      "governance:error.notGathering",
-    ],
-    [
-      400,
-      "The co-signature window for this motion has closed",
-      "governance:error.windowClosed",
-    ],
-    [
-      403,
-      "The member who filed a motion cannot withdraw their own founding signature",
+      "GOVERNANCE_FOUNDING_SIGNATURE_FIXED",
       "governance:error.founderSignature",
     ],
-    [
-      429,
-      "You already have 3 motions gathering co-signatures. Wait for one of them to be screened, rejected, or to lapse before filing another.",
-      "governance:error.motionCap",
-    ],
-  ])("reads %i %j as %s", (status, message, key) => {
-    expect(governanceCause(new ApiError(status, message))).toEqual({ key });
+    [404, "GOVERNANCE_PROPOSAL_NOT_FOUND", "governance:error.proposalGone"],
+    [429, "GOVERNANCE_MOTION_CAP_REACHED", "governance:error.motionCap"],
+  ])("reads %i %s as %s", (status, code, key) => {
+    expect(governanceCause(new ApiError(status, "x", { code }))).toEqual({
+      key,
+    });
   });
+
+  it.each(Object.entries(GOVERNANCE_REFUSAL_KEYS))(
+    "resolves %s through the complete map",
+    (code, key) => {
+      const expected =
+        key === USE_SHARED_CAUSE ? "shared:apiError.reasonInvalid" : key;
+      expect(governanceCause(new ApiError(400, "x", { code }))).toEqual({
+        key: expected,
+      });
+    },
+  );
 });
 
 describe("governanceCause: shared fallbacks", () => {
@@ -102,7 +104,9 @@ describe("governanceErrorText", () => {
     expect(
       governanceErrorText(
         (key) => `text:${key}`,
-        new ApiError(400, "Voting is closed for this proposal"),
+        new ApiError(400, "Voting is closed for this proposal", {
+          code: "GOVERNANCE_VOTING_CLOSED",
+        }),
       ),
     ).toBe("text:governance:error.votingClosed");
   });

@@ -620,20 +620,35 @@ const ADMIN_CONSOLE_RULES: readonly AccessRule[] = [
     // (`?tab=claims`), because `matchPath` tests the pathname alone. The
     // create page's rail entry carries `isAdminOnly: true` and no
     // `capabilities`, which is the other half of the same decision.
+    //
+    // User decision D8 (2026-12-04): moderators open these pages too. All
+    // three controllers are `@Roles(Moderator, Admin)` plus
+    // `@StaffRoles('directory_moderator')`, so the tier half is "mod".
     patterns: [
       routes.adminListings,
       routes.adminSafeSpaces,
       `${routes.adminSafeSpaces}/*`,
     ],
+    role: "mod",
     grantsThatOpen: ["directory_moderator"],
   },
   {
-    // The resource library: guides, service listings, member suggestions and
-    // the feedback ratings. Publishing or deleting a guide stays admin-only,
-    // enforced per method on the backend.
+    // The resource guide console, its glossary
+    // (`routes.adminGlossary` sits under this prefix) and the guide workspace.
+    // User decision D8 (2026-12-04): moderators open them.
+    // `AdminResourcesController` and `AdminGlossaryController` are
+    // `@Roles(Moderator, Admin)` plus `@StaffRoles('resource_curator')`;
+    // publishing, unpublishing and deleting a guide narrow back to
+    // `@Roles(Admin)` per method. Kept apart from the rule below because
+    // the rest of the resource library is `@Roles(Admin)` at the class level.
+    patterns: [routes.adminResourceGuides, `${routes.adminResourceGuides}/*`],
+    role: "mod",
+    grantsThatOpen: ["resource_curator"],
+  },
+  {
+    // The rest of the resource library: service listings, member suggestions
+    // and the guide feedback ratings. Admins and `resource_curator` holders.
     patterns: [
-      routes.adminResourceGuides,
-      `${routes.adminResourceGuides}/*`,
       routes.adminResourceListings,
       `${routes.adminResourceListings}/*`,
       routes.adminResourceSuggestions,
@@ -682,15 +697,25 @@ const ADMIN_CONSOLE_RULES: readonly AccessRule[] = [
     patterns: [
       routes.adminCommunities,
       `${routes.adminCommunities}/*`,
-      routes.adminCommunityTagRequests,
-      `${routes.adminCommunityTagRequests}/*`,
       routes.adminCommunitySpaceRequests,
       `${routes.adminCommunitySpaceRequests}/*`,
+    ],
+    grantsThatOpen: ["communities"],
+  },
+  {
+    // The community queues moderators work. User decision D8 (2026-12-04):
+    // moderators open them. `AdminCommunityTagRequestsController`,
+    // `AdminTopicsController` and `AdminReadingGroupProposalsController` are
+    // each `@Roles(Moderator, Admin)` plus `@StaffRoles('communities')`.
+    patterns: [
+      routes.adminCommunityTagRequests,
+      `${routes.adminCommunityTagRequests}/*`,
       routes.adminTopics,
       `${routes.adminTopics}/*`,
       routes.adminReadingGroupProposals,
       `${routes.adminReadingGroupProposals}/*`,
     ],
+    role: "mod",
     grantsThatOpen: ["communities"],
   },
   {

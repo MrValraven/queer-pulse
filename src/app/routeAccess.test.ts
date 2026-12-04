@@ -26,6 +26,7 @@ import {
   isDemoOnlyNavPath,
   isGatedPath,
   isGuestOnlyPath,
+  isRouteOpenToViewer,
   isQuizshowHostingPath,
   isQuizshowStaffPath,
   requiredCapability,
@@ -194,11 +195,21 @@ function pathOf(to: string): string {
   return to.split(/[?#]/)[0] || "/";
 }
 
+/** The account tier one console viewer holds. */
+function roleOf(viewer: ConsoleViewer): "member" | "moderator" | "admin" {
+  if (viewer.isAdmin) return "admin";
+  return viewer.isModerator ? "moderator" : "member";
+}
+
+/** The viewer the route gate reads for one console viewer. */
+function railViewerOf(viewer: ConsoleViewer) {
+  return { role: roleOf(viewer), staffRoles: viewer.grants };
+}
+
 /** The rail items one viewer is shown, with Pulse Live visible to everyone. */
 function railItems(viewer: ConsoleViewer): AdminNavItem[] {
   return visibleAdminNavSections({
-    isFullConsole: viewer.isAdmin || viewer.isModerator,
-    isAdmin: viewer.isAdmin,
+    role: roleOf(viewer),
     staffRoles: viewer.grants,
     visibleFeatures: ["quizshow"],
   }).flatMap((section) => section.items);
@@ -224,18 +235,53 @@ describe("admin rail and route gate", () => {
     const bounced: string[] = [];
     for (const viewer of CONSOLE_VIEWERS) {
       for (const item of railItems(viewer)) {
-        // A moderator is shown the account-tier items that carry no
-        // `isAdminOnly` flag, and most of those sit behind the gate's blanket
-        // admin rule. That is deliberate presentation (`isAdminOnly` marks
-        // only the entries whose presence alone says too much), so for a
-        // moderator only the capability-gated items are held to the gate.
-        if (viewer.isModerator && !item.capabilities) continue;
+        // The rail follows the gate for every viewer, moderators included:
+        // `visibleAdminNavSections` offers an item only when
+        // `isRouteOpenToViewer` opens its path, so each offered item must
+        // also pass this test's own reading of the gate rules.
         if (!isOpenedByGate(viewer, pathOf(item.to))) {
           bounced.push(`${viewer.name}: ${item.to}`);
         }
       }
     }
     expect(bounced).toEqual([]);
+  });
+
+  it("offers a moderator only links that both the rail check and the gate open, D8 pages included", () => {
+    const moderator = CONSOLE_VIEWERS.find(
+      (viewer) => viewer.name === "moderator",
+    );
+    if (!moderator) throw new Error("The moderator console viewer is missing");
+    const offeredPaths = railItems(moderator).map((item) => pathOf(item.to));
+    expect(offeredPaths.length).toBeGreaterThan(0);
+    for (const offeredPath of offeredPaths) {
+      expect(isRouteOpenToViewer(offeredPath, railViewerOf(moderator))).toBe(
+        true,
+      );
+      expect(isOpenedByGate(moderator, offeredPath)).toBe(true);
+    }
+    for (const decisionD8Path of [
+      routes.adminListings,
+      routes.adminSafeSpaces,
+      routes.adminCommunityTagRequests,
+      routes.adminTopics,
+      routes.adminReadingGroupProposals,
+      routes.adminResourceGuides,
+    ]) {
+      expect(offeredPaths).toContain(decisionD8Path);
+    }
+  });
+
+  it("keeps account-tier pages out of a moderator's rail", () => {
+    const moderator = CONSOLE_VIEWERS.find(
+      (viewer) => viewer.name === "moderator",
+    );
+    if (!moderator) throw new Error("The moderator console viewer is missing");
+    const offeredPaths = railItems(moderator).map((item) => pathOf(item.to));
+    for (const adminTierPath of [routes.adminMembers, routes.adminSettings]) {
+      expect(isOpenedByGate(moderator, adminTierPath)).toBe(false);
+      expect(offeredPaths).not.toContain(adminTierPath);
+    }
   });
 
   it("offers each grant holder every item that grant opens", () => {
@@ -360,8 +406,7 @@ describe("admin rail links and path helpers", () => {
   it("hides the Pulse Live items from staff without Pulse Live access", () => {
     for (const isAdmin of [true, false]) {
       const destinations = visibleAdminNavSections({
-        isFullConsole: true,
-        isAdmin,
+        role: isAdmin ? "admin" : "moderator",
         staffRoles: [],
         visibleFeatures: [],
       }).flatMap((section) => section.items.map((item) => item.to));
@@ -387,8 +432,7 @@ describe("admin rail links and path helpers", () => {
   it("gives a vj_operator-only holder a rail of VJ alone", () => {
     expect(
       visibleAdminNavSections({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["vj_operator"],
       }).flatMap((section) => section.items.map((item) => item.to)),
     ).toEqual([routes.adminVj]);

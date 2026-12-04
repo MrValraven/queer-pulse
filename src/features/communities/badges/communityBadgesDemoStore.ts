@@ -6,6 +6,7 @@ import {
 } from "../../members/data/members";
 import { isCoOwnerRole, isOwnerRole, isStaffRole } from "../communityStaffRole";
 import { getLiving } from "../livingCommunities.data";
+import type { AccessTier } from "../api/communities.api";
 import type { CommunityRole } from "../membership.types";
 import { findDemoSpace } from "../spaces.data";
 import type {
@@ -67,6 +68,13 @@ export interface CommunityBadgesDemoViewer {
   role: CommunityRole | null;
   isMember: boolean;
   isSpace: boolean;
+  /**
+   * The community's join tier under the demo tier rule, passed in by the
+   * badges slice (it reads the session's founded communities and edits,
+   * which this module-level store cannot). A caller that omits it gets the
+   * living fixture's tier, then "public".
+   */
+  accessTier?: AccessTier;
 }
 
 interface StoredBadge {
@@ -290,7 +298,8 @@ function assertBoardReadable(
   slug: string,
   viewer: CommunityBadgesDemoViewer,
 ): void {
-  const accessTier = getLiving(slug)?.accessTier ?? "public";
+  const accessTier =
+    viewer.accessTier ?? getLiving(slug)?.accessTier ?? "public";
   if (!viewer.isMember && accessTier !== "public") {
     throw communityBadgeRefusal("COMMUNITY_MEMBERS_ONLY");
   }

@@ -7,7 +7,7 @@ import type { QuizshowDryRunSlice } from "./quizshowDryRunQuiz";
 import type { QuizshowLocalProblem } from "./quizshowValidation";
 import { QuizshowBlockedTip } from "./QuizshowBlockedTip";
 import { useQuizshowBlockedTip } from "./useQuizshowBlockedTip";
-import { QuizshowDryRun } from "./QuizshowDryRun";
+import { QuizshowDryRunLazy } from "./QuizshowDryRunLazy";
 import { QuizshowProblemList } from "./QuizshowProblemList";
 import styles from "./QuizshowLobby.module.css";
 
@@ -95,7 +95,7 @@ export function QuizshowTryItButton({
       )}
       <AnimatePresence>
         {isDryRunOpen && (
-          <QuizshowDryRun
+          <QuizshowDryRunLazy
             key="quizshow-dry-run"
             draft={draft}
             pickedPreviewUrls={pickedPreviewUrls}

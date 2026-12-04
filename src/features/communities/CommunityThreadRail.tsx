@@ -29,7 +29,7 @@ export function CommunityThreadRail({
 }) {
   const {
     t,
-    demoMode,
+    hasServerContentPermissions,
     viewer,
     replies,
     repliesPaging,
@@ -58,7 +58,7 @@ export function CommunityThreadRail({
           key={threadReply.id ?? `${threadReply.name}:${threadReply.text}`}
           reply={threadReply}
           communitySlug={communitySlug}
-          demoMode={demoMode}
+          hasServerContentPermissions={hasServerContentPermissions}
           isEditing={!!threadReply.id && editingReplyId === threadReply.id}
           isSavingEdit={isSavingReplyEdit}
           canReport={canReportReply(threadReply)}

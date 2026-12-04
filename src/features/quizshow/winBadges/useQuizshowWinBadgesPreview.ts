@@ -1,9 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { QuizshowWinBadgesPreviewResponse } from "../../../shared/contracts/quizWinBadges";
-import { quizshowKeys } from "../api/quizshowKeys";
-import { getQuizshowWinBadgesPreview } from "./quizWinBadges.api";
-import { demoGetWinBadgesPreview } from "./quizWinBadgesDemoStore";
+import { quizshowKeysFor } from "../api/quizshowKeys";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 
 /**
  * The "Win to earn" read for an event's next game. It is a supplementary read,
@@ -14,10 +12,11 @@ export function useQuizshowWinBadgesPreview(
   eventSlug: string | null,
   options?: { isEnabled?: boolean },
 ): UseQueryResult<QuizshowWinBadgesPreviewResponse> {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const isEnabled = eventSlug !== null && options?.isEnabled !== false;
   return useQuery<QuizshowWinBadgesPreviewResponse>({
-    queryKey: quizshowKeys.winBadgesPreview(eventSlug ?? "", demoMode),
+    queryKey: keys.winBadgesPreview(eventSlug ?? ""),
     enabled: isEnabled,
     retry: false,
     // Always stale: a game that just ended moves the preview on to the next
@@ -29,9 +28,7 @@ export function useQuizshowWinBadgesPreview(
       if (eventSlug === null) {
         throw new Error("The win badges preview needs an event slug.");
       }
-      return demoMode
-        ? demoGetWinBadgesPreview(eventSlug)
-        : getQuizshowWinBadgesPreview(eventSlug);
+      return source.readWinBadgesPreview(eventSlug);
     },
   });
 }

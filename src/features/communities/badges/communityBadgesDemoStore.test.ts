@@ -361,6 +361,39 @@ describe("communityBadgesDemoStore gifts and spaces", () => {
     expect(gifts[0]?.canRemove).toBe(false);
   });
 
+  it("refuses a non-member's board read in a community the slice says is gated", () => {
+    // A community founded this session has no living fixture, so the tier
+    // reaches the store on the viewer. Read from the fixture alone it would
+    // answer public.
+    const FOUNDED_SLUG = "founded-this-session";
+    for (const accessTier of ["private", "request", "invite"] as const) {
+      const gatedVisitor: CommunityBadgesDemoViewer = {
+        ...visitor,
+        accessTier,
+      };
+      expect(codeOf(() => demoGetBadges(FOUNDED_SLUG, gatedVisitor))).toBe(
+        "COMMUNITY_MEMBERS_ONLY",
+      );
+      expect(
+        codeOf(() => demoMemberGifts(FOUNDED_SLUG, gatedVisitor, "sofia")),
+      ).toBe("COMMUNITY_MEMBERS_ONLY");
+    }
+  });
+
+  it("lets a member read the board of a gated community and a visitor read a public one", () => {
+    const FOUNDED_SLUG = "founded-this-session";
+
+    expect(
+      demoGetBadges(FOUNDED_SLUG, { ...member, accessTier: "private" })
+        .isMember,
+    ).toBe(true);
+    expect(
+      demoGetBadges(FOUNDED_SLUG, { ...visitor, accessTier: "public" })
+        .isMember,
+    ).toBe(false);
+    expect(demoGetBadges(FOUNDED_SLUG, visitor).isMember).toBe(false);
+  });
+
   it("refuses every call in a space with the space code", () => {
     const inSpace: CommunityBadgesDemoViewer = { ...mod, isSpace: true };
     const calls: (() => unknown)[] = [

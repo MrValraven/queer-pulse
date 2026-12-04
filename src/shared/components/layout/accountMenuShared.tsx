@@ -1,4 +1,6 @@
+import type { ReactElement } from "react";
 import { Link } from "react-router-dom";
+import type { IconType } from "react-icons";
 import {
   FiShield,
   FiTool,
@@ -15,9 +17,12 @@ import { LANGUAGES } from "../../i18n/types";
 import { isSandbox } from "../../sandbox/sandbox";
 import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useMyCommunities } from "../../../features/communities/api/useMyCommunities";
-import { useHasStaffRole } from "../../../features/auth/api/useMyStaffRoles";
+import { useCanOpenRoute } from "../../../app/authGate";
 import { routes, modPanel } from "../../../app/routeMap";
-import { CULTURAL_PRODUCTION_NAV_TO } from "./adminNavPaths";
+import {
+  ADMIN_STAFF_LINK_ROUTES,
+  MEMBER_STAFF_LINK_ROUTES,
+} from "./roleLinkRoutes";
 import {
   DEMO_MOD_SLUG,
   type TeamRole,
@@ -26,31 +31,110 @@ import { staffCapabilitiesFor } from "../../../features/admin/staffCapabilities/
 import type { NavMode } from "../../../app/providers/navModeContext";
 import styles from "./AccountMenu.module.css";
 
+/** The icon and catalog label key of one staff link in the account menu. */
+interface StaffLinkPresentation {
+  icon: IconType;
+  labelKey: string;
+}
+
+/**
+ * The presentation of each entry of `MEMBER_STAFF_LINK_ROUTES`, in the same
+ * order. The mapped tuple type has the list's length, so adding a route to the
+ * list without adding its icon and label here fails the build.
+ */
+/** One presentation per entry of a route tuple. Generic so the mapped type
+ *  keeps the tuple's length (a non-generic mapping over a tuple's keys maps
+ *  `length` and the array methods too). */
+type PresentationPerRoute<Routes extends readonly string[]> = {
+  readonly [Index in keyof Routes]: StaffLinkPresentation;
+};
+
+const STAFF_LINK_PRESENTATION: PresentationPerRoute<
+  typeof MEMBER_STAFF_LINK_ROUTES
+> = [
+  { icon: FiLayout, labelKey: "shared:accountMenu.staff.magazineEditor" },
+  { icon: FiEdit3, labelKey: "shared:accountMenu.staff.magazineWriter" },
+  { icon: FiMonitor, labelKey: "shared:accountMenu.staff.vj" },
+  {
+    icon: FiClipboard,
+    labelKey: "shared:accountMenu.staff.culturalProduction",
+  },
+];
+
+/**
+ * One link per staff page in `linkRoutes` that the route gate opens to the
+ * viewer, in the order of `MEMBER_STAFF_LINK_ROUTES`. The admin branch passes
+ * `ADMIN_STAFF_LINK_ROUTES` to leave VJ and Cultural Production to the Admin
+ * rail.
+ */
+function StaffLinks({
+  canOpenRoute,
+  linkRoutes,
+  onNavigate,
+}: {
+  canOpenRoute: (path: string) => boolean;
+  linkRoutes: readonly string[];
+  onNavigate: () => void;
+}): ReactElement {
+  const { t } = useTranslation();
+  return (
+    <>
+      {MEMBER_STAFF_LINK_ROUTES.map((linkRoute, index) => {
+        const presentation = STAFF_LINK_PRESENTATION[index];
+        if (
+          !presentation ||
+          !linkRoutes.includes(linkRoute) ||
+          !canOpenRoute(linkRoute)
+        ) {
+          return null;
+        }
+        const LinkIcon = presentation.icon;
+        return (
+          <Link
+            key={linkRoute}
+            to={linkRoute}
+            className={styles.item}
+            onClick={onNavigate}
+          >
+            <LinkIcon aria-hidden className={styles.itemIcon} />
+            <span className={styles.itemLabel}>{t(presentation.labelKey)}</span>
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
 /**
  * The role-gated entries in the account menu. `role` is the real `useAuth().role`
  * in live mode (simulated only in demo), so the admin/mod links appear exactly to
  * the people the route gate and the backend RolesGuard will actually let through —
  * previously every member saw them and every one of them bounced to the homepage.
  *
- * The magazine-editor and magazine-writer links are gated separately on their
- * `magazine_editor`/`magazine_writer` staff-role *capabilities*
- * (`useHasStaffRole`), not on `role`, since granting either capability to a
- * non-admin member (via `AdminMembersService.grantStaffRole`) already gives
- * them backend access and passes the matching authGate — the menu just needs
- * to surface a link to it. Admins remain covered because `useHasStaffRole`
- * treats them as a superset, and demo mode answers for the simulated role so
- * the sandbox follows the role switcher.
+ * The magazine-editor, magazine-writer, VJ and Cultural Production links each
+ * show when the route gate opens their page to the viewer's role and
+ * staff-role grants (`useCanOpenRoute`), so a link appears exactly when
+ * following it lands on the page. Grants come from `useMyStaffRoles`, which
+ * lists every grant for an admin, and demo mode answers for the simulated role
+ * so the sandbox follows the role switcher.
  *
- * The VJ link follows the `vj_operator` grant the same way, for every viewer
- * below admin: VJ is the one console surface that grant opens, so the link
- * lands its holder straight on the library (`routes.adminVj`). An admin
- * reaches VJ from the Admin link and its rail, so the admin branch leaves
- * it out.
+ * The four pages are listed once in `MEMBER_STAFF_LINK_ROUTES`
+ * (`roleLinkRoutes.ts`). A member gets this block (see `useHasRoleLinks`) when
+ * the route gate opens any of the four: magazine editor, magazine writer, VJ or
+ * Cultural Production. {@link StaffLinks} renders one link per entry of that
+ * list through `canOpenRoute`, with the icon and label of each entry in
+ * `STAFF_LINK_PRESENTATION`, a tuple typed against the list so a new entry
+ * fails the build until it has a presentation. `useHasRoleLinks.test.tsx` fails
+ * when the block and the list stop agreeing.
  *
- * The Cultural Production link shows to every moderator and to a member
- * holding `cultural_producer` or `music_manager_producer`, after the VJ link,
- * and opens the viewer's own tasks (`CULTURAL_PRODUCTION_NAV_TO`). The admin
- * branch leaves it out for the same reason it leaves out VJ.
+ * The magazine pages open on their own `magazine_editor`/`magazine_writer`
+ * grant (or to an admin). VJ (`routes.adminVj`) opens on the `vj_operator`
+ * grant, so the link lands its holder straight on the library. Cultural
+ * Production opens to every moderator and to a member holding
+ * `cultural_producer` or `music_manager_producer`; its link sits after the VJ
+ * link and opens the viewer's own tasks (`CULTURAL_PRODUCTION_NAV_TO`). An
+ * admin reaches VJ and Cultural Production from the Admin link and its rail,
+ * so the admin branch leaves both out.
  */
 export function RoleLinks({
   role,
@@ -62,13 +146,7 @@ export function RoleLinks({
   const { t } = useTranslation();
   const { demoMode } = useDemoMode();
   const memberships = useMyCommunities();
-  const canEditMagazine = useHasStaffRole("magazine_editor");
-  const canWriteForMagazine = useHasStaffRole("magazine_writer");
-  const canOperateVj = useHasStaffRole("vj_operator");
-  // Both hooks run on every render; an `||` between the calls would skip one.
-  const isCulturalProducer = useHasStaffRole("cultural_producer");
-  const isMusicManagerProducer = useHasStaffRole("music_manager_producer");
-  const canProduceCulture = isCulturalProducer || isMusicManagerProducer;
+  const canOpenRoute = useCanOpenRoute(role);
   // The community the "Mod tools" link opens. Demo deep-links into the mock
   // flagship; live resolves the moderator's OWN first owned/moderated community
   // from their real memberships (previously hardcoded to the demo slug, which
@@ -79,56 +157,21 @@ export function RoleLinks({
       memberships[communitySlug]!.role === "mod",
   );
   const modSlug = demoMode ? DEMO_MOD_SLUG : liveModSlug;
-  const magazineEditorLink = canEditMagazine ? (
-    <Link
-      to={routes.magazineEditor}
-      className={styles.item}
-      onClick={onNavigate}
-    >
-      <FiLayout aria-hidden className={styles.itemIcon} />
-      <span className={styles.itemLabel}>
-        {t("shared:accountMenu.staff.magazineEditor")}
-      </span>
-    </Link>
-  ) : null;
-  const magazineWriterLink = canWriteForMagazine ? (
-    <Link
-      to={routes.magazineWriter}
-      className={styles.item}
-      onClick={onNavigate}
-    >
-      <FiEdit3 aria-hidden className={styles.itemIcon} />
-      <span className={styles.itemLabel}>
-        {t("shared:accountMenu.staff.magazineWriter")}
-      </span>
-    </Link>
-  ) : null;
-  const vjLink = canOperateVj ? (
-    <Link to={routes.adminVj} className={styles.item} onClick={onNavigate}>
-      <FiMonitor aria-hidden className={styles.itemIcon} />
-      <span className={styles.itemLabel}>
-        {t("shared:accountMenu.staff.vj")}
-      </span>
-    </Link>
-  ) : null;
-  const culturalProductionLink =
-    role === "moderator" || canProduceCulture ? (
-      <Link
-        to={CULTURAL_PRODUCTION_NAV_TO}
-        className={styles.item}
-        onClick={onNavigate}
-      >
-        <FiClipboard aria-hidden className={styles.itemIcon} />
-        <span className={styles.itemLabel}>
-          {t("shared:accountMenu.staff.culturalProduction")}
-        </span>
-      </Link>
-    ) : null;
+  const memberStaffLinks = (
+    <StaffLinks
+      canOpenRoute={canOpenRoute}
+      linkRoutes={MEMBER_STAFF_LINK_ROUTES}
+      onNavigate={onNavigate}
+    />
+  );
   if (role === "admin") {
     return (
       <>
-        {magazineEditorLink}
-        {magazineWriterLink}
+        <StaffLinks
+          canOpenRoute={canOpenRoute}
+          linkRoutes={ADMIN_STAFF_LINK_ROUTES}
+          onNavigate={onNavigate}
+        />
         <Link to={routes.admin} className={styles.item} onClick={onNavigate}>
           <FiShield aria-hidden className={styles.itemIcon} />
           <span className={styles.itemLabel}>
@@ -143,21 +186,11 @@ export function RoleLinks({
     // don't surface a link that dead-ends. The magazine-editor/writer links
     // (if any) are independent of this and still render.
     if (!modSlug) {
-      return (
-        <>
-          {magazineEditorLink}
-          {magazineWriterLink}
-          {vjLink}
-          {culturalProductionLink}
-        </>
-      );
+      return memberStaffLinks;
     }
     return (
       <>
-        {magazineEditorLink}
-        {magazineWriterLink}
-        {vjLink}
-        {culturalProductionLink}
+        {memberStaffLinks}
         <Link
           to={modPanel(modSlug)}
           className={styles.item}
@@ -171,14 +204,7 @@ export function RoleLinks({
       </>
     );
   }
-  return (
-    <>
-      {magazineEditorLink}
-      {magazineWriterLink}
-      {vjLink}
-      {culturalProductionLink}
-    </>
-  );
+  return memberStaffLinks;
 }
 
 /**

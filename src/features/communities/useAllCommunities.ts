@@ -1,11 +1,8 @@
-import { useMemo } from "react";
 import { communityHref } from "../../app/routeMap";
-import { useCreatedCommunities } from "./startCommunity/createdCommunities.store";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useCommunityEdits } from "../../app/providers/useCommunityEdits";
-import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useCommunitySource } from "./api/useCommunitySource";
 import type { TFunction } from "../../shared/i18n/types";
 import { applyCommunityOverride } from "./api/communities.adapters";
+import type { UpdateCommunityDto } from "./api/communities.api";
 import { withKindCopy } from "./communityKindCopy";
 import { localizeDemoCommunity } from "./memberCountLabel";
 import { communities } from "../homepage/data/communities";
@@ -53,29 +50,35 @@ export function createdToCommunity(
  *  would be described by the mock instead of by the server. Live callers read
  *  the directory through `useCommunities` / `useCommunity` instead. */
 export function useAllCommunities(): Community[] {
-  const { demoMode } = useDemoMode();
-  const { created } = useCreatedCommunities();
-  const { overrides } = useCommunityEdits();
-  const { t } = useTranslation();
-  return useMemo(
-    () =>
-      demoMode
-        ? [
-            ...created.map((community) => createdToCommunity(community, t)),
-            ...communities.map((community) =>
-              localizeDemoCommunity(community, t),
-            ),
-          ].map((community) => {
-            const override = community.slug
-              ? overrides[community.slug]
-              : undefined;
-            return override
-              ? applyCommunityOverride(community, override, t)
-              : community;
-          })
-        : [],
-    [demoMode, created, overrides, t],
-  );
+  // Read through the communities port (`api/source/directory.ts`), which
+  // builds the demo list with `buildDemoCommunities` below and keeps one
+  // array while the founded communities, the edits and the language hold
+  // still.
+  return useCommunitySource().allCommunities();
+}
+
+/**
+ * The demo directory as a pure function of the session stores: the
+ * communities founded this session (newest first), then the static registry,
+ * each with its session edit override applied. `useAllCommunities` and the
+ * demo communities adapter both build their list here.
+ */
+export function buildDemoCommunities(
+  created: readonly CreatedCommunity[],
+  overrides: Readonly<Record<string, UpdateCommunityDto>>,
+  translate: TFunction,
+): Community[] {
+  return [
+    ...created.map((community) => createdToCommunity(community, translate)),
+    ...communities.map((community) =>
+      localizeDemoCommunity(community, translate),
+    ),
+  ].map((community) => {
+    const override = community.slug ? overrides[community.slug] : undefined;
+    return override
+      ? applyCommunityOverride(community, override, translate)
+      : community;
+  });
 }
 
 /** Synthesize a full detail record for a freshly-founded community. */
@@ -144,16 +147,4 @@ export function buildCreatedDetail(
       replies: [],
     },
   };
-}
-
-/** The synthesized detail for a created community, or undefined if none matches. */
-export function useCreatedDetail(
-  slug: string | undefined,
-): CommunityDetail | undefined {
-  const { created } = useCreatedCommunities();
-  const { t } = useTranslation();
-  return useMemo(() => {
-    const found = created.find((community) => community.slug === slug);
-    return found ? buildCreatedDetail(found, t) : undefined;
-  }, [created, slug, t]);
 }

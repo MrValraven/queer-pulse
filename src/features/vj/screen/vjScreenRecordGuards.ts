@@ -32,6 +32,7 @@ import {
   type VjSetlistPlayback,
   type VjStageState,
 } from "../../../shared/contracts/vj";
+import { checkVjOverlayText } from "../../../shared/contracts/generated/vj/vj-field-checks";
 
 /**
  * Field by field validators for the v2 screen snapshot (contract 9.1). Each
@@ -141,10 +142,15 @@ function isTransition(value: unknown): boolean {
   );
 }
 
+/** The check the restore reader runs on saved overlay text: a string without control characters and within `VJ_LIMITS.overlayTextMax` code points once trimmed. */
+function isOverlayTextWithinLimit(value: unknown): boolean {
+  return checkVjOverlayText(value).failure === null;
+}
+
 function isOverlay(value: unknown): boolean {
   return (
     isVjPlainObject(value) &&
-    typeof value.text === "string" &&
+    isOverlayTextWithinLimit(value.text) &&
     isOneOf(VJ_OVERLAY_STYLES, value.style) &&
     typeof value.isVisible === "boolean" &&
     isOneOf(VJ_OVERLAY_POSITIONS, value.position) &&

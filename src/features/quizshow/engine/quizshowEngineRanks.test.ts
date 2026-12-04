@@ -5,8 +5,8 @@ import {
   type QuizshowQuestion,
   type QuizshowQuiz,
 } from "../../../shared/contracts/quizshow";
-import type * as ScoringModule from "./quizshowScoring";
-import { competitionRanks } from "./quizshowScoring";
+import type * as ScoringModule from "../../../shared/contracts/generated/quizshow/quizshow-scoring";
+import { competitionRanks } from "../../../shared/contracts/generated/quizshow/quizshow-scoring";
 import { createQuizshowEngine } from "./quizshowEngine";
 import { buildRankIndex, rankOf } from "./quizshowEngineRanks";
 import type {
@@ -16,10 +16,14 @@ import type {
 } from "./quizshowEngineTypes";
 import { engineFramesFor, engineSessionStateFor } from "./quizshowEngineViews";
 
-vi.mock("./quizshowScoring", async (importOriginal) => {
-  const actual = await importOriginal<typeof ScoringModule>();
-  return { ...actual, competitionRanks: vi.fn(actual.competitionRanks) };
-});
+// The generated rank index (quizshow-ranks.ts) imports this same module, so the spy sees its sort.
+vi.mock(
+  "../../../shared/contracts/generated/quizshow/quizshow-scoring",
+  async (importOriginal) => {
+    const actual = await importOriginal<typeof ScoringModule>();
+    return { ...actual, competitionRanks: vi.fn(actual.competitionRanks) };
+  },
+);
 
 const competitionRanksSpy = vi.mocked(competitionRanks);
 

@@ -8,8 +8,7 @@ import { requiredRole } from "./authGate";
 import { routes } from "./routeMap";
 
 function navDestinations(options: {
-  isFullConsole: boolean;
-  isAdmin: boolean;
+  role: "member" | "moderator" | "admin";
   staffRoles: StaffRoleId[];
 }): string[] {
   return visibleAdminNavSections(options).flatMap((section) =>
@@ -32,15 +31,14 @@ describe("Studio discovery console gate", () => {
   });
 
   it("keeps Studio discovery on a moderator's rail with no grant", () => {
-    expect(
-      navDestinations({ isFullConsole: true, isAdmin: false, staffRoles: [] }),
-    ).toContain(routes.adminStudio);
+    expect(navDestinations({ role: "moderator", staffRoles: [] })).toContain(
+      routes.adminStudio,
+    );
   });
 
   it("puts Studio discovery on a music manager's rail", () => {
     const destinations = navDestinations({
-      isFullConsole: false,
-      isAdmin: false,
+      role: "member",
       staffRoles: ["music_manager_producer"],
     });
     expect(destinations).toContain(routes.adminStudio);
@@ -50,8 +48,7 @@ describe("Studio discovery console gate", () => {
   it("leaves Studio discovery off another grant holder's rail", () => {
     expect(
       navDestinations({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["editorial"],
       }),
     ).not.toContain(routes.adminStudio);

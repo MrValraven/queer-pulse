@@ -240,8 +240,6 @@ export const communities: Catalog = {
     "The owner's role can't be changed. If you want someone else to lead, offer them ownership first.",
   "error.ownRoleFixed":
     "You can't change your own role here. Ask another owner or moderator.",
-  "error.alreadyOwner":
-    "That member already owns this community. Refresh to see the current owner.",
   "error.houseAccountOwner":
     "Ownership can't go to the QueerPulse house account. Pick a member.",
   "error.cannotBeListed":
@@ -251,7 +249,7 @@ export const communities: Catalog = {
   "error.ownerOnly":
     "Only this community's owner can do that. Ask them, or ask them to offer you ownership.",
   "error.needsStaffRole":
-    "Only this community's owner and moderators can do that, and your role here may have changed since you opened this page. Refresh to check.",
+    "Only this community's owner, co-owners and moderators can do that, and your role here may have changed since you opened this page. Refresh to check.",
   "error.announcementStaffOnly":
     "Only the owner, co-owners and moderators can post an announcement. Post it as an ordinary post instead.",
   "error.communityGone":
@@ -282,6 +280,34 @@ export const communities: Catalog = {
     "Spaces have no setup checklist, so there is nothing to dismiss here.",
   "error.noProfile":
     "We can't tell which roster entry is yours because your profile hasn't loaded. Refresh the page and try again.",
+  "error.reportsStaffOnly":
+    "Only this community's owner, co-owners and moderators can see its reports, and your role here may have changed since you opened this page. Refresh to check.",
+  "error.pinStaffOnly":
+    "Only this community's owner, co-owners and moderators can pin a post. Ask one of them to pin it.",
+  "error.restoreStaffOnly":
+    "A moderator removed this, so only this community's owner, co-owners and moderators can restore it. Ask one of them.",
+  "error.authorOrStaffOnly":
+    "Only the author, or this community's owner, co-owners and moderators, can do that, and your role here may have changed since you opened this page. Refresh to check.",
+  "error.spaceRequestOwnerLevel":
+    "Only this community's owner or a co-owner can ask for spaces. Ask one of them to send the request.",
+  "error.takenDown":
+    "The QueerPulse moderators took this community down. Nobody can act in its name while it is down, its owner and moderators included.",
+  "error.frozenNoApprovals":
+    "This community is paused, so nobody new can be admitted until it reopens. The request stays waiting for you to approve it then, and you can still decline it now.",
+  "error.coOwnerAlreadyStaff":
+    "That member is a co-owner and already holds a staff seat, so they can't be made a moderator here.",
+  "error.coOwnerNotModerator":
+    "That member is a co-owner and holds their own staff seat, so they can't be removed from the moderator list here.",
+  "error.moderatorSelfAppoint":
+    "You can't appoint yourself as a moderator. Someone else has to do it, so every appointment has a second person behind it.",
+  "error.ownerAlreadyModerator":
+    "That member is the owner and already leads the moderators, so there is nothing to add.",
+  "error.ownerStaysModerator":
+    "The owner can't be removed from the moderators. If someone else should lead, reassign ownership first.",
+  "error.memberNotModerator":
+    "That member isn't a moderator, so there is no moderator role to remove. Refresh to see the current list.",
+  "error.supportOfferWaiting":
+    "An offer of support is already waiting for an answer here. Wait for that answer before you send another.",
 
   // Book clubs as their own type (kind labels, reason codes, start form, nudge)
   "kind.bookClub": "Book club",
@@ -356,8 +382,6 @@ export const communities: Catalog = {
     "You're already a member of this book club. Refresh the page to see it.",
   "bookClub.error.ownerCannotLeave":
     "The owner can't leave or be removed. Offer ownership to another member first.",
-  "bookClub.error.alreadyOwner":
-    "That member already owns this book club. Refresh to see the current owner.",
   "bookClub.error.houseAccountOwner":
     "Ownership can't go to the QueerPulse house account. Pick a member.",
   "bookClub.error.cannotBeListed":
@@ -365,7 +389,7 @@ export const communities: Catalog = {
   "bookClub.error.ownerOnly":
     "Only this book club's owner can do that. Ask them, or ask them to offer you ownership.",
   "bookClub.error.needsStaffRole":
-    "Only this book club's owner and moderators can do that, and your role here may have changed since you opened this page. Refresh to check.",
+    "Only this book club's owner, co-owners and moderators can do that, and your role here may have changed since you opened this page. Refresh to check.",
   "bookClub.error.communityGone":
     "This book club isn't available any more. It may have been archived or removed.",
   "bookClub.error.needsVouch":
@@ -374,6 +398,18 @@ export const communities: Catalog = {
     "That rule is no longer in this book club's rules. Pick one from the current list and try again.",
   "bookClub.error.ownerReviewOpen":
     "This book club already has an open owner review, so there is nothing more to file.",
+  "bookClub.error.reportsStaffOnly":
+    "Only this book club's owner, co-owners and moderators can see its reports, and your role here may have changed since you opened this page. Refresh to check.",
+  "bookClub.error.pinStaffOnly":
+    "Only this book club's owner, co-owners and moderators can pin a post. Ask one of them to pin it.",
+  "bookClub.error.restoreStaffOnly":
+    "A moderator removed this, so only this book club's owner, co-owners and moderators can restore it. Ask one of them.",
+  "bookClub.error.authorOrStaffOnly":
+    "Only the author, or this book club's owner, co-owners and moderators, can do that, and your role here may have changed since you opened this page. Refresh to check.",
+  "bookClub.error.takenDown":
+    "The QueerPulse moderators took this book club down. Nobody can act in its name while it is down, its owner and moderators included.",
+  "bookClub.error.frozenNoApprovals":
+    "This book club is paused, so nobody new can be admitted until it reopens. The request stays waiting for you to approve it then, and you can still decline it now.",
   "bookClub.detail.breadcrumb": "All book clubs",
   "bookClub.detail.join.public": "Join book club",
   "bookClub.detail.founded": "Founded {date}",

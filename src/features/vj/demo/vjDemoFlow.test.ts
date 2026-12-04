@@ -9,6 +9,10 @@
 import { act, renderHook, type RenderHookResult } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  restoredVjStageState,
+  vjRestoreLookups,
+} from "../../../shared/contracts/generated/vj/stage/vj-restore";
+import {
   canonicalVjStageState,
   createVjStageState,
   vjEffectSettingOf,
@@ -37,7 +41,9 @@ import {
   type VjDemoChannel,
   type VjDemoMessage,
 } from "./vjDemoChannel";
+import type { VjDemoLibraryLookup } from "./vjDemoCommandKit";
 import type { VjDemoLockSeam } from "./vjDemoHosting";
+import { resolveVjDemoLookups } from "./vjDemoLookupResolver";
 import {
   configureVjDemoStore,
   demoCreateVjScene,
@@ -45,8 +51,19 @@ import {
   demoSetVjPackEvent,
   vjDemoLibraryLookup,
 } from "./vjDemoStore";
-import { restoreVjDemoStage } from "./vjDemoStageRestore";
 import { VjDemoTransport } from "./vjDemoTransport";
+
+/** The restore call shape this case was written against, now the generated
+ *  restore over the demo library's lookup answers. */
+function restoreVjDemoStage(
+  fresh: VjStageState,
+  restore: unknown,
+  library: VjDemoLibraryLookup,
+  now: number,
+): VjStageState {
+  const reads = resolveVjDemoLookups(vjRestoreLookups(restore, now), library);
+  return restoredVjStageState(fresh, restore, reads, now);
+}
 
 type CapturedOptions = VjTransportOptions & { isDemoMode: boolean };
 

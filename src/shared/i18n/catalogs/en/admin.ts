@@ -1597,6 +1597,7 @@ export const admin: Catalog = {
     "This ends {name}'s membership, hides their content, and notifies them with your reason and the right to appeal. Their vouches for others stay valid. This is logged in the audit trail under your name.",
   "members.communities.role.owner": "owner",
   "members.communities.role.mod": "moderator",
+  "members.communities.role.coOwner": "co-owner",
   "members.contributions.kind.vouch": "Vouched for a member",
   "members.contributions.kind.other": "Contributed to the community",
   "members.timeline.action.dismiss": "Report dismissed",
@@ -3014,6 +3015,7 @@ export const admin: Catalog = {
   // date (chrome, not fetched free text) — see adminCommunities.adapters.ts.
   "communities.moderators.roleLine.owner": "Founded the community",
   "communities.moderators.roleLine.mod": "Moderator since {date}",
+  "communities.moderators.roleLine.coOwner": "Co-owner since {date}",
 
   "communities.settings.whoCanJoin": "Who can join",
   "communities.settings.moderators": "Moderators",
@@ -3036,6 +3038,10 @@ export const admin: Catalog = {
     "{name} isn't on this community's roster any more. Refresh to see the current list.",
   "communities.settings.memberError.accountInactive":
     "{name}'s account isn't active any more (closed, suspended or waiting to be deleted), so this change can't go through.",
+  "communities.settings.memberError.coOwnerNotModerator":
+    "{name} is a co-owner of this community, so they are not on the moderator list and cannot be removed from it here.",
+  "communities.settings.memberError.coOwnerAlreadyStaff":
+    "{name} is a co-owner and already holds a staff seat in this community, so they cannot be made a moderator here.",
   "communities.settings.mod.searchLabel": "Search members",
   "communities.settings.mod.searchPlaceholder": "Name or handle",
   "communities.settings.mod.pickerNoMatches": "No members match “{query}”",

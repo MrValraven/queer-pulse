@@ -1,8 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjClipDTO } from "../../../shared/contracts/vj";
-import { getVjClips } from "./vj.api";
-import { vjKeys } from "./vjKeys";
+import { useVjSource } from "./useVjSource";
+import { vjKeysFor } from "./vjKeys";
 import { VJ_LIVE_STALE_MS } from "./useVjPacks";
 
 /** Every clip of the library, newest first (the All clips view and the pack
@@ -10,22 +9,18 @@ import { VJ_LIVE_STALE_MS } from "./useVjPacks";
 export function useVjClips(options?: {
   isEnabled?: boolean;
 }): UseQueryResult<VjClipDTO[], Error> {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const keys = vjKeysFor(source.scope);
+  const isServerKept = source.capabilities.isServerKept;
   return useQuery<VjClipDTO[], Error>({
-    queryKey: vjKeys.clips(demoMode),
+    queryKey: keys.clips(),
     enabled: options?.isEnabled ?? true,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : VJ_LIVE_STALE_MS,
+    staleTime: isServerKept ? VJ_LIVE_STALE_MS : Number.POSITIVE_INFINITY,
     // The app turns focus refetch off; live reads again when the admin comes
     // back to the tab, so another admin's edit shows. Demo follows other tabs
     // through `useVjDemoLibrarySync`.
-    refetchOnWindowFocus: !demoMode,
+    refetchOnWindowFocus: isServerKept,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoGetVjClips } = await import("../demo/vjDemoStore");
-        return demoGetVjClips().items;
-      }
-      return (await getVjClips(signal)).items;
-    },
+    queryFn: async ({ signal }) => (await source.readClips(signal)).items,
   });
 }

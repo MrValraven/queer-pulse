@@ -1,6 +1,6 @@
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { quizshowErrorCodeOf } from "../api/quizshowErrors";
 import { useQuizshowQuiz } from "../api/useQuizshowQuiz";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import { quizshowGamePath } from "../quizshowPaths";
 import { gameScope, quizshowScopeKey } from "../quizshowScope";
 import {
@@ -18,7 +18,7 @@ import {
 export function useQuizshowGameSession(
   gameId: string | undefined,
 ): QuizshowHostSession {
-  const { demoMode } = useDemoMode();
+  const { isServerKept, hasOrganizerGate } = useQuizshowSource().capabilities;
   const scope = gameScope(gameId ?? "");
   const gameQuery = useQuizshowQuiz(scope, {
     isEnabled: gameId !== undefined,
@@ -29,9 +29,9 @@ export function useQuizshowGameSession(
     quizshowScopeKey(scope),
     gameQuery.data?.liveSession ?? null,
   );
-  const isSessionHeld = !demoMode && liveSession !== null;
+  const isSessionHeld = isServerKept && liveSession !== null;
   // A held session came from a successful read, so a failed refetch keeps the owner in.
-  const isOrganizer = demoMode || gameQuery.isSuccess || isSessionHeld;
+  const isOrganizer = !hasOrganizerGate || gameQuery.isSuccess || isSessionHeld;
 
   let errorCode = isSessionHeld ? null : quizshowErrorCodeOf(gameQuery.error);
   if (gameId === undefined) errorCode = "quizshow_game_not_found";

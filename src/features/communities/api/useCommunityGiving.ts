@@ -4,19 +4,13 @@ import {
   useQueryClient,
   type UseMutationResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useCommunityEdits } from "../../../app/providers/useCommunityEdits";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import {
-  demoGivingFor,
-  demoGivingFromBody,
-} from "../giving/communityGiving.data";
-import {
-  getCommunityGiving,
-  putCommunityGiving,
-  type CommunityGivingDTO,
-  type UpdateCommunityGivingBody,
+import type {
+  CommunityGivingDTO,
+  UpdateCommunityGivingBody,
 } from "./communityGiving.api";
+import { communityKeyRoots, communityKeysFor } from "./communityQueryKeys";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * A community's support section. Demo answers synchronously from the session
@@ -49,20 +43,27 @@ export function useCommunityGiving(
   options: { enabled?: boolean } = {},
 ): CommunityGivingResult {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { language } = useTranslation();
-  const { givingOverrideFor } = useCommunityEdits();
-  const query = useQuery<CommunityGivingDTO>({
-    queryKey: communityGivingKey(slug, demoMode, language),
-    enabled: enabled && !demoMode && Boolean(slug),
-    queryFn: () => getCommunityGiving(slug!),
+  // The snapshot pair of the communities port (`source/detail.ts`), read with
+  // `useQuery` itself because this hook reports `isPending` (see below) and
+  // `useCommunityRead` reports `isLoading`.
+  const snapshot = source.communityGivingSnapshot(slug);
+  const isSnapshotAnswered = snapshot !== undefined;
+  const query = useQuery<CommunityGivingDTO | null>({
+    queryKey: communityKeysFor(source.scope).giving(slug, language),
+    enabled: enabled && !isSnapshotAnswered && Boolean(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    queryFn: () => source.readCommunityGiving(slug!),
   });
 
-  if (demoMode) {
-    const giving = slug
-      ? (givingOverrideFor(slug) ?? demoGivingFor(slug))
-      : null;
-    return { giving, isLoading: false, isError: false, refetch: NOOP };
+  if (isSnapshotAnswered) {
+    return {
+      giving: snapshot,
+      isLoading: false,
+      isError: false,
+      refetch: NOOP,
+    };
   }
   // Status-based: a query paused offline has no data and is not fetching, so
   // `isLoading` would read false and the section would pass for empty.
@@ -80,9 +81,11 @@ export function useGivingMethodCount(
   slug: string | undefined,
   liveCount: number,
 ): number {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { giving } = useCommunityGiving(slug, { enabled: false });
-  return demoMode ? (giving?.methods.length ?? 0) : liveCount;
+  return source.capabilities.isServerKept
+    ? liveCount
+    : (giving?.methods.length ?? 0);
 }
 
 /**
@@ -94,28 +97,27 @@ export function useGivingMethodCount(
 export function useSaveCommunityGiving(
   slug: string | undefined,
 ): UseMutationResult<CommunityGivingDTO, Error, UpdateCommunityGivingBody> {
-  const { demoMode } = useDemoMode();
-  const { applyGivingOverride } = useCommunityEdits();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<CommunityGivingDTO, Error, UpdateCommunityGivingBody>({
     // The editor toasts its own failure, so silence the global duplicate.
     meta: { silentError: true },
     mutationFn: async (body) => {
       if (!slug) throw new Error("useSaveCommunityGiving needs a slug");
-      if (demoMode) return demoGivingFromBody(body, new Date().toISOString());
-      return putCommunityGiving(slug, body);
+      return source.saveCommunityGiving(slug, body);
     },
     onSuccess: (saved) => {
       if (!slug) return;
-      if (demoMode) {
-        applyGivingOverride(slug, saved);
-        return;
-      }
+      // Demo kept the saved section in the session store already, and the
+      // demo snapshot reads it back.
+      if (!source.capabilities.isServerKept) return;
       queryClient.setQueriesData<CommunityGivingDTO>(
-        { queryKey: ["community-giving", slug, false] },
+        { queryKey: communityKeysFor(source.scope).givingAnyLanguage(slug) },
         saved,
       );
-      void queryClient.invalidateQueries({ queryKey: ["community", slug] });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.detail(slug),
+      });
     },
   });
 }

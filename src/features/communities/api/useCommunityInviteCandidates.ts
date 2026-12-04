@@ -1,14 +1,11 @@
 import { useMemo } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useSocial } from "../../../app/providers/useSocial";
 import type { MemberSelectPerson } from "../../../shared/components/ui";
 import { useConnectionsList } from "../../connect/api/useConnectionsList";
-import { getLiving } from "../livingCommunities.data";
-import {
-  getCommunityInviteCandidates,
-  type CommunityInviteCandidateDTO,
-} from "./communityInvites.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import type { CommunityInviteCandidatesPage } from "./source/membership";
+import { useCommunityPagedRead } from "./useCommunityPagedRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 export interface CommunityInviteCandidatesResult {
   /** The people to offer, every page fetched so far, in the server's order. */
@@ -29,23 +26,17 @@ export interface CommunityInviteCandidatesResult {
   refetch: () => void;
 }
 
-interface CandidatesPageVM {
-  people: MemberSelectPerson[];
-  total: number;
-  page: number;
-}
-
-const NOOP = () => {};
-
-function candidateToPerson(
-  candidate: CommunityInviteCandidateDTO,
-): MemberSelectPerson {
-  return {
-    slug: candidate.slug,
-    name: `${candidate.firstName} ${candidate.lastName}`.trim(),
-    avatarUrl: candidate.avatarUrl ?? undefined,
-    pronouns: candidate.pronouns ?? undefined,
-  };
+/** The next candidates page, or undefined once the loaded rows reach the
+ *  server's `total`. */
+function nextCandidatesPage(
+  lastPage: CommunityInviteCandidatesPage,
+  allPages: CommunityInviteCandidatesPage[],
+): number | undefined {
+  const loadedCount = allPages.reduce(
+    (count, page) => count + page.people.length,
+    0,
+  );
+  return loadedCount < lastPage.total ? lastPage.page + 1 : undefined;
 }
 
 /**
@@ -73,96 +64,79 @@ export function useCommunityInviteCandidates(
   options: { enabled?: boolean } = {},
 ): CommunityInviteCandidatesResult {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { isBlocked } = useSocial();
   const trimmedSearchTerm = searchTerm.trim();
-  // Idle in live mode: the candidates endpoint replaces it there.
+  // Runs only where people come from the member registry (demo); the
+  // candidates endpoint answers the live pool.
   const demoConnections = useConnectionsList("all", {
     searchTerm: trimmedSearchTerm,
-    isEnabled: demoMode,
+    isEnabled: source.capabilities.hasRegistryPeople,
   });
 
-  const query = useInfiniteQuery<CandidatesPageVM>({
-    queryKey: [
-      "community-invite-candidates",
-      slug,
-      demoMode,
-      trimmedSearchTerm,
-    ],
-    enabled: !demoMode && enabled && Boolean(slug),
-    initialPageParam: 1,
-    queryFn: async ({ pageParam }) => {
-      const response = await getCommunityInviteCandidates(slug, {
-        searchTerm: trimmedSearchTerm,
-        page: pageParam as number,
-      });
-      return {
-        people: response.items.map(candidateToPerson),
-        total: response.total,
-        page: response.page,
-      };
-    },
-    getNextPageParam: (lastPage, allPages) => {
-      const loadedCount = allPages.reduce(
-        (count, page) => count + page.people.length,
-        0,
-      );
-      return loadedCount < lastPage.total ? lastPage.page + 1 : undefined;
-    },
-  });
-
-  // The demo roster is the flagship mock `useRoster` serves in demo. It is
-  // read here directly so live mode never fires a roster request it does not
-  // need.
-  const demoPeople = useMemo<MemberSelectPerson[]>(() => {
-    if (!demoMode) return [];
-    const rosterSlugs = new Set(
-      (getLiving(slug)?.roster ?? []).map((member) => member.slug),
-    );
-    return demoConnections.views
-      .filter((view) => !isBlocked(view.slug) && !rosterSlugs.has(view.slug))
-      .map((view) => ({
-        slug: view.slug,
-        name: view.name,
-        avatarUrl: view.photo,
-        pronouns: view.pron,
-      }));
-  }, [demoMode, slug, demoConnections.views, isBlocked]);
-
-  const livePeople = useMemo(
-    () => (query.data?.pages ?? []).flatMap((page) => page.people),
-    [query.data],
+  // The demo snapshot derives the pool from the demo connections minus
+  // blocked people and the demo roster; live answers undefined. It builds a
+  // new list per call, so it is memoised here.
+  const demoPeople = useMemo(
+    () =>
+      source.inviteCandidatesSnapshot(slug, {
+        connections: demoConnections.views,
+        isBlocked,
+      }),
+    [source, slug, demoConnections.views, isBlocked],
   );
 
-  if (demoMode) {
+  const paged = useCommunityPagedRead<
+    CommunityInviteCandidatesPage,
+    MemberSelectPerson[]
+  >({
+    queryKey: communityKeysFor(source.scope).inviteCandidates(
+      slug,
+      trimmedSearchTerm,
+    ),
+    snapshot: demoPeople,
+    readPage: (page) =>
+      source.readInviteCandidatesPage(slug, trimmedSearchTerm, page),
+    initialPageParam: 1,
+    getNextPageParam: nextCandidatesPage,
+    enabled: enabled && Boolean(slug),
+  });
+
+  const livePeople = useMemo(
+    () => (paged.pages ?? []).flatMap((page) => page.people),
+    [paged.pages],
+  );
+
+  if (paged.snapshot) {
+    const snapshotPeople = paged.snapshot;
     return {
-      people: demoPeople,
+      people: snapshotPeople,
       isLoading: false,
       // Local state, so there is no request to fail.
       isError: false,
       hasNextPage: false,
-      fetchNextPage: NOOP,
+      fetchNextPage: paged.fetchNextPage,
       isFetchingNextPage: false,
       isFetchNextPageError: false,
-      total: demoPeople.length,
-      refetch: NOOP,
+      total: snapshotPeople.length,
+      refetch: paged.refetch,
     };
   }
 
   return {
     people: livePeople,
     // An idle query is pending in React Query's terms; nothing is loading.
-    isLoading: enabled && query.isPending,
+    isLoading: enabled && paged.isPending,
     // A failed next page also sets `isError`. Only a first page that never
     // landed is an error the picker must own; blanking the rows already on
     // screen for a missing page 2 would be worse than the missing page.
-    isError: query.isError && livePeople.length === 0,
-    hasNextPage: query.hasNextPage,
-    fetchNextPage: () => void query.fetchNextPage(),
-    isFetchingNextPage: query.isFetchingNextPage,
-    isFetchNextPageError: query.isFetchNextPageError,
+    isError: paged.isError && livePeople.length === 0,
+    hasNextPage: paged.hasNextPage,
+    fetchNextPage: paged.fetchNextPage,
+    isFetchingNextPage: paged.isFetchingNextPage,
+    isFetchNextPageError: paged.isFetchNextPageError,
     // Every page echoes the same server total; take the freshest one.
-    total: query.data?.pages.at(-1)?.total,
-    refetch: () => void query.refetch(),
+    total: paged.pages?.at(-1)?.total,
+    refetch: paged.refetch,
   };
 }

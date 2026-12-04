@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../app/providers/authContext";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import {
   joinOutcomeOf,
   joinRefusalFor,
   type JoinRefusal,
 } from "../communities/api/communityJoin.api";
+import { communityKeysFor } from "../communities/api/communityQueryKeys";
 import {
   useCommunityRules,
   useJoinCommunityWithRules,
 } from "../communities/api/useCommunityJoin";
 import { useLeaveCommunity } from "../communities/api/useCommunityMutations";
+import { useCommunitySource } from "../communities/api/useCommunitySource";
 import { causeErrorKey } from "../../shared/api/causeErrorKey";
-import { getLiving } from "../communities/livingCommunities.data";
 import type { Community } from "../homepage/data/types";
 
 export type OnboardingJoinStatus = "idle" | "joined" | "requested";
@@ -58,7 +58,7 @@ const REFUSAL_MESSAGE_KEYS: Record<
  * member nothing.
  */
 export function useOnboardingCommunityJoin(community: Community) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { user } = useAuth();
   const membership = useCommunityMembership();
   const queryClient = useQueryClient();
@@ -67,31 +67,27 @@ export function useOnboardingCommunityJoin(community: Community) {
   const joinMutation = useJoinCommunityWithRules(slug);
   const leaveMutation = useLeaveCommunity(slug);
 
-  // Live seeds from the card's own role; demo cards carry none and read the
-  // session membership store, the same branch the discover grid uses.
+  // The seam's view methods answer for the card: live reads the card's own
+  // role, demo the session membership store, the same reads the discover
+  // grid uses.
   const [status, setStatus] = useState<OnboardingJoinStatus>(() => {
-    if (demoMode && slug) {
-      if (membership.isMember(slug)) return "joined";
-      if (membership.hasRequested(slug)) return "requested";
-      return "idle";
-    }
-    return community.myRole ? "joined" : "idle";
+    if (source.isJoined(community)) return "joined";
+    if (source.hasPendingJoinRequest(community)) return "requested";
+    return "idle";
   });
   const [message, setMessage] = useState<OnboardingJoinMessage | null>(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
 
-  // The same tier the join wizard would open on: demo reads the living
-  // registry, live trusts the card DTO.
-  const tier =
-    (demoMode ? getLiving(slug)?.accessTier : undefined) ??
-    community.accessTier ??
-    (community.privateBadge ? "private" : "public");
-  // Live rules are known only once the read has landed. A pending or failed
-  // read reports no rules, which is indistinguishable from a community that
-  // truly has none, so the cached answer itself is the proof.
+  // The same tier the join wizard opens on, through the one seam rule.
+  const tier = source.accessTierOf(community);
+  // Rules answered in render (the demo snapshot) are known at once. Fetched
+  // rules are known only once the read has landed: a pending or failed read
+  // reports no rules, which is indistinguishable from a community that truly
+  // has none, so the cached answer itself is the proof.
   const isRulesKnown =
-    demoMode ||
-    queryClient.getQueryData(["community-rules", slug]) !== undefined;
+    source.communityRulesSnapshot(slug) !== undefined ||
+    queryClient.getQueryData(communityKeysFor(source.scope).rules(slug)) !==
+      undefined;
   const shouldOpenWizard =
     !isRulesKnown || rulesState.hasRules || tier !== "public";
   const isBusy = joinMutation.isPending || leaveMutation.isPending;
@@ -147,8 +143,9 @@ export function useOnboardingCommunityJoin(community: Community) {
       } else if (outcome === "requested") {
         markRequested();
       } else {
-        // `joined`, or demo's `null`, which has no server to hold it.
-        if (demoMode && slug) membership.join(slug);
+        // `joined`, or a local join's `null`, which has no server to hold it,
+        // so the session membership store takes the join.
+        if (!source.capabilities.isServerKept && slug) membership.join(slug);
         markJoined();
       }
     } catch (error) {
@@ -156,15 +153,15 @@ export function useOnboardingCommunityJoin(community: Community) {
     }
   };
 
-  // Self-leave passes the caller's own member slug; demo's mutation is a
-  // no-op, so the session membership store is updated here as well.
+  // Self-leave passes the caller's own member slug; a local leave reaches no
+  // server, so the session membership store is updated here as well.
   const leave = async () => {
     setStatus("idle");
     try {
       await leaveMutation.mutateAsync({
         memberSlug: user?.profile.slug ?? "",
       });
-      if (demoMode && slug) membership.leave(slug);
+      if (!source.capabilities.isServerKept && slug) membership.leave(slug);
       setMessage({
         key: "auth:onboarding.stepCommunities.leftAnnouncement",
         values: nameValues,

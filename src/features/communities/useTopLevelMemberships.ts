@@ -1,26 +1,26 @@
 import { useMemo } from "react";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import type { CommunityDirectoryPort } from "./api/source/directory";
+import { useCommunitySource } from "./api/useCommunitySource";
 import {
   useMyCommunities,
   useMyCommunitiesResolving,
 } from "./api/useMyCommunities";
-import { getLiving } from "./livingCommunities.data";
 import type { Membership } from "./membership.types";
-import { isBookClubMembership } from "./membershipKind";
 
 /**
- * Whether one membership is a space (a subcommunity). Live mode reads the
- * `parentSlug` that `GET /me/communities` sends; demo mode also asks the mock
- * registry, whose spaces carry a `parent` ref and whose membership store sets
- * no `parentSlug`.
+ * Whether one membership is a space (a subcommunity). Live reads the
+ * `parentSlug` that `GET /me/communities` sends; demo also asks the living
+ * fixture through the port's `livingFor`, since its spaces carry a `parent`
+ * ref and its membership store sets no `parentSlug`. Live's `livingFor`
+ * answers undefined, so only the `parentSlug` counts there.
  */
 export function isSpaceMembership(
   slug: string,
   membership: Membership,
-  isDemoMode: boolean,
+  livingFor: CommunityDirectoryPort["livingFor"],
 ): boolean {
   if (membership.parentSlug) return true;
-  return isDemoMode && Boolean(getLiving(slug)?.parent);
+  return Boolean(livingFor(slug)?.parent);
 }
 
 /**
@@ -39,7 +39,9 @@ export function useTopLevelMemberships(): {
   allMemberships: Record<string, Membership>;
   isResolving: boolean;
 } {
-  const { demoMode: isDemoMode } = useDemoMode();
+  // Both view methods keep one identity per adapter kind, so the lists below
+  // recompute only when the memberships or the mode change.
+  const { livingFor, membershipKindOf } = useCommunitySource();
   const allMemberships = useMyCommunities();
   const isResolving = useMyCommunitiesResolving();
   const memberships = useMemo(
@@ -47,20 +49,21 @@ export function useTopLevelMemberships(): {
       Object.fromEntries(
         Object.entries(allMemberships).filter(
           ([slug, membership]) =>
-            !isSpaceMembership(slug, membership, isDemoMode) &&
-            !isBookClubMembership(slug, membership, isDemoMode),
+            !isSpaceMembership(slug, membership, livingFor) &&
+            membershipKindOf(slug, membership) !== "book_club",
         ),
       ),
-    [allMemberships, isDemoMode],
+    [allMemberships, livingFor, membershipKindOf],
   );
   const bookClubMemberships = useMemo(
     () =>
       Object.fromEntries(
-        Object.entries(allMemberships).filter(([slug, membership]) =>
-          isBookClubMembership(slug, membership, isDemoMode),
+        Object.entries(allMemberships).filter(
+          ([slug, membership]) =>
+            membershipKindOf(slug, membership) === "book_club",
         ),
       ),
-    [allMemberships, isDemoMode],
+    [allMemberships, membershipKindOf],
   );
   return { memberships, bookClubMemberships, allMemberships, isResolving };
 }

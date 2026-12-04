@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "../../../shared/api/config";
 import type { QuizshowQuiz } from "../../../shared/contracts/quizshow";
-import { quizFromInput } from "../api/quizshowDemoStore";
+import { quizFromInput } from "../quizshowQuizFromInput";
 import { isWheelRoundKind } from "../quizshowWheel";
 import {
   draftToInput,

@@ -20,7 +20,7 @@ import type {
   QuizshowEngineState,
 } from "./quizshowEngineTypes";
 import { quizshowRandomFrom } from "./quizshowRandom";
-import { closestBandWidth } from "./quizshowScoring";
+import { closestBandWidth } from "../../../shared/contracts/generated/quizshow/quizshow-scoring";
 import {
   QUIZSHOW_SIMULATED_PLAYERS,
   QUIZSHOW_SIMULATED_TEAMS,

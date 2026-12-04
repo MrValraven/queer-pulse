@@ -1,3 +1,4 @@
+import { QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Route, Routes, useParams } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,13 @@ import { awaitCatalogUnderFakeTimers } from "../../../test/awaitCatalogUnderFake
 import { ApiError } from "../../../shared/api/client";
 import type { AuthUser } from "../../auth/api/auth.api";
 import type { CreateCommunityDto } from "../api/communities.api";
+import type {
+  CommunitySource,
+  CommunitySourceCapabilities,
+} from "../api/communitySource";
+import { createHttpCommunitySource } from "../api/communitySource.http";
+import { CommunitySourceProvider } from "../api/useCommunitySource";
+import type { TFunction } from "../../../shared/i18n/types";
 import type { CreatorDraftSaveStatus } from "../../creatorDrafts/api/useCreatorDraftAutosave";
 import type { CommunityDraft } from "./startCommunity.data";
 import type { StoredCommunityDraft } from "./communityDraftStorage";
@@ -43,7 +51,8 @@ const mocks = vi.hoisted(() => {
     createMutate:
       vi.fn<(dto: CreateCommunityDto, callbacks: CreateCallbacks) => void>(),
     showToast: vi.fn<(message: unknown, type?: string) => number>(() => 1),
-    /** When set, every `useDemoMode` reader sees this mode. */
+    /** When set, every `useDemoMode` reader sees this mode, so the
+     *  communities seam picks that mode's adapter too. */
     demoOverride: { demoMode: null as boolean | null },
     /** When set, every `useAuth` reader sees this member and checking state. */
     authOverride: {
@@ -153,15 +162,54 @@ function CommunityProbe() {
   return <p data-testid="community-probe">{slug}</p>;
 }
 
-function renderStartPage() {
-  return render(
-    <TestProviders initialEntries={["/communities/start"]}>
-      <Routes>
-        <Route path="/communities/start" element={<StartCommunityPage />} />
-        <Route path="/community/:slug" element={<CommunityProbe />} />
-      </Routes>
-    </TestProviders>,
+/** The start page under the app providers, with an adapter injected
+ *  through the communities seam when one is given. */
+function startPageTree(injectedSource?: CommunitySource) {
+  const routes = (
+    <Routes>
+      <Route path="/communities/start" element={<StartCommunityPage />} />
+      <Route path="/community/:slug" element={<CommunityProbe />} />
+    </Routes>
   );
+  return (
+    <TestProviders initialEntries={["/communities/start"]}>
+      {injectedSource ? (
+        <CommunitySourceProvider source={injectedSource}>
+          {routes}
+        </CommunitySourceProvider>
+      ) : (
+        routes
+      )}
+    </TestProviders>
+  );
+}
+
+function renderStartPage(injectedSource?: CommunitySource) {
+  return render(startPageTree(injectedSource));
+}
+
+const translateKey: TFunction = (key: string) => key;
+
+/** The live adapter with some capabilities swapped, injected through the
+ *  seam's provider so a spec can pull one capability apart from the mode. */
+function liveSourceWith(
+  capabilities: Partial<CommunitySourceCapabilities>,
+): CommunitySource {
+  const liveSource = createHttpCommunitySource({
+    queryClient: new QueryClient(),
+    t: translateKey,
+    language: "en",
+    session: {
+      membership: null,
+      edits: null,
+      created: [],
+      sharedPostsBySlug: {},
+    },
+  });
+  return {
+    ...liveSource,
+    capabilities: { ...liveSource.capabilities, ...capabilities },
+  };
 }
 
 const blankDraft = emptyDraft(ownerStewardFrom(null));
@@ -507,5 +555,75 @@ describe("StartCommunityPage wizard founding", () => {
       screen.getByText("That address is already taken. Try another one."),
     ).toBeInTheDocument();
     expect(showToast).not.toHaveBeenCalledWith(expect.anything(), "error");
+  });
+});
+
+describe("StartCommunityPage through the communities seam", () => {
+  it("shows the invite chapter when the seam offers it", async () => {
+    goLive();
+    seedDraft({ draft: completeDraft, step: 8 });
+    installMatchMedia(false);
+    renderStartPage(liveSourceWith({ hasFoundingInviteStep: true }));
+    await awaitCatalog("communities");
+
+    expect(
+      screen.getByRole("navigation", { name: /^Step 9 of 9 · Confirm$/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("founds locally with no request when the seam keeps no writes on a server", async () => {
+    goLive();
+    vi.useFakeTimers();
+    seedDraft({ draft: completeDraft, step: 8 });
+    installMatchMedia(false);
+    renderStartPage(liveSourceWith({ isServerKept: false }));
+    await awaitCatalogUnderFakeTimers("communities");
+
+    fireEvent.click(screen.getByRole("button", { name: /Open the doors/ }));
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+
+    expect(createMutate).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Start another" }),
+    ).toBeInTheDocument();
+  });
+
+  it("founds through the create request when the seam keeps writes on a server", async () => {
+    seedDraft({ draft: completeDraft, step: 8 });
+    installMatchMedia(false);
+    // DemoModeProvider stays on demo, so the mock member signs in; the
+    // injected live seam decides where the founding goes.
+    renderStartPage(liveSourceWith({ isFoundingWizardForMockMember: true }));
+    await awaitCatalog("communities");
+
+    fireEvent.click(screen.getByRole("button", { name: /Open the doors/ }));
+
+    expect(createMutate).toHaveBeenCalledTimes(1);
+    expect(createMutate.mock.calls[0]?.[0]).toMatchObject({
+      name: "Sunday Swim",
+      handle: "sunday-swim",
+    });
+  });
+
+  it("holds the wizard while the seam waits for a member the session does not hold", async () => {
+    seedDraft({ draft: completeDraft, step: 8 });
+    installMatchMedia(false);
+    // DemoModeProvider stays on demo, so the mock member signs in. A seam
+    // that opens the wizard for the mock member shows it first.
+    const view = renderStartPage(
+      liveSourceWith({ isFoundingWizardForMockMember: true }),
+    );
+    await awaitCatalog("communities");
+    expect(queryWizardRail()).toBeInTheDocument();
+
+    // The injected live seam now waits for a real member, which the session
+    // does not hold, so the wizard holds on its loading state.
+    view.rerender(
+      startPageTree(liveSourceWith({ isFoundingWizardForMockMember: false })),
+    );
+    expect(queryWizardRail()).toBeNull();
+    expect(screen.queryByRole("button", { name: /Open the doors/ })).toBeNull();
   });
 });

@@ -14,7 +14,7 @@ import {
   type QuizshowWheelBonusAward,
 } from "../quizshowWheel";
 import { createQuizshowEngine } from "./quizshowEngine";
-import { normaliseAnswerText } from "./quizshowScoring";
+import { normaliseAnswerText } from "../../../shared/contracts/generated/quizshow/quizshow-answer-normaliser";
 import type {
   QuizshowEngineAnswer,
   QuizshowEnginePlayer,

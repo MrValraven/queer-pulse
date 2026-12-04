@@ -41,7 +41,15 @@ export const changelog: Catalog = {
     "{count} infrastructure changes",
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-12-04.headline":
-    "Waitlists keep to their space and persona pages hide removed events.",
+    "Waitlists keep to their space and staff-only community actions say why.",
+  "changelog.entries.community-states-answer-the-same.title":
+    "Archived and paused communities answer the same everywhere",
+  "changelog.entries.community-states-answer-the-same.body":
+    "Every change in an archived community now gets the same read-only answer, a paused community also holds join approvals and forum posts, and chat turns away suspended accounts as they connect.",
+  "changelog.entries.staff-only-community-actions-say-why.title":
+    "Staff-only community actions say why",
+  "changelog.entries.staff-only-community-actions-say-why.body":
+    "An action that needs a community owner or moderator now says so, where it used to show a general error.",
   "changelog.entries.waitlists-follow-spaces.title":
     "Waitlists stay inside their space",
   "changelog.entries.waitlists-follow-spaces.body":

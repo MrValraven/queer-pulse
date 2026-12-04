@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MarkdownLite } from "../../shared/markdown";
 import { splitPostLinks } from "../../shared/links/postLinkCards/postLinkCards";
 import { PostLinkCardList } from "../../shared/links/postLinkCards/PostLinkCardList";
@@ -21,6 +20,7 @@ import {
   PulseReplyToggle,
 } from "./PulseReplyThread";
 import { usePulseReplyThread } from "./usePulseReplyState";
+import { useCommunitySource } from "./api/useCommunitySource";
 import detail from "./CommunityDetailPage.module.css";
 import styles from "./PulseTab.module.css";
 
@@ -151,7 +151,8 @@ export function PulsePost({
    *  that exists to read one conversation can open it. */
   isThreadInitiallyOpen?: boolean;
 }) {
-  const { demoMode } = useDemoMode();
+  const { isServerKept, hasServerContentPermissions } =
+    useCommunitySource().capabilities;
   const editing = usePulsePostState(post);
   const permissions = usePulsePostPermissions({
     post,
@@ -159,12 +160,12 @@ export function PulsePost({
     isMember,
     canModerate,
     isDeleted: editing.isDeleted,
-    demoMode,
+    hasServerContentPermissions,
   });
   const thread = usePulseReplyThread({
     post,
     viewer,
-    demoMode,
+    isServerKept,
     isThreadInitiallyOpen,
     onReplyPost,
   });
@@ -238,7 +239,8 @@ export function PulsePost({
         thread={thread}
         viewer={viewer}
         isMember={isMember}
-        demoMode={demoMode}
+        isServerKept={isServerKept}
+        hasServerContentPermissions={hasServerContentPermissions}
         isOwnLiveReply={permissions.isOwnReply}
         onReportReply={onReportReply}
       />

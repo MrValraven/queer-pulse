@@ -6,10 +6,10 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
 import { PageMeta } from "../../shared/seo/PageMeta";
 import { Collapse } from "../../shared/components/ui/Collapse";
-import { useHasStaffRole } from "../auth/api/useMyStaffRoles";
 import { type DirectoryPlace } from "./directoryPlaces";
 import { DirectorySpaceView } from "./DirectorySpaceView";
 import { DirectoryTopBands } from "./DirectoryTopBands";
+import { useCanSeeDirectoryStaffBand } from "./useCanSeeDirectoryStaffBand";
 import { DirectoryOwnerBand } from "./DirectoryOwnerBand";
 import { DirectoryNearbyPlaces } from "./DirectoryNearbyPlaces";
 import { DirectoryRelatedPlaces } from "./DirectoryRelatedPlaces";
@@ -51,9 +51,9 @@ export function DirectorySpaceDetail({
   // "View as visitor" is local UI state: it is not saved and starts off for
   // each listing, because the page is remounted per listing (see
   // `DirectorySpacePage`). It is offered only to someone with controls to hide
-  // (a directory moderator or the listing's owner), so it can never be on for
-  // anyone else.
-  const isDirectoryModerator = useHasStaffRole("directory_moderator");
+  // (whoever sees the staff band, which follows the route gate, or the
+  // listing's owner), so it can never be on for anyone else.
+  const isDirectoryModerator = useCanSeeDirectoryStaffBand();
   const [isVisitorViewRequested, setIsVisitorViewRequested] = useState(false);
   const isVisitorView =
     isVisitorViewRequested && (isDirectoryModerator || Boolean(ownerRef));
@@ -77,8 +77,9 @@ export function DirectorySpaceDetail({
       />
       {/* The moderator band sits above everything the listing says about
           itself, full bleed and in plum, so it reads as platform chrome that
-          only some people are shown. It gates itself on the directory
-          moderator role. In visitor view a slim plum strip takes its place. */}
+          only some people are shown. It gates itself on the route gate
+          (the listing queue or the safe-space console opens to the viewer).
+          In visitor view a slim plum strip takes its place. */}
       <DirectoryTopBands
         place={place}
         isDirectoryModerator={isDirectoryModerator}

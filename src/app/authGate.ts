@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { matchPath, useLocation } from "react-router-dom";
 import { ACCESS_TABLES } from "./accessRules";
 import { useAuth, type AuthContextValue } from "./providers/authContext";
@@ -7,7 +8,9 @@ import { linkToPath, routes } from "./routeMap";
 import { LEGACY_REDIRECTS } from "./routes.redirects.data";
 import { safeInternalPath } from "../shared/lib/safeInternalPath";
 import type { StaffRoleId } from "../features/admin/staffRoles.registry";
-import type { AuthUser } from "../features/auth/api/auth.api";
+import { useTeamRole, type TeamRole } from "../features/admin/adminRole";
+import type { AuthUser, MemberRole } from "../features/auth/api/auth.api";
+import { useMyStaffRoles } from "../features/auth/api/useMyStaffRoles";
 
 /**
  * Auth gating policy for the walled-garden model.
@@ -261,16 +264,20 @@ export function isGatedLink(href: string): boolean {
 
 /**
  * Returns a predicate that decides whether a nav/footer link should be shown to
- * the current visitor: everything is visible to logged-in members, while
- * logged-out visitors don't see links into the gated member surface.
+ * the current visitor: logged-out visitors don't see links into the gated
+ * member surface, and signed-in viewers also lose links their account tier and
+ * staff-role grants cannot open (`useCanOpenRoute`).
  */
 export function useIsLinkVisible(): (href: string) => boolean {
   const { loggedIn } = useAuth();
   const { demoMode } = useDemoMode();
+  const { role } = useTeamRole();
+  const canOpenRoute = useCanOpenRoute(role);
   return (href: string) =>
     !isComingSoonLink(href) &&
     (demoMode || !isDemoOnlyNavLink(href)) &&
-    (loggedIn || !isGatedLink(href));
+    (loggedIn || !isGatedLink(href)) &&
+    canOpenRoute(href);
 }
 
 /**
@@ -335,6 +342,44 @@ function isClosedByStaffGate(
   const capability = requiredCapability(pathname);
   return Boolean(
     capability && role !== "admin" && !grants.includes(capability),
+  );
+}
+
+/** Who is looking: the account tier and the staff-role grants held on top. */
+export interface RouteViewer {
+  role: MemberRole | null | undefined;
+  staffRoles: readonly string[] | null | undefined;
+}
+
+/**
+ * Whether `viewer` may open the page behind `href`, decided by the staff
+ * route gate. The one viewer-aware form of the gate, shared by the admin rail
+ * badges, the account menu, the role-links check and nav link filtering.
+ * Accepts the same href strings as `isGatedLink`; external and non-path hrefs
+ * are open. Pure: the demo-mode bypass lives only in `useAuthGateRedirect`.
+ */
+export function isRouteOpenToViewer(
+  href: string,
+  viewer: RouteViewer,
+): boolean {
+  const path = linkToPath(href).split(/[?#]/)[0] || "/";
+  if (!path.startsWith("/")) return true; // external / mailto / tel
+  return !isClosedByStaffGate(path, viewer.role ?? null, viewer.staffRoles);
+}
+
+/**
+ * `isRouteOpenToViewer` for the current viewer holding `role`. Grants come
+ * from `useMyStaffRoles`, which lists every grant for an admin and follows the
+ * demo role switcher. The role is a parameter because every caller already
+ * holds the viewer's role (the simulated one in the demo, `useAuth().role`
+ * live). Used by the admin rail badges, the account menu, the role-links check
+ * and nav link filtering.
+ */
+export function useCanOpenRoute(role: TeamRole): (href: string) => boolean {
+  const staffRoles = useMyStaffRoles();
+  return useCallback(
+    (href: string) => isRouteOpenToViewer(href, { role, staffRoles }),
+    [role, staffRoles],
   );
 }
 

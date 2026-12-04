@@ -1,8 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjEventOptionDTO } from "../../../shared/contracts/vj";
-import { getVjUpcomingEvents } from "./vj.api";
-import { vjKeys } from "./vjKeys";
+import { useVjSource } from "./useVjSource";
+import { vjKeysFor } from "./vjKeys";
 
 /** Upcoming events change slowly, so live keeps them a minute. */
 const VJ_UPCOMING_EVENTS_STALE_MS = 60_000;
@@ -12,21 +11,18 @@ const VJ_UPCOMING_EVENTS_STALE_MS = 60_000;
 export function useVjUpcomingEvents(options?: {
   isEnabled?: boolean;
 }): UseQueryResult<VjEventOptionDTO[], Error> {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const keys = vjKeysFor(source.scope);
+  const isServerKept = source.capabilities.isServerKept;
   return useQuery<VjEventOptionDTO[], Error>({
-    queryKey: vjKeys.upcomingEvents(demoMode),
+    queryKey: keys.upcomingEvents(),
     enabled: options?.isEnabled ?? true,
-    staleTime: demoMode
-      ? Number.POSITIVE_INFINITY
-      : VJ_UPCOMING_EVENTS_STALE_MS,
-    refetchOnWindowFocus: !demoMode,
+    staleTime: isServerKept
+      ? VJ_UPCOMING_EVENTS_STALE_MS
+      : Number.POSITIVE_INFINITY,
+    refetchOnWindowFocus: isServerKept,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoGetVjUpcomingEvents } = await import("../demo/vjDemoStore");
-        return demoGetVjUpcomingEvents().items;
-      }
-      return (await getVjUpcomingEvents(signal)).items;
-    },
+    queryFn: async ({ signal }) =>
+      (await source.readUpcomingEvents(signal)).items,
   });
 }

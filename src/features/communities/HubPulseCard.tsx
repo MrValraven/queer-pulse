@@ -2,12 +2,11 @@ import { Link } from "react-router-dom";
 import { FiHeart, FiCornerUpLeft, FiArrowRight } from "react-icons/fi";
 import { Avatar, SpaceLabel } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { markdownLitePlainText } from "../../shared/markdown";
 import { communityPath } from "../../app/routeMap";
 import type { Post } from "./community.model";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useCommunityTime } from "./communityTime";
 import {
   postLinkLabelKey,
@@ -35,7 +34,7 @@ export interface HubPost {
  *  community for the full, interactive version). */
 export function HubPulseCard({ item }: { item: HubPost }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const communityTime = useCommunityTime();
   const { post, communityName, communitySlug, parentName = null } = item;
   const reactionTotal = post.reactions.reduce((sum, r) => sum + r.count, 0);
@@ -66,7 +65,7 @@ export function HubPulseCard({ item }: { item: HubPost }) {
         <Avatar
           initials={post.author.initials}
           tint={post.author.tint}
-          src={photoOf(post.author, demoMode)}
+          src={source.photoOf(post.author)}
           size={36}
           alt={post.author.name}
         />

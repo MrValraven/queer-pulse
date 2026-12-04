@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
+import type { TFunction } from "../../../../shared/i18n/types";
+import type {
+  CommunitySource,
+  CommunitySourceCapabilities,
+} from "../../api/communitySource";
+import { createHttpCommunitySource } from "../../api/communitySource.http";
+import { CommunitySourceProvider } from "../../api/useCommunitySource";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../../shared/api/client";
 import { TestProviders } from "../../../../test/TestProviders";
@@ -20,7 +27,9 @@ import {
 const mocks = vi.hoisted(() => ({
   putCommunityFlair: vi.fn(),
   createCommunityBadge: vi.fn(),
-  /** When set, every `useDemoMode` reader sees this mode. */
+  getCommunityBadges: vi.fn(),
+  /** When set, every `useDemoMode` reader sees this mode, so the
+   *  communities seam picks the demo or the live adapter from it. */
   demoOverride: { demoMode: null as boolean | null },
 }));
 
@@ -28,6 +37,7 @@ vi.mock("./communityBadges.api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   putCommunityFlair: mocks.putCommunityFlair,
   createCommunityBadge: mocks.createCommunityBadge,
+  getCommunityBadges: mocks.getCommunityBadges,
 }));
 
 vi.mock(
@@ -62,6 +72,42 @@ function newQueryClient(): QueryClient {
 function wrapperFor(queryClient: QueryClient) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return <TestProviders queryClient={queryClient}>{children}</TestProviders>;
+  };
+}
+
+const translateKey: TFunction = (key: string) => key;
+
+/** The live adapter with some capabilities swapped, injected through the
+ *  seam's provider so a spec can pull one capability apart from the mode. */
+function liveSourceWith(
+  capabilities: Partial<CommunitySourceCapabilities>,
+): CommunitySource {
+  const liveSource = createHttpCommunitySource({
+    queryClient: new QueryClient(),
+    t: translateKey,
+    language: "en",
+    session: {
+      membership: null,
+      edits: null,
+      created: [],
+      sharedPostsBySlug: {},
+    },
+  });
+  return {
+    ...liveSource,
+    capabilities: { ...liveSource.capabilities, ...capabilities },
+  };
+}
+
+function injectedWrapperFor(queryClient: QueryClient, source: CommunitySource) {
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <TestProviders queryClient={queryClient}>
+        <CommunitySourceProvider source={source}>
+          {children}
+        </CommunitySourceProvider>
+      </TestProviders>
+    );
   };
 }
 
@@ -239,5 +285,62 @@ describe("community badge hooks (live mode)", () => {
     expect(invalidateSpy).not.toHaveBeenCalledWith({
       queryKey: ["roster", "club"],
     });
+  });
+});
+
+describe("community badge hooks (injected port)", () => {
+  it("skips the name line refresh when the port is not server kept", async () => {
+    mocks.demoOverride.demoMode = false;
+    mocks.putCommunityFlair.mockResolvedValue({
+      wornBadgeId: "b1",
+      flair: null,
+    });
+    const queryClient = newQueryClient();
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+    const { result } = renderHook(() => useWearCommunityBadge(), {
+      wrapper: injectedWrapperFor(
+        queryClient,
+        liveSourceWith({ isServerKept: false }),
+      ),
+    });
+
+    await act(async () => {
+      await result.current.mutateAsync({ slug: "club", badgeId: "b1" });
+    });
+
+    expect(mocks.putCommunityFlair).toHaveBeenCalledWith("club", "b1");
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ["community-badges", "club"],
+    });
+    expect(invalidateSpy).not.toHaveBeenCalledWith({
+      queryKey: ["roster", "club"],
+    });
+  });
+
+  it("keeps a server kept answer under react-query's default stale time", async () => {
+    mocks.demoOverride.demoMode = true;
+    mocks.getCommunityBadges.mockResolvedValue({
+      isMember: true,
+      wornBadgeId: null,
+      badges: [],
+    });
+    const queryClient = newQueryClient();
+    const { result } = renderHook(() => useCommunityBadges("club"), {
+      wrapper: injectedWrapperFor(queryClient, liveSourceWith({})),
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mocks.getCommunityBadges).toHaveBeenCalledWith("club");
+    expect(
+      queryClient.getQueryData([
+        "community-badges",
+        "club",
+        "list",
+        false,
+        "en",
+      ]),
+    ).toBeDefined();
+    expect(result.current.isStale).toBe(true);
   });
 });

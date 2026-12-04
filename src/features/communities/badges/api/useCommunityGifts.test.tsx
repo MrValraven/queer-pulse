@@ -3,8 +3,15 @@ import { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TestProviders } from "../../../../test/TestProviders";
+import type { TFunction } from "../../../../shared/i18n/types";
+import type { CommunitySource } from "../../api/communitySource";
+import { createDemoCommunitySource } from "../../api/communitySource.demo";
+import { CommunitySourceProvider } from "../../api/useCommunitySource";
 import { resetCommunityBadgesDemo } from "../communityBadgesDemoStore";
-import type { CommunityShelfGiftDTO } from "./communityBadges.api";
+import type {
+  CommunityGiftAllowanceDTO,
+  CommunityShelfGiftDTO,
+} from "./communityBadges.api";
 import { communityBadgeKeys } from "./communityBadgeKeys";
 import {
   useCommunityGiftAllowance,
@@ -17,7 +24,8 @@ import {
 
 const mocks = vi.hoisted(() => ({
   getMyCommunityGifts: vi.fn(),
-  /** When set, every `useDemoMode` reader sees this mode. */
+  /** When set, every `useDemoMode` reader sees this mode, so the
+   *  communities seam picks the demo or the live adapter from it. */
   demoOverride: { demoMode: null as boolean | null },
 }));
 
@@ -70,6 +78,27 @@ function shelfGift(position: number): CommunityShelfGiftDTO {
     markEndsAt: "2026-11-27T10:00:00.000Z",
     isHidden: false,
   };
+}
+
+const translateKey: TFunction = (key: string) => key;
+
+/** The demo adapter for a session with no membership store, with its gift
+ *  allowance read swapped for `readAllowance`. */
+function demoSourceReading(
+  readAllowance: CommunitySource["readCommunityGiftAllowance"],
+): CommunitySource {
+  const demoSource = createDemoCommunitySource({
+    queryClient: new QueryClient(),
+    t: translateKey,
+    language: "en",
+    session: {
+      membership: null,
+      edits: null,
+      created: [],
+      sharedPostsBySlug: {},
+    },
+  });
+  return { ...demoSource, readCommunityGiftAllowance: readAllowance };
 }
 
 beforeEach(() => {
@@ -194,5 +223,46 @@ describe("useMyCommunityGifts (live mode)", () => {
     await waitFor(() => expect(result.current.gifts).toHaveLength(25));
     expect(result.current.hasNextPage).toBe(false);
     expect(mocks.getMyCommunityGifts).toHaveBeenLastCalledWith("club", 2);
+  });
+});
+
+describe("useCommunityGiftAllowance (injected port)", () => {
+  it("reads through the port under the scope and the port's viewer part", async () => {
+    mocks.demoOverride.demoMode = false;
+    const allowance: CommunityGiftAllowanceDTO = {
+      limit: 10,
+      used: 1,
+      remaining: 9,
+      resetsAt: null,
+    };
+    const readAllowance = vi.fn<CommunitySource["readCommunityGiftAllowance"]>(
+      () => Promise.resolve(allowance),
+    );
+    const queryClient = freshClient();
+    const { result } = renderHook(() => useCommunityGiftAllowance(RUNNERS), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <TestProviders queryClient={queryClient}>
+          <CommunitySourceProvider source={demoSourceReading(readAllowance)}>
+            {children}
+          </CommunitySourceProvider>
+        </TestProviders>
+      ),
+    });
+
+    await waitFor(() => expect(result.current.data).toEqual(allowance));
+
+    expect(readAllowance).toHaveBeenCalledWith(RUNNERS);
+    expect(
+      queryClient.getQueryData([
+        "community-badges",
+        RUNNERS,
+        "allowance",
+        true,
+        "en",
+        false,
+        null,
+      ]),
+    ).toEqual(allowance);
+    expect(result.current.isStale).toBe(false);
   });
 });

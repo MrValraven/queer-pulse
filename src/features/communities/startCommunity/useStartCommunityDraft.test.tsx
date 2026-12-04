@@ -60,7 +60,9 @@ const mocks = vi.hoisted(() => {
     isLoading: false,
   };
   const autosaveCalls: CreatorDraftAutosaveOptions[] = [];
-  /** When set, every `useDemoMode` reader sees this mode. */
+  /** When set, every `useDemoMode` reader sees this mode, so the
+   *  communities seam picks that mode's adapter too (its
+   *  `isFoundingWizardForMockMember` drives the wizard's session wait). */
   const demoOverride = { demoMode: null as boolean | null };
   /** When set, every `useAuth` reader sees this member and checking state. */
   const authOverride = {

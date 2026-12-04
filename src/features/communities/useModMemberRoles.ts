@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useCommunityCopy } from "./useCommunityCopy";
 import type { AssignableRole } from "./api/communities.api";
 import { communityErrorText } from "./communityErrors";
 import { useSetMemberRole } from "./api/useCommunityMutations";
+import { useCommunitySource } from "./api/useCommunitySource";
 
 /** A roster row's identity in the mod-tools optimistic maps: the member slug
  *  where there is one, the display name in demo mode where there isn't. */
@@ -47,7 +47,7 @@ export function useModMemberRoles(
 } {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useCommunitySource().capabilities;
   const setMemberRole = useSetMemberRole(slug);
   const [roleOverrides, setRoleOverrides] = useState<
     Record<string, AssignableRole>
@@ -79,7 +79,7 @@ export function useModMemberRoles(
         role === "member" ? "info" : "success",
       );
     };
-    if (demoMode || !memberSlug) {
+    if (!isServerKept || !memberSlug) {
       done();
       return;
     }

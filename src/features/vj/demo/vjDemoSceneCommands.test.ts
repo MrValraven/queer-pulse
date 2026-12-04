@@ -393,7 +393,7 @@ describe("recallVjSceneLook", () => {
     expect(next.recentClipIds).toEqual([SCENE_CLIP_ID, LIVE_CLIP_ID]);
     expect(outcome).toMatchObject({
       isAlwaysChange: true,
-      stamps: { isLiveSourceSet: true, overlayHideAfterMs: null },
+      stamps: { overlayHideAfterMs: null },
     });
   });
 
@@ -414,7 +414,7 @@ describe("recallVjSceneLook", () => {
     expect(next.liveSince).toBe(state.liveSince);
     expect(outcome).toMatchObject({
       isAlwaysChange: false,
-      stamps: { isLiveSourceSet: false, overlayHideAfterMs: null },
+      stamps: { overlayHideAfterMs: null },
     });
   });
 
@@ -643,10 +643,7 @@ describe("design 13.1: Play and Step through on a row", () => {
     });
     const accepted = acceptedOf(result);
     expect(accepted.isLookSwitch).toBe(true);
-    expect(accepted.stamps).toMatchObject({
-      isLiveSourceSet: true,
-      overlayHideAfterMs: undefined,
-    });
+    expect(accepted.stamps).toMatchObject({ overlayHideAfterMs: undefined });
     const landed = landedState(result);
     expect(landed.liveClipId).toBe(STEP_CLIP_ID);
     expect(landed.clipSequence).toBe(state.clipSequence + 1);
@@ -747,10 +744,7 @@ describe("design 13.1: Play and Step through on a row", () => {
     );
     const accepted = acceptedOf(result);
     expect(accepted.isLookSwitch).toBe(false);
-    expect(accepted.stamps).toMatchObject({
-      isLiveSourceSet: false,
-      overlayHideAfterMs: undefined,
-    });
+    expect(accepted.stamps).toMatchObject({ overlayHideAfterMs: undefined });
     const landed = landedState(result);
     expect(landed.activeSetlistId).toBe(EMPTY_SETLIST_ID);
     expect(landed.setlistIndex).toBeNull();
@@ -888,7 +882,7 @@ describe("applySetlistNext and applySetlistPrevious codes in check order", () =>
     expect(next.liveClipId).toBe(SCENE_CLIP_ID);
     expect(outcome).toMatchObject({
       isLookSwitch: true,
-      stamps: { isLiveSourceSet: true, overlayHideAfterMs: null },
+      stamps: { overlayHideAfterMs: null },
     });
   });
 

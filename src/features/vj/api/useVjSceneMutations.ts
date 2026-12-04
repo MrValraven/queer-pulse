@@ -1,6 +1,4 @@
-import type { UseMutationResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../admin/api/demoAwareMutation";
+import { useMutation, type UseMutationResult } from "@tanstack/react-query";
 import type {
   CreateVjSceneBody,
   UpdateVjSceneBody,
@@ -9,12 +7,7 @@ import type {
 } from "../../../shared/contracts/vj";
 import { vjReasonOf } from "../vjErrors";
 import { useVjShowCacheWriter } from "./useVjShowCache";
-import {
-  createVjScene,
-  deleteVjScene,
-  reorderVjScenes,
-  updateVjScene,
-} from "./vj.api";
+import { useVjSource } from "./useVjSource";
 import { VJ_WRITE_KEY } from "./vjKeys";
 
 /** Scene writes (contract 6.2 "Scenes", keys 9.3). Every refusal reaches the
@@ -37,18 +30,12 @@ function useCreateVjScene(): UseMutationResult<
   Error,
   CreateVjSceneBody
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
-  return useDemoAwareMutation<VjSceneDTO, Error, CreateVjSceneBody>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSceneDTO, Error, CreateVjSceneBody>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async (body) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoCreateVjScene(body);
-    },
-    live: (body) => createVjScene(body),
+    mutationFn: (body) => source.createScene(body),
     onSuccess: (createdScene) => {
       cache.putScene(createdScene);
       cache.invalidateScenes();
@@ -64,22 +51,13 @@ function useUpdateVjScene(): UseMutationResult<
   Error,
   UpdateVjSceneVariables
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
-  return useDemoAwareMutation<VjSceneDTO, Error, UpdateVjSceneVariables>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSceneDTO, Error, UpdateVjSceneVariables>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async (variables) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoUpdateVjScene(
-        variables.sceneId,
-        updateBodyOf(variables),
-      );
-    },
-    live: (variables) =>
-      updateVjScene(variables.sceneId, updateBodyOf(variables)),
+    mutationFn: (variables) =>
+      source.updateScene(variables.sceneId, updateBodyOf(variables)),
     onSuccess: (updatedScene) => {
       cache.putScene(updatedScene);
     },
@@ -94,18 +72,13 @@ function useReorderVjScenes(): UseMutationResult<
   Error,
   { sceneIds: string[] }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
-  return useDemoAwareMutation<VjSceneDTO[], Error, { sceneIds: string[] }>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSceneDTO[], Error, { sceneIds: string[] }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ sceneIds }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoReorderVjScenes({ sceneIds }).items;
-    },
-    live: async ({ sceneIds }) => (await reorderVjScenes({ sceneIds })).items,
+    mutationFn: async ({ sceneIds }) =>
+      (await source.reorderScenes({ sceneIds })).items,
     onSuccess: (scenes) => {
       cache.setScenes(scenes);
     },
@@ -125,18 +98,12 @@ function useDeleteVjScene(): UseMutationResult<
   Error,
   { sceneId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
-  return useDemoAwareMutation<VjSceneDeletedDTO, Error, { sceneId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSceneDeletedDTO, Error, { sceneId: string }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ sceneId }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoDeleteVjScene(sceneId);
-    },
-    live: ({ sceneId }) => deleteVjScene(sceneId),
+    mutationFn: ({ sceneId }) => source.deleteScene(sceneId),
     onSuccess: (answer) => {
       // The scene's set list items go with it, and the server closes the gap
       // it leaves in the scene positions.

@@ -4,10 +4,10 @@
 // change goes through. Pure. Mirrors landVjChange and the frame handlers of
 // queerpulse-backend/src/vj/vj-stage.service.ts in the same order.
 
+import { landVjStageChange } from "../../../shared/contracts/generated/vj/stage/vj-landing";
+import { VJ_SETLIST_CLOCK_KEEP } from "../../../shared/contracts/generated/vj/stage/vj-rule-kit";
 import {
   VJ_LIMITS,
-  canonicalVjStageState,
-  isSameVjStageContent,
   isVjRenderMode,
   type VjCommandSuccess,
   type VjSetlistClockStamp,
@@ -23,7 +23,6 @@ import {
   type VjDemoStamps,
 } from "./vjDemoCommandKit";
 import { adoptVjDemoMicTempo } from "./vjDemoMicTempo";
-import { settleVjDemoChange } from "./vjDemoQuantize";
 import { isVjUuid } from "./vjDemoRules";
 import {
   VJ_DEMO_CONNECTION_LIFETIME_MS,
@@ -55,11 +54,11 @@ export interface VjDemoAcceptedChange {
   stamps: VjDemoStamps;
   isLookSwitch: boolean;
   isImmediate: boolean;
-  /** The clock the landing stamps (sequences contract 3.5). */
-  setlistClock: VjSetlistClockStamp;
+  /** The clock the landing stamps (sequences contract 3.5); kept when absent. */
+  setlistClock?: VjSetlistClockStamp;
   /** The step end a timer advance lands at (sequences contract 5.7); null
-   *  for every other change. */
-  scheduledAt: number | null;
+   *  or absent for every other change. */
+  scheduledAt?: number | null;
 }
 
 /** A change the server makes on its own (timers, mic adoption, library,
@@ -71,7 +70,7 @@ export function serverVjDemoChange(next: VjStageState): VjDemoAcceptedChange {
     stamps: NO_VJ_DEMO_STAMPS,
     isLookSwitch: false,
     isImmediate: false,
-    setlistClock: { kind: "keep" },
+    setlistClock: VJ_SETLIST_CLOCK_KEEP,
     scheduledAt: null,
   };
 }
@@ -110,14 +109,13 @@ export interface VjDemoLanding {
 
 /**
  * Contract 7.4 for one accepted change, in the backend's order: screens
- * offline past their retention pruned first, the canonical next state, its applyAt from the cause, the overrides of
- * departed screens dropped after the grid check, the time stamps (the strobe
- * start always, so the 10 s strobe cap has its stamp), then the noop
- * compare. A noop answers applyAt null and leaves pendingApplyAt alone;
- * anything else sets pendingApplyAt, revision + 1 and updatedAt = now, and
- * broadcasts the frame with its applyAt. Only the step timer's landing
- * (cause `setlist`) places itself by its scheduled step end. Every landing,
- * a noop included, refreshes setlistItemIds from `setlistReads`.
+ * offline past their retention pruned first, then the generated
+ * `landVjStageChange` (the canonical next state, its applyAt from the cause,
+ * the overrides of departed screens dropped after the grid check, the time
+ * stamps, the noop compare, the revision and the pending applyAt). A noop
+ * answers applyAt null and leaves pendingApplyAt alone; anything else
+ * broadcasts the frame with its applyAt. Every landing, a noop included,
+ * refreshes setlistItemIds from `setlistReads`.
  */
 export function landVjDemoChange(
   stage: VjDemoStage,
@@ -132,20 +130,22 @@ export function landVjDemoChange(
     screens: pruneOfflineVjDemoScreens(stage.screens, now),
   };
   const previous = prunedStage.state;
-  const settled = settleVjDemoChange({
+  const landing = landVjStageChange({
     previous,
-    next: canonicalVjStageState(accepted.next),
-    stamps: accepted.stamps,
-    now,
-    pendingApplyAt: prunedStage.pendingApplyAt,
-    isLookSwitch: accepted.isLookSwitch,
-    isImmediate: accepted.isImmediate,
+    accepted: {
+      nextState: accepted.next,
+      isImmediate: accepted.isImmediate,
+      isLookSwitch: accepted.isLookSwitch,
+      overlayHideAfterMs: accepted.stamps.overlayHideAfterMs,
+      setlistClock: accepted.setlistClock ?? VJ_SETLIST_CLOCK_KEEP,
+      scheduledAt: accepted.scheduledAt ?? null,
+    },
     cause,
-    knownScreenIds: new Set(prunedStage.screens.map((entry) => entry.screenId)),
-    setlistClock: accepted.setlistClock,
-    scheduledAt: cause === "setlist" ? accepted.scheduledAt : null,
+    pendingApplyAt: prunedStage.pendingApplyAt,
+    screens: new Set(prunedStage.screens.map((entry) => entry.screenId)),
+    now,
   });
-  if (isSameVjStageContent(previous, settled.state)) {
+  if (landing.isNoop) {
     return {
       stage: {
         ...prunedStage,
@@ -158,11 +158,11 @@ export function landVjDemoChange(
       outgoing: [],
     };
   }
-  const { state, applyAt } = settled;
+  const { state, applyAt } = landing;
   const landedStage: VjDemoStage = {
     ...prunedStage,
     state,
-    pendingApplyAt: settled.pendingApplyAt,
+    pendingApplyAt: landing.pendingApplyAt,
   };
   return {
     stage: {

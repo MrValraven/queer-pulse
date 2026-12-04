@@ -9,10 +9,10 @@ import { votePost } from "./api/forum.api";
 import { useVotePost } from "./api/useForumMutations";
 
 /**
- * ENG-751: a post vote in an archived community answers 403 with
- * `FORUM_COMMUNITY_ARCHIVED`. The vote hook owns its error UI, so the member
- * reads the forum's archive line from `forumErrors.ts`, the one replies and
- * poll votes already show.
+ * ENG-751, D1: a post vote in an archived community answers 409 with
+ * `COMMUNITY_ARCHIVED`, the one code every archived write sends. The vote
+ * hook owns its error UI, so the member reads the forum's archive line from
+ * `forumErrors.ts`, the one replies and poll votes already show.
  */
 
 const { showToastMock, mockDemoMode } = vi.hoisted(() => ({
@@ -46,8 +46,8 @@ beforeEach(() => {
 describe("useVotePost refusals", () => {
   it("toasts the archive line when the community is archived", async () => {
     vi.mocked(votePost).mockRejectedValue(
-      new ApiError(403, "This community has been archived", {
-        code: "FORUM_COMMUNITY_ARCHIVED",
+      new ApiError(409, "This community has been archived. It is read-only.", {
+        code: "COMMUNITY_ARCHIVED",
       }),
     );
     const { result } = renderHook(() => useVotePost(), { wrapper });
@@ -57,7 +57,7 @@ describe("useVotePost refusals", () => {
 
     await waitFor(() =>
       expect(showToastMock).toHaveBeenCalledWith(
-        forumCatalogEn["error.communityArchived"],
+        forumCatalogEn["error.archived"],
         "error",
       ),
     );

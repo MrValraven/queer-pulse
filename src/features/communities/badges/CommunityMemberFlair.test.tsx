@@ -9,7 +9,8 @@ import { CommunityMemberFlair } from "./CommunityMemberFlair";
 import { resetCommunityBadgesDemo } from "./communityBadgesDemoStore";
 
 const mocks = vi.hoisted(() => ({
-  /** When set, every `useDemoMode` reader sees this mode. */
+  /** When set, every `useDemoMode` reader sees this mode, so the
+   *  communities seam picks the demo or the live adapter from it. */
   demoOverride: { demoMode: null as boolean | null },
 }));
 

@@ -4,6 +4,7 @@ import { routes } from "../../../app/routeMap";
 import { useTranslation } from "../../i18n/useTranslation";
 import type { AdminCrumb } from "./AdminTopbar";
 import { useAdminBreadcrumb } from "./useAdminBreadcrumb";
+import { useAdminSidebarNav } from "./useAdminSidebarNav";
 import styles from "./AdminShell.module.css";
 
 /** One linked crumb with the dot separator after it. */
@@ -29,6 +30,10 @@ function CrumbLink({ crumb }: { crumb: AdminCrumb }) {
  * A page the rail does not list falls back to its title, and to any crumbs it
  * passes beyond the Admin root.
  *
+ * The root crumb links where the rail's brand mark does: `/admin` when the
+ * route gate opens it to the viewer, else the first page their rail offers, so
+ * the crumb never links to a bounce.
+ *
  * A phone keeps the last crumb alone on one line (the CSS hides the parents),
  * ending in an ellipsis when it runs past the bar.
  */
@@ -41,10 +46,11 @@ export function AdminBreadcrumb({
 }) {
   const { t } = useTranslation();
   const { item, isExact, isHome } = useAdminBreadcrumb();
+  const { homePath } = useAdminSidebarNav();
 
   const root: AdminCrumb = {
     label: t("admin:common.adminBreadcrumb"),
-    to: isHome ? undefined : routes.admin,
+    to: isHome ? undefined : homePath,
   };
   const parents: AdminCrumb[] = [root];
   let current: ReactNode = title;
@@ -59,7 +65,7 @@ export function AdminBreadcrumb({
   return (
     <div className={styles.crumb}>
       {parents.map((crumb) => (
-        <CrumbLink key={crumb.to ?? crumb.label} crumb={crumb} />
+        <CrumbLink key={`${crumb.label}|${crumb.to ?? ""}`} crumb={crumb} />
       ))}
       <span className={styles.crumbTitle} aria-current="page">
         {current}

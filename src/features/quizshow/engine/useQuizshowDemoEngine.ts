@@ -36,6 +36,7 @@ import type {
   QuizshowAckFor,
   QuizshowClientFrameName,
   QuizshowClientPayload,
+  QuizshowPingAck,
   QuizshowServerFrame,
 } from "../realtime/quizshowFrames";
 import { normaliseJoinCode } from "../quizshowPaths";
@@ -356,9 +357,14 @@ function localAckFor(
       return {
         ok: true,
         exp: Math.floor((now + CONNECTION_LIFETIME_MS) / 1000),
-      };
+        serverNow: now,
+      } satisfies QuizshowAckFor<"session:reauth">;
     case "session:ping":
-      return { ok: true, serverNow: now, phaseId: engine.cursor.phaseId };
+      return {
+        ok: true,
+        serverNow: now,
+        phaseId: engine.cursor.phaseId,
+      } satisfies QuizshowPingAck;
     default:
       return { ok: true };
   }

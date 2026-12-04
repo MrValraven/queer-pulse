@@ -12,8 +12,11 @@ import {
   type VjLibraryChange,
   type VjSetlistFollowRead,
   type VjStageCause,
-  type VjStageState,
 } from "../../../shared/contracts/vj";
+import {
+  vjTimerFireState,
+  type VjTimerKind,
+} from "../../../shared/contracts/generated/vj/stage/vj-timer-targets";
 import {
   readVjDemoSetlistFollows,
   vjDemoLibraryChangeState,
@@ -83,31 +86,14 @@ const VJ_DEMO_TIMER_CAUSES: Readonly<Record<VjDemoTimerKind, VjStageCause>> = {
   countdownEnd: "countdown_end",
 };
 
-/** The state a fired timer leaves, or null when its field already changed:
- *  the strobe off with no stamp, the overlay hidden with no hideAt, the
- *  countdown hidden with its target and label kept. Mirrors
- *  vjTimerFireState of queerpulse-backend/src/vj/stage/vj-stage-timers.ts. */
-function vjDemoTimerFireState(
-  kind: VjDemoTimerKind,
-  state: VjStageState,
-): VjStageState | null {
-  if (kind === "strobeTimeout") {
-    if (!state.effects.isStrobing) return null;
-    return {
-      ...state,
-      effects: { ...state.effects, isStrobing: false, strobeStartedAt: null },
-    };
-  }
-  if (kind === "overlayTimeout") {
-    if (!state.overlay.isVisible || state.overlay.hideAt === null) return null;
-    return {
-      ...state,
-      overlay: { ...state.overlay, isVisible: false, hideAt: null },
-    };
-  }
-  if (!state.countdown.isVisible) return null;
-  return { ...state, countdown: { ...state.countdown, isVisible: false } };
-}
+/** The backend timer kind each demo timer event stands for; the state a fire
+ *  leaves is the backend's own `vjTimerFireState` (generated copy). */
+const VJ_DEMO_TIMER_FIRE_KINDS: Readonly<Record<VjDemoTimerKind, VjTimerKind>> =
+  {
+    strobeTimeout: "strobe",
+    overlayTimeout: "overlay",
+    countdownEnd: "countdown",
+  };
 
 /** A fired timer lands like any server change: no grid time of its own, the
  *  pending applyAt when one is ahead. */
@@ -116,7 +102,7 @@ function reduceTimer(
   kind: VjDemoTimerKind,
   now: number,
 ): VjDemoStageResult {
-  const fired = vjDemoTimerFireState(kind, stage.state);
+  const fired = vjTimerFireState(VJ_DEMO_TIMER_FIRE_KINDS[kind], stage.state);
   if (fired === null) return silent(stage);
   const landing = landVjDemoChange(
     stage,

@@ -4,33 +4,24 @@ import {
   type QueryClient,
   type UseMutationResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
-import {
-  demoCreateBadge,
-  demoDeleteBadge,
-  demoSetFlair,
-  demoUpdateBadge,
-} from "../communityBadgesDemoStore";
-import { useDemoBadgeViewerResolver } from "../useDemoBadgeViewer";
-import {
-  createCommunityBadge,
-  deleteCommunityBadge,
-  putCommunityFlair,
-  updateCommunityBadge,
-  type CommunityBadgeAdminDTO,
-  type CommunityFlairResponse,
-  type CreateCommunityBadgeBody,
-  type DeleteCommunityBadgeResult,
-  type UpdateCommunityBadgeBody,
+import type { CommunitySource } from "../../api/communitySource";
+import { useCommunitySource } from "../../api/useCommunitySource";
+import type {
+  CommunityBadgeAdminDTO,
+  CommunityFlairResponse,
+  CreateCommunityBadgeBody,
+  DeleteCommunityBadgeResult,
+  UpdateCommunityBadgeBody,
 } from "./communityBadges.api";
 import { communityBadgeKeys, refreshLiveNameLines } from "./communityBadgeKeys";
 
 /**
- * Badge writes. Demo writes the demo badge store (which re-renders the name
- * lines itself); live calls the api. Each caller toasts its own failure with
- * the badge error copy, so the global duplicate is silenced. Every success
- * re-reads the community's badge lists; a live write that can change a name
- * line also re-reads the roster and posts.
+ * Badge writes through the communities port. Each caller toasts its own
+ * failure with the badge error copy, so the global duplicate is silenced.
+ * Every success re-reads the community's badge lists; a server kept write
+ * that can change a name line also re-reads the roster and posts. An adapter
+ * that is not server kept answers the name lines from its store at render
+ * (`memberDecorOf`), which re-renders them itself.
  */
 
 function refreshBadges(queryClient: QueryClient, slug: string): Promise<void> {
@@ -39,12 +30,12 @@ function refreshBadges(queryClient: QueryClient, slug: string): Promise<void> {
   });
 }
 
-function refreshNameLinesWhenLive(
+function refreshNameLinesWhenServerKept(
   queryClient: QueryClient,
   slug: string,
-  isDemoMode: boolean,
+  source: CommunitySource,
 ): void {
-  if (isDemoMode) return;
+  if (!source.capabilities.isServerKept) return;
   refreshLiveNameLines(queryClient, slug);
 }
 
@@ -52,15 +43,11 @@ function refreshNameLinesWhenLive(
 export function useCreateCommunityBadge(
   slug: string,
 ): UseMutationResult<CommunityBadgeAdminDTO, Error, CreateCommunityBadgeBody> {
-  const { demoMode } = useDemoMode();
-  const resolveViewer = useDemoBadgeViewerResolver();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<CommunityBadgeAdminDTO, Error, CreateCommunityBadgeBody>({
     meta: { silentError: true },
-    mutationFn: async (body) =>
-      demoMode
-        ? demoCreateBadge(slug, resolveViewer(slug), body)
-        : createCommunityBadge(slug, body),
+    mutationFn: (body) => source.createCommunityBadge(slug, body),
     onSuccess: () => refreshBadges(queryClient, slug),
   });
 }
@@ -73,8 +60,7 @@ export function useUpdateCommunityBadge(
   Error,
   { badgeId: string; body: UpdateCommunityBadgeBody }
 > {
-  const { demoMode } = useDemoMode();
-  const resolveViewer = useDemoBadgeViewerResolver();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<
     CommunityBadgeAdminDTO,
@@ -82,12 +68,10 @@ export function useUpdateCommunityBadge(
     { badgeId: string; body: UpdateCommunityBadgeBody }
   >({
     meta: { silentError: true },
-    mutationFn: async ({ badgeId, body }) =>
-      demoMode
-        ? demoUpdateBadge(slug, resolveViewer(slug), badgeId, body)
-        : updateCommunityBadge(slug, badgeId, body),
+    mutationFn: ({ badgeId, body }) =>
+      source.updateCommunityBadge(slug, badgeId, body),
     onSuccess: () => {
-      refreshNameLinesWhenLive(queryClient, slug, demoMode);
+      refreshNameLinesWhenServerKept(queryClient, slug, source);
       return refreshBadges(queryClient, slug);
     },
   });
@@ -97,17 +81,13 @@ export function useUpdateCommunityBadge(
 export function useDeleteCommunityBadge(
   slug: string,
 ): UseMutationResult<DeleteCommunityBadgeResult, Error, { badgeId: string }> {
-  const { demoMode } = useDemoMode();
-  const resolveViewer = useDemoBadgeViewerResolver();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<DeleteCommunityBadgeResult, Error, { badgeId: string }>({
     meta: { silentError: true },
-    mutationFn: async ({ badgeId }) =>
-      demoMode
-        ? demoDeleteBadge(slug, resolveViewer(slug), badgeId)
-        : deleteCommunityBadge(slug, badgeId),
+    mutationFn: ({ badgeId }) => source.deleteCommunityBadge(slug, badgeId),
     onSuccess: () => {
-      refreshNameLinesWhenLive(queryClient, slug, demoMode);
+      refreshNameLinesWhenServerKept(queryClient, slug, source);
       return refreshBadges(queryClient, slug);
     },
   });
@@ -123,8 +103,7 @@ export function useWearCommunityBadge(): UseMutationResult<
   Error,
   { slug: string; badgeId: string | null }
 > {
-  const { demoMode } = useDemoMode();
-  const resolveViewer = useDemoBadgeViewerResolver();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<
     CommunityFlairResponse,
@@ -132,12 +111,9 @@ export function useWearCommunityBadge(): UseMutationResult<
     { slug: string; badgeId: string | null }
   >({
     meta: { silentError: true },
-    mutationFn: async ({ slug, badgeId }) =>
-      demoMode
-        ? demoSetFlair(slug, resolveViewer(slug), badgeId)
-        : putCommunityFlair(slug, badgeId),
+    mutationFn: ({ slug, badgeId }) => source.wearCommunityBadge(slug, badgeId),
     onSuccess: (_response, { slug }) => {
-      refreshNameLinesWhenLive(queryClient, slug, demoMode);
+      refreshNameLinesWhenServerKept(queryClient, slug, source);
       return refreshBadges(queryClient, slug);
     },
   });

@@ -486,8 +486,14 @@ export const forum: Catalog = {
     "We couldn't find a member with that handle to credit as co-author. Check the handle and post again.",
   "error.coAuthorSelf":
     "You're already credited on this thread, so you can't also be its co-author.",
-  "error.communityArchived":
-    "This community is archived, so its threads stay as they are: nothing here can be replied to, voted on, edited, closed, pinned or deleted, and you can't start following them. You can still read everything posted here.",
+  "error.archived":
+    "This community is archived, so it is read-only and can't be changed.",
+  "error.frozen":
+    "This community is paused while moderators review recent reports, so it isn't taking new posts, replies or members. It reopens when the review ends.",
+  "error.moderatorOnly":
+    "Only QueerPulse moderators can do that. Your role may have changed since you opened this page, so refresh to check.",
+  "error.authorOrModeratorOnly":
+    "Only the person who wrote this or a QueerPulse moderator can do that. Your role may have changed since you opened this page, so refresh to check.",
 
   // ── Following a thread (SOC-13) ───────────────────────────────────────────
   "follow.followCta": "Follow",

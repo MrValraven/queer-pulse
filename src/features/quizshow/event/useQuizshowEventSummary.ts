@@ -10,6 +10,9 @@ import {
 } from "../winBadges/quizWinBadgesDemoStore";
 import { DEMO_QUIZSHOW_EVENT_DETAILS } from "./quizshowEventDemo.data";
 
+const NO_SUBSCRIPTION = () => () => undefined;
+const NO_VERSION = () => 0;
+
 /** What this event says about Pulse Live, or null while the feature is hidden
  *  or the event has nothing to show. Demo reads the colocated mock and fills
  *  `winBadges` from the demo badge store, so an admin edit shows at once. Live
@@ -19,9 +22,13 @@ export function useQuizshowEventSummary(
 ): QuizshowEventDetail | null {
   const { demoMode } = useDemoMode();
   const isVisible = useIsQuizshowVisible();
-  // Subscribes this component to the demo badge store in both modes, on every
-  // render, so the hook order never changes and an admin edit re-renders it.
-  useSyncExternalStore(subscribeQuizWinBadgesDemo, getQuizWinBadgesDemoVersion);
+  // Subscribes to the demo badge store in demo only, so an admin edit
+  // re-renders it. Live passes a no-op subscribe and a constant snapshot,
+  // which keeps the hook order the same in both modes.
+  useSyncExternalStore(
+    demoMode ? subscribeQuizWinBadgesDemo : NO_SUBSCRIPTION,
+    demoMode ? getQuizWinBadgesDemoVersion : NO_VERSION,
+  );
   if (!isVisible) return null;
   if (demoMode) {
     const mockSummary = DEMO_QUIZSHOW_EVENT_DETAILS[gathering.slug];

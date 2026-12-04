@@ -4,16 +4,13 @@ import type { Paginated } from "../../../shared/contracts/contracts";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { adminQueue, cursorDataPage } from "../queue/adminQueue";
 import {
+  COMMUNITY_ARCHIVED_CODE,
   getForumReviewQueue,
   isForumReviewConflict,
   reviewForumThread,
   type AdminForumReviewThread,
   type ForumReviewDecision,
 } from "./adminForumReview.api";
-
-/** The backend's code for an approval refused because the thread's community
- *  is archived (ENG-764). Declining stays open, so the row stays in the queue. */
-const FORUM_COMMUNITY_ARCHIVED_CODE = "FORUM_COMMUNITY_ARCHIVED";
 
 /** Prefix for the queue query; the full key also carries `demoMode`. */
 const FORUM_REVIEW_QUERY_KEY = "admin-forum-review";
@@ -114,11 +111,13 @@ export function useReviewForumThread() {
 /** The toast line for a failed decision: someone decided first, the
  *  community is archived, or the generic retry line. */
 function reviewErrorKey(error: unknown): string {
+  // An archived community answers 409 (COMMUNITY_ARCHIVED, ENG-764), so it is
+  // read before the conflict check. Declining stays open, so the row stays.
+  if (apiErrorCode(error) === COMMUNITY_ARCHIVED_CODE) {
+    return "admin:adminForumReview.toast.communityArchived";
+  }
   if (isForumReviewConflict(error)) {
     return "admin:adminForumReview.toast.conflict";
-  }
-  if (apiErrorCode(error) === FORUM_COMMUNITY_ARCHIVED_CODE) {
-    return "admin:adminForumReview.toast.communityArchived";
   }
   return "admin:adminForumReview.toast.error";
 }

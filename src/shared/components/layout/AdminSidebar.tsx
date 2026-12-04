@@ -41,7 +41,7 @@ export function AdminSidebar({
 } = {}) {
   const { t } = useTranslation();
   // Page search lives in the top bar's Cmd/Ctrl+K palette; the rail lists.
-  const { sections, isFullConsole } = useAdminSidebarNav();
+  const { sections, hasOverviewLink, homePath } = useAdminSidebarNav();
 
   const navRef = useRef<HTMLElement>(null);
   const badgeCounts = useAdminNavBadges();
@@ -49,6 +49,7 @@ export function AdminSidebar({
     useAdminNavSections();
   useAdminNavScroll(navRef, { pathname, isActiveSectionOpen });
 
+  // The brand mark links to `homePath`, the admin home the route gate opens.
   const homeLabel = t("shared:adminSidebar.homeAria");
   const backLabel = t("shared:adminSidebar.backToPlatform");
   const collapseLabel = isCollapsed
@@ -64,7 +65,7 @@ export function AdminSidebar({
       <div className={styles.brandRow}>
         <MaybeTooltip label={homeLabel} isOn={isCollapsed}>
           <Link
-            to={routes.admin}
+            to={homePath}
             className={styles.brand}
             onClick={onNavigate}
             aria-label={isCollapsed ? homeLabel : undefined}
@@ -124,10 +125,10 @@ export function AdminSidebar({
         ref={navRef}
         onScroll={(event) => rememberNavScroll(event.currentTarget.scrollTop)}
       >
-        {/* The overview is admin-only on the backend (`admin/overview`), so a
-            viewer who is here on a grant alone is not offered a link that
-            would bounce them straight back out. */}
-        {isFullConsole && (
+        {/* The overview is admin-only in the route gate (and on the backend,
+            `admin/overview`), so a moderator or a grant holder is not offered
+            a link that would bounce them straight back out. */}
+        {hasOverviewLink && (
           <AdminNavLink
             item={ADMIN_NAV_OVERVIEW}
             count={0}

@@ -96,7 +96,7 @@ function AdminCommandPaletteDialog({ onClose }: { onClose: () => void }) {
   const { reducedMotion: isReducedMotion } = useMotionPrefs();
   useScrollLock(isPresent);
 
-  const { sections, isFullConsole } = useAdminSidebarNav();
+  const { sections, hasOverviewLink } = useAdminSidebarNav();
   const badgeCounts = useAdminNavBadges();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -107,11 +107,11 @@ function AdminCommandPaletteDialog({ onClose }: { onClose: () => void }) {
 
   const hasQuery = normalizeSearchText(query).length > 0;
   const groups = useMemo(() => {
-    const overview = isFullConsole ? ADMIN_NAV_OVERVIEW : undefined;
+    const overview = hasOverviewLink ? ADMIN_NAV_OVERVIEW : undefined;
     return hasQuery
       ? searchAdminNav({ sections, overview, query, translate: t })
       : allAdminDestinations(sections, overview, t);
-  }, [hasQuery, sections, isFullConsole, query, t]);
+  }, [hasQuery, sections, hasOverviewLink, query, t]);
   const options = useMemo(
     () => groups.flatMap((group) => group.items),
     [groups],

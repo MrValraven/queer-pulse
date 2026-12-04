@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useCommunityCopy } from "./useCommunityCopy";
 import type { TFunction } from "../../shared/i18n/types";
@@ -11,6 +10,7 @@ import {
 import { memberKey, useModMemberRoles } from "./useModMemberRoles";
 import { useCommunityReports } from "./api/useCommunityReports";
 import { useRemoveMember } from "./api/useCommunityMutations";
+import { useCommunitySource } from "./api/useCommunitySource";
 import type { CommunityRemovalOutcomeDTO } from "./api/communities.api";
 import { useActOnCommunityReport } from "./api/useCommunityReportActions";
 import type { ReasonCode } from "../safety/reportReasons";
@@ -91,6 +91,20 @@ function removalMessage(
   );
 }
 
+/** The ids a moderator has decided this session: `hide` takes a row off its
+ *  queue at once, and `showAgain` puts it back when the write fails. */
+function useResolvedIds() {
+  const [resolvedIds, setResolvedIds] = useState<Set<string>>(new Set());
+  const hide = (id: string) => setResolvedIds((prev) => new Set(prev).add(id));
+  const showAgain = (id: string) =>
+    setResolvedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  return { resolvedIds, hide, showAgain };
+}
+
 /**
  * Every mod-tools queue and action in one hook, so `ModToolsTab` stays layout
  * only (a plain hook returns no JSX, so the per-component line limit doesn't
@@ -101,13 +115,13 @@ function removalMessage(
  * mod is told. Before this, a 403 (the documented community-mod vs. platform-
  * moderator gap on the reports endpoint) or any 5xx left a member looking
  * removed and a post looking deleted for the rest of the session under a
- * green success toast. Demo mode has no network, so it keeps its immediate
- * local behaviour.
+ * green success toast. An adapter without `isServerKept` has no network, so
+ * it keeps its immediate local behaviour.
  */
 export function useModToolsActions(living: LivingCommunity) {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useCommunitySource().capabilities;
   // Triage carries the kind of decline and the applicant-facing note now, so
   // a "no" says which no it is and can say why.
   const reviewRequest = useTriageJoinRequest(living.slug);
@@ -120,9 +134,11 @@ export function useModToolsActions(living: LivingCommunity) {
   // approve/dismiss; the visible list derives from the (re-syncing) hook minus
   // those ids, so a live invalidation refetch flows through without an effect.
   const joinRequests = useJoinRequests(living.slug);
-  const [resolvedRequests, setResolvedRequests] = useState<Set<string>>(
-    new Set(),
-  );
+  const {
+    resolvedIds: resolvedRequests,
+    hide: hideRequest,
+    showAgain: showRequestAgain,
+  } = useResolvedIds();
   const { requests, requestTotal } = undecidedJoinRequests(
     joinRequests,
     resolvedRequests,
@@ -132,9 +148,11 @@ export function useModToolsActions(living: LivingCommunity) {
   // (owner/mod-only) instead of the permanently-empty `living.reports` live had
   // before — demo keeps reading the flagship's mock queue via the same hook.
   const communityReports = useCommunityReports(living.slug);
-  const [resolvedReports, setResolvedReports] = useState<Set<string>>(
-    new Set(),
-  );
+  const {
+    resolvedIds: resolvedReports,
+    hide: hideReport,
+    showAgain: showReportAgain,
+  } = useResolvedIds();
   const reports = communityReports.items.filter(
     (report) => !resolvedReports.has(report.id),
   );
@@ -147,22 +165,6 @@ export function useModToolsActions(living: LivingCommunity) {
 
   const failed = (error: unknown) =>
     showToast(communityErrorText(t, error), "error");
-  const hideRequest = (id: string) =>
-    setResolvedRequests((prev) => new Set(prev).add(id));
-  const showRequestAgain = (id: string) =>
-    setResolvedRequests((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
-  const hideReport = (id: string) =>
-    setResolvedReports((prev) => new Set(prev).add(id));
-  const showReportAgain = (id: string) =>
-    setResolvedReports((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
 
   const resolveRequest = (
     id: string,
@@ -178,7 +180,7 @@ export function useModToolsActions(living: LivingCommunity) {
         isApproved ? "success" : "info",
       );
     hideRequest(id);
-    if (demoMode) {
+    if (!isServerKept) {
       done();
       return;
     }
@@ -221,7 +223,7 @@ export function useModToolsActions(living: LivingCommunity) {
       else showToast(removalMessage(outcome, name, t), "info");
     };
     setRemoved((p) => [...p, key]);
-    if (demoMode || !memberSlug) {
+    if (!isServerKept || !memberSlug) {
       done(null);
       return;
     }
@@ -259,7 +261,7 @@ export function useModToolsActions(living: LivingCommunity) {
       setConfirming(null);
       showToast(t("communities:detail.modtools.toast.postRemoved"), "success");
     };
-    if (demoMode) {
+    if (!isServerKept) {
       done();
       return;
     }
@@ -280,7 +282,7 @@ export function useModToolsActions(living: LivingCommunity) {
     hideReport(report.id);
     const done = () =>
       showToast(t("communities:detail.modtools.toast.reportDismissed"), "info");
-    if (demoMode) {
+    if (!isServerKept) {
       done();
       return;
     }
@@ -316,7 +318,7 @@ export function useModToolsActions(living: LivingCommunity) {
         t("communities:detail.modtools.toast.reportEscalated"),
         "success",
       );
-    if (demoMode) {
+    if (!isServerKept) {
       done();
       return;
     }

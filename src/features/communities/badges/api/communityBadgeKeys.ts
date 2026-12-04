@@ -1,4 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
+import {
+  isDemoScope,
+  type SourceScope,
+} from "../../../../shared/api/sourceScope";
+import { communityKeyRoots } from "../../api/communityQueryKeys";
 import type { CommunityBadgesDemoViewer } from "../communityBadgesDemoStore";
 
 /**
@@ -87,6 +92,54 @@ export const communityBadgeKeys = {
 };
 
 /**
+ * `communityBadgeKeys` with the mode slot filled from a source scope, for
+ * hooks that read through `useCommunitySource`. Every array matches the one
+ * `communityBadgeKeys` builds for the same mode byte for byte, so the `all`
+ * prefix every write invalidates still reaches both scopes. Pass the port's
+ * `badgeViewerKeyPart(slug)` as the last part.
+ */
+export function communityBadgeKeysFor(scope: SourceScope) {
+  const isDemoMode = isDemoScope(scope);
+  return {
+    all: communityBadgeKeys.all,
+    list: (
+      slug: string,
+      language: string,
+      viewerKeyPart: readonly unknown[] = [],
+    ) => communityBadgeKeys.list(slug, isDemoMode, language, viewerKeyPart),
+    manage: (
+      slug: string,
+      language: string,
+      viewerKeyPart: readonly unknown[] = [],
+    ) => communityBadgeKeys.manage(slug, isDemoMode, language, viewerKeyPart),
+    allowance: (
+      slug: string,
+      language: string,
+      viewerKeyPart: readonly unknown[] = [],
+    ) =>
+      communityBadgeKeys.allowance(slug, isDemoMode, language, viewerKeyPart),
+    shelf: (
+      slug: string,
+      language: string,
+      viewerKeyPart: readonly unknown[] = [],
+    ) => communityBadgeKeys.shelf(slug, isDemoMode, language, viewerKeyPart),
+    memberGifts: (
+      slug: string,
+      memberSlug: string,
+      language: string,
+      viewerKeyPart: readonly unknown[] = [],
+    ) =>
+      communityBadgeKeys.memberGifts(
+        slug,
+        memberSlug,
+        isDemoMode,
+        language,
+        viewerKeyPart,
+      ),
+  } satisfies Record<keyof typeof communityBadgeKeys, unknown>;
+}
+
+/**
  * What the demo badge store reads off the viewer: whether they are a member
  * and their seat. Append it to a demo key (live keys take none), so the cache
  * follows a demo join, leave or role change even under an infinite stale time.
@@ -106,11 +159,11 @@ export function demoViewerKeyPart(
  */
 export const LIVE_NAME_LINE_KEYS = (slug: string) =>
   [
-    ["roster", slug],
-    ["rosterSearch", slug],
-    ["community-posts", slug],
-    ["community-posts-search", slug],
-    ["community-post-replies", slug],
+    communityKeyRoots.roster(slug),
+    communityKeyRoots.rosterSearch(slug),
+    communityKeyRoots.posts(slug),
+    communityKeyRoots.postSearch(slug),
+    communityKeyRoots.postReplies(slug),
   ] as const;
 
 /**
@@ -123,7 +176,7 @@ export const LIVE_NAME_LINE_KEYS = (slug: string) =>
 function refetchLoadedReplies(queryClient: QueryClient, slug: string): void {
   const loadedReplies = queryClient
     .getQueryCache()
-    .findAll({ queryKey: ["community-post-replies", slug] })
+    .findAll({ queryKey: communityKeyRoots.postReplies(slug) })
     .filter((query) => query.state.data !== undefined);
   for (const query of loadedReplies) {
     void query.fetch().catch(() => {});

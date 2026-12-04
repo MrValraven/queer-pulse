@@ -1,9 +1,8 @@
 import { useRef, useState } from "react";
 import { FadeIn, SectionHead } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import type { Community } from "../homepage/data/types";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { CommunityCard } from "./CommunityCard";
 import { CommunityJoinFlowModal } from "./CommunityJoinFlowModal";
 import { useSuggestedBand } from "./useSuggestedBand";
@@ -64,8 +63,7 @@ export function SuggestedCommunitiesSection({
   excludeSlug?: string;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
-  const { isMember } = useCommunityMembership();
+  const source = useCommunitySource();
   const { communities, isShowingBand } = useSuggestedBand(excludeSlug);
   const [joining, setJoining] = useState<Community | null>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -103,15 +101,10 @@ export function SuggestedCommunitiesSection({
               <FadeIn key={community.slug} delay={Math.min(index, 8) * 60}>
                 <CommunityCard
                   community={community}
-                  /* Demo reads the session membership store; live trusts the
-                     card's own DTO. Same branch the discover grid uses. */
-                  joined={
-                    demoMode
-                      ? community.slug
-                        ? isMember(community.slug)
-                        : false
-                      : community.myRole != null
-                  }
+                  /* `source.isJoined`: demo reads the session membership
+                     store and live trusts the card's own DTO. The discover
+                     grid reads the same method. */
+                  joined={source.isJoined(community)}
                   onJoin={handleJoin}
                 />
               </FadeIn>

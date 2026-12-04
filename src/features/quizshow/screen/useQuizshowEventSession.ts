@@ -1,4 +1,3 @@
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useEvent } from "../../gatherings/api/useEvent";
 import {
   gatheringPath,
@@ -10,6 +9,7 @@ import {
   quizshowErrorCodeOf,
 } from "../api/quizshowErrors";
 import { useQuizshowQuiz } from "../api/useQuizshowQuiz";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import { QUIZSHOW_DEMO_SESSION_ID } from "../quizshow.constants";
 import { eventScope, quizshowScopeKey } from "../quizshowScope";
 import {
@@ -25,13 +25,14 @@ export type { QuizshowEventSession } from "./quizshowHostSession";
 export function useQuizshowEventSession(
   routeParam: string | undefined,
 ): QuizshowHostSession {
-  const { demoMode } = useDemoMode();
+  const { isServerKept, hasOrganizerGate } = useQuizshowSource().capabilities;
   const eventQuery = useEvent(routeParam);
   const gathering = eventQuery.data?.gathering;
   // An old link to a renamed event moves to its current slug.
   const isRedirecting = useEventSlugRedirect(gathering?.slug);
   const slug = gathering?.slug ?? gatheringSlugFromParam(routeParam ?? "");
-  const isOrganizer = demoMode || gathering?.viewerIsOrganizer === true;
+  const isOrganizer =
+    !hasOrganizerGate || gathering?.viewerIsOrganizer === true;
   const scope = eventScope(slug);
   const quizQuery = useQuizshowQuiz(scope, {
     isEnabled: isOrganizer && gathering !== undefined,
@@ -42,7 +43,7 @@ export function useQuizshowEventSession(
     quizshowScopeKey(scope),
     quizQuery.data?.liveSession ?? null,
   );
-  const isSessionHeld = !demoMode && liveSession !== null;
+  const isSessionHeld = isServerKept && liveSession !== null;
 
   const errorCode = isSessionHeld
     ? null
@@ -57,7 +58,7 @@ export function useQuizshowEventSession(
     (isOrganizer && quizQuery.isLoading);
 
   let sessionId: string | null = null;
-  if (demoMode) sessionId = QUIZSHOW_DEMO_SESSION_ID;
+  if (!isServerKept) sessionId = QUIZSHOW_DEMO_SESSION_ID;
   else if (liveSession !== null) sessionId = liveSession.sessionId;
 
   return {

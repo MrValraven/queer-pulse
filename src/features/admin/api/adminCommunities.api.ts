@@ -63,7 +63,9 @@ export interface AdminCommunityModeratorDTO {
   name: string;
   initials: string;
   avatarUrl: string | null;
-  role: "owner" | "mod";
+  /** `co_owner` is a staff seat of its own: listed here, never promoted or
+   *  demoted through the moderator endpoints. */
+  role: "owner" | "co_owner" | "mod";
   joinedAt: string;
 }
 

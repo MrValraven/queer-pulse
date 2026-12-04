@@ -1,12 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  getCommunitySupportOffers,
-  respondToCommunitySupportOffer,
-  type CommunitySupportOfferDTO,
-  type CommunitySupportOfferListDTO,
-  type CommunitySupportOfferResponse,
+import { communityKeysFor } from "./communityQueryKeys";
+import type {
+  CommunitySupportOfferDTO,
+  CommunitySupportOfferListDTO,
+  CommunitySupportOfferResponse,
 } from "./communitySupportOffers.api";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * The cache key both the pane and the mod-tools rail's badge read, and the one
@@ -20,14 +19,6 @@ export const communitySupportOffersKey = (
   slug: string | undefined,
   demoMode: boolean,
 ) => ["community-support-offers", demoMode, slug];
-
-/** Demo's starting point: nobody has offered anything yet. The admin console's
- *  demo mutation writes its synthesized offer into this same cache entry, so
- *  sending support in demo actually reaches this pane. */
-const DEMO_SUPPORT_OFFERS: CommunitySupportOfferListDTO = {
-  offers: [],
-  openCount: 0,
-};
 
 export interface CommunitySupportOffersResult {
   offers: CommunitySupportOfferDTO[];
@@ -56,12 +47,12 @@ export interface CommunitySupportOffersResult {
 export function useCommunitySupportOffers(
   slug: string | undefined,
 ): CommunitySupportOffersResult {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const query = useQuery({
-    queryKey: communitySupportOffersKey(slug, demoMode),
+    queryKey: communityKeysFor(source.scope).supportOffers(slug),
     enabled: Boolean(slug),
-    queryFn: () =>
-      demoMode ? DEMO_SUPPORT_OFFERS : getCommunitySupportOffers(slug!),
+    // `enabled` holds the slug back, so the read only runs with one.
+    queryFn: () => source.readCommunitySupportOffers(slug!),
   });
 
   return {
@@ -84,8 +75,9 @@ export function useCommunitySupportOffers(
  * to "answered" the way it would live.
  */
 export function useRespondToCommunitySupportOffer(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
+  const supportOffersKey = communityKeysFor(source.scope).supportOffers(slug);
   return useMutation<
     void,
     Error,
@@ -94,13 +86,12 @@ export function useRespondToCommunitySupportOffer(slug: string) {
     // The pane toasts its own failure, so silence the global duplicate.
     meta: { silentError: true },
     mutationFn: async ({ offerId, response }) => {
-      if (demoMode) return;
-      await respondToCommunitySupportOffer(slug, offerId, response);
+      await source.respondToCommunitySupportOffer(slug, offerId, response);
     },
     onSuccess: (_data, { offerId, response }) => {
-      if (demoMode) {
+      if (!source.capabilities.isServerKept) {
         queryClient.setQueryData<CommunitySupportOfferListDTO>(
-          communitySupportOffersKey(slug, true),
+          supportOffersKey,
           (previous) =>
             previous
               ? withOfferAnswered(previous, offerId, response)
@@ -109,7 +100,7 @@ export function useRespondToCommunitySupportOffer(slug: string) {
         return;
       }
       void queryClient.invalidateQueries({
-        queryKey: communitySupportOffersKey(slug, false),
+        queryKey: supportOffersKey,
       });
     },
   });

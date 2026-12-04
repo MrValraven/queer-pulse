@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 import { FiX, FiUserPlus, FiShield } from "react-icons/fi";
 import { Avatar, Button } from "../../shared/components/ui";
 import { useCommunityCopy } from "../communities/useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { photoOf } from "../communities/communityPeople";
+import { useCommunitySource } from "../communities/api/useCommunitySource";
 import { RoleBadge } from "../communities/CommunityBadges";
 import type { RosterMember } from "../communities/community.model";
 import {
@@ -79,7 +78,7 @@ export function MembersTabRow({
   onRequestRemove: () => void;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
 
   return (
     <div
@@ -92,7 +91,7 @@ export function MembersTabRow({
       <Avatar
         initials={member.initials}
         tint={member.tint}
-        src={photoOf(member, demoMode)}
+        src={source.photoOf(member)}
         size={38}
         alt={member.name}
       />

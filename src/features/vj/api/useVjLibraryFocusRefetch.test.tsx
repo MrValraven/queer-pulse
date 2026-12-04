@@ -17,7 +17,10 @@ const demoModeState = vi.hoisted(() => ({ demoMode: false }));
 vi.mock("../../../app/providers/DemoModeProvider", () => ({
   useDemoMode: () => ({ demoMode: demoModeState.demoMode }),
 }));
-vi.mock("./vj.api", () => ({
+// Partial mock: every real export stays, so a hook that starts using another
+// vj.api function reads the real one and the spec fails loudly on the call.
+vi.mock("./vj.api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./vj.api")>()),
   getVjPacks: vi.fn(() => Promise.resolve({ items: [] })),
   getVjClips: vi.fn(() => Promise.resolve({ items: [] })),
   getVjPackClips: vi.fn(() =>

@@ -5,9 +5,8 @@ import { useFallbackImage } from "../../shared/lib/publicFileUrl";
 import { RollingNumber } from "../../shared/components/ui/RollingNumber";
 import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { Person, Tint } from "./communityDetails";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import styles from "./CommunityDetailPage.module.css";
 
 const HERO_AV: Record<Tint, { background: string; color: string }> = {
@@ -86,7 +85,7 @@ export function CommunityHeroAvatars({
   hasCount: boolean;
 }) {
   const fmt = useFormat();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   // An inactive member's stand-in has no face or name to show, so it stays
   // out of the strip and counts toward "and N more".
   const faces = avatars.filter((member) => !member.isInactiveMember);
@@ -98,7 +97,7 @@ export function CommunityHeroAvatars({
           const inner = (
             <>
               <span className={styles.heroAvTip}>{m.name}</span>
-              <HeroFace member={m} photo={photoOf(m, demoMode)} />
+              <HeroFace member={m} photo={source.photoOf(m)} />
             </>
           );
           return m.slug ? (

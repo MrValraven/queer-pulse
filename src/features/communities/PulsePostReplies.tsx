@@ -1,14 +1,13 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Avatar, Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { PostActionsMenu } from "../forum/PostActionsMenu";
 import { CommunityMemberAvatarRing } from "./badges/CommunityMemberAvatarRing";
 import { CommunityMemberFlair } from "./badges/CommunityMemberFlair";
 import type { PostReply } from "./community.model";
 import type { Person } from "./communityDetails";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useCommunityTime } from "./communityTime";
 import { CommunityInlineTextEditor } from "./CommunityInlineTextEditor";
 import type {
@@ -28,7 +27,7 @@ function PulseReplyAvatar({
   person: Person;
   communitySlug: string;
 }) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   // The 2px top offset sits on the slot, outside the ring, so the ring
   // around the avatar stays a circle.
   return (
@@ -37,7 +36,7 @@ function PulseReplyAvatar({
         <Avatar
           initials={person.initials}
           tint={person.tint}
-          src={photoOf(person, demoMode)}
+          src={source.photoOf(person)}
           size={32}
         />
       </CommunityMemberAvatarRing>

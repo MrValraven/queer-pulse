@@ -2,10 +2,10 @@ import { useState } from "react";
 import { FiCheck, FiSettings } from "react-icons/fi";
 import { Button, LoadErrorState } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { CommunityRole } from "./membership.types";
 import { isCommunityStaff } from "./communityStaff";
 import { useCommunityResources } from "./api/useCommunityResources";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { CommunityResourcesEditor } from "./CommunityResourcesEditor";
 import { CommunityResourcesShelf } from "./CommunityResourcesShelf";
 import detail from "./CommunityDetailPage.module.css";
@@ -16,11 +16,11 @@ import styles from "./CommunityResources.module.css";
  *
  * The shelf keeps the rule it has always had: a member sees nothing at all
  * when the community has pinned nothing, rather than a heading over an empty
- * frame. Staff are the one exception, and only in live mode, because somebody
- * has to be able to put the first entry on an empty shelf.
+ * frame. Staff are the one exception, and only with `hasResourceShelfEditor`,
+ * because somebody has to be able to put the first entry on an empty shelf.
  *
- * Demo mode still reads the flagship's fixtures and shows no editor: those
- * rows have no server id, so there is nothing an editor could address.
+ * The demo adapter still reads the flagship's fixtures and shows no editor:
+ * those rows have no server id, so there is nothing an editor could address.
  */
 export function CommunityResourcesSection({
   slug,
@@ -34,10 +34,13 @@ export function CommunityResourcesSection({
   isMember: boolean;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const { isServerKept, hasResourceShelfEditor } =
+    useCommunitySource().capabilities;
   const [isEditing, setIsEditing] = useState(false);
-  const shelf = useCommunityResources(slug, { enabled: isMember || demoMode });
-  const canEditShelf = !demoMode && isCommunityStaff(role);
+  const shelf = useCommunityResources(slug, {
+    enabled: isMember || !isServerKept,
+  });
+  const canEditShelf = hasResourceShelfEditor && isCommunityStaff(role);
 
   const hasResources = shelf.resources.length > 0;
   // A failed shelf read used to hide the whole section from a member and show

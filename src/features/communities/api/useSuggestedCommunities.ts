@@ -1,14 +1,10 @@
-import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../../app/providers/useCommunityMembership";
 import { useConnections } from "../../../app/providers/useConnections";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { Community } from "../../homepage/data/types";
-import { demoSuggestedCommunities } from "../suggestedCommunities.demo";
-import { localizeDemoCommunity } from "../memberCountLabel";
 import { cardDtoToCommunity } from "./communities.adapters";
-import { getSuggestedCommunities } from "./communities.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunitySource } from "./useCommunitySource";
 
 export interface UseSuggestedCommunitiesResult {
   communities: Community[];
@@ -38,29 +34,22 @@ const EMPTY: Community[] = [];
  * the query key.
  */
 export function useSuggestedCommunities(): UseSuggestedCommunitiesResult {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { t } = useTranslation();
-  const { isMember } = useCommunityMembership();
   const { connected } = useConnections();
 
+  // Demo ranks the band in render from the connection slugs and the session
+  // memberships (`source/directory.ts`); live leaves it undefined and asks
+  // the server.
+  const snapshot = source.suggestedSnapshot(connected);
   const query = useQuery({
-    queryKey: ["communities", "suggested"],
-    enabled: !demoMode,
-    queryFn: getSuggestedCommunities,
+    queryKey: communityKeysFor(source.scope).suggested(),
+    enabled: snapshot === undefined,
+    queryFn: () => source.readSuggested(),
   });
 
-  const demoSuggestions = useMemo(
-    () =>
-      demoMode
-        ? demoSuggestedCommunities(connected, isMember).map((community) =>
-            localizeDemoCommunity(community, t),
-          )
-        : EMPTY,
-    [demoMode, connected, isMember, t],
-  );
-
-  if (demoMode) {
-    return { communities: demoSuggestions, isLoading: false };
+  if (snapshot !== undefined) {
+    return { communities: snapshot, isLoading: false };
   }
   if (!query.data) {
     return { communities: EMPTY, isLoading: query.isLoading };

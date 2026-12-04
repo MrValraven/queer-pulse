@@ -1633,6 +1633,7 @@ export const admin: Catalog = {
     "Isto encerra a participação de {name} na comunidade, oculta o conteúdo dessa pessoa e essa pessoa é notificada com o teu motivo e o direito a recurso. Os votos de confiança que deu a outras pessoas continuam válidos. Fica registado no registo de auditoria em teu nome.",
   "members.communities.role.owner": "responsável",
   "members.communities.role.mod": "pessoa moderadora",
+  "members.communities.role.coOwner": "cotitular",
   "members.contributions.kind.vouch": "Deu um voto de confiança a alguém",
   "members.contributions.kind.other": "Contribuiu para a comunidade",
   "members.timeline.action.dismiss": "Denúncia arquivada",
@@ -3029,6 +3030,7 @@ export const admin: Catalog = {
   // API) — ver adminCommunities.adapters.ts.
   "communities.moderators.roleLine.owner": "Fundou a comunidade",
   "communities.moderators.roleLine.mod": "Modera desde {date}",
+  "communities.moderators.roleLine.coOwner": "Cotitular desde {date}",
 
   "communities.settings.whoCanJoin": "Quem pode entrar",
   "communities.settings.moderators": "Pessoas moderadoras",
@@ -3051,6 +3053,10 @@ export const admin: Catalog = {
     "{name} já não está na lista de membros desta comunidade. Atualiza para ver a lista atual.",
   "communities.settings.memberError.accountInactive":
     "A conta de {name} já não está ativa (fechada, suspensa ou à espera de ser apagada), por isso esta alteração não pode avançar.",
+  "communities.settings.memberError.coOwnerNotModerator":
+    "{name} é cotitular desta comunidade e não está na lista de moderação, por isso não há nada a retirar aqui.",
+  "communities.settings.memberError.coOwnerAlreadyStaff":
+    "{name} é cotitular e já tem um lugar na equipa desta comunidade, por isso não pode passar a moderar aqui.",
   "communities.settings.mod.searchLabel": "Pesquisar pessoas",
   "communities.settings.mod.searchPlaceholder": "Nome ou identificador",
   "communities.settings.mod.pickerNoMatches": "Ninguém corresponde a “{query}”",

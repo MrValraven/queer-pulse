@@ -8,8 +8,8 @@ import { Translation } from "../../../shared/i18n/Translation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { routes } from "../../../app/routeMap";
 import { useUnsavedChangesGuard } from "../../../shared/hooks";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useAuth } from "../../../app/providers/authContext";
+import { useCommunitySource } from "../api/useCommunitySource";
 import type { CreatedCommunity } from "./startCommunity.data";
 import {
   emptyDraft,
@@ -93,7 +93,7 @@ function StartCommunityWizard({
   source: StartCommunityDraftSource;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const communitySource = useCommunitySource();
   const isQuickLayout = useQuickStartLayout();
   const form = useCommunityForm(initial?.draft);
   const [step, setStep] = useState(initial?.step ?? 0);
@@ -149,7 +149,8 @@ function StartCommunityWizard({
     confirmMessage: t("communities:start.leaveConfirm"),
   });
 
-  const isInviteStepAvailable = demoMode;
+  const isInviteStepAvailable =
+    communitySource.capabilities.hasFoundingInviteStep;
   const isStepSkipped = (chapter: number) =>
     !isInviteStepAvailable && chapter === PEOPLE_STEP;
 
@@ -269,7 +270,7 @@ const DEMO_SESSION_USER_ID = "demo";
 /** Loads the founder's draft (the server copy, else the old tab copy), then opens the wizard on it. */
 export function StartCommunityPage() {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const communitySource = useCommunitySource();
   const { user, checking } = useAuth();
   const ownerSlug = user?.profile.slug ?? "";
   const draftLoad = useStartCommunityDraftLoad(ownerSlug);
@@ -282,7 +283,9 @@ export function StartCommunityPage() {
   // save them into this mode's draft, so it waits for the matching session.
   const isSessionForThisMode =
     !checking &&
-    (user === null || (user.id === DEMO_SESSION_USER_ID) === demoMode);
+    (user === null ||
+      (user.id === DEMO_SESSION_USER_ID) ===
+        communitySource.capabilities.isFoundingWizardForMockMember);
 
   return (
     <PageShell>
@@ -300,7 +303,7 @@ export function StartCommunityPage() {
         ) : (
           // Keyed by mode and owner: a demo switch or another member re-seeds
           // the wizard, so one slot's words never autosave into another's.
-          <FadeIn key={`${demoMode ? "demo" : "live"}:${ownerSlug}`}>
+          <FadeIn key={`${communitySource.scope}:${ownerSlug}`}>
             <StartCommunityWizard
               ownerSlug={ownerSlug}
               initial={draftLoad.initial}

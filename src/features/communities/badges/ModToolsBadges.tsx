@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { FiAward, FiPlus } from "react-icons/fi";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import {
   Button,
   Collapse,
@@ -15,6 +14,7 @@ import {
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { useFormat } from "../../../shared/i18n/format";
 import { useCommunityCopy } from "../useCommunityCopy";
+import { useCommunitySource } from "../api/useCommunitySource";
 import type { CommunityRole } from "../membership.types";
 import type { CommunityBadgeAdminDTO } from "./api/communityBadges.api";
 import { useCommunityBadgeAdmin } from "./api/useCommunityBadges";
@@ -51,7 +51,7 @@ export function ModToolsBadges({
   const { t } = useCommunityCopy();
   const fmt = useFormat();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const adminQuery = useCommunityBadgeAdmin(slug);
   const updateBadge = useUpdateCommunityBadge(slug);
   const [formMode, setFormMode] = useState<CommunityBadgeFormMode | null>(null);
@@ -59,8 +59,10 @@ export function ModToolsBadges({
 
   const response = adminQuery.data;
   const canManage =
-    canManageCommunityBadges(viewerRole, demoMode) &&
-    response?.canManage === true;
+    canManageCommunityBadges(
+      viewerRole,
+      source.capabilities.isOwnerEditorOpenToModerators,
+    ) && response?.canManage === true;
   const badges = response?.badges ?? [];
   const limit = response?.limit ?? 0;
   const isAtLimit = response !== undefined && badges.length >= limit;

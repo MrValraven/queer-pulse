@@ -28,8 +28,7 @@ beforeEach(() => {
 
 /** Every `/admin/cinema` link the rail offers one viewer. */
 function cinemaItemsFor(options: {
-  isFullConsole: boolean;
-  isAdmin: boolean;
+  role: "member" | "moderator" | "admin";
   staffRoles: Parameters<typeof visibleAdminNavSections>[0]["staffRoles"];
 }) {
   return visibleAdminNavSections(options)
@@ -49,8 +48,7 @@ describe("Cinema admin wiring", () => {
 
   it("shows Cinema in the editorial rail for the editorial grant and for moderators", () => {
     const editorialOnly = cinemaItemsFor({
-      isFullConsole: false,
-      isAdmin: false,
+      role: "member",
       staffRoles: ["editorial"],
     });
     expect(editorialOnly).toHaveLength(1);
@@ -58,16 +56,13 @@ describe("Cinema admin wiring", () => {
     expect(editorialEntry?.section.id).toBe("editorial");
     expect(editorialEntry?.item.labelKey).toBe("shared:adminNav.items.cinema");
 
-    expect(
-      cinemaItemsFor({ isFullConsole: true, isAdmin: false, staffRoles: [] }),
-    ).toHaveLength(1);
-    expect(
-      cinemaItemsFor({ isFullConsole: true, isAdmin: true, staffRoles: [] }),
-    ).toHaveLength(1);
+    expect(cinemaItemsFor({ role: "moderator", staffRoles: [] })).toHaveLength(
+      1,
+    );
+    expect(cinemaItemsFor({ role: "admin", staffRoles: [] })).toHaveLength(1);
     expect(
       cinemaItemsFor({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["resource_curator"],
       }),
     ).toHaveLength(0);

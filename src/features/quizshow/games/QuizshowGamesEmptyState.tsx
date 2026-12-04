@@ -2,14 +2,14 @@ import { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { FiAlertCircle } from "react-icons/fi";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { Button, Collapse } from "../../../shared/components/ui";
 import type { QuizshowTemplateCard } from "../../../shared/contracts/quizshow";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { quizshowErrorCodeOf, quizshowErrorKeyOf } from "../api/quizshowErrors";
-import { quizshowKeys } from "../api/quizshowKeys";
+import { quizshowKeysFor } from "../api/quizshowKeys";
 import { useCreateQuizshowGame } from "../api/useQuizshowGames";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import { QuizshowTemplatePicker } from "../builder/QuizshowTemplatePicker";
 import { templateCardTitleOf } from "../templates/quizshowTemplateResponse";
 import { quizshowGamePath } from "../quizshowPaths";
@@ -31,7 +31,7 @@ export function QuizshowGamesEmptyState({
   const { showToast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
+  const keys = quizshowKeysFor(useQuizshowSource().scope);
   const titleId = useId();
   const [isTemplatePickerOpen, setIsTemplatePickerOpen] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export function QuizshowGamesEmptyState({
       if (errorCode === "quizshow_template_not_found") {
         // Unpublished or deleted since the picker loaded, so its card leaves the picker.
         void queryClient.invalidateQueries({
-          queryKey: quizshowKeys.templateCards(demoMode),
+          queryKey: keys.templateCards(),
         });
       }
       setErrorKey(quizshowErrorKeyOf(errorCode));

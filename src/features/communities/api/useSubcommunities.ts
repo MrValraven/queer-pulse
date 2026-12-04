@@ -1,13 +1,9 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../../app/providers/useCommunityMembership";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { SpaceCardModel } from "../community.model";
-import { localizeDemoCommunity } from "../memberCountLabel";
-import { DEMO_SPACES_BY_PARENT } from "../spaces.data";
-import { spaceCardDtoToModel } from "./communities.adapters";
-import { getSubcommunities } from "./communities.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunitySource } from "./useCommunitySource";
 
 /** One shared empty list, so a consumer memoising on `spaces` stays stable
  *  while the query has no data. */
@@ -35,33 +31,22 @@ export function useSubcommunities(
   slug: string | undefined,
   options: { enabled: boolean },
 ): SubcommunitiesResult {
-  const { demoMode } = useDemoMode();
-  const { t, language } = useTranslation();
-  const { isMember } = useCommunityMembership();
+  const source = useCommunitySource();
+  const { language } = useTranslation();
+  // Demo keeps this query too (its read resolves the fixtures), so the cache
+  // and the loading beat stay what they were.
   const query = useQuery({
-    queryKey: ["subcommunities", demoMode, slug, language],
+    queryKey: communityKeysFor(source.scope).subcommunities(slug, language),
     enabled: options.enabled && Boolean(slug),
     queryFn: async (): Promise<SpaceCardModel[]> => {
       if (!slug) return [];
-      if (demoMode) {
-        return (DEMO_SPACES_BY_PARENT[slug] ?? []).map((space) =>
-          localizeDemoCommunity(space, t),
-        );
-      }
-      const response = await getSubcommunities(slug);
-      return response.items.map((card) => spaceCardDtoToModel(card, t));
+      return source.readSubcommunities(slug);
     },
   });
   const loadedSpaces = query.data ?? NO_SPACES;
   const spaces = useMemo(
-    () =>
-      demoMode
-        ? loadedSpaces.map((space) => ({
-            ...space,
-            isMember: space.slug ? isMember(space.slug) : space.isMember,
-          }))
-        : loadedSpaces,
-    [demoMode, loadedSpaces, isMember],
+    () => source.withSpaceStanding(loadedSpaces),
+    [source, loadedSpaces],
   );
   return {
     spaces,

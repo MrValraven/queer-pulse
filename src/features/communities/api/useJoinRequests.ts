@@ -7,17 +7,14 @@
  * reads `GET /communities/:slug/join-requests`, the other `GET
  * /join-requests`.
  */
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { ItemsPage } from "../../../shared/api/pagination";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { TFunction } from "../../../shared/i18n/types";
 import { refToPerson } from "./communities.adapters";
-import {
-  getJoinRequestsForReview,
-  type CommunityJoinRequestReviewDTO,
-} from "./communityJoin.api";
-import { getLiving } from "../livingCommunities.data";
+import type { CommunityJoinRequestReviewDTO } from "./communityJoin.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunityPagedRead } from "./useCommunityPagedRead";
+import { useCommunitySource } from "./useCommunitySource";
 import type { ModRequest } from "../community.model";
 
 export interface JoinRequestsResult {
@@ -89,26 +86,32 @@ function reviewDtoToModRequest(
  * the queue was never loaded.
  */
 export function useJoinRequests(slug: string | undefined): JoinRequestsResult {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   // Live rows resolve a nulled-out member ref to a translated placeholder, so
-  // the mapping runs outside `queryFn` and follows a language switch directly.
+  // the mapping runs outside the read and follows a language switch directly.
   const { t } = useTranslation();
-  const query = useInfiniteQuery<ItemsPage<CommunityJoinRequestReviewDTO>>({
-    queryKey: ["join-requests", slug],
-    enabled: !demoMode && Boolean(slug),
+  const paged = useCommunityPagedRead<
+    ItemsPage<CommunityJoinRequestReviewDTO>,
+    ModRequest[]
+  >({
+    // Index 1 stays the slug: the admin queue tells its own entries apart by
+    // a boolean in that slot.
+    queryKey: communityKeysFor(source.scope).joinRequests(slug),
+    snapshot: source.joinRequestsSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    readPage: (page, context) =>
+      source.readJoinRequestsPage(slug!, page, context.signal),
     initialPageParam: 1,
-    queryFn: ({ pageParam, signal }) =>
-      getJoinRequestsForReview(slug!, pageParam as number, signal),
     getNextPageParam: (lastPage) =>
       lastPage.page * lastPage.pageSize < lastPage.total
         ? lastPage.page + 1
         : undefined,
+    enabled: Boolean(slug),
   });
-  const refetch = () => void query.refetch();
-  if (demoMode) {
+  if (paged.snapshot) {
     // The demo flagship's mock queue is one synthetic page: it is a fixture, so
     // there is never a later page to reach and its length IS its total.
-    const demoRequests = getLiving(slug)?.joinRequests ?? [];
+    const demoRequests = paged.snapshot;
     return {
       items: demoRequests,
       total: demoRequests.length,
@@ -123,21 +126,21 @@ export function useJoinRequests(slug: string | undefined): JoinRequestsResult {
   }
   return {
     items:
-      query.data?.pages.flatMap((page) =>
+      paged.pages?.flatMap((page) =>
         page.items.map((dto) => reviewDtoToModRequest(dto, t)),
       ) ?? [],
-    total: query.data?.pages[0]?.total ?? 0,
+    total: paged.pages?.[0]?.total ?? 0,
     state: {
-      isLoading: query.isLoading,
+      isLoading: paged.isLoading,
       // A failed next page keeps the loaded queue; its footer reports it.
-      isError: query.isError && !query.isFetchNextPageError,
-      retry: refetch,
+      isError: paged.isError && !paged.isFetchNextPageError,
+      retry: paged.refetch,
     },
     paging: {
-      hasNextPage: query.hasNextPage,
-      isFetchingNextPage: query.isFetchingNextPage,
-      isFetchNextPageError: query.isFetchNextPageError,
-      fetchNextPage: () => void query.fetchNextPage(),
+      hasNextPage: paged.hasNextPage,
+      isFetchingNextPage: paged.isFetchingNextPage,
+      isFetchNextPageError: paged.isFetchNextPageError,
+      fetchNextPage: paged.fetchNextPage,
     },
   };
 }

@@ -1,9 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjSceneDTO, VjSetlistDTO } from "../../../shared/contracts/vj";
 import { vjReasonOf } from "../vjErrors";
-import { vjKeys } from "./vjKeys";
+import { useVjSource } from "./useVjSource";
+import { vjKeysFor } from "./vjKeys";
 
 /** Where a scene or set list write's answer lands in the cache (keys 9.3), and
  *  what it leaves for a read to settle. Shared by the scene and the set list
@@ -45,47 +45,44 @@ function dropById<Row extends { id: string }>(
 
 export function useVjShowCacheWriter(): VjShowCacheWriter {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
+  const { scope } = useVjSource();
   return useMemo<VjShowCacheWriter>(() => {
+    const keys = vjKeysFor(scope);
     const invalidateKey = (queryKey: readonly unknown[]): void => {
       void queryClient.invalidateQueries({ queryKey });
     };
     return {
       putScene: (scene) => {
-        queryClient.setQueryData<VjSceneDTO[]>(
-          vjKeys.scenes(demoMode),
-          (scenes) => putById(scenes, scene),
+        queryClient.setQueryData<VjSceneDTO[]>(keys.scenes(), (scenes) =>
+          putById(scenes, scene),
         );
       },
       setScenes: (scenes) => {
-        queryClient.setQueryData(vjKeys.scenes(demoMode), scenes);
+        queryClient.setQueryData(keys.scenes(), scenes);
       },
       dropScene: (sceneId) => {
-        queryClient.setQueryData<VjSceneDTO[]>(
-          vjKeys.scenes(demoMode),
-          (scenes) => dropById(scenes, sceneId),
+        queryClient.setQueryData<VjSceneDTO[]>(keys.scenes(), (scenes) =>
+          dropById(scenes, sceneId),
         );
       },
       putSetlist: (setlist) => {
-        queryClient.setQueryData<VjSetlistDTO[]>(
-          vjKeys.setlists(demoMode),
-          (setlists) => putById(setlists, setlist),
+        queryClient.setQueryData<VjSetlistDTO[]>(keys.setlists(), (setlists) =>
+          putById(setlists, setlist),
         );
       },
       setSetlists: (setlists) => {
-        queryClient.setQueryData(vjKeys.setlists(demoMode), setlists);
+        queryClient.setQueryData(keys.setlists(), setlists);
       },
       dropSetlist: (setlistId) => {
-        queryClient.setQueryData<VjSetlistDTO[]>(
-          vjKeys.setlists(demoMode),
-          (setlists) => dropById(setlists, setlistId),
+        queryClient.setQueryData<VjSetlistDTO[]>(keys.setlists(), (setlists) =>
+          dropById(setlists, setlistId),
         );
       },
       invalidateScenes: () => {
-        invalidateKey(vjKeys.scenes(demoMode));
+        invalidateKey(keys.scenes());
       },
       invalidateSetlists: () => {
-        invalidateKey(vjKeys.setlists(demoMode));
+        invalidateKey(keys.setlists());
       },
       invalidateOnMissing: (cause) => {
         const reason = vjReasonOf(cause);
@@ -97,15 +94,15 @@ export function useVjShowCacheWriter(): VjShowCacheWriter {
         ) {
           return;
         }
-        invalidateKey(vjKeys.scenes(demoMode));
-        invalidateKey(vjKeys.setlists(demoMode));
+        invalidateKey(keys.scenes());
+        invalidateKey(keys.setlists());
         if (reason === "VJ_SCENE_CLIP_NOT_FOUND") {
-          invalidateKey(vjKeys.clips(demoMode));
+          invalidateKey(keys.clips());
         }
         if (reason === "VJ_PACK_NOT_FOUND") {
-          invalidateKey(vjKeys.packs(demoMode));
+          invalidateKey(keys.packs());
         }
       },
     };
-  }, [queryClient, demoMode]);
+  }, [queryClient, scope]);
 }

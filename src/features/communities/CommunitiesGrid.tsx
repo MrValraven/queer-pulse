@@ -6,7 +6,7 @@ import {
   SectionHead,
   SkeletonLine,
 } from "../../shared/components/ui";
-import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { CommunityJoinFlowModal } from "./CommunityJoinFlowModal";
 import { CommunityCard } from "./CommunityCard";
 import { SuggestedCommunitiesSection } from "./SuggestedCommunitiesSection";
@@ -58,8 +58,8 @@ export function CommunitiesGrid({
   onShowAll: () => void;
 }) {
   const { t } = useTranslation();
-  const { isMember } = useCommunityMembership();
-  const { demoMode, featured, membership } = discover;
+  const source = useCommunitySource();
+  const { featured, membership } = discover;
   const isJoinedOnly = membership === "joined";
   const isShowingSkeletons = discover.isShowingSkeletons || isPending;
   const suggestedBand = useSuggestedBand(featured?.slug);
@@ -93,12 +93,6 @@ export function CommunitiesGrid({
     focusLandingSpot();
     discover.setJoining(null);
   };
-
-  /** Demo reads the session membership store; live trusts the card's own DTO. */
-  const isJoined = (
-    slug: string | undefined,
-    myRole: string | null | undefined,
-  ) => (demoMode ? (slug ? isMember(slug) : false) : myRole != null);
 
   return (
     <>
@@ -163,7 +157,10 @@ export function CommunitiesGrid({
                   >
                     <CommunityCard
                       community={community}
-                      joined={isJoined(community.slug, community.myRole)}
+                      /* `source.isJoined`: demo reads the session
+                         membership store and live trusts the card's own
+                         DTO. */
+                      joined={source.isJoined(community)}
                       onJoin={handleJoin}
                     />
                   </FadeIn>

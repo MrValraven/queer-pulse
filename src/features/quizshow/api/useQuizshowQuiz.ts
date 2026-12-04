@@ -1,5 +1,4 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../shared/api/client";
 import type {
   QuizshowImportSource,
@@ -7,17 +6,9 @@ import type {
 } from "../../../shared/contracts/quizshow";
 import type { QuizshowScope, QuizshowSessionScope } from "../quizshowScope";
 import { quizResponseOfTemplate } from "../templates/quizshowTemplateResponse";
-import {
-  getQuizshowGame,
-  getQuizshowGameImportSources,
-  getQuizshowImportSources,
-  getQuizshowQuiz,
-} from "./quizshow.api";
-import { getQuizshowTemplate } from "./quizshowTemplates.api";
-import { quizshowKeys } from "./quizshowKeys";
-import { demoGetQuiz, demoImportSources } from "./quizshowDemoStore";
-import { demoGameImportSources, demoGetGame } from "./quizshowDemoGames";
-import { demoGetTemplate } from "./quizshowDemoTemplates";
+import { quizshowKeysFor } from "./quizshowKeys";
+import type { QuizshowSource } from "./quizshowSource";
+import { useQuizshowSource } from "./useQuizshowSource";
 
 const LIVE_PANEL_REFETCH_MS = 15_000;
 const MAX_RETRIES = 2;
@@ -55,41 +46,33 @@ export function hasQuizshowScopeId(scope: QuizshowScope): boolean {
 /** A template reads through the staff detail, adapted into the builder's response. */
 async function fetchTemplateQuiz(
   templateId: string,
-  demoMode: boolean,
+  source: QuizshowSource,
 ): Promise<QuizshowQuizResponse> {
-  const detail = demoMode
-    ? demoGetTemplate(templateId)
-    : await getQuizshowTemplate(templateId);
+  const detail = await source.readTemplate(templateId);
   return quizResponseOfTemplate(detail);
 }
 
 async function fetchQuizFor(
   scope: QuizshowScope,
-  demoMode: boolean,
+  source: QuizshowSource,
 ): Promise<QuizshowQuizResponse> {
   if (scope.kind === "event") {
-    return demoMode
-      ? demoGetQuiz(scope.eventSlug)
-      : getQuizshowQuiz(scope.eventSlug);
+    return source.readEventQuiz(scope.eventSlug);
   }
   if (scope.kind === "template") {
-    return fetchTemplateQuiz(scope.templateId, demoMode);
+    return fetchTemplateQuiz(scope.templateId, source);
   }
-  return demoMode ? demoGetGame(scope.gameId) : getQuizshowGame(scope.gameId);
+  return source.readGame(scope.gameId);
 }
 
 async function fetchImportSourcesFor(
   scope: QuizshowSessionScope,
-  demoMode: boolean,
+  source: QuizshowSource,
 ): Promise<{ items: QuizshowImportSource[] }> {
   if (scope.kind === "event") {
-    return demoMode
-      ? demoImportSources(scope.eventSlug)
-      : getQuizshowImportSources(scope.eventSlug);
+    return source.readEventImportSources(scope.eventSlug);
   }
-  return demoMode
-    ? demoGameImportSources(scope.gameId)
-    : getQuizshowGameImportSources(scope.gameId);
+  return source.readGameImportSources(scope.gameId);
 }
 
 export function useQuizshowQuiz(
@@ -100,19 +83,21 @@ export function useQuizshowQuiz(
     noSessionRefetchMs?: number;
   },
 ): UseQueryResult<QuizshowQuizResponse> {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
+  const { isServerKept } = source.capabilities;
   const { noSessionRefetchMs } = options;
   return useQuery<QuizshowQuizResponse>({
-    queryKey: quizshowKeys.quizFor(scope, demoMode),
+    queryKey: keys.quizFor(scope),
     enabled: options.isEnabled && hasQuizshowScopeId(scope),
     retry: shouldRetryQuizshowRead,
     // Live only: the live panel's player count moves while a session is open.
     refetchInterval: (query) => {
-      if (demoMode) return false;
+      if (!isServerKept) return false;
       if (query.state.data?.liveSession) return LIVE_PANEL_REFETCH_MS;
       return noSessionRefetchMs ?? false;
     },
-    queryFn: async () => fetchQuizFor(scope, demoMode),
+    queryFn: async () => fetchQuizFor(scope, source),
   });
 }
 
@@ -138,11 +123,12 @@ export function useQuizshowImportSources(
   scope: QuizshowSessionScope,
   options: { isEnabled: boolean },
 ): UseQueryResult<{ items: QuizshowImportSource[] }> {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   return useQuery<{ items: QuizshowImportSource[] }>({
-    queryKey: quizshowKeys.importSourcesFor(scope, demoMode),
+    queryKey: keys.importSourcesFor(scope),
     enabled: options.isEnabled && hasQuizshowScopeId(scope),
     retry: shouldRetryQuizshowRead,
-    queryFn: async () => fetchImportSourcesFor(scope, demoMode),
+    queryFn: async () => fetchImportSourcesFor(scope, source),
   });
 }

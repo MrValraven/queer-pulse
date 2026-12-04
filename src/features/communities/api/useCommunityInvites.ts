@@ -1,15 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  declineMyCommunityInvite,
-  getCommunityPendingInvites,
-  getMyCommunityInvites,
-  inviteCommunityMembers,
-  revokeCommunityInvite,
-  type CommunityInvitesResponseDTO,
-  type CommunityPendingInviteDTO,
-  type MyCommunityInviteDTO,
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type {
+  CommunityInvitesResponseDTO,
+  CommunityPendingInviteDTO,
+  MyCommunityInviteDTO,
 } from "./communityInvites.api";
+import { communityKeyRoots, communityKeysFor } from "./communityQueryKeys";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * `POST /communities/:slug/invites` — send invitations to up to 25 members
@@ -24,22 +21,15 @@ import {
  * roster and no join-request queue. The people named decide for themselves.
  */
 export function useInviteCommunityMembers(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<CommunityInvitesResponseDTO, Error, string[]>({
     // The panel reports its own failure, so silence the global duplicate.
     meta: { silentError: true },
-    mutationFn: async (memberSlugs) => {
-      if (demoMode) {
-        return {
-          invited: memberSlugs,
-          skipped: [],
-          invitedCount: memberSlugs.length,
-          skippedCount: 0,
-        };
-      }
-      return inviteCommunityMembers(slug, memberSlugs);
-    },
+    // Through the communities port: live sends them, demo answers a summary
+    // shaped from the same slugs.
+    mutationFn: (memberSlugs) =>
+      source.inviteCommunityMembers(slug, memberSlugs),
     onSuccess: () => {
       // Kept deliberately narrow. An invitation moves the notifications badge
       // for its recipient, never for the sender, and it moves exactly two
@@ -49,10 +39,10 @@ export function useInviteCommunityMembers(slug: string) {
       // so the people just invited drop out of it. No roster and no
       // join-request queue changes, because nobody was added to anything.
       void queryClient.invalidateQueries({
-        queryKey: ["community-invites", slug],
+        queryKey: communityKeyRoots.invites(slug),
       });
       void queryClient.invalidateQueries({
-        queryKey: ["community-invite-candidates", slug],
+        queryKey: communityKeyRoots.inviteCandidates(slug),
       });
     },
   });
@@ -91,27 +81,29 @@ export function useMyCommunityInvites(
   options: { enabled?: boolean } = {},
 ): MyCommunityInvitesResult {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
-  const query = useQuery({
-    queryKey: ["my-community-invites"],
-    enabled: !demoMode && enabled,
-    queryFn: () => getMyCommunityInvites(),
+  const source = useCommunitySource();
+  // The demo snapshot answers one empty shelf in render, whatever `enabled`
+  // says, so demo never fetches.
+  const invitesRead = useCommunityRead({
+    queryKey: communityKeysFor(source.scope).myInvites(),
+    snapshot: source.myCommunityInvitesSnapshot(),
+    read: () => source.readMyCommunityInvites(),
+    enabled,
   });
 
-  if (demoMode) return EMPTY;
-  if (!query.data) {
+  if (!invitesRead.data) {
     return {
       ...EMPTY,
-      isLoading: query.isLoading,
-      isError: query.isError,
-      refetch: () => void query.refetch(),
+      isLoading: invitesRead.isLoading,
+      isError: invitesRead.isError,
+      refetch: invitesRead.refetch,
     };
   }
   return {
-    invites: query.data.items,
+    invites: invitesRead.data.items,
     isLoading: false,
     isError: false,
-    refetch: () => void query.refetch(),
+    refetch: invitesRead.refetch,
   };
 }
 
@@ -125,7 +117,7 @@ export function useMyCommunityInvites(
  * next to the row it belongs to.
  */
 export function useDeclineCommunityInvite() {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<
     void,
@@ -133,17 +125,15 @@ export function useDeclineCommunityInvite() {
     { inviteId: string; communitySlug?: string | undefined }
   >({
     meta: { silentError: true },
-    mutationFn: async ({ inviteId }) => {
-      if (demoMode) return;
-      await declineMyCommunityInvite(inviteId);
-    },
+    // Through the communities port: live declines it, demo resolves.
+    mutationFn: ({ inviteId }) => source.declineCommunityInvite(inviteId),
     onSuccess: (_result, { communitySlug }) => {
       void queryClient.invalidateQueries({
-        queryKey: ["my-community-invites"],
+        queryKey: communityKeyRoots.myInvites,
       });
       if (communitySlug) {
         void queryClient.invalidateQueries({
-          queryKey: ["community", communitySlug],
+          queryKey: communityKeyRoots.detail(communitySlug),
         });
       }
     },
@@ -156,13 +146,6 @@ export interface CommunityPendingInvitesResult {
   isError: boolean;
   refetch: () => void;
 }
-
-const EMPTY_PENDING: CommunityPendingInvitesResult = {
-  invites: [],
-  isLoading: false,
-  isError: false,
-  refetch: NOOP,
-};
 
 /**
  * `GET /communities/:slug/invites` — the invitations this community is still
@@ -189,21 +172,24 @@ export function useCommunityPendingInvites(
   options: { enabled?: boolean } = {},
 ): CommunityPendingInvitesResult {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
-  const query = useQuery({
-    // The same key the send mutation above invalidates: sending an invitation
-    // is the one thing that adds a row to this list.
-    queryKey: ["community-invites", slug],
-    enabled: !demoMode && enabled && Boolean(slug),
-    queryFn: () => getCommunityPendingInvites(slug!),
+  const source = useCommunitySource();
+  const pendingRead = useCommunityRead({
+    // The same family the send mutation above invalidates: sending an
+    // invitation is the one thing that adds a row to this list.
+    queryKey: communityKeysFor(source.scope).invites(slug),
+    snapshot: source.communityPendingInvitesSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    read: () => source.readCommunityPendingInvites(slug!),
+    enabled: enabled && Boolean(slug),
   });
 
-  if (demoMode) return EMPTY_PENDING;
+  // The demo snapshot answers one empty list, so demo renders the pane's
+  // real empty state with no request.
   return {
-    invites: query.data?.items ?? [],
-    isLoading: query.isLoading,
-    isError: query.isError,
-    refetch: () => void query.refetch(),
+    invites: pendingRead.data?.items ?? [],
+    isLoading: pendingRead.isLoading,
+    isError: pendingRead.isError,
+    refetch: pendingRead.refetch,
   };
 }
 
@@ -220,17 +206,15 @@ export function useCommunityPendingInvites(
  * the pane toasts its own failure next to the row it belongs to.
  */
 export function useRevokeCommunityInvite(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, { inviteId: string }>({
     meta: { silentError: true },
-    mutationFn: async ({ inviteId }) => {
-      if (demoMode) return;
-      await revokeCommunityInvite(slug, inviteId);
-    },
+    // Through the communities port: live withdraws it, demo resolves.
+    mutationFn: ({ inviteId }) => source.revokeCommunityInvite(slug, inviteId),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ["community-invites", slug],
+        queryKey: communityKeyRoots.invites(slug),
       });
     },
   });

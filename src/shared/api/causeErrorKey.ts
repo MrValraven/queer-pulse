@@ -265,3 +265,34 @@ export function causeErrorKey(
   if (requestCauseKey) return { key: requestCauseKey };
   return causeErrorKeyForStatus(error.status, overrides);
 }
+
+/**
+ * The value a complete refusal map gives a backend code that has no line of
+ * its own on that surface: the error then resolves through the shared causes
+ * and the status line, as an uncoded refusal does. A complete map
+ * (`Record<CommunityRefusalCode, RefusalCauseKey>`, see
+ * `shared/refusals/refusalCodes.generated.ts`) names every code the backend
+ * sends, so a code added there fails the typecheck until each surface
+ * decides.
+ */
+export const USE_SHARED_CAUSE = Symbol("useSharedCause");
+
+/** One entry of a complete refusal map: a catalog key or `USE_SHARED_CAUSE`. */
+export type RefusalCauseKey = string | typeof USE_SHARED_CAUSE;
+
+/**
+ * The overrides a set of refusal maps stands for: every code with a line of
+ * its own, the `USE_SHARED_CAUSE` entries left out. A later map wins over an
+ * earlier one for the same code.
+ */
+export function refusalCauseOverrides(
+  ...maps: readonly Readonly<Partial<Record<string, RefusalCauseKey>>>[]
+): CauseErrorOverrides {
+  const overrides: Record<string, string> = {};
+  for (const map of maps) {
+    for (const [code, causeKey] of Object.entries(map)) {
+      if (typeof causeKey === "string") overrides[code] = causeKey;
+    }
+  }
+  return overrides;
+}

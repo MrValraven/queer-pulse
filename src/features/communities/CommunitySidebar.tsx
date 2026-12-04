@@ -1,14 +1,13 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { Avatar, Button, Collapse } from "../../shared/components/ui";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { routes, communityHref } from "../../app/routeMap";
 import { gatheringPath } from "../gatherings/data";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { useMemberContact } from "../connect/useMemberContact";
 import type { Community } from "../homepage/data/types";
 import type { CommunityDetail, Tint } from "./communityDetails";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { AV_CLASS } from "./communityAvatar";
 import { leadingInitials } from "../../shared/lib/initials";
 import type { CommunityPulseResult } from "./api/useCommunityPulse";
@@ -57,7 +56,7 @@ export function CommunitySidebar({
   isMember?: boolean;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   // The support card points at the Support tab, so it folds away while that
   // tab is open and comes back when the viewer moves to another one.
   const [searchParams] = useSearchParams();
@@ -94,7 +93,7 @@ export function CommunitySidebar({
     <Avatar
       initials={org.initials}
       tint={org.tint}
-      src={photoOf(org, demoMode)}
+      src={source.photoOf(org)}
       size={48}
       alt={org.name}
     />

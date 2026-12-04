@@ -1,27 +1,18 @@
 import {
   useIsMutating,
+  useMutation,
   useQueryClient,
   type UseMutationResult,
 } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../admin/api/demoAwareMutation";
 import type {
   VjPackClipsDTO,
   VjPackDTO,
   VjPackDeletedDTO,
 } from "../../../shared/contracts/vj";
 import { vjReasonOf } from "../vjErrors";
-import {
-  addVjPackClip,
-  createVjPack,
-  deleteVjPack,
-  removeVjPackClip,
-  renameVjPack,
-  reorderVjPackClips,
-  reorderVjPacks,
-} from "./vj.api";
-import { VJ_WRITE_KEY, vjKeys } from "./vjKeys";
+import { useVjSource } from "./useVjSource";
+import { VJ_WRITE_KEY, vjKeysFor } from "./vjKeys";
 
 /** Where a write's answer lands in the cache, and what it leaves for a read to
  *  settle. Shared by the pack and the clip writes. */
@@ -43,55 +34,46 @@ export interface VjCacheWriter {
 
 export function useVjCacheWriter(): VjCacheWriter {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
-  return useMemo<VjCacheWriter>(
-    () => ({
+  const { scope } = useVjSource();
+  return useMemo<VjCacheWriter>(() => {
+    const keys = vjKeysFor(scope);
+    return {
       setPacks: (packs) => {
-        queryClient.setQueryData(vjKeys.packs(demoMode), packs);
+        queryClient.setQueryData(keys.packs(), packs);
       },
       appendPack: (pack) => {
-        queryClient.setQueryData<VjPackDTO[]>(
-          vjKeys.packs(demoMode),
-          (packs) =>
-            packs && !packs.some((cached) => cached.id === pack.id)
-              ? [...packs, pack]
-              : packs,
+        queryClient.setQueryData<VjPackDTO[]>(keys.packs(), (packs) =>
+          packs && !packs.some((cached) => cached.id === pack.id)
+            ? [...packs, pack]
+            : packs,
         );
       },
       setPackClips: (answer) => {
-        queryClient.setQueryData(
-          vjKeys.packClips(answer.pack.id, demoMode),
-          answer,
-        );
+        queryClient.setQueryData(keys.packClips(answer.pack.id), answer);
       },
       invalidatePacks: () => {
-        void queryClient.invalidateQueries({
-          queryKey: vjKeys.packs(demoMode),
-        });
+        void queryClient.invalidateQueries({ queryKey: keys.packs() });
       },
       invalidateClips: () => {
-        void queryClient.invalidateQueries({
-          queryKey: vjKeys.clips(demoMode),
-        });
+        void queryClient.invalidateQueries({ queryKey: keys.clips() });
       },
       invalidatePackClipsExcept: (packId) => {
         void queryClient.invalidateQueries({
-          queryKey: vjKeys.packClipsRoot,
+          queryKey: keys.packClipsRoot,
           predicate: (query) => packId === null || query.queryKey[3] !== packId,
         });
       },
       invalidateRoot: () => {
-        void queryClient.invalidateQueries({ queryKey: vjKeys.root });
+        void queryClient.invalidateQueries({ queryKey: keys.root });
       },
       invalidateOnMissing: (cause) => {
         const reason = vjReasonOf(cause);
         if (reason === "VJ_PACK_NOT_FOUND" || reason === "VJ_CLIP_NOT_FOUND") {
-          void queryClient.invalidateQueries({ queryKey: vjKeys.root });
+          void queryClient.invalidateQueries({ queryKey: keys.root });
         }
       },
-    }),
-    [queryClient, demoMode],
-  );
+    };
+  }, [queryClient, scope]);
 }
 
 /** True while any library write is in flight. */
@@ -104,18 +86,12 @@ export function useCreateVjPack(): UseMutationResult<
   Error,
   { name: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<VjPackDTO, Error, { name: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjPackDTO, Error, { name: string }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ name }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoCreateVjPack({ name });
-    },
-    live: ({ name }) => createVjPack({ name }),
+    mutationFn: ({ name }) => source.createPack({ name }),
     onSuccess: (createdPack) => {
       cache.appendPack(createdPack);
       cache.invalidatePacks();
@@ -131,22 +107,12 @@ export function useRenameVjPack(): UseMutationResult<
   Error,
   { packId: string; name: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<
-    VjPackDTO,
-    Error,
-    { packId: string; name: string }
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjPackDTO, Error, { packId: string; name: string }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ packId, name }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoRenameVjPack(packId, { name });
-    },
-    live: ({ packId, name }) => renameVjPack(packId, { name }),
+    mutationFn: ({ packId, name }) => source.renamePack(packId, { name }),
     onSuccess: () => {
       cache.invalidatePacks();
       cache.invalidatePackClipsExcept(null);
@@ -162,18 +128,13 @@ export function useReorderVjPacks(): UseMutationResult<
   Error,
   { packIds: string[] }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<VjPackDTO[], Error, { packIds: string[] }>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjPackDTO[], Error, { packIds: string[] }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ packIds }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoReorderVjPacks({ packIds }).items;
-    },
-    live: async ({ packIds }) => (await reorderVjPacks({ packIds })).items,
+    mutationFn: async ({ packIds }) =>
+      (await source.reorderPacks({ packIds })).items,
     onSuccess: (packs) => {
       cache.setPacks(packs);
       cache.invalidatePackClipsExcept(null);
@@ -190,18 +151,12 @@ export function useDeleteVjPack(): UseMutationResult<
   Error,
   { packId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<VjPackDeletedDTO, Error, { packId: string }>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjPackDeletedDTO, Error, { packId: string }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ packId }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoDeleteVjPack(packId);
-    },
-    live: ({ packId }) => deleteVjPack(packId),
+    mutationFn: ({ packId }) => source.deletePack(packId),
     onSuccess: () => {
       cache.invalidateRoot();
     },
@@ -226,29 +181,22 @@ export function useAddVjPackClip(): UseMutationResult<
   Error,
   { packId: string; clipId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<
-    VjPackClipsDTO,
-    Error,
-    { packId: string; clipId: string }
-  >({
-    demoMode,
-    demoLatencyMs: 0,
-    mutationKey: VJ_WRITE_KEY,
-    meta: { silentError: true },
-    demoResult: async ({ packId, clipId }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoAddVjPackClip(packId, { clipId });
+  return useMutation<VjPackClipsDTO, Error, { packId: string; clipId: string }>(
+    {
+      mutationKey: VJ_WRITE_KEY,
+      meta: { silentError: true },
+      mutationFn: ({ packId, clipId }) =>
+        source.addPackClip(packId, { clipId }),
+      onSuccess: (answer) => {
+        settleMembership(cache, answer);
+      },
+      onError: (cause) => {
+        cache.invalidateOnMissing(cause);
+      },
     },
-    live: ({ packId, clipId }) => addVjPackClip(packId, { clipId }),
-    onSuccess: (answer) => {
-      settleMembership(cache, answer);
-    },
-    onError: (cause) => {
-      cache.invalidateOnMissing(cause);
-    },
-  });
+  );
 }
 
 export function useRemoveVjPackClip(): UseMutationResult<
@@ -256,29 +204,21 @@ export function useRemoveVjPackClip(): UseMutationResult<
   Error,
   { packId: string; clipId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<
-    VjPackClipsDTO,
-    Error,
-    { packId: string; clipId: string }
-  >({
-    demoMode,
-    demoLatencyMs: 0,
-    mutationKey: VJ_WRITE_KEY,
-    meta: { silentError: true },
-    demoResult: async ({ packId, clipId }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoRemoveVjPackClip(packId, clipId);
+  return useMutation<VjPackClipsDTO, Error, { packId: string; clipId: string }>(
+    {
+      mutationKey: VJ_WRITE_KEY,
+      meta: { silentError: true },
+      mutationFn: ({ packId, clipId }) => source.removePackClip(packId, clipId),
+      onSuccess: (answer) => {
+        settleMembership(cache, answer);
+      },
+      onError: (cause) => {
+        cache.invalidateOnMissing(cause);
+      },
     },
-    live: ({ packId, clipId }) => removeVjPackClip(packId, clipId),
-    onSuccess: (answer) => {
-      settleMembership(cache, answer);
-    },
-    onError: (cause) => {
-      cache.invalidateOnMissing(cause);
-    },
-  });
+  );
 }
 
 export function useReorderVjPackClips(): UseMutationResult<
@@ -286,22 +226,17 @@ export function useReorderVjPackClips(): UseMutationResult<
   Error,
   { packId: string; clipIds: string[] }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<
+  return useMutation<
     VjPackClipsDTO,
     Error,
     { packId: string; clipIds: string[] }
   >({
-    demoMode,
-    demoLatencyMs: 0,
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ packId, clipIds }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoReorderVjPackClips(packId, { clipIds });
-    },
-    live: ({ packId, clipIds }) => reorderVjPackClips(packId, { clipIds }),
+    mutationFn: ({ packId, clipIds }) =>
+      source.reorderPackClips(packId, { clipIds }),
     onSuccess: (answer) => {
       // The pack's own list is the answer. The pack row's cover is the first
       // clip's thumbnail, so the pack list reads again; membership did not

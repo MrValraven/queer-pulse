@@ -11,8 +11,7 @@ import { elevatingCapabilities, requiredRole } from "./authGate";
 import { routes } from "./routeMap";
 
 function navDestinations(options: {
-  isFullConsole: boolean;
-  isAdmin: boolean;
+  role: "member" | "moderator" | "admin";
   staffRoles: StaffRoleId[];
 }): string[] {
   return visibleAdminNavSections(options).flatMap((section) =>
@@ -60,8 +59,7 @@ describe("Cultural Production gate", () => {
   it("puts Cultural Production on a cultural_producer holder's rail with the badge", () => {
     expect(
       reachesCulturalProduction({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["cultural_producer"],
       }),
     ).toBe(true);
@@ -77,8 +75,7 @@ describe("Cultural Production gate", () => {
   it("puts Cultural Production on a music_manager_producer holder's rail with the badge", () => {
     expect(
       reachesCulturalProduction({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["music_manager_producer"],
       }),
     ).toBe(true);
@@ -88,8 +85,7 @@ describe("Cultural Production gate", () => {
   it("shows it to a moderator without a grant", () => {
     expect(
       reachesCulturalProduction({
-        isFullConsole: true,
-        isAdmin: false,
+        role: "moderator",
         staffRoles: [],
       }),
     ).toBe(true);
@@ -98,15 +94,13 @@ describe("Cultural Production gate", () => {
   it("keeps it off a plain member's rail", () => {
     expect(
       reachesCulturalProduction({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: [],
       }),
     ).toBe(false);
     expect(
       reachesCulturalProduction({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["partnerships"],
       }),
     ).toBe(false);

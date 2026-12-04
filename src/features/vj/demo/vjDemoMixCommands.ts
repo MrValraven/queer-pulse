@@ -115,7 +115,7 @@ export function applySwapMix(state: VjStageState): VjDemoCommandOutcome {
   const swapped = withVjLiveClip(state, mixClipId);
   return vjDemoChange(
     { ...swapped, mix: withVjMixCleared(state.mix) },
-    { isAlwaysChange: true, stamps: { isLiveSourceSet: true } },
+    { isAlwaysChange: true },
   );
 }
 

@@ -232,8 +232,6 @@ export const communities: Catalog = {
     "O papel da pessoa responsável não pode ser alterado. Se queres que outra pessoa lidere, oferece-lhe primeiro a gestão.",
   "error.ownRoleFixed":
     "Não podes alterar o teu próprio papel aqui. Pede à pessoa responsável ou à moderação.",
-  "error.alreadyOwner":
-    "Essa pessoa já é responsável por esta comunidade. Atualiza para veres quem é responsável agora.",
   "error.houseAccountOwner":
     "A gestão não pode passar para a conta da própria QueerPulse. Escolhe uma pessoa da comunidade.",
   "error.cannotBeListed":
@@ -243,7 +241,7 @@ export const communities: Catalog = {
   "error.ownerOnly":
     "Só a pessoa responsável por esta comunidade pode fazer isso. Pede-lhe que o faça ou que te ofereça a gestão.",
   "error.needsStaffRole":
-    "Só a pessoa responsável e a moderação desta comunidade podem fazer isso, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
+    "Só a pessoa responsável, quem é cotitular e a moderação desta comunidade podem fazer isso, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
   "error.announcementStaffOnly":
     "Só a pessoa responsável, quem é cotitular e a moderação podem publicar um anúncio. Partilha-o como publicação normal.",
   "error.communityGone":
@@ -274,6 +272,34 @@ export const communities: Catalog = {
     "Os espaços não têm lista de preparação, por isso não há nada para dispensar aqui.",
   "error.noProfile":
     "Não conseguimos saber qual é a tua entrada na lista porque o teu perfil ainda não carregou. Atualiza a página e tenta outra vez.",
+  "error.reportsStaffOnly":
+    "Só a pessoa responsável, quem é cotitular e a moderação desta comunidade podem ver as denúncias dela, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
+  "error.pinStaffOnly":
+    "Só a pessoa responsável, quem é cotitular e a moderação desta comunidade podem fixar uma publicação. Pede a uma dessas pessoas que a fixe.",
+  "error.restoreStaffOnly":
+    "Foi a moderação que removeu isto, por isso só a pessoa responsável, quem é cotitular e a moderação desta comunidade o podem restaurar. Pede a uma dessas pessoas.",
+  "error.authorOrStaffOnly":
+    "Só quem escreveu isto, a pessoa responsável, quem é cotitular e a moderação desta comunidade podem fazer isso, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
+  "error.spaceRequestOwnerLevel":
+    "Só a pessoa responsável por esta comunidade ou quem é cotitular pode pedir espaços. Pede a uma dessas pessoas que envie o pedido.",
+  "error.takenDown":
+    "A equipa de moderação da QueerPulse removeu esta comunidade. Enquanto estiver removida, ninguém pode agir em nome dela, nem a pessoa responsável nem a moderação.",
+  "error.frozenNoApprovals":
+    "Esta comunidade está em pausa, por isso ninguém novo pode entrar até reabrir. O pedido fica à espera para o aprovares nessa altura, e podes recusá-lo já.",
+  "error.coOwnerAlreadyStaff":
+    "Essa pessoa é cotitular e já faz parte da equipa, por isso não pode ser nomeada para a moderação aqui.",
+  "error.coOwnerNotModerator":
+    "Essa pessoa é cotitular e tem o seu próprio lugar na equipa, por isso não pode ser retirada da moderação aqui.",
+  "error.moderatorSelfAppoint":
+    "Não te podes nomear para a moderação. Tem de ser outra pessoa a fazê-lo, para que cada nomeação tenha sempre uma segunda pessoa por trás.",
+  "error.ownerAlreadyModerator":
+    "Quem escolheste é a pessoa responsável e já faz parte da moderação, por isso não há nada a acrescentar.",
+  "error.ownerStaysModerator":
+    "A pessoa responsável não pode ser retirada da moderação. Se outra pessoa deve liderar, passa-lhe primeiro a gestão.",
+  "error.memberNotModerator":
+    "Essa pessoa não faz parte da moderação, por isso não há papel de moderação para retirar. Atualiza para ver a lista atual.",
+  "error.supportOfferWaiting":
+    "Já há aqui uma oferta de apoio à espera de resposta. Espera por essa resposta antes de enviares outra.",
 
   // Book clubs as their own type (kind labels, reason codes, start form, nudge)
   "kind.bookClub": "Clube de leitura",
@@ -350,8 +376,6 @@ export const communities: Catalog = {
     "Já fazes parte deste clube de leitura. Atualiza a página para o veres.",
   "bookClub.error.ownerCannotLeave":
     "A pessoa responsável não pode sair nem ser removida. Oferece primeiro a gestão a outra pessoa do clube de leitura.",
-  "bookClub.error.alreadyOwner":
-    "Essa pessoa já é responsável por este clube de leitura. Atualiza para veres quem é responsável agora.",
   "bookClub.error.houseAccountOwner":
     "A gestão não pode passar para a conta da própria QueerPulse. Escolhe uma pessoa do clube de leitura.",
   "bookClub.error.cannotBeListed":
@@ -359,7 +383,7 @@ export const communities: Catalog = {
   "bookClub.error.ownerOnly":
     "Só a pessoa responsável por este clube de leitura pode fazer isso. Pede-lhe que o faça ou que te ofereça a gestão.",
   "bookClub.error.needsStaffRole":
-    "Só a pessoa responsável e a moderação deste clube de leitura podem fazer isso, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
+    "Só a pessoa responsável, quem é cotitular e a moderação deste clube de leitura podem fazer isso, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
   "bookClub.error.communityGone":
     "Este clube de leitura já não está disponível. Pode ter sido arquivado ou removido.",
   "bookClub.error.needsVouch":
@@ -368,6 +392,18 @@ export const communities: Catalog = {
     "Essa regra já não faz parte das regras deste clube de leitura. Escolhe uma da lista atual e tenta outra vez.",
   "bookClub.error.ownerReviewOpen":
     "Este clube de leitura já tem um pedido de verificação à equipa em aberto, por isso não precisas de enviar outro.",
+  "bookClub.error.reportsStaffOnly":
+    "Só a pessoa responsável, quem é cotitular e a moderação deste clube de leitura podem ver as denúncias dele, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
+  "bookClub.error.pinStaffOnly":
+    "Só a pessoa responsável, quem é cotitular e a moderação deste clube de leitura podem fixar uma publicação. Pede a uma dessas pessoas que a fixe.",
+  "bookClub.error.restoreStaffOnly":
+    "Foi a moderação que removeu isto, por isso só a pessoa responsável, quem é cotitular e a moderação deste clube de leitura o podem restaurar. Pede a uma dessas pessoas.",
+  "bookClub.error.authorOrStaffOnly":
+    "Só quem escreveu isto, a pessoa responsável, quem é cotitular e a moderação deste clube de leitura podem fazer isso, e o teu papel pode ter mudado desde que abriste esta página. Atualiza para confirmar.",
+  "bookClub.error.takenDown":
+    "A equipa de moderação da QueerPulse removeu este clube de leitura. Enquanto estiver removido, ninguém pode agir em nome dele, nem a pessoa responsável nem a moderação.",
+  "bookClub.error.frozenNoApprovals":
+    "Este clube de leitura está em pausa, por isso ninguém novo pode entrar até reabrir. O pedido fica à espera para o aprovares nessa altura, e podes recusá-lo já.",
   "bookClub.detail.breadcrumb": "Todos os clubes de leitura",
   "bookClub.detail.join.public": "Junta-te ao clube de leitura",
   "bookClub.detail.founded": "Fundado em {date}",

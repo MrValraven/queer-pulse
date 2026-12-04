@@ -6,10 +6,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../shared/api/client";
 import type { VjClipDTO } from "../../../shared/contracts/vj";
 import { useInvalidateVjLibrary } from "../api/useInvalidateVjLibrary";
+import { useVjSource } from "../api/useVjSource";
 import {
   useVjClipsMediaFetcher,
   type VjClipsMediaFetcher,
@@ -179,7 +179,8 @@ export function useVjPreviewBackfill(
   clips: readonly VjClipDTO[] | undefined,
   previewingClipIds: readonly string[] = [],
 ): VjPreviewBackfill {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const isDemoMode = !source.capabilities.isServerKept;
   const invalidate = useInvalidateVjLibrary();
   const fetchClipsMedia = useVjClipsMediaFetcher();
   const [state, dispatch] = useReducer(
@@ -209,7 +210,7 @@ export function useVjPreviewBackfill(
     dispatch,
     clipOf,
     fetchClipsMedia,
-    isDemoMode: demoMode,
+    isDemoMode,
     invalidate,
   });
 
@@ -222,7 +223,7 @@ export function useVjPreviewBackfill(
       dispatch,
       clipOf,
       fetchClipsMedia,
-      isDemoMode: demoMode,
+      isDemoMode,
       invalidate,
     };
   });

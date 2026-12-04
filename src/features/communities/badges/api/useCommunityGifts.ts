@@ -4,31 +4,21 @@ import {
   useQuery,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import type { Paginated } from "../../../../shared/api/refs";
-import {
-  type CommunityBadgesDemoViewer,
-  demoGetGiftAllowance,
-  demoListShelf,
-  demoMemberGifts,
-} from "../communityBadgesDemoStore";
-import { useDemoBadgeViewerResolver } from "../useDemoBadgeViewer";
-import {
-  getCommunityGiftAllowance,
-  getCommunityMemberGifts,
-  getMyCommunityGifts,
-  type CommunityGiftAllowanceDTO,
-  type CommunityMemberGiftsResponse,
-  type CommunityShelfGiftDTO,
+import type { CommunitySource } from "../../api/communitySource";
+import { useCommunitySource } from "../../api/useCommunitySource";
+import type {
+  CommunityGiftAllowanceDTO,
+  CommunityMemberGiftsResponse,
+  CommunityShelfGiftDTO,
 } from "./communityBadges.api";
-import { communityBadgeKeys, demoViewerKeyPart } from "./communityBadgeKeys";
+import { communityBadgeKeysFor } from "./communityBadgeKeys";
 
 /**
- * Gift reads: the sender's weekly allowance, the recipient's own shelf and the
- * marks anyone can see on a member. Demo answers from the badges demo store
- * through the viewer resolver (an error the store throws is the query's
- * error); live calls the gift routes. No caller mounts these in a space.
+ * Gift reads through the communities port: the sender's weekly allowance, the
+ * recipient's own shelf and the marks anyone can see on a member. A refusal
+ * the adapter answers is the query's error in both modes. No caller mounts
+ * these in a space.
  */
 
 interface GiftReadOptions {
@@ -57,19 +47,19 @@ export interface MyCommunityGiftsResult {
   refetch: () => void;
 }
 
-/** The demo store never changes on its own, so a demo read stays fresh until a
- *  write invalidates it. */
-const demoStaleTime = (isDemoMode: boolean) =>
-  isDemoMode ? Infinity : undefined;
+/** An adapter that is not server kept answers from a store that never
+ *  changes on its own, so its read stays fresh until a write invalidates it. */
+const giftStaleTime = (source: CommunitySource) =>
+  source.capabilities.isServerKept ? undefined : Infinity;
 
-/** Demo reads depend on the viewer's membership and seat, so those ride in the
- *  key and a demo join, leave or role change reads fresh. Live has none. */
-function demoViewerKeyPartFor(
-  isDemoMode: boolean,
+/** The port's viewer part for the key: what a demo answer depends on (the
+ *  viewer's membership and seat), so a demo join, leave or role change reads
+ *  fresh. Live has none, and neither does a read with no slug yet. */
+function viewerKeyPartFor(
+  source: CommunitySource,
   slug: string | undefined,
-  resolveViewer: (slug: string) => CommunityBadgesDemoViewer,
 ): readonly unknown[] {
-  return isDemoMode && slug ? demoViewerKeyPart(resolveViewer(slug)) : [];
+  return slug ? source.badgeViewerKeyPart(slug) : [];
 }
 
 /** The staff caller's gifts sent in the last 7 days against the weekly cap. */
@@ -78,23 +68,17 @@ export function useCommunityGiftAllowance(
   options: GiftReadOptions = {},
 ): UseQueryResult<CommunityGiftAllowanceDTO> {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { language } = useTranslation();
-  const resolveViewer = useDemoBadgeViewerResolver();
-  const viewerKeyPart = demoViewerKeyPartFor(demoMode, slug, resolveViewer);
   return useQuery<CommunityGiftAllowanceDTO>({
-    queryKey: communityBadgeKeys.allowance(
+    queryKey: communityBadgeKeysFor(source.scope).allowance(
       slug ?? "",
-      demoMode,
       language,
-      viewerKeyPart,
+      viewerKeyPartFor(source, slug),
     ),
     enabled: enabled && Boolean(slug),
-    staleTime: demoStaleTime(demoMode),
-    queryFn: () =>
-      demoMode
-        ? demoGetGiftAllowance(slug!, resolveViewer(slug!))
-        : getCommunityGiftAllowance(slug!),
+    staleTime: giftStaleTime(source),
+    queryFn: () => source.readCommunityGiftAllowance(slug!),
   });
 }
 
@@ -107,26 +91,21 @@ export function useMyCommunityGifts(
   options: GiftReadOptions = {},
 ): MyCommunityGiftsResult {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { language } = useTranslation();
-  const resolveViewer = useDemoBadgeViewerResolver();
-  const viewerKeyPart = demoViewerKeyPartFor(demoMode, slug, resolveViewer);
   const isEnabled = enabled && Boolean(slug);
   const query = useInfiniteQuery<ShelfPage>({
-    queryKey: communityBadgeKeys.shelf(
+    queryKey: communityBadgeKeysFor(source.scope).shelf(
       slug ?? "",
-      demoMode,
       language,
-      viewerKeyPart,
+      viewerKeyPartFor(source, slug),
     ),
     enabled: isEnabled,
     initialPageParam: 1,
-    staleTime: demoStaleTime(demoMode),
+    staleTime: giftStaleTime(source),
     queryFn: async ({ pageParam }) => {
       const page = pageParam as number;
-      const response: Paginated<CommunityShelfGiftDTO> = demoMode
-        ? demoListShelf(slug!, resolveViewer(slug!), page)
-        : await getMyCommunityGifts(slug!, page);
+      const response = await source.readMyCommunityGifts(slug!, page);
       return {
         items: response.items,
         total: response.total,
@@ -168,23 +147,17 @@ export function useCommunityMemberGifts(
   options: GiftReadOptions = {},
 ): UseQueryResult<CommunityMemberGiftsResponse> {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { language } = useTranslation();
-  const resolveViewer = useDemoBadgeViewerResolver();
-  const viewerKeyPart = demoViewerKeyPartFor(demoMode, slug, resolveViewer);
   return useQuery<CommunityMemberGiftsResponse>({
-    queryKey: communityBadgeKeys.memberGifts(
+    queryKey: communityBadgeKeysFor(source.scope).memberGifts(
       slug ?? "",
       memberSlug ?? "",
-      demoMode,
       language,
-      viewerKeyPart,
+      viewerKeyPartFor(source, slug),
     ),
     enabled: enabled && Boolean(slug) && Boolean(memberSlug),
-    staleTime: demoStaleTime(demoMode),
-    queryFn: () =>
-      demoMode
-        ? demoMemberGifts(slug!, resolveViewer(slug!), memberSlug!)
-        : getCommunityMemberGifts(slug!, memberSlug!),
+    staleTime: giftStaleTime(source),
+    queryFn: () => source.readCommunityMemberGifts(slug!, memberSlug!),
   });
 }

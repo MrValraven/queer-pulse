@@ -1,63 +1,34 @@
-import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../../app/providers/useCommunityMembership";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { formatDate } from "../../../shared/lib/date";
 import type { Membership } from "../membership.types";
-import { getMyCommunities } from "./communities.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 /** Stable empty map so live-mode consumers don't see a new object every render. */
 const EMPTY: Record<string, Membership> = {};
 
 /**
- * `Membership.joinedAt` is a DISPLAY label (no timestamp): the demo store
- * seeds it as `"March 2025"` / `"just now"` and the communities-home sidebar
- * renders it verbatim. The API sends a full ISO string, so it has to be
- * formatted here or a live member sees `2025-03-14T09:22:31.000Z` in their
- * sidebar. Month + year matches the demo shape (a join date needs no day).
+ * Shared read behind both `useMyCommunities` and `useMyCommunitiesResolving`:
+ * the same `my-communities` key (language, then the mode slot) and the same
+ * gate, so the two hooks always agree on cache identity and neither can drift
+ * from the other's fetch behaviour.
+ *
+ * The demo snapshot answers the session membership store's own map in render,
+ * so demo never fetches. Live calls `GET /me/communities` and formats each
+ * joined label for the language, which is why the language sits in the key:
+ * switching language must re-derive them.
  */
-function joinedLabel(iso: string, locale: string): string {
-  const parsedDate = new Date(iso);
-  if (Number.isNaN(parsedDate.getTime())) return iso;
-  return formatDate(parsedDate, locale, { month: "short", year: "numeric" });
-}
-
-/**
- * Shared react-query definition behind both `useMyCommunities` and
- * `useMyCommunitiesResolving`: same `["my-communities", language]` key and
- * live-only `enabled` gate, so the two hooks always agree on cache identity
- * and neither can drift from the other's fetch behaviour.
- */
-function useMyCommunitiesQuery(enabled: boolean) {
-  const { demoMode } = useDemoMode();
+function useMyCommunitiesRead(enabled: boolean) {
+  const source = useCommunitySource();
   const { language } = useTranslation();
 
-  return useQuery<Record<string, Membership>>({
-    // `language` is in the key because the joined labels below are locale-
-    // formatted: switching language must re-derive them.
-    queryKey: ["my-communities", language],
-    // Live-only fetch; callers may additionally gate it via `options.enabled`
-    // (e.g. a profile viewing another member doesn't consume this map).
-    enabled: !demoMode && enabled,
-    queryFn: async () => {
-      const rows = await getMyCommunities();
-      return Object.fromEntries(
-        rows.map((r) => [
-          r.slug,
-          {
-            role: r.role,
-            joinedAt: joinedLabel(r.joinedAt, language),
-            name: r.name,
-            // Spaces ride in this list too; `/communities` reads this to keep
-            // them out of its top-level counts.
-            parentSlug: r.parentSlug ?? null,
-            // Book clubs ride in this list too; an older backend omits the
-            // kind and the row reads as a community.
-            kind: r.kind ?? "community",
-          },
-        ]),
-      );
-    },
+  return useCommunityRead<Record<string, Membership>>({
+    queryKey: communityKeysFor(source.scope).myCommunities(language),
+    snapshot: source.myCommunitiesSnapshot(),
+    read: () => source.readMyCommunities(language),
+    // Callers may gate the live fetch via `options.enabled` (e.g. a profile
+    // viewing another member doesn't consume this map).
+    enabled,
   });
 }
 
@@ -79,12 +50,8 @@ export function useMyCommunities(
   options: { enabled?: boolean } = {},
 ): Record<string, Membership> {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
-  const { memberships } = useCommunityMembership();
-  const query = useMyCommunitiesQuery(enabled);
-
-  if (demoMode) return memberships;
-  return query.data ?? EMPTY;
+  const membershipsRead = useMyCommunitiesRead(enabled);
+  return membershipsRead.data ?? EMPTY;
 }
 
 /**
@@ -98,9 +65,7 @@ export function useMyCommunitiesResolving(
   options: { enabled?: boolean } = {},
 ): boolean {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
-  const query = useMyCommunitiesQuery(enabled);
-
-  if (demoMode) return false;
-  return enabled && query.isLoading;
+  const membershipsRead = useMyCommunitiesRead(enabled);
+  // The demo snapshot answers in render, so its read never loads.
+  return enabled && membershipsRead.isLoading;
 }

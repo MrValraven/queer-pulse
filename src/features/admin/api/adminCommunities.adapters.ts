@@ -131,6 +131,11 @@ function moderatorRoleLine(
   if (moderatorDto.role === "owner") {
     return translate("admin:communities.moderators.roleLine.owner");
   }
+  if (moderatorDto.role === "co_owner") {
+    return translate("admin:communities.moderators.roleLine.coOwner", {
+      date: monthYearLabel(moderatorDto.joinedAt, fmt),
+    });
+  }
   return translate("admin:communities.moderators.roleLine.mod", {
     date: monthYearLabel(moderatorDto.joinedAt, fmt),
   });
@@ -152,6 +157,7 @@ function moderatorDtoToModerator(
     memberId: moderatorDto.userId,
     slug: moderatorDto.slug,
     isOwner: moderatorDto.role === "owner",
+    isCoOwner: moderatorDto.role === "co_owner",
   };
 }
 

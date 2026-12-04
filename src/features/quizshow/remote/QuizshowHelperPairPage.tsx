@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { MAIN_CONTENT_ID } from "../../../shared/components/layout/SkipToContentLink";
 import { Button } from "../../../shared/components/ui/Button";
 import { Collapse } from "../../../shared/components/ui/Collapse";
@@ -8,6 +7,7 @@ import { useScreenWakeLock } from "../../../shared/hooks/useScreenWakeLock";
 import { useFormat } from "../../../shared/i18n/format";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { PageMeta } from "../../../shared/seo/PageMeta";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import { quizshowHelperRemotePath, quizshowPlayPath } from "../quizshowPaths";
 import { QuizshowPairingCode } from "../screen/QuizshowPairingCode";
 import { saveDeviceTicket } from "../screen/quizshowDeviceTicket";
@@ -38,11 +38,13 @@ export function QuizshowHelperPairPage() {
   const { t } = useTranslation();
   const format = useFormat();
   const navigate = useNavigate();
-  const { demoMode } = useDemoMode();
-  const pairing = useQuizshowDevicePairing("helper", { isEnabled: !demoMode });
+  const { hasDevicePairing } = useQuizshowSource().capabilities;
+  const pairing = useQuizshowDevicePairing("helper", {
+    isEnabled: hasDevicePairing,
+  });
   useQuizshowFramelessPage();
   // The host may take a minute to type the code in; the phone stays awake meanwhile.
-  useScreenWakeLock(!demoMode);
+  useScreenWakeLock(hasDevicePairing);
 
   const { status, claim } = pairing;
   useEffect(() => {
@@ -70,7 +72,7 @@ export function QuizshowHelperPairPage() {
       </div>
       <PageMeta title={t("quizshow:helper.metaTitle")} noIndex />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.helperMain}>
-        {demoMode ? (
+        {!hasDevicePairing ? (
           // Demo has no pairing, so the note and the way back are all the page holds.
           <div className={remoteStyles.message}>
             <h1 className={remoteStyles.messageTitle}>

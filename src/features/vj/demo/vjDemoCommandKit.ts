@@ -51,17 +51,11 @@ export interface VjDemoCommandContext {
 
 /** Time stamps the quantize step fills from applyAt ?? now (C 7.4 step 5). */
 export interface VjDemoStamps {
-  /** The command set the live source (goClip, goGenerator, swapMix, advance, recall). */
-  isLiveSourceSet: boolean;
-  /** The command turned the strobe on. */
-  isStrobeStarted: boolean;
   /** undefined keeps overlay.hideAt; null clears it; a number stamps applyAt ?? now plus it. */
   overlayHideAfterMs: number | null | undefined;
 }
 
 export const NO_VJ_DEMO_STAMPS: VjDemoStamps = Object.freeze({
-  isLiveSourceSet: false,
-  isStrobeStarted: false,
   overlayHideAfterMs: undefined,
 });
 

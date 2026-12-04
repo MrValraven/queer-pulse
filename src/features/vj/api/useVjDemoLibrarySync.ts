@@ -1,11 +1,11 @@
 import { useEffect } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import {
   VJ_LIBRARY_CHANGE_KINDS,
   type VjLibraryChange,
 } from "../../../shared/contracts/vj";
 import { openVjDemoChannel, VJ_DEMO_TAB_ID } from "../demo/vjDemoChannel";
 import { useInvalidateVjLibrary } from "./useInvalidateVjLibrary";
+import { useVjSource } from "./useVjSource";
 
 function isVjLibraryChange(payload: unknown): payload is VjLibraryChange {
   if (typeof payload !== "object" || payload === null) return false;
@@ -22,10 +22,11 @@ function isVjLibraryChange(payload: unknown): payload is VjLibraryChange {
  * refreshes this tab's queries. Live mode reads again on mount and focus.
  */
 export function useVjDemoLibrarySync(): void {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const isServerKept = source.capabilities.isServerKept;
   const invalidateLibrary = useInvalidateVjLibrary();
   useEffect(() => {
-    if (!demoMode) return undefined;
+    if (isServerKept) return undefined;
     const channel = openVjDemoChannel();
     const unsubscribe = channel.subscribe((message) => {
       if (message.name !== "library:changed") return;
@@ -38,5 +39,5 @@ export function useVjDemoLibrarySync(): void {
       unsubscribe();
       channel.close();
     };
-  }, [demoMode, invalidateLibrary]);
+  }, [isServerKept, invalidateLibrary]);
 }

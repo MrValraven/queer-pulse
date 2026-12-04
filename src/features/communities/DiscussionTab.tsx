@@ -9,12 +9,12 @@ import {
 } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import type { Thread as ThreadData } from "./communityDetails";
 import type { PulsePaging } from "./api/useCommunityPosts";
 import { viewerPerson } from "./communityPeople";
 import { useCreatePost } from "./api/useCommunityMutations";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { communityErrorText } from "./communityErrors";
 import { threadHeadingFromBody } from "./api/communities.adapters";
 import { usePostImageAttach } from "./usePostImageAttach";
@@ -45,7 +45,7 @@ export function DiscussionTab({
 }) {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useCommunitySource().capabilities;
   const { user } = useAuth();
   const createPost = useCreatePost(slug);
   const imageAttach = usePostImageAttach();
@@ -92,7 +92,7 @@ export function DiscussionTab({
     setNewPost("");
     const stagedImageKey = imageAttach.image?.key;
     imageAttach.remove();
-    if (demoMode) {
+    if (!isServerKept) {
       showToast(t("communities:detail.discussion.startedToast"), "success");
       return;
     }

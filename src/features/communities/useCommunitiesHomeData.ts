@@ -1,11 +1,9 @@
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useMyCommunityDigest } from "./api/useMyCommunityDigest";
 import type { CommunityKind } from "./api/communities.api";
 import { isCommunityStaff } from "./communityStaff";
-import { membershipKind } from "./membershipKind";
 import { useAllCommunities } from "./useAllCommunities";
 import { useTopLevelMemberships } from "./useTopLevelMemberships";
-import { getLiving } from "./livingCommunities.data";
 import type { HubDigest } from "./CommunitiesHomeDigest";
 import type { HubExcerpt, HubPost } from "./HubPulseCard";
 import type {
@@ -97,7 +95,7 @@ function interleave<Item>(lists: Item[][]): Item[] {
  * The two modes answer the same five sections from different places, and the
  * hook keeps them in separate branches so neither can leak into the other:
  *
- * - DEMO reads the `getLiving` mock registry and the static directory, exactly
+ * - DEMO reads the living fixtures (the port's `livingFor`) and the static directory, exactly
  *   as it always has. `live` is `null` and nothing here touches the network.
  * - LIVE reads `GET /me/communities/digest` in ONE request (its counts and post
  *   excerpts back the digest band, the pulse feed and the upcoming card).
@@ -114,7 +112,7 @@ function interleave<Item>(lists: Item[][]): Item[] {
  * am I in", which is why both are read.
  */
 export function useCommunitiesHomeData(): CommunitiesHomeData {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   // `isLoading` reads the membership map's in-flight state off the same
   // react-query key, so it costs no second request. The page needs it to tell "you
   // belong to nothing" apart from "we don't know yet", so the band never
@@ -138,21 +136,20 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
 
   const mine = Object.keys(allMemberships).map((slug) => {
     const membership = allMemberships[slug]!;
-    // Only consult the mock directory in demo mode: in live it would resolve a
-    // real community against a fabricated name/count if the slugs happened to
-    // collide.
-    const community = demoMode
-      ? communities.find((entry) => entry.slug === slug)
-      : undefined;
+    // The mock directory and the living fixture answer only in demo (the
+    // port's live directory is empty and its `livingFor` undefined): in live
+    // they would resolve a real community against a fabricated name or count
+    // if the slugs happened to collide.
+    const community = communities.find((entry) => entry.slug === slug);
     return {
       slug,
       role: membership.role,
       // Live: the real name from `/me/communities`; demo: the directory entry.
       name: membership.name ?? community?.name ?? slug,
       count: community?.count ?? "",
-      living: demoMode ? getLiving(slug) : undefined,
+      living: source.livingFor(slug),
       community,
-      kind: membershipKind(slug, membership, demoMode),
+      kind: source.membershipKindOf(slug, membership),
       isSpace: !(slug in topLevelMemberships) && !(slug in bookClubMemberships),
     };
   });
@@ -235,7 +232,9 @@ export function useCommunitiesHomeData(): CommunitiesHomeData {
     ),
   };
 
-  if (demoMode) {
+  // The demo sections are built from the living fixtures, so the adapter that
+  // resolves people and communities to the static registry answers them.
+  if (source.capabilities.hasRegistryPeople) {
     return {
       isLoading,
       myCommunities,

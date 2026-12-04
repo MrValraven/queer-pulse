@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { useSaved } from "../../app/providers/useSaved";
@@ -11,6 +10,7 @@ import type { JoinCommunityPayload } from "./api/communityJoin.api";
 import { useJoinCommunityWithRules } from "./api/useCommunityJoin";
 import { useWithdrawJoinRequestWithFeedback } from "./api/useWithdrawJoinRequestWithFeedback";
 import { useDeclineCommunityInvite } from "./api/useCommunityInvites";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { communityErrorText } from "./communityErrors";
 import { useCommunityCopy } from "./useCommunityCopy";
 
@@ -42,7 +42,9 @@ export function useCommunityDetailActions({
   standingInviteId: string | null;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
+  const { isServerKept, canWithdrawJoinRequest, hasInvitations } =
+    source.capabilities;
   const { user } = useAuth();
   const { showToast } = useToast();
   const { isSaved, toggleSave } = useSaved();
@@ -59,9 +61,10 @@ export function useCommunityDetailActions({
   // it hits the same DELETE /communities/:slug/members/:memberSlug the backend
   // treats as "leave the community yourself" (P1-11).
   const leaveMutation = useRemoveMember(slug ?? "");
-  // PRD-148, and PRD-140's other half. Both are live-only: the demo membership
-  // store has no primitive for either, so the affordances behind them are
-  // gated on `demoMode` and the prototype behaves exactly as it did.
+  // PRD-148, and PRD-140's other half. The demo membership store has no
+  // primitive for either, so the affordances behind them are gated on
+  // `canWithdrawJoinRequest` and `hasInvitations` and the prototype behaves
+  // exactly as it did.
   const withdrawFlow = useWithdrawJoinRequestWithFeedback(slug ?? "");
   const withdrawMutation = withdrawFlow.mutation;
   const declineInviteMutation = useDeclineCommunityInvite();
@@ -93,39 +96,41 @@ export function useCommunityDetailActions({
   };
 
   // Join / request-to-join. Both resolve only once the write has actually
-  // landed, so `JoinModal` can hold its welcome step until then; the demo
-  // membership store is a demo-mode fixture and is never written from a live
-  // path (live membership comes back off the refetched detail DTO).
+  // landed, so `JoinModal` can hold its welcome step until then. Without
+  // `isServerKept` the session membership store takes the write; a server
+  // kept adapter never writes it (membership comes back off the refetched
+  // detail DTO).
   //
   // The RESOLVED VALUE matters now: `POST /join` answers an uninvited caller to
   // an `invite`-tier community with a successful `outcome: "invite_required"`
   // (PRD-141), which the wizard reads off what these return.
   const onJoined = async (payload: JoinCommunityPayload) => {
-    if (demoMode) {
+    if (!isServerKept) {
       if (slug) join(slug);
       return;
     }
     return joinMutation.mutateAsync(payload);
   };
   const onRequested = async (payload: JoinCommunityPayload) => {
-    if (demoMode) {
+    if (!isServerKept) {
       if (slug) requestToJoin(slug);
       return;
     }
     return joinMutation.mutateAsync(payload);
   };
 
-  // Leave: demo drives the session provider (unchanged); live fires the real
-  // DELETE with the viewer's own slug, then invalidates so the CTA flips back to
-  // "Join". On failure the cause is toasted below — membership is never
-  // optimistically dropped, so there's no false success.
+  // Leave: without `isServerKept` it drives the session provider (unchanged);
+  // with it the hook fires the real DELETE with the viewer's own slug, then
+  // invalidates so the CTA flips back to "Join". On failure the cause is
+  // toasted below. Membership is never optimistically dropped, so there's no
+  // false success.
   // Only ever reached after the member confirms in LeaveCommunityModal — leaving
   // is destructive, so it never fires straight off the "Joined" button. An
   // OWNER never reaches it at all: that dialog offers the transfer instead
   // (PRD-142), because the backend refuses to remove the owner.
   const performLeave = () => {
     if (!slug) return;
-    if (demoMode) {
+    if (!isServerKept) {
       setConfirmingLeave(false);
       leave(slug);
       return;
@@ -153,7 +158,7 @@ export function useCommunityDetailActions({
   // afterwards with no wait attached. The toasts live in the shared flow so
   // the gate card reports the same outcomes in the same words.
   const performWithdrawRequest = () => {
-    if (!slug || demoMode) return;
+    if (!slug || !canWithdrawJoinRequest) return;
     withdrawFlow.withdraw(() => setConfirmingWithdraw(false));
   };
 
@@ -161,7 +166,7 @@ export function useCommunityDetailActions({
   // never learns the answer was no, which is the whole reason declining is
   // safe to offer at all.
   const performDeclineInvite = () => {
-    if (!slug || demoMode || !standingInviteId) return;
+    if (!slug || !hasInvitations || !standingInviteId) return;
     declineInviteMutation.mutate(
       { inviteId: standingInviteId, communitySlug: slug },
       {

@@ -15,9 +15,11 @@ const PORTUGUESE_COMMUNITY_WORD = /comunidade/i;
  *  rightly keep it on a book club: a book club has no spaces, so the main
  *  community and space lines never show on one; the featured refusal names
  *  the communities hub itself; the escalation hint speaks of every community
- *  on the platform; the invitations shelf lists both kinds. */
+ *  on the platform; the invitations shelf lists both kinds; the space request
+ *  refusal never reaches a book club, which holds no spaces. */
 const COMMUNITY_WORD_EXEMPT_PATHS: ReadonlySet<string> = new Set([
   "error.parentRequired",
+  "error.spaceRequestOwnerLevel",
   "error.spaceTierTooOpen",
   "error.parentPaused",
   "error.bookClubCannotBeFeatured",
@@ -146,6 +148,34 @@ describe("the communities book club copy keys", () => {
         `PT ${variantPath(key)}`,
       ).toEqual(interpolationTokens(catalogForms(pt, basePath(key))));
     }
+  });
+
+  it("lists the staff-tier refusal lines a book club can reach and drops the line nothing sends", () => {
+    for (const reachableKey of [
+      "communities:error.reportsStaffOnly",
+      "communities:error.pinStaffOnly",
+      "communities:error.restoreStaffOnly",
+      "communities:error.authorOrStaffOnly",
+    ]) {
+      expect(COMMUNITIES_BOOK_CLUB_COPY_KEYS).toContain(reachableKey);
+    }
+    expect(COMMUNITIES_BOOK_CLUB_COPY_KEYS).not.toContain(
+      "communities:error.alreadyOwner",
+    );
+  });
+
+  it("lists the takedown and frozen-approval lines a book club can reach", () => {
+    // D2 and D3: a book club can be taken down or paused like any community,
+    // so its staff read both lines in book club words.
+    for (const reachableKey of [
+      "communities:error.takenDown",
+      "communities:error.frozenNoApprovals",
+    ]) {
+      expect(COMMUNITIES_BOOK_CLUB_COPY_KEYS).toContain(reachableKey);
+    }
+    expect(COMMUNITY_WORD_EXEMPT_PATHS.has("error.underReviewNoSpaces")).toBe(
+      false,
+    );
   });
 
   it("lists only keys that exist", () => {

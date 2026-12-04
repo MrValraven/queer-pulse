@@ -1,36 +1,31 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { QuizshowResultsResponse } from "../../../shared/contracts/quizshow";
 import type { QuizshowSessionScope } from "../quizshowScope";
-import { getQuizshowGameResults, getQuizshowResults } from "./quizshow.api";
-import { quizshowKeys } from "./quizshowKeys";
-import { demoResults } from "./quizshowDemoStore";
-import { demoGameResults } from "./quizshowDemoGames";
+import { quizshowKeysFor } from "./quizshowKeys";
+import type { QuizshowSource } from "./quizshowSource";
 import { hasQuizshowScopeId, shouldRetryQuizshowRead } from "./useQuizshowQuiz";
+import { useQuizshowSource } from "./useQuizshowSource";
 
 async function fetchResultsFor(
   scope: QuizshowSessionScope,
-  demoMode: boolean,
+  source: QuizshowSource,
 ): Promise<QuizshowResultsResponse> {
   if (scope.kind === "event") {
-    return demoMode
-      ? demoResults(scope.eventSlug)
-      : getQuizshowResults(scope.eventSlug);
+    return source.readEventResults(scope.eventSlug);
   }
-  return demoMode
-    ? demoGameResults(scope.gameId)
-    : getQuizshowGameResults(scope.gameId);
+  return source.readGameResults(scope.gameId);
 }
 
 export function useQuizshowResults(
   scope: QuizshowSessionScope,
   options: { isEnabled: boolean },
 ): UseQueryResult<QuizshowResultsResponse> {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   return useQuery<QuizshowResultsResponse>({
-    queryKey: quizshowKeys.resultsFor(scope, demoMode),
+    queryKey: keys.resultsFor(scope),
     enabled: options.isEnabled && hasQuizshowScopeId(scope),
     retry: shouldRetryQuizshowRead,
-    queryFn: async () => fetchResultsFor(scope, demoMode),
+    queryFn: async () => fetchResultsFor(scope, source),
   });
 }

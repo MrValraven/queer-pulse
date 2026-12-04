@@ -1,7 +1,6 @@
 import { AnimatePresence, m } from "motion/react";
 import { FiArrowLeft, FiPrinter } from "react-icons/fi";
 import { useParams, useSearchParams } from "react-router-dom";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useMotionPrefs } from "../../../app/providers/motionPrefs";
 import type {
   QuizshowErrorCode,
@@ -24,6 +23,7 @@ import {
   quizshowLoadFailureKeyOf,
 } from "../api/quizshowErrors";
 import { useQuizshowQuiz } from "../api/useQuizshowQuiz";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import { QUIZSHOW_PRINT_SHEET_PARAM, quizshowGamePath } from "../quizshowPaths";
 import { eventScope, gameScope } from "../quizshowScope";
 import { useQuizshowFramelessPage } from "../useQuizshowFramelessPage";
@@ -67,13 +67,14 @@ function printMessageKeyOf(failure: {
 function useEventPrintAccess(
   routeParam: string | undefined,
 ): QuizshowPrintAccess {
-  const { demoMode } = useDemoMode();
+  const { hasOrganizerGate } = useQuizshowSource().capabilities;
   const eventQuery = useEvent(routeParam);
   const gathering = eventQuery.data?.gathering;
   // An old link to a renamed event moves to its current slug.
   const isRedirecting = useEventSlugRedirect(gathering?.slug);
   const slug = gathering?.slug ?? gatheringSlugFromParam(routeParam ?? "");
-  const isOrganizer = demoMode || gathering?.viewerIsOrganizer === true;
+  const isOrganizer =
+    !hasOrganizerGate || gathering?.viewerIsOrganizer === true;
   const quizQuery = useQuizshowQuiz(eventScope(slug), {
     isEnabled: isOrganizer && gathering !== undefined,
   });
@@ -110,7 +111,7 @@ function useEventPrintAccess(
 
 /** The game behind `:gameId`: only its owner reads it, so a successful read is the organiser check. */
 function useGamePrintAccess(gameId: string | undefined): QuizshowPrintAccess {
-  const { demoMode } = useDemoMode();
+  const { hasOrganizerGate } = useQuizshowSource().capabilities;
   const gameQuery = useQuizshowQuiz(gameScope(gameId ?? ""), {
     isEnabled: gameId !== undefined,
   });
@@ -127,7 +128,7 @@ function useGamePrintAccess(gameId: string | undefined): QuizshowPrintAccess {
           errorCode,
           hasLoadFailed: gameQuery.isError,
           loadError: gameQuery.error,
-          isOrganizer: demoMode || gameQuery.isSuccess,
+          isOrganizer: !hasOrganizerGate || gameQuery.isSuccess,
         }),
     quiz: gameQuery.data?.quiz ?? null,
     back:

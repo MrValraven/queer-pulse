@@ -245,7 +245,6 @@ describe("stage:swapMix", () => {
       amount: 0,
       blendMode: "difference",
     });
-    expect(outcome.stamps.isLiveSourceSet).toBe(true);
     expect(outcome.isAlwaysChange).toBe(true);
   });
 });

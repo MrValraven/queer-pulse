@@ -6,12 +6,23 @@ import {
   type VjSetlistPlayback,
   type VjStageState,
 } from "../../../shared/contracts/vj";
+import { vjTimerTargets } from "../../../shared/contracts/generated/vj/stage/vj-timer-targets";
 import {
   createVjDemoStageTimers,
   createVjDemoTimer,
-  vjDemoTimerTargetsOf,
   type VjDemoTimerEventKind,
 } from "./vjDemoTimers";
+
+vi.mock(
+  "../../../shared/contracts/generated/vj/stage/vj-timer-targets",
+  async (importOriginal) => {
+    const original =
+      await importOriginal<
+        typeof import("../../../shared/contracts/generated/vj/stage/vj-timer-targets")
+      >();
+    return { ...original, vjTimerTargets: vi.fn(original.vjTimerTargets) };
+  },
+);
 
 const START_MS = 1_000_000;
 const STAGE_EPOCH = "6f1c1d5e-7a1b-4c11-9d8e-0a1b2c3d4e5f";
@@ -247,41 +258,51 @@ describe("createVjDemoTimer", () => {
   });
 });
 
-describe("vjDemoTimerTargetsOf", () => {
+describe("the stage timer targets the demo reads (generated vjTimerTargets)", () => {
+  it("the demo stage timers read their targets from the generated function", () => {
+    const state = overlayState(true, START_MS + 4_000);
+    vi.mocked(vjTimerTargets).mockClear();
+    const timers = createVjDemoStageTimers(
+      () => Date.now(),
+      () => undefined,
+    );
+
+    timers.sync(state);
+
+    expect(vjTimerTargets).toHaveBeenCalledWith(state);
+    expect(vi.getTimerCount()).toBe(1);
+    timers.clear();
+  });
+
   it("targets read the strobe start plus 10 s, hideAt, and the countdown target plus 10 s only while visible", () => {
-    expect(vjDemoTimerTargetsOf(baseState())).toEqual({
-      strobeEndsAt: null,
-      overlayHidesAt: null,
-      countdownEndsAt: null,
-      setlistAdvancesAt: null,
+    expect(vjTimerTargets(baseState())).toEqual({
+      strobe: null,
+      overlay: null,
+      countdown: null,
+      setlist: null,
     });
-    expect(vjDemoTimerTargetsOf(strobingState(START_MS)).strobeEndsAt).toBe(
+    expect(vjTimerTargets(strobingState(START_MS)).strobe).toBe(
       START_MS + VJ_LIMITS.strobeMaxDurationMs,
     );
+    expect(vjTimerTargets(overlayState(true, START_MS + 4_000)).overlay).toBe(
+      START_MS + 4_000,
+    );
     expect(
-      vjDemoTimerTargetsOf(overlayState(true, START_MS + 4_000)).overlayHidesAt,
-    ).toBe(START_MS + 4_000);
-    expect(
-      vjDemoTimerTargetsOf(overlayState(false, START_MS + 4_000))
-        .overlayHidesAt,
+      vjTimerTargets(overlayState(false, START_MS + 4_000)).overlay,
     ).toBeNull();
+    expect(vjTimerTargets(overlayState(true, null)).overlay).toBeNull();
     expect(
-      vjDemoTimerTargetsOf(overlayState(true, null)).overlayHidesAt,
-    ).toBeNull();
-    expect(
-      vjDemoTimerTargetsOf(countdownState(true, START_MS + 60_000))
-        .countdownEndsAt,
+      vjTimerTargets(countdownState(true, START_MS + 60_000)).countdown,
     ).toBe(START_MS + 60_000 + VJ_LIMITS.countdownHoldMs);
     expect(
-      vjDemoTimerTargetsOf(countdownState(false, START_MS + 60_000))
-        .countdownEndsAt,
+      vjTimerTargets(countdownState(false, START_MS + 60_000)).countdown,
     ).toBeNull();
   });
 
   it("the step timer targets quantizedAdvanceEarlyMs before the step end, only while playing", () => {
-    expect(
-      vjDemoTimerTargetsOf(playingUntil(START_MS + 8_000)).setlistAdvancesAt,
-    ).toBe(START_MS + 8_000 - VJ_LIMITS.quantizedAdvanceEarlyMs);
+    expect(vjTimerTargets(playingUntil(START_MS + 8_000)).setlist).toBe(
+      START_MS + 8_000 - VJ_LIMITS.quantizedAdvanceEarlyMs,
+    );
     for (const status of [
       "manual",
       "paused",
@@ -290,8 +311,7 @@ describe("vjDemoTimerTargetsOf", () => {
       "needsFlashConsent",
     ] as const) {
       expect(
-        vjDemoTimerTargetsOf(setlistState({ status, stepDurationMs: 8_000 }))
-          .setlistAdvancesAt,
+        vjTimerTargets(setlistState({ status, stepDurationMs: 8_000 })).setlist,
       ).toBeNull();
     }
   });
@@ -303,7 +323,7 @@ describe("vjDemoTimerTargetsOf", () => {
       effects: { ...state.effects, isStrobing: false },
     };
 
-    expect(vjDemoTimerTargetsOf(stopped).strobeEndsAt).toBeNull();
+    expect(vjTimerTargets(stopped).strobe).toBeNull();
   });
 });
 

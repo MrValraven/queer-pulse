@@ -10,6 +10,7 @@ import {
 } from "./vjDemoClipRules";
 import { VJ_DEMO_REFUSALS, vjRefusal } from "./vjDemoRefusals";
 import {
+  isVjUuid,
   isVjUuidList,
   normalizeVjSceneName,
   normalizeVjSetlistName,
@@ -264,6 +265,29 @@ describe("scene and set list names", () => {
     expect(refusalOf(() => normalizeVjSetlistName("b".repeat(61))).code).toBe(
       "VJ_SETLIST_NAME_TOO_LONG",
     );
+  });
+});
+
+describe("uuid shape", () => {
+  const NIL_UUID = "00000000-0000-0000-0000-000000000000";
+  const MAX_UUID = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+
+  it("isVjUuid accepts the nil and max uuids the backend accepts", () => {
+    expect(isVjUuid(NIL_UUID)).toBe(true);
+    expect(isVjUuid(MAX_UUID)).toBe(true);
+    expect(isVjUuid(MAX_UUID.toUpperCase())).toBe(true);
+  });
+
+  it("isVjUuid still refuses text that is not a uuid", () => {
+    expect(isVjUuid(SCENE_ID)).toBe(true);
+    expect(isVjUuid("00000000-0000-0000-0000-00000000000")).toBe(false);
+    expect(isVjUuid("00000000-0000-0000-0000-00000000000g")).toBe(false);
+    expect(isVjUuid("00000000-0000-9000-8000-0000000000d1")).toBe(false);
+    expect(isVjUuid(null)).toBe(false);
+  });
+
+  it("isVjUuidList takes the nil and max uuids in a list", () => {
+    expect(isVjUuidList([NIL_UUID, MAX_UUID], 2)).toBe(true);
   });
 });
 

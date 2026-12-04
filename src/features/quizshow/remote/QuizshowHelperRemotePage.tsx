@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { routes } from "../../../app/routeMap";
 import { MAIN_CONTENT_ID } from "../../../shared/components/layout/SkipToContentLink";
 import { Button } from "../../../shared/components/ui/Button";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { PageMeta } from "../../../shared/seo/PageMeta";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import { quizshowHelperPairPath } from "../quizshowPaths";
 import { eventScope, gameScope } from "../quizshowScope";
 import {
@@ -101,7 +101,7 @@ function HelperPairingEnded({ messageKey }: { messageKey: string }) {
  */
 export function QuizshowHelperRemotePage() {
   const { sessionId = "" } = useParams();
-  const { demoMode } = useDemoMode();
+  const { hasDevicePairing } = useQuizshowSource().capabilities;
   const claim = useMemo(
     () => (sessionId === "" ? null : readDevicePairing(sessionId, "helper")),
     [sessionId],
@@ -123,7 +123,7 @@ export function QuizshowHelperRemotePage() {
   );
 
   if (endedKey !== null) return <HelperPairingEnded messageKey={endedKey} />;
-  if (demoMode || hostSession === null) {
+  if (!hasDevicePairing || hostSession === null) {
     return <Navigate to={quizshowHelperPairPath()} replace />;
   }
   return (

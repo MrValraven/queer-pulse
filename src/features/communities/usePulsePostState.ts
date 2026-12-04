@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { Post, PostReply } from "./community.model";
 import type { Person } from "./communityDetails";
 import type { CommunityTakedownInput } from "./api/communities.api";
@@ -11,6 +10,7 @@ import {
   useRestoreCommunityPost,
   useUpdatePost,
 } from "./api/useCommunityMutations";
+import { useCommunitySource } from "./api/useCommunitySource";
 
 /** What the viewer may do to one Pulse post. */
 export interface PulsePostPermissions {
@@ -25,10 +25,11 @@ export interface PulsePostPermissions {
 }
 
 /**
- * Resolve the Pulse post action set. Live mode trusts the DTO's own
- * `canEdit`/`canDelete`/`canRestore` flags (the same ones the Discussion view
- * already honours); demo mode has no backend, so it falls back to the "You"
- * persona check the mock data authors posts under.
+ * Resolve the Pulse post action set. With server content permissions it
+ * trusts the DTO's own `canEdit`/`canDelete`/`canRestore` flags (the same ones
+ * the Discussion view already honours); without them there is no backend to
+ * say, so it falls back to the "You" persona check the mock data authors
+ * posts under.
  */
 export function usePulsePostPermissions({
   post,
@@ -36,30 +37,37 @@ export function usePulsePostPermissions({
   isMember,
   canModerate,
   isDeleted,
-  demoMode,
+  hasServerContentPermissions,
 }: {
   post: Post;
   viewer: Person | null;
   isMember: boolean;
   canModerate: boolean;
   isDeleted: boolean;
-  demoMode: boolean;
+  hasServerContentPermissions: boolean;
 }): PulsePostPermissions {
   // No DTO flag says "this is mine" directly (`canEdit` is also true for a mod
   // editing someone else's post), so compare the viewer's slug to the author's.
-  const isOwnPost = demoMode
+  const isOwnPost = !hasServerContentPermissions
     ? post.author.name === "You"
     : !!viewer?.slug && viewer.slug === post.author.slug;
   return {
     isOwnPost,
     canPin: canModerate && !isDeleted,
     canReport: isMember && !isOwnPost && !isDeleted,
-    canEdit: (demoMode ? isOwnPost : !!post.canEdit) && !isDeleted,
-    canDelete: (demoMode ? isOwnPost : !!post.canDelete) && !isDeleted,
-    canRestore: demoMode ? isOwnPost && isDeleted : !!post.canRestore,
-    canViewHistory: demoMode ? false : !!post.canViewHistory,
+    canEdit:
+      (!hasServerContentPermissions ? isOwnPost : !!post.canEdit) && !isDeleted,
+    canDelete:
+      (!hasServerContentPermissions ? isOwnPost : !!post.canDelete) &&
+      !isDeleted,
+    canRestore: !hasServerContentPermissions
+      ? isOwnPost && isDeleted
+      : !!post.canRestore,
+    canViewHistory: !hasServerContentPermissions
+      ? false
+      : !!post.canViewHistory,
     isOwnReply: (reply) =>
-      demoMode
+      !hasServerContentPermissions
         ? reply.author.name === "You"
         : !!viewer?.slug && viewer.slug === reply.author.slug,
   };
@@ -80,7 +88,7 @@ export function usePulsePostPermissions({
 export function usePulsePostState(post: Post) {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useCommunitySource().capabilities;
   const slug = post.communitySlug;
   const updatePost = useUpdatePost(slug);
   const deletePost = useDeleteCommunityPost(slug);
@@ -89,7 +97,8 @@ export function usePulsePostState(post: Post) {
   const [isEditing, setIsEditing] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isShowingHistory, setIsShowingHistory] = useState(false);
-  // Demo-only local overrides; live mode re-reads the refetched post instead.
+  // Local overrides for an adapter without `isServerKept`: the screen keeps
+  // its optimistic state. A server kept adapter re-reads the refetched post.
   const [demoOverride, setDemoOverride] = useState<{
     body?: string;
     deleted?: boolean;
@@ -98,14 +107,14 @@ export function usePulsePostState(post: Post) {
 
   const onError = (error: unknown) =>
     showToast(communityErrorText(t, error), "error");
-  const isDeleted = demoMode ? !!demoOverride.deleted : !!post.deleted;
-  const body = demoMode ? (demoOverride.body ?? post.body) : post.body;
-  const editedAt = demoMode
+  const isDeleted = !isServerKept ? !!demoOverride.deleted : !!post.deleted;
+  const body = !isServerKept ? (demoOverride.body ?? post.body) : post.body;
+  const editedAt = !isServerKept
     ? (demoOverride.editedAt ?? post.editedAt ?? null)
     : (post.editedAt ?? null);
 
   function saveEdit(next: string) {
-    if (demoMode) {
+    if (!isServerKept) {
       setIsEditing(false);
       setDemoOverride((prev) => ({
         ...prev,
@@ -146,7 +155,7 @@ export function usePulsePostState(post: Post) {
           : t("communities:detail.thread.deletedToast"),
         "success",
       );
-    if (demoMode) {
+    if (!isServerKept) {
       setIsConfirmingDelete(false);
       setDemoOverride((prev) => ({ ...prev, deleted: true }));
       successToast();
@@ -168,7 +177,7 @@ export function usePulsePostState(post: Post) {
   }
 
   function runRestore() {
-    if (demoMode) {
+    if (!isServerKept) {
       setDemoOverride((prev) => ({ ...prev, deleted: false }));
       showToast(t("communities:detail.thread.restoredToast"), "success");
       return;

@@ -367,6 +367,18 @@ describe("detailDtoToMember", () => {
     expect(detail.communities[1]?.label).toBe("Queer Creatives");
   });
 
+  it("labels a co-owner seat with its co-owner role", () => {
+    const detail = detailDtoToMember(
+      {
+        ...baseDetailDto,
+        communities: [{ name: "Circle of Care", role: "co_owner" }],
+      },
+      translate,
+      fmt,
+    );
+    expect(detail.communities[0]?.label).toBe("Circle of Care · co-owner");
+  });
+
   it("assigns a deterministic tone per community name", () => {
     const first = detailDtoToMember(baseDetailDto, translate, fmt);
     const second = detailDtoToMember(baseDetailDto, translate, fmt);

@@ -6,14 +6,14 @@ import {
   Modal,
   type MemberSelectPerson,
 } from "../../shared/components/ui";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useDebouncedValue } from "../../shared/hooks";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useCommunityCopy } from "./useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import type { RosterMember } from "./community.model";
-import { photoOf } from "./communityPeople";
+import type { CommunitySource } from "./api/communitySource";
 import { useRosterSearch } from "./api/useRoster";
+import { useCommunitySource } from "./api/useCommunitySource";
 import {
   communityErrorText,
   OWNERSHIP_OFFER_OWNER_SIDE_KEYS,
@@ -42,14 +42,14 @@ const SEARCH_DEBOUNCE_MS = 250;
  */
 function offerCandidates(
   members: RosterMember[],
-  demoMode: boolean,
+  source: CommunitySource,
 ): MemberSelectPerson[] {
   return members
     .filter((member) => member.role !== "owner" && member.slug)
     .map((member) => ({
       slug: member.slug!,
       name: member.name,
-      avatarUrl: photoOf(member, demoMode),
+      avatarUrl: source.photoOf(member),
       pronouns: member.pronouns,
     }));
 }
@@ -96,7 +96,8 @@ function useSendOwnershipOffer(slug: string, onClose: () => void) {
   return { offerOwnership, sendOffer };
 }
 
-/** Demo-mode matching. Live mode asks the server the same question. */
+/** Matching in the browser, for an adapter without `hasServerSearch`. With
+ *  it the server answers the same question. */
 function matchesQuery(person: MemberSelectPerson, needle: string): boolean {
   return (
     person.name.toLowerCase().includes(needle) ||
@@ -136,7 +137,8 @@ export function OfferOwnershipModal({
   onClose: () => void;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
+  const { hasServerSearch } = source.capabilities;
   const { offerOwnership, sendOffer } = useSendOwnershipOffer(slug, onClose);
   const [picked, setPicked] = useState<MemberSelectPerson | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -150,26 +152,27 @@ export function OfferOwnershipModal({
   const search = useRosterSearch(slug, debouncedQuery);
 
   const rosterCandidates = useMemo(
-    () => offerCandidates(roster, demoMode),
-    [roster, demoMode],
+    () => offerCandidates(roster, source),
+    [roster, source],
   );
   const searchCandidates = useMemo(
-    () => offerCandidates(search.members, demoMode),
-    [search.members, demoMode],
+    () => offerCandidates(search.members, source),
+    [search.members, source],
   );
 
-  const hasSearchFailed = !demoMode && isSearchActive && search.isError;
+  const hasSearchFailed = hasServerSearch && isSearchActive && search.isError;
   const isSearching =
-    !demoMode &&
+    hasServerSearch &&
     isSearchActive &&
     !hasSearchFailed &&
     (isDebouncePending || search.isSearching);
 
   const people = useMemo(() => {
     // Resting state: the roster pages the caller already holds, exactly as
-    // before. Demo mode stays entirely local, filtering that same mock roster.
+    // before. Without `hasServerSearch` it stays entirely local, filtering
+    // that same mock roster.
     if (!isSearchActive) return rosterCandidates;
-    if (demoMode) {
+    if (!hasServerSearch) {
       const needle = trimmedQuery.toLowerCase();
       return rosterCandidates.filter((person) => matchesQuery(person, needle));
     }
@@ -179,7 +182,7 @@ export function OfferOwnershipModal({
     return searchCandidates;
   }, [
     isSearchActive,
-    demoMode,
+    hasServerSearch,
     trimmedQuery,
     hasSearchFailed,
     rosterCandidates,

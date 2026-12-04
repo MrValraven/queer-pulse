@@ -1,13 +1,13 @@
 import { FiMessageCircle } from "react-icons/fi";
 import { Avatar } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import { PostActionsMenu } from "../forum/PostActionsMenu";
 import { CommunityMemberAvatarRing } from "./badges/CommunityMemberAvatarRing";
 import { CommunityMemberFlair } from "./badges/CommunityMemberFlair";
 import type { Post } from "./community.model";
-import { photoOf, roleLookup } from "./communityPeople";
+import { roleLookup } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { RoleBadge } from "./CommunityBadges";
 import { CopyPostLinkButton } from "./CopyPostLinkButton";
 import { useCommunityTime } from "./communityTime";
@@ -42,7 +42,7 @@ export function PulsePostHeader({
   onReport: () => void;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const communityTime = useCommunityTime();
   const hasAnyAction =
     permissions.canPin ||
@@ -67,7 +67,7 @@ export function PulsePostHeader({
         <Avatar
           initials={post.author.initials}
           tint={post.author.tint}
-          src={photoOf(post.author, demoMode)}
+          src={source.photoOf(post.author)}
           size={40}
           alt={post.author.name}
         />

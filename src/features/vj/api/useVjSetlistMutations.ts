@@ -1,7 +1,9 @@
-import { useQueryClient, type UseMutationResult } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  type UseMutationResult,
+} from "@tanstack/react-query";
 import { useCallback } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../admin/api/demoAwareMutation";
 import type {
   CreateVjSetlistBody,
   UpdateVjSetlistBody,
@@ -11,14 +13,8 @@ import type {
 } from "../../../shared/contracts/vj";
 import { vjReasonOf } from "../vjErrors";
 import { useVjShowCacheWriter } from "./useVjShowCache";
-import {
-  createVjSetlist,
-  deleteVjSetlist,
-  reorderVjSetlists,
-  setVjSetlistItems,
-  updateVjSetlist,
-} from "./vj.api";
-import { vjKeys, VJ_WRITE_KEY } from "./vjKeys";
+import { useVjSource } from "./useVjSource";
+import { vjKeysFor, VJ_WRITE_KEY } from "./vjKeys";
 
 /** Set list writes (contract 6.2 "Set lists", keys 9.3, sequences contract
  *  4). Every refusal reaches the caller untouched, so `vjErrorKeyOf` and
@@ -53,11 +49,12 @@ export function updateBodyOf(
  *  refusal means a clip is gone. */
 function useInvalidateVjClips(): () => void {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
+  const { scope } = useVjSource();
   return useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: vjKeys.clips(demoMode) });
-    void queryClient.invalidateQueries({ queryKey: vjKeys.packClipsRoot });
-  }, [queryClient, demoMode]);
+    const keys = vjKeysFor(scope);
+    void queryClient.invalidateQueries({ queryKey: keys.clips() });
+    void queryClient.invalidateQueries({ queryKey: keys.packClipsRoot });
+  }, [queryClient, scope]);
 }
 
 /** The refusals of a step write that the cache writer's missing check does
@@ -87,20 +84,14 @@ function useCreateVjSetlist(): UseMutationResult<
   Error,
   CreateVjSetlistBody
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
   const invalidateClips = useInvalidateVjClips();
   const invalidateOnMissingStep = useInvalidateOnMissingStep();
-  return useDemoAwareMutation<VjSetlistDTO, Error, CreateVjSetlistBody>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSetlistDTO, Error, CreateVjSetlistBody>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async (body) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoCreateVjSetlist(body);
-    },
-    live: (body) => createVjSetlist(body),
+    mutationFn: (body) => source.createSetlist(body),
     onSuccess: (createdSetlist) => {
       cache.putSetlist(createdSetlist);
       cache.invalidateSetlists();
@@ -125,22 +116,13 @@ function useUpdateVjSetlist(): UseMutationResult<
   Error,
   UpdateVjSetlistVariables
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
-  return useDemoAwareMutation<VjSetlistDTO, Error, UpdateVjSetlistVariables>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSetlistDTO, Error, UpdateVjSetlistVariables>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async (variables) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoUpdateVjSetlist(
-        variables.setlistId,
-        updateBodyOf(variables),
-      );
-    },
-    live: (variables) =>
-      updateVjSetlist(variables.setlistId, updateBodyOf(variables)),
+    mutationFn: (variables) =>
+      source.updateSetlist(variables.setlistId, updateBodyOf(variables)),
     onSuccess: (updatedSetlist) => {
       cache.putSetlist(updatedSetlist);
     },
@@ -155,19 +137,13 @@ function useReorderVjSetlists(): UseMutationResult<
   Error,
   { setlistIds: string[] }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
-  return useDemoAwareMutation<VjSetlistDTO[], Error, { setlistIds: string[] }>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSetlistDTO[], Error, { setlistIds: string[] }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ setlistIds }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoReorderVjSetlists({ setlistIds }).items;
-    },
-    live: async ({ setlistIds }) =>
-      (await reorderVjSetlists({ setlistIds })).items,
+    mutationFn: async ({ setlistIds }) =>
+      (await source.reorderSetlists({ setlistIds })).items,
     onSuccess: (setlists) => {
       cache.setSetlists(setlists);
     },
@@ -187,20 +163,15 @@ function useSetVjSetlistItems(): UseMutationResult<
   Error,
   SetVjSetlistItemsVariables
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
   const invalidateClips = useInvalidateVjClips();
   const invalidateOnMissingStep = useInvalidateOnMissingStep();
-  return useDemoAwareMutation<VjSetlistDTO, Error, SetVjSetlistItemsVariables>({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSetlistDTO, Error, SetVjSetlistItemsVariables>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ setlistId, items }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoSetVjSetlistItems(setlistId, { items });
-    },
-    live: ({ setlistId, items }) => setVjSetlistItems(setlistId, { items }),
+    mutationFn: ({ setlistId, items }) =>
+      source.setSetlistItems(setlistId, { items }),
     onSuccess: (savedSetlist) => {
       // The answer is the whole set list; each scene's and clip's
       // `setlistItemCount` changes with it.
@@ -219,23 +190,13 @@ function useDeleteVjSetlist(): UseMutationResult<
   Error,
   { setlistId: string }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   const cache = useVjShowCacheWriter();
   const invalidateClips = useInvalidateVjClips();
-  return useDemoAwareMutation<
-    VjSetlistDeletedDTO,
-    Error,
-    { setlistId: string }
-  >({
-    demoMode,
-    demoLatencyMs: 0,
+  return useMutation<VjSetlistDeletedDTO, Error, { setlistId: string }>({
     mutationKey: VJ_WRITE_KEY,
     meta: { silentError: true },
-    demoResult: async ({ setlistId }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoDeleteVjSetlist(setlistId);
-    },
-    live: ({ setlistId }) => deleteVjSetlist(setlistId),
+    mutationFn: ({ setlistId }) => source.deleteSetlist(setlistId),
     onSuccess: (answer) => {
       // Its steps go with it, so each scene and clip it named counts one less.
       cache.dropSetlist(answer.deletedSetlistId);

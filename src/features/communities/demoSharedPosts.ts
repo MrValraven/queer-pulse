@@ -36,6 +36,23 @@ export function useDemoSharedPosts(slug: string | undefined): readonly Post[] {
   );
 }
 
+const NO_POSTS_BY_SLUG: Readonly<Record<string, readonly Post[]>> = {};
+
+/**
+ * Every community's shared posts at once, keyed by slug. The communities
+ * source seam reads it into its session, and only the demo adapter looks at
+ * it.
+ */
+export function useDemoSharedPostsBySlug(): Readonly<
+  Record<string, readonly Post[]>
+> {
+  return useSyncExternalStore(
+    subscribe,
+    () => postsBySlug,
+    () => NO_POSTS_BY_SLUG,
+  );
+}
+
 /** Test reset. */
 export function clearDemoSharedPosts(): void {
   postsBySlug = {};

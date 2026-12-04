@@ -20,12 +20,12 @@ import {
   FiSend,
   FiSmartphone,
 } from "react-icons/fi";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import { IconButton } from "../../../shared/components/ui";
 import type { QuizshowSourceTemplateRef } from "../../../shared/contracts/quizshow";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { QuizshowDryRun } from "../builder/QuizshowDryRun";
+import { useQuizshowSource } from "../api/useQuizshowSource";
+import { QuizshowDryRunLazy } from "../builder/QuizshowDryRunLazy";
 import { csvSeparatorForLanguage } from "../builder/quizshowCsv";
 import type { QuizshowImportPicker } from "../builder/QuizshowImportButtons";
 import { quizshowPrintPath, type QuizshowPrintSheet } from "../quizshowPaths";
@@ -365,7 +365,7 @@ export function QuizshowStudioMoreMenu({
     useState<QuizshowImportPicker | null>(null);
   const [isPasteOpen, setIsPasteOpen] = useState(false);
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useQuizshowSource().capabilities;
   const navigate = useNavigate();
   // Here, so the toast outlives the dialog and a Cmd/Ctrl+Z takes it down.
   const showPasteAddedToast = useQuizshowPasteAddedToast();
@@ -393,7 +393,7 @@ export function QuizshowStudioMoreMenu({
       language,
       showToast,
       onOpenPaste: () => setIsPasteOpen(true),
-      navigateInTab: demoMode ? (path) => void navigate(path) : undefined,
+      navigateInTab: isServerKept ? undefined : (path) => void navigate(path),
     }),
     pageEntries,
     studio.isWide
@@ -444,7 +444,7 @@ export function QuizshowStudioMoreMenu({
       )}
       <AnimatePresence>
         {isDryRunOpen && (
-          <QuizshowDryRun
+          <QuizshowDryRunLazy
             key="studio-more-dry-run"
             draft={studio.controller.draft}
             pickedPreviewUrls={studio.controller.pickedPreviewUrls}

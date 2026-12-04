@@ -16,6 +16,7 @@ import {
 } from "../adminMembers.data";
 import type {
   AdminMemberCardDTO,
+  AdminMemberCommunityRole,
   AdminMemberDetailDTO,
   AdminMemberModerationEntryDTO,
   FlaggedMemberDTO,
@@ -301,9 +302,16 @@ function removeBodyFor(detailDto: AdminMemberDetailDTO, t: TFunction): string {
   return t("admin:members.detail.removeBody", { name: detailDto.name });
 }
 
-const COMMUNITY_ROLE_LABEL_KEY: Record<"owner" | "mod", string> = {
+/** The role suffix on a community chip. Complete over every seat, so a new
+ *  role fails the build here; a plain member gets no suffix. */
+const COMMUNITY_ROLE_LABEL_KEY: Record<
+  AdminMemberCommunityRole,
+  string | null
+> = {
   owner: "admin:members.communities.role.owner",
+  co_owner: "admin:members.communities.role.coOwner",
   mod: "admin:members.communities.role.mod",
+  member: null,
 };
 
 const COMMUNITY_TONES: CommTone[] = [
@@ -333,10 +341,7 @@ function communityDtoToChip(
   communityDto: AdminMemberDetailDTO["communities"][number],
   t: TFunction,
 ): MemberDetail["communities"][number] {
-  const roleLabelKey =
-    communityDto.role === "owner" || communityDto.role === "mod"
-      ? COMMUNITY_ROLE_LABEL_KEY[communityDto.role]
-      : null;
+  const roleLabelKey = COMMUNITY_ROLE_LABEL_KEY[communityDto.role];
   return {
     label: roleLabelKey
       ? `${communityDto.name} · ${t(roleLabelKey)}`

@@ -1,17 +1,9 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import type { CommunityMemberDecor } from "../api/source/badges";
+import { useCommunitySource } from "../api/useCommunitySource";
 import type { CommunityFlairDTO } from "./api/communityBadges.api";
-import {
-  demoMemberDecor,
-  getCommunityBadgesDemoVersion,
-  subscribeCommunityBadgesDemo,
-} from "./communityBadgesDemoStore";
-import { useDemoBadgeViewerResolver } from "./useDemoBadgeViewer";
 
-export interface CommunityMemberDecor {
-  flair: CommunityFlairDTO | null;
-  hasRecentGift: boolean;
-}
+export type { CommunityMemberDecor } from "../api/source/badges";
 
 interface DecorMember {
   slug?: string;
@@ -21,56 +13,46 @@ interface DecorMember {
 
 const NO_DECOR: CommunityMemberDecor = { flair: null, hasRecentGift: false };
 
-/** Live mode never listens to the demo store. */
-const subscribeToNothing = () => () => {};
-
 /**
  * What a member's name line shows in a community: the worn badge and whether a
  * gift mark is showing. Every name-line surface reads it through this one hook.
  *
- * Live reads the fields the roster, post and reply DTOs carry, so an older
- * backend renders nothing. Demo joins the badges demo store by member slug at
- * render and re-renders when the store changes (wearing, switching a badge
- * off, sending a gift), because the demo mocks carry no such fields. The demo
- * viewer's own name line follows their demo membership, so it shows no decor
- * once they leave, as live drops it with the roster row. A member without a
- * slug has no decor in either mode.
+ * The communities port answers it in render (`memberDecorOf`): live from the
+ * fields the roster, post and reply DTOs carry, demo from the badge store
+ * joined by member slug. The hook subscribes through the port
+ * (`subscribeMemberDecor`), so a demo store write (wearing, switching a badge
+ * off, sending a gift) re-renders the name line; live never notifies. A
+ * member without a slug has no decor in either mode.
  */
 export function useCommunityMemberDecor(
   communitySlug: string | undefined,
   member: DecorMember,
 ): CommunityMemberDecor {
-  const { demoMode } = useDemoMode();
-  // Two context reads; live mode never calls what it returns.
-  const resolveDemoViewer = useDemoBadgeViewerResolver();
-  const storeVersion = useSyncExternalStore(
-    demoMode ? subscribeCommunityBadgesDemo : subscribeToNothing,
-    getCommunityBadgesDemoVersion,
+  const source = useCommunitySource();
+  const decorVersion = useSyncExternalStore(
+    source.subscribeMemberDecor,
+    source.memberDecorVersion,
   );
   const memberSlug = member.slug;
-  const liveFlair = member.flair ?? null;
-  const liveHasRecentGift = member.hasRecentGift === true;
+  const carriedFlair = member.flair ?? null;
+  const carriedHasRecentGift = member.hasRecentGift === true;
 
   return useMemo(() => {
     if (!communitySlug || !memberSlug) return NO_DECOR;
-    if (demoMode) {
-      return demoMemberDecor(
-        communitySlug,
-        memberSlug,
-        resolveDemoViewer(communitySlug),
-      );
-    }
-    return { flair: liveFlair, hasRecentGift: liveHasRecentGift };
-    // The store version is not read inside, but a store write must rerun the
+    return source.memberDecorOf(communitySlug, {
+      slug: memberSlug,
+      flair: carriedFlair,
+      hasRecentGift: carriedHasRecentGift,
+    });
+    // The decor version is not read inside, but a store write must rerun the
     // demo join.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    demoMode,
+    source,
     communitySlug,
     memberSlug,
-    liveFlair,
-    liveHasRecentGift,
-    resolveDemoViewer,
-    storeVersion,
+    carriedFlair,
+    carriedHasRecentGift,
+    decorVersion,
   ]);
 }

@@ -1,18 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  demoBanEvasionEscalation,
-  demoBanEvasionFlags,
-  DEMO_BAN_EVASION_ESCALATIONS,
-} from "../communityBanEvasion.data";
-import {
-  COMMUNITY_BAN_EVASION_MAX_IDS,
-  escalateCommunityBanEvasion,
-  getCommunityBanEvasionEscalations,
-  getCommunityBanEvasionFlags,
-  type CommunityBanEvasionEscalationDTO,
-  type CommunityBanEvasionFlagDTO,
+import type {
+  CommunityBanEvasionEscalationDTO,
+  CommunityBanEvasionFlagDTO,
 } from "./communityBanEvasion.api";
+import { communityKeysFor, communityQueryKeys } from "./communityQueryKeys";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * The join queue's ban-evasion flag and its escalation state, for a whole page
@@ -69,37 +61,12 @@ export const communityBanEvasionFlagsKey = (
   slug: string | undefined,
   demoMode: boolean,
   joinRequestIds: string[],
-) =>
-  [
-    "community-ban-evasion-flags",
-    slug,
-    demoMode,
-    // Sorted so that a queue re-ordering on its own does not look like a new
-    // question. Adding a page of rows genuinely is one, and does refetch.
-    [...joinRequestIds].sort().join(","),
-  ] as const;
+) => communityQueryKeys.banEvasionFlags(demoMode, slug, joinRequestIds);
 
 export const communityBanEvasionEscalationsKey = (
   slug: string | undefined,
   demoMode: boolean,
-) => ["community-ban-evasion-escalations", slug, demoMode] as const;
-
-/** The id list split into calls the backend will accept. Its
- *  `BAN_EVASION_MAX_SUBJECTS` is 60 and an oversized list is a 400, so a queue
- *  that has paged past that must not send one request. */
-function chunkJoinRequestIds(joinRequestIds: string[]): string[][] {
-  const chunks: string[][] = [];
-  for (
-    let start = 0;
-    start < joinRequestIds.length;
-    start += COMMUNITY_BAN_EVASION_MAX_IDS
-  ) {
-    chunks.push(
-      joinRequestIds.slice(start, start + COMMUNITY_BAN_EVASION_MAX_IDS),
-    );
-  }
-  return chunks;
-}
+) => communityQueryKeys.banEvasionEscalations(demoMode, slug);
 
 /**
  * One page of the join queue's flags plus this community's escalations.
@@ -112,33 +79,26 @@ export function useCommunityBanEvasion(
   slug: string | undefined,
   joinRequestIds: string[],
 ): CommunityBanEvasionQueue {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   const hasRows = joinRequestIds.length > 0;
+  const keys = communityKeysFor(source.scope);
 
   const flagsQuery = useQuery<CommunityBanEvasionFlagDTO[]>({
-    queryKey: communityBanEvasionFlagsKey(slug, demoMode, joinRequestIds),
+    queryKey: keys.banEvasionFlags(slug, joinRequestIds),
     enabled: Boolean(slug) && hasRows,
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) return demoBanEvasionFlags(joinRequestIds);
-      const pages = await Promise.all(
-        chunkJoinRequestIds(joinRequestIds).map((chunk) =>
-          getCommunityBanEvasionFlags(slug!, chunk, signal),
-        ),
-      );
-      return pages.flat();
-    },
+    // `enabled` holds the slug back, so the read only runs with one.
+    queryFn: ({ signal }) =>
+      source.readCommunityBanEvasionFlags(slug!, joinRequestIds, signal),
   });
 
   const escalationsQuery = useQuery<CommunityBanEvasionEscalationDTO[]>({
-    queryKey: communityBanEvasionEscalationsKey(slug, demoMode),
+    queryKey: keys.banEvasionEscalations(slug),
     enabled: Boolean(slug) && hasRows,
     meta: { silentError: true },
     queryFn: ({ signal }) =>
-      demoMode
-        ? Promise.resolve(DEMO_BAN_EVASION_ESCALATIONS)
-        : getCommunityBanEvasionEscalations(slug!, signal),
+      source.readCommunityBanEvasionEscalations(slug!, signal),
   });
 
   const escalateMutation = useMutation<
@@ -149,13 +109,13 @@ export function useCommunityBanEvasion(
     // The row owns the failure copy, right where the moderator pressed.
     meta: { silentError: true },
     mutationFn: ({ joinRequestId, note }) =>
-      demoMode
-        ? Promise.resolve(demoBanEvasionEscalation(joinRequestId, note))
-        : escalateCommunityBanEvasion(slug!, joinRequestId, note),
+      source.escalateCommunityBanEvasion(slug!, joinRequestId, note),
     onSuccess: (escalation) => {
-      if (demoMode) {
+      // With no server to re-read, the synthesized row goes straight into
+      // this scope's escalation list so the row moves to "escalated".
+      if (!source.capabilities.isServerKept) {
         queryClient.setQueryData<CommunityBanEvasionEscalationDTO[]>(
-          communityBanEvasionEscalationsKey(slug, true),
+          keys.banEvasionEscalations(slug),
           (previous) => [
             escalation,
             ...(previous ?? []).filter(
@@ -166,7 +126,7 @@ export function useCommunityBanEvasion(
         return;
       }
       void queryClient.invalidateQueries({
-        queryKey: communityBanEvasionEscalationsKey(slug, false),
+        queryKey: keys.banEvasionEscalations(slug),
       });
     },
   });

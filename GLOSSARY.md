@@ -28,6 +28,9 @@ A staff grant that a path demands on top of being signed in, such as the magazin
 **Opening grant**:
 A staff grant that satisfies a path's account tier on its own, such as the music manager producer grant for the admin leads page.
 
+**Route viewer**:
+The account tier plus the staff grants of whoever is looking, as `isRouteOpenToViewer` and `useCanOpenRoute` in `src/app/authGate.ts` read them. The rail badges, the account menu, the role-links check and nav link filtering ask the route gate through it whether a page opens to this viewer.
+
 ### Feature access
 
 **Granted area**:
@@ -98,6 +101,15 @@ A named thing one **Source adapter** can do that the other cannot, such as "the 
 
 **Showcase pages**:
 The prototype Cinema pages with their sample films, shown in **Demo mode**. Live Cinema shows its own pages, gated on the member's Cinema grant, and a showcase page with no live twin shows "coming soon". Code: the `hasShowcasePages` **Source capability**.
+
+**Community source**:
+The communities feature's data port (`CommunitySource`, `src/features/communities/api/communitySource.ts`). `useCommunitySource()` picks its HTTP or demo adapter once per scope; every community hook and screen reads and writes through it.
+
+**Snapshot pair**:
+A read on a source port written as two methods, `read<Thing>(args)` (a promise) and `<thing>Snapshot(args)` (a synchronous answer or undefined). The live snapshot is always undefined, so the query runs; the demo snapshot answers in render from fixtures and session stores, so the demo never fetches. See ADR 0004.
+
+**Key root**:
+A scope-free query key prefix (`communityKeyRoots`) used to invalidate, cancel or find every cache entry of a family in both scopes; full keys (`communityKeysFor(scope)`) always carry the scope.
 
 ### Realtime
 
@@ -181,3 +193,7 @@ A kind of thing a member can report, such as a member, a post, a venue or a stud
 
 **Report subject contract**:
 The shared list of **Report subject** types and the reason codes each one offers. The frontend and the backend each check their own lists against it.
+
+### Generated from the backend
+
+**Refusal code**, **Contract emit**, **Live-show rulebook**: defined in the backend `GLOSSARY.md`. The frontend reads refusal codes from `src/shared/refusals/refusalCodes.generated.ts` and the VJ and Pulse Live wire contracts and demo rules from `src/shared/contracts/generated/`; never edit those files by hand, rerun the backend CLI (`refusals:emit-codes`, `contracts:emit`).

@@ -21,7 +21,6 @@ import {
 import type { VjDemoLibraryLookup } from "./vjDemoCommandKit";
 import type { VjDemoSetlistLoopingWrite } from "./vjDemoSceneCommands";
 import { landVjDemoChange, serverVjDemoChange } from "./vjDemoStageFrames";
-import { restoreVjDemoStage } from "./vjDemoStageRestore";
 
 /** A Loop write that always lands. */
 const NO_LOOPING_WRITE: VjDemoSetlistLoopingWrite = () => null;
@@ -31,7 +30,6 @@ const PACK_PEAK = "00000000-0000-4000-8000-0000000000a2";
 const CLIP_GRID = "00000000-0000-4000-8000-0000000000c1";
 const CLIP_HAZE = "00000000-0000-4000-8000-0000000000c2";
 const CLIP_DOTS = "00000000-0000-4000-8000-0000000000c3";
-const UNKNOWN_ID = "00000000-0000-4000-8000-0000000000f9";
 const CLIENT_ID = "11111111-1111-4111-8111-111111111111";
 const SCREEN_A = "22222222-2222-4222-8222-22222222222a";
 const SCREEN_B = "22222222-2222-4222-8222-22222222222b";
@@ -343,28 +341,6 @@ describe("reduceVjDemoStage screens and library", () => {
       name: "stage:state",
       targetTabId: "tab-b",
       payload: { cause: "attach" },
-    });
-  });
-
-  it("drops a restored pack or clip that no longer exists", () => {
-    const fresh = createVjStageState(STAGE_EPOCH, 0);
-    const restored = restoreVjDemoStage(
-      fresh,
-      restoreOf({ activePackId: UNKNOWN_ID, liveClipId: UNKNOWN_ID }),
-      library,
-      1_000,
-    );
-    expect(restored.activePackId).toBeNull();
-    expect(restored.liveClipId).toBeNull();
-    const kept = restoreVjDemoStage(
-      fresh,
-      restoreOf({ activePackId: PACK_PEAK, liveClipId: CLIP_DOTS }),
-      library,
-      1_000,
-    );
-    expect(kept).toMatchObject({
-      activePackId: PACK_PEAK,
-      liveClipId: CLIP_DOTS,
     });
   });
 

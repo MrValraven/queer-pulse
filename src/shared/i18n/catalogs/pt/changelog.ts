@@ -42,7 +42,15 @@ export const changelog: Catalog = {
     "{count} alterações de infraestrutura",
   // Release headlines, one per shipping day (see changelogReleases.ts).
   "changelog.releases.2026-12-04.headline":
-    "As listas de espera ficam no espaço e as páginas de persona escondem eventos removidos.",
+    "As listas de espera ficam no espaço e as ações só para a equipa da comunidade dizem porquê.",
+  "changelog.entries.community-states-answer-the-same.title":
+    "Comunidades arquivadas e em pausa respondem da mesma forma em todo o lado",
+  "changelog.entries.community-states-answer-the-same.body":
+    "Qualquer alteração numa comunidade arquivada recebe agora a mesma resposta de só leitura, uma comunidade em pausa também suspende aprovações de entrada e publicações no fórum, e o chat recusa contas suspensas logo ao ligar.",
+  "changelog.entries.staff-only-community-actions-say-why.title":
+    "Ações só para a equipa da comunidade dizem porquê",
+  "changelog.entries.staff-only-community-actions-say-why.body":
+    "Quando uma ação precisa de um dono ou moderador da comunidade, a mensagem agora diz isso e já não mostra um erro genérico.",
   "changelog.entries.waitlists-follow-spaces.title":
     "As listas de espera ficam no espaço",
   "changelog.entries.waitlists-follow-spaces.body":

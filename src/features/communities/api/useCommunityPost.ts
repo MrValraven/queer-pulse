@@ -1,11 +1,10 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { ApiError } from "../../../shared/api/client";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { getCommunityPost, type CommunityPostDTO } from "./communities.api";
 import { postDtoToPost } from "./communities.adapters";
-import { getLiving } from "../livingCommunities.data";
+import { communityKeysFor } from "./communityQueryKeys";
+import type { CommunityPostAnswer } from "./source/posts";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
 import type { Post } from "../community.model";
 
 export interface CommunityPostResult {
@@ -27,10 +26,10 @@ const NOOP = () => {};
  * One community post by id, for the permalink page
  * (`/community/:slug/post/:postId`).
  *
- * Demo mode reads the flagship mock's own pinned/pulse arrays synchronously,
- * so the page works standalone with no server. Live mode calls
- * `GET /communities/:slug/posts/:id`, which applies exactly the gates the
- * timeline applies to the same row.
+ * Read through the communities port (`source/posts.ts`). Demo reads the
+ * flagship mock's own pinned/pulse arrays synchronously, so the page works
+ * standalone with no server. Live calls `GET /communities/:slug/posts/:id`,
+ * which applies exactly the gates the timeline applies to the same row.
  *
  * The query key is prefixed `["community-posts", slug]` deliberately: every
  * post mutation in `useCommunityMutations` already invalidates that prefix, so
@@ -41,48 +40,33 @@ export function useCommunityPost(
   slug: string | undefined,
   postId: string | undefined,
 ): CommunityPostResult {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { t } = useTranslation();
-
-  const demoPost = useMemo(() => {
-    if (!demoMode || !slug || !postId) return null;
-    const living = getLiving(slug);
-    if (!living) return null;
-    return (
-      [...living.pinned, ...living.pulse].find(
-        (candidate) => candidate.id === postId,
-      ) ?? null
-    );
-  }, [demoMode, slug, postId]);
-
-  const query = useQuery<{ dto: CommunityPostDTO | null }>({
-    queryKey: ["community-posts", slug, "post", postId, demoMode],
-    enabled: !demoMode && Boolean(slug) && Boolean(postId),
-    queryFn: async () => {
-      try {
-        return { dto: await getCommunityPost(slug!, postId!) };
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) {
-          return { dto: null };
-        }
-        throw error;
-      }
-    },
+  const snapshot = source.postSnapshot(slug, postId);
+  const read = useCommunityRead<CommunityPostAnswer>({
+    queryKey: communityKeysFor(source.scope).post(slug, postId),
+    snapshot,
+    // `enabled` holds the slug and the id back, so the read only runs with
+    // both.
+    read: () => source.readPost(slug!, postId!),
+    enabled: Boolean(slug) && Boolean(postId),
   });
 
-  // Mapped outside `queryFn` (the cached page stays a raw DTO) so the
+  // Mapped outside the read (the cached answer stays a raw DTO) so the
   // adapter's translated fallbacks follow a language switch with no refetch,
   // matching `useCommunityPosts`.
+  const liveAnswer = read.data;
   const livePost = useMemo(
     () =>
-      query.data?.dto ? postDtoToPost(query.data.dto, slug ?? "", t) : null,
-    [query.data, slug, t],
+      liveAnswer?.dto ? postDtoToPost(liveAnswer.dto, slug ?? "", t) : null,
+    [liveAnswer, slug, t],
   );
 
-  if (demoMode) {
+  if (snapshot !== undefined) {
+    const snapshotPost = snapshot.post ?? null;
     return {
-      post: demoPost,
-      notFound: !demoPost,
+      post: snapshotPost,
+      notFound: !snapshotPost,
       isLoading: false,
       isError: false,
       refetch: NOOP,
@@ -91,9 +75,9 @@ export function useCommunityPost(
 
   return {
     post: livePost,
-    notFound: Boolean(query.data) && !query.data?.dto,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    refetch: () => void query.refetch(),
+    notFound: Boolean(liveAnswer) && !liveAnswer?.dto,
+    isLoading: read.isLoading,
+    isError: read.isError,
+    refetch: read.refetch,
   };
 }

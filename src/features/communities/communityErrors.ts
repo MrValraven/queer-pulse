@@ -1,10 +1,17 @@
 import {
   causeErrorKey,
+  refusalCauseOverrides,
   SHARED_CAUSE_KEY,
+  USE_SHARED_CAUSE,
   type CauseErrorCopy,
   type CauseErrorOverrides,
+  type RefusalCauseKey,
 } from "../../shared/api/causeErrorKey";
 import type { TFunction } from "../../shared/i18n/types";
+import type {
+  CommunityRefusalCode,
+  ForumRefusalCode,
+} from "../../shared/refusals/refusalCodes.generated";
 import type { OwnershipOfferCode } from "./api/communityOwnershipOffers.api";
 import {
   causeErrorKeyWithSentences,
@@ -14,17 +21,15 @@ import {
 /**
  * The cause lines for every failed community write (posting, reacting,
  * joining, leaving, roster and role changes, bans, invitations, settings and
- * the owner's danger zone). One table here instead of a switch in each
- * component; a component calls `communityErrorText(t, error)` and shows the
+ * the owner's danger zone). One table here keeps every switch out of the
+ * components; a component calls `communityErrorText(t, error)` and shows the
  * result.
  *
- * Coded refusals come first. The sentence table below covers the refusals
- * the backend words only in English (`communities.service.ts`,
- * `community-posts.service.ts` and friends throw plain `ForbiddenException`
- * or `BadRequestException` strings with no `code`), matched whole so a
- * reworded server sentence falls back to the plain status line. Everything
- * else resolves through the shared classifier: offline, signed out,
- * moderation restriction, inactive membership, rate limited, server fault.
+ * Every community route refusal carries a machine `code`, mapped by the
+ * complete `COMMUNITY_REFUSAL_KEYS` below. A short sentence table remains for
+ * the sentences other backend domains still send uncoded. Everything else
+ * resolves through the shared classifier: offline, signed out, moderation
+ * restriction, inactive membership, rate limited, server fault.
  */
 
 /** PRD-514: each ownership offer refusal code to its own catalog line. A
@@ -65,8 +70,114 @@ export const OWNERSHIP_OFFER_OWNER_SIDE_KEYS: CauseErrorOverrides = {
     "communities:ownershipOffer.ownerError.OWNERSHIP_OFFER_OWNER_CHANGED",
 };
 
-/** Backend machine `code` to catalog key. */
-export const COMMUNITY_CODE_OVERRIDES: CauseErrorOverrides = {
+/**
+ * Every refusal code the community routes send to its cause line, or
+ * `USE_SHARED_CAUSE` where the shared cause and status line answer. The code
+ * union is generated from the backend's refusal catalog
+ * (`shared/refusals/refusalCodes.generated.ts`), so this map is complete: a
+ * code the backend adds fails the typecheck until it gets an entry here.
+ */
+export const COMMUNITY_REFUSAL_KEYS = {
+  COMMUNITY_LISTING_NEEDS_OPEN_TIER: "communities:error.cannotBeListed",
+  COMMUNITY_OWNER_REVIEW_OWN_COMMUNITY: USE_SHARED_CAUSE,
+  COMMUNITY_RESOURCE_SHELF_FULL: "communities:error.shelfFull",
+  COMMUNITY_BAR_NO_SECOND_SIGNATORY:
+    "communities:detail.modtools.ban.edit.noSecondSignatoryToast",
+  COMMUNITY_RESOURCE_TITLE_REQUIRED: USE_SHARED_CAUSE,
+  COMMUNITY_BAN_RULE_CONTRADICTION: USE_SHARED_CAUSE,
+  COMMUNITY_SPACE_CANNOT_BE_LISTED: "communities:error.cannotBeListed",
+  COMMUNITY_SUPPORT_OFFER_ANSWERED: "communities:error.offerAnswered",
+  COMMUNITY_BAN_END_CONTRADICTION: USE_SHARED_CAUSE,
+  COMMUNITY_NOT_FOUND: "communities:error.communityGone",
+  COMMUNITY_REF_UNAVAILABLE: USE_SHARED_CAUSE,
+  COMMUNITY_INVITATION_NOT_FOUND: "communities:error.inviteGone",
+  COMMUNITY_JOIN_REQUEST_RESOLVED: "communities:error.requestResolved",
+  COMMUNITY_JOIN_REQUEST_NOT_FOUND: USE_SHARED_CAUSE,
+  COMMUNITY_MEMBER_PROFILE_NOT_FOUND: USE_SHARED_CAUSE,
+  COMMUNITY_BAN_NOT_FOUND: "communities:error.banGone",
+  COMMUNITY_OWNER_REVIEW_NOT_OPEN: USE_SHARED_CAUSE,
+  COMMUNITY_SPACE_REQUEST_NOT_FOUND: USE_SHARED_CAUSE,
+  COMMUNITY_ANNOUNCEMENT_STAFF_ONLY: "communities:error.announcementStaffOnly",
+  COMMUNITY_RESTORE_STAFF_ONLY: "communities:error.restoreStaffOnly",
+  COMMUNITY_REPORTS_STAFF_ONLY: "communities:error.reportsStaffOnly",
+  COMMUNITY_PIN_STAFF_ONLY: "communities:error.pinStaffOnly",
+  COMMUNITY_SPACE_REQUEST_OWNER_LEVEL_ONLY:
+    "communities:error.spaceRequestOwnerLevel",
+  COMMUNITY_MOD_ROLE_CHANGE_OWNER_LEVEL_ONLY:
+    "communities:error.needsHigherRole",
+  COMMUNITY_ACCESS_CHANGE_OWNER_LEVEL_ONLY: "communities:error.needsHigherRole",
+  COMMUNITY_MOD_REMOVAL_OWNER_LEVEL_ONLY: "communities:error.needsHigherRole",
+  COMMUNITY_FREEZE_STAFF_ONLY: "communities:error.needsStaffRole",
+  COMMUNITY_UNFREEZE_STAFF_ONLY: "communities:error.needsStaffRole",
+  COMMUNITY_ROSTER_MEMBERSHIP_REQUIRED: "communities:error.notOnRoster",
+  COMMUNITY_POST_AUTHOR_ONLY: USE_SHARED_CAUSE,
+  COMMUNITY_POST_EDIT_AUTHOR_ONLY: USE_SHARED_CAUSE,
+  COMMUNITY_REPLY_EDIT_AUTHOR_ONLY: USE_SHARED_CAUSE,
+  COMMUNITY_POST_AUTHOR_OR_STAFF_ONLY: "communities:error.authorOrStaffOnly",
+  COMMUNITY_OWNER_LEVEL_REQUIRED: "communities:error.needsHigherRole",
+  COMMUNITY_STAFF_ROLE_REQUIRED: "communities:error.needsStaffRole",
+  COMMUNITY_OWNER_REVIEW_WITHDRAW_FORBIDDEN: USE_SHARED_CAUSE,
+  COMMUNITY_CO_OWNER_APPOINT_OWNER_ONLY: "communities:error.needsHigherRole",
+  COMMUNITY_CO_OWNER_ROLE_CHANGE_OWNER_ONLY:
+    "communities:error.needsHigherRole",
+  COMMUNITY_OWNER_ONLY: "communities:error.ownerOnly",
+  COMMUNITY_CO_OWNER_REMOVAL_OWNER_ONLY: "communities:error.needsHigherRole",
+  COMMUNITY_POST_NOT_FOUND: "communities:error.postGone",
+  COMMUNITY_REPLY_NOT_FOUND: "communities:error.postGone",
+  COMMUNITY_RESOURCE_NOT_FOUND: USE_SHARED_CAUSE,
+  COMMUNITY_ROSTER_PRIVATE: USE_SHARED_CAUSE,
+  COMMUNITY_BAR_DECIDED_MEANWHILE: USE_SHARED_CAUSE,
+  COMMUNITY_SUPPORT_OFFER_NOT_FOUND: USE_SHARED_CAUSE,
+  COMMUNITY_BAR_ALREADY_DECIDED: USE_SHARED_CAUSE,
+  COMMUNITY_BAR_ALREADY_LIFTED: USE_SHARED_CAUSE,
+  COMMUNITY_BAR_NOT_PENDING: USE_SHARED_CAUSE,
+  COMMUNITY_BAN_RULE_STALE: "communities:error.banRuleStale",
+  COMMUNITY_RESOURCE_ORDER_INCOMPLETE: USE_SHARED_CAUSE,
+  COMMUNITY_OWNER_NOT_REMOVABLE: "communities:error.ownerCannotLeave",
+  COMMUNITY_OWNER_HOUSE_ACCOUNT: "communities:error.houseAccountOwner",
+  // The admin moderator list refuses a co-owner both ways: a co-owner holds
+  // a staff seat of its own, so it is neither added as a moderator nor
+  // removed from the moderator list there.
+  COMMUNITY_CO_OWNER_NOT_MODERATOR: "communities:error.coOwnerNotModerator",
+  COMMUNITY_OWNER_ROLE_FIXED: "communities:error.ownerRoleFixed",
+  COMMUNITY_RESOURCE_LISTED_TWICE: USE_SHARED_CAUSE,
+  COMMUNITY_OWNER_REVIEW_ALREADY_OPEN: "communities:error.ownerReviewOpen",
+  // D1: every community, board and forum write in an archived community.
+  COMMUNITY_ARCHIVED: "communities:error.archived",
+  // D3: staff of a taken-down community, on every staff act.
+  COMMUNITY_TAKEN_DOWN: "communities:error.takenDown",
+  // D2: a frozen community holds approvals; the request stays pending.
+  COMMUNITY_FROZEN_NO_APPROVALS: "communities:error.frozenNoApprovals",
+  COMMUNITY_CO_OWNER_ALREADY_STAFF: "communities:error.coOwnerAlreadyStaff",
+  // The admin moderator list: an appointment needs a second person behind
+  // it, the owner already leads the moderators and stays on the list, and a
+  // plain member has no moderator role to remove.
+  COMMUNITY_ADMIN_MODERATOR_SELF_APPOINT:
+    "communities:error.moderatorSelfAppoint",
+  COMMUNITY_ADMIN_FOUNDER_ALREADY_MODERATOR:
+    "communities:error.ownerAlreadyModerator",
+  COMMUNITY_ADMIN_FOUNDER_NOT_REMOVABLE_AS_MODERATOR:
+    "communities:error.ownerStaysModerator",
+  COMMUNITY_ADMIN_MEMBER_NOT_MODERATOR: "communities:error.memberNotModerator",
+  COMMUNITY_ADMIN_SPACE_REQUEST_NOT_FOUND: USE_SHARED_CAUSE,
+  COMMUNITY_ADMIN_TAG_REQUEST_NOT_FOUND: USE_SHARED_CAUSE,
+  // An admin offer of support while an earlier offer still waits.
+  COMMUNITY_SUPPORT_OFFER_ALREADY_WAITING:
+    "communities:error.supportOfferWaiting",
+  COMMUNITY_UNDER_REVIEW_FROZEN: "communities:error.frozen",
+  COMMUNITY_VOUCH_REQUIRED: "communities:error.needsVouch",
+  COMMUNITY_FROZEN_BY_MODERATION: "communities:error.frozenByModeration",
+  COMMUNITY_FEATURE_UNAVAILABLE: USE_SHARED_CAUSE,
+  COMMUNITY_INVITATION_ANSWERED: "communities:error.inviteAnswered",
+  COMMUNITY_INVITATION_NOT_YOURS: USE_SHARED_CAUSE,
+  COMMUNITY_PARENT_PAUSED: "communities:error.parentPaused",
+  COMMUNITY_ALREADY_MEMBER: "communities:error.alreadyMember",
+  COMMUNITY_BAR_SELF_CONFIRM: USE_SHARED_CAUSE,
+  COMMUNITY_OWNER_REVIEW_DAILY_LIMIT: "communities:error.ownerReviewDaily",
+  COMMUNITY_OWN_ROLE_FIXED: "communities:error.ownRoleFixed",
+  COMMUNITY_BAR_ALREADY_PERMANENT: USE_SHARED_CAUSE,
+  COMMUNITY_BAN_NOTHING_TO_CHANGE: USE_SHARED_CAUSE,
+  // Codes the community routes sent before the catalog existed.
   COMMUNITY_MEMBERS_ONLY: "communities:error.membersOnly",
   COMMUNITY_FROZEN: "communities:error.frozen",
   BANNED_FROM_COMMUNITY: "communities:error.banned",
@@ -75,7 +186,12 @@ export const COMMUNITY_CODE_OVERRIDES: CauseErrorOverrides = {
   JOIN_REQUEST_ALREADY_ANSWERED: "communities:error.requestResolved",
   PARENT_MEMBERSHIP_REQUIRED: "communities:error.parentRequired",
   RULES_ACCEPTANCE_REQUIRED: "communities:error.rulesChanged",
+  SUBCOMMUNITIES_NOT_ALLOWED: USE_SHARED_CAUSE,
   SUBCOMMUNITY_TIER_TOO_OPEN: "communities:error.spaceTierTooOpen",
+  SUBCOMMUNITY_FEATURE_UNAVAILABLE: USE_SHARED_CAUSE,
+  SPACES_ALREADY_ALLOWED: USE_SHARED_CAUSE,
+  SPACE_REQUEST_ALREADY_OPEN: USE_SHARED_CAUSE,
+  SPACE_REQUEST_NOT_OPEN: USE_SHARED_CAUSE,
   setup_checklist_unavailable_for_spaces:
     "communities:error.setupChecklistSpaces",
   // A bar a second moderator signed, or one the owner level placed, can only
@@ -99,92 +215,45 @@ export const COMMUNITY_CODE_OVERRIDES: CauseErrorOverrides = {
   // community routes answer an unknown account with the same code, so the
   // line never says whether an account exists.
   COMMUNITY_MEMBER_NOT_ON_ROSTER: "communities:error.memberGone",
+  COMMUNITY_MEMBER_ACCOUNT_INACTIVE: USE_SHARED_CAUSE,
+  GIVING_TOO_MANY_METHODS: USE_SHARED_CAUSE,
+  GIVING_LINK_INVALID: USE_SHARED_CAUSE,
+  GIVING_MBWAY_INVALID: USE_SHARED_CAUSE,
+  GIVING_IBAN_INVALID: USE_SHARED_CAUSE,
   // PRD-514. Every refusal on the ownership offer routes has its own line.
   ...OWNERSHIP_OFFER_ERROR_KEYS,
-};
+} satisfies Record<CommunityRefusalCode, RefusalCauseKey>;
 
-/** Refusals sent as an English sentence only, so matched by their exact text
- *  (apostrophes may be straight or curly). */
+/** The forum codes a community surface names with its own community line:
+ *  a thread whose community or post is gone. */
+export const COMMUNITY_KEYS_FOR_FORUM_REFUSALS = {
+  FORUM_COMMUNITY_NOT_FOUND: "communities:error.communityGone",
+  FORUM_POST_NOT_FOUND: "communities:error.postGone",
+  FORUM_POST_NOT_IN_THREAD: "communities:error.postGone",
+} satisfies Partial<Record<ForumRefusalCode, string>>;
+
+/** Backend machine `code` to catalog key, the maps above without their
+ *  `USE_SHARED_CAUSE` entries. */
+export const COMMUNITY_CODE_OVERRIDES: CauseErrorOverrides =
+  refusalCauseOverrides(
+    COMMUNITY_REFUSAL_KEYS,
+    COMMUNITY_KEYS_FOR_FORUM_REFUSALS,
+  );
+
+/**
+ * Sentences other backend domains still send without a `code` to a surface
+ * that reads this table:
+ *  - "Member not found": connections, messaging, admin-members, events,
+ *    social, housing-viewings, early-access, moderation, member-suggestions
+ *    and listings;
+ *  - "Post not found": subprofile-posts and reports;
+ *  - "Invitation not found" and "This invitation has already been answered":
+ *    listings/listing-co-managers.service.ts.
+ * Every community and admin community route sends a `code` now, and a coded
+ * body never reaches these rules. Delete each rule once its last sender
+ * gains a code.
+ */
 export const COMMUNITY_SENTENCE_RULES: readonly SentenceRule[] = [
-  {
-    pattern: /^this community has been archived/i,
-    key: "communities:error.archived",
-  },
-  {
-    pattern: /^an archived community cannot be edited/i,
-    key: "communities:error.archived",
-  },
-  {
-    pattern: /^this community is frozen while moderators review/i,
-    key: "communities:error.frozen",
-  },
-  {
-    pattern: /^this community is paused and is taking no new members/i,
-    key: "communities:error.frozen",
-  },
-  {
-    pattern: /^this space is paused because its parent community is paused/i,
-    key: "communities:error.parentPaused",
-  },
-  {
-    pattern: /^this community was frozen by moderation/i,
-    key: "communities:error.frozenByModeration",
-  },
-  {
-    pattern: /^only roster members can do that/i,
-    key: "communities:error.notOnRoster",
-  },
-  {
-    pattern: /^you are already a member of this community/i,
-    key: "communities:error.alreadyMember",
-  },
-  {
-    pattern: /^the owner cannot be removed/i,
-    key: "communities:error.ownerCannotLeave",
-  },
-  {
-    pattern: /^the owner['’]s role cannot be changed/i,
-    key: "communities:error.ownerRoleFixed",
-  },
-  {
-    pattern: /^you cannot change your own role/i,
-    key: "communities:error.ownRoleFixed",
-  },
-  {
-    pattern: /^(you already own this community|that member already owns)/i,
-    key: "communities:error.alreadyOwner",
-  },
-  {
-    pattern: /^ownership cannot be transferred to the house account/i,
-    key: "communities:error.houseAccountOwner",
-  },
-  {
-    pattern:
-      /^(a space cannot be publicly listed|a community can only be publicly listed)/i,
-    key: "communities:error.cannotBeListed",
-  },
-  {
-    pattern:
-      /^only (the owner|an owner or co-owner) can (remove a co-owner|remove a moderator|change a co-owner|change a moderator|appoint a co-owner|change who can see)/i,
-    key: "communities:error.needsHigherRole",
-  },
-  {
-    pattern: /^only the owner can do that/i,
-    key: "communities:error.ownerOnly",
-  },
-  {
-    pattern:
-      /^only (the owner or a moderator can do that|an owner or mod can (un)?freeze)/i,
-    key: "communities:error.needsStaffRole",
-  },
-  {
-    pattern: /^only a community owner\/mod can post an announcement/i,
-    key: "communities:error.announcementStaffOnly",
-  },
-  {
-    pattern: /^community not found/i,
-    key: "communities:error.communityGone",
-  },
   {
     pattern: /^(post|reply) not found/i,
     key: "communities:error.postGone",
@@ -197,38 +266,6 @@ export const COMMUNITY_SENTENCE_RULES: readonly SentenceRule[] = [
   {
     pattern: /^this invitation has already been answered/i,
     key: "communities:error.inviteAnswered",
-  },
-  {
-    pattern: /^this offer has already been answered/i,
-    key: "communities:error.offerAnswered",
-  },
-  {
-    pattern: /^join request already resolved/i,
-    key: "communities:error.requestResolved",
-  },
-  {
-    pattern: /^this community requires a vouch/i,
-    key: "communities:error.needsVouch",
-  },
-  {
-    pattern: /^no ban found for that member/i,
-    key: "communities:error.banGone",
-  },
-  {
-    pattern: /^that rule is outside this community['’]s current rules/i,
-    key: "communities:error.banRuleStale",
-  },
-  {
-    pattern: /^a community['’]s resource shelf holds at most/i,
-    key: "communities:error.shelfFull",
-  },
-  {
-    pattern: /^you can file one owner review a day/i,
-    key: "communities:error.ownerReviewDaily",
-  },
-  {
-    pattern: /^this community already has an open owner review/i,
-    key: "communities:error.ownerReviewOpen",
   },
 ];
 
@@ -259,7 +296,7 @@ export function communityErrorText(
 
 /**
  * True when the failure is about the account itself (a moderation restriction
- * or an inactive membership) rather than the thing acted on. A surface with
+ * or an inactive membership) and leaves the thing acted on aside. A surface with
  * its own status-based refusal lines checks this first so a restricted
  * member's 403 never reads as the surface's own 403 reason.
  */

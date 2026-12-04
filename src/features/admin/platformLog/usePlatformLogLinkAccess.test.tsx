@@ -41,7 +41,7 @@ describe("usePlatformLogLinkAccess", () => {
     mocks.grantedStaffRoles = ["directory_moderator"];
     const { result } = renderHook(() => usePlatformLogLinkAccess());
     expect(result.current).toEqual({
-      isAdmin: false,
+      role: "moderator",
       staffRoles: ["directory_moderator"],
     });
   });
@@ -56,12 +56,15 @@ describe("usePlatformLogLinkAccess", () => {
 
     act(() => result.current.teamRole.setRole("admin"));
     expect(result.current.access).toEqual({
-      isAdmin: true,
+      role: "admin",
       staffRoles: [...STAFF_ROLE_IDS],
     });
 
     act(() => result.current.teamRole.setRole("moderator"));
-    expect(result.current.access).toEqual({ isAdmin: false, staffRoles: [] });
+    expect(result.current.access).toEqual({
+      role: "moderator",
+      staffRoles: [],
+    });
     // A moderator-tier screen the rail lists keeps its link.
     expect(
       canViewerOpenRoute(routes.adminVerifications, {

@@ -1,3 +1,4 @@
+import { isDemoScope, type SourceScope } from "../../../shared/api/sourceScope";
 import type { QuizshowScope, QuizshowSessionScope } from "../quizshowScope";
 
 /** `demoMode` sits last in every key, matching the events domain's convention. */
@@ -65,3 +66,44 @@ export const quizshowKeys = {
       ? quizshowKeys.results(scope.eventSlug, demoMode)
       : quizshowKeys.gameResults(scope.gameId, demoMode),
 };
+
+/**
+ * Every Pulse Live key for one source scope, byte-identical to the
+ * `quizshowKeys` key holding the matching mode boolean, so callers outside
+ * the seam that still pass `demoMode` keep matching. The parameter is the
+ * source scope; the `quizScope` and `sessionScope` arguments are the event,
+ * game or template a key reads.
+ */
+export function quizshowKeysFor(sourceScope: SourceScope) {
+  const isDemoMode = isDemoScope(sourceScope);
+  return {
+    root: quizshowKeys.root,
+    quiz: (slug: string) => quizshowKeys.quiz(slug, isDemoMode),
+    importSources: (slug: string) =>
+      quizshowKeys.importSources(slug, isDemoMode),
+    templateCards: () => quizshowKeys.templateCards(isDemoMode),
+    templateRows: () => quizshowKeys.templateRows(isDemoMode),
+    template: (templateId: string) =>
+      quizshowKeys.template(templateId, isDemoMode),
+    templatePreview: (templateId: string) =>
+      quizshowKeys.templatePreview(templateId, isDemoMode),
+    joinPreview: (code: string) => quizshowKeys.joinPreview(code, isDemoMode),
+    results: (slug: string) => quizshowKeys.results(slug, isDemoMode),
+    winBadgesPreview: (slug: string) =>
+      quizshowKeys.winBadgesPreview(slug, isDemoMode),
+    games: () => quizshowKeys.games(isDemoMode),
+    game: (gameId: string) => quizshowKeys.game(gameId, isDemoMode),
+    gameImportSources: (gameId: string) =>
+      quizshowKeys.gameImportSources(gameId, isDemoMode),
+    gameResults: (gameId: string) =>
+      quizshowKeys.gameResults(gameId, isDemoMode),
+    quizFor: (quizScope: QuizshowScope) =>
+      quizshowKeys.quizFor(quizScope, isDemoMode),
+    importSourcesFor: (sessionScope: QuizshowSessionScope) =>
+      quizshowKeys.importSourcesFor(sessionScope, isDemoMode),
+    resultsFor: (sessionScope: QuizshowSessionScope) =>
+      quizshowKeys.resultsFor(sessionScope, isDemoMode),
+  };
+}
+
+export type QuizshowKeys = ReturnType<typeof quizshowKeysFor>;

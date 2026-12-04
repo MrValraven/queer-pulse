@@ -5,12 +5,11 @@ import { Button } from "../../shared/components/ui";
 import { FilterPageHeader } from "../../shared/components/filterPage";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { COMMUNITY_INVITATIONS_PATH } from "./communityInvitations.path";
 import { useMyCommunityInvites } from "./api/useCommunityInvites";
 import { useMyCommunityOwnershipOffers } from "./api/useCommunityOwnershipOffers";
 import { useFeaturedCommunityState } from "./api/useFeaturedCommunity";
+import { useCommunitySource } from "./api/useCommunitySource";
 import {
   CommunitiesHeaderSpotlight,
   CommunitiesHeaderSpotlightSkeleton,
@@ -73,17 +72,15 @@ export function CommunitiesHubHeader() {
  * moves when it lands), or `null` when nothing is featured or the request
  * failed. Its own call, always enabled, so the Membership control and search
  * never change it; the directory's call shares its query key, so the page
- * makes one request. `isJoined` is worked out the way the grid cards do.
+ * makes one request. `isJoined` comes from `source.isJoined`, the method the
+ * grid cards read.
  */
 function useSpotlightAside(): ReactNode {
   const { community, isPending } = useFeaturedCommunityState();
-  const { demoMode } = useDemoMode();
-  const { isMember } = useCommunityMembership();
+  const source = useCommunitySource();
   if (isPending) return <CommunitiesHeaderSpotlightSkeleton />;
   if (!community?.slug) return null;
-  const isJoined = demoMode
-    ? isMember(community.slug)
-    : community.myRole != null;
+  const isJoined = source.isJoined(community);
   return (
     <CommunitiesHeaderSpotlight community={community} isJoined={isJoined} />
   );

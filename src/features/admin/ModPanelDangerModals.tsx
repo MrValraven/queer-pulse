@@ -14,7 +14,6 @@ import { useToast } from "../../shared/components/feedback/useToast";
 import { useCommunityCopy } from "../communities/useCommunityCopy";
 import { useFormat } from "../../shared/i18n/format";
 import { memberRefDisplayName } from "../../shared/api/refs";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useArchiveCommunity } from "../communities/api/useCommunityMutations";
 import {
   useCancelCommunityOwnershipOffer,
@@ -27,7 +26,7 @@ import {
   communityErrorText,
   OWNERSHIP_OFFER_OWNER_SIDE_KEYS,
 } from "../communities/communityErrors";
-import { photoOf } from "../communities/communityPeople";
+import { useCommunitySource } from "../communities/api/useCommunitySource";
 import { RosterPickerSkeleton } from "../communities/RosterPickerSkeleton";
 import styles from "./ModPanel.module.css";
 
@@ -258,7 +257,7 @@ function OfferCandidateList({
   onSelect: (slug: string) => void;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   if (candidates.length === 0) {
     return (
       <EmptyState
@@ -285,7 +284,7 @@ function OfferCandidateList({
           <Avatar
             initials={member.initials}
             tint={member.tint}
-            src={photoOf(member, demoMode)}
+            src={source.photoOf(member)}
             size={38}
             alt={member.name}
           />

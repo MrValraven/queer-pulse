@@ -1,9 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { Community } from "../../homepage/data/types";
 import { cardDtoToCommunity } from "./communities.adapters";
-import { getRelatedCommunities } from "./communities.api";
+import type { CommunityCardDTO } from "./communities.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 export interface UseSimilarCommunitiesResult {
   communities: Community[];
@@ -20,28 +21,31 @@ export interface UseSimilarCommunitiesResult {
  * `useCommunityPulse`'s threads/opportunities — it always resolves empty in
  * demo mode and the section simply doesn't render there.
  *
- * A plain `useQuery` (not gating the page's own loading state): the caller
- * renders its own section only once this settles, so the community detail
- * page's primary content never waits on it.
+ * A plain read through the communities port (`source/directory.ts`) that
+ * leaves the page's own loading state alone: the caller renders its own
+ * section only once this settles, so the community detail page's primary
+ * content never waits on it.
  */
 export function useSimilarCommunities(
   slug: string | undefined,
 ): UseSimilarCommunitiesResult {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { t } = useTranslation();
-  const query = useQuery({
-    queryKey: ["community-related", slug],
-    enabled: !demoMode && Boolean(slug),
-    queryFn: () => getRelatedCommunities(slug!),
+  const read = useCommunityRead<CommunityCardDTO[]>({
+    queryKey: communityKeysFor(source.scope).related(slug),
+    snapshot: source.similarSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    read: () => source.readSimilar(slug!),
+    enabled: Boolean(slug),
   });
 
-  if (demoMode || !query.data) {
-    return { communities: [], isLoading: !demoMode && query.isLoading };
+  if (!read.data) {
+    return { communities: [], isLoading: read.isLoading };
   }
-  // Mapped outside `queryFn`, so a language switch re-renders the labels
+  // Mapped outside the read, so a language switch re-renders the labels
   // straight off the cached DTOs with no refetch.
   return {
-    communities: query.data.map((card) => cardDtoToCommunity(card, t)),
+    communities: read.data.map((card) => cardDtoToCommunity(card, t)),
     isLoading: false,
   };
 }

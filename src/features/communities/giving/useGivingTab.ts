@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useIsFetching } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { communityKeyRoots } from "../api/communityQueryKeys";
+import { useCommunitySource } from "../api/useCommunitySource";
 import { canEditCommunityGiving } from "../communityStaffRole";
 import type { LivingCommunity } from "../community.model";
 import type { CommunityRole } from "../membership.types";
@@ -42,11 +43,16 @@ export function useGivingTab({
   givingMethodCount,
   living,
 }: GivingTabOptions): GivingTabState {
-  const { demoMode } = useDemoMode();
+  const { capabilities } = useCommunitySource();
   const canEditGiving =
-    canEditCommunityGiving(role, demoMode) && living.isArchived !== true;
+    canEditCommunityGiving(role, capabilities.isOwnerEditorOpenToModerators) &&
+    living.isArchived !== true;
   const isGivingVisible = givingMethodCount > 0 || canEditGiving;
-  useDropStaleGivingParam(living.slug, isGivingVisible, demoMode);
+  useDropStaleGivingParam(
+    living.slug,
+    isGivingVisible,
+    capabilities.isServerKept,
+  );
   return { canEditGiving, isGivingVisible };
 }
 
@@ -56,13 +62,16 @@ export function useGivingTab({
 function useDropStaleGivingParam(
   slug: string,
   isGivingVisible: boolean,
-  isDemoMode: boolean,
+  isServerKept: boolean,
 ) {
   const [searchParams, setSearchParams] = useSearchParams();
-  // Demo answers synchronously from the session; live waits for the detail
-  // query (its key starts with this prefix) to stop fetching.
-  const detailFetchCount = useIsFetching({ queryKey: ["community", slug] });
-  const isSettled = isDemoMode || detailFetchCount === 0;
+  // An adapter that is not server kept answers synchronously from the
+  // session; a server kept one waits for the detail query (its key starts
+  // with this prefix) to stop fetching.
+  const detailFetchCount = useIsFetching({
+    queryKey: communityKeyRoots.detail(slug),
+  });
+  const isSettled = !isServerKept || detailFetchCount === 0;
   const isStaleGivingParam =
     searchParams.get("tab") === GIVING_TAB_ID && isSettled && !isGivingVisible;
   const hasDroppedStaleParamRef = useRef(false);

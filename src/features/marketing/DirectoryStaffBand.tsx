@@ -2,7 +2,7 @@ import { FiEdit2, FiShield } from "react-icons/fi";
 import { Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { routes } from "../../app/routeMap";
-import { useHasStaffRole } from "../auth/api/useMyStaffRoles";
+import { useCanOpenRoute } from "../../app/authGate";
 import { useStaffCapabilities } from "../admin/staffCapabilities/useStaffCapabilities";
 import { adminListingEditPath } from "../admin/api/adminListingEdit.api";
 import { useDirectorySource } from "./api/useDirectorySource";
@@ -11,6 +11,7 @@ import {
   StaffBandChips,
   type ReportableSafeSpaceStatus,
 } from "./DirectoryStaffBandChips";
+import { useCanSeeDirectoryStaffBand } from "./useCanSeeDirectoryStaffBand";
 import { DirectoryVisitorViewToggle } from "./DirectoryVisitorViewToggle";
 import styles from "./DirectoryStaffBand.module.css";
 
@@ -36,10 +37,11 @@ function reportableSafeSpaceStatus(
  * the moderator surface, so a band there would point at the console its reader
  * is already standing in.
  *
- * In the demo only a simulated admin holds `directory_moderator` (see
- * `useMyStaffRoles`), so the band follows the role switcher. That admin sees
- * the admin listing editor link too
- * (`capabilities.isListingEditorOpenToModerators`).
+ * The band follows the route gate (user decision D8, 2026-12-04): it shows
+ * for whoever opens the listing queue or the safe-space console, which is any
+ * moderator, an admin, or a `directory_moderator` grant holder. Each control
+ * shows when the page it links to opens to the viewer. The demo answers
+ * through the role switcher, because the gate reads the simulated role.
  */
 export function DirectoryStaffBand({
   place,
@@ -68,22 +70,28 @@ function StaffBandForModerators({
   onEnterVisitorView: () => void;
 }) {
   const { t } = useTranslation();
-  const isDirectoryModerator = useHasStaffRole("directory_moderator");
-  const { canEditPlatformListing } = useStaffCapabilities();
+  const { role } = useStaffCapabilities();
+  const canOpenRoute = useCanOpenRoute(role);
+  const canSeeStaffBand = useCanSeeDirectoryStaffBand();
   const source = useDirectorySource();
-  if (!isDirectoryModerator) return null;
+  if (!canSeeStaffBand) return null;
 
   const listingReference = place.ref;
   const safeSpaceStatus = reportableSafeSpaceStatus(place);
   const isBadgeDueForReReview = place.isBadgeDueForReReview === true;
-  // The edit route and its PATCH are Admin only, so a moderator without the
-  // admin role never sees the link. An owned listing is edited by its owner
-  // (the PATCH answers 409 LISTING_HAS_OWNER), so the link needs an ownerless
-  // listing too.
-  const isAdmin =
-    source.capabilities.isListingEditorOpenToModerators ||
-    canEditPlatformListing;
-  const isEditableByAdmin = isAdmin && place.isUnclaimed === true;
+  // The edit route and its PATCH are Admin only, so live the gate closes the
+  // page to a moderator and the link stays hidden. The demo source opens the
+  // editor to every directory moderator
+  // (`capabilities.isListingEditorOpenToModerators`), as it did before. An
+  // owned listing is edited by its owner (the PATCH answers 409
+  // LISTING_HAS_OWNER), so the link needs an ownerless listing too.
+  const isEditableByAdmin =
+    Boolean(listingReference) &&
+    place.isUnclaimed === true &&
+    (source.capabilities.isListingEditorOpenToModerators ||
+      canOpenRoute(adminListingEditPath(listingReference ?? "")));
+  const canOpenListingQueue = canOpenRoute(routes.adminListings);
+  const canOpenSafeSpaceConsole = canOpenRoute(routes.adminSafeSpaces);
 
   return (
     <section className={styles.band} aria-labelledby={LABEL_ID}>
@@ -121,7 +129,7 @@ function StaffBandForModerators({
               {t("marketing:directory.detail.staffBand.editListing")}
             </Button>
           )}
-          {listingReference && (
+          {canOpenListingQueue && listingReference && (
             <Button
               variant="ghost-dark"
               size="sm"
@@ -130,7 +138,7 @@ function StaffBandForModerators({
               {t("marketing:directory.detail.staffBand.openInQueue")}
             </Button>
           )}
-          {safeSpaceStatus && (
+          {canOpenSafeSpaceConsole && safeSpaceStatus && (
             <Button variant="ghost-dark" size="sm" to={routes.adminSafeSpaces}>
               {t("marketing:directory.detail.staffBand.safeSpaceReview")}
             </Button>

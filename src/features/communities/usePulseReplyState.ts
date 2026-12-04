@@ -7,6 +7,7 @@ import type { Post, PostReply } from "./community.model";
 import type { Person } from "./communityDetails";
 import type { CommunityTakedownInput } from "./api/communities.api";
 import { replyDtoToPostReply } from "./api/communities.adapters";
+import { communityKeyRoots } from "./api/communityQueryKeys";
 import { useCommunityReplies } from "./api/useCommunityReplies";
 import {
   useDeleteCommunityReply,
@@ -48,30 +49,41 @@ interface PulseReplyOverride {
 const LOCAL_REPLY_ID_PREFIX = "local-reply-";
 
 /**
- * Resolve one reply's action set. Live mode trusts the DTO's own flags (the
- * same ones the Discussion view honours); demo mode has no backend, so it
- * falls back to ownership.
+ * Resolve one reply's action set. With server content permissions it trusts
+ * the DTO's own flags (the same ones the Discussion view honours); without
+ * them there is no backend to say, so it falls back to ownership. A reply
+ * with no id is still being sent only when the write is server kept.
  */
 export function resolvePulseReplyPermissions({
   reply,
   isOwnReply,
   isMember,
-  demoMode,
+  isServerKept,
+  hasServerContentPermissions,
 }: {
   reply: PostReply;
   isOwnReply: boolean;
   isMember: boolean;
-  demoMode: boolean;
+  isServerKept: boolean;
+  hasServerContentPermissions: boolean;
 }): PulseReplyPermissions {
-  const isSending = !demoMode && !reply.id;
+  const isSending = isServerKept && !reply.id;
   const isDeleted = !!reply.deleted;
   const canEdit =
-    !isSending && (demoMode ? isOwnReply : !!reply.canEdit) && !isDeleted;
+    !isSending &&
+    (!hasServerContentPermissions ? isOwnReply : !!reply.canEdit) &&
+    !isDeleted;
   const canDelete =
-    !isSending && (demoMode ? isOwnReply : !!reply.canDelete) && !isDeleted;
+    !isSending &&
+    (!hasServerContentPermissions ? isOwnReply : !!reply.canDelete) &&
+    !isDeleted;
   const canRestore =
-    !isSending && (demoMode ? isOwnReply && isDeleted : !!reply.canRestore);
-  const canViewHistory = !isSending && !demoMode && !!reply.canViewHistory;
+    !isSending &&
+    (!hasServerContentPermissions
+      ? isOwnReply && isDeleted
+      : !!reply.canRestore);
+  const canViewHistory =
+    !isSending && hasServerContentPermissions && !!reply.canViewHistory;
   const canReport = !isSending && isMember && !isOwnReply && !isDeleted;
   return {
     isOwnReply,
@@ -96,20 +108,23 @@ export function buildPulseReplyEntries({
   overrides,
   locallyAddedReplyIds,
   isMember,
-  demoMode,
+  isServerKept,
+  hasServerContentPermissions,
   isOwnLiveReply,
 }: {
   replies: PostReply[];
   overrides: Record<string, PulseReplyOverride>;
   locallyAddedReplyIds: Set<string>;
   isMember: boolean;
-  demoMode: boolean;
+  isServerKept: boolean;
+  hasServerContentPermissions: boolean;
   isOwnLiveReply: (reply: PostReply) => boolean;
 }): PulseReplyEntry[] {
   return replies.map((reply, replyIndex) => {
-    const key = reply.id ?? `${demoMode ? "demo" : "sending"}-${replyIndex}`;
-    const shownReply = demoMode ? { ...reply, ...overrides[key] } : reply;
-    const isOwnReply = demoMode
+    const key =
+      reply.id ?? `${!isServerKept ? "demo" : "sending"}-${replyIndex}`;
+    const shownReply = !isServerKept ? { ...reply, ...overrides[key] } : reply;
+    const isOwnReply = !hasServerContentPermissions
       ? reply.author.name === "You" ||
         (!!reply.id && locallyAddedReplyIds.has(reply.id))
       : isOwnLiveReply(reply);
@@ -120,7 +135,8 @@ export function buildPulseReplyEntries({
         reply: shownReply,
         isOwnReply,
         isMember,
-        demoMode,
+        isServerKept,
+        hasServerContentPermissions,
       }),
     };
   });
@@ -145,13 +161,14 @@ function dedupeRepliesById(replies: PostReply[]): PostReply[] {
 export function usePulseReplyThread({
   post,
   viewer,
-  demoMode,
+  isServerKept,
   isThreadInitiallyOpen,
   onReplyPost,
 }: {
   post: Post;
   viewer: Person | null;
-  demoMode: boolean;
+  /** The adapter's `isServerKept`: without it a reply never round-trips. */
+  isServerKept: boolean;
   isThreadInitiallyOpen: boolean;
   onReplyPost?: (
     id: string,
@@ -204,9 +221,10 @@ export function usePulseReplyThread({
       author: viewer ?? { initials: "?", name: "", tint: "plum" },
       text,
       createdAt: new Date().toISOString(),
-      // Demo never round-trips, so its reply needs a local id to be edited
-      // or deleted. A live one stays id-less ("Sending") until the refetch.
-      id: demoMode
+      // Without `isServerKept` a reply never round-trips, so it needs a local
+      // id to be edited or deleted. A server kept one stays id-less
+      // ("Sending") until the refetch.
+      id: !isServerKept
         ? `${LOCAL_REPLY_ID_PREFIX}${Date.now()}-${added.length}`
         : undefined,
     };
@@ -247,7 +265,7 @@ export function usePulseReplyThread({
  *
  * A plain hook (no JSX), so the per-component line limit doesn't apply here.
  */
-export function usePulseReplyActions(post: Post, demoMode: boolean) {
+export function usePulseReplyActions(post: Post, isServerKept: boolean) {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -280,7 +298,9 @@ export function usePulseReplyActions(post: Post, demoMode: boolean) {
   function refetchLoadedReplies() {
     const loadedQueries = queryClient
       .getQueryCache()
-      .findAll({ queryKey: ["community-post-replies", slug, post.id] })
+      .findAll({
+        queryKey: communityKeyRoots.postRepliesOfPost(slug, post.id),
+      })
       .filter((query) => query.state.data !== undefined);
     for (const query of loadedQueries) {
       void query.fetch().catch(() => {});
@@ -292,7 +312,7 @@ export function usePulseReplyActions(post: Post, demoMode: boolean) {
       setEditingReplyKey(null);
       showToast(t("communities:detail.thread.editSavedToast"), "success");
     };
-    if (demoMode) {
+    if (!isServerKept) {
       overrideReply(entry.key, { text, editedAt: new Date().toISOString() });
       editSaved();
       return;
@@ -330,7 +350,7 @@ export function usePulseReplyActions(post: Post, demoMode: boolean) {
           : t("communities:detail.thread.deletedToast"),
         "success",
       );
-    if (demoMode) {
+    if (!isServerKept) {
       setDeleteTarget(null);
       overrideReply(target.key, { deleted: true });
       successToast();
@@ -361,7 +381,7 @@ export function usePulseReplyActions(post: Post, demoMode: boolean) {
   function runRestore(entry: PulseReplyEntry) {
     const restored = () =>
       showToast(t("communities:detail.thread.restoredToast"), "success");
-    if (demoMode) {
+    if (!isServerKept) {
       overrideReply(entry.key, { deleted: false });
       restored();
       return;

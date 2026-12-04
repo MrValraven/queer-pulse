@@ -8,7 +8,6 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import { communityPath } from "../../app/routeMap";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { Button } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
@@ -16,6 +15,7 @@ import type { TFunction } from "../../shared/i18n/types";
 import { useCommunityCopy } from "./useCommunityCopy";
 import type { JoinRefusalPanelKind } from "./api/communityJoin.api";
 import { useIsWithdrawingJoinRequest } from "./api/useCommunityJoin";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useWithdrawJoinRequestWithFeedback } from "./api/useWithdrawJoinRequestWithFeedback";
 import { frozenBodyKeyFor, frozenTitleKeyFor } from "./communityFrozenCopy";
 import { WithdrawJoinRequestModal } from "./WithdrawJoinRequestModal";
@@ -124,7 +124,7 @@ function PendingRequestWithdraw({
   onClose: () => void;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useCommunitySource().capabilities;
   const { withdrawRequest } = useCommunityMembership();
   const withdrawFlow = useWithdrawJoinRequestWithFeedback(slug);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -138,7 +138,7 @@ function PendingRequestWithdraw({
   const confirmWithdraw = () => {
     if (hasSentWithdrawRef.current || isWithdrawing) return;
     hasSentWithdrawRef.current = true;
-    if (demoMode) withdrawRequest(slug);
+    if (!isServerKept) withdrawRequest(slug);
     withdrawFlow.withdraw(() => {
       hasSentWithdrawRef.current = false;
       setIsConfirming(false);

@@ -1,19 +1,15 @@
-import {
-  elevatingCapabilities,
-  requiredCapability,
-  requiredRole,
-} from "../../../app/authGate";
+import { isRouteOpenToViewer } from "../../../app/authGate";
+import type { TeamRole } from "../adminRole";
 import type {
   PlatformLogPartyView,
   PlatformLogRowView,
 } from "./api/platformLog.adapters";
 
 export interface PlatformLogViewer {
-  /** Holds the admin tier the rail's admin-only entries need
-   *  (`seesAdminOnlyRail`): the account's own role live, the simulated role
-   *  in the demo. */
-  isAdmin: boolean;
-  /** Additive staff-role grants held on top of the moderator tier, as
+  /** The role the viewer acts as, as `useStaffCapabilities` answers it: the
+   *  account's own role live, the simulated role in the demo. */
+  role: TeamRole;
+  /** Additive staff-role grants held on top of the role, as
    *  `useMyStaffRoles` answers them for the rail. */
   staffRoles: readonly string[];
   /** The member the log is filtered by, if any. */
@@ -21,26 +17,18 @@ export interface PlatformLogViewer {
 }
 
 /**
- * Mirrors the client route gate for someone who already reaches this page
- * (a moderator or an admin), so a moderator never follows a subject link that
- * bounces them back to the homepage.
+ * Whether the route gate opens `route` to this viewer, so a moderator never
+ * follows a subject link that bounces them back to the homepage. The one
+ * source is `isRouteOpenToViewer`, the same call the admin rail makes.
  */
 export function canViewerOpenRoute(
   route: string,
   viewer: PlatformLogViewer,
 ): boolean {
-  if (viewer.isAdmin) return true;
-  const pathname = route.split(/[?#]/)[0] || "/";
-  const holdsAny = (capabilities: readonly string[]) =>
-    capabilities.some((capability) => viewer.staffRoles.includes(capability));
-  if (
-    requiredRole(pathname) === "admin" &&
-    !holdsAny(elevatingCapabilities(pathname))
-  ) {
-    return false;
-  }
-  const capability = requiredCapability(pathname);
-  return !capability || viewer.staffRoles.includes(capability);
+  return isRouteOpenToViewer(route, {
+    role: viewer.role,
+    staffRoles: viewer.staffRoles,
+  });
 }
 
 function partyForViewer(

@@ -11,8 +11,7 @@ import { elevatingCapabilities, requiredRole } from "./authGate";
 import { routes } from "./routeMap";
 
 function navDestinations(options: {
-  isFullConsole: boolean;
-  isAdmin: boolean;
+  role: "member" | "moderator" | "admin";
   staffRoles: StaffRoleId[];
 }): string[] {
   return visibleAdminNavSections(options).flatMap((section) =>
@@ -60,8 +59,7 @@ describe("Leads directory gate", () => {
   it("puts Leads on a grant holder's rail with the badge", () => {
     expect(
       reachesLeads({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["music_manager_producer"],
       }),
     ).toBe(true);
@@ -83,13 +81,10 @@ describe("Leads directory gate", () => {
   });
 
   it("leaves it off a moderator's and a partnerships holder's rail", () => {
-    expect(
-      reachesLeads({ isFullConsole: true, isAdmin: false, staffRoles: [] }),
-    ).toBe(false);
+    expect(reachesLeads({ role: "moderator", staffRoles: [] })).toBe(false);
     expect(
       reachesLeads({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["partnerships"],
       }),
     ).toBe(false);

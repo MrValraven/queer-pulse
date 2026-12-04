@@ -1,10 +1,11 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useFormat } from "../../../shared/i18n/format";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { CommunityEvent } from "../community.model";
 import { pulseEventToCommunityEvent } from "./communities.adapters";
-import { getCommunityUpcomingGatherings } from "./communityUpcomingGatherings.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import type { CommunityUpcomingGatheringsDTO } from "./communityUpcomingGatherings.api";
+import { useCommunityPagedRead } from "./useCommunityPagedRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 export interface CommunityUpcomingGatheringsResult {
   /** Every page loaded so far, soonest first. */
@@ -39,8 +40,10 @@ const EMPTY: CommunityUpcomingGatheringsResult = {
  * therefore an empty list, so the Events tab told every prospective member
  * "No gatherings on the calendar yet" no matter how full the calendar was.
  *
- * Demo mode short-circuits to `EMPTY`, exactly as `useCommunityPulse` does:
- * the prototype keeps reading the mock `living.events`.
+ * Read through the communities port (`source/posts.ts`). The demo snapshot
+ * answers null (no lane), and the hook hands back `EMPTY` then, exactly as
+ * `useCommunityPulse` does: the prototype keeps reading the mock
+ * `living.events`.
  *
  * Paged at 10 by the server. Two surfaces subscribe to this one query (the
  * detail state hook, which feeds the events into the hub's view-model and the
@@ -52,31 +55,33 @@ export function useCommunityUpcomingGatherings(
   options: { enabled?: boolean } = {},
 ): CommunityUpcomingGatheringsResult {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { t } = useTranslation();
   const fmt = useFormat();
-  const query = useInfiniteQuery({
-    queryKey: ["community-upcoming-gatherings", slug],
-    enabled: !demoMode && enabled && Boolean(slug),
+  const paged = useCommunityPagedRead<CommunityUpcomingGatheringsDTO, null>({
+    queryKey: communityKeysFor(source.scope).upcomingGatherings(slug),
+    snapshot: source.upcomingGatheringsSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    readPage: (page) => source.readUpcomingGatheringsPage(slug!, page),
     initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      getCommunityUpcomingGatherings(slug!, pageParam),
     getNextPageParam: (lastPage) =>
       lastPage.hasMore ? lastPage.page + 1 : undefined,
+    enabled: enabled && Boolean(slug),
   });
 
-  if (demoMode) return EMPTY;
-  if (!query.data) {
+  // The snapshot answered null: the adapter keeps no lane (demo).
+  if (paged.isSnapshotAnswered) return EMPTY;
+  if (!paged.pages) {
     return {
       ...EMPTY,
-      isLoading: query.isLoading,
-      isError: query.isError,
-      refetch: () => void query.refetch(),
+      isLoading: paged.isLoading,
+      isError: paged.isError,
+      refetch: paged.refetch,
     };
   }
 
   const onlineLabel = t("gatherings:spots.online");
-  const events = query.data.pages.flatMap((page) =>
+  const events = paged.pages.flatMap((page) =>
     page.items.map((gathering) =>
       pulseEventToCommunityEvent(
         {
@@ -112,9 +117,9 @@ export function useCommunityUpcomingGatherings(
     events,
     isLoading: false,
     isError: false,
-    hasMore: query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    loadMore: () => void query.fetchNextPage(),
-    refetch: () => void query.refetch(),
+    hasMore: paged.hasNextPage,
+    isLoadingMore: paged.isFetchingNextPage,
+    loadMore: paged.fetchNextPage,
+    refetch: paged.refetch,
   };
 }

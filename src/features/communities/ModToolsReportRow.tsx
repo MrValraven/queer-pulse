@@ -15,12 +15,11 @@ import type { IconType } from "react-icons";
 import { Avatar, Button } from "../../shared/components/ui";
 import { communityHref } from "../../app/routeMap";
 import { INACTIVE_MEMBER_LABEL_KEY } from "../../shared/api/refs";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { REASON_LABEL_KEYS } from "../safety/reportReasons";
 import { useCommunityCopy } from "./useCommunityCopy";
 import type { ModReport } from "./community.model";
 import type { CommunityReportSeverity } from "./api/communities.api";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useCommunityTime } from "./communityTime";
 import styles from "./ModToolsPanels.module.css";
 
@@ -104,7 +103,7 @@ export function ModToolsReportRow({
   onEscalate: (report: ModReport) => void;
 }) {
   const { t, kind } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const communityTime = useCommunityTime();
 
   // Demo mocks author a free-text `reason`; live rows carry a stable
@@ -210,7 +209,7 @@ export function ModToolsReportRow({
           <Avatar
             initials={author.initials}
             tint={author.tint}
-            src={photoOf(author, demoMode)}
+            src={source.photoOf(author)}
             size={28}
           />
         )}

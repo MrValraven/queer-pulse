@@ -1,29 +1,23 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { getFeaturedCommunity } from "./communities.api";
-import { cardDtoToCommunity } from "./communities.adapters";
-import { communities } from "../../homepage/data/communities";
-import { localizeDemoCommunity } from "../memberCountLabel";
 import type { Community } from "../../homepage/data/types";
-import {
-  getDemoFeaturedSlug,
-  subscribeDemoFeatured,
-} from "../featuredCommunity.demo";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * The platform-wide featured community (the `/communities` header
  * spotlight), or `null` when no community is currently featured.
  *
- * Demo mode reads the module-level `featuredCommunity.demo.ts` store (kept in
- * sync by the admin console's `useUpdateAdminCommunity` toggle) and looks the
- * slug up in the directory's own static registry (see that file's doc
- * comment for why a demo toggle can land on a slug the directory doesn't
- * recognize: the hook answers a graceful `null`). `useSyncExternalStore` re-renders
- * this hook the moment the admin toggle fires, with no network round-trip to
- * invalidate. Live mode calls `GET /communities/featured` and adapts the
- * result through the existing `cardDtoToCommunity`, same as `useCommunities`.
+ * Read through the communities port (`source/directory.ts`). Demo reads the
+ * module-level `featuredCommunity.demo.ts` store (kept in sync by the admin
+ * console's `useUpdateAdminCommunity` toggle) and looks the slug up in the
+ * directory's own static registry (see that file's doc comment for why a demo
+ * toggle can land on a slug the directory doesn't recognize: the hook answers
+ * a graceful `null`). `useSyncExternalStore` re-renders this hook the moment
+ * the admin toggle fires, with no network round-trip to invalidate. Live
+ * calls `GET /communities/featured` and adapts the result through
+ * `cardDtoToCommunity`, same as `useCommunities`.
  */
 export function useFeaturedCommunity(
   options: { enabled?: boolean } = {},
@@ -51,34 +45,28 @@ export function useFeaturedCommunityState(
   options: { enabled?: boolean } = {},
 ): FeaturedCommunityState {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
-  const { t, language } = useTranslation();
+  const source = useCommunitySource();
+  const { language } = useTranslation();
 
-  const demoSlug = useSyncExternalStore(
-    subscribeDemoFeatured,
-    getDemoFeaturedSlug,
-    getDemoFeaturedSlug,
+  // The port's answer in render (demo), or undefined when it fetches (live).
+  // Demo's pick lives in a local store, so the subscription re-renders this
+  // hook the moment the admin toggle fires; the snapshot keeps one card
+  // identity per pick and language.
+  const snapshot = useSyncExternalStore(
+    source.subscribeToFeatured,
+    source.featuredSnapshot,
+    source.featuredSnapshot,
   );
 
   const query = useQuery<Community | null>({
-    queryKey: ["communities", "featured", demoMode, language],
+    queryKey: communityKeysFor(source.scope).featured(language),
     // Callers gate this off where a featured hero has no place (the
     // directory's Joined pick), so the request is only made when it is used.
-    enabled: !demoMode && enabled,
-    queryFn: async () => {
-      const dto = await getFeaturedCommunity();
-      return dto ? cardDtoToCommunity(dto, t) : null;
-    },
+    enabled: snapshot === undefined && enabled,
+    queryFn: () => source.readFeatured(),
   });
 
-  // The demo twin of the live adapter's translated count, memoised so the
-  // card keeps one identity between renders.
-  const demoCommunity = useMemo(() => {
-    const found = communities.find((community) => community.slug === demoSlug);
-    return found ? localizeDemoCommunity(found, t) : null;
-  }, [demoSlug, t]);
-
   if (!enabled) return { community: null, isPending: false };
-  if (demoMode) return { community: demoCommunity, isPending: false };
+  if (snapshot !== undefined) return { community: snapshot, isPending: false };
   return { community: query.data ?? null, isPending: query.isPending };
 }

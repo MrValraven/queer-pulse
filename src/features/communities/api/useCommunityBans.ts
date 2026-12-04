@@ -1,13 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import {
-  getCommunityBans,
-  liftCommunityBan,
-  updateCommunityBan,
-  type CommunityBanDTO,
-  type CommunityRuleOptionDTO,
-  type UpdateCommunityBanInput,
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type {
+  CommunityBanDTO,
+  CommunityBanListDTO,
+  CommunityRuleOptionDTO,
+  UpdateCommunityBanInput,
 } from "./communityBans.api";
+import { communityKeyRoots, communityKeysFor } from "./communityQueryKeys";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 export interface CommunityBansResult {
   bans: CommunityBanDTO[];
@@ -37,30 +37,21 @@ export interface CommunityBansResult {
 export function useCommunityBans(
   slug: string | undefined,
 ): CommunityBansResult {
-  const { demoMode } = useDemoMode();
-  const query = useQuery({
-    queryKey: ["community-bans", slug],
-    enabled: !demoMode && Boolean(slug),
-    queryFn: () => getCommunityBans(slug!),
+  const source = useCommunitySource();
+  const read = useCommunityRead<CommunityBanListDTO>({
+    queryKey: communityKeysFor(source.scope).bans(slug),
+    snapshot: source.communityBansSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    read: () => source.readCommunityBans(slug!),
+    enabled: Boolean(slug),
   });
-
-  if (demoMode) {
-    return {
-      bans: [],
-      rules: [],
-      rulesVersion: 1,
-      isLoading: false,
-      isError: false,
-      refetch: () => {},
-    };
-  }
   return {
-    bans: query.data?.bans ?? [],
-    rules: query.data?.rules ?? [],
-    rulesVersion: query.data?.rulesVersion ?? 1,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    refetch: () => void query.refetch(),
+    bans: read.data?.bans ?? [],
+    rules: read.data?.rules ?? [],
+    rulesVersion: read.data?.rulesVersion ?? 1,
+    isLoading: read.isLoading,
+    isError: read.isError,
+    refetch: read.refetch,
   };
 }
 
@@ -83,7 +74,7 @@ export function useCommunityBans(
  * is invalidated.
  */
 export function useUpdateCommunityBan(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<
     CommunityBanDTO | null,
@@ -92,16 +83,14 @@ export function useUpdateCommunityBan(slug: string) {
   >({
     // The panel toasts its own failure, so silence the global duplicate.
     meta: { silentError: true },
-    mutationFn: async ({ memberSlug, input }) => {
-      if (demoMode) return null;
-      return updateCommunityBan(slug, memberSlug, input);
-    },
+    mutationFn: ({ memberSlug, input }) =>
+      source.updateCommunityBan(slug, memberSlug, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ["community-bans", slug],
+        queryKey: communityKeyRoots.bans(slug),
       });
       void queryClient.invalidateQueries({
-        queryKey: ["community-ban-ratifications", slug],
+        queryKey: communityKeyRoots.banRatifications(slug),
       });
     },
   });
@@ -116,18 +105,17 @@ export function useUpdateCommunityBan(slug: string) {
  * detail changes as a result.
  */
 export function useLiftCommunityBan(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, { memberSlug: string }>({
     // The panel toasts its own failure, so silence the global duplicate.
     meta: { silentError: true },
     mutationFn: async ({ memberSlug }) => {
-      if (demoMode) return;
-      await liftCommunityBan(slug, memberSlug);
+      await source.liftCommunityBan(slug, memberSlug);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ["community-bans", slug],
+        queryKey: communityKeyRoots.bans(slug),
       });
     },
   });

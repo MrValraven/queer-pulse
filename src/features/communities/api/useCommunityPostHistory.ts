@@ -1,17 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { memberRefDisplayName } from "../../../shared/api/refs";
 import type { TFunction } from "../../../shared/i18n/types";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import type { PostRevisionEntry } from "../../forum/EditHistoryModal";
-import {
-  getCommunityPostHistory,
-  getCommunityReplyHistory,
-} from "./communities.api";
 import type {
   CommunityPostHistoryEntry,
+  CommunityPostHistoryResponse,
   CommunityReplyHistoryEntry,
+  CommunityReplyHistoryResponse,
 } from "./communities.api";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 function authorName(
   entry: { author: CommunityPostHistoryEntry["author"] },
@@ -47,27 +46,28 @@ function replyEntryToRevision(
   };
 }
 
-// Demo has no server-side revision store; the history modal shows an empty
-// timeline in demo mode. Live fetches lazily (gated by `enabled` — only when
-// the modal opens).
+// Read through the communities port (`source/posts.ts`). Demo has no
+// server-side revision store, so its snapshot answers an empty timeline. Live
+// fetches lazily (gated by `enabled`: only when the modal opens).
 export function useCommunityPostHistory(
   slug: string,
   postId: string | undefined,
   enabled: boolean,
 ): { revisions: PostRevisionEntry[]; isLoading: boolean } {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
-  const live = !demoMode && enabled && !!postId;
-  const query = useQuery({
-    queryKey: ["community-post-history", slug, postId],
-    enabled: live,
-    queryFn: () => getCommunityPostHistory(slug, postId as string),
+  const source = useCommunitySource();
+  const isRequested = enabled && !!postId;
+  const read = useCommunityRead<CommunityPostHistoryResponse>({
+    queryKey: communityKeysFor(source.scope).postHistory(slug, postId),
+    snapshot: source.postHistorySnapshot(slug, postId),
+    read: () => source.readPostHistory(slug, postId as string),
+    enabled: isRequested,
   });
   return {
-    revisions: (query.data?.revisions ?? []).map((entry) =>
+    revisions: (read.data?.revisions ?? []).map((entry) =>
       postEntryToRevision(entry, t),
     ),
-    isLoading: live && query.isLoading,
+    isLoading: isRequested && read.isLoading,
   };
 }
 
@@ -78,18 +78,23 @@ export function useCommunityReplyHistory(
   enabled: boolean,
 ): { revisions: PostRevisionEntry[]; isLoading: boolean } {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
-  const live = !demoMode && enabled && !!postId && !!replyId;
-  const query = useQuery({
-    queryKey: ["community-reply-history", slug, postId, replyId],
-    enabled: live,
-    queryFn: () =>
-      getCommunityReplyHistory(slug, postId as string, replyId as string),
+  const source = useCommunitySource();
+  const isRequested = enabled && !!postId && !!replyId;
+  const read = useCommunityRead<CommunityReplyHistoryResponse>({
+    queryKey: communityKeysFor(source.scope).replyHistory(
+      slug,
+      postId,
+      replyId,
+    ),
+    snapshot: source.replyHistorySnapshot(slug, postId, replyId),
+    read: () =>
+      source.readReplyHistory(slug, postId as string, replyId as string),
+    enabled: isRequested,
   });
   return {
-    revisions: (query.data?.revisions ?? []).map((entry) =>
+    revisions: (read.data?.revisions ?? []).map((entry) =>
       replyEntryToRevision(entry, t),
     ),
-    isLoading: live && query.isLoading,
+    isLoading: isRequested && read.isLoading,
   };
 }

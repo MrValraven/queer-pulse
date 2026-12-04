@@ -1,9 +1,9 @@
 import { AnimatePresence, m } from "motion/react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useMotionPrefs } from "../../../app/providers/motionPrefs";
 import { Collapse } from "../../../shared/components/ui/Collapse";
 import { FadeIn } from "../../../shared/components/ui/FadeIn";
 import type { GatheringDetail } from "../../gatherings/data";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import { eventScope } from "../quizshowScope";
 import { QuizshowWinToEarn } from "../winBadges/QuizshowWinToEarn";
 import { QuizshowEventBanner } from "./QuizshowEventBanner";
@@ -20,9 +20,9 @@ export function QuizshowEventSection({
   gathering: GatheringDetail;
 }) {
   const summary = useQuizshowEventSummary(gathering);
-  const { demoMode } = useDemoMode();
+  const { hasOrganizerGate } = useQuizshowSource().capabilities;
   const { reducedMotion } = useMotionPrefs();
-  const canDelete = demoMode || gathering.viewerIsOrganizer === true;
+  const canDelete = !hasOrganizerGate || gathering.viewerIsOrganizer === true;
   const liveSessionCode = summary?.liveSessionCode ?? null;
   const hasResults = summary?.hasResults === true;
   const winBadges = summary?.winBadges ?? null;

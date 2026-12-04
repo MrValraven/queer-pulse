@@ -1,23 +1,19 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import { demoGetBadgeAdmin, demoGetBadges } from "../communityBadgesDemoStore";
-import { useDemoBadgeViewerResolver } from "../useDemoBadgeViewer";
-import {
-  getCommunityBadgeAdmin,
-  getCommunityBadges,
-  type CommunityBadgeAdminResponse,
-  type CommunityBadgesResponse,
+import { useCommunitySource } from "../../api/useCommunitySource";
+import type {
+  CommunityBadgeAdminResponse,
+  CommunityBadgesResponse,
 } from "./communityBadges.api";
-import { communityBadgeKeys, demoViewerKeyPart } from "./communityBadgeKeys";
+import { communityBadgeKeysFor } from "./communityBadgeKeys";
 
 /**
- * A community's badges. Demo answers from the demo badge store, so a refusal
- * the store throws (a space, a visitor reading a gated board) is the query's
- * error, the same as a live 4xx. Demo data never goes stale on its own: the
- * badge writes invalidate the key, and the key carries what the store reads off
- * the viewer (member or not, and the seat), so a demo join, leave or role
- * change reads under a fresh key.
+ * A community's badges, read through the communities port. A refusal the
+ * adapter answers (a space, a visitor reading a gated board) is the query's
+ * error in both modes. An adapter that is not server kept answers from a
+ * store that never changes on its own, so its answers stay fresh until a
+ * badge write invalidates the key; the key carries the port's viewer part,
+ * so a demo join, leave or role change reads under a fresh key.
  */
 
 interface BadgeQueryOptions {
@@ -30,21 +26,17 @@ export function useCommunityBadges(
   options: BadgeQueryOptions = {},
 ): UseQueryResult<CommunityBadgesResponse> {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { language } = useTranslation();
-  const resolveViewer = useDemoBadgeViewerResolver();
-  const viewer = demoMode ? resolveViewer(slug ?? "") : null;
   return useQuery<CommunityBadgesResponse>({
-    queryKey: communityBadgeKeys.list(
+    queryKey: communityBadgeKeysFor(source.scope).list(
       slug ?? "",
-      demoMode,
       language,
-      viewer ? demoViewerKeyPart(viewer) : [],
+      source.badgeViewerKeyPart(slug ?? ""),
     ),
     enabled: enabled && Boolean(slug),
-    staleTime: demoMode ? Infinity : undefined,
-    queryFn: () =>
-      viewer ? demoGetBadges(slug!, viewer) : getCommunityBadges(slug!),
+    staleTime: source.capabilities.isServerKept ? undefined : Infinity,
+    queryFn: () => source.readCommunityBadges(slug!),
   });
 }
 
@@ -54,20 +46,16 @@ export function useCommunityBadgeAdmin(
   options: BadgeQueryOptions = {},
 ): UseQueryResult<CommunityBadgeAdminResponse> {
   const { enabled = true } = options;
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { language } = useTranslation();
-  const resolveViewer = useDemoBadgeViewerResolver();
-  const viewer = demoMode ? resolveViewer(slug ?? "") : null;
   return useQuery<CommunityBadgeAdminResponse>({
-    queryKey: communityBadgeKeys.manage(
+    queryKey: communityBadgeKeysFor(source.scope).manage(
       slug ?? "",
-      demoMode,
       language,
-      viewer ? demoViewerKeyPart(viewer) : [],
+      source.badgeViewerKeyPart(slug ?? ""),
     ),
     enabled: enabled && Boolean(slug),
-    staleTime: demoMode ? Infinity : undefined,
-    queryFn: () =>
-      viewer ? demoGetBadgeAdmin(slug!, viewer) : getCommunityBadgeAdmin(slug!),
+    staleTime: source.capabilities.isServerKept ? undefined : Infinity,
+    queryFn: () => source.readCommunityBadgeAdmin(slug!),
   });
 }

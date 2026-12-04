@@ -190,8 +190,10 @@ describe("AdminForumReviewPage", () => {
   it("an approval refused in an archived community says declining still works", async () => {
     const queueSpy = serveOneThreadEveryTime();
     vi.spyOn(adminForumReviewApi, "reviewForumThread").mockRejectedValue(
-      new ApiError(403, "This community is archived.", {
-        code: "FORUM_COMMUNITY_ARCHIVED",
+      // F1 answers an archived community with 409 COMMUNITY_ARCHIVED, the
+      // same status as "someone decided first".
+      new ApiError(409, "This community has been archived. It is read-only.", {
+        code: "COMMUNITY_ARCHIVED",
       }),
     );
     renderPage();
@@ -210,6 +212,16 @@ describe("AdminForumReviewPage", () => {
       "That didn't go through. Try again?",
       "error",
     );
+    // The 409 is read as the archived refusal, never as a decided-first conflict.
+    expect(toastSpy).not.toHaveBeenCalledWith(
+      "Someone already decided on this thread.",
+      "error",
+    );
+    expect(
+      adminForumReviewApi.isForumReviewConflict(
+        new ApiError(409, "Archived", { code: "COMMUNITY_ARCHIVED" }),
+      ),
+    ).toBe(false);
     // The row stays after the refetch, so the moderator can still decline it.
     await waitFor(() => expect(queueSpy).toHaveBeenCalledTimes(2));
     expect(screen.getByText(heldThread.title)).toBeInTheDocument();

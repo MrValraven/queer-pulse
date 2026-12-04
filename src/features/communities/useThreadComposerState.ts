@@ -17,7 +17,8 @@ import type { Reply, Thread as ThreadData } from "./communityDetails";
 export function useThreadComposerState(
   slug: string,
   data: ThreadData,
-  demoMode: boolean,
+  /** The adapter's `isServerKept`: without it the reply stays local. */
+  isServerKept: boolean,
   user: AuthUser | null,
 ) {
   const { t } = useCommunityCopy();
@@ -44,7 +45,7 @@ export function useThreadComposerState(
       },
     ]);
     setReplyText("");
-    if (demoMode || !data.id) {
+    if (!isServerKept || !data.id) {
       showToast(t("communities:detail.thread.replyToast"), "success");
       return;
     }

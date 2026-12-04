@@ -84,7 +84,7 @@ async function renderReplyRow(reply: Reply, onStartEdit = noop) {
         <CommunityThreadReplyRow
           reply={reply}
           communitySlug={COMMUNITY_SLUG}
-          demoMode
+          hasServerContentPermissions={false}
           isEditing={false}
           isSavingEdit={false}
           canReport={false}

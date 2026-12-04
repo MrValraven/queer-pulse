@@ -1,8 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from "vitest";
 import type { RefreshOutcome } from "../../../shared/api/client";
 import {
   QUIZSHOW_LIMITS,
   type QuizshowAttachRole,
+  type QuizshowReauthAck,
 } from "../../../shared/contracts/quizshow";
 import type {
   AuthenticatedSocketProfile,
@@ -19,7 +28,11 @@ import {
   QUIZSHOW_CLOCK_SAMPLES_KEPT,
 } from "../quizshow.constants";
 import type { QuizshowRetryCause } from "./quizshowClientStore";
-import { QUIZSHOW_SERVER_FRAME_NAMES } from "./quizshowFrames";
+import {
+  QUIZSHOW_SERVER_FRAME_NAMES,
+  type QuizshowAckFor,
+  type QuizshowPingAck,
+} from "./quizshowFrames";
 import { createQuizshowPingClock } from "./quizshowPingClock";
 import {
   createQuizshowSocketProfile,
@@ -306,6 +319,42 @@ describe("Pulse Live wake check", () => {
       true,
     );
     expect(wake.isInStep({ ok: false, code: "NOT_FOUND" })).toBe(false);
+  });
+
+  it("types the ping ack as the gateway sends it, with no failure arm", () => {
+    expectTypeOf<QuizshowPingAck>().toEqualTypeOf<{
+      ok: true;
+      serverNow: number;
+      phaseId: string | null;
+    }>();
+    // @ts-expect-error The gateway never acks a failure for session:ping.
+    const failureAck: QuizshowPingAck = { ok: false, code: "SERVER_ERROR" };
+    expect(failureAck.ok).toBe(false);
+  });
+
+  it("types every reauth ack arm with the server clock", () => {
+    expectTypeOf<
+      QuizshowAckFor<"session:reauth">
+    >().toEqualTypeOf<QuizshowReauthAck>();
+    expectTypeOf<
+      Extract<QuizshowAckFor<"session:reauth">, { ok: true }>
+    >().toHaveProperty("serverNow");
+    expectTypeOf<
+      Extract<QuizshowAckFor<"session:reauth">, { ok: false }>
+    >().toHaveProperty("serverNow");
+    const transportRefusal: QuizshowAckFor<"session:reauth"> = {
+      ok: false,
+      code: "RATE_LIMITED",
+      serverNow: 1,
+    };
+    // @ts-expect-error A domain refusal without the server clock is not a reauth ack the gateway sends.
+    const unstampedRefusal: QuizshowAckFor<"session:reauth"> = {
+      ok: false,
+      code: "quizshow_wrong_role",
+      message: "This action belongs to another role of the live game.",
+    };
+    expect(transportRefusal.serverNow).toBe(1);
+    expect(unstampedRefusal.ok).toBe(false);
   });
 
   it("reads the store's phase on every ack", () => {

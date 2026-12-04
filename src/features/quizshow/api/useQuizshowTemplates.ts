@@ -6,7 +6,6 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type {
   QuizshowTemplateCard,
   QuizshowTemplateDetail,
@@ -14,28 +13,9 @@ import type {
   QuizshowTemplateRow,
 } from "../../../shared/contracts/quizshow";
 import { quizResponseOfTemplate } from "../templates/quizshowTemplateResponse";
-import {
-  createQuizshowTemplate,
-  deleteQuizshowTemplate,
-  duplicateQuizshowTemplate,
-  getQuizshowTemplateCards,
-  getQuizshowTemplatePreview,
-  getQuizshowTemplateRows,
-  publishQuizshowTemplate,
-  unpublishQuizshowTemplate,
-} from "./quizshowTemplates.api";
-import { quizshowKeys } from "./quizshowKeys";
-import {
-  demoCreateTemplate,
-  demoDeleteTemplate,
-  demoDuplicateTemplate,
-  demoListTemplates,
-  demoPublishTemplate,
-  demoTemplateCards,
-  demoTemplatePreview,
-  demoUnpublishTemplate,
-} from "./quizshowDemoTemplates";
+import { quizshowKeysFor, type QuizshowKeys } from "./quizshowKeys";
 import { shouldRetryQuizshowRead } from "./useQuizshowQuiz";
+import { useQuizshowSource } from "./useQuizshowSource";
 
 // Every write below owns its error copy in the component that calls it.
 const SILENT_ERROR_META = { silentError: true } as const;
@@ -45,14 +25,14 @@ type QuizshowTemplateList<Item> = { items: Item[] };
 /** The staff rows and the host cards both refetch after a template changes. */
 export async function refreshTemplateLists(
   queryClient: QueryClient,
-  demoMode: boolean,
+  keys: QuizshowKeys,
 ): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({
-      queryKey: quizshowKeys.templateRows(demoMode),
+      queryKey: keys.templateRows(),
     }),
     queryClient.invalidateQueries({
-      queryKey: quizshowKeys.templateCards(demoMode),
+      queryKey: keys.templateCards(),
     }),
   ]);
 }
@@ -61,10 +41,10 @@ export async function refreshTemplateLists(
 function cacheTemplateDetail(
   queryClient: QueryClient,
   detail: QuizshowTemplateDetail,
-  demoMode: boolean,
+  keys: QuizshowKeys,
 ): void {
   queryClient.setQueryData(
-    quizshowKeys.template(detail.id, demoMode),
+    keys.template(detail.id),
     quizResponseOfTemplate(detail),
   );
 }
@@ -73,10 +53,10 @@ function cacheTemplateDetail(
 function patchTemplateRow(
   queryClient: QueryClient,
   detail: QuizshowTemplateDetail,
-  demoMode: boolean,
+  keys: QuizshowKeys,
 ): void {
   queryClient.setQueryData<QuizshowTemplateList<QuizshowTemplateRow>>(
-    quizshowKeys.templateRows(demoMode),
+    keys.templateRows(),
     (previous) =>
       previous && {
         ...previous,
@@ -93,11 +73,11 @@ function patchTemplateRow(
 async function refreshAfterNewTemplate(
   queryClient: QueryClient,
   detail: QuizshowTemplateDetail,
-  demoMode: boolean,
+  keys: QuizshowKeys,
 ): Promise<void> {
-  cacheTemplateDetail(queryClient, detail, demoMode);
+  cacheTemplateDetail(queryClient, detail, keys);
   await queryClient.invalidateQueries({
-    queryKey: quizshowKeys.templateRows(demoMode),
+    queryKey: keys.templateRows(),
   });
 }
 
@@ -105,24 +85,24 @@ async function refreshAfterNewTemplate(
 async function refreshAfterStatusChange(
   queryClient: QueryClient,
   detail: QuizshowTemplateDetail,
-  demoMode: boolean,
+  keys: QuizshowKeys,
 ): Promise<void> {
-  cacheTemplateDetail(queryClient, detail, demoMode);
-  patchTemplateRow(queryClient, detail, demoMode);
-  await refreshTemplateLists(queryClient, demoMode);
+  cacheTemplateDetail(queryClient, detail, keys);
+  patchTemplateRow(queryClient, detail, keys);
+  await refreshTemplateLists(queryClient, keys);
 }
 
 /** The published cards a host picks from. */
 export function useQuizshowTemplateCards(options: {
   isEnabled: boolean;
 }): UseQueryResult<QuizshowTemplateList<QuizshowTemplateCard>> {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   return useQuery<QuizshowTemplateList<QuizshowTemplateCard>>({
-    queryKey: quizshowKeys.templateCards(demoMode),
+    queryKey: keys.templateCards(),
     enabled: options.isEnabled,
     retry: shouldRetryQuizshowRead,
-    queryFn: async () =>
-      demoMode ? demoTemplateCards() : getQuizshowTemplateCards(),
+    queryFn: async () => source.readTemplateCards(),
   });
 }
 
@@ -131,18 +111,17 @@ export function useQuizshowTemplateCards(options: {
 export function useQuizshowTemplatePreview(
   templateId: string | null,
 ): UseQueryResult<QuizshowTemplatePreview> {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   return useQuery<QuizshowTemplatePreview>({
-    queryKey: quizshowKeys.templatePreview(templateId ?? "", demoMode),
+    queryKey: keys.templatePreview(templateId ?? ""),
     enabled: templateId !== null && templateId !== "",
     retry: shouldRetryQuizshowRead,
     queryFn: async ({ signal }) => {
       if (templateId === null) {
         throw new Error("A template preview needs a template id");
       }
-      return demoMode
-        ? demoTemplatePreview(templateId)
-        : getQuizshowTemplatePreview(templateId, signal);
+      return source.readTemplatePreview(templateId, signal);
     },
   });
 }
@@ -151,12 +130,12 @@ export function useQuizshowTemplatePreview(
 export function useQuizshowTemplateRows(): UseQueryResult<
   QuizshowTemplateList<QuizshowTemplateRow>
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   return useQuery<QuizshowTemplateList<QuizshowTemplateRow>>({
-    queryKey: quizshowKeys.templateRows(demoMode),
+    queryKey: keys.templateRows(),
     retry: shouldRetryQuizshowRead,
-    queryFn: async () =>
-      demoMode ? demoListTemplates() : getQuizshowTemplateRows(),
+    queryFn: async () => source.readTemplateRows(),
   });
 }
 
@@ -165,14 +144,14 @@ export function useCreateQuizshowTemplate(): UseMutationResult<
   unknown,
   void
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<QuizshowTemplateDetail, unknown, void>({
     meta: SILENT_ERROR_META,
-    mutationFn: async () =>
-      demoMode ? demoCreateTemplate() : createQuizshowTemplate(),
+    mutationFn: async () => source.createTemplate(),
     onSuccess: async (detail) => {
-      await refreshAfterNewTemplate(queryClient, detail, demoMode);
+      await refreshAfterNewTemplate(queryClient, detail, keys);
     },
   });
 }
@@ -182,16 +161,14 @@ export function useDuplicateQuizshowTemplate(): UseMutationResult<
   unknown,
   string
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<QuizshowTemplateDetail, unknown, string>({
     meta: SILENT_ERROR_META,
-    mutationFn: async (templateId) =>
-      demoMode
-        ? demoDuplicateTemplate(templateId)
-        : duplicateQuizshowTemplate(templateId),
+    mutationFn: async (templateId) => source.duplicateTemplate(templateId),
     onSuccess: async (detail) => {
-      await refreshAfterNewTemplate(queryClient, detail, demoMode);
+      await refreshAfterNewTemplate(queryClient, detail, keys);
     },
   });
 }
@@ -201,16 +178,14 @@ export function usePublishQuizshowTemplate(): UseMutationResult<
   unknown,
   string
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<QuizshowTemplateDetail, unknown, string>({
     meta: SILENT_ERROR_META,
-    mutationFn: async (templateId) =>
-      demoMode
-        ? demoPublishTemplate(templateId)
-        : publishQuizshowTemplate(templateId),
+    mutationFn: async (templateId) => source.publishTemplate(templateId),
     onSuccess: async (detail) => {
-      await refreshAfterStatusChange(queryClient, detail, demoMode);
+      await refreshAfterStatusChange(queryClient, detail, keys);
     },
   });
 }
@@ -220,16 +195,14 @@ export function useUnpublishQuizshowTemplate(): UseMutationResult<
   unknown,
   string
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<QuizshowTemplateDetail, unknown, string>({
     meta: SILENT_ERROR_META,
-    mutationFn: async (templateId) =>
-      demoMode
-        ? demoUnpublishTemplate(templateId)
-        : unpublishQuizshowTemplate(templateId),
+    mutationFn: async (templateId) => source.unpublishTemplate(templateId),
     onSuccess: async (detail) => {
-      await refreshAfterStatusChange(queryClient, detail, demoMode);
+      await refreshAfterStatusChange(queryClient, detail, keys);
     },
   });
 }
@@ -239,17 +212,15 @@ export function useDeleteQuizshowTemplate(): UseMutationResult<
   unknown,
   string
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<void, unknown, string>({
     meta: SILENT_ERROR_META,
-    mutationFn: async (templateId) =>
-      demoMode
-        ? demoDeleteTemplate(templateId)
-        : deleteQuizshowTemplate(templateId),
+    mutationFn: async (templateId) => source.deleteTemplate(templateId),
     onSuccess: async (_response, templateId) => {
       queryClient.setQueryData<QuizshowTemplateList<QuizshowTemplateRow>>(
-        quizshowKeys.templateRows(demoMode),
+        keys.templateRows(),
         (previous) =>
           previous && {
             ...previous,
@@ -257,9 +228,9 @@ export function useDeleteQuizshowTemplate(): UseMutationResult<
           },
       );
       queryClient.removeQueries({
-        queryKey: quizshowKeys.template(templateId, demoMode),
+        queryKey: keys.template(templateId),
       });
-      await refreshTemplateLists(queryClient, demoMode);
+      await refreshTemplateLists(queryClient, keys);
     },
   });
 }

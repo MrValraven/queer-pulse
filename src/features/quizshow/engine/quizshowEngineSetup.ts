@@ -20,8 +20,8 @@ import {
   type QuizshowRound,
   type QuizshowRoundKind,
   type QuizshowSessionStatus,
-  type QuizshowTeamColorKey,
 } from "../../../shared/contracts/quizshow";
+import type { QuizshowEntrantTotal } from "../../../shared/contracts/generated/quizshow/quizshow-ranks";
 import { hasAdultsRound } from "../api/quizshowDemoQuizzes";
 import { normaliseStoredQuiz } from "../quizshowNormalise";
 import {
@@ -44,13 +44,8 @@ export interface QuizshowEngineContext {
   random: QuizshowRandom;
 }
 
-export interface QuizshowEntrantTotal {
-  entrantId: string;
-  kind: "player" | "team";
-  name: string;
-  colorKey: QuizshowTeamColorKey | null;
-  score: number;
-}
+/** One ranked entrant, the backend's generated type (quizshow-ranks.ts). */
+export type { QuizshowEntrantTotal };
 
 const OPEN_STATUSES: readonly QuizshowSessionStatus[] = [
   "lobby",

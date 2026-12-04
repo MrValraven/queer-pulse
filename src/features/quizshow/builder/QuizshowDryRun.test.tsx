@@ -35,6 +35,7 @@ import { QuizshowTryOutContext } from "../player/quizshowTryOutContext";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { awaitCatalog } from "../../../test/awaitCatalog";
 import { createQuizshowClientState } from "../realtime/quizshowClientStore";
+import type { QuizshowAckFor } from "../realtime/quizshowFrames";
 import type { QuizshowSessionController } from "../realtime/useQuizshowSession";
 import { QUIZSHOW_DEMO_JOIN_CODE } from "../quizshow.constants";
 import {
@@ -715,17 +716,20 @@ describe("useDryRunPlayerController", () => {
   it("holds an answer as pending until the engine acks it", async () => {
     const engine = realPlayerEngine();
     let ackAnswer: (ack: { ok: true }) => void = () => {};
-    const send = vi.fn(
-      () =>
-        new Promise<{ ok: true }>((resolve) => {
-          ackAnswer = resolve;
-        }),
-    );
+    // The spy records the calls; the typed send holds each ack until the test
+    // releases it, so the engine keeps the generic send signature.
+    const send = vi.fn();
+    const heldSend: QuizshowDemoEngine["send"] = (name, payload) => {
+      send(name, payload);
+      return new Promise((resolve) => {
+        ackAnswer = (ack) => resolve(ack as QuizshowAckFor<typeof name>);
+      });
+    };
     // One engine object for every render: the hook resets its store whenever
     // the engine changes, so a fresh object per render would reset forever.
     const engineWithHeldSend: QuizshowDemoEngine = {
       ...engine,
-      send,
+      send: heldSend,
     };
     const { result } = renderHook(() =>
       useDryRunPlayerController(engineWithHeldSend),

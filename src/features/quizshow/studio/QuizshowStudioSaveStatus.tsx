@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, m } from "motion/react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useMotionPrefs } from "../../../app/providers/motionPrefs";
 import { Button, Collapse } from "../../../shared/components/ui";
 import type {
@@ -15,8 +14,9 @@ import {
   quizshowErrorKeyOf,
   quizshowProblemsOf,
 } from "../api/quizshowErrors";
-import { quizshowKeys } from "../api/quizshowKeys";
+import { quizshowKeysFor } from "../api/quizshowKeys";
 import { useRefreshQuizshowLobby } from "../api/useQuizshowMutations";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import {
   isQuizshowSessionScope,
   type QuizshowSessionScope,
@@ -125,7 +125,7 @@ function QuizshowStudioLobbyLine({ scope }: { scope: QuizshowSessionScope }) {
   const { t } = useTranslation();
   const { reducedMotion } = useMotionPrefs();
   const { data, save } = useQuizshowStudio();
-  const { demoMode } = useDemoMode();
+  const keys = quizshowKeysFor(useQuizshowSource().scope);
   const queryClient = useQueryClient();
   const refresh = useRefreshQuizshowLobby(scope);
   const savedStamp = data.quiz?.updatedAt ?? null;
@@ -144,9 +144,8 @@ function QuizshowStudioLobbyLine({ scope }: { scope: QuizshowSessionScope }) {
     : "";
   // Read when the refusal lands: the first save moved the stamp on.
   const storedStampOf = () =>
-    queryClient.getQueryData<QuizshowQuizResponse>(
-      quizshowKeys.quizFor(scope, demoMode),
-    )?.quiz?.updatedAt ?? savedStamp;
+    queryClient.getQueryData<QuizshowQuizResponse>(keys.quizFor(scope))?.quiz
+      ?.updatedAt ?? savedStamp;
   const applyLatestEdits = async () => {
     if (refresh.isPending || isSaving) return;
     // The lobby takes the saved quiz, so edits still waiting in the draft are stored first.
@@ -171,7 +170,7 @@ function QuizshowStudioLobbyLine({ scope }: { scope: QuizshowSessionScope }) {
         // The lobby started, closed or lost its quiz: reread, so the stale line clears.
         if (code !== null && STALE_LOBBY_CODES.has(code)) {
           void queryClient.invalidateQueries({
-            queryKey: quizshowKeys.quizFor(scope, demoMode),
+            queryKey: keys.quizFor(scope),
           });
         }
       },

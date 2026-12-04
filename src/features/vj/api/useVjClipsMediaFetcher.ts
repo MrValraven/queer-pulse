@@ -1,7 +1,6 @@
 import { useCallback } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjClipMediaListDTO } from "../../../shared/contracts/vj";
-import { getVjClipsMedia } from "./vj.api";
+import { useVjSource } from "./useVjSource";
 
 export type VjClipsMediaFetcher = (
   clipIds: string[],
@@ -13,15 +12,9 @@ export type VjClipsMediaFetcher = (
  *  presigned URLs that expire, so it never goes through the query cache: every
  *  call asks again. */
 export function useVjClipsMediaFetcher(): VjClipsMediaFetcher {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
   return useCallback<VjClipsMediaFetcher>(
-    async (clipIds, signal) => {
-      if (demoMode) {
-        const { demoGetVjClipsMedia } = await import("../demo/vjDemoStore");
-        return demoGetVjClipsMedia(clipIds);
-      }
-      return getVjClipsMedia(clipIds, signal);
-    },
-    [demoMode],
+    async (clipIds, signal) => source.readClipsMedia(clipIds, signal),
+    [source],
   );
 }

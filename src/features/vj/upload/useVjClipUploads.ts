@@ -1,10 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjClipDTO, VjPackDTO } from "../../../shared/contracts/vj";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useInvalidateVjLibrary } from "../api/useInvalidateVjLibrary";
-import { vjKeys } from "../api/vjKeys";
+import { useVjSource } from "../api/useVjSource";
+import { vjKeysFor, type VjKeys } from "../api/vjKeys";
 import { vjLibraryChangeOf } from "../api/vjLibraryInvalidation";
 import { createVjUuid } from "../live/vjUuid";
 import {
@@ -44,6 +44,8 @@ interface VjUploadRunContext {
   dispatch: (action: VjUploadAction) => void;
   untitledTitle: string;
   isDemoMode: boolean;
+  /** The library keys of the source's scope, for the capacity checks. */
+  keys: VjKeys;
   invalidate: ReturnType<typeof useInvalidateVjLibrary>;
 }
 
@@ -228,7 +230,9 @@ function newUploadRow(file: File, packId: string | null): VjUploadRow {
  * every run. Logs nothing.
  */
 export function useVjClipUploads(): VjClipUploads {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const isDemoMode = !source.capabilities.isServerKept;
+  const keys = vjKeysFor(source.scope);
   const { t } = useTranslation();
   const invalidate = useInvalidateVjLibrary();
   const queryClient = useQueryClient();
@@ -240,7 +244,8 @@ export function useVjClipUploads(): VjClipUploads {
   const contextRef = useRef<VjUploadRunContext>({
     dispatch,
     untitledTitle,
-    isDemoMode: demoMode,
+    isDemoMode,
+    keys,
     invalidate,
   });
 
@@ -250,7 +255,8 @@ export function useVjClipUploads(): VjClipUploads {
     contextRef.current = {
       dispatch,
       untitledTitle,
-      isDemoMode: demoMode,
+      isDemoMode,
+      keys,
       invalidate,
     };
   });
@@ -291,12 +297,10 @@ export function useVjClipUploads(): VjClipUploads {
   const addFiles = useCallback(
     (files: readonly File[], packId: string | null) => {
       if (files.length === 0) return;
-      const isDemoMode = contextRef.current.isDemoMode;
-      const packs = queryClient.getQueryData<VjPackDTO[]>(
-        vjKeys.packs(isDemoMode),
-      );
+      const libraryKeys = contextRef.current.keys;
+      const packs = queryClient.getQueryData<VjPackDTO[]>(libraryKeys.packs());
       const libraryClips = queryClient.getQueryData<VjClipDTO[]>(
-        vjKeys.clips(isDemoMode),
+        libraryKeys.clips(),
       );
       const capacityCodes = vjUploadCapacityCodesOf({
         fileCount: files.length,

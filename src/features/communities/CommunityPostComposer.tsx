@@ -3,11 +3,10 @@ import { FiImage, FiX } from "react-icons/fi";
 import { Avatar, Button, IconButton, Toggle } from "../../shared/components/ui";
 import type { ButtonVariant } from "../../shared/components/ui";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { StudioComposerPreview } from "../studio/share/StudioComposerPreview";
 import { CommunityComposerBody } from "./CommunityComposerBody";
 import type { Person } from "./communityDetails";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import type { usePostImageAttach } from "./usePostImageAttach";
 import { useFocusWhenRequested } from "./useComposerFocusRequest";
 import styles from "./CommunityPostComposer.module.css";
@@ -87,7 +86,7 @@ export function CommunityPostComposer({
   onFocusHandled?: () => void;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const imageInputId = useId();
   useFocusWhenRequested(fieldRef, isFocusRequested === true, onFocusHandled);
@@ -110,7 +109,7 @@ export function CommunityPostComposer({
         <Avatar
           initials={viewer?.initials ?? "?"}
           tint={viewer?.tint ?? "plum"}
-          src={viewer ? photoOf(viewer, demoMode) : undefined}
+          src={viewer ? source.photoOf(viewer) : undefined}
           size={avatarSize}
           alt={viewer?.name ?? ""}
         />

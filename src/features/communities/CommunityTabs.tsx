@@ -14,7 +14,6 @@ import { useFormat } from "../../shared/i18n/format";
 import { Translation } from "../../shared/i18n/Translation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import { routes } from "../../app/routeMap";
 import { gatheringPath } from "../gatherings/data";
@@ -25,10 +24,11 @@ import type {
 } from "./communityDetails";
 import { CommunityThread } from "./CommunityThread";
 import { CommunityFrozenComposerNotice } from "./CommunityFrozenComposerNotice";
-import { photoOf, viewerPerson } from "./communityPeople";
+import { viewerPerson } from "./communityPeople";
 import { AV_CLASS } from "./communityAvatar";
 import { resolveAvatarSrc } from "../../shared/lib/avatarUrl";
 import { useCreatePost } from "./api/useCommunityMutations";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { communityErrorText } from "./communityErrors";
 import type { PulsePaging } from "./api/useCommunityPosts";
 import styles from "./CommunityDetailPage.module.css";
@@ -103,7 +103,7 @@ export function MembersTab({
 }) {
   const { t } = useTranslation();
   const fmt = useFormat();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   return (
     <div>
       <div className={styles.memberGrid} aria-busy={loading}>
@@ -132,7 +132,7 @@ export function MembersTab({
               </div>
             ))
           : members.map((member, memberIndex) => {
-              const photo = photoOf(member, demoMode);
+              const photo = source.photoOf(member);
               return (
                 <FadeIn
                   as={Link}
@@ -215,7 +215,7 @@ export function ForumTab({
 }) {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { user } = useAuth();
   const viewer = viewerPerson(user);
   const createPost = useCreatePost(slug);
@@ -243,7 +243,7 @@ export function ForumTab({
       ...prev,
     ]);
     setNewPost("");
-    if (demoMode) {
+    if (!source.capabilities.isServerKept) {
       showToast(t("communities:detail.forum.postedToast"), "success");
       return;
     }
@@ -337,7 +337,7 @@ export function ForumTab({
             <Avatar
               initials={viewer?.initials ?? "?"}
               tint={viewer?.tint ?? "plum"}
-              src={viewer ? photoOf(viewer, demoMode) : undefined}
+              src={viewer ? source.photoOf(viewer) : undefined}
               size={30}
               alt={viewer?.name ?? ""}
             />

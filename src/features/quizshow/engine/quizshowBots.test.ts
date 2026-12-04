@@ -20,7 +20,7 @@ import type {
   QuizshowEngineState,
   QuizshowEngineTeam,
 } from "./quizshowEngineTypes";
-import { closestNumberOutcomes } from "./quizshowScoring";
+import { closestNumberOutcomes } from "../../../shared/contracts/generated/quizshow/quizshow-scoring";
 import {
   QUIZSHOW_SIMULATED_PLAYERS,
   QUIZSHOW_SIMULATED_TEXTS,
@@ -565,12 +565,12 @@ describe("simulated players on version 2 questions", () => {
           ...closestNumberOutcomes(1969, tolerance, guesses).values(),
         ];
         const bandCount = outcomes.filter(
-          (outcome) => outcome.isWithinBand && !outcome.isClosest,
+          (outcome) => outcome === "band",
         ).length;
         const missCount = outcomes.filter(
-          (outcome) => !outcome.isWithinBand && !outcome.isClosest,
+          (outcome) => outcome === "none",
         ).length;
-        expect(outcomes.some((outcome) => outcome.isClosest)).toBe(true);
+        expect(outcomes.some((outcome) => outcome === "closest")).toBe(true);
         expect(missCount).toBeGreaterThan(0);
         if (tolerance.mode !== "exact") expect(bandCount).toBeGreaterThan(0);
       }

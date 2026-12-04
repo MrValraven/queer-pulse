@@ -16,8 +16,7 @@ const VJ_PATHS = [
 ] as const;
 
 function navDestinations(options: {
-  isFullConsole: boolean;
-  isAdmin: boolean;
+  role: "member" | "moderator" | "admin";
   staffRoles: StaffRoleId[];
 }): string[] {
   return visibleAdminNavSections(options).flatMap((section) =>
@@ -67,23 +66,21 @@ describe("VJ console gate", () => {
   });
 
   it("puts it on an admin's rail and a grant holder's, and off a moderator's", () => {
+    expect(navDestinations({ role: "admin", staffRoles: [] })).toContain(
+      routes.adminVj,
+    );
     expect(
-      navDestinations({ isFullConsole: true, isAdmin: true, staffRoles: [] }),
-    ).toContain(routes.adminVj);
-    expect(
-      navDestinations({ isFullConsole: true, isAdmin: false, staffRoles: [] }),
+      navDestinations({ role: "moderator", staffRoles: [] }),
     ).not.toContain(routes.adminVj);
     expect(
       navDestinations({
-        isFullConsole: true,
-        isAdmin: false,
+        role: "moderator",
         staffRoles: ["vj_operator"],
       }),
     ).toContain(routes.adminVj);
     expect(
       navDestinations({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["music_manager_producer"],
       }),
     ).not.toContain(routes.adminVj);
@@ -92,8 +89,7 @@ describe("VJ console gate", () => {
   it("gives a vj_operator-only holder a rail of VJ alone", () => {
     expect(
       navDestinations({
-        isFullConsole: false,
-        isAdmin: false,
+        role: "member",
         staffRoles: ["vj_operator"],
       }),
     ).toEqual([routes.adminVj]);

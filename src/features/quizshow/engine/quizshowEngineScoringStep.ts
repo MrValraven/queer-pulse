@@ -1,24 +1,25 @@
 /**
  * Pulse Live demo engine scoring: scores a question once at reveal, rescores
  * it after a host correction, keeps team points in step, withdraws a hidden
- * answer's points and pays the host's favourite. The arithmetic is quizshowScoring.ts; this module only applies it
- * to the engine state, as the backend's phases module does.
+ * answer's points and pays the host's favourite. The arithmetic is the
+ * backend's own generated quizshow-scoring.ts; this module only applies it to
+ * the engine state, as the backend's phases module does.
  */
 import type {
   QuizshowAnswerKeyView,
   QuizshowAnswerPayload,
   QuizshowWheelBonusView,
 } from "../../../shared/contracts/quizshow";
-import { isQuizRoundKind, withWheelSettingsDefaults } from "../quizshowWheel";
 import {
-  captionAuthorPoints,
   closestNumberOutcomes,
-  lieDetectorPlayerPoints,
   pointsSinceBaseline,
+  scoreLieDetectorVotes,
+  scorePartyVotes,
   scoreQuizAnswer,
   teamQuestionPoints,
   wheelBonusWinnerIds,
-} from "./quizshowScoring";
+} from "../../../shared/contracts/generated/quizshow/quizshow-scoring";
+import { isQuizRoundKind, withWheelSettingsDefaults } from "../quizshowWheel";
 import {
   currentPlayContext,
   eligiblePlayersNow,
@@ -104,8 +105,9 @@ export function effectiveAnswerKey(
 
 /**
  * Judges every eligible answer against the effective key and the texts a
- * host accepted. A prompt scores nobody; a poll is never judged; a warm-up
- * round judges but awards 0 and keeps streaks. The first scoring records each
+ * host accepted. A prompt, a poll or a missing key scores nobody 0 with the
+ * streak kept, as the backend gates it (a poll reveals `isCorrect` null); a
+ * warm-up round judges but awards 0 and keeps streaks. The first scoring records each
  * eligible player's streak so a rescore can restore it. `scoredPlayers`
  * defaults to the eligible players active now; a rescore passes its own set.
  */
@@ -121,6 +123,7 @@ function scoreQuizQuestion(
   }
   const answerKey = effectiveAnswerKey(state, play);
   const limitMs = openLimitMs(round, question);
+  const acceptedTexts: ReadonlySet<string> = new Set(play.acceptedTexts);
   const closestOutcomes =
     answerKey?.type === "closest_number"
       ? closestNumberOutcomes(
@@ -142,14 +145,15 @@ function scoreQuizQuestion(
       play.roundIndex,
     );
     if (
+      answerKey === null ||
       question.type === "prompt" ||
-      (answerKey === null && question.type !== "poll")
+      question.type === "poll"
     ) {
       play.pointsByPlayer[player.playerId] = 0;
       play.myReveals[player.playerId] = {
         questionId: play.questionId,
         hasAnswered: answer !== null,
-        isCorrect: false,
+        isCorrect: question.type === "poll" ? null : false,
         correctPositions: null,
         pointsAwarded: 0,
         streakBonus: 0,
@@ -160,19 +164,20 @@ function scoreQuizQuestion(
     }
     const payload: QuizshowAnswerPayload | null = answer?.payload ?? null;
     const score = scoreQuizAnswer({
-      question,
+      type: question.type,
+      base: question.points,
       answerKey,
-      acceptedTexts: play.acceptedTexts,
-      isWarmUp: round.settings.isWarmUp,
       payload,
       elapsedMs: answer?.elapsedMs ?? 0,
-      limitMs: play.extraTimePlayerIds.includes(player.playerId)
+      ownLimitMs: play.extraTimePlayerIds.includes(player.playerId)
         ? extraTimeMs(limitMs)
         : limitMs,
       isSpeedBonusOn: round.settings.isSpeedBonusOn,
       streakBefore: player.streak,
       isJokerActive,
-      closest: closestOutcomes?.get(player.playerId) ?? null,
+      closestOutcome: closestOutcomes?.get(player.playerId) ?? null,
+      acceptedTexts,
+      isWarmUp: round.settings.isWarmUp,
     });
     if (answer !== null) answer.pointsAwarded = score.pointsAwarded;
     player.score += score.pointsAwarded;
@@ -191,67 +196,71 @@ function scoreQuizQuestion(
   }
 }
 
-/** Votes for counted options only; each author's share lands on their answer, every total on the player. */
+/**
+ * Votes for counted options only, scored by the backend's vote rules the way
+ * its phases module calls them; each author's share lands on their answer,
+ * every total on the player.
+ */
 function scorePartyQuestion(
   state: QuizshowEngineState,
   { play, round }: QuizshowPlayContext,
 ): void {
-  const countedOptions = (play.voteOptions ?? []).filter((option) =>
-    isOptionCounted(play, option),
+  const countedOptions = new Map(
+    (play.voteOptions ?? [])
+      .filter((option) => isOptionCounted(play, option))
+      .map((option) => [option.optionId, option]),
   );
-  const optionOfVote = (optionId: string): QuizshowEngineVoteOption | null =>
-    countedOptions.find((option) => option.optionId === optionId) ?? null;
   // A vote stops counting once its voter is no longer active: removed by a
   // host, removed with rejoin, or gone with a leave (contract 6.14).
-  const votesReceivedBy = (playerId: string): number =>
-    play.votes.filter((vote) => {
-      const option = optionOfVote(vote.optionId);
-      const voter = findPlayer(state, vote.voterPlayerId);
-      const isVoterGone = voter !== undefined && !isActivePlayer(voter);
-      return (
-        option !== null && !isVoterGone && authorIdOf(play, option) === playerId
-      );
-    }).length;
+  const countedVotes = play.votes.flatMap((vote) => {
+    const option = countedOptions.get(vote.optionId);
+    const voter = findPlayer(state, vote.voterPlayerId);
+    const isVoterGone = voter !== undefined && !isActivePlayer(voter);
+    return option === undefined || isVoterGone
+      ? []
+      : [
+          {
+            voterPlayerId: vote.voterPlayerId,
+            authorPlayerId: authorIdOf(play, option),
+          },
+        ];
+  });
+  const authoredVotes = countedVotes.flatMap((vote) =>
+    vote.authorPlayerId === null
+      ? []
+      : [
+          {
+            voterPlayerId: vote.voterPlayerId,
+            authorPlayerId: vote.authorPlayerId,
+          },
+        ],
+  );
+  const isJokerActive = (playerId: string): boolean =>
+    isJokerActiveFor(state, playerId, play.roundIndex);
   const isLieDetector = round.kind === "lie_detector";
-  const authorShareOf = (playerId: string): number => {
-    const isJokerActive = isJokerActiveFor(state, playerId, play.roundIndex);
-    const votesReceived = votesReceivedBy(playerId);
-    if (votesReceived === 0) return 0;
-    return isLieDetector
-      ? lieDetectorPlayerPoints({
-          hasPickedTruth: false,
-          playersFooled: votesReceived,
-          isJokerActive,
-        })
-      : captionAuthorPoints({
-          votesReceived,
-          isFavourite: false,
-          isJokerActive,
-        });
-  };
+  const totalsByPlayer = isLieDetector
+    ? scoreLieDetectorVotes({
+        votes: countedVotes,
+        isJokerActiveFor: isJokerActive,
+      })
+    : scorePartyVotes({
+        votes: authoredVotes,
+        favouriteAuthorPlayerId: null,
+        isJokerActiveFor: isJokerActive,
+      });
+  const authorSharesByPlayer = isLieDetector
+    ? scoreLieDetectorVotes({
+        votes: authoredVotes,
+        isJokerActiveFor: isJokerActive,
+      })
+    : totalsByPlayer;
   for (const answer of play.answers) {
-    answer.pointsAwarded = answer.isHidden ? 0 : authorShareOf(answer.playerId);
+    answer.pointsAwarded = answer.isHidden
+      ? 0
+      : (authorSharesByPlayer.get(answer.playerId) ?? 0);
   }
   for (const player of eligiblePlayersNow(state)) {
-    const isJokerActive = isJokerActiveFor(
-      state,
-      player.playerId,
-      play.roundIndex,
-    );
-    const ownVote = play.votes.find(
-      (vote) => vote.voterPlayerId === player.playerId,
-    );
-    const hasPickedTruth =
-      ownVote !== undefined && optionOfVote(ownVote.optionId)?.isTruth === true;
-    const truthPoints =
-      isLieDetector && hasPickedTruth
-        ? lieDetectorPlayerPoints({
-            hasPickedTruth: true,
-            playersFooled: 0,
-            isJokerActive,
-          })
-        : 0;
-    const points = truthPoints + authorShareOf(player.playerId);
+    const points = totalsByPlayer.get(player.playerId) ?? 0;
     player.score += points;
     play.pointsByPlayer[player.playerId] = points;
     play.myReveals[player.playerId] = {
@@ -261,7 +270,7 @@ function scorePartyQuestion(
       correctPositions: null,
       pointsAwarded: points,
       streakBonus: 0,
-      isJokerActive,
+      isJokerActive: isJokerActive(player.playerId),
       streak: player.streak,
     };
   }
@@ -277,19 +286,16 @@ export function applyTeamPoints(
   play: QuizshowEngineQuestionPlay,
 ): void {
   if (state.playMode === "solo") return;
-  const memberPointsByTeam = new Map<string, number[]>();
-  for (const playerId of play.eligiblePlayerIds) {
+  const openingMembers = play.eligiblePlayerIds.flatMap((playerId) => {
     const teamId = findPlayer(state, playerId)?.teamId ?? null;
-    if (teamId === null) continue;
-    memberPointsByTeam.set(teamId, [
-      ...(memberPointsByTeam.get(teamId) ?? []),
-      play.pointsByPlayer[playerId] ?? 0,
-    ]);
-  }
-  const nextTeamPoints: Record<string, number> = {};
-  for (const [teamId, memberPoints] of memberPointsByTeam) {
-    nextTeamPoints[teamId] = teamQuestionPoints(memberPoints);
-  }
+    return teamId === null ? [] : [{ playerId, teamId }];
+  });
+  const nextTeamPoints: Record<string, number> = Object.fromEntries(
+    teamQuestionPoints(
+      openingMembers,
+      new Map(Object.entries(play.pointsByPlayer)),
+    ),
+  );
   const teamIds = new Set([
     ...Object.keys(play.teamPoints),
     ...Object.keys(nextTeamPoints),
@@ -422,11 +428,13 @@ export function awardFavourite(
   play: QuizshowEngineQuestionPlay,
   answer: QuizshowEngineAnswer,
 ): void {
-  const bonus = captionAuthorPoints({
-    votesReceived: 0,
-    isFavourite: true,
-    isJokerActive: isJokerActiveFor(state, answer.playerId, play.roundIndex),
-  });
+  const bonus =
+    scorePartyVotes({
+      votes: [],
+      favouriteAuthorPlayerId: answer.playerId,
+      isJokerActiveFor: (playerId) =>
+        isJokerActiveFor(state, playerId, play.roundIndex),
+    }).get(answer.playerId) ?? 0;
   answer.pointsAwarded += bonus;
   const author = findPlayer(state, answer.playerId);
   if (author !== undefined) author.score += bonus;

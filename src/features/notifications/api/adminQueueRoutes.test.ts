@@ -71,6 +71,16 @@ const MOD_TIER_QUEUES: readonly string[] = [
   "landlord_intro_requests",
   "landlord_suggestions",
   "housing_group_join_requests",
+  // User decisions D8 and D10 (2026-12-04): the route gate admits moderators
+  // to these eight queues' pages and the backend registry pages them.
+  "community_tag_requests",
+  "reading_group_proposals",
+  "safe_space_nominations",
+  "safe_space_flags",
+  "listing_submissions",
+  "listing_claims",
+  "listing_edit_suggestions",
+  "guide_reviews",
 ];
 
 const navItemsByPath = new Map(

@@ -3,10 +3,9 @@ import { FiCalendar, FiGrid, FiUsers } from "react-icons/fi";
 import { Avatar } from "../../shared/components/ui";
 import { useFormat } from "../../shared/i18n/format";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import type { ModRequest } from "./community.model";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { involvementLabelKey } from "./joinModal.data";
 import { useCommunityTime } from "./communityTime";
 import styles from "./ModJoinRequestRow.module.css";
@@ -33,7 +32,7 @@ const MONTH_AND_YEAR: Intl.DateTimeFormatOptions = {
  */
 export function JoinRequestApplicantCard({ request }: { request: ModRequest }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const fmt = useFormat();
   const communityTime = useCommunityTime();
   const applicant = request.person;
@@ -44,7 +43,7 @@ export function JoinRequestApplicantCard({ request }: { request: ModRequest }) {
       <Avatar
         initials={applicant.initials}
         tint={applicant.tint}
-        src={photoOf(applicant, demoMode)}
+        src={source.photoOf(applicant)}
         size={46}
         // The name is right beside this as visible text, so the image is
         // decorative (axe image-redundant-alt).

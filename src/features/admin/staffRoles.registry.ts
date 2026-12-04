@@ -1,30 +1,29 @@
+import {
+  STAFF_ROLE_IDS as EMITTED_STAFF_ROLE_IDS,
+  isStaffRoleId as isEmittedStaffRoleId,
+  type StaffRoleId,
+} from "../../shared/contracts/generated/users/staff-roles.registry";
+
 /**
- * Frontend mirror of the backend STAFF_ROLES catalog (mirrored the same way
- * MemberRole mirrors the backend UserRole). Drives the admin "Roles & access"
- * toggle list. Add a role here + on the backend and it appears automatically.
+ * The staff role ids come from the backend emit
+ * (`shared/contracts/generated/users/staff-roles.registry.ts`, written by the
+ * backend's `contracts:emit` from `users/staff-roles.registry.ts`). They travel
+ * on `/auth/me` and on the grant and revoke calls, so this file never lists
+ * them by hand. It holds only the copy keys the admin "Roles & access" toggle
+ * list shows for each role.
  *
- * Ids must stay identical to `users/staff-roles.registry.ts` on the backend:
- * they travel on `/auth/me` and on the grant/revoke calls. The nine domain
- * grants below (directory, resources, editorial, communities, partnerships,
- * product manager, cultural producer, music manager and producer, VJ operator)
- * open exactly the admin sections listed against them in
- * `shared/components/layout/adminNav.data.ts`; nothing else in the console
+ * `STAFF_ROLE_COPY_KEYS` is a complete `Record<StaffRoleId, ...>`: a role added
+ * on the backend and emitted here fails the build until it has a label and a
+ * description. The toggle list follows the emitted order.
+ *
+ * The domain grants (directory, resources, editorial, communities,
+ * partnerships, product manager, cultural producer, music manager and
+ * producer, VJ operator) open exactly the admin sections listed against them
+ * in `shared/components/layout/adminNav.data.ts`; nothing else in the console
  * moves with them. `vj_operator` opens VJ alone: the library, the projector
  * screen and the phone remote.
  */
-export type StaffRoleId =
-  | "magazine_editor"
-  | "magazine_writer"
-  | "housing_moderator"
-  | "directory_moderator"
-  | "resource_curator"
-  | "editorial"
-  | "communities"
-  | "partnerships"
-  | "product_manager"
-  | "cultural_producer"
-  | "music_manager_producer"
-  | "vj_operator";
+export type { StaffRoleId };
 
 export interface StaffRoleMeta {
   id: StaffRoleId;
@@ -32,71 +31,69 @@ export interface StaffRoleMeta {
   descriptionKey: string;
 }
 
-export const STAFF_ROLES: StaffRoleMeta[] = [
-  {
-    id: "magazine_editor",
+const STAFF_ROLE_COPY_KEYS: Record<
+  StaffRoleId,
+  { labelKey: string; descriptionKey: string }
+> = {
+  magazine_editor: {
     labelKey: "admin:staffRoles.magazineEditor.label",
     descriptionKey: "admin:staffRoles.magazineEditor.desc",
   },
-  {
-    id: "magazine_writer",
+  magazine_writer: {
     labelKey: "admin:staffRoles.magazineWriter.label",
     descriptionKey: "admin:staffRoles.magazineWriter.desc",
   },
-  {
-    id: "housing_moderator",
+  housing_moderator: {
     labelKey: "admin:staffRoles.housingModerator.label",
     descriptionKey: "admin:staffRoles.housingModerator.desc",
   },
-  {
-    id: "directory_moderator",
+  directory_moderator: {
     labelKey: "admin:staffRoles.directoryModerator.label",
     descriptionKey: "admin:staffRoles.directoryModerator.desc",
   },
-  {
-    id: "resource_curator",
+  resource_curator: {
     labelKey: "admin:staffRoles.resourceCurator.label",
     descriptionKey: "admin:staffRoles.resourceCurator.desc",
   },
-  {
-    id: "editorial",
+  editorial: {
     labelKey: "admin:staffRoles.editorial.label",
     descriptionKey: "admin:staffRoles.editorial.desc",
   },
-  {
-    id: "communities",
+  communities: {
     labelKey: "admin:staffRoles.communities.label",
     descriptionKey: "admin:staffRoles.communities.desc",
   },
-  {
-    id: "partnerships",
+  partnerships: {
     labelKey: "admin:staffRoles.partnerships.label",
     descriptionKey: "admin:staffRoles.partnerships.desc",
   },
-  {
-    id: "product_manager",
+  product_manager: {
     labelKey: "admin:staffRoles.productManager.label",
     descriptionKey: "admin:staffRoles.productManager.desc",
   },
-  {
-    id: "cultural_producer",
+  cultural_producer: {
     labelKey: "admin:staffRoles.culturalProducer.label",
     descriptionKey: "admin:staffRoles.culturalProducer.desc",
   },
-  {
-    id: "music_manager_producer",
+  music_manager_producer: {
     labelKey: "admin:staffRoles.musicManagerProducer.label",
     descriptionKey: "admin:staffRoles.musicManagerProducer.desc",
   },
-  {
-    id: "vj_operator",
+  vj_operator: {
     labelKey: "admin:staffRoles.vjOperator.label",
     descriptionKey: "admin:staffRoles.vjOperator.desc",
   },
-];
+};
 
-export const STAFF_ROLE_IDS = STAFF_ROLES.map((role) => role.id);
+/** Every staff role id, in the backend's registry order. */
+export const STAFF_ROLE_IDS: StaffRoleId[] = [...EMITTED_STAFF_ROLE_IDS];
+
+/** The admin toggle list: one row per emitted role, in registry order. */
+export const STAFF_ROLES: StaffRoleMeta[] = STAFF_ROLE_IDS.map((id) => ({
+  id,
+  ...STAFF_ROLE_COPY_KEYS[id],
+}));
 
 export function isStaffRoleId(value: string): value is StaffRoleId {
-  return STAFF_ROLE_IDS.includes(value as StaffRoleId);
+  return isEmittedStaffRoleId(value);
 }

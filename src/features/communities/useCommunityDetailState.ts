@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { communityHref } from "../../app/routeMap";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import { ApiError } from "../../shared/api/client";
 import type { Person } from "./communityDetails";
 import type { JoinCommunityPayload } from "./api/communityJoin.api";
 import { useCommunity } from "./api/useCommunity";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useRelatedCommunities } from "./api/useRelatedCommunities";
 import { useRoster } from "./api/useRoster";
 import { useCommunityPosts } from "./api/useCommunityPosts";
@@ -59,8 +58,7 @@ function useEditCommunityDialog() {
 export function useCommunityDetailState() {
   const { t } = useCommunityCopy();
   const { slug } = useParams();
-  const { demoMode } = useDemoMode();
-  const { isMember, hasRequested, roleIn } = useCommunityMembership();
+  const source = useCommunitySource();
   const [joining, setJoining] = useState(false);
   const editDialog = useEditCommunityDialog();
   // A space (subcommunity) join proactively gates on `living.parent.isMember`
@@ -103,20 +101,18 @@ export function useCommunityDetailState() {
   // early returns this hook call has to precede).
   // `myRole` is the effective role, so a parent's staff read a space's pulse
   // too; `hasMemberAccess` is that reach, and `isRosterMember` (below) is the
-  // viewer's own roster row.
-  const hasMemberAccess = demoMode
-    ? slug
-      ? isMember(slug)
-      : false
-    : myRole != null;
+  // viewer's own roster row. Both adapters fill `myRole`: the demo snapshot
+  // reads it from the session membership store.
+  const hasMemberAccess = myRole != null;
   const communityPulse = useCommunityPulse(slug, { enabled: hasMemberAccess });
   // PRD-145. The pulse's mirror image, and the two are never both live: a
   // roster member gets the full three-arm pulse (which includes this
   // community's members-only gatherings), and a prospective member gets the
   // narrow public-facing list instead. Without this the Events tab told every
   // non-member "No gatherings on the calendar yet" however full the calendar
-  // was, because the pulse it read from was disabled for them. Demo mode calls
-  // neither and keeps reading `baseLiving.events`.
+  // was, because the pulse it read from was disabled for them. An adapter
+  // without `hasServerEventLanes` answers neither and the tab keeps reading
+  // `baseLiving.events`.
   const nonMemberGatherings = useCommunityUpcomingGatherings(slug, {
     enabled: !hasMemberAccess,
   });
@@ -127,7 +123,7 @@ export function useCommunityDetailState() {
   // invitation waiting. Everybody else never fires it. It shares its cache
   // with the invitations shelf, so opening one warms the other.
   const hasStandingInvitation =
-    !demoMode && myRole == null && invitedAt != null;
+    source.capabilities.hasInvitations && myRole == null && invitedAt != null;
   const myInvites = useMyCommunityInvites({ enabled: hasStandingInvitation });
   // The invitation row for THIS community, when the shelf has arrived. Null
   // while it is still in flight, which is what keeps "Decline" from firing a
@@ -153,8 +149,8 @@ export function useCommunityDetailState() {
   // A community this viewer isn't allowed into (the server answered the
   // coded 403). Checked before `isError`/`isLoading` so a gated viewer never
   // renders a skeleton of a community they cannot open; the page reads this
-  // status and redirects to the discover grid instead. Demo mode's own gate
-  // is computed further down, once `tier` is known.
+  // status and redirects to the discover grid instead. The browser's own gate
+  // (`isGateComputedInBrowser`) is computed further down, once `tier` is known.
   if (gated) return { status: "gated" as const, slug };
   // A non-404 failure must render a retryable error state, not an eternal
   // skeleton (P1-14). Demo mode never errors (no live query runs).
@@ -163,16 +159,17 @@ export function useCommunityDetailState() {
 
   // Compose the enriched hub: roster + posts arrive from their own endpoints
   // (in demo they equal `baseLiving`'s, keeping this byte-for-byte). Events
-  // are the one field demo mode does NOT take from `communityPulse`: demo
-  // keeps `baseLiving.events` (the `nextEventFromGathering`-mirrored mock),
-  // exactly as before this endpoint existed.
+  // come from `communityPulse` only with `hasServerEventLanes`: without it the
+  // tab keeps `baseLiving.events` (the `nextEventFromGathering`-mirrored
+  // mock), exactly as before this endpoint existed.
+  const hasServerEventLanes = source.capabilities.hasServerEventLanes;
   const living = baseLiving
     ? {
         ...baseLiving,
         roster,
         pinned: posts.pinned,
         pulse: posts.pulse,
-        events: demoMode
+        events: !hasServerEventLanes
           ? baseLiving.events
           : hasMemberAccess
             ? communityPulse.events
@@ -186,7 +183,7 @@ export function useCommunityDetailState() {
   // (the pulse query is disabled for them), which is what keeps the sidebar's
   // members-only cards off a non-member's page.
   const communityPulseForTabs =
-    demoMode || hasMemberAccess
+    !hasServerEventLanes || hasMemberAccess
       ? communityPulse
       : {
           ...communityPulse,
@@ -198,35 +195,34 @@ export function useCommunityDetailState() {
   // Discussion threads: real `community_post` data is the source of truth,
   // but non-flagship demo communities have no living/mock posts seeded, so
   // `useCommunityDiscussions` returns empty and the tab would show an
-  // EmptyState where the synthetic thread used to render. In demo mode only,
-  // fall back to the synthetic `detail.topicThread` when there are no real
-  // threads. Live mode always uses the real threads: an empty state there
-  // is intentional.
+  // EmptyState where the synthetic thread used to render. A board the server
+  // does not keep (`isDiscussionBoardServerKept` false) falls back to the
+  // synthetic `detail.topicThread` when there are no real threads. A server
+  // kept board always uses the real threads: an empty state there is
+  // intentional.
   const discussionThreads =
-    demoMode && threads.length === 0 && detail.topicThread
+    !source.capabilities.isDiscussionBoardServerKept &&
+    threads.length === 0 &&
+    detail.topicThread
       ? [detail.topicThread]
       : threads;
 
-  // Membership CTA state: the session provider is the demo source of truth;
-  // live mode reads the viewer's role/request straight off the detail DTO.
-  const joined = demoMode ? (slug ? isMember(slug) : false) : myRole != null;
+  // Membership CTA state, read off the detail result in both modes: live
+  // carries the viewer's role and request on the DTO, and the demo snapshot
+  // fills the same fields from the session membership store.
+  const joined = myRole != null;
   // `joined` follows the effective role and decides what the page shows. The
   // Join/Leave CTA, the invitation, the notification control and the parent
   // gate read the viewer's own roster row instead: a parent mod on a space
   // they never joined can moderate it, and can still join it.
-  const isRosterMember = demoMode ? joined : isRosterMemberFromSource;
-  const requested = demoMode
-    ? slug
-      ? hasRequested(slug)
-      : false
-    : myJoinRequestStatus === "pending";
-  const role = demoMode ? (slug ? roleIn(slug) : null) : myRole;
+  const isRosterMember = isRosterMemberFromSource;
+  const requested = myJoinRequestStatus === "pending";
+  const role = myRole;
   const canEdit = role === "owner" || role === "mod";
   // PRD-142. Only the single accountable owner is refused a self-removal by
   // the backend (`removeMember` throws "The owner cannot be removed"); a
   // co-owner may leave like anybody else, so this is an exact `"owner"` test
-  // rather than `isOwnerRole`. Read off the DTO's `myRole` in live mode, never
-  // `isMember()`, which is demo-only.
+  // and `isOwnerRole` would be too wide. Read off the result's `myRole`.
   const isOwner = role === "owner";
   // The ownership offer lives in the mod console's danger pane, which is
   // addressed by `?tab=modtools&mod=danger`. Linking to it keeps
@@ -234,29 +230,33 @@ export function useCommunityDetailState() {
   // dialog hand them the only real exit there is: offering the community to
   // someone who accepts.
   const transferOwnershipHref = `${communityHref({ kind: community.kind, slug })}?tab=modtools&mod=danger`;
-  // PRD-140. A standing invitation only ever reaches a non-member, and only in
-  // live mode. It replaces the join CTA with accept/decline, and for a
-  // `private` community it is the only reason this page rendered at all.
-  const isInvited = !demoMode && !isRosterMember && invitedAt != null;
+  // PRD-140. A standing invitation only ever reaches a non-member, and only
+  // with `hasInvitations`. It replaces the join CTA with accept/decline, and
+  // for a `private` community it is the only reason this page rendered at all.
+  const isInvited =
+    source.capabilities.hasInvitations && !isRosterMember && invitedAt != null;
 
-  // Precedence: the enriched living data (flagship/live) → the community's own
-  // join policy (created + live-card DTOs carry it) → the legacy `privateBadge`
-  // heuristic. Skipping `community.accessTier` here is what made invite/request
+  // The one tier rule the card, the join modal and onboarding read too
+  // (`source.accessTierOf`). Precedence: the enriched living data passed here
+  // (flagship or live), then the community's own join policy (created and
+  // live card DTOs carry it), then the legacy `privateBadge` heuristic.
+  // Skipping `community.accessTier` is what made invite and request
   // communities show a public "Join" CTA, since `privateBadge` only knows
   // "private".
-  const tier =
-    living?.accessTier ??
-    community.accessTier ??
-    (community.privateBadge ? "private" : "public");
-  // Demo mode has no server to refuse anything, so its gate is computed here
-  // instead, from the `tier` just derived above plus the same `joined` /
-  // `requested` reads the join CTA already uses below. A viewer who has
-  // already requested to join a `request`-tier demo community keeps the hub,
-  // which matches how the "Requested" state behaves everywhere else in the
-  // demo.
-  const isDemoGated =
-    demoMode && Boolean(slug) && tier !== "public" && !joined && !requested;
-  if (isDemoGated) return { status: "gated" as const, slug };
+  const tier = source.accessTierOf(community, living);
+  // With `isGateComputedInBrowser` there is no server to refuse anything, so
+  // the gate is computed here, from the `tier` just derived above plus the
+  // same `joined` / `requested` reads the join CTA already uses below. A
+  // viewer who has already requested to join a `request`-tier demo community
+  // keeps the hub, which matches how the "Requested" state behaves everywhere
+  // else in the demo.
+  const isGatedInBrowser =
+    source.capabilities.isGateComputedInBrowser &&
+    Boolean(slug) &&
+    tier !== "public" &&
+    !joined &&
+    !requested;
+  if (isGatedInBrowser) return { status: "gated" as const, slug };
   const joinLabel =
     tier === "invite"
       ? t("communities:detail.join.invite")
@@ -266,10 +266,10 @@ export function useCommunityDetailState() {
   // PRD-141. The `invite` tier now refuses an uninvited caller outright
   // (`outcome: "invite_required"`), so offering them a join wizard would walk
   // them through three steps to a refusal. The hero says so up front instead.
-  // Live only: the demo prototype has no invitation record, so its invite-tier
-  // communities keep the join flow they have always had.
+  // Only with `hasInvitations`: the demo prototype has no invitation record,
+  // so its invite-tier communities keep the join flow they have always had.
   const isInviteOnlyLocked =
-    !demoMode &&
+    source.capabilities.hasInvitations &&
     !isRosterMember &&
     !requested &&
     !isInvited &&
@@ -364,10 +364,9 @@ export function useCommunityDetailState() {
     // Null while the invitations list is still in flight, so "Decline" waits
     // for it rather than firing at an id that does not exist yet.
     canDeclineInvite: standingInviteId != null,
-    // PRD-148, live only: the demo membership store has no primitive for
-    // taking a pending request back, so the prototype keeps its inert
-    // "Requested" chip and behaves exactly as it did.
-    canWithdrawRequest: !demoMode,
+    // PRD-148, the hero's withdraw action (`canWithdrawJoinRequest`): the
+    // prototype keeps its inert "Requested" chip and behaves exactly as it did.
+    canWithdrawRequest: source.capabilities.canWithdrawJoinRequest,
     tier,
     joinLabel,
     memberNum,

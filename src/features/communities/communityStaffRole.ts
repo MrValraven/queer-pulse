@@ -36,15 +36,18 @@ export function staffRoleLabelKey(role: CommunityRole | null): string | null {
 }
 
 /**
- * Who may edit a community's support section. Live: owner and co-owner (the
- * backend refuses moderators). Demo: any staff seat, because the demo viewer
- * is seeded as a moderator on the flagships and owns none of them, and the
- * editor still has to be reachable there.
+ * Who may edit a community's support section: the owner and co-owners, and
+ * moderators too when the owner editors are open to moderators (the port's
+ * `isOwnerEditorOpenToModerators`). Live keeps them closed, because the
+ * backend refuses moderators. Demo opens them, because the demo viewer is
+ * seeded as a moderator on the flagships and owns none of them, and the
+ * editor still has to be reachable there (the same rule as
+ * `canManageCommunityBadges`).
  */
 export function canEditCommunityGiving(
   role: CommunityRole | null,
-  isDemoMode: boolean,
+  isOwnerEditorOpenToModerators: boolean,
 ): boolean {
   if (isOwnerRole(role) || isCoOwnerRole(role)) return true;
-  return isDemoMode && role === "mod";
+  return isOwnerEditorOpenToModerators && role === "mod";
 }

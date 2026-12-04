@@ -2,7 +2,6 @@ import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence } from "motion/react";
 import { FiPlus } from "react-icons/fi";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { useToast } from "../../../shared/components/feedback/useToast";
 import {
   Button,
@@ -14,6 +13,7 @@ import {
 import { useCommunityCopy } from "../useCommunityCopy";
 import type { CommunityGivingDTO } from "../api/communityGiving.api";
 import { useSaveCommunityGiving } from "../api/useCommunityGiving";
+import { useCommunitySource } from "../api/useCommunitySource";
 import { communityErrorText } from "../communityErrors";
 import { GIVING_LIMITS } from "./givingConstants";
 import {
@@ -55,7 +55,7 @@ export function CommunityGivingEditor({
 }: CommunityGivingEditorProps) {
   const { t } = useCommunityCopy();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const save = useSaveCommunityGiving(slug);
   const [initialDraft] = useState(() => draftFromGiving(giving));
   const { draft, setIntro, updateRow, addRow, removeRow, moveRow, isAtCap } =
@@ -204,7 +204,7 @@ export function CommunityGivingEditor({
         addButtonRef={addButtonRef}
         isAtCap={isAtCap}
         isBusy={isBusy}
-        isDemoMode={demoMode}
+        isServerKept={source.capabilities.isServerKept}
         onAdd={handleAdd}
         onCancel={handleCancel}
       />
@@ -234,18 +234,20 @@ interface GivingEditorActionsProps {
   addButtonRef: RefObject<HTMLButtonElement | null>;
   isAtCap: boolean;
   isBusy: boolean;
-  isDemoMode: boolean;
+  /** Saves reach a server. Without it the editor says the changes last until
+   *  a reload. */
+  isServerKept: boolean;
   onAdd: () => void;
   onCancel: () => void;
 }
 
-/** The editor's lower half: Add (with the cap note), the history and demo
- *  notes, then Cancel and Save. */
+/** The editor's lower half: Add (with the cap note), the history note and the
+ *  until-reload note, then Cancel and Save. */
 function GivingEditorActions({
   addButtonRef,
   isAtCap,
   isBusy,
-  isDemoMode,
+  isServerKept,
   onAdd,
   onCancel,
 }: GivingEditorActionsProps) {
@@ -272,7 +274,7 @@ function GivingEditorActions({
       </div>
 
       <p className={styles.note}>{t(`${EDITOR_KEY}.historyNote`)}</p>
-      <Collapse isOpen={isDemoMode}>
+      <Collapse isOpen={!isServerKept}>
         <p className={styles.note}>{t(`${EDITOR_KEY}.demoNote`)}</p>
       </Collapse>
 

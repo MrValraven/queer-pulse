@@ -1,15 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { getCommunityReports } from "./communities.api";
-import { communityReportToModReport } from "./communities.adapters";
-import { getLiving } from "../livingCommunities.data";
 import type { ModReport } from "../community.model";
+import { communityKeysFor } from "./communityQueryKeys";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * Open reports on this community's own posts/replies, for the mod-tools
- * "Reported posts" queue. Demo returns the flagship's mock reports
+ * "Reported posts" queue, read through the communities port
+ * (`source/moderation.ts`). Demo returns the flagship's mock reports
  * synchronously (unchanged); live calls GET /communities/:slug/reports
- * (owner/mod-only) and adapts each row to a `ModReport` — mirrors
+ * (owner/mod-only) and adapts each row to a `ModReport`. Mirrors
  * `useJoinRequests`.
  */
 export interface CommunityReportsResult {
@@ -28,25 +27,18 @@ export interface CommunityReportsResult {
 export function useCommunityReports(
   slug: string | undefined,
 ): CommunityReportsResult {
-  const { demoMode } = useDemoMode();
-  const query = useQuery({
-    queryKey: ["community-reports", slug],
-    enabled: !demoMode && Boolean(slug),
-    queryFn: () => getCommunityReports(slug!),
+  const source = useCommunitySource();
+  const read = useCommunityRead<ModReport[]>({
+    queryKey: communityKeysFor(source.scope).reports(slug),
+    snapshot: source.communityReportsSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    read: () => source.readCommunityReports(slug!),
+    enabled: Boolean(slug),
   });
-  const refetch = () => void query.refetch();
-  if (demoMode) {
-    return {
-      items: getLiving(slug)?.reports ?? [],
-      isLoading: false,
-      isError: false,
-      refetch: () => {},
-    };
-  }
   return {
-    items: (query.data ?? []).map(communityReportToModReport),
-    isLoading: query.isLoading,
-    isError: query.isError,
-    refetch,
+    items: read.data ?? [],
+    isLoading: read.isLoading,
+    isError: read.isError,
+    refetch: read.refetch,
   };
 }

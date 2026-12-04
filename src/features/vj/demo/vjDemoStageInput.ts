@@ -24,6 +24,7 @@ import {
   type VjScreenHealth,
   type VjScreenMicReport,
   type VjScreenPreload,
+  type VjServerFrameMap,
   type VjServerFrameName,
   type VjShuffleIntervalKind,
   type VjSocketErrorCode,
@@ -417,10 +418,17 @@ export interface VjDemoOutgoing {
   targetRole: VjAttachRole | null;
 }
 
-export function frameTo(
-  name: VjServerFrameName,
-  payload: unknown,
-  target: { tabId?: string | null; role?: VjAttachRole | null } = {},
+interface VjDemoFrameTarget {
+  tabId?: string | null;
+  role?: VjAttachRole | null;
+}
+
+/** A server frame the demo stage sends, its payload checked against the
+ *  generated `VjServerFrameMap` (every name, `exception` included). */
+export function frameTo<Name extends VjServerFrameName>(
+  name: Name,
+  payload: VjServerFrameMap[Name],
+  target: VjDemoFrameTarget = {},
 ): VjDemoOutgoing {
   return {
     name,

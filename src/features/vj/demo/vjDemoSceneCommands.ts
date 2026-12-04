@@ -140,7 +140,7 @@ function vjRecallChange(
   const isSourceSet = look.source !== null;
   return vjDemoChange(next, {
     isAlwaysChange: isSourceSet,
-    stamps: { isLiveSourceSet: isSourceSet, overlayHideAfterMs: null },
+    stamps: { overlayHideAfterMs: null },
   });
 }
 
@@ -199,18 +199,14 @@ export function showVjDemoSetlistStep(
     return {
       next: recallVjSceneState(state, show.look),
       isAlwaysChange: isSourceSet,
-      stamps: {
-        ...NO_VJ_DEMO_STAMPS,
-        isLiveSourceSet: isSourceSet,
-        overlayHideAfterMs: null,
-      },
+      stamps: { ...NO_VJ_DEMO_STAMPS, overlayHideAfterMs: null },
       isLookSwitch: true,
     };
   }
   return {
     next: withVjLiveClip(state, show.clipId),
     isAlwaysChange: true,
-    stamps: { ...NO_VJ_DEMO_STAMPS, isLiveSourceSet: true },
+    stamps: NO_VJ_DEMO_STAMPS,
     isLookSwitch: true,
   };
 }

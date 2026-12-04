@@ -1,8 +1,7 @@
 import { FiCheck, FiX } from "react-icons/fi";
 import { Avatar, Button } from "../../shared/components/ui";
 import { useCommunityCopy } from "../communities/useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { photoOf } from "../communities/communityPeople";
+import { useCommunitySource } from "../communities/api/useCommunitySource";
 import type { ModRequest } from "../communities/community.model";
 import {
   AdminRowActions,
@@ -30,7 +29,7 @@ export function RequestsTabRow({
   onDecline: () => void;
 }) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   // A busy row keeps its buttons focusable (`aria-disabled`, which the shared
   // Button styles as disabled) and these guards stop them firing mid-write.
   const approve = () => {
@@ -51,7 +50,7 @@ export function RequestsTabRow({
       <Avatar
         initials={request.person.initials}
         tint={request.person.tint}
-        src={photoOf(request.person, demoMode)}
+        src={source.photoOf(request.person)}
         size={42}
         alt={request.person.name}
       />

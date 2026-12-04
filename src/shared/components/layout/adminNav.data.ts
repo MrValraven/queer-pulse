@@ -54,8 +54,9 @@ import {
 import type { IconType } from "react-icons";
 import {
   elevatingCapabilities,
+  isRouteOpenToViewer,
   requiredCapability,
-  requiredRole,
+  type RouteViewer,
 } from "../../../app/authGate";
 import { routes } from "../../../app/routeMap";
 import { CULTURAL_PRODUCTION_NAV_TO } from "./adminNavPaths";
@@ -78,7 +79,7 @@ export type AdminNavBadge =
 export type AdminNavFeature = "quizshow";
 
 export interface AdminNavItem {
-  /** Catalog key for the visible label — resolve with `t()`. */
+  /** Catalog key for the visible label, resolved with `t()`. */
   labelKey: string;
   to: string;
   icon: IconType;
@@ -91,26 +92,24 @@ export interface AdminNavItem {
    * Additive staff grants that reach this destination on their own (OPS-03).
    * Never written by hand: `withGateCapabilities` below reads it from the
    * route gate (`elevatingCapabilities` plus `requiredCapability` in
-   * `app/authGate.ts`, which reads `app/accessRules.ts`), so the rail can
-   * never offer a link the route gate then bounces. Absent means "account
-   * tier only", which is most of the console. A moderator holding none of
-   * these grants sees the item only when the gate's `requiredRole` for its
-   * path is "mod" (ENG-491).
+   * `app/authGate.ts`, which reads `app/accessRules.ts`). It describes the
+   * destination and does not decide the rail: `visibleAdminNavSections` asks
+   * the route gate about the viewer directly (`isRouteOpenToViewer`), so the
+   * rail offers exactly the items the gate opens to that viewer. Absent means
+   * no grant opens the path on its own.
    */
   capabilities?: StaffRoleId[];
   /**
-   * Hide this entry from a moderator (PRD-32). Set it only where the backend
-   * controller is `@Roles(Admin)` alone AND the path has no `role: "mod"` rule
-   * in `app/accessRules.ts`, so the rail never offers a link the route gate
-   * then bounces.
+   * Hide this entry from every viewer who is not an admin (PRD-32). Set it
+   * where the backend controller is `@Roles(Admin)` alone and the entry's
+   * mere presence in a moderator's rail would say something the page itself is
+   * meant to keep narrow: the legal register, and the housing co-ops console,
+   * whose badge query and link both stay off for a moderator (ENG-491).
    *
-   * Most of the console is already admin-only and carries no flag, because a
-   * moderator is bounced by the blanket `/admin/*` match anyway. It matters
-   * here because a moderator still sees every account-tier entry, and the
-   * legal register is the one entry whose mere presence in a moderator's
-   * sidebar says something the register itself is meant to keep narrow. The
-   * housing co-ops console carries it too, so its badge query and its link
-   * both stay off for a moderator (ENG-491).
+   * The route gate already closes these paths to everyone but an admin, and
+   * the rail checks the gate for every item, so the flag is a second guard on
+   * the entries that must never show up for a non-admin even if a gate rule
+   * for the path were widened later.
    */
   isAdminOnly?: boolean;
   /**
@@ -123,10 +122,11 @@ export interface AdminNavItem {
 }
 
 export interface AdminNavSection {
-  /** Stable key for the open/closed map persisted to localStorage — never
-   * derived from the label, so translating a heading cannot lose the state. */
+  /** Stable key for the open/closed map persisted to localStorage. It is
+   * never derived from the label, so translating a heading cannot lose the
+   * state. */
   id: string;
-  /** Catalog key for the section heading — resolve with `t()`. */
+  /** Catalog key for the section heading, resolved with `t()`. */
   labelKey: string;
   /** The heading's mark. It is decoration while the rail is wide and the whole
    * of the heading once the rail is collapsed to icons, where the name is
@@ -164,8 +164,7 @@ function gateCapabilities(to: string): StaffRoleId[] {
 }
 
 /** The authored item plus its gate-derived `capabilities`. The field stays
- * absent when no grant opens the path, because `visibleAdminNavSections`
- * reads an absent field as "account tier only". */
+ * absent when no grant opens the path. */
 function withGateCapabilities(item: AuthoredAdminNavItem): AdminNavItem {
   const capabilities = gateCapabilities(item.to);
   return capabilities.length > 0 ? { ...item, capabilities } : item;
@@ -239,7 +238,7 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
         icon: FiFlag,
       },
       {
-        // ACQ-03: the intake console — the eleven intake kinds nobody read plus
+        // ACQ-03: the intake console, the eleven intake kinds nobody read plus
         // the public contact/partnership inbox. Filed beside Concerns because
         // it is the same job (reading what people sent) and because the two
         // link across: a governance concern shows there as a stub and is
@@ -249,7 +248,7 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
         // the six queues `useAdminNavBadges` resolves, and none of them counts
         // intakes or inquiries; borrowing one would put another queue's number
         // on this link. Widening it into a per-queue registry is OPS-01's job,
-        // so this ships honest and unbadged rather than half-building that.
+        // so this ships honest and unbadged, with no half-built registry.
         labelKey: "shared:adminNav.items.intakes",
         to: routes.adminIntakes,
         icon: FiInbox,
@@ -262,10 +261,10 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
         icon: FiMessageSquare,
       },
       {
-        // ID-04: the DSAR queue. Filed under Trust & safety rather than
-        // People & access: a data-subject request is a statutory obligation
+        // ID-04: the DSAR queue. Filed under Trust & safety, beside the other
+        // moderation work: a data-subject request is a statutory obligation
         // with a running clock, the same kind of work as concerns and
-        // moderation, not roster administration.
+        // moderation, and it has nothing to do with roster administration.
         labelKey: "admin:adminDsar.navLabel",
         to: routes.adminDsar,
         icon: FiFileText,
@@ -571,7 +570,8 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
         // shelves, the scenes and the artist spotlight on Studio home. The
         // three curation controllers admit the `music_manager_producer`
         // grant, and moderators keep the item because the gate's
-        // `requiredRole` for the path is "mod". It carries no `isAdminOnly`.
+        // route gate opens the path to moderators (`role: "mod"`). It carries
+        // no `isAdminOnly`.
         labelKey: "shared:adminNav.items.studio",
         to: routes.adminStudio,
         icon: FiRadio,
@@ -581,8 +581,8 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
         // open calls, submissions and the Waiting queue. The Maintainer guard
         // (`@Roles(Moderator, Admin)` plus `@StaffRoles('editorial')`) admits
         // moderators and admins with the `editorial` grant, so the item
-        // carries no `isAdminOnly` and moderators keep it because the gate's
-        // `requiredRole` for the path is "mod". No badge: the `AdminNavBadge`
+        // carries no `isAdminOnly` and moderators keep it because the route
+        // gate opens the path to them (`role: "mod"`). No badge: the `AdminNavBadge`
         // union is closed, and the console's tab counts carry the numbers.
         labelKey: "shared:adminNav.items.cinema",
         to: routes.adminCinema,
@@ -719,9 +719,9 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
       },
       {
         // PRD-32: the legal and government request register. Filed under
-        // Platform beside Governance rather than under Trust & safety: what it
-        // feeds is the public Transparency Report, and a register of state
-        // demands is not operational moderation work.
+        // Platform beside Governance: what it feeds is the public
+        // Transparency Report, and a register of state demands is far from
+        // operational moderation work.
         //
         // `isAdminOnly` because `AdminLegalRequestsController` is
         // `@Roles(Admin)` alone. Every row names a state body, a jurisdiction
@@ -739,12 +739,12 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
       },
       {
         // `AdminFeatureUsageController` is `@Roles(Admin)` plus
-        // `@StaffRoles('product_manager')`, and `routes.adminFeatureUsage` is
+        // `@StaffRoles('product_manager')`, and `routes.adminFeatureUsage`
         // has no `role: "mod"` rule in `app/accessRules.ts`. The grant
-        // replaces the old `isAdminOnly` flag: a moderator without
-        // `product_manager` is still kept off the link by the capability
-        // filter in `visibleAdminNavSections`, while `isAdminOnly` would also
-        // have hidden it from the grant holder it now exists for.
+        // replaces the old `isAdminOnly` flag: the route gate keeps a
+        // moderator without `product_manager` off the link, while
+        // `isAdminOnly` would also have hidden it from the grant holder it
+        // now exists for.
         labelKey: "shared:adminNav.items.featureUsage",
         to: routes.adminFeatureUsage,
         icon: FiBarChart2,
@@ -768,7 +768,7 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
         icon: FiClock,
       },
       {
-        // ID-16 — the status-incident desk. Filed under Platform next to
+        // ID-16: the status-incident desk. Filed under Platform next to
         // Reports: it is operations work, and what it publishes is read by
         // people with no session at all.
         labelKey: "system:statusAdmin.navLabel",
@@ -778,8 +778,8 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
       {
         // No `capabilities` and no `isAdminOnly`: the tools run in the
         // browser with no backend call, so any moderator or admin may use
-        // them. `visibleAdminNavSections` keeps this link for moderators and
-        // hides it from grant-only members, whose route is refused by the gate.
+        // them. The route gate opens the path to moderators and refuses it to
+        // grant-only members, so the rail follows.
         labelKey: "shared:adminNav.items.utilities",
         to: routes.adminUtilities,
         icon: FiTool,
@@ -814,10 +814,10 @@ const AUTHORED_ADMIN_NAV_SECTIONS: AuthoredAdminNavSection[] = [
       {
         // The VJ library and its live screen and remote. `AdminVjController`,
         // the `/vj` socket and the VJ uploads admit Admin or the `vj_operator`
-        // grant. The route gate elevates the same grant, and the rail reads it
-        // from there. A moderator sees it only by holding the grant, because
-        // the gate's `requiredRole` for the path is "admin"; a grant-only
-        // holder sees this item and nothing else.
+        // grant. The route gate elevates the same grant, and the rail follows
+        // the gate. A moderator sees it only by holding the grant, because the
+        // gate requires an admin for the path; a grant-only holder sees this
+        // item and nothing else.
         labelKey: "shared:adminNav.items.vj",
         to: routes.adminVj,
         icon: FiMonitor,
@@ -839,95 +839,61 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] =
   }));
 
 /**
- * True when a moderator without the grant can open this capability-gated
- * item (ENG-491): the route gate's `requiredRole` for its path is "mod",
- * which holds exactly when the path sits in the gate's moderator-accessible
- * admin list. For capability-gated items a moderator's rail therefore reads
- * the route gate, so every such link it offers opens; account-tier items
- * follow `isAdminOnly` alone. A path belongs in that gate list only when the
- * controller's role guard names Moderator too. The backend guards behind the
- * items it admits today:
+ * The rail as one viewer should see it: exactly the items the route gate opens
+ * to them, and nothing the gate would bounce.
+ *
+ * An item is offered when all three hold:
+ *   1. its unlaunched `feature`, if any, is visible to the viewer (checked for
+ *      admins too, because the backend `@Feature` guard refuses every read);
+ *   2. the viewer is an admin or the item is not `isAdminOnly`;
+ *   3. `isRouteOpenToViewer(item.to, viewer)` is true, the same check the
+ *      route gate runs when the link is followed.
+ *
+ * The gate reads `app/accessRules.ts`, so that file is the one place that
+ * says who opens what. A moderator opens the paths carrying `role: "mod"`, a
+ * member who is in the console only because of an additive staff grant opens
+ * the paths that grant elevates into, and an admin opens everything. Backend
+ * guards behind the paths a moderator opens today:
  *   queues: `AdminQueuesController`, `@Roles(Moderator, Admin)`.
  *   housing groups, housing-group listings, housing listings:
  *     `HousingModerationGuard` (Moderator, Admin or `housing_moderator`).
- *   studio discovery: `@Roles(Moderator, Admin)` + `music_manager_producer` on curation, scenes and spotlight; the path has a `role: "mod"` rule in `app/accessRules.ts`.
- *   cultural production: @Roles(Moderator, Admin) + cultural_producer or music_manager_producer; the path has a `role: "mod"` rule in `app/accessRules.ts`.
- *   cinema console: the Maintainer guard, `@Roles(Moderator, Admin)` + `@StaffRoles('editorial')`; the path has a `role: "mod"` rule in `app/accessRules.ts`.
- *
- * Held out for now. Each backend admits moderators, but the route gate
- * bounces a moderator without the grant, so the rail hides them too. Widening
- * the gate is the user's decision:
- *   community tag requests: `@Roles(Moderator, Admin)` + `communities`.
- *   reading-group proposals: `@Roles(Moderator, Admin)` + `communities`.
- *   topics: `@Roles(Moderator, Admin)` + `communities`.
- *   safe spaces: `@Roles(Moderator, Admin)` + `directory_moderator`.
- *   listings: `@Roles(Moderator, Admin)` + `directory_moderator`.
- *   resource guides: `@Roles(Moderator, Admin)` + `resource_curator`.
- *   glossary: `@Roles(Moderator, Admin)` + `resource_curator`.
- * Every other `capabilities` entry sits behind `@Roles(Admin)` plus its grant,
- * so a moderator reaches it only by holding that grant. VJ is one of them:
+ *   studio discovery: `@Roles(Moderator, Admin)` + `music_manager_producer`
+ *     on curation, scenes and spotlight.
+ *   cultural production: `@Roles(Moderator, Admin)` + `cultural_producer` or
+ *     `music_manager_producer`.
+ *   cinema console: the Maintainer guard, `@Roles(Moderator, Admin)` +
+ *     `@StaffRoles('editorial')`.
+ * These paths are open to moderators by user decision D8 (2026-12-04) in
+ * `app/accessRules.ts`, each backend admitting `@Roles(Moderator, Admin)`:
+ *   community tag requests, reading-group proposals, topics (`communities`).
+ *   safe spaces, listings (`directory_moderator`).
+ *   resource guides, glossary (`resource_curator`).
+ * Every other grant-gated entry sits behind `@Roles(Admin)` plus its grant, so
+ * a moderator reaches it only by holding that grant. VJ is one of them:
  * `@Roles(Admin)` + `vj_operator`.
  */
-function isModeratorAdmitted(item: AdminNavItem): boolean {
-  return requiredRole(pathOf(item.to)) === "mod";
-}
-
-/** True when one of the viewer's grants opens this item. */
-function holdsItemGrant(
-  item: AdminNavItem,
-  staffRoles: readonly StaffRoleId[],
-): boolean {
-  return (item.capabilities ?? []).some((capability) =>
-    staffRoles.includes(capability),
+export function visibleAdminNavSections(
+  options: RouteViewer & {
+    /** The unlaunched features this viewer can see. An item whose `feature` is
+     *  missing here is dropped on every branch, admins included. */
+    visibleFeatures?: readonly AdminNavFeature[];
+  },
+): AdminNavSection[] {
+  const viewer: RouteViewer = {
+    role: options.role,
+    staffRoles: options.staffRoles,
+  };
+  const featureSections = sectionsWithVisibleFeatures(
+    options.visibleFeatures ?? [],
   );
-}
-
-/**
- * The rail as one viewer should see it.
- *
- * An admin sees everything. A moderator sees the account-tier rail minus the
- * `isAdminOnly` entries, and a capability-gated entry only when both its
- * backend and the route gate admit moderators (`isModeratorAdmitted`) or
- * they hold one of its grants. A
- * member who is in the console only because they hold an additive staff grant
- * sees the items that grant opens and nothing else, so the console shows
- * exactly the job they were handed.
- */
-export function visibleAdminNavSections(options: {
-  /** True for a viewer who sees the whole console: admin, moderator, or demo. */
-  isFullConsole: boolean;
-  /** True for an admin (or demo). A moderator sees the rail MINUS the
-   *  `isAdminOnly` entries and the grant-only ones they hold no grant for,
-   *  whose backends refuse them outright. */
-  isAdmin: boolean;
-  staffRoles: readonly StaffRoleId[];
-  /** The unlaunched features this viewer can see. An item whose `feature` is
-   *  missing here is dropped on every branch, admins included. */
-  visibleFeatures?: readonly AdminNavFeature[];
-}): AdminNavSection[] {
-  const { staffRoles } = options;
-  const visibleFeatures = options.visibleFeatures ?? [];
-  const featureSections = sectionsWithVisibleFeatures(visibleFeatures);
-  if (options.isFullConsole) {
-    if (options.isAdmin) return featureSections;
-    return featureSections
-      .map((section) => ({
-        ...section,
-        items: section.items.filter(
-          (item) =>
-            !item.isAdminOnly &&
-            (!item.capabilities ||
-              isModeratorAdmitted(item) ||
-              holdsItemGrant(item, staffRoles)),
-        ),
-      }))
-      .filter((section) => section.items.length > 0);
-  }
+  // The gate opens every path to an admin, so an admin's rail is the feature
+  // rail itself and keeps its identity across renders.
+  if (viewer.role === "admin") return featureSections;
   return featureSections
     .map((section) => ({
       ...section,
       items: section.items.filter(
-        (item) => !item.isAdminOnly && holdsItemGrant(item, staffRoles),
+        (item) => !item.isAdminOnly && isRouteOpenToViewer(item.to, viewer),
       ),
     }))
     .filter((section) => section.items.length > 0);
@@ -952,7 +918,7 @@ function sectionsWithVisibleFeatures(
 }
 
 /** Every admin destination as one flat list, for callers that only care that a
- * link exists rather than where it is filed. */
+ * link exists and ignore where it is filed. */
 export const ADMIN_NAV: AdminNavItem[] = [
   ADMIN_NAV_OVERVIEW,
   ...ADMIN_NAV_SECTIONS.flatMap((section) => section.items),
@@ -967,7 +933,7 @@ export interface StewardedCommunity {
   tintFg: string;
 }
 
-/** Communities the signed-in admin moderates — shown in the role switcher. */
+/** Communities the signed-in admin moderates, shown in the role switcher. */
 export const STEWARDED: StewardedCommunity[] = [
   {
     initials: "TR",

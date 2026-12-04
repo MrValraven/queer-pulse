@@ -3,12 +3,12 @@ import { Button } from "../../shared/components/ui";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { Translation } from "../../shared/i18n/Translation";
-import { ApiError } from "../../shared/api/client";
 import { describeErrorToast } from "../../shared/api/errorMessage";
 import {
   MAX_SUPPORT_OFFER_NOTE_LENGTH,
   type CommunitySupportOption,
 } from "../communities/api/communitySupportOffers.api";
+import { isSupportOfferAlreadyWaiting } from "./api/adminCommunitySupport.api";
 import { useOfferCommunitySupport } from "./api/useOfferCommunitySupport";
 import { AdminModal, AdminCheckLine } from "./ui";
 import { firstName, type Community } from "./adminCommunities.data";
@@ -92,8 +92,7 @@ export function AdminSupportModal({
           );
         },
         onError: (error) => {
-          const isAlreadyWaiting =
-            error instanceof ApiError && error.status === 409;
+          const isAlreadyWaiting = isSupportOfferAlreadyWaiting(error);
           showToast(
             isAlreadyWaiting
               ? t("community:supportOffer.admin.conflictToast", {

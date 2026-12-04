@@ -1,11 +1,10 @@
 import { FiArrowRight } from "react-icons/fi";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { CommunityDraft } from "./startCommunity/startCommunity.data";
 import { shortTypeLabel } from "./api/communities.adapters";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { AccessTierBadge } from "./CommunityBadges";
 import { CommunityCardShell } from "./CommunityCardShell";
-import { getLiving } from "./livingCommunities.data";
 import styles from "./CommunitiesPage.module.css";
 
 /** The two numbers the card's footer shows and the edit form cannot change.
@@ -17,9 +16,9 @@ export interface CommunityCardStats {
 }
 
 interface CommunityCardPreviewProps extends CommunityCardStats {
-  /** The community being edited. Demo mode uses it to borrow the demo roster
-   *  faces the real Discover card would show; live mode draws none, since it
-   *  never reads the demo registry. */
+  /** The community being edited. `source.livingFor` reads it to borrow the
+   *  fixture roster faces the real Discover card would show; the live adapter
+   *  answers no fixture, so live draws none. */
   slug?: string;
   draft: CommunityDraft;
   /** The locally renderable URL of a cover picked THIS session, if any. A fresh
@@ -52,7 +51,7 @@ export function CommunityCardPreview({
   activeThisWeek,
 }: CommunityCardPreviewProps) {
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   // A pick made this session wins over the draft value it just replaced: the
   // draft now holds that pick's storage key, which is not fetchable, while the
   // preview URL renders immediately. Clearing the image empties BOTH, so the
@@ -65,7 +64,7 @@ export function CommunityCardPreview({
     : "";
   const tier = draft.accessTier || "public";
   const isPrivate = tier === "private";
-  const roster = demoMode ? (getLiving(slug)?.roster.slice(0, 4) ?? []) : [];
+  const roster = source.livingFor(slug)?.roster.slice(0, 4) ?? [];
   const type = draft.type || "social";
 
   // Mirrors `cardDtoToCommunity`: a private community shows no number at all,

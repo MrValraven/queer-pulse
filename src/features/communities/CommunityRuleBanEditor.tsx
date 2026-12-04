@@ -28,8 +28,7 @@ const BAN_DAY_OPTIONS = [1, 3, 7, 14, 30, 90, 180, 365] as const;
  * Picking Permanent leaves the end date exactly where it is and opens a hold
  * for a second owner, co-owner or moderator to sign. On a community with
  * nobody else who could sign, the server refuses outright and the bar keeps
- * its end date, which is a specific outcome the moderator is told rather than
- * a generic failure.
+ * its end date, and the moderator is told that specific outcome by name.
  *
  * This is the rung the community ladder was missing. A community ban had no
  * expiry column at all, so a moderator dealing with someone having a bad week
@@ -109,7 +108,7 @@ export function CommunityRuleBanEditor({
         },
         onError: (error) =>
           showToast(
-            isNoSecondSignatoryError(error, isProposingPermanent)
+            isNoSecondSignatoryError(error)
               ? t("communities:detail.modtools.ban.edit.noSecondSignatoryToast")
               : communityErrorText(t, error),
             "error",
@@ -172,8 +171,9 @@ export function CommunityRuleBanEditor({
           </p>
           {/* Picking Permanent no longer makes anything permanent (PRD-25).
               It asks a second owner, co-owner or moderator to sign, and the
-              end date stays where it is until one of them does. Saying so
-              here, before the click, rather than only in the toast after it. */}
+              end date stays where it is until one of them does. The hint
+              says so here, before the click, and the toast says it again
+              after. */}
           {isProposingPermanent && (
             <p className={styles.editorHint}>
               {t("communities:detail.modtools.ban.edit.permanentHint")}

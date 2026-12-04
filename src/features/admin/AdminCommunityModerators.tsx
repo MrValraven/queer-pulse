@@ -185,21 +185,32 @@ function LiveModerators({
           className={styles.modChip}
         >
           {shortName(moderator.name)}
-          {/* The founder is immovable here either way — no demote or remove
-              control for the owner (mirrors the backend's own 400 on both). */}
+          {moderator.isCoOwner && (
+            <span className={styles.modChipSeat}>
+              {t("communities:badges.role.coOwner")}
+            </span>
+          )}
+          {/* The founder is immovable here either way: no demote or remove
+              control for the owner (mirrors the backend's own 400 on both).
+              A co-owner holds a staff seat of its own, so it has no demote
+              control either (the backend answers that with a 400); the
+              remove-from-community control stays. */}
           {!moderator.isOwner && (
             <>
-              <button
-                type="button"
-                className={styles.modChipX}
-                disabled={removeModerator.isPending}
-                aria-label={t("admin:communities.settings.removeModAriaLabel", {
-                  name: moderator.name,
-                })}
-                onClick={() => onDemote(moderator)}
-              >
-                <FiX />
-              </button>
+              {!moderator.isCoOwner && (
+                <button
+                  type="button"
+                  className={styles.modChipX}
+                  disabled={removeModerator.isPending}
+                  aria-label={t(
+                    "admin:communities.settings.removeModAriaLabel",
+                    { name: moderator.name },
+                  )}
+                  onClick={() => onDemote(moderator)}
+                >
+                  <FiX />
+                </button>
+              )}
               {moderator.slug && (
                 <button
                   type="button"

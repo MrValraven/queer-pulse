@@ -1,9 +1,8 @@
 import { useMemo } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { CommunityRole } from "../membership.types";
-import { membershipKind } from "../membershipKind";
 import { useAllCommunities } from "../useAllCommunities";
 import type { CommunityKind } from "./communities.api";
+import { useCommunitySource } from "./useCommunitySource";
 import { useMyCommunities } from "./useMyCommunities";
 
 export interface MyCommunityOption {
@@ -35,8 +34,10 @@ export function useMyCommunityOptions(
   options: { roles?: CommunityRole[] } = {},
 ): MyCommunityOption[] {
   const { roles } = options;
-  const { demoMode } = useDemoMode();
+  const { membershipKindOf } = useCommunitySource();
   const memberships = useMyCommunities();
+  // The demo directory, empty on the live path by construction, so a live
+  // slug is never resolved against a fixture.
   const communities = useAllCommunities();
 
   return useMemo(
@@ -46,15 +47,15 @@ export function useMyCommunityOptions(
           ([, membership]) => !roles?.length || roles.includes(membership.role),
         )
         .map(([slug, membership]) => {
-          const directoryEntry = demoMode
-            ? communities.find((community) => community.slug === slug)
-            : undefined;
+          const directoryEntry = communities.find(
+            (community) => community.slug === slug,
+          );
           return {
             slug,
             name: membership.name ?? directoryEntry?.name ?? slug,
-            kind: membershipKind(slug, membership, demoMode),
+            kind: membershipKindOf(slug, membership),
           };
         }),
-    [memberships, communities, demoMode, roles],
+    [memberships, communities, membershipKindOf, roles],
   );
 }

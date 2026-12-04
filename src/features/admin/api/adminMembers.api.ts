@@ -90,6 +90,10 @@ export interface AdminMemberModerationEntryDTO {
   reportId: string | null;
 }
 
+/** A member's seat in one community (backend `AdminMemberCommunityRole`).
+ *  `co_owner` is a staff seat of its own. */
+export type AdminMemberCommunityRole = "owner" | "co_owner" | "mod" | "member";
+
 export interface AdminMemberDetailDTO {
   id: string;
   slug: string;
@@ -108,7 +112,7 @@ export interface AdminMemberDetailDTO {
   joinedAt: string;
   /** Null when the backend withholds it (the viewer's own detail). */
   openReportCount: number | null;
-  communities: { name: string; role: "owner" | "mod" | "member" }[];
+  communities: { name: string; role: AdminMemberCommunityRole }[];
   contributions: { kind: string; detail: string | null; at: string }[];
   moderationTimeline: AdminMemberModerationEntryDTO[];
   graph: { center: VouchAvatarDTO; nodes: VouchGraphNodeDTO[] };

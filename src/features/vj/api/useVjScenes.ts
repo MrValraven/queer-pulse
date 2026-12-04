@@ -1,9 +1,8 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjSceneDTO } from "../../../shared/contracts/vj";
-import { getVjScenes } from "./vj.api";
-import { vjKeys } from "./vjKeys";
+import { useVjSource } from "./useVjSource";
+import { vjKeysFor } from "./vjKeys";
 import { VJ_LIVE_STALE_MS } from "./useVjPacks";
 
 /** Saved scenes of the library (contract 6.2 "Scenes", keys 9.3). The keys hold
@@ -42,7 +41,9 @@ export function useVjScenes(options?: {
   packId?: string | null;
   isEnabled?: boolean;
 }): UseQueryResult<VjSceneDTO[], Error> {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const keys = vjKeysFor(source.scope);
+  const isServerKept = source.capabilities.isServerKept;
   const packId = options?.packId;
   const isPackView = packId !== undefined;
   const selectForPack = useCallback(
@@ -50,20 +51,15 @@ export function useVjScenes(options?: {
     [packId],
   );
   return useQuery<VjSceneDTO[], Error, VjSceneDTO[]>({
-    queryKey: vjKeys.scenes(demoMode),
+    queryKey: keys.scenes(),
     enabled: options?.isEnabled ?? true,
-    staleTime: demoMode ? Number.POSITIVE_INFINITY : VJ_LIVE_STALE_MS,
+    staleTime: isServerKept ? VJ_LIVE_STALE_MS : Number.POSITIVE_INFINITY,
     // Live reads again when the admin comes back to the tab (v1 call 15); demo
     // follows other tabs through `useVjDemoLibrarySync`.
-    refetchOnWindowFocus: !demoMode,
+    refetchOnWindowFocus: isServerKept,
     meta: { silentError: true },
     select: isPackView ? selectForPack : undefined,
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoGetVjScenes } = await import("../demo/vjDemoStore");
-        return scenesInPositionOrder(demoGetVjScenes().items);
-      }
-      return scenesInPositionOrder((await getVjScenes(signal)).items);
-    },
+    queryFn: async ({ signal }) =>
+      scenesInPositionOrder((await source.readScenes(signal)).items),
   });
 }

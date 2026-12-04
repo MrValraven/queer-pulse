@@ -6,22 +6,18 @@
 import {
   useIsMutating,
   useMutation,
-  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { communityBadgeKeys } from "../badges/api/communityBadgeKeys";
-import { getLiving } from "../livingCommunities.data";
 import {
-  getCommunityRules,
-  joinCommunityWithRules,
   joinRefusalFor,
-  triageJoinRequest,
-  withdrawMyJoinRequest,
   type JoinCommunityPayload,
   type JoinResultDTO,
   type TriageJoinRequestPayload,
 } from "./communityJoin.api";
+import { communityKeyRoots, communityKeysFor } from "./communityQueryKeys";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
 
 /** The community's covenant as every rules surface needs it. */
 export interface CommunityRulesState {
@@ -62,28 +58,23 @@ const NO_RULES: CommunityRulesState = {
 export function useCommunityRules(
   slug: string | undefined,
 ): CommunityRulesState {
-  const { demoMode } = useDemoMode();
-  const query = useQuery({
-    queryKey: ["community-rules", slug],
-    enabled: !demoMode && Boolean(slug),
-    queryFn: () => getCommunityRules(slug!),
+  const source = useCommunitySource();
+  // The demo snapshot answers the registry's rules at version 1 with the
+  // viewer already agreed to it, so demo reads synchronously and never fetches.
+  const rulesRead = useCommunityRead({
+    queryKey: communityKeysFor(source.scope).rules(slug),
+    snapshot: source.communityRulesSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    read: () => source.readCommunityRules(slug!),
+    enabled: Boolean(slug),
   });
 
-  if (demoMode) {
-    const rules = getLiving(slug)?.rules ?? [];
-    return {
-      ...NO_RULES,
-      rules,
-      hasRules: rules.length > 0,
-      acceptedVersion: 1,
-    };
-  }
-  const data = query.data;
+  const data = rulesRead.data;
   if (!data)
     return {
       ...NO_RULES,
-      isLoading: query.isLoading,
-      refetch: () => void query.refetch(),
+      isLoading: rulesRead.isLoading,
+      refetch: rulesRead.refetch,
     };
   return {
     rules: data.rules ?? [],
@@ -91,7 +82,7 @@ export function useCommunityRules(
     rulesVersion: data.rulesVersion ?? 1,
     acceptedVersion: data.rulesAcceptedVersion ?? null,
     isLoading: false,
-    refetch: () => void query.refetch(),
+    refetch: rulesRead.refetch,
   };
 }
 
@@ -103,41 +94,51 @@ export function useCommunityRules(
  * request, parent first), inline and in the viewer's language.
  */
 export function useJoinCommunityWithRules(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<JoinResultDTO | null, Error, JoinCommunityPayload>({
     meta: { silentError: true },
-    mutationFn: async (payload) => {
-      if (demoMode) return null;
-      return joinCommunityWithRules(slug, payload);
-    },
+    // Through the communities port: live posts the join, demo resolves null.
+    mutationFn: (payload) => source.joinCommunityWithRules(slug, payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["community", slug] });
       void queryClient.invalidateQueries({
-        queryKey: ["community-rules", slug],
+        queryKey: communityKeyRoots.detail(slug),
       });
-      void queryClient.invalidateQueries({ queryKey: ["communities"] });
-      void queryClient.invalidateQueries({ queryKey: ["roster", slug] });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.rules(slug),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.directory,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.roster(slug),
+      });
       // A join, leave or seat change moves what the badge sheet shows: the
       // member view, the manage pane and the worn badge.
       void queryClient.invalidateQueries({
         queryKey: communityBadgeKeys.all(slug),
       });
-      void queryClient.invalidateQueries({ queryKey: ["join-requests", slug] });
-      void queryClient.invalidateQueries({ queryKey: ["my-communities"] });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.joinRequests(slug),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.myCommunities,
+      });
       // A space's card on its parent's Spaces tab shows the viewer's own
       // roster row, so the parent's list refreshes too.
-      void queryClient.invalidateQueries({ queryKey: ["subcommunities"] });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.subcommunities,
+      });
       // The gate card carries the caller's own request status, so a gated
       // outsider who just asked sees "requested" there on the next render.
       void queryClient.invalidateQueries({
-        queryKey: ["community-gate-card", slug],
+        queryKey: communityKeyRoots.gateCard(slug),
       });
       // A join spends the caller's invitation on every tier but public, so
       // the gate stops offering Accept and the hub's invitations shelf drops
       // the spent row.
       void queryClient.invalidateQueries({
-        queryKey: ["my-community-invites"],
+        queryKey: communityKeyRoots.myInvites,
       });
     },
     // A coded refusal means the surface that offered the join was stale: it
@@ -150,10 +151,14 @@ export function useJoinCommunityWithRules(slug: string) {
       const refusal = joinRefusalFor(error);
       if (!refusal || refusal.kind === "rulesChanged") return;
       void queryClient.invalidateQueries({
-        queryKey: ["community-gate-card", slug],
+        queryKey: communityKeyRoots.gateCard(slug),
       });
-      void queryClient.invalidateQueries({ queryKey: ["community", slug] });
-      void queryClient.invalidateQueries({ queryKey: ["communities"] });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.detail(slug),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.directory,
+      });
     },
   });
 }
@@ -179,25 +184,27 @@ export function useJoinCommunityWithRules(slug: string) {
  * its own Withdraw back.
  */
 export function useWithdrawJoinRequest(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, void>({
     mutationKey: withdrawJoinRequestMutationKey(slug),
     // The confirm dialog reports its own failure next to the action.
     meta: { silentError: true },
-    mutationFn: async () => {
-      if (demoMode) return;
-      await withdrawMyJoinRequest(slug);
-    },
+    // Through the communities port: live deletes the request, demo resolves.
+    mutationFn: () => source.withdrawJoinRequest(slug),
     onSuccess: () => {
       // The detail DTO carries `myJoinRequestStatus`, which is what flips the
       // hero back to "Ask to join"; the community's own queue drops the row.
-      void queryClient.invalidateQueries({ queryKey: ["community", slug] });
-      void queryClient.invalidateQueries({ queryKey: ["join-requests", slug] });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.detail(slug),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.joinRequests(slug),
+      });
       // A gated outsider withdraws from the gate card, which reads the same
       // status off its own query.
       void queryClient.invalidateQueries({
-        queryKey: ["community-gate-card", slug],
+        queryKey: communityKeyRoots.gateCard(slug),
       });
     },
   });
@@ -222,20 +229,24 @@ export function useIsWithdrawingJoinRequest(slug: string): boolean {
 /** PATCH /communities/:slug/join-requests/:id: approve, or decline with the
  *  kind of "no" and the note the applicant will read. */
 export function useTriageJoinRequest(slug: string) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const queryClient = useQueryClient();
   return useMutation<void, Error, { id: string } & TriageJoinRequestPayload>({
     // The mod queue rolls its own optimistic row back and toasts the reason,
     // so the app-wide handler must not stack a second toast on top.
     meta: { silentError: true },
-    mutationFn: async ({ id, ...payload }) => {
-      if (demoMode) return;
-      await triageJoinRequest(slug, id, payload);
-    },
+    mutationFn: ({ id, ...payload }) =>
+      source.triageJoinRequest(slug, id, payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["join-requests", slug] });
-      void queryClient.invalidateQueries({ queryKey: ["roster", slug] });
-      void queryClient.invalidateQueries({ queryKey: ["community", slug] });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.joinRequests(slug),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.roster(slug),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeyRoots.detail(slug),
+      });
       // An approval seats a new member, which moves the badge holders and
       // the manage pane.
       void queryClient.invalidateQueries({

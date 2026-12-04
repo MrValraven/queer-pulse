@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import {
-  getCommunityTagRequests,
-  type CommunityTagRequestsResponseDTO,
-} from "./communityTagRequests.api";
+  communityKeyRoots,
+  communityKeysFor,
+  communityQueryKeys,
+} from "./communityQueryKeys";
+import type { CommunityTagRequestsResponseDTO } from "./communityTagRequests.api";
+import { useCommunitySource } from "./useCommunitySource";
 
 /**
  * The exact key one community's tag-suggestion log caches under.
@@ -16,14 +18,14 @@ export function communityTagRequestsQueryKey(
   slug: string | undefined,
   demoMode: boolean,
 ) {
-  return [...communityTagRequestsPrefix(slug), demoMode] as const;
+  return communityQueryKeys.tagRequests(demoMode, slug);
 }
 
 /** One community's whole cached log, for anything that files a new suggestion
  *  to invalidate. Slug sits ahead of `demoMode` so this stays a usable prefix,
  *  the same ordering the governance log uses. */
 export function communityTagRequestsPrefix(slug: string | undefined) {
-  return ["community-tag-requests", slug] as const;
+  return communityKeyRoots.tagRequests(slug);
 }
 
 /**
@@ -54,13 +56,12 @@ export function useCommunityTagRequests(
   slug: string | undefined,
   isEnabled = true,
 ) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   return useQuery<CommunityTagRequestsResponseDTO>({
-    queryKey: communityTagRequestsQueryKey(slug, demoMode),
+    queryKey: communityKeysFor(source.scope).tagRequests(slug),
     enabled: isEnabled && Boolean(slug),
-    queryFn: () =>
-      demoMode
-        ? Promise.resolve({ items: [] })
-        : getCommunityTagRequests(slug!),
+    // Through the communities port (`source/detail.ts`). `enabled` holds the
+    // slug back, so the read only runs with one.
+    queryFn: () => source.readCommunityTagRequests(slug!),
   });
 }

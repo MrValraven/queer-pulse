@@ -1,19 +1,21 @@
-import { useHasStaffRole } from "../../../features/auth/api/useMyStaffRoles";
+import { useCanOpenRoute } from "../../../app/authGate";
 import type { TeamRole } from "../../../features/admin/adminRole";
+import { MEMBER_STAFF_LINK_ROUTES } from "./roleLinkRoutes";
 
 /**
  * Whether the account surfaces render the `RoleLinks` block at all (see
  * `accountMenuShared.tsx`). Every moderator and admin gets it. A plain member
- * gets it only while they hold `vj_operator`, so a member who is staff on that
- * grant alone has a way into VJ, and every other member keeps the menu
- * without the staff divider. A member holding `cultural_producer` or
- * `music_manager_producer` gets it too, for the Cultural Production link.
+ * gets it while the route gate opens any page in `MEMBER_STAFF_LINK_ROUTES` to
+ * them: the magazine editor (`magazine_editor` grant), the magazine writer
+ * (`magazine_writer` grant), VJ (`vj_operator` grant) or Cultural Production
+ * (`cultural_producer` or `music_manager_producer` grant). A member who is
+ * staff on one of those grants has a way in, and every other member keeps the
+ * menu without the staff divider.
  */
 export function useHasRoleLinks(role: TeamRole): boolean {
-  const canOperateVj = useHasStaffRole("vj_operator");
-  // Both hooks run on every render; an `||` between the calls would skip one.
-  const isCulturalProducer = useHasStaffRole("cultural_producer");
-  const isMusicManagerProducer = useHasStaffRole("music_manager_producer");
-  const canProduceCulture = isCulturalProducer || isMusicManagerProducer;
-  return role !== "member" || canOperateVj || canProduceCulture;
+  const canOpenRoute = useCanOpenRoute(role);
+  return (
+    role !== "member" ||
+    MEMBER_STAFF_LINK_ROUTES.some((href) => canOpenRoute(href))
+  );
 }

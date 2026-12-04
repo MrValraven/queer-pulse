@@ -1,11 +1,14 @@
-import { type UseMutationResult, useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
-import { useDemoAwareMutation } from "../../admin/api/demoAwareMutation";
+import {
+  type UseMutationResult,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { isDemoScope } from "../../../shared/api/sourceScope";
 import type { VjClipDTO } from "../../../shared/contracts/vj";
-import { updateVjClip } from "./vj.api";
-import { VJ_WRITE_KEY, vjKeys } from "./vjKeys";
+import { VJ_WRITE_KEY, vjKeysFor } from "./vjKeys";
 import { patchVjClipCaches } from "./useVjClipMutations";
 import { useVjCacheWriter } from "./useVjPackMutations";
+import { useVjSource } from "./useVjSource";
 
 /**
  * Stars or unstars a clip. The star flips in every cache at once; a refusal
@@ -18,44 +21,39 @@ export function useVjClipFavorite(): UseMutationResult<
   Error,
   { clipId: string; isFavorite: boolean }
 > {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const keys = vjKeysFor(source.scope);
+  const isDemoMode = isDemoScope(source.scope);
   const queryClient = useQueryClient();
   const cache = useVjCacheWriter();
-  return useDemoAwareMutation<
-    VjClipDTO,
-    Error,
-    { clipId: string; isFavorite: boolean }
-  >({
-    demoMode,
-    demoLatencyMs: 0,
-    mutationKey: VJ_WRITE_KEY,
-    meta: { silentError: true },
-    demoResult: async ({ clipId, isFavorite }) => {
-      const store = await import("../demo/vjDemoStore");
-      return store.demoUpdateVjClip(clipId, { isFavorite });
+  return useMutation<VjClipDTO, Error, { clipId: string; isFavorite: boolean }>(
+    {
+      mutationKey: VJ_WRITE_KEY,
+      meta: { silentError: true },
+      mutationFn: ({ clipId, isFavorite }) =>
+        source.updateClip(clipId, { isFavorite }),
+      onMutate: async ({ clipId, isFavorite }) => {
+        // A read on its way would land over the flipped star.
+        await Promise.all([
+          queryClient.cancelQueries({ queryKey: keys.clips() }),
+          queryClient.cancelQueries({ queryKey: keys.packClipsRoot }),
+        ]);
+        patchVjClipCaches(queryClient, isDemoMode, clipId, (clip) => ({
+          ...clip,
+          isFavorite,
+        }));
+      },
+      onSuccess: (updated) => {
+        patchVjClipCaches(queryClient, isDemoMode, updated.id, () => updated);
+      },
+      onError: (cause, { clipId, isFavorite }) => {
+        patchVjClipCaches(queryClient, isDemoMode, clipId, (clip) =>
+          clip.isFavorite === isFavorite
+            ? { ...clip, isFavorite: !isFavorite }
+            : clip,
+        );
+        cache.invalidateOnMissing(cause);
+      },
     },
-    live: ({ clipId, isFavorite }) => updateVjClip(clipId, { isFavorite }),
-    onMutate: async ({ clipId, isFavorite }) => {
-      // A read on its way would land over the flipped star.
-      await Promise.all([
-        queryClient.cancelQueries({ queryKey: vjKeys.clips(demoMode) }),
-        queryClient.cancelQueries({ queryKey: vjKeys.packClipsRoot }),
-      ]);
-      patchVjClipCaches(queryClient, demoMode, clipId, (clip) => ({
-        ...clip,
-        isFavorite,
-      }));
-    },
-    onSuccess: (updated) => {
-      patchVjClipCaches(queryClient, demoMode, updated.id, () => updated);
-    },
-    onError: (cause, { clipId, isFavorite }) => {
-      patchVjClipCaches(queryClient, demoMode, clipId, (clip) =>
-        clip.isFavorite === isFavorite
-          ? { ...clip, isFavorite: !isFavorite }
-          : clip,
-      );
-      cache.invalidateOnMissing(cause);
-    },
-  });
+  );
 }

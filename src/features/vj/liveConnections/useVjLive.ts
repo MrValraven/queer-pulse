@@ -1,8 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type { VjLiveDTO } from "../../../shared/contracts/vj";
-import { getVjLive } from "../api/vj.api";
-import { vjKeys } from "../api/vjKeys";
+import { useVjSource } from "../api/useVjSource";
+import { vjKeysFor } from "../api/vjKeys";
 
 /** How often the library reads the live connections while the tab is in view. */
 export const VJ_LIVE_POLL_MS = 5_000;
@@ -14,20 +13,15 @@ export const VJ_LIVE_POLL_MS = 5_000;
  * while no demo screen or remote is open.
  */
 export function useVjLive(): UseQueryResult<VjLiveDTO, Error> {
-  const { demoMode } = useDemoMode();
+  const source = useVjSource();
+  const keys = vjKeysFor(source.scope);
   return useQuery<VjLiveDTO, Error>({
-    queryKey: vjKeys.live(demoMode),
+    queryKey: keys.live(),
     refetchInterval: VJ_LIVE_POLL_MS,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     refetchOnMount: "always",
     meta: { silentError: true },
-    queryFn: async ({ signal }) => {
-      if (demoMode) {
-        const { demoGetVjLive } = await import("../demo/vjDemoLive");
-        return demoGetVjLive();
-      }
-      return getVjLive(signal);
-    },
+    queryFn: ({ signal }) => source.readLive(signal),
   });
 }

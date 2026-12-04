@@ -6,28 +6,16 @@ import {
   type UseMutationResult,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import type {
   QuizshowCreateGameInput,
   QuizshowGameListResponse,
   QuizshowGameResponse,
   QuizshowGameSummary,
 } from "../../../shared/contracts/quizshow";
-import {
-  createQuizshowGame,
-  deleteQuizshowGame,
-  duplicateQuizshowGame,
-  getQuizshowGames,
-} from "./quizshow.api";
-import { quizshowKeys } from "./quizshowKeys";
-import {
-  demoCreateGame,
-  demoDeleteGame,
-  demoDuplicateGame,
-  demoListGames,
-} from "./quizshowDemoGames";
+import { quizshowKeysFor, type QuizshowKeys } from "./quizshowKeys";
 import { playableRoundCount } from "../quizshowWheel";
 import { shouldRetryQuizshowRead } from "./useQuizshowQuiz";
+import { useQuizshowSource } from "./useQuizshowSource";
 
 // Every write below owns its error copy in the component that calls it.
 const SILENT_ERROR_META = { silentError: true } as const;
@@ -55,12 +43,13 @@ export function gameSummaryOf(
 export function useQuizshowGames(options: {
   isEnabled: boolean;
 }): UseQueryResult<QuizshowGameListResponse> {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   return useQuery<QuizshowGameListResponse>({
-    queryKey: quizshowKeys.games(demoMode),
+    queryKey: keys.games(),
     enabled: options.isEnabled,
     retry: shouldRetryQuizshowRead,
-    queryFn: async () => (demoMode ? demoListGames() : getQuizshowGames()),
+    queryFn: async () => source.readGames(),
   });
 }
 
@@ -84,11 +73,11 @@ export function refreshImportSourceLists(queryClient: QueryClient): void {
 function prependToMyGames(
   queryClient: QueryClient,
   response: QuizshowGameResponse,
-  demoMode: boolean,
+  keys: QuizshowKeys,
 ): void {
   const summary = gameSummaryOf(response);
   queryClient.setQueryData<QuizshowGameListResponse>(
-    quizshowKeys.games(demoMode),
+    keys.games(),
     (previous) =>
       previous && {
         ...previous,
@@ -98,12 +87,9 @@ function prependToMyGames(
         ],
       },
   );
-  queryClient.setQueryData(
-    quizshowKeys.game(response.gameId, demoMode),
-    response,
-  );
+  queryClient.setQueryData(keys.game(response.gameId), response);
   void queryClient
-    .invalidateQueries({ queryKey: quizshowKeys.games(demoMode) })
+    .invalidateQueries({ queryKey: keys.games() })
     .catch(() => undefined);
   refreshImportSourceLists(queryClient);
 }
@@ -113,14 +99,14 @@ export function useCreateQuizshowGame(): UseMutationResult<
   unknown,
   QuizshowCreateGameInput
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<QuizshowGameResponse, unknown, QuizshowCreateGameInput>({
     meta: SILENT_ERROR_META,
-    mutationFn: async (body) =>
-      demoMode ? demoCreateGame(body) : createQuizshowGame(body),
+    mutationFn: async (body) => source.createGame(body),
     onSuccess: (response) => {
-      prependToMyGames(queryClient, response, demoMode);
+      prependToMyGames(queryClient, response, keys);
     },
   });
 }
@@ -130,14 +116,14 @@ export function useDuplicateQuizshowGame(): UseMutationResult<
   unknown,
   string
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<QuizshowGameResponse, unknown, string>({
     meta: SILENT_ERROR_META,
-    mutationFn: async (gameId) =>
-      demoMode ? demoDuplicateGame(gameId) : duplicateQuizshowGame(gameId),
+    mutationFn: async (gameId) => source.duplicateGame(gameId),
     onSuccess: (response) => {
-      prependToMyGames(queryClient, response, demoMode);
+      prependToMyGames(queryClient, response, keys);
     },
   });
 }
@@ -147,15 +133,15 @@ export function useDeleteQuizshowGame(): UseMutationResult<
   unknown,
   string
 > {
-  const { demoMode } = useDemoMode();
+  const source = useQuizshowSource();
+  const keys = quizshowKeysFor(source.scope);
   const queryClient = useQueryClient();
   return useMutation<void, unknown, string>({
     meta: SILENT_ERROR_META,
-    mutationFn: async (gameId) =>
-      demoMode ? demoDeleteGame(gameId) : deleteQuizshowGame(gameId),
+    mutationFn: async (gameId) => source.deleteGame(gameId),
     onSuccess: async (_response, gameId) => {
       queryClient.setQueryData<QuizshowGameListResponse>(
-        quizshowKeys.games(demoMode),
+        keys.games(),
         (previous) =>
           previous && {
             ...previous,
@@ -163,17 +149,17 @@ export function useDeleteQuizshowGame(): UseMutationResult<
           },
       );
       queryClient.removeQueries({
-        queryKey: quizshowKeys.game(gameId, demoMode),
+        queryKey: keys.game(gameId),
       });
       queryClient.removeQueries({
-        queryKey: quizshowKeys.gameResults(gameId, demoMode),
+        queryKey: keys.gameResults(gameId),
       });
       queryClient.removeQueries({
-        queryKey: quizshowKeys.gameImportSources(gameId, demoMode),
+        queryKey: keys.gameImportSources(gameId),
       });
       refreshImportSourceLists(queryClient);
       await queryClient.invalidateQueries({
-        queryKey: quizshowKeys.games(demoMode),
+        queryKey: keys.games(),
       });
     },
   });

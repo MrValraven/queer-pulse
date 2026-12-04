@@ -37,7 +37,8 @@ const LIVE_ANSWERS_BY_CAPABILITY: Record<
   canDeleteFilm: ADMIN_ONLY,
   // VjLiveStopDialog: `useTeamRole().role === "admin"`.
   canStopEveryVjShow: ADMIN_ONLY,
-  // useAdminSidebarNav isAdmin: `demoMode || role === "admin"`.
+  // Was useAdminSidebarNav's admin check (`demoMode || role === "admin"`),
+  // before the rail followed the route gate (R3-18).
   seesAdminOnlyRail: ADMIN_ONLY,
   // useAdminNavBadges hasAdminOverviewAccess: `demoMode || role === "admin"`.
   readsAdminOverview: ADMIN_ONLY,
@@ -48,7 +49,8 @@ const LIVE_ANSWERS_BY_CAPABILITY: Record<
   canUseOfficialByline: ADMIN_ONLY,
   // AccountMenuControls isMaintainer: `demoMode || role === "admin"`.
   seesMaintainerControls: ADMIN_ONLY,
-  // useAdminSidebarNav isFullConsole: `demoMode || admin || moderator`.
+  // Was useAdminSidebarNav's full-console check (`demoMode || admin ||
+  // moderator`), before the rail followed the route gate (R3-18).
   seesFullConsole: MODERATOR_OR_ADMIN,
   // useAdminNavBadges hasModeratorQueueAccess: overview access or moderator.
   readsModeratorQueues: MODERATOR_OR_ADMIN,

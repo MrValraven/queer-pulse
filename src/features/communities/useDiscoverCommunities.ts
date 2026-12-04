@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useDebouncedValue, useSimulatedLoad } from "../../shared/hooks";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
-import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
 import type { Community, CommunityType } from "../homepage/data/types";
 import { useCommunities } from "./api/useCommunities";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { useFeaturedCommunity } from "./api/useFeaturedCommunity";
 import { useCommunitiesTagsFilter } from "./useCommunitiesTagsFilter";
 import { toDiscoverCategoryCounts } from "./discoverCategoryCounts";
@@ -36,8 +35,7 @@ export type DiscoverCommunities = ReturnType<typeof useDiscoverCommunities>;
 export function useDiscoverCommunities(
   membership: CommunitiesMembership = "all",
 ) {
-  const { demoMode } = useDemoMode();
-  const { isMember } = useCommunityMembership();
+  const source = useCommunitySource();
   const isJoinedOnly = membership === "joined";
   const [searchInput, setSearchInput] = useState("");
   // Search only fans out to the network once the member pauses typing for
@@ -103,10 +101,12 @@ export function useDiscoverCommunities(
   // or a background refetch did. The error panel is for a directory with
   // nothing loaded; loaded cards stay and the footer retries the failed page.
   const hasListFailed = isListError && communities.length === 0;
-  // The 600ms placeholder skeleton is a demo-prototype device; live mode waits
-  // on the real first page alone, so a visit gains no extra half second.
+  // The 600ms placeholder skeleton is a demo-prototype device; live waits on
+  // the real first page alone, so a visit gains no extra half second.
   const isSimulatedLoading = useSimulatedLoad();
-  const isLoading = demoMode ? isSimulatedLoading : isFetchingFirstPage;
+  const isLoading = source.capabilities.hasSkeletonBeat
+    ? isSimulatedLoading
+    : isFetchingFirstPage;
 
   // The featured community shows in the page header's spotlight
   // (CommunitiesHubHeader, its own always-on call on this same query key).
@@ -118,11 +118,7 @@ export function useDiscoverCommunities(
   // joined community as it is. On "not-joined" a featured community the
   // viewer has joined is out of the pool already.
   const featured = useFeaturedCommunity({ enabled: !isJoinedOnly });
-  const isFeaturedJoined = featured
-    ? demoMode
-      ? Boolean(featured.slug && isMember(featured.slug))
-      : featured.myRole != null
-    : false;
+  const isFeaturedJoined = featured ? source.isJoined(featured) : false;
   const isShowingFeatured =
     !isJoinedOnly &&
     !(membership === "not-joined" && isFeaturedJoined) &&
@@ -189,7 +185,6 @@ export function useDiscoverCommunities(
   };
 
   return {
-    demoMode,
     membership,
     q,
     searchInput,

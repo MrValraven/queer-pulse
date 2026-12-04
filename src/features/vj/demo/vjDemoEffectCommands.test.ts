@@ -293,8 +293,7 @@ describe("applySetEffects changes", () => {
     const outcome = applySetEffects(freshState(), { isBlackout: true });
     if ("error" in outcome) throw new Error(outcome.error);
     expect(outcome.isAlwaysChange).toBe(false);
-    expect(outcome.stamps.isLiveSourceSet).toBe(false);
-    expect(outcome.stamps.isStrobeStarted).toBe(false);
+    expect(outcome.stamps).toEqual({ overlayHideAfterMs: undefined });
   });
 });
 

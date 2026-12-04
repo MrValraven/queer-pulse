@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { MAIN_CONTENT_ID } from "../../../shared/components/layout/SkipToContentLink";
 import { Button, Collapse } from "../../../shared/components/ui";
 import { useScreenWakeLock } from "../../../shared/hooks/useScreenWakeLock";
@@ -8,6 +7,7 @@ import { useFormat } from "../../../shared/i18n/format";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { PageMeta } from "../../../shared/seo";
 import { quizshowErrorKeyOf } from "../api/quizshowErrors";
+import { useQuizshowSource } from "../api/useQuizshowSource";
 import {
   QUIZSHOW_TV_LEAVE_STATE,
   isQuizshowTvLeaveState,
@@ -251,7 +251,7 @@ interface QuizshowTvPairingState {
  * live app and a link back to Pulse Live, and calls nothing.
  */
 export function QuizshowTvPage() {
-  const { demoMode } = useDemoMode();
+  const { hasDevicePairing } = useQuizshowSource().capabilities;
   const location = useLocation();
   const [pairing, setPairing] = useState<QuizshowTvPairingState>(() => ({
     claim: readStoredPairing(),
@@ -313,7 +313,7 @@ export function QuizshowTvPage() {
     [pairedSessionId],
   );
 
-  if (!demoMode && claim !== null) {
+  if (hasDevicePairing && claim !== null) {
     return (
       <QuizshowTvPaired
         key={claim.sessionId}
@@ -325,7 +325,7 @@ export function QuizshowTvPage() {
   }
   return (
     <QuizshowTvCodeScreen
-      isDemo={demoMode}
+      isDemo={!hasDevicePairing}
       noticeKey={noticeKey}
       onPaired={handlePaired}
     />

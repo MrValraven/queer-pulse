@@ -1,6 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import { apiGet } from "../../../shared/api/client";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { communityKeysFor } from "./communityQueryKeys";
+import { NO_FREEZE_DETAIL, type CommunityFreezeDetail } from "./source/detail";
+import { useCommunityRead } from "./useCommunityRead";
+import { useCommunitySource } from "./useCommunitySource";
+
+export type {
+  CommunityFreezeDetail,
+  CommunityFrozenReason,
+} from "./source/detail";
 
 /**
  * Why a community is paused, and since when: the fields the frozen banner
@@ -16,53 +22,20 @@ import { useDemoMode } from "../../../app/providers/DemoModeProvider";
  * Every field is optional: a backend that has not yet widened
  * `CommunityDetailDTO` simply answers without them, and the banner falls back
  * to its neutral "paused" wording instead of inventing a reason.
+ *
+ * Read through the communities port (`source/detail.ts`): demo answers the
+ * neutral empty facts in render and never fetches.
  */
-
-/** Why the pause happened.
- *  - `manual`: a moderator paused the community deliberately. No report
- *    exists, so the copy must not mention one.
- *  - `emergency_report`: a single severe report tripped an immediate pause.
- *  - `report_pileup`: enough reports arrived at once to trip a pause.
- *  - `parent_frozen`: a space (subcommunity), paused because its parent
- *    community is paused. The space's own staff has nothing to review here;
- *    only the parent's staff can lift it. */
-export type CommunityFrozenReason =
-  "manual" | "emergency_report" | "report_pileup" | "parent_frozen";
-
-interface FrozenDetailResponse {
-  frozenAt?: string | null;
-  frozenReason?: CommunityFrozenReason | null;
-  frozenNote?: string | null;
-}
-
-export interface CommunityFreezeDetail {
-  /** ISO timestamp the pause started, when the backend reports one. */
-  frozenAt: string | null;
-  frozenReason: CommunityFrozenReason | null;
-  /** The moderator's short PUBLIC note about the pause, when one was left. */
-  frozenNote: string | null;
-}
-
-const NO_DETAIL: CommunityFreezeDetail = {
-  frozenAt: null,
-  frozenReason: null,
-  frozenNote: null,
-};
-
 export function useCommunityFreezeDetail(
   slug: string | undefined,
 ): CommunityFreezeDetail {
-  const { demoMode } = useDemoMode();
-  const query = useQuery<FrozenDetailResponse>({
-    queryKey: ["community-freeze-detail", slug],
-    enabled: !demoMode && Boolean(slug),
-    queryFn: () => apiGet<FrozenDetailResponse>(`/communities/${slug}`),
+  const source = useCommunitySource();
+  const read = useCommunityRead<CommunityFreezeDetail>({
+    queryKey: communityKeysFor(source.scope).freezeDetail(slug),
+    snapshot: source.communityFreezeDetailSnapshot(slug),
+    // `enabled` holds the slug back, so the read only runs with one.
+    read: () => source.readCommunityFreezeDetail(slug!),
+    enabled: Boolean(slug),
   });
-
-  if (demoMode || !query.data) return NO_DETAIL;
-  return {
-    frozenAt: query.data.frozenAt ?? null,
-    frozenReason: query.data.frozenReason ?? null,
-    frozenNote: query.data.frozenNote ?? null,
-  };
+  return read.data ?? NO_FREEZE_DETAIL;
 }

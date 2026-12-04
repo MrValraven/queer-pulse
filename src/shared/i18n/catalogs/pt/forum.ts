@@ -488,8 +488,14 @@ export const forum: Catalog = {
     "Não encontrámos ninguém com esse nome de utilizador para creditar na coautoria. Confirma o nome e publica outra vez.",
   "error.coAuthorSelf":
     "O teu nome já consta neste tópico, por isso não podes também ficar na coautoria.",
-  "error.communityArchived":
-    "Esta comunidade está arquivada, por isso os tópicos ficam como estão: aqui não se pode responder, votar, editar, fechar, fixar nem apagar nada, e não os podes começar a seguir. Continuas a poder ler tudo o que foi publicado aqui.",
+  "error.archived":
+    "Esta comunidade está arquivada, por isso só pode ser lida e não pode ser alterada.",
+  "error.frozen":
+    "Esta comunidade está em pausa enquanto a moderação analisa denúncias recentes, por isso não aceita novas publicações, respostas nem pessoas. Reabre quando a análise terminar.",
+  "error.moderatorOnly":
+    "Só a moderação da QueerPulse pode fazer isso. O teu papel pode ter mudado desde que abriste esta página, por isso atualiza para confirmar.",
+  "error.authorOrModeratorOnly":
+    "Só quem escreveu isto ou a moderação da QueerPulse pode fazer isso. O teu papel pode ter mudado desde que abriste esta página, por isso atualiza para confirmar.",
 
   // ── Following a thread (SOC-13) ───────────────────────────────────────────
   "follow.followCta": "Seguir",

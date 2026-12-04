@@ -4,6 +4,7 @@ import { useToast } from "../../../shared/components/feedback/useToast";
 import { useFormat } from "../../../shared/i18n/format";
 import { useCommunityCopy } from "../useCommunityCopy";
 import { communityErrorText } from "../communityErrors";
+import { communityKeyRoots } from "./communityQueryKeys";
 import { useWithdrawJoinRequest } from "./useCommunityJoin";
 
 /**
@@ -30,9 +31,11 @@ export function useWithdrawJoinRequestWithFeedback(slug: string) {
   // the language.
   const refreshDecidedRequest = () => {
     void queryClient.invalidateQueries({
-      queryKey: ["community-gate-card", slug],
+      queryKey: communityKeyRoots.gateCard(slug),
     });
-    void queryClient.invalidateQueries({ queryKey: ["community", slug] });
+    void queryClient.invalidateQueries({
+      queryKey: communityKeyRoots.detail(slug),
+    });
   };
 
   const onSuccess = () =>

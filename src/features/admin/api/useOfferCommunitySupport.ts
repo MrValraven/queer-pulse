@@ -1,13 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { isDemoScope } from "../../../shared/api/sourceScope";
+import { communityKeysFor } from "../../communities/api/communityQueryKeys";
+import { useCommunitySource } from "../../communities/api/useCommunitySource";
 import type {
   CommunitySupportOfferDTO,
   CommunitySupportOfferListDTO,
 } from "../../communities/api/communitySupportOffers.api";
-import {
-  communitySupportOffersKey,
-  countOpenOffers,
-} from "../../communities/api/useCommunitySupportOffers";
+import { countOpenOffers } from "../../communities/api/useCommunitySupportOffers";
 import {
   offerCommunitySupport,
   type CreateCommunitySupportOfferInput,
@@ -35,7 +34,11 @@ export interface OfferCommunitySupportVars extends CreateCommunitySupportOfferIn
  * nothing: a failure surfaces as a failure.
  */
 export function useOfferCommunitySupport() {
-  const { demoMode } = useDemoMode();
+  // The community seam decides the mode, so this write and the community's
+  // own Mod tools pane read one key for the same offers.
+  const source = useCommunitySource();
+  const demoMode = isDemoScope(source.scope);
+  const supportOffersKeyFor = communityKeysFor(source.scope).supportOffers;
   const queryClient = useQueryClient();
 
   return useDemoAwareMutation<
@@ -67,7 +70,7 @@ export function useOfferCommunitySupport() {
     onSuccess: (offer, { slug }) => {
       if (!demoMode) return;
       queryClient.setQueryData<CommunitySupportOfferListDTO>(
-        communitySupportOffersKey(slug, true),
+        supportOffersKeyFor(slug),
         (previous) => {
           const offers = [offer, ...(previous?.offers ?? [])];
           return { offers, openCount: countOpenOffers(offers) };
@@ -79,7 +82,7 @@ export function useOfferCommunitySupport() {
     // reload; for everybody else the invalidation is a cheap no-op.
     onLiveSuccess: (_data, { slug }) => {
       void queryClient.invalidateQueries({
-        queryKey: communitySupportOffersKey(slug, false),
+        queryKey: supportOffersKeyFor(slug),
       });
     },
   });

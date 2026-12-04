@@ -2,11 +2,9 @@ import { Link } from "react-router-dom";
 import { FiCheck, FiGift } from "react-icons/fi";
 import { Avatar, Button } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { MemberStaffBadge } from "../../shared/staff/MemberStaffBadge";
 import type { RosterMember } from "./community.model";
-import { photoOf } from "./communityPeople";
-import { alsoIn } from "./communityConnections";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { RoleBadge } from "./CommunityBadges";
 import { RosterMessageButton } from "./RosterMessageButton";
 import { CommunityMemberAvatarRing } from "./badges/CommunityMemberAvatarRing";
@@ -33,8 +31,8 @@ export function RosterMemberCard({
   onSendGift,
 }: RosterMemberCardProps) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
-  const others = alsoIn(member.slug, communitySlug, demoMode);
+  const source = useCommunitySource();
+  const others = source.alsoIn(member.slug, communitySlug);
 
   const pronounsAndHood = [member.pronouns, member.hood]
     .filter(Boolean)
@@ -50,7 +48,7 @@ export function RosterMemberCard({
           <Avatar
             initials={member.initials}
             tint={member.tint}
-            src={photoOf(member, demoMode)}
+            src={source.photoOf(member)}
             size={48}
             // The member's name is rendered as visible text right beside
             // this avatar (see .name below), so the image is decorative:

@@ -15,8 +15,7 @@ import { routes } from "./routeMap";
 const TEMPLATE_PATH = `${routes.adminQuizshowTemplates}/t-1`;
 
 function navDestinations(options: {
-  isFullConsole: boolean;
-  isAdmin: boolean;
+  role: "member" | "moderator" | "admin";
   staffRoles: StaffRoleId[];
   visibleFeatures: AdminNavFeature[];
 }): string[] {
@@ -55,8 +54,7 @@ describe("Pulse Live quiz templates console gate", () => {
 
   it("shows Quiz templates to a moderator with Pulse Live access", () => {
     const destinations = navDestinations({
-      isFullConsole: true,
-      isAdmin: false,
+      role: "moderator",
       staffRoles: [],
       visibleFeatures: ["quizshow"],
     });
@@ -65,8 +63,7 @@ describe("Pulse Live quiz templates console gate", () => {
 
   it("hides Quiz templates from a moderator without Pulse Live access", () => {
     const destinations = navDestinations({
-      isFullConsole: true,
-      isAdmin: false,
+      role: "moderator",
       staffRoles: [],
       visibleFeatures: [],
     });
@@ -76,8 +73,7 @@ describe("Pulse Live quiz templates console gate", () => {
 
   it("hides Quiz templates from an admin without Pulse Live access", () => {
     const destinations = navDestinations({
-      isFullConsole: true,
-      isAdmin: true,
+      role: "admin",
       staffRoles: [],
       visibleFeatures: [],
     });
@@ -87,8 +83,7 @@ describe("Pulse Live quiz templates console gate", () => {
 
   it("hides Quiz templates from a Pulse Live grant holder without a staff role", () => {
     const destinations = navDestinations({
-      isFullConsole: false,
-      isAdmin: false,
+      role: "member",
       staffRoles: ["editorial"],
       visibleFeatures: ["quizshow"],
     });

@@ -4,74 +4,62 @@ import {
   type QueryClient,
   type UseMutationResult,
 } from "@tanstack/react-query";
-import { useDemoMode } from "../../../../app/providers/DemoModeProvider";
 import { useTranslation } from "../../../../shared/i18n/useTranslation";
-import {
-  demoRemoveGift,
-  demoSendGift,
-  demoSetGiftHidden,
-} from "../communityBadgesDemoStore";
-import { useDemoBadgeViewerResolver } from "../useDemoBadgeViewer";
-import {
-  removeCommunityGift,
-  sendCommunityGift,
-  updateCommunityGift,
-  type CommunitySentGiftDTO,
-  type CommunityShelfGiftDTO,
-  type SendCommunityGiftBody,
+import type { CommunitySource } from "../../api/communitySource";
+import { useCommunitySource } from "../../api/useCommunitySource";
+import type {
+  CommunitySentGiftDTO,
+  CommunityShelfGiftDTO,
+  SendCommunityGiftBody,
 } from "./communityBadges.api";
 import {
   communityBadgeKeys,
-  demoViewerKeyPart,
+  communityBadgeKeysFor,
   refreshLiveNameLines,
 } from "./communityBadgeKeys";
 
 /**
- * Gift writes. Every one answers its own error in the dialog that fired it, so
- * each carries `meta.silentError`. Success re-reads the badge queries of the
- * community; live also re-reads the roster, posts and loaded-more replies, which carry the gift
- * mark on a name line (demo reads the mark from the store, so it needs no such
- * refetch).
+ * Gift writes through the communities port. Every one answers its own error
+ * in the dialog that fired it, so each carries `meta.silentError`. Success
+ * re-reads the badge queries of the community; a server kept write also
+ * re-reads the roster, posts and loaded-more replies, which carry the gift
+ * mark on a name line (an adapter that is not server kept answers the mark
+ * from its store at render, so it needs no such refetch).
  */
 
 function refreshAfterGiftWrite(
   queryClient: QueryClient,
   slug: string,
-  isDemoMode: boolean,
+  source: CommunitySource,
 ): void {
   void queryClient.invalidateQueries({
     queryKey: communityBadgeKeys.all(slug),
   });
-  if (isDemoMode) return;
+  if (!source.capabilities.isServerKept) return;
   refreshLiveNameLines(queryClient, slug);
 }
 
-/** Sends a gift. The server's fresh allowance goes straight into the cache, so
- *  the dialog's counter is right before the refetch lands. */
+/** Sends a gift. The fresh allowance in the answer goes straight into the
+ *  cache, so the dialog's counter is right before the refetch lands. */
 export function useSendCommunityGift(
   slug: string,
 ): UseMutationResult<CommunitySentGiftDTO, Error, SendCommunityGiftBody> {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { language } = useTranslation();
-  const resolveViewer = useDemoBadgeViewerResolver();
   return useMutation<CommunitySentGiftDTO, Error, SendCommunityGiftBody>({
     meta: { silentError: true },
-    mutationFn: async (body) =>
-      demoMode
-        ? demoSendGift(slug, resolveViewer(slug), body)
-        : sendCommunityGift(slug, body),
+    mutationFn: (body) => source.sendCommunityGift(slug, body),
     onSuccess: (sent) => {
       queryClient.setQueryData(
-        communityBadgeKeys.allowance(
+        communityBadgeKeysFor(source.scope).allowance(
           slug,
-          demoMode,
           language,
-          demoMode ? demoViewerKeyPart(resolveViewer(slug)) : [],
+          source.badgeViewerKeyPart(slug),
         ),
         sent.allowance,
       );
-      refreshAfterGiftWrite(queryClient, slug, demoMode);
+      refreshAfterGiftWrite(queryClient, slug, source);
     },
   });
 }
@@ -85,19 +73,16 @@ export function useSetCommunityGiftHidden(
   { giftId: string; isHidden: boolean }
 > {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
-  const resolveViewer = useDemoBadgeViewerResolver();
+  const source = useCommunitySource();
   return useMutation<
     CommunityShelfGiftDTO,
     Error,
     { giftId: string; isHidden: boolean }
   >({
     meta: { silentError: true },
-    mutationFn: async ({ giftId, isHidden }) =>
-      demoMode
-        ? demoSetGiftHidden(slug, resolveViewer(slug), giftId, isHidden)
-        : updateCommunityGift(slug, giftId, isHidden),
-    onSuccess: () => refreshAfterGiftWrite(queryClient, slug, demoMode),
+    mutationFn: ({ giftId, isHidden }) =>
+      source.setCommunityGiftHidden(slug, giftId, isHidden),
+    onSuccess: () => refreshAfterGiftWrite(queryClient, slug, source),
   });
 }
 
@@ -106,14 +91,10 @@ export function useRemoveCommunityGift(
   slug: string,
 ): UseMutationResult<{ id: string }, Error, { giftId: string }> {
   const queryClient = useQueryClient();
-  const { demoMode } = useDemoMode();
-  const resolveViewer = useDemoBadgeViewerResolver();
+  const source = useCommunitySource();
   return useMutation<{ id: string }, Error, { giftId: string }>({
     meta: { silentError: true },
-    mutationFn: async ({ giftId }) =>
-      demoMode
-        ? demoRemoveGift(slug, resolveViewer(slug), giftId)
-        : removeCommunityGift(slug, giftId),
-    onSuccess: () => refreshAfterGiftWrite(queryClient, slug, demoMode),
+    mutationFn: ({ giftId }) => source.removeCommunityGift(slug, giftId),
+    onSuccess: () => refreshAfterGiftWrite(queryClient, slug, source),
   });
 }

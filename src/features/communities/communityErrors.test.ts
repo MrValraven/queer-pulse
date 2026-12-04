@@ -63,125 +63,8 @@ describe("communityCause: coded refusals", () => {
   });
 });
 
-describe("communityCause: refusals worded only as a sentence", () => {
+describe("communityCause: sentences other domains still send uncoded", () => {
   it.each([
-    [403, "This community has been archived", "communities:error.archived"],
-    [
-      409,
-      "This community has been archived. It is read-only.",
-      "communities:error.archived",
-    ],
-    [
-      409,
-      "An archived community cannot be edited. Unarchive it first.",
-      "communities:error.archived",
-    ],
-    [
-      403,
-      "This community is frozen while moderators review recent reports",
-      "communities:error.frozen",
-    ],
-    [
-      409,
-      "This space is paused because its parent community is paused",
-      "communities:error.parentPaused",
-    ],
-    [
-      409,
-      "This community was frozen by moderation. It can be unfrozen once its open reports have been resolved.",
-      "communities:error.frozenByModeration",
-    ],
-    [403, "Only roster members can do that", "communities:error.notOnRoster"],
-    [
-      409,
-      "You are already a member of this community.",
-      "communities:error.alreadyMember",
-    ],
-    [400, "The owner cannot be removed", "communities:error.ownerCannotLeave"],
-    [
-      400,
-      "The owner's role cannot be changed",
-      "communities:error.ownerRoleFixed",
-    ],
-    [
-      400,
-      "The owner’s role cannot be changed",
-      "communities:error.ownerRoleFixed",
-    ],
-    [403, "You cannot change your own role", "communities:error.ownRoleFixed"],
-    [400, "You already own this community", "communities:error.alreadyOwner"],
-    [
-      400,
-      "That member already owns this community",
-      "communities:error.alreadyOwner",
-    ],
-    [
-      400,
-      "Ownership cannot be transferred to the house account",
-      "communities:error.houseAccountOwner",
-    ],
-    [
-      400,
-      "A space cannot be publicly listed",
-      "communities:error.cannotBeListed",
-    ],
-    [
-      400,
-      "A community can only be publicly listed while its access tier is public or request. Change the tier first, or leave it unlisted.",
-      "communities:error.cannotBeListed",
-    ],
-    [
-      403,
-      "Only the owner can remove a co-owner",
-      "communities:error.needsHigherRole",
-    ],
-    [
-      403,
-      "Only an owner or co-owner can remove a moderator",
-      "communities:error.needsHigherRole",
-    ],
-    [
-      403,
-      "Only the owner can change a co-owner's role",
-      "communities:error.needsHigherRole",
-    ],
-    [
-      403,
-      "Only the owner can appoint a co-owner",
-      "communities:error.needsHigherRole",
-    ],
-    [
-      403,
-      "Only an owner or co-owner can change a moderator's role",
-      "communities:error.needsHigherRole",
-    ],
-    [
-      403,
-      "Only an owner or co-owner can change who can see or join this community",
-      "communities:error.needsHigherRole",
-    ],
-    [403, "Only the owner can do that", "communities:error.ownerOnly"],
-    [
-      403,
-      "Only the owner or a moderator can do that",
-      "communities:error.needsStaffRole",
-    ],
-    [
-      403,
-      "Only an owner or mod can freeze a community",
-      "communities:error.needsStaffRole",
-    ],
-    [
-      403,
-      "Only an owner or mod can unfreeze a community",
-      "communities:error.needsStaffRole",
-    ],
-    [
-      403,
-      "Only a community owner/mod can post an announcement",
-      "communities:error.announcementStaffOnly",
-    ],
-    [404, "Community not found", "communities:error.communityGone"],
     [404, "Post not found", "communities:error.postGone"],
     [404, "Reply not found", "communities:error.postGone"],
     [404, "Member not found", "communities:error.memberGone"],
@@ -191,40 +74,254 @@ describe("communityCause: refusals worded only as a sentence", () => {
       "This invitation has already been answered",
       "communities:error.inviteAnswered",
     ],
+  ])("reads %i %j as %s", (status, message, key) => {
+    expect(communityCause(new ApiError(status, message))).toEqual({ key });
+  });
+});
+
+describe("communityCause: the sentences every sender now codes (R3-11)", () => {
+  it.each([
     [
       400,
-      "This offer has already been answered",
+      "The owner cannot be removed",
+      "COMMUNITY_OWNER_NOT_REMOVABLE",
+      "communities:error.ownerCannotLeave",
+      "shared:apiError.reasonInvalid",
+    ],
+    [
+      400,
+      "Ownership cannot be transferred to the house account",
+      "COMMUNITY_OWNER_HOUSE_ACCOUNT",
+      "communities:error.houseAccountOwner",
+      "shared:apiError.reasonInvalid",
+    ],
+    [
+      404,
+      "Community not found",
+      "COMMUNITY_NOT_FOUND",
+      "communities:error.communityGone",
+      "shared:apiError.notFound",
+    ],
+  ])(
+    "reads %i %j coded %s as %s, and the uncoded sentence as the shared line %s",
+    (status, message, code, key, sharedKey) => {
+      expect(communityCause(new ApiError(status, message, { code }))).toEqual({
+        key,
+      });
+      // The sentence rule is gone, so an uncoded body names its status only.
+      expect(communityCause(new ApiError(status, message))).toEqual({
+        key: sharedKey,
+      });
+    },
+  );
+});
+
+describe("communityCause: each catalog code keeps the line its sentence had", () => {
+  it.each([
+    // D1: the retired COMMUNITY_ARCHIVED_READ_ONLY,
+    // COMMUNITY_ARCHIVED_NOT_EDITABLE and FORUM_COMMUNITY_ARCHIVED senders all
+    // answer this one 409 now.
+    [409, "COMMUNITY_ARCHIVED", "communities:error.archived"],
+    [403, "COMMUNITY_UNDER_REVIEW_FROZEN", "communities:error.frozen"],
+    [409, "COMMUNITY_PARENT_PAUSED", "communities:error.parentPaused"],
+    [
+      409,
+      "COMMUNITY_FROZEN_BY_MODERATION",
+      "communities:error.frozenByModeration",
+    ],
+    [
+      403,
+      "COMMUNITY_ROSTER_MEMBERSHIP_REQUIRED",
+      "communities:error.notOnRoster",
+    ],
+    [409, "COMMUNITY_ALREADY_MEMBER", "communities:error.alreadyMember"],
+    [400, "COMMUNITY_OWNER_ROLE_FIXED", "communities:error.ownerRoleFixed"],
+    [403, "COMMUNITY_OWN_ROLE_FIXED", "communities:error.ownRoleFixed"],
+    [
+      400,
+      "COMMUNITY_SPACE_CANNOT_BE_LISTED",
+      "communities:error.cannotBeListed",
+    ],
+    [
+      400,
+      "COMMUNITY_LISTING_NEEDS_OPEN_TIER",
+      "communities:error.cannotBeListed",
+    ],
+    [
+      403,
+      "COMMUNITY_CO_OWNER_REMOVAL_OWNER_ONLY",
+      "communities:error.needsHigherRole",
+    ],
+    [
+      403,
+      "COMMUNITY_MOD_REMOVAL_OWNER_LEVEL_ONLY",
+      "communities:error.needsHigherRole",
+    ],
+    [
+      403,
+      "COMMUNITY_CO_OWNER_ROLE_CHANGE_OWNER_ONLY",
+      "communities:error.needsHigherRole",
+    ],
+    [
+      403,
+      "COMMUNITY_CO_OWNER_APPOINT_OWNER_ONLY",
+      "communities:error.needsHigherRole",
+    ],
+    [
+      403,
+      "COMMUNITY_MOD_ROLE_CHANGE_OWNER_LEVEL_ONLY",
+      "communities:error.needsHigherRole",
+    ],
+    [
+      403,
+      "COMMUNITY_ACCESS_CHANGE_OWNER_LEVEL_ONLY",
+      "communities:error.needsHigherRole",
+    ],
+    [403, "COMMUNITY_OWNER_ONLY", "communities:error.ownerOnly"],
+    [403, "COMMUNITY_FREEZE_STAFF_ONLY", "communities:error.needsStaffRole"],
+    [403, "COMMUNITY_UNFREEZE_STAFF_ONLY", "communities:error.needsStaffRole"],
+    [
+      403,
+      "COMMUNITY_ANNOUNCEMENT_STAFF_ONLY",
+      "communities:error.announcementStaffOnly",
+    ],
+    [
+      400,
+      "COMMUNITY_SUPPORT_OFFER_ANSWERED",
       "communities:error.offerAnswered",
-    ],
-    [409, "Join request already resolved", "communities:error.requestResolved"],
-    [
-      422,
-      "This community requires a vouch from a current member before this applicant can be admitted",
-      "communities:error.needsVouch",
-    ],
-    [404, "No ban found for that member", "communities:error.banGone"],
-    [
-      400,
-      "That rule is outside this community's current rules",
-      "communities:error.banRuleStale",
     ],
     [
       409,
-      "A community's resource shelf holds at most 12 entries. Remove one before adding another.",
-      "communities:error.shelfFull",
+      "COMMUNITY_JOIN_REQUEST_RESOLVED",
+      "communities:error.requestResolved",
     ],
+    [422, "COMMUNITY_VOUCH_REQUIRED", "communities:error.needsVouch"],
+    [404, "COMMUNITY_BAN_NOT_FOUND", "communities:error.banGone"],
+    [400, "COMMUNITY_BAN_RULE_STALE", "communities:error.banRuleStale"],
     [
       429,
-      "You can file one owner review a day. Please try again tomorrow.",
+      "COMMUNITY_OWNER_REVIEW_DAILY_LIMIT",
       "communities:error.ownerReviewDaily",
     ],
     [
       409,
-      "This community already has an open owner review",
+      "COMMUNITY_OWNER_REVIEW_ALREADY_OPEN",
       "communities:error.ownerReviewOpen",
     ],
-  ])("reads %i %j as %s", (status, message, key) => {
-    expect(communityCause(new ApiError(status, message))).toEqual({ key });
+    [409, "COMMUNITY_RESOURCE_SHELF_FULL", "communities:error.shelfFull"],
+  ])("reads %i %s as %s", (status, code, key) => {
+    expect(communityCause(new ApiError(status, "x", { code }))).toEqual({
+      key,
+    });
+  });
+
+  it("names an off-roster or plain-member caller of a staff act by the staff role code (D4)", () => {
+    // The retired COMMUNITY_OWNER_OR_MOD_REQUIRED and
+    // COMMUNITY_MODERATOR_REQUIRED senders answer with this code now.
+    expect(
+      communityCause(
+        new ApiError(403, "x", { code: "COMMUNITY_STAFF_ROLE_REQUIRED" }),
+      ),
+    ).toEqual({ key: "communities:error.needsStaffRole" });
+  });
+
+  it.each([
+    [403, "COMMUNITY_TAKEN_DOWN", "communities:error.takenDown"],
+    [
+      409,
+      "COMMUNITY_FROZEN_NO_APPROVALS",
+      "communities:error.frozenNoApprovals",
+    ],
+    [
+      400,
+      "COMMUNITY_CO_OWNER_ALREADY_STAFF",
+      "communities:error.coOwnerAlreadyStaff",
+    ],
+    [
+      400,
+      "COMMUNITY_CO_OWNER_NOT_MODERATOR",
+      "communities:error.coOwnerNotModerator",
+    ],
+    [
+      400,
+      "COMMUNITY_OWNER_HOUSE_ACCOUNT",
+      "communities:error.houseAccountOwner",
+    ],
+    [
+      403,
+      "COMMUNITY_ADMIN_MODERATOR_SELF_APPOINT",
+      "communities:error.moderatorSelfAppoint",
+    ],
+    [
+      400,
+      "COMMUNITY_ADMIN_FOUNDER_ALREADY_MODERATOR",
+      "communities:error.ownerAlreadyModerator",
+    ],
+    [
+      400,
+      "COMMUNITY_ADMIN_FOUNDER_NOT_REMOVABLE_AS_MODERATOR",
+      "communities:error.ownerStaysModerator",
+    ],
+    [
+      400,
+      "COMMUNITY_ADMIN_MEMBER_NOT_MODERATOR",
+      "communities:error.memberNotModerator",
+    ],
+    [
+      409,
+      "COMMUNITY_SUPPORT_OFFER_ALREADY_WAITING",
+      "communities:error.supportOfferWaiting",
+    ],
+  ])("names the new %i %s refusal with %s", (status, code, key) => {
+    expect(communityCause(new ApiError(status, "x", { code }))).toEqual({
+      key,
+    });
+  });
+
+  it.each([
+    "COMMUNITY_ADMIN_SPACE_REQUEST_NOT_FOUND",
+    "COMMUNITY_ADMIN_TAG_REQUEST_NOT_FOUND",
+  ])("reads the admin 404 %s as the shared gone line", (code) => {
+    expect(COMMUNITY_CODE_OVERRIDES[code]).toBeUndefined();
+    expect(communityCause(new ApiError(404, "x", { code }))).toEqual({
+      key: "shared:apiError.notFound",
+    });
+  });
+
+  it.each([
+    [403, "COMMUNITY_STAFF_ROLE_REQUIRED", "communities:error.needsStaffRole"],
+    [
+      403,
+      "COMMUNITY_OWNER_LEVEL_REQUIRED",
+      "communities:error.needsHigherRole",
+    ],
+    [403, "COMMUNITY_REPORTS_STAFF_ONLY", "communities:error.reportsStaffOnly"],
+    [403, "COMMUNITY_PIN_STAFF_ONLY", "communities:error.pinStaffOnly"],
+    [403, "COMMUNITY_RESTORE_STAFF_ONLY", "communities:error.restoreStaffOnly"],
+    [
+      403,
+      "COMMUNITY_SPACE_REQUEST_OWNER_LEVEL_ONLY",
+      "communities:error.spaceRequestOwnerLevel",
+    ],
+    [
+      403,
+      "COMMUNITY_POST_AUTHOR_OR_STAFF_ONLY",
+      "communities:error.authorOrStaffOnly",
+    ],
+  ])("names the cause of %i %s with its own line", (status, code, key) => {
+    const cause = communityCause(new ApiError(status, "x", { code }));
+    expect(cause).toEqual({ key });
+    expect(cause.key).not.toBe("shared:apiError.forbidden");
+  });
+
+  it("names the bar that has nobody to sign it by its code, on every surface", () => {
+    expect(
+      communityCause(
+        new ApiError(400, "x", { code: "COMMUNITY_BAR_NO_SECOND_SIGNATORY" }),
+      ),
+    ).toEqual({
+      key: "communities:detail.modtools.ban.edit.noSecondSignatoryToast",
+    });
   });
 });
 
@@ -275,7 +372,12 @@ describe("communityCause: shared fallbacks", () => {
       communityCause(new ApiError(404, "No open space request"), extra),
     ).toEqual({ key: "communities:error.requestResolved" });
     expect(
-      communityCause(new ApiError(404, "Community not found"), extra),
+      communityCause(
+        new ApiError(404, "Community not found", {
+          code: "COMMUNITY_NOT_FOUND",
+        }),
+        extra,
+      ),
     ).toEqual({ key: "communities:error.communityGone" });
   });
 });

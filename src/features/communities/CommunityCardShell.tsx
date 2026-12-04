@@ -3,10 +3,9 @@ import { Link } from "react-router-dom";
 import { Avatar, ImageSlot, Tag, TagRow } from "../../shared/components/ui";
 import { communityHref } from "../../app/routeMap";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import type { CommunityType } from "../homepage/data/types";
 import type { Person } from "./communityDetails";
-import { photoOf } from "./communityPeople";
+import { useCommunitySource } from "./api/useCommunitySource";
 import {
   CARD_TAG_DISPLAY_CAP,
   COMMUNITY_TAG_LABEL_KEY,
@@ -86,7 +85,7 @@ export function CommunityCardShell({
   avatarImageUrl?: string | null;
   tags?: string[];
   /** Faces overlapping the shoulder's bottom edge. Demo-only in practice;
-   *  see `CommunityCard`'s `getLiving` lookup. */
+   *  see `CommunityCard`'s `source.livingFor` lookup. */
   roster?: Person[];
   badge?: ReactNode;
   footAction?: ReactNode;
@@ -99,7 +98,7 @@ export function CommunityCardShell({
   isPreview?: boolean;
 }) {
   const { t } = useTranslation();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const shownRoster = roster ?? [];
   const typeLabelKey = communityTypeLabelKey(typeLabel);
   // A mark is a plain view-model field on both sides of the mode split: live
@@ -172,7 +171,7 @@ export function CommunityCardShell({
                 <Avatar
                   initials={member.initials}
                   tint={member.tint}
-                  src={photoOf(member, demoMode)}
+                  src={source.photoOf(member)}
                   size={26}
                   alt={member.name}
                 />

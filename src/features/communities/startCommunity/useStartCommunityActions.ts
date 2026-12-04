@@ -4,9 +4,9 @@ import { useToast } from "../../../shared/components/feedback/useToast";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { routes, communityPath } from "../../../app/routeMap";
 import { useCommunityMembership } from "../../../app/providers/useCommunityMembership";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
 import { ApiError } from "../../../shared/api/client";
 import { useCreateCommunity } from "../api/useCommunityMutations";
+import { useCommunitySource } from "../api/useCommunitySource";
 import { draftToCreateDto } from "../api/communities.adapters";
 import { communityErrorText } from "../communityErrors";
 import {
@@ -31,7 +31,8 @@ export type StartCommunityPhase = "form" | "opening" | "done";
  *  would gather a guest list, recap it as "Inviting · 4 on day one", and drop
  *  it the moment the community opens. Until the backend persists invites, live
  *  skips the chapter outright with its picker, recap row and promise. Demo mode
- *  keeps it (its founding flow is local and does seed the preview roster). */
+ *  keeps it (its founding flow is local and does seed the preview roster); the
+ *  seam says which through `hasFoundingInviteStep`. */
 export const PEOPLE_STEP = 7;
 /** Chapter 8, where the handle lives (the wizard's final step). */
 export const CONFIRM_STEP = 8;
@@ -74,7 +75,7 @@ export function useStartCommunityActions({
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { createOwned } = useCommunityMembership();
   const create = useCreateCommunity();
   const { draft } = form;
@@ -120,9 +121,10 @@ export function useStartCommunityActions({
       ...draft,
       rules: resolvePresetRules(draft.rules, t),
     };
-    // Live: POST /communities, then land in the new community's hub. The
-    // demo wizard keeps the in-page create-it-live success with no network.
-    if (!demoMode) {
+    // An adapter that keeps writes on the server founds with POST
+    // /communities, then lands in the new community's hub. The prototype's
+    // local founding keeps the in-page create-it-live success with no network.
+    if (source.capabilities.isServerKept) {
       create.mutate(draftToCreateDto(submitDraft), {
         onSuccess: (dto) => {
           // The server deleted the draft on POST, so only the cached copy goes.

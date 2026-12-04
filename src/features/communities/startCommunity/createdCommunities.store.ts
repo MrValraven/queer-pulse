@@ -1,5 +1,4 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { useDemoMode } from "../../../app/providers/DemoModeProvider";
+import { useSyncExternalStore } from "react";
 import type { CommunityKind } from "../api/communities.api";
 import {
   makeRef,
@@ -81,21 +80,10 @@ export function resetCreatedCommunities(): void {
   for (const listener of listeners) listener();
 }
 
-const NONE: CreatedCommunity[] = [];
-
-/** Communities founded this session, newest first. Empty in live mode: these are
- *  demo fictions, and emptying the platform must never surface them. */
-export function useCreatedCommunities() {
-  const { demoMode } = useDemoMode();
-  const list = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  const createCommunity = useCallback(
-    (draft: CommunityDraft, ownerSlug: string, kind?: CommunityKind) =>
-      createCommunityRecord(draft, ownerSlug, kind),
-    [],
-  );
-  const visible = demoMode ? list : NONE;
-  return useMemo(
-    () => ({ created: visible, createCommunity }),
-    [visible, createCommunity],
-  );
+/**
+ * The whole store, newest first, with no mode filter. The communities source
+ * seam reads it into its session, and only the demo adapter looks at it.
+ */
+export function useCreatedCommunitiesSnapshot(): readonly CreatedCommunity[] {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }

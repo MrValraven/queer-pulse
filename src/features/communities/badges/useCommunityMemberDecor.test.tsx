@@ -1,6 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
+import { QueryClient } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TFunction } from "../../../shared/i18n/types";
 import { TestProviders } from "../../../test/TestProviders";
+import type { CommunitySource } from "../api/communitySource";
+import { createHttpCommunitySource } from "../api/communitySource.http";
+import { CommunitySourceProvider } from "../api/useCommunitySource";
 import { currentUserSlug } from "../../members/data/members";
 import type { CommunityFlairDTO } from "./api/communityBadges.api";
 import {
@@ -11,7 +17,8 @@ import {
 import { useCommunityMemberDecor } from "./useCommunityMemberDecor";
 
 const mocks = vi.hoisted(() => ({
-  /** When set, every `useDemoMode` reader sees this mode. */
+  /** When set, every `useDemoMode` reader sees this mode, so the
+   *  communities seam picks the demo or the live adapter from it. */
   demoOverride: { demoMode: null as boolean | null },
 }));
 
@@ -130,5 +137,56 @@ describe("useCommunityMemberDecor", () => {
       { wrapper: TestProviders },
     );
     expect(liveResult.current).toEqual({ flair: null, hasRecentGift: false });
+  });
+
+  it("answers what the injected port answers and follows its notices", () => {
+    mocks.demoOverride.demoMode = true;
+    const translateKey: TFunction = (key: string) => key;
+    const liveSource = createHttpCommunitySource({
+      queryClient: new QueryClient(),
+      t: translateKey,
+      language: "en",
+      session: {
+        membership: null,
+        edits: null,
+        created: [],
+        sharedPostsBySlug: {},
+      },
+    });
+    const listeners = new Set<() => void>();
+    let portVersion = 0;
+    let portFlair: CommunityFlairDTO | null = null;
+    const source: CommunitySource = {
+      ...liveSource,
+      memberDecorOf: () => ({ flair: portFlair, hasRecentGift: false }),
+      subscribeMemberDecor: (onChange) => {
+        listeners.add(onChange);
+        return () => {
+          listeners.delete(onChange);
+        };
+      },
+      memberDecorVersion: () => portVersion,
+    };
+    const { result } = renderHook(
+      () => useCommunityMemberDecor(RUNNERS, { slug: "monica" }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <TestProviders>
+            <CommunitySourceProvider source={source}>
+              {children}
+            </CommunitySourceProvider>
+          </TestProviders>
+        ),
+      },
+    );
+    expect(result.current.flair).toBeNull();
+
+    act(() => {
+      portFlair = liveFlair;
+      portVersion += 1;
+      for (const listener of listeners) listener();
+    });
+
+    expect(result.current.flair).toEqual(liveFlair);
   });
 });

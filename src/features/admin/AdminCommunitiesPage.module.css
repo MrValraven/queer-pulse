@@ -504,6 +504,13 @@
   background: rgba(var(--jade-rgb), 0.14);
   color: var(--jade);
 }
+.modChipSeat {
+  font-size: var(--text-11);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
 .modChipX {
   display: grid;
   place-items: center;

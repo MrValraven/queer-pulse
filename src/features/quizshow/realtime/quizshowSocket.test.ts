@@ -51,6 +51,7 @@ function defaultAckResponder(name: string): Promise<unknown> {
     return Promise.resolve({
       ok: true,
       exp: Math.floor((Date.now() + 15 * MINUTE_MS) / 1000),
+      serverNow: Date.now(),
     });
   }
   return Promise.resolve({ ok: true });
@@ -415,6 +416,7 @@ describe("QuizshowSocketClient reauth", () => {
         return Promise.resolve({
           ok: true,
           exp: Math.floor((Date.now() + serverAheadMs + 15 * MINUTE_MS) / 1000),
+          serverNow: Date.now() + serverAheadMs,
         });
       }
       return defaultAckResponder(name);

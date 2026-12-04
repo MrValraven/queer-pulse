@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useToast } from "../../shared/components/feedback/useToast";
 import { useCommunityCopy } from "./useCommunityCopy";
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useAuth } from "../../app/providers/authContext";
 import type {
   LivingCommunity,
@@ -17,6 +16,7 @@ import {
   useUnreact,
   useUpdatePost,
 } from "./api/useCommunityMutations";
+import { useCommunitySource } from "./api/useCommunitySource";
 import { usePostImageAttach } from "./usePostImageAttach";
 import { communityErrorText } from "./communityErrors";
 
@@ -44,7 +44,7 @@ export function usePulseTabActions(
 ) {
   const { showToast } = useToast();
   const { t } = useCommunityCopy();
-  const { demoMode } = useDemoMode();
+  const { isServerKept } = useCommunitySource().capabilities;
   const { user } = useAuth();
   const viewer = useMemo(() => viewerPerson(user), [user]);
   const createPost = useCreatePost(community.slug);
@@ -64,9 +64,10 @@ export function usePulseTabActions(
   // and moderator alone — the server refuses the rest with a 403.
   const [isAnnouncementDraft, setIsAnnouncementDraft] = useState(false);
   const [mine, setMine] = useState<Post[]>([]);
-  // Demo-only pin overrides, keyed by post id — live mode relies on the refetch
-  // a successful `useUpdatePost` triggers to move the post between the
-  // pinned/regular lists (see `postsToPulse`).
+  // Pin overrides keyed by post id, written only without `isServerKept`. A
+  // server kept adapter relies on the refetch a successful `useUpdatePost`
+  // triggers to move the post between the pinned/regular lists (see
+  // `postsToPulse`).
   const [pinOverrides, setPinOverrides] = useState<Record<string, boolean>>({});
   const [reportTarget, setReportTarget] = useState<PulseReportTarget | null>(
     null,
@@ -102,7 +103,7 @@ export function usePulseTabActions(
     onDone?: () => void,
     onFailed?: () => void,
   ) => {
-    if (demoMode) return;
+    if (!isServerKept) return;
     reply.mutate(
       { id, text },
       {
@@ -126,7 +127,7 @@ export function usePulseTabActions(
         ),
         "success",
       );
-    if (demoMode) {
+    if (!isServerKept) {
       setPinOverrides((prev) => ({ ...prev, [post.id]: next }));
       pinToast();
       return;
@@ -190,7 +191,7 @@ export function usePulseTabActions(
     setDraft("");
     setIsAnnouncementDraft(false);
     imageAttach.remove();
-    if (demoMode) {
+    if (!isServerKept) {
       sharedToast();
       return;
     }

@@ -4,6 +4,7 @@ import { FiLock } from "react-icons/fi";
 import { EmptyState, FadeIn, SkeletonLine } from "../../shared/components/ui";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import type { LivingCommunity, SpaceCardModel } from "./community.model";
+import { communityKeyRoots } from "./api/communityQueryKeys";
 import { useSubcommunities } from "./api/useSubcommunities";
 import { CommunityJoinFlowModal } from "./CommunityJoinFlowModal";
 import { SpaceCard } from "./SpaceCard";
@@ -54,12 +55,12 @@ export function SpacesTab({
   // A "join the parent first" refusal here means this page's own membership
   // was stale (say, the member left in another tab). Refreshing the parent's
   // detail on close brings the hero's join action back on the page the
-  // refusal points to. `["community", slug]` prefixes the detail key, which
-  // also carries the language.
+  // refusal points to. The detail root prefixes the detail key in both
+  // scopes, whatever the language.
   const closeJoinWizard = () => {
     setJoiningSpace(null);
     void queryClient.invalidateQueries({
-      queryKey: ["community", living.slug],
+      queryKey: communityKeyRoots.detail(living.slug),
     });
   };
 

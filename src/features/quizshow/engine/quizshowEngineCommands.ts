@@ -21,7 +21,7 @@ import {
 import { foldNameKey, suggestedScreenNameFor } from "../quizshowNormalise";
 import type { QuizshowClientPayload } from "../realtime/quizshowFrames";
 import { isWheelRoundKind, nextQuizshowStep } from "../quizshowWheel";
-import { isFakeTooClose } from "./quizshowScoring";
+import { isTypedAnswerMatch } from "../../../shared/contracts/generated/quizshow/quizshow-answer-normaliser";
 import {
   ackFailure,
   activePlayers,
@@ -731,7 +731,10 @@ function checkTextPayload(
     round.kind === "lie_detector" &&
     question.type === "prompt" &&
     question.answer !== null &&
-    isFakeTooClose(text, question.answer.truth)
+    isTypedAnswerMatch(text, [
+      question.answer.truth.en,
+      question.answer.truth.pt,
+    ])
   ) {
     return { payload: null, refusal: "quizshow_fake_too_close" };
   }

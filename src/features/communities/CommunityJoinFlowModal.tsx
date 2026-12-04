@@ -1,6 +1,4 @@
-import { useDemoMode } from "../../app/providers/DemoModeProvider";
 import { useCommunityMembership } from "../../app/providers/useCommunityMembership";
-import { getLiving } from "./livingCommunities.data";
 import { JoinModal } from "./JoinModal";
 import type { AccessTier } from "./api/communities.api";
 import {
@@ -8,6 +6,7 @@ import {
   type JoinCommunityPayload,
 } from "./api/communityJoin.api";
 import { useJoinCommunityWithRules } from "./api/useCommunityJoin";
+import { useCommunitySource } from "./api/useCommunitySource";
 
 /**
  * The only fields the join wizard reads off a community. Narrower than
@@ -33,7 +32,8 @@ export interface JoinFlowCommunity {
  * its own mount, since it can pass the richer detail copy.
  *
  * Two things live here, once for every page: the access tier the modal
- * opens on, and what "join" actually does. Demo mode drives the session
+ * opens on, and what "join" actually does. Without
+ * `source.capabilities.isServerKept` (demo) it drives the session
  * membership provider; live awaits `POST /communities/:slug/join` and hands
  * the outcome back to the modal, which is what lets it hold its welcome step
  * until the join has really happened.
@@ -68,24 +68,24 @@ export function CommunityJoinFlowModal({
    *  requested once the wizard closes. */
   onRequestFiled?: () => void;
 }) {
-  const { demoMode } = useDemoMode();
+  const source = useCommunitySource();
   const { join, requestToJoin } = useCommunityMembership();
   const joinMutation = useJoinCommunityWithRules(community.slug ?? "");
 
-  // Live trusts the card's own DTO tier. The mock living registry is a demo
-  // fixture and would otherwise describe a real community whose slug happens
-  // to match one of the prototype's (an instant-join door on a space that
-  // actually reviews requests, or the reverse).
-  const tier =
-    (demoMode ? getLiving(community.slug)?.accessTier : undefined) ??
-    community.accessTier ??
-    (community.privateBadge ? "private" : "public");
+  // `source.accessTierOf`: live trusts the card's own DTO tier. The mock
+  // living registry is a demo fixture and would otherwise describe a real
+  // community whose slug happens to match one of the prototype's (an
+  // instant-join door on a space that actually reviews requests, or the
+  // reverse), so only the demo adapter reads it.
+  const tier = source.accessTierOf(community);
 
   // The payload now carries the applicant's own words, their involvement
   // answer as a real field, and the house-rules version they agreed to in the
   // wizard's rules step.
   const submit = async (isRequest: boolean, payload: JoinCommunityPayload) => {
-    if (demoMode) {
+    // A join that reaches no server writes the session membership store here
+    // and resolves locally.
+    if (!source.capabilities.isServerKept) {
       if (community.slug) {
         if (isRequest) {
           requestToJoin(community.slug);
